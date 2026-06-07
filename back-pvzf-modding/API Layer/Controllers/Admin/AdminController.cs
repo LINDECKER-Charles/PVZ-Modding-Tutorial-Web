@@ -1,0 +1,187 @@
+using System.Security.Claims;
+using BoilerplateJWT.API_Layer.Dtos;
+using BoilerplateJWT.API_Layer.Dtos.Users;
+using BoilerplateJWT.Domain.Authorization;
+using BoilerplateJWT.Domain.Entities.Users;
+using BoilerplateJWT.Infrastructure.Data;
+using BoilerplateJWT.Infrastructure.Repositories.Users;
+using BoilerplateJWT.Infrastructure.Services.External.Logger;
+using BoilerplateJWT.Infrastructure.Services.Security.Email;
+using BoilerplateJWT.Infrastructure.Services.Security.Password;
+using BoilerplateJWT.Infrastructure.Services.Security.RateLimiting;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.StaticFiles;
+using Microsoft.EntityFrameworkCore;
+
+namespace BoilerplateJWT.API_Layer.Controllers.Admin
+{
+    [Authorize(Roles = Roles.AdminPolicy)]
+    [RateLimit(200, 1)]
+    [ApiController]
+    [Route("api/[controller]")]
+    public class AdminController : ControllerBase
+    {
+        private readonly AppDbContext _context;
+        private readonly IUserRepository _userRepository;
+        private readonly IWebHostEnvironment _env;
+        private readonly IAuditLogger _auditLogger;
+
+        public AdminController(
+            AppDbContext context,
+            IUserRepository userRepository,
+            IWebHostEnvironment env,
+            IAuditLogger auditLogger)
+        {
+            _context = context;
+            _userRepository = userRepository;
+            _env = env;
+            _auditLogger = auditLogger;
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> GetAll(
+            [FromQuery] int limit = 20,
+            [FromQuery] int offset = 0,
+            [FromQuery] string? search = null,
+            [FromQuery] string? role = null,
+            [FromQuery] bool? verified = null)
+        {
+            if (!string.IsNullOrWhiteSpace(role) && !Roles.IsValid(role!.ToUpper()))
+                return BadRequest(new { message = "Rôle invalide." });
+
+            PagedResult<UsersInfo> page = await _userRepository.GetAllForAdminAsync(
+                new AdminUsersQuery(limit, offset, search, role, verified));
+
+            return Ok(page);
+        }
+
+        [HttpGet("{userEmail}")]
+        public async Task<IActionResult> GetUser(string userEmail)
+        {
+            UsersInfo? user = await _userRepository.GetByEmailForAdminAsync(userEmail);
+            if (user == null)
+                return NotFound(new { message = "Utilisateur introuvable" });
+
+            return Ok(user);
+        }
+
+        [HttpPatch("{userEmail}")]
+        public async Task<IActionResult> PatchUser([FromBody] UpdateUserAdminRequest request, string userEmail)
+        {
+            if (!string.IsNullOrEmpty(request.Password))
+            {
+                PasswordPolicyResult policy = PasswordPolicy.Validate(request.Password);
+                if (!policy.IsValid)
+                    return BadRequest(new { message = policy.Error });
+            }
+
+            string normalized = EmailNormalizer.Normalize(userEmail) ?? string.Empty;
+            User? user = await _context.Users.FirstOrDefaultAsync(u => u.Email == normalized);
+            if (user == null)
+                return NotFound(new { message = "Utilisateur introuvable" });
+
+            if (!IsSelf(user) && !Roles.CanActOn(CurrentRole(), user.Role))
+                return Forbid();
+
+            user.UpdateProfileAdmin(request);
+            await _context.SaveChangesAsync();
+
+            return Ok(new { message = "Profil mis à jour avec succès." });
+        }
+
+        [Authorize(Roles = Roles.SuperAdmin)]
+        [HttpPatch("{userEmail}/role")]
+        public async Task<IActionResult> PatchUserRole([FromBody] UpdateUserRoleRequest request, string userEmail)
+        {
+            if (!Roles.IsValid(request.Role))
+                return BadRequest(new { message = "Rôle invalide." });
+
+            // A SUPER_ADMIN cannot be created or removed through the API. That
+            // role is only provisioned out-of-band (seed / DB) to prevent
+            // lateral escalation between super-admins.
+            if (request.Role == Roles.SuperAdmin)
+                return BadRequest(new { message = "Le rôle SUPER_ADMIN ne peut être assigné via l'API." });
+
+            string normalized = EmailNormalizer.Normalize(userEmail) ?? string.Empty;
+            User? user = await _context.Users.FirstOrDefaultAsync(u => u.Email == normalized);
+            if (user == null)
+                return NotFound(new { message = "Utilisateur introuvable" });
+
+            if (user.Role == Roles.SuperAdmin)
+                return Forbid();
+
+            if (IsSelf(user))
+                return BadRequest(new { message = "Impossible de modifier son propre rôle." });
+
+            string previousRole = user.Role;
+            user.Role = request.Role;
+            await _context.SaveChangesAsync();
+
+            await _auditLogger.LogAsync(
+                "ADMIN_ROLE_CHANGED",
+                CurrentUserId(),
+                $"Role of {user.Email} changed from {previousRole} to {user.Role}");
+
+            return Ok(new { message = "Rôle mis à jour.", role = user.Role });
+        }
+
+        [HttpGet("pdp/{userEmail}")]
+        public async Task<IActionResult> GetUserPdp(string userEmail)
+        {
+            string normalized = EmailNormalizer.Normalize(userEmail) ?? string.Empty;
+            User? user = await _context.Users.FirstOrDefaultAsync(u => u.Email == normalized);
+            if (user == null)
+                return NotFound(new { message = "Utilisateur introuvable" });
+
+            if (string.IsNullOrEmpty(user.PdpPath))
+                return NotFound();
+
+            string filePath = Path.Combine(_env.WebRootPath, user.PdpPath);
+            if (!System.IO.File.Exists(filePath))
+                return NotFound();
+
+            var provider = new FileExtensionContentTypeProvider();
+            if (!provider.TryGetContentType(filePath, out string? contentType))
+                contentType = "application/octet-stream";
+
+            return PhysicalFile(filePath, contentType);
+        }
+
+        [HttpDelete("{userEmail}")]
+        public async Task<IActionResult> DeleteUser(string userEmail)
+        {
+            string normalized = EmailNormalizer.Normalize(userEmail) ?? string.Empty;
+            User? user = await _context.Users.FirstOrDefaultAsync(u => u.Email == normalized);
+            if (user == null)
+                return NotFound(new { message = "Utilisateur introuvable" });
+
+            if (!IsSelf(user) && !Roles.CanActOn(CurrentRole(), user.Role))
+                return Forbid();
+
+            _context.Users.Remove(user);
+            await _context.SaveChangesAsync();
+
+            await _auditLogger.LogAsync(
+                "ADMIN_USER_DELETED",
+                CurrentUserId(),
+                $"User {user.Email} (role={user.Role}) deleted by admin");
+
+            return Ok(new { message = "Compte utilisateur supprimé avec succès." });
+        }
+
+        private string? CurrentRole() => Roles.RoleOf(User);
+
+        private int? CurrentUserId()
+        {
+            string? raw = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+            return int.TryParse(raw, out int id) ? id : null;
+        }
+
+        private bool IsSelf(User target)
+        {
+            int? id = CurrentUserId();
+            return id.HasValue && id.Value == target.Id;
+        }
+    }
+}

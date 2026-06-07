@@ -1,0 +1,166 @@
+using Microsoft.AspNetCore.StaticFiles;
+
+namespace BoilerplateJWT.Infrastructure.Services.External.Upload
+{
+    public class FileUploadService : IFileUploadService
+    {
+        private readonly IWebHostEnvironment _env;
+        private static readonly FileExtensionContentTypeProvider MimeProvider = new();
+
+        // Signatures binaires (magic numbers) par extension. Chaque extension possède une
+        // liste d'« alternatives » ; une alternative match si TOUTES ses parties
+        // (offset + bytes attendus) matchent simultanément.
+        // - PNG : 1 alternative (1 partie)
+        // - JPEG : 1 alternative (1 partie, préfixe commun à toutes les variantes)
+        // - GIF : 2 alternatives (GIF87a OU GIF89a) — OR entre alternatives
+        // - WEBP : 1 alternative à 2 parties (RIFF en 0 ET WEBP en 8) — AND dans l'alternative
+        // - PDF : 1 alternative (1 partie)
+        private static readonly Dictionary<string, (int Offset, byte[] Bytes)[][]> Signatures = new()
+        {
+            [".png"] = new[]
+            {
+                new[] { (0, new byte[] { 0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A }) }
+            },
+            [".jpg"] = new[]
+            {
+                new[] { (0, new byte[] { 0xFF, 0xD8, 0xFF }) }
+            },
+            [".jpeg"] = new[]
+            {
+                new[] { (0, new byte[] { 0xFF, 0xD8, 0xFF }) }
+            },
+            [".gif"] = new[]
+            {
+                new[] { (0, new byte[] { 0x47, 0x49, 0x46, 0x38, 0x37, 0x61 }) }, // GIF87a
+                new[] { (0, new byte[] { 0x47, 0x49, 0x46, 0x38, 0x39, 0x61 }) }  // GIF89a
+            },
+            [".webp"] = new[]
+            {
+                new[]
+                {
+                    (0, new byte[] { 0x52, 0x49, 0x46, 0x46 }),                  // "RIFF"
+                    (8, new byte[] { 0x57, 0x45, 0x42, 0x50 })                   // "WEBP"
+                }
+            },
+            [".pdf"] = new[]
+            {
+                new[] { (0, new byte[] { 0x25, 0x50, 0x44, 0x46 }) }             // %PDF
+            },
+        };
+
+        // Famille MIME attendue par extension (cross-check vs ContentType fourni par le client
+        // et MIME déduit du nom par FileExtensionContentTypeProvider).
+        private static readonly Dictionary<string, string[]> AllowedMimes = new()
+        {
+            [".png"] = new[] { "image/png" },
+            [".jpg"] = new[] { "image/jpeg" },
+            [".jpeg"] = new[] { "image/jpeg" },
+            [".gif"] = new[] { "image/gif" },
+            [".webp"] = new[] { "image/webp" },
+            [".pdf"] = new[] { "application/pdf" },
+        };
+
+        public FileUploadService(IWebHostEnvironment env)
+        {
+            _env = env;
+        }
+
+        public async Task<string> UploadAsync(
+            IFormFile file,
+            string targetFolder,
+            string[] allowedExtensions,
+            long maxSizeBytes,
+            string? fileName = null
+        )
+        {
+            if (file == null || file.Length == 0)
+                throw new ArgumentException("Aucun fichier fourni ou fichier vide.");
+
+            if (file.Length > maxSizeBytes)
+                throw new ArgumentException(
+                    $"Fichier trop volumineux ({FormatMo(file.Length)} Mo). " +
+                    $"Taille maximale autorisée : {FormatMo(maxSizeBytes)} Mo.");
+
+            var extension = Path.GetExtension(file.FileName).ToLowerInvariant();
+            if (string.IsNullOrEmpty(extension))
+                throw new ArgumentException("Le fichier n'a pas d'extension exploitable.");
+
+            if (!allowedExtensions.Contains(extension))
+                throw new ArgumentException(
+                    $"Extension « {extension} » non autorisée. " +
+                    $"Extensions acceptées : {string.Join(", ", allowedExtensions)}.");
+
+            await ValidateContentAsync(file, extension);
+
+            var uploadsPath = Path.Combine(_env.WebRootPath, targetFolder);
+            Directory.CreateDirectory(uploadsPath);
+
+            fileName = fileName ?? $"{Guid.NewGuid()}{extension}";
+            var fullPath = Path.Combine(uploadsPath, fileName);
+
+            await using var stream = new FileStream(fullPath, FileMode.Create);
+            await file.CopyToAsync(stream);
+
+            return Path.Combine(targetFolder, fileName).Replace("\\", "/");
+        }
+
+        private static async Task ValidateContentAsync(IFormFile file, string extension)
+        {
+            if (!Signatures.TryGetValue(extension, out var alternatives))
+                throw new ArgumentException(
+                    $"Extension « {extension} » non supportée pour la validation du contenu.");
+
+            // Lit suffisamment d'octets pour couvrir la signature la plus longue.
+            int headerLen = alternatives
+                .SelectMany(alt => alt)
+                .Max(p => p.Offset + p.Bytes.Length);
+            byte[] header = new byte[headerLen];
+
+            await using var stream = file.OpenReadStream();
+            int read = 0;
+            while (read < headerLen)
+            {
+                int n = await stream.ReadAsync(header.AsMemory(read, headerLen - read));
+                if (n == 0) break;
+                read += n;
+            }
+
+            // Une alternative match si TOUTES ses parties matchent. L'extension match
+            // si AU MOINS UNE alternative match (OR entre alternatives).
+            bool match = read >= headerLen && alternatives.Any(alt =>
+                alt.All(p => MatchesSignature(header, p.Offset, p.Bytes)));
+            if (!match)
+                throw new ArgumentException(
+                    $"Le contenu du fichier ne correspond pas à l'extension « {extension} » " +
+                    "(signature binaire invalide). Le fichier est peut-être corrompu ou renommé.");
+
+            // Cross-check MIME : le ContentType annoncé par le client et celui déduit
+            // du nom doivent tous deux appartenir à la famille attendue.
+            if (!AllowedMimes.TryGetValue(extension, out var allowed))
+                throw new ArgumentException(
+                    $"Aucun type MIME autorisé n'est défini pour l'extension « {extension} ».");
+
+            if (!string.IsNullOrEmpty(file.ContentType) && !allowed.Contains(file.ContentType))
+                throw new ArgumentException(
+                    $"Type MIME annoncé « {file.ContentType} » invalide. " +
+                    $"Attendu : {string.Join(", ", allowed)}.");
+
+            if (MimeProvider.TryGetContentType(file.FileName, out var inferred)
+                && !allowed.Contains(inferred))
+                throw new ArgumentException(
+                    $"Type MIME déduit du nom « {inferred} » invalide. " +
+                    $"Attendu : {string.Join(", ", allowed)}.");
+        }
+
+        private static string FormatMo(long bytes) =>
+            (bytes / (1024.0 * 1024.0)).ToString("0.##", System.Globalization.CultureInfo.InvariantCulture);
+
+        private static bool MatchesSignature(byte[] header, int offset, byte[] bytes)
+        {
+            if (header.Length < offset + bytes.Length) return false;
+            for (int i = 0; i < bytes.Length; i++)
+                if (header[offset + i] != bytes[i]) return false;
+            return true;
+        }
+    }
+}
