@@ -60,6 +60,13 @@ export class RevealDirective implements AfterViewInit, OnDestroy {
       window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
     if (prefersReduced) return;
 
+    // Content already in the viewport was painted by SSR and kept through
+    // hydration. Hiding it here (opacity 0) and only revealing it after the
+    // async GSAP import resolves causes a flash and makes interactive content
+    // (toggles, buttons) appear deferred. Leave above-the-fold elements as-is
+    // and only animate what the user will scroll to.
+    if (this.isInViewport()) return;
+
     this.applyInitialStyles();
 
     this.zone.runOutsideAngular(() => {
@@ -168,5 +175,12 @@ export class RevealDirective implements AfterViewInit, OnDestroy {
 
   private resolvedVariant(): RevealVariant {
     return this.variant === '' ? 'up' : this.variant;
+  }
+
+  private isInViewport(): boolean {
+    const rect = this.host.nativeElement.getBoundingClientRect();
+    const vh = window.innerHeight || document.documentElement.clientHeight;
+    const vw = window.innerWidth || document.documentElement.clientWidth;
+    return rect.top < vh && rect.bottom > 0 && rect.left < vw && rect.right > 0;
   }
 }
