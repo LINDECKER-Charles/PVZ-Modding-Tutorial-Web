@@ -1,0 +1,17 @@
+[Unit]
+Description=pvzf-modding test .NET API
+After=network.target
+
+[Service]
+WorkingDirectory=${APACHE_PVZF_MODDING_TEST_DEPLOY_DIR}
+ExecStart=/usr/bin/dotnet ${APACHE_PVZF_MODDING_TEST_DEPLOY_DIR}/back-boiler-auth.dll
+Environment=ASPNETCORE_URLS=http://127.0.0.1:${APACHE_PVZF_MODDING_TEST_BACK_PORT}
+Environment=ASPNETCORE_ENVIRONMENT=Test
+Environment=DOTNET_PRINT_TELEMETRY_MESSAGE=false
+Restart=always
+RestartSec=5
+KillSignal=SIGINT
+SyslogIdentifier=pvzf-modding-back-test
+
+[Install]
+WantedBy=multi-user.target
