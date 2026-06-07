@@ -11,9 +11,7 @@ permissions:
 
 env:
   FRONT_DIR: front-pvzf-modding
-  FRONT_SERVICE: pvzf-modding-front-test.service
   BACK_DIR: back-pvzf-modding
-  BACK_SERVICE: pvzf-modding-back-test.service
   DOTNET_ENVIRONMENT: Test
   DEPLOY_DIR: /var/www/pvzf-modding-test
 
@@ -161,16 +159,6 @@ jobs:
           source: "${{ env.BACK_DIR }}/publish/*"
           target: "${{ env.DEPLOY_DIR }}"
           strip_components: 2
-
-      - name: Restart services
-        uses: appleboy/ssh-action@v1
-        with:
-          host: ${{ secrets.VPS_IP }}
-          username: ${{ secrets.VPS_USER }}
-          key: ${{ secrets.SSH_PRIVATE_KEY }}
-          script: |
-            systemctl restart "${{ env.BACK_SERVICE }}"
-            systemctl restart "${{ env.FRONT_SERVICE }}"
 
   merge-dev-to-test:
     needs: deploy-test

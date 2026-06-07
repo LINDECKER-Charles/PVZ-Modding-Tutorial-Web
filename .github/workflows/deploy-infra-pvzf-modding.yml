@@ -161,6 +161,7 @@ jobs:
               sudo systemctl is-active apache2
             fi
             for unit in $UNITS; do
+              sudo systemctl enable "$unit"
               sudo systemctl restart "$unit"
             done
 
