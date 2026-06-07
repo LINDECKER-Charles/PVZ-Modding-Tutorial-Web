@@ -1,0 +1,168 @@
+name: Deploy infra - pvzf-modding
+
+# Workflow réutilisable : appelé par les pipelines test/prod après un déploiement réussi pour
+# réappliquer (idempotent) Apache + systemd du périmètre concerné. Évite tout drift repo ↔ VPS.
+on:
+  workflow_call:
+    inputs:
+      env:
+        description: "Environnement ciblé (test|prod)"
+        required: true
+        type: string
+      sites:
+        description: "Vhosts Apache à appliquer (base names, séparés par des espaces)"
+        required: false
+        default: ""
+        type: string
+  workflow_dispatch:
+    inputs:
+      env:
+        description: "Environnement ciblé (test|prod)"
+        required: true
+        default: prod
+        type: string
+      sites:
+        description: "Vhosts Apache à appliquer (base names, séparés par des espaces)"
+        required: false
+        default: "pvzf-modding-test pvzf-modding-test-le-ssl pvzf-modding-prod pvzf-modding-prod-le-ssl"
+        type: string
+
+permissions:
+  contents: read
+
+# Sérialise les applies de CE projet ; deux projets s'appliquent en parallèle (cibles disjointes).
+concurrency:
+  group: deploy-infra-pvzf-modding
+  cancel-in-progress: false
+
+env:
+  APACHE_TEMPLATE_DIR: devops-pvzf-modding/apache
+  SERVICE_TEMPLATE_DIR: devops-pvzf-modding/service
+  APACHE_SITES_DIR: /etc/apache2/sites-enabled
+  SYSTEMD_DIR: /etc/systemd/system
+  REMOTE_STAGING: infra-staging-pvzf-modding
+
+jobs:
+  deploy-infra:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+        with:
+          sparse-checkout: devops-pvzf-modding
+          sparse-checkout-cone-mode: true
+
+      - name: Render templates (apache + systemd)
+        env:
+          SITES: ${{ inputs.sites }}
+          ENV: ${{ inputs.env }}
+          APACHE_PVZF_MODDING_TEST_DOMAIN: ${{ secrets.APACHE_PVZF_MODDING_TEST_DOMAIN }}
+          APACHE_PVZF_MODDING_TEST_FRONT_PORT: ${{ secrets.APACHE_PVZF_MODDING_TEST_FRONT_PORT }}
+          APACHE_PVZF_MODDING_TEST_BACK_PORT: ${{ secrets.APACHE_PVZF_MODDING_TEST_BACK_PORT }}
+          APACHE_PVZF_MODDING_TEST_DEPLOY_DIR: ${{ secrets.APACHE_PVZF_MODDING_TEST_DEPLOY_DIR }}
+          APACHE_PVZF_MODDING_PROD_DOMAIN: ${{ secrets.APACHE_PVZF_MODDING_PROD_DOMAIN }}
+          APACHE_PVZF_MODDING_PROD_FRONT_PORT: ${{ secrets.APACHE_PVZF_MODDING_PROD_FRONT_PORT }}
+          APACHE_PVZF_MODDING_PROD_BACK_PORT: ${{ secrets.APACHE_PVZF_MODDING_PROD_BACK_PORT }}
+          APACHE_PVZF_MODDING_PROD_DEPLOY_DIR: ${{ secrets.APACHE_PVZF_MODDING_PROD_DEPLOY_DIR }}
+        run: |
+          set -euo pipefail
+          command -v envsubst >/dev/null || sudo apt-get install -y gettext-base
+          # Allowlist explicite : ne JAMAIS substituer ${APACHE_LOG_DIR} (résolu par Apache au runtime).
+          ALLOW='$APACHE_PVZF_MODDING_TEST_DOMAIN $APACHE_PVZF_MODDING_TEST_FRONT_PORT $APACHE_PVZF_MODDING_TEST_BACK_PORT $APACHE_PVZF_MODDING_TEST_DEPLOY_DIR $APACHE_PVZF_MODDING_PROD_DOMAIN $APACHE_PVZF_MODDING_PROD_FRONT_PORT $APACHE_PVZF_MODDING_PROD_BACK_PORT $APACHE_PVZF_MODDING_PROD_DEPLOY_DIR'
+          mkdir -p staging/apache staging/service
+
+          for base in $SITES; do
+            t="$APACHE_TEMPLATE_DIR/${base}.conf.template"
+            [ -f "$t" ] || { echo "Template apache introuvable: $t" >&2; exit 1; }
+            envsubst "$ALLOW" < "$t" > "staging/apache/${base}.conf"
+            echo "Rendered staging/apache/${base}.conf"
+          done
+
+          for unit in "pvzf-modding-back-${ENV}" "pvzf-modding-front-${ENV}"; do
+            t="$SERVICE_TEMPLATE_DIR/${unit}.service.template"
+            if [ -f "$t" ]; then
+              envsubst "$ALLOW" < "$t" > "staging/service/${unit}.service"
+              echo "Rendered staging/service/${unit}.service"
+            fi
+          done
+
+      - name: Copy rendered configs to VPS (staging dir)
+        uses: appleboy/scp-action@v1
+        with:
+          host: ${{ secrets.VPS_IP }}
+          username: ${{ secrets.VPS_USER }}
+          key: ${{ secrets.SSH_PRIVATE_KEY }}
+          source: "staging"
+          target: ${{ env.REMOTE_STAGING }}
+          strip_components: 1
+          rm: true
+
+      - name: Apply config with configtest + verify guards
+        uses: appleboy/ssh-action@v1
+        with:
+          host: ${{ secrets.VPS_IP }}
+          username: ${{ secrets.VPS_USER }}
+          key: ${{ secrets.SSH_PRIVATE_KEY }}
+          envs: APACHE_SITES_DIR,SYSTEMD_DIR,REMOTE_STAGING
+          script: |
+            set -euo pipefail
+            STAGING="$HOME/$REMOTE_STAGING"
+            TS="$(date +%Y%m%d-%H%M%S)"
+            BACKUP="/tmp/infra-backup-$TS"
+            mkdir -p "$BACKUP/systemd"
+
+            echo "==> Backup $APACHE_SITES_DIR -> $BACKUP/sites-enabled"
+            sudo cp -a "$APACHE_SITES_DIR" "$BACKUP/sites-enabled"
+
+            # ---- Apache ----
+            APACHE_APPLIED=0
+            for f in "$STAGING"/apache/*.conf; do
+              [ -e "$f" ] || continue
+              sudo cp "$f" "$APACHE_SITES_DIR/$(basename "$f")"
+              APACHE_APPLIED=1
+            done
+            if [ "$APACHE_APPLIED" -eq 1 ]; then
+              echo "==> apache2ctl configtest"
+              if ! sudo apache2ctl configtest; then
+                echo "!! configtest FAILED — rollback apache"
+                sudo cp -a "$BACKUP/sites-enabled/." "$APACHE_SITES_DIR/"
+                sudo apache2ctl configtest
+                rm -rf "$STAGING"
+                exit 1
+              fi
+            fi
+
+            # ---- systemd ----
+            UNITS=""
+            for f in "$STAGING"/service/*.service; do
+              [ -e "$f" ] || continue
+              unit="$(basename "$f")"
+              [ -f "$SYSTEMD_DIR/$unit" ] && sudo cp -a "$SYSTEMD_DIR/$unit" "$BACKUP/systemd/$unit"
+              sudo cp "$f" "$SYSTEMD_DIR/$unit"
+              if ! sudo systemd-analyze verify "$SYSTEMD_DIR/$unit"; then
+                echo "!! systemd verify FAILED for $unit — rollback unit"
+                if [ -f "$BACKUP/systemd/$unit" ]; then
+                  sudo cp "$BACKUP/systemd/$unit" "$SYSTEMD_DIR/$unit"
+                else
+                  sudo rm -f "$SYSTEMD_DIR/$unit"
+                fi
+                sudo systemctl daemon-reload
+                rm -rf "$STAGING"
+                exit 1
+              fi
+              UNITS="$UNITS $unit"
+            done
+
+            echo "==> Reload"
+            sudo systemctl daemon-reload
+            if [ "$APACHE_APPLIED" -eq 1 ]; then
+              sudo systemctl reload apache2
+              sudo systemctl is-active apache2
+            fi
+            for unit in $UNITS; do
+              sudo systemctl restart "$unit"
+            done
+
+            rm -rf "$STAGING"
+            echo "==> Done (backup kept at $BACKUP)"

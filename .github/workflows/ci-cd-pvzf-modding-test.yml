@@ -1,0 +1,207 @@
+name: CI/CD - Test
+
+on:
+  push:
+    branches:
+      - dev
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+env:
+  FRONT_DIR: front-pvzf-modding
+  FRONT_SERVICE: pvzf-modding-front-test.service
+  BACK_DIR: back-pvzf-modding
+  BACK_SERVICE: pvzf-modding-back-test.service
+  DOTNET_ENVIRONMENT: Test
+  DEPLOY_DIR: /var/www/pvzf-modding-test
+
+jobs:
+  build-test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Setup Node
+        uses: actions/setup-node@v5
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: ${{ env.FRONT_DIR }}/package-lock.json
+
+      - name: Install front dependencies
+        working-directory: ${{ env.FRONT_DIR }}
+        run: npm ci
+
+      - name: Lint front
+        working-directory: ${{ env.FRONT_DIR }}
+        run: npm run lint --if-present
+
+      - name: Build front
+        working-directory: ${{ env.FRONT_DIR }}
+        run: npm run build -- --configuration=test
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Restore back
+        working-directory: ${{ env.BACK_DIR }}
+        run: dotnet restore
+
+      - name: Copy front dist into back wwwroot
+        shell: bash
+        run: |
+          mkdir -p "${{ env.BACK_DIR }}/wwwroot"
+          cp -r "${{ env.FRONT_DIR }}/dist/." "${{ env.BACK_DIR }}/wwwroot/"
+
+      - name: Inject test appsettings secret
+        shell: bash
+        run: |
+          cat <<'EOF' > "${{ env.BACK_DIR }}/appsettings.Test.json"
+          ${{ secrets.APPSETTINGS_TEST_JSON }}
+          EOF
+
+      - name: Publish back
+        working-directory: ${{ env.BACK_DIR }}
+        run: dotnet publish -c Release -o publish
+
+      - name: Run back tests
+        working-directory: ${{ env.BACK_DIR }}
+        run: dotnet test --no-build --verbosity normal
+
+      - name: Upload published app
+        uses: actions/upload-artifact@v5
+        with:
+          name: back-publish-test
+          path: ${{ env.BACK_DIR }}/publish
+
+  migrate-test:
+    needs: build-test
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Inject test appsettings secret
+        shell: bash
+        run: |
+          cat <<'EOF' > "${{ env.BACK_DIR }}/appsettings.Test.json"
+          ${{ secrets.APPSETTINGS_TEST_JSON }}
+          EOF
+
+      - name: Ensure remote folders exist
+        uses: appleboy/ssh-action@v1
+        with:
+          host: ${{ secrets.VPS_IP }}
+          username: ${{ secrets.VPS_USER }}
+          key: ${{ secrets.SSH_PRIVATE_KEY }}
+          script: |
+            mkdir -p "${{ env.DEPLOY_DIR }}" "${{ env.DEPLOY_DIR }}-raw"
+
+      - name: Copy backend sources to VPS
+        uses: appleboy/scp-action@v1
+        with:
+          host: ${{ secrets.VPS_IP }}
+          username: ${{ secrets.VPS_USER }}
+          key: ${{ secrets.SSH_PRIVATE_KEY }}
+          source: "${{ env.BACK_DIR }}/*"
+          target: "${{ env.DEPLOY_DIR }}-raw"
+          strip_components: 1
+
+      - name: Run EF migrations
+        uses: appleboy/ssh-action@v1
+        with:
+          host: ${{ secrets.VPS_IP }}
+          username: ${{ secrets.VPS_USER }}
+          key: ${{ secrets.SSH_PRIVATE_KEY }}
+          script: |
+            export PATH="$PATH:/root/.dotnet/tools"
+            cd "${{ env.DEPLOY_DIR }}-raw"
+            export ASPNETCORE_ENVIRONMENT=${{ env.DOTNET_ENVIRONMENT }}
+            dotnet restore
+            dotnet build -c Release
+            dotnet ef database update
+
+  deploy-test:
+    needs: migrate-test
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Download published app
+        uses: actions/download-artifact@v5
+        with:
+          name: back-publish-test
+          path: ${{ env.BACK_DIR }}/publish
+
+      - name: Clean remote folder
+        uses: appleboy/ssh-action@v1
+        with:
+          host: ${{ secrets.VPS_IP }}
+          username: ${{ secrets.VPS_USER }}
+          key: ${{ secrets.SSH_PRIVATE_KEY }}
+          script: |
+            mkdir -p "${{ env.DEPLOY_DIR }}"
+            find "${{ env.DEPLOY_DIR }}" -mindepth 1 \
+              ! -path "${{ env.DEPLOY_DIR }}/uploads*" \
+              ! -path "${{ env.DEPLOY_DIR }}/wwwroot" \
+              ! -path "${{ env.DEPLOY_DIR }}/wwwroot/uploads*" \
+              ! -path "${{ env.DEPLOY_DIR }}/logs*" \
+              -delete
+
+      - name: Copy published app to VPS
+        uses: appleboy/scp-action@v1
+        with:
+          host: ${{ secrets.VPS_IP }}
+          username: ${{ secrets.VPS_USER }}
+          key: ${{ secrets.SSH_PRIVATE_KEY }}
+          source: "${{ env.BACK_DIR }}/publish/*"
+          target: "${{ env.DEPLOY_DIR }}"
+          strip_components: 2
+
+      - name: Restart services
+        uses: appleboy/ssh-action@v1
+        with:
+          host: ${{ secrets.VPS_IP }}
+          username: ${{ secrets.VPS_USER }}
+          key: ${{ secrets.SSH_PRIVATE_KEY }}
+          script: |
+            systemctl restart "${{ env.BACK_SERVICE }}"
+            systemctl restart "${{ env.FRONT_SERVICE }}"
+
+  merge-dev-to-test:
+    needs: deploy-test
+    if: github.event_name == 'push' && github.ref == 'refs/heads/dev'
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+
+      - name: Merge dev into test
+        shell: bash
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git fetch origin dev test || true
+
+          if git show-ref --verify --quiet refs/remotes/origin/test; then
+            git checkout -B test origin/test
+          else
+            git checkout -b test
+          fi
+
+          git merge --no-ff origin/dev -m "chore(ci): merge dev into test"
+          git push origin test
+
+  apply-infra-test:
+    needs: deploy-test
+    uses: ./.github/workflows/deploy-infra-pvzf-modding.yml
+    secrets: inherit
+    with:
+      env: test
+      sites: "pvzf-modding-test pvzf-modding-test-le-ssl"
