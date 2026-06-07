@@ -1,0 +1,167 @@
+<main class="home-shell">
+  <section class="hero-panel" data-anim="hero">
+    <div class="hero-copy">
+      <p class="eyebrow" data-anim-item>Starter auth + SSR</p>
+      <h1 data-anim-item>
+        Déploie <span class="hero-accent">{{ appName }}</span> avec une base front propre
+        et directement exploitable.
+      </h1>
+      <p class="hero-text" data-anim-item>
+        Authentification, gestion de compte, administration, SEO et structure Angular
+        moderne réunis dans une base claire à adapter à votre produit.
+      </p>
+
+      <div class="hero-actions" data-anim-item>
+        @if (auth.isLoggedSignal()) {
+          <a routerLink="/profil" class="btn-primary">Accéder à mon profil</a>
+          <a routerLink="/friend" class="btn-secondary">Mes amis</a>
+        } @else {
+          <a routerLink="/register" class="btn-primary">Créer un compte</a>
+          <a routerLink="/login" class="btn-secondary">Se connecter</a>
+        }
+      </div>
+
+      <div class="hero-meta" data-anim-item>
+        <div class="meta-chip">
+          <span class="meta-dot" aria-hidden="true"></span>
+          Angular 20 · SSR
+        </div>
+        <div class="meta-chip">
+          <span class="meta-dot" aria-hidden="true"></span>
+          .NET API · Cookie Auth
+        </div>
+        <div class="meta-chip">
+          <span class="meta-dot" aria-hidden="true"></span>
+          PostgreSQL
+        </div>
+      </div>
+    </div>
+
+    <aside class="hero-card" aria-label="Résumé du template" data-anim-card>
+      <span class="hero-card-label">Template inclus</span>
+
+      <ul class="hero-card-list">
+        <li>
+          <span class="list-icon" aria-hidden="true">◆</span>
+          <div>
+            <strong>SSR Angular</strong>
+            <small>Routes SEO et prerendering prêts</small>
+          </div>
+        </li>
+        <li>
+          <span class="list-icon" aria-hidden="true">◉</span>
+          <div>
+            <strong>Espace utilisateur</strong>
+            <small>Compte, sécurité, modération</small>
+          </div>
+        </li>
+        <li>
+          <span class="list-icon" aria-hidden="true">▦</span>
+          <div>
+            <strong>Back-office admin</strong>
+            <small>Dashboard, gestion, modération</small>
+          </div>
+        </li>
+        <li>
+          <span class="list-icon" aria-hidden="true">✦</span>
+          <div>
+            <strong>Auth cookie</strong>
+            <small>API .NET sécurisée</small>
+          </div>
+        </li>
+      </ul>
+
+      <div class="hero-card-footer">
+        <span class="version-tag">v0.1</span>
+        <span>Prêt à personnaliser</span>
+      </div>
+    </aside>
+  </section>
+
+  <section class="advantages" aria-labelledby="advantages-title" data-anim="features">
+    <header class="section-header">
+      <p class="eyebrow">Points forts</p>
+      <h2 id="advantages-title">Un starter sobre et productif</h2>
+      <p class="section-lead">
+        Les briques essentielles pour un SaaS moderne, livrées dans une architecture
+        propre à adapter à votre produit.
+      </p>
+    </header>
+
+    <div class="advantages-grid">
+      <article class="advantage-card" data-anim-feature>
+        <span class="advantage-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="4" width="18" height="16" rx="2.5" />
+            <path d="M3 9h18" />
+            <path d="M8 14h3" />
+          </svg>
+        </span>
+        <h3>Structure claire</h3>
+        <p>
+          Composants métier, guards, services réseau et briques meta bien séparés pour
+          éviter la dette dès le départ.
+        </p>
+      </article>
+
+      <article class="advantage-card" data-anim-feature>
+        <span class="advantage-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 6h16" />
+            <path d="M4 12h16" />
+            <path d="M4 18h10" />
+            <circle cx="18" cy="18" r="3" />
+          </svg>
+        </span>
+        <h3>Multi-environnements</h3>
+        <p>
+          Nom d'application, URLs et configs générés proprement pour
+          <code>dev</code>, <code>test</code> et <code>prod</code>.
+        </p>
+      </article>
+
+      <article class="advantage-card" data-anim-feature>
+        <span class="advantage-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 20l9-5-9-5-9 5 9 5z" />
+            <path d="M12 12V4" />
+            <path d="M12 4l-4 2 4 2 4-2-4-2z" />
+          </svg>
+        </span>
+        <h3>Base éditable</h3>
+        <p>
+          Le template reste volontairement compact pour être personnalisé rapidement
+          sans repartir d'un projet vide.
+        </p>
+      </article>
+    </div>
+  </section>
+
+  <section class="cta-panel" aria-labelledby="cta-title" data-anim="cta">
+    @if (auth.isLoggedSignal()) {
+      <div class="cta-copy">
+        <p class="eyebrow">Bon retour parmi nous</p>
+        <h2 id="cta-title">Retrouvez votre espace et continuez là où vous en étiez.</h2>
+        <p class="cta-lead">
+          Gérez votre compte, vos amis et vos préférences en quelques clics.
+        </p>
+      </div>
+      <div class="cta-actions">
+        <a routerLink="/profil" class="btn-primary">Mon profil</a>
+        <a routerLink="/friend" class="btn-secondary btn-on-dark">Mes amis</a>
+      </div>
+    } @else {
+      <div class="cta-copy">
+        <p class="eyebrow">Prêt à démarrer ?</p>
+        <h2 id="cta-title">Créez un compte pour explorer l'interface authentifiée.</h2>
+        <p class="cta-lead">
+          Inscription en moins d'une minute — aucune carte bancaire requise.
+        </p>
+      </div>
+      <div class="cta-actions">
+        <a routerLink="/register" class="btn-primary">Créer un compte</a>
+        <a routerLink="/login" class="btn-secondary btn-on-dark">Se connecter</a>
+      </div>
+    }
+  </section>
+</main>

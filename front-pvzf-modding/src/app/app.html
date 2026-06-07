@@ -1,0 +1,13 @@
+<div id="base" class="app-container flex flex-col min-h-screen overflow-x-hidden" [ngClass]="theme.themeModeSignal()">
+  <header class="app-header sticky top-0 z-50">
+    <app-nav-bar></app-nav-bar>
+  </header>
+
+  <div class="app-main flex-grow justify-center flex flex-col">
+    <router-outlet></router-outlet>
+  </div>
+
+  <app-footer></app-footer>
+</div>
+
+<app-toast-container></app-toast-container>

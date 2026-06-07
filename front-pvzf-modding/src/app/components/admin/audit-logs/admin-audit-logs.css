@@ -1,0 +1,371 @@
+@import "tailwindcss";
+
+@layer components {
+  .logs-page {
+    @apply py-4 md:py-6 flex flex-col gap-4;
+  }
+
+  .logs-hero {
+    @apply p-5 md:p-6 flex flex-col lg:flex-row lg:items-end lg:justify-between gap-4;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-xl);
+    background: var(--gradient-panel);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .logs-hero .eyebrow {
+    @apply text-xs uppercase tracking-[0.16em] font-medium;
+    color: var(--ink-muted);
+  }
+
+  .logs-hero h1 {
+    @apply text-2xl md:text-3xl font-semibold mt-2 leading-tight;
+    color: var(--ink-strong);
+  }
+
+  .logs-hero .hero-lead {
+    @apply mt-2 text-sm;
+    color: var(--ink);
+  }
+
+  .logs-hero-meta {
+    @apply flex items-center gap-3;
+  }
+
+  .meta-chip {
+    @apply inline-flex items-center gap-2 px-4 py-2;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-pill);
+    background: var(--surface-2);
+    box-shadow: var(--shadow-xs);
+  }
+
+  .meta-chip strong {
+    @apply text-sm font-semibold;
+    color: var(--ink-strong);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .meta-chip small {
+    @apply text-xs uppercase tracking-[0.12em];
+    color: var(--ink-muted);
+  }
+
+  .logs-panel {
+    @apply p-4 md:p-5 flex flex-col gap-4;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    background: var(--surface-2);
+    box-shadow: var(--shadow-xs);
+  }
+
+  .filters {
+    @apply grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-2 items-end;
+  }
+
+  .field {
+    @apply flex flex-col gap-1;
+  }
+
+  .field-wide {
+    @apply lg:col-span-2;
+  }
+
+  .field-label {
+    @apply text-xs uppercase tracking-[0.12em];
+    color: var(--ink-muted);
+  }
+
+  .filters-actions {
+    @apply flex gap-2 flex-wrap;
+  }
+
+  .method-chips {
+    @apply flex gap-2 flex-wrap;
+  }
+
+  .method-chip {
+    @apply inline-flex items-center justify-center px-3 py-1.5 text-xs font-semibold tracking-wide;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-pill);
+    background: var(--surface-1);
+    color: var(--ink-muted);
+    cursor: pointer;
+    transition:
+      border-color var(--duration-base) var(--ease-out),
+      background-color var(--duration-base) var(--ease-out),
+      color var(--duration-base) var(--ease-out);
+  }
+
+  .method-chip:hover:not(.is-active) {
+    border-color: var(--accent);
+    color: var(--ink);
+  }
+
+  .method-chip.is-active[data-method="POST"] {
+    border-color: var(--success-border);
+    background: var(--success-bg);
+    color: var(--success);
+  }
+
+  .method-chip.is-active[data-method="PUT"],
+  .method-chip.is-active[data-method="PATCH"] {
+    border-color: var(--info-border);
+    background: var(--info-bg);
+    color: var(--info);
+  }
+
+  .method-chip.is-active[data-method="DELETE"] {
+    border-color: var(--danger-border);
+    background: var(--danger-bg);
+    color: var(--danger);
+  }
+
+  .pagination {
+    @apply flex items-center justify-between gap-3 flex-wrap pt-2;
+  }
+
+  .page-size {
+    @apply flex items-center gap-2;
+  }
+
+  .page-size .field-label {
+    margin: 0;
+  }
+
+  .page-size .input-admin {
+    @apply h-9 w-24;
+  }
+
+  .pagination-controls {
+    @apply flex items-center gap-2;
+  }
+
+  .page-indicator {
+    @apply text-sm font-medium px-3 py-1;
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .method-chip:disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
+  }
+
+  .input-admin {
+    @apply w-full h-11 px-3 py-2 outline-none text-sm;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-md);
+    background: var(--surface-1);
+    color: var(--ink-strong);
+    transition:
+      border-color var(--duration-base) var(--ease-out),
+      box-shadow var(--duration-base) var(--ease-out);
+  }
+
+  .input-admin:hover:not(:disabled) {
+    border-color: var(--accent);
+  }
+
+  .input-admin:focus {
+    border-color: var(--accent-strong);
+    box-shadow: 0 0 0 3px var(--accent-soft);
+  }
+
+  .input-admin::placeholder {
+    color: var(--ink-subtle);
+  }
+
+  .state-alert {
+    @apply inline-flex items-center gap-2 px-3 py-2 text-sm;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    background: var(--surface-1);
+    color: var(--ink);
+  }
+
+  .state-alert-danger {
+    border-color: var(--danger-border);
+    background: var(--danger-bg);
+    color: var(--danger);
+  }
+
+  .state-alert .spinner {
+    @apply inline-block w-4 h-4 rounded-full animate-spin;
+    border: 2px solid var(--border-strong);
+    border-top-color: var(--accent-strong);
+  }
+
+  .desktop-table {
+    @apply hidden lg:flex lg:flex-col gap-1.5;
+  }
+
+  .row {
+    @apply grid grid-cols-[1.2fr_1.5fr_0.6fr_0.6fr_2fr_0.6fr_1fr] gap-3 items-center px-4 py-3 text-sm;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    background: var(--surface-1);
+    transition:
+      border-color var(--duration-base) var(--ease-out),
+      background-color var(--duration-base) var(--ease-out);
+  }
+
+  .row:not(.row-head):hover {
+    border-color: var(--accent-strong);
+    background: var(--surface-2);
+  }
+
+  .row-head {
+    padding-top: 0.5rem;
+    padding-bottom: 0.5rem;
+    background: transparent;
+    border-style: dashed;
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--ink-muted);
+    font-weight: 500;
+  }
+
+  .row-head:hover {
+    border-color: var(--border);
+    background: transparent;
+  }
+
+  .row-ts {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.78rem;
+    color: var(--ink);
+  }
+
+  .row-action {
+    font-weight: 600;
+    color: var(--ink-strong);
+    font-size: 0.8rem;
+  }
+
+  .row-path {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.78rem;
+    color: var(--ink-muted);
+  }
+
+  .row-ip {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.78rem;
+    color: var(--ink-muted);
+  }
+
+  .muted {
+    color: var(--ink-subtle);
+    font-style: italic;
+  }
+
+  .method-badge {
+    @apply inline-flex items-center justify-center px-2 py-1 text-xs font-semibold tracking-wide w-fit;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-pill);
+    background: var(--surface-2);
+    color: var(--ink);
+  }
+
+  .method-badge[data-method="POST"] {
+    border-color: var(--success-border);
+    background: var(--success-bg);
+    color: var(--success);
+  }
+
+  .method-badge[data-method="PUT"],
+  .method-badge[data-method="PATCH"] {
+    border-color: var(--info-border);
+    background: var(--info-bg);
+    color: var(--info);
+  }
+
+  .method-badge[data-method="DELETE"] {
+    border-color: var(--danger-border);
+    background: var(--danger-bg);
+    color: var(--danger);
+  }
+
+  .status-pill {
+    @apply inline-flex items-center px-2.5 py-1 text-xs font-medium w-fit whitespace-nowrap;
+    border: 1px solid var(--success-border);
+    border-radius: var(--radius-pill);
+    background: var(--success-bg);
+    color: var(--success);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .status-pill-off {
+    border-color: var(--border);
+    background: var(--surface-2);
+    color: var(--ink-muted);
+  }
+
+  .status-pill-warning {
+    border-color: var(--warning-border);
+    background: var(--warning-bg);
+    color: var(--warning);
+  }
+
+  .status-pill-danger {
+    border-color: var(--danger-border);
+    background: var(--danger-bg);
+    color: var(--danger);
+  }
+
+  .mobile-cards {
+    @apply grid grid-cols-1 gap-3 lg:hidden;
+  }
+
+  .log-card {
+    @apply p-4 flex flex-col gap-2;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    background: var(--surface-1);
+    color: var(--ink-strong);
+    box-shadow: var(--shadow-xs);
+  }
+
+  .log-card-head {
+    @apply flex items-start justify-between gap-2;
+  }
+
+  .log-card-meta {
+    @apply flex items-center gap-2 flex-wrap text-sm;
+  }
+
+  .log-card-footer {
+    @apply flex items-center justify-between gap-2 flex-wrap text-xs;
+    color: var(--ink-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .log-card-message {
+    @apply text-sm;
+    color: var(--ink);
+  }
+
+  .btn-compact {
+    @apply px-3 py-1.5 text-xs;
+    cursor: pointer;
+  }
+
+  .empty-state {
+    @apply p-8 text-center flex flex-col gap-1;
+    border: 1px dashed var(--border-strong);
+    border-radius: var(--radius-md);
+    background: var(--surface-1);
+  }
+
+  .empty-title {
+    @apply text-base font-semibold;
+    color: var(--ink-strong);
+  }
+
+  .empty-hint {
+    @apply text-sm;
+    color: var(--ink-muted);
+  }
+}

@@ -1,0 +1,101 @@
+<main class="dashboard-page" aria-labelledby="admin-dashboard-title" appReveal="stagger">
+  <section class="hero">
+    <div class="hero-copy">
+      <p class="eyebrow">Vue de contrôle</p>
+      <h1 id="admin-dashboard-title">Dashboard administrateur</h1>
+      <p class="hero-lead">
+        Interface repensée pour un usage desktop/mobile avec des actions rapides,
+        des indicateurs lisibles et un accès direct à la gestion des utilisateurs.
+      </p>
+    </div>
+
+    <div class="hero-actions">
+      <a routerLink="/admin/users" class="btn-primary">Gérer les utilisateurs</a>
+      <a routerLink="/admin/users" class="btn-secondary btn-on-dark">Rechercher un compte</a>
+    </div>
+  </section>
+
+  @if (loading) {
+    <section class="loading-state" aria-live="polite">
+      <div class="spinner" aria-hidden="true"></div>
+      <p>Chargement des indicateurs admin...</p>
+    </section>
+  } @else {
+    <section class="kpi-grid" appReveal="stagger" [revealStagger]="0.06">
+      <app-admin-kpi-card
+        title="Utilisateurs chargés"
+        [value]="users.length.toString()"
+        hint="Échantillon actif pour ce dashboard"
+        icon="users"
+      ></app-admin-kpi-card>
+      <app-admin-kpi-card
+        title="Comptes vérifiés"
+        [value]="verifiedCount + ' (' + verificationRate + '%)'"
+        hint="Niveau de confiance global"
+        icon="verified"
+        accent="emerald"
+      ></app-admin-kpi-card>
+      <app-admin-kpi-card
+        title="Comptes bannis"
+        [value]="bannedCount + ' (' + banRate + '%)'"
+        hint="Signal de modération"
+        icon="banned"
+        accent="rose"
+      ></app-admin-kpi-card>
+      <app-admin-kpi-card
+        title="Administrateurs"
+        [value]="adminCount.toString()"
+        hint="Équipe de supervision"
+        icon="admin"
+        accent="amber"
+      ></app-admin-kpi-card>
+    </section>
+
+    <section class="dashboard-grid">
+      <app-admin-panel
+        title="Santé de la plateforme"
+        subtitle="Suivi rapide des ratios clés."
+      >
+        <div class="metric-stack">
+          <div class="metric-row">
+            <span>Taux de vérification</span>
+            <strong>{{ verificationRate }}%</strong>
+          </div>
+          <div class="meter"><span [style.width.%]="verificationRate"></span></div>
+
+          <div class="metric-row">
+            <span>Taux de bannissement</span>
+            <strong>{{ banRate }}%</strong>
+          </div>
+          <div class="meter danger"><span [style.width.%]="banRate"></span></div>
+        </div>
+      </app-admin-panel>
+
+      <app-admin-panel
+        title="Derniers comptes visibles"
+        subtitle="Accès direct aux profils récents."
+      >
+        <div class="users-list">
+          @for (user of newestUsers; track user.email) {
+            <a class="user-row" [routerLink]="'/admin/user/' + user.email">
+              <div class="user-row-main">
+                <p class="user-row-name">{{ user.username }}</p>
+                <small>{{ user.email }}</small>
+              </div>
+              <span
+                class="status"
+                [class.status-off]="!user.isVerified"
+              >
+                {{ user.isVerified ? 'Vérifié' : 'Non vérifié' }}
+              </span>
+              <span class="user-row-chevron" aria-hidden="true">›</span>
+            </a>
+          }
+          @if (!newestUsers.length) {
+            <p class="users-empty">Aucun compte à afficher pour le moment.</p>
+          }
+        </div>
+      </app-admin-panel>
+    </section>
+  }
+</main>

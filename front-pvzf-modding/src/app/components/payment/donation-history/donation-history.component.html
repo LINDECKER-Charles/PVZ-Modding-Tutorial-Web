@@ -1,0 +1,109 @@
+<main class="action-shell action-shell-wide" appReveal="stagger">
+  <a routerLink="/profil" class="action-back">
+    <span aria-hidden="true">←</span>
+    Retour au profil
+  </a>
+
+  <header class="action-hero">
+    <p class="eyebrow">Mes soutiens</p>
+    <h1>Historique des dons</h1>
+    <p class="action-lead">
+      Retrouvez l'ensemble de vos dons et gérez vos abonnements actifs.
+    </p>
+  </header>
+
+  @if (!loading() && donations().length > 0) {
+    <section class="history-stats">
+      <article class="stat-tile">
+        <small>Total versé</small>
+        <strong>{{ (totalContributedCents() / 100) | number:'1.2-2' }} €</strong>
+      </article>
+      <article class="stat-tile">
+        <small>Dons effectués</small>
+        <strong>{{ completedCount() }}</strong>
+      </article>
+      <article class="stat-tile" [class.stat-tile-active]="hasActiveSubscription()">
+        <small>Abonnement actif</small>
+        <strong>{{ hasActiveSubscription() ? 'Oui' : 'Non' }}</strong>
+      </article>
+    </section>
+  }
+
+  @if (hasActiveSubscription() && !loading()) {
+    <section class="action-card">
+      <header class="action-card-header">
+        <h2>Gérer mes abonnements</h2>
+        <p>
+          Modifier votre moyen de paiement, télécharger vos factures ou annuler
+          un abonnement récurrent via le portail sécurisé Stripe.
+        </p>
+      </header>
+      <button
+        type="button"
+        class="btn-primary"
+        [disabled]="portalLoading()"
+        (click)="openPortal()"
+      >
+        @if (portalLoading()) {
+          <span class="action-spinner" aria-hidden="true"></span>
+          Ouverture...
+        } @else {
+          Ouvrir le portail Stripe
+        }
+      </button>
+    </section>
+  }
+
+  <section class="action-card">
+    <header class="action-card-header">
+      <h2>Mes dons</h2>
+      <p>Liste de vos transactions enregistrées.</p>
+    </header>
+
+    @if (loading()) {
+      <div class="history-loading" aria-busy="true">
+        <span class="spinner" aria-hidden="true"></span>
+        Chargement...
+      </div>
+    } @else if (error()) {
+      <div class="action-alert action-alert-danger" role="alert">{{ error() }}</div>
+    } @else if (donations().length === 0) {
+      <div class="history-empty">
+        <p>Vous n'avez pas encore fait de don.</p>
+        <a routerLink="/donation" class="btn-primary">Faire un premier don</a>
+      </div>
+    } @else {
+      <ul class="history-list">
+        @for (donation of donations(); track donation.id) {
+          <li class="history-item" [attr.data-status]="donation.status">
+            <div class="history-item-main">
+              <div class="history-item-head">
+                <strong class="history-amount">
+                  {{ (donation.amountCents / 100) | number:'1.2-2' }} €
+                </strong>
+                <span class="history-type">{{ typeLabel(donation.type) }}</span>
+                @if (donation.hasActiveSubscription) {
+                  <span class="history-chip history-chip-active">Actif</span>
+                }
+              </div>
+              <small class="history-date">
+                {{ donation.completedAt || donation.createdAt | date:'dd/MM/yyyy HH:mm' }}
+              </small>
+            </div>
+
+            <span
+              class="history-status"
+              [class.is-completed]="donation.status === 'completed'"
+              [class.is-pending]="donation.status === 'pending'"
+              [class.is-failed]="donation.status === 'failed'"
+              [class.is-refunded]="donation.status === 'refunded'"
+              [class.is-cancelled]="donation.status === 'cancelled'"
+            >
+              {{ statusLabel(donation.status) }}
+            </span>
+          </li>
+        }
+      </ul>
+    }
+  </section>
+</main>

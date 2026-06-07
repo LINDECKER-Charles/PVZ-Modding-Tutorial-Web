@@ -1,0 +1,27 @@
+@import "tailwindcss";
+
+/*
+ * Global stylesheet entry point.
+ *
+ * Structure:
+ *   tokens.css  -> design tokens (light + dark themes)
+ *   base.css    -> document-level resets and typography
+ *   layout.css  -> page shell & form layout primitives
+ *   card.css    -> surfaces (cards, panels)
+ *   input.css   -> buttons, inputs, visibility toggle, avatars
+ *   title.css   -> display, titles, eyebrow, semantic text colors
+ *   link.css    -> navigation link primitive
+ *   menu.css    -> menu item / separator (dropdown panels)
+ *   utils.css   -> dividers, badges, spinner, transitions
+ */
+
+@import "./styles/tokens.css";
+@import "./styles/base.css";
+@import "./styles/layout.css";
+@import "./styles/card.css";
+@import "./styles/input.css";
+@import "./styles/title.css";
+@import "./styles/link.css";
+@import "./styles/menu.css";
+@import "./styles/utils.css";
+@import "./styles/action.css";

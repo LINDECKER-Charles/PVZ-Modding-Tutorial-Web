@@ -1,0 +1,75 @@
+<main class="action-shell" appReveal="stagger">
+  <a routerLink="/profil" class="action-back">
+    <span aria-hidden="true">←</span>
+    Retour au profil
+  </a>
+
+  <header class="action-hero">
+    <p class="eyebrow">Compte</p>
+    <h1 id="email-change-title">Changer d'adresse e-mail</h1>
+    <p class="action-lead">
+      Mettez à jour l'e-mail associé à votre compte. Une vérification de disponibilité
+      est effectuée en temps réel.
+    </p>
+  </header>
+
+  <section class="action-card" aria-labelledby="email-change-title">
+    @if (error) {
+      <div class="action-alert action-alert-danger" role="alert">{{ error }}</div>
+    }
+
+    @if (success) {
+      <div class="action-alert action-alert-success" role="status">{{ success }}</div>
+    }
+
+    <form (ngSubmit)="submit()" #emailForm="ngForm" class="action-form">
+      <div class="action-field">
+        <label for="email">Nouvelle adresse e-mail</label>
+        <input
+          type="email"
+          id="email"
+          name="email"
+          [(ngModel)]="newEmail"
+          (ngModelChange)="checkEmailAvailability()"
+          required
+          placeholder="nouvel.email@exemple.com"
+          class="input-field"
+          autocomplete="email"
+        />
+
+        @if (newEmail && !error && !submitted) {
+          @if (checking) {
+            <span class="field-status field-status-muted">
+              <span class="dot" aria-hidden="true"></span>
+              Vérification en cours...
+            </span>
+          } @else if (emailTaken) {
+            <span class="field-status field-status-danger">
+              <span class="dot" aria-hidden="true"></span>
+              Cette adresse e-mail est déjà utilisée.
+            </span>
+          } @else {
+            <span class="field-status field-status-success">
+              <span class="dot" aria-hidden="true"></span>
+              Cette adresse e-mail est disponible.
+            </span>
+          }
+        }
+      </div>
+
+      <div class="action-buttons">
+        <a routerLink="/profil" class="btn-secondary">Annuler</a>
+        <button
+          type="submit"
+          [disabled]="emailForm.invalid || emailTaken || checking || isLoading || submitted"
+          class="btn-primary"
+        >
+          Modifier l'adresse e-mail
+          @if (isLoading) {
+            <span class="action-spinner" aria-hidden="true"></span>
+          }
+        </button>
+      </div>
+    </form>
+  </section>
+</main>

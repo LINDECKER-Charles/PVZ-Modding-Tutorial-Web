@@ -1,0 +1,312 @@
+<main class="profil-shell" appReveal="stagger">
+  <header class="profil-hero">
+    <div class="hero-copy">
+      <p class="eyebrow">Mon compte</p>
+      @if (!loading && user) {
+        <h1 id="profile-title" class="hero-title">Bonjour {{ user.username }}</h1>
+      } @else if (loading) {
+        <div class="skeleton skeleton-title" aria-hidden="true"></div>
+      }
+      <p class="hero-lead">
+        Paramètres personnels, sécurité du compte et accès rapide à votre contenu.
+      </p>
+    </div>
+
+    @if (!loading && user) {
+      <div class="hero-badges">
+        <span class="pill pill-icon" [attr.data-role]="user.role">
+          <svg class="pill-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            @if (user.role === 'ADMIN' || user.role === 'SUPER_ADMIN') {
+              <path d="M2 17l10 5 10-5" />
+              <path d="M2 12l10 5 10-5" />
+              <path d="M12 2 2 7l10 5 10-5-10-5z" />
+            } @else if (user.role === 'BANNED') {
+              <circle cx="12" cy="12" r="10" />
+              <line x1="4.93" y1="4.93" x2="19.07" y2="19.07" />
+            } @else {
+              <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+              <circle cx="12" cy="7" r="4" />
+            }
+          </svg>
+          {{ user.role }}
+        </span>
+        <span
+          class="pill pill-icon"
+          [class.pill-success]="user.isVerified"
+          [class.pill-warning]="!user.isVerified"
+        >
+          <svg class="pill-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            @if (user.isVerified) {
+              <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
+              <polyline points="22 4 12 14.01 9 11.01" />
+            } @else {
+              <circle cx="12" cy="12" r="10" />
+              <line x1="12" y1="8" x2="12" y2="12" />
+              <line x1="12" y1="16" x2="12.01" y2="16" />
+            }
+          </svg>
+          {{ user.isVerified ? 'E-mail vérifié' : 'E-mail non vérifié' }}
+        </span>
+        @if (user.supporterSince) {
+          <app-supporter-badge [since]="user.supporterSince" size="md"></app-supporter-badge>
+        }
+      </div>
+    }
+  </header>
+
+  @if (error) {
+    <div class="state-alert state-alert-danger" role="alert">{{ error }}</div>
+  }
+
+  @if (loading) {
+    <div class="profil-loading" aria-live="polite" aria-busy="true">
+      <div class="skeleton skeleton-avatar" aria-hidden="true"></div>
+
+      <div class="skeleton-rows">
+        <div class="skeleton skeleton-row" aria-hidden="true"></div>
+        <div class="skeleton skeleton-row" aria-hidden="true"></div>
+        <div class="skeleton skeleton-row" aria-hidden="true"></div>
+      </div>
+
+      <div class="skeleton-actions">
+        <div class="skeleton skeleton-btn" aria-hidden="true"></div>
+        <div class="skeleton skeleton-btn" aria-hidden="true"></div>
+        <div class="skeleton skeleton-btn" aria-hidden="true"></div>
+        <div class="skeleton skeleton-btn" aria-hidden="true"></div>
+      </div>
+
+      <p class="loading-label">
+        <span class="spinner" aria-hidden="true"></span>
+        Chargement du profil...
+      </p>
+    </div>
+  }
+
+  @if (!loading && user) {
+    <section class="profil-grid">
+      <aside class="identity-card">
+        <figure class="avatar-wrap" (click)="fileInput.click()" tabindex="0" role="button" aria-label="Changer la photo de profil">
+          <img
+            class="avatar-img"
+            [src]="userImage ? userImage : 'https://placehold.co/600x600'"
+            [alt]="userImage ? user.username + ' profil image' : 'Image par défaut'"
+          >
+          <div class="avatar-overlay">
+            <svg class="w-10 h-10 animate-spin" fill="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+              <title>Modifier</title>
+              <g fill="currentColor">
+                <path d="M6.8762659,15.1237341 C7.93014755,16.8486822 9.83062143,18 12,18 C14.6124377,18 16.8349158,16.3303847 17.6585886,14 L19.747965,14 C18.8598794,17.4504544 15.7276789,20 12,20 C9.28005374,20 6.87714422,18.6426044 5.43172915,16.5682708 L3,19 L3,13 L9,13 L6.8762659,15.1237341 Z M17.1245693,8.87543068 C16.0703077,7.15094618 14.1695981,6 12,6 C9.3868762,6 7.16381436,7.66961525 6.33992521,10 L4.25,10 C5.13831884,6.54954557 8.27134208,4 12,4 C14.7202162,4 17.123416,5.35695218 18.5692874,7.43071264 L21,5 L21,11 L15,11 L17.1245693,8.87543068 Z"></path>
+              </g>
+            </svg>
+            <span class="avatar-overlay-label">Changer la photo</span>
+          </div>
+          <input #fileInput type="file" accept="image/*" class="hidden" (change)="onFileSelected($event)">
+        </figure>
+
+        <p class="identity-name">{{ user.username }}</p>
+        <p class="identity-email">{{ user.email }}</p>
+
+        @if (user.supporterSince) {
+          <app-supporter-badge [since]="user.supporterSince" size="md"></app-supporter-badge>
+        }
+
+        <button
+          type="button"
+          class="identity-slug"
+          [class.identity-slug-copied]="slugCopied"
+          (click)="copySlug()"
+          [attr.aria-label]="'Copier le slug ' + user.slug"
+          title="Cliquer pour copier"
+        >
+          <span class="identity-slug-text">#{{ user.slug }}</span>
+          <span class="identity-slug-icon" aria-hidden="true">
+            @if (slugCopied) {
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="20 6 9 17 4 12" />
+              </svg>
+            } @else {
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
+                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+              </svg>
+            }
+          </span>
+        </button>
+
+        <div class="identity-status">
+          <article class="status-card" [attr.data-role]="user.role">
+            <div class="status-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                @if (user.role === 'ADMIN' || user.role === 'SUPER_ADMIN') {
+                  <path d="M2 17l10 5 10-5" />
+                  <path d="M2 12l10 5 10-5" />
+                  <path d="M12 2 2 7l10 5 10-5-10-5z" />
+                } @else if (user.role === 'BANNED') {
+                  <circle cx="12" cy="12" r="10" />
+                  <line x1="4.93" y1="4.93" x2="19.07" y2="19.07" />
+                } @else {
+                  <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+                  <circle cx="12" cy="7" r="4" />
+                }
+              </svg>
+            </div>
+            <div class="status-body">
+              <span class="status-label">Rôle</span>
+              <strong class="status-value">
+                @switch (user.role) {
+                  @case ('SUPER_ADMIN') { Super administrateur }
+                  @case ('ADMIN') { Administrateur }
+                  @case ('BANNED') { Compte banni }
+                  @default { Utilisateur }
+                }
+              </strong>
+            </div>
+          </article>
+
+          <article
+            class="status-card"
+            [class.status-success]="user.isVerified"
+            [class.status-warning]="!user.isVerified"
+          >
+            <div class="status-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                @if (user.isVerified) {
+                  <path d="M9 12l2 2 4-4" />
+                  <circle cx="12" cy="12" r="10" />
+                } @else {
+                  <path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0Z" />
+                  <line x1="12" y1="9" x2="12" y2="13" />
+                  <line x1="12" y1="17" x2="12.01" y2="17" />
+                }
+              </svg>
+            </div>
+            <div class="status-body">
+              <span class="status-label">Vérification e-mail</span>
+              <strong class="status-value">
+                {{ user.isVerified ? 'Validée' : 'En attente' }}
+              </strong>
+              @if (!user.isVerified) {
+                <a routerLink="/check-email" class="status-action">Finaliser maintenant →</a>
+              }
+            </div>
+          </article>
+        </div>
+      </aside>
+
+      <div class="actions-stack">
+        <section class="action-panel">
+          <header class="panel-header">
+            <div>
+              <h2>Compte</h2>
+              <p>Paramètres personnels et sécurité.</p>
+            </div>
+          </header>
+          <div class="action-tiles">
+            @if (user.isVerified) {
+              <a routerLink="/profil/name-change" class="action-tile">
+                <span class="tile-icon" aria-hidden="true">✎</span>
+                <span class="tile-text">
+                  <strong>Changer de nom</strong>
+                  <small>Modifier votre identifiant public</small>
+                </span>
+                <span class="tile-chevron" aria-hidden="true">›</span>
+              </a>
+              <a routerLink="/profil/password-change" class="action-tile">
+                <span class="tile-icon" aria-hidden="true">◈</span>
+                <span class="tile-text">
+                  <strong>Mot de passe</strong>
+                  <small>Actualiser vos identifiants</small>
+                </span>
+                <span class="tile-chevron" aria-hidden="true">›</span>
+              </a>
+            }
+            <a routerLink="/profil/email-change" class="action-tile">
+              <span class="tile-icon" aria-hidden="true">@</span>
+              <span class="tile-text">
+                <strong>Adresse e-mail</strong>
+                <small>Modifier l'e-mail associé</small>
+              </span>
+              <span class="tile-chevron" aria-hidden="true">›</span>
+            </a>
+            <a routerLink="/profil/slug-change" class="action-tile">
+              <span class="tile-icon" aria-hidden="true">#</span>
+              <span class="tile-text">
+                <strong>Slug public</strong>
+                <small>#{{ user.slug }}</small>
+              </span>
+              <span class="tile-chevron" aria-hidden="true">›</span>
+            </a>
+            <a routerLink="/profil/visibility" class="action-tile">
+              <span class="tile-icon" aria-hidden="true">{{ user.isPublic ? '◉' : '◎' }}</span>
+              <span class="tile-text">
+                <strong>Visibilité du profil</strong>
+                <small>{{ user.isPublic ? 'Public' : 'Privé' }}</small>
+              </span>
+              <span class="tile-chevron" aria-hidden="true">›</span>
+            </a>
+            @if (!user.isVerified) {
+              <a routerLink="/check-email" class="action-tile action-tile-highlight">
+                <span class="tile-icon" aria-hidden="true">✓</span>
+                <span class="tile-text">
+                  <strong>Vérifier l'e-mail</strong>
+                  <small>Finalisez la création du compte</small>
+                </span>
+                <span class="tile-chevron" aria-hidden="true">›</span>
+              </a>
+            }
+          </div>
+        </section>
+
+        <section class="action-panel supporter-panel">
+          <header class="panel-header">
+            <div class="supporter-panel-header">
+              <div>
+                <h2>Soutenir le projet</h2>
+                <p>
+                  @if (user.supporterSince) {
+                    Merci de votre soutien depuis le {{ user.supporterSince | date:'dd/MM/yyyy' }}.
+                    @if (subscriptionLabel) {
+                      <span class="supporter-sub-tag">· {{ subscriptionLabel }}</span>
+                    }
+                  } @else {
+                    Un petit geste, un grand impact. Contribuez à faire vivre le projet.
+                  }
+                </p>
+              </div>
+              @if (user.supporterSince) {
+                <app-supporter-badge [since]="user.supporterSince" size="md"></app-supporter-badge>
+              }
+            </div>
+          </header>
+          <div class="supporter-actions">
+            <a routerLink="/donation" class="btn-primary">
+              @if (user.supporterSince) { Faire un nouveau don } @else { Faire un don }
+            </a>
+            @if (user.supporterSince) {
+              <a routerLink="/donation/history" class="btn-secondary">
+                Mes dons &amp; abonnements
+              </a>
+            }
+          </div>
+        </section>
+
+        <section class="action-panel danger-panel">
+          <header class="panel-header">
+            <div>
+              <h2>Zone sensible</h2>
+              <p>Actions qui modifient ou suppriment le compte.</p>
+            </div>
+          </header>
+          <div class="danger-actions">
+            <a routerLink="/profil/delete-account" class="btn-danger">
+              Supprimer le compte
+            </a>
+            <button type="button" class="btn-primary" (click)="logout()">
+              Déconnexion
+            </button>
+          </div>
+        </section>
+      </div>
+    </section>
+  }
+</main>

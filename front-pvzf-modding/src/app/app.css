@@ -1,0 +1,18 @@
+@import "tailwindcss";
+
+@layer components {
+  #base {
+    background-color: var(--surface-0);
+    color: var(--ink-strong);
+  }
+
+  .app-header {
+    background-color: var(--surface-raised);
+    border-bottom: 1px solid var(--border);
+    box-shadow: var(--shadow-xs);
+  }
+
+  .app-main {
+    background-color: var(--surface-0);
+  }
+}

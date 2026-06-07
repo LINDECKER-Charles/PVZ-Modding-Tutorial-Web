@@ -1,0 +1,129 @@
+<main class="action-shell" appReveal="stagger">
+  <a routerLink="/profil" class="action-back">
+    <span aria-hidden="true">←</span>
+    Retour au profil
+  </a>
+
+  <header class="action-hero action-hero-danger">
+    <p class="eyebrow">Zone sensible</p>
+    <h1 id="delete-title">Supprimer mon compte</h1>
+    <p class="action-lead">
+      Cette action est irréversible. Toutes vos données seront définitivement supprimées
+      et ne pourront pas être restaurées.
+    </p>
+  </header>
+
+  <!-- Étape 1 : confirmation textuelle -->
+  @if (!showPasswordModal) {
+    <section class="action-card action-card-danger" aria-labelledby="delete-title">
+      <header class="action-card-header">
+        <h2>Étape 1 — Confirmation</h2>
+        <p>
+          Pour confirmer que vous comprenez, tapez exactement
+          <strong>I want delete</strong> dans le champ ci-dessous.
+        </p>
+      </header>
+
+      <form (ngSubmit)="openPasswordModal()" #deleteForm="ngForm" class="action-form">
+        <div class="action-field">
+          <label for="confirmationText">Texte de confirmation</label>
+          <input
+            type="text"
+            id="confirmationText"
+            name="confirmationText"
+            [(ngModel)]="confirmationText"
+            required
+            placeholder='Tapez "I want delete"'
+            class="input-field"
+            autocomplete="off"
+            spellcheck="false"
+          />
+          @if (confirmationText && confirmationText !== 'I want delete') {
+            <span class="field-status field-status-danger">
+              <span class="dot" aria-hidden="true"></span>
+              Le texte doit être exactement "I want delete".
+            </span>
+          }
+          @if (confirmationText === 'I want delete') {
+            <span class="field-status field-status-success">
+              <span class="dot" aria-hidden="true"></span>
+              Texte confirmé. Vous pouvez continuer.
+            </span>
+          }
+        </div>
+
+        <div class="action-buttons">
+          <a routerLink="/profil" class="btn-secondary">Annuler</a>
+          <button
+            type="submit"
+            [disabled]="confirmationText !== 'I want delete'"
+            class="btn-danger"
+          >
+            Continuer
+          </button>
+        </div>
+      </form>
+    </section>
+  }
+
+  <!-- Étape 2 : ré-authentification -->
+  @if (showPasswordModal) {
+    <section class="action-card action-card-danger">
+      <header class="action-card-header">
+        <h2>Étape 2 — Authentification</h2>
+        <p>
+          Pour finaliser la suppression, confirmez votre identité avec votre e-mail et
+          votre mot de passe.
+        </p>
+      </header>
+
+      @if (error) {
+        <div class="action-alert action-alert-danger" role="alert">{{ error }}</div>
+      }
+
+      <form (ngSubmit)="confirmDeletion()" class="action-form">
+        <div class="action-field">
+          <label for="delete-email">E-mail</label>
+          <input
+            type="email"
+            id="delete-email"
+            [(ngModel)]="email"
+            name="email"
+            placeholder="yourmail@exemple.com"
+            class="input-field"
+            autocomplete="email"
+          />
+        </div>
+
+        <div class="action-field">
+          <label for="delete-password">Mot de passe</label>
+          <app-password-input
+            id="delete-password"
+            name="password"
+            [(ngModel)]="password"
+            [disabled]="isLoading"
+            autocomplete="current-password"
+          ></app-password-input>
+        </div>
+
+        <div class="action-buttons">
+          <button
+            type="button"
+            class="btn-secondary"
+            (click)="closePasswordModal()"
+          >
+            Retour
+          </button>
+          <button
+            type="button"
+            class="btn-danger"
+            [disabled]="!password || !email"
+            (click)="confirmDeletion()"
+          >
+            Supprimer définitivement
+          </button>
+        </div>
+      </form>
+    </section>
+  }
+</main>

@@ -1,0 +1,43 @@
+<article
+  class="kpi-card"
+  [class.accent-violet]="accent === 'violet'"
+  [class.accent-emerald]="accent === 'emerald'"
+  [class.accent-amber]="accent === 'amber'"
+  [class.accent-rose]="accent === 'rose'"
+>
+  <div class="kpi-header">
+    <p>{{ title }}</p>
+    <span class="kpi-icon" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        @switch (icon) {
+          @case ('users') {
+            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+            <circle cx="9" cy="7" r="4" />
+            <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
+            <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+          }
+          @case ('verified') {
+            <path d="M9 12l2 2 4-4" />
+            <path d="M21 12c0 4.97-4.03 9-9 9s-9-4.03-9-9 4.03-9 9-9c2.39 0 4.56.93 6.18 2.45" />
+          }
+          @case ('banned') {
+            <circle cx="12" cy="12" r="10" />
+            <line x1="4.93" y1="4.93" x2="19.07" y2="19.07" />
+          }
+          @case ('admin') {
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+            <path d="m9 12 2 2 4-4" />
+          }
+          @default {
+            <path d="M3 3v18h18" />
+            <path d="M18.7 8 12 14.7l-4-4L5.3 13.3" />
+          }
+        }
+      </svg>
+    </span>
+  </div>
+  <strong>{{ value }}</strong>
+  @if (hint) {
+    <small>{{ hint }}</small>
+  }
+</article>

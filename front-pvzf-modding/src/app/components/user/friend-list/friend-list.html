@@ -1,0 +1,275 @@
+<section class="friend-shell" appReveal="stagger">
+
+  <header class="friend-hero">
+    <div class="hero-copy">
+      <p class="eyebrow">Social</p>
+      <h1 class="hero-title">Relations</h1>
+      <p class="hero-lead">
+        Gérez vos amis, vos demandes entrantes et sortantes.
+      </p>
+      @if (loading()) {
+        <p class="hero-loading" aria-live="polite">
+          <span class="spinner" aria-hidden="true"></span>
+          Chargement des relations...
+        </p>
+      }
+    </div>
+
+    <div class="hero-stats">
+      <article class="stat-card">
+        <small>Amis</small>
+        @if (!loading()) {
+          <strong>{{ friends().length }}</strong>
+        } @else {
+          <span class="skeleton skeleton-stat" aria-hidden="true"></span>
+        }
+      </article>
+      <article class="stat-card stat-card-accent">
+        <small>Demandes reçues</small>
+        @if (!loading()) {
+          <strong>{{ pendingReceivedCount() }}</strong>
+        } @else {
+          <span class="skeleton skeleton-stat" aria-hidden="true"></span>
+        }
+      </article>
+      <article class="stat-card">
+        <small>Demandes envoyées</small>
+        @if (!loading()) {
+          <strong>{{ pendingSentCount() }}</strong>
+        } @else {
+          <span class="skeleton skeleton-stat" aria-hidden="true"></span>
+        }
+      </article>
+    </div>
+  </header>
+
+  <section class="add-friend-bar">
+    <div class="add-friend-copy">
+      <h2>Ajouter un ami</h2>
+      <p>Envoyez une demande à partir du slug public de votre contact.</p>
+    </div>
+    <div class="add-friend-form">
+      <label class="search-field">
+        <span class="field-icon" aria-hidden="true">#</span>
+        <input
+          type="text"
+          class="friend-input"
+          placeholder="slug-de-votre-ami"
+          autocomplete="off"
+          spellcheck="false"
+          [value]="friendSlug()"
+          [disabled]="loading()"
+          (input)="onFriendSlugInput($event)"
+          (keydown.enter)="sendRequest()"
+        />
+      </label>
+      <button
+        type="button"
+        class="primary-btn add-btn"
+        [disabled]="sendingRequest() || loading()"
+        (click)="sendRequest()"
+      >
+        @if (sendingRequest()) {
+          <span class="spinner" aria-hidden="true"></span>
+          Envoi...
+        } @else {
+          Envoyer la demande
+        }
+      </button>
+    </div>
+  </section>
+
+  <div class="friend-layout">
+
+    <main class="friend-main">
+      <section class="friend-panel friend-main-panel">
+        <div class="panel-header">
+          <div class="panel-title">
+            <h2>Liste d'amis</h2>
+            <p class="panel-sub">Vos relations acceptées.</p>
+          </div>
+          @if (!loading()) {
+            <span class="panel-count">{{ friends().length }}</span>
+          } @else {
+            <span class="skeleton skeleton-count" aria-hidden="true"></span>
+          }
+        </div>
+
+        @if (loading()) {
+          <div class="friend-list-main" aria-busy="true">
+            <div class="skeleton skeleton-item skeleton-item-lg" aria-hidden="true"></div>
+            <div class="skeleton skeleton-item skeleton-item-lg" aria-hidden="true"></div>
+            <div class="skeleton skeleton-item skeleton-item-lg" aria-hidden="true"></div>
+            <div class="skeleton skeleton-item skeleton-item-lg" aria-hidden="true"></div>
+          </div>
+        } @else if (friends().length === 0) {
+          <div class="empty-state">
+            <p class="empty-title">Aucun ami pour le moment</p>
+            <p class="empty-hint">Ajoutez vos premiers amis en utilisant le formulaire ci-dessus.</p>
+          </div>
+        } @else {
+          <div class="friend-list-main">
+            @for (friend of friends(); track friend.slug) {
+              <article class="friend-row">
+                <span class="avatar-initial" aria-hidden="true">
+                  {{ getDisplayName(friend).charAt(0).toUpperCase() }}
+                </span>
+                <div class="friend-row-left">
+                  <div class="friend-row-heading">
+                    <a class="username" [routerLink]="['/profil', friend.slug]">{{ getDisplayName(friend) }}</a>
+                    <app-supporter-badge [since]="friend.supporterSince"></app-supporter-badge>
+                  </div>
+                  <span class="email">#{{ friend.slug }}</span>
+                </div>
+
+                <div class="actions">
+                  <button
+                    type="button"
+                    class="danger-btn compact-btn"
+                    (click)="removeFriend(friend.slug)"
+                  >
+                    Supprimer
+                  </button>
+                </div>
+              </article>
+            }
+          </div>
+        }
+      </section>
+    </main>
+
+    <aside class="friend-sidebar">
+
+      <section class="friend-panel">
+        <div class="panel-header">
+          <div class="panel-title">
+            <h2>Demandes reçues</h2>
+            <p class="panel-sub">En attente de votre réponse.</p>
+          </div>
+          @if (!loading()) {
+            <span
+              class="panel-count"
+              [class.panel-count-active]="pendingReceivedCount() > 0"
+            >
+              {{ pendingReceivedCount() }}
+            </span>
+          } @else {
+            <span class="skeleton skeleton-count" aria-hidden="true"></span>
+          }
+        </div>
+
+        @if (loading()) {
+          <div class="panel-list" aria-busy="true">
+            <div class="skeleton skeleton-item" aria-hidden="true"></div>
+            <div class="skeleton skeleton-item" aria-hidden="true"></div>
+          </div>
+        } @else if (pendingReceivedCount() === 0) {
+          <p class="empty">Aucune demande reçue.</p>
+        } @else {
+          <div class="panel-list">
+            @for (request of receivedRequests(); track request.requestSenderId + '-' + request.requestGetterId) {
+              @if (request.isAccepted != true) {
+                <article class="sidebar-item">
+                  <span class="avatar-initial avatar-initial-sm" aria-hidden="true">
+                    {{ getDisplayName(request.requestSender).charAt(0).toUpperCase() }}
+                  </span>
+                  <div class="user-text">
+                    <div class="friend-row-heading">
+                      <span class="username">{{ getDisplayName(request.requestSender) }}</span>
+                      <app-supporter-badge [since]="request.requestSender?.supporterSince"></app-supporter-badge>
+                    </div>
+                    <span class="email">#{{ request.requestSender?.slug }}</span>
+                  </div>
+
+                  <div class="actions">
+                    <button
+                      type="button"
+                      class="primary-btn compact-btn"
+                      (click)="acceptRequest(getSenderSlug(request))"
+                    >
+                      Accepter
+                    </button>
+                    <button
+                      type="button"
+                      class="danger-btn compact-btn"
+                      (click)="rejectRequest(getSenderSlug(request))"
+                    >
+                      Refuser
+                    </button>
+                  </div>
+                </article>
+              }
+            }
+          </div>
+        }
+      </section>
+
+      <section class="friend-panel">
+        <div class="panel-header">
+          <div class="panel-title">
+            <h2>Demandes envoyées</h2>
+            <p class="panel-sub">En attente chez vos contacts.</p>
+          </div>
+          @if (!loading()) {
+            <span class="panel-count">{{ pendingSentCount() }}</span>
+          } @else {
+            <span class="skeleton skeleton-count" aria-hidden="true"></span>
+          }
+        </div>
+
+        @if (loading()) {
+          <div class="panel-list" aria-busy="true">
+            <div class="skeleton skeleton-item" aria-hidden="true"></div>
+            <div class="skeleton skeleton-item" aria-hidden="true"></div>
+          </div>
+        } @else if (pendingSentCount() === 0) {
+          <p class="empty">Aucune demande envoyée.</p>
+        } @else {
+          <div class="panel-list">
+            @for (request of sentRequests(); track request.requestSenderId + '-' + request.requestGetterId) {
+              @if (request.isAccepted != true) {
+                <article class="sidebar-item">
+                  <span class="avatar-initial avatar-initial-sm" aria-hidden="true">
+                    {{ getDisplayName(request.requestGetter).charAt(0).toUpperCase() }}
+                  </span>
+                  <div class="user-text">
+                    <div class="friend-row-heading">
+                      <span class="username">{{ getDisplayName(request.requestGetter) }}</span>
+                      <app-supporter-badge [since]="request.requestGetter?.supporterSince"></app-supporter-badge>
+                    </div>
+                    <span class="email">#{{ request.requestGetter?.slug }}</span>
+                  </div>
+
+                  <div class="actions">
+                    @if (request.isAccepted === null) {
+                      <button
+                        type="button"
+                        class="danger-btn compact-btn"
+                        (click)="cancelRequest(getGetterSlug(request))"
+                      >
+                        Annuler
+                      </button>
+                    }
+
+                    @if (request.isAccepted === false) {
+                      <span class="status refused">Refusée</span>
+                      <button
+                        type="button"
+                        class="danger-btn compact-btn"
+                        (click)="cancelRequest(getGetterSlug(request))"
+                      >
+                        Supprimer
+                      </button>
+                    }
+                  </div>
+                </article>
+              }
+            }
+          </div>
+        }
+      </section>
+
+    </aside>
+
+  </div>
+</section>

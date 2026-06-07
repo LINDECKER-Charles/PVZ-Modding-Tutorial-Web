@@ -1,0 +1,38 @@
+<main id="main-content" class="action-shell" appReveal="stagger">
+  <header class="action-hero">
+    <p class="eyebrow">Vérification</p>
+    <h1 id="verify-title">Vérification de l'e-mail</h1>
+    <p class="action-lead">
+      Nous validons le lien présent dans votre e-mail de confirmation.
+    </p>
+  </header>
+
+  @if (loading) {
+    <section class="action-result action-result-loading" aria-live="polite">
+      <span class="action-result-icon" aria-hidden="true"></span>
+      <h2>Vérification en cours...</h2>
+      <p>Patientez pendant que nous validons votre lien.</p>
+    </section>
+  }
+
+  @if (!loading && successMessage) {
+    <section class="action-result action-result-success" role="status">
+      <span class="action-result-icon" aria-hidden="true">✓</span>
+      <h2>{{ successMessage }}</h2>
+      <p>
+        Votre adresse e-mail a été vérifiée avec succès.
+        Vous pouvez maintenant accéder à votre compte.
+      </p>
+      <a routerLink="/login" class="btn-primary">Aller à la connexion</a>
+    </section>
+  }
+
+  @if (!loading && errorMessage) {
+    <section class="action-result action-result-danger" role="alert">
+      <span class="action-result-icon" aria-hidden="true">✕</span>
+      <h2>{{ errorMessage }}</h2>
+      <p>Le lien de vérification est invalide ou a expiré.</p>
+      <a routerLink="/check-email" class="btn-secondary">Renvoyer un nouveau lien</a>
+    </section>
+  }
+</main>

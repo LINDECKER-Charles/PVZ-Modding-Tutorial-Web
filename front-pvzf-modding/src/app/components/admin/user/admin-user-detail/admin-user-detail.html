@@ -1,0 +1,175 @@
+<main class="admin-user-page" aria-labelledby="admin-user-title" appReveal="stagger">
+  <a class="back-link" routerLink="/admin/users">
+    <span aria-hidden="true">←</span>
+    Retour a la liste des utilisateurs
+  </a>
+
+  <header class="page-header">
+    <div>
+      <p class="eyebrow">Fiche detaillee</p>
+      <h1 id="admin-user-title">Profil utilisateur administrateur</h1>
+      <p class="hero-lead">Gestion du compte et actions de moderation.</p>
+    </div>
+    <a class="btn-secondary" routerLink="/admin/users">Liste des utilisateurs</a>
+  </header>
+
+  @if (error) {
+    <div class="state-alert state-alert-danger" role="alert">{{ error }}</div>
+  }
+
+  @if (loading) {
+    <section class="loading-shell" aria-live="polite">
+      <div class="spinner" aria-hidden="true"></div>
+      <p>Chargement du profil en cours...</p>
+      <div class="skeleton-grid">
+        <div class="skeleton-card"></div>
+        <div class="skeleton-card"></div>
+        <div class="skeleton-card"></div>
+      </div>
+    </section>
+  }
+
+  @if (!loading && user) {
+    <section class="profile-grid">
+      <article class="panel profile-panel">
+        <img
+          class="profile-image"
+          [src]="userImage ? userImage : 'https://placehold.co/160x160'"
+          alt="Avatar utilisateur"
+        >
+        <div class="profile-body">
+          <p class="name">{{ user.username }}</p>
+          <p class="mail">{{ user.email }}</p>
+          <span
+            class="role-chip"
+            [attr.data-role]="user.role"
+          >
+            {{ user.role }}
+          </span>
+
+          <div class="meta-grid">
+            <div class="meta-item">
+              <small>Statut</small>
+              <strong [class.text-danger]="user.role === 'BANNED'">
+                {{ user.role === 'BANNED' ? 'Banni' : 'Actif' }}
+              </strong>
+            </div>
+            <div class="meta-item">
+              <small>Verification</small>
+              <strong>{{ user.isVerified ? 'Verifie' : 'Non verifie' }}</strong>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <article class="panel actions-panel">
+        <header class="panel-header">
+          <h2>Actions de moderation</h2>
+          <p>Operations sensibles sur le compte utilisateur.</p>
+        </header>
+
+        <div class="quick-actions">
+          <button
+            class="btn-secondary"
+            type="button"
+            [disabled]="!canModerate"
+            [title]="canModerate ? '' : 'Action interdite sur un utilisateur de rang égal ou supérieur.'"
+            (click)="banUnban(user.role !== 'BANNED')"
+          >
+            {{ user.role === 'BANNED' ? "Debannir l'utilisateur" : "Bannir l'utilisateur" }}
+          </button>
+          <button
+            class="btn-danger"
+            type="button"
+            [disabled]="!canModerate"
+            [title]="canModerate ? '' : 'Action interdite sur un utilisateur de rang égal ou supérieur.'"
+            (click)="delete()"
+          >
+            Supprimer le compte
+          </button>
+
+          @if (isSuperAdmin()) {
+            @if (isTargetUser) {
+              <button
+                class="btn-primary"
+                type="button"
+                (click)="changeRole('ADMIN')"
+              >
+                Promouvoir ADMIN
+              </button>
+            }
+            @if (isTargetAdmin) {
+              <button
+                class="btn-secondary"
+                type="button"
+                (click)="changeRole('USER')"
+              >
+                Rétrograder en USER
+              </button>
+            }
+          }
+        </div>
+      </article>
+    </section>
+
+    <section class="panel logs-panel">
+      <header class="panel-header logs-header">
+        <div>
+          <h2>Actions récentes</h2>
+          <p>
+            {{ recentActions.length }} dernière(s) entrée(s) enregistrée(s) pour cet utilisateur.
+          </p>
+        </div>
+        @if (user.id != null) {
+          <a
+            class="btn-secondary btn-compact"
+            [routerLink]="['/admin/audit-logs']"
+            [queryParams]="{ userId: user.id }"
+          >
+            Voir tout
+          </a>
+        }
+      </header>
+
+      @if (logsError) {
+        <div class="state-alert state-alert-danger" role="alert">{{ logsError }}</div>
+      }
+
+      @if (logsLoading) {
+        <div class="state-alert" aria-live="polite">
+          <span class="spinner-inline" aria-hidden="true"></span>
+          Chargement des actions...
+        </div>
+      }
+
+      @if (!logsLoading && recentActions.length) {
+        <div class="logs-table" role="table" aria-label="Actions récentes">
+          <div class="logs-row logs-row-head" role="row">
+            <span role="columnheader">Horodatage (UTC)</span>
+            <span role="columnheader">Action</span>
+            <span role="columnheader">Méthode</span>
+            <span role="columnheader">Chemin</span>
+            <span role="columnheader">Statut</span>
+            <span role="columnheader">IP</span>
+          </div>
+          @for (e of recentActions; track $index) {
+            <div class="logs-row" role="row">
+              <span class="logs-ts" role="cell">{{ e.ts | date:'yyyy-MM-dd HH:mm:ss' : 'UTC' }}</span>
+              <span class="logs-action" role="cell">{{ e.action }}</span>
+              <span class="method-badge" [attr.data-method]="e.method" role="cell">{{ e.method || '—' }}</span>
+              <span class="logs-path" role="cell">{{ e.path || '—' }}</span>
+              <span class="status-pill" [ngClass]="statusClass(e.status)" role="cell">{{ e.status ?? '—' }}</span>
+              <span class="logs-ip" role="cell">{{ e.ip || '—' }}</span>
+            </div>
+          }
+        </div>
+      }
+
+      @if (!logsLoading && !recentActions.length && !logsError) {
+        <div class="empty-state">
+          <p>Aucune action enregistrée pour cet utilisateur.</p>
+        </div>
+      }
+    </section>
+  }
+</main>

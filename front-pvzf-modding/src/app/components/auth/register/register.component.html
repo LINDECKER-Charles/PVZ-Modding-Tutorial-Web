@@ -1,0 +1,119 @@
+<main id="main-content" class="action-shell" appReveal="stagger">
+  <header class="action-hero">
+    <p class="eyebrow">Authentification</p>
+    <h1 id="register-title">Créer un compte</h1>
+    <p class="action-lead">
+      Renseignez vos informations pour accéder à l'application.
+    </p>
+  </header>
+
+  <section class="action-card" aria-labelledby="register-title">
+    @if (errorMessage) {
+      <div class="action-alert action-alert-danger" role="alert">{{ errorMessage }}</div>
+    }
+
+    <form
+      name="registerForm"
+      aria-labelledby="register-title"
+      (ngSubmit)="onSubmit()"
+      #registerForm="ngForm"
+      class="action-form"
+    >
+      <div class="action-field">
+        <label for="username">Nom d'utilisateur</label>
+        <input
+          type="text"
+          id="username"
+          name="username"
+          class="input-field"
+          [disabled]="isLoading"
+          [(ngModel)]="username"
+          required
+          placeholder="ex. pseudo123"
+          autocomplete="username"
+        />
+      </div>
+
+      <div class="action-field">
+        <label for="email">Adresse e-mail</label>
+        <input
+          type="email"
+          id="email"
+          name="email"
+          class="input-field"
+          [disabled]="isLoading"
+          [(ngModel)]="email"
+          required
+          placeholder="your.email@exemple.com"
+          autocomplete="email"
+        />
+      </div>
+
+      <div class="action-field">
+        <label for="password">Mot de passe</label>
+        <app-password-input
+          id="password"
+          name="password"
+          [(ngModel)]="password"
+          [disabled]="isLoading"
+          [required]="true"
+          autocomplete="new-password"
+        ></app-password-input>
+
+        <ul class="password-checklist" aria-label="Critères du mot de passe">
+          @for (requirement of passwordRequirements; track requirement.key) {
+            <li
+              class="field-status"
+              [class.field-status-success]="requirement.met"
+              [class.field-status-muted]="!requirement.met"
+            >
+              <span class="check-icon" aria-hidden="true">{{ requirement.met ? '✓' : '○' }}</span>
+              <span>{{ requirement.label }}</span>
+            </li>
+          }
+        </ul>
+      </div>
+
+      <div class="action-field">
+        <label for="passwordConfirm">Confirmer le mot de passe</label>
+        <app-password-input
+          id="passwordConfirm"
+          name="passwordConfirm"
+          [(ngModel)]="passwordConfirm"
+          [disabled]="isLoading"
+          [required]="true"
+          autocomplete="new-password"
+        ></app-password-input>
+
+        @if (password && passwordConfirm) {
+          @if (password === passwordConfirm) {
+            <span class="field-status field-status-success">
+              <span class="dot" aria-hidden="true"></span>
+              Les mots de passe correspondent.
+            </span>
+          } @else {
+            <span class="field-status field-status-danger">
+              <span class="dot" aria-hidden="true"></span>
+              Les mots de passe ne correspondent pas.
+            </span>
+          }
+        }
+      </div>
+
+      <button
+        class="btn-primary"
+        type="submit"
+        [disabled]="registerForm.invalid || isLoading || !isPasswordValid || !passwordsMatch"
+      >
+        Créer un compte
+        @if (isLoading) {
+          <span class="action-spinner" aria-hidden="true"></span>
+        }
+      </button>
+    </form>
+
+    <nav class="action-footer-links" aria-label="Liens d'authentification">
+      <a routerLink="/login">Déjà inscrit ? Se connecter</a>
+    </nav>
+  </section>
+</main>

@@ -1,0 +1,437 @@
+@layer components {
+  /* =====================================================
+     Shared shell for user action / form pages
+     (edit-email, edit-name, edit-password, delete-account, ...)
+  ===================================================== */
+  .action-shell {
+    width: 100%;
+    margin-inline: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    padding: clamp(1rem, 2vw, 2rem);
+    max-width: 38rem;
+  }
+
+  .action-shell-wide {
+    max-width: 52rem;
+  }
+
+  /* Back link */
+  .action-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    width: fit-content;
+    font-size: 0.85rem;
+    color: var(--ink-muted);
+    cursor: pointer;
+    transition:
+      color var(--duration-base) var(--ease-out),
+      gap var(--duration-base) var(--ease-out);
+  }
+
+  .action-back:hover {
+    color: var(--accent-strong);
+    gap: 0.6rem;
+  }
+
+  /* Hero */
+  .action-hero {
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    padding: clamp(1.25rem, 2.5vw, 2rem);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-xl);
+    background: var(--gradient-panel);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .action-hero::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background:
+      radial-gradient(circle at 0% 0%, var(--accent-soft), transparent 45%),
+      radial-gradient(circle at 100% 100%, var(--secondary-soft), transparent 40%);
+    opacity: 0.5;
+  }
+
+  .action-hero > * {
+    position: relative;
+    z-index: 1;
+  }
+
+  .action-hero .eyebrow {
+    margin: 0;
+  }
+
+  .action-hero h1 {
+    margin: 0;
+    font-size: clamp(1.5rem, 3vw, 2rem);
+    font-weight: 600;
+    line-height: 1.15;
+    color: var(--ink-strong);
+  }
+
+  .action-hero .action-lead {
+    margin: 0.25rem 0 0;
+    font-size: 0.95rem;
+    max-width: 38rem;
+    color: var(--ink);
+  }
+
+  /* Danger hero variant */
+  .action-hero-danger {
+    background: linear-gradient(180deg, var(--danger-bg), var(--surface-2) 70%);
+    border-color: var(--danger-border);
+  }
+
+  .action-hero-danger h1 {
+    color: var(--danger);
+  }
+
+  .action-hero-danger::before {
+    opacity: 0;
+  }
+
+  /* Card */
+  .action-card {
+    display: flex;
+    flex-direction: column;
+    gap: 1.15rem;
+    padding: clamp(1.25rem, 2.5vw, 1.75rem);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    background: var(--surface-2);
+    box-shadow: var(--shadow-xs);
+  }
+
+  .action-card-danger {
+    border-color: var(--danger-border);
+  }
+
+  .action-card-header {
+    padding-bottom: 0.75rem;
+    border-bottom: 1px solid var(--divider);
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+  }
+
+  .action-card-header h2 {
+    margin: 0;
+    font-size: 1.05rem;
+    font-weight: 600;
+    color: var(--ink-strong);
+  }
+
+  .action-card-header p {
+    margin: 0;
+    font-size: 0.85rem;
+    color: var(--ink-muted);
+  }
+
+  /* Form */
+  .action-form {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .action-field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    position: relative;
+  }
+
+  .action-field label {
+    font-size: 0.85rem;
+    font-weight: 500;
+    color: var(--ink);
+  }
+
+  .action-field-hint {
+    font-size: 0.78rem;
+    color: var(--ink-muted);
+  }
+
+  /* Inline field status (validation) */
+  .field-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.8rem;
+    margin-top: 0.15rem;
+  }
+
+  .field-status .dot {
+    display: inline-block;
+    width: 6px;
+    height: 6px;
+    border-radius: var(--radius-pill);
+    background: currentColor;
+  }
+
+  .field-status-success {
+    color: var(--success);
+  }
+
+  .field-status-danger {
+    color: var(--danger);
+  }
+
+  .field-status-muted {
+    color: var(--ink-muted);
+  }
+
+  /* Live password requirements checklist */
+  .password-checklist {
+    list-style: none;
+    margin: 0.35rem 0 0;
+    padding: 0;
+    display: grid;
+    gap: 0.25rem;
+  }
+
+  .password-checklist .field-status {
+    transition: color var(--duration-base) var(--ease-out);
+  }
+
+  .password-checklist .check-icon {
+    display: inline-flex;
+    width: 1rem;
+    justify-content: center;
+    font-weight: 600;
+  }
+
+  /* Alerts */
+  .action-alert {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.6rem;
+    padding: 0.65rem 0.85rem;
+    font-size: 0.88rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    background: var(--surface-1);
+    color: var(--ink);
+  }
+
+  .action-alert-danger {
+    border-color: var(--danger-border);
+    background: var(--danger-bg);
+    color: var(--danger);
+  }
+
+  .action-alert-success {
+    border-color: var(--success-border);
+    background: var(--success-bg);
+    color: var(--success);
+  }
+
+  /* Buttons row */
+  .action-buttons {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  @media (min-width: 640px) {
+    .action-buttons {
+      flex-direction: row;
+    }
+
+    .action-buttons > * {
+      flex: 1;
+    }
+  }
+
+  .action-buttons > .btn-primary,
+  .action-buttons > .btn-secondary,
+  .action-buttons > .btn-danger {
+    cursor: pointer;
+  }
+
+  /* Password field: input + visibility toggle wrapped together so the button is
+     perfectly centered regardless of label / hint / status around it. */
+  .input-wrap {
+    position: relative;
+    display: flex;
+    align-items: stretch;
+    width: 100%;
+  }
+
+  .input-wrap > .input-field {
+    flex: 1 1 auto;
+    width: 100%;
+    padding-right: 2.75rem;
+  }
+
+  /* Inline loading button spinner */
+  .action-spinner {
+    display: inline-block;
+    width: 1rem;
+    height: 1rem;
+    border-radius: 50%;
+    border: 2px solid currentColor;
+    border-top-color: transparent;
+    animation: action-spin 0.8s linear infinite;
+    margin-left: 0.4rem;
+    vertical-align: -2px;
+  }
+
+  /* =====================================================
+     Result block (final success / failure screens)
+  ===================================================== */
+  .action-result {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.85rem;
+    padding: 1.75rem 1.25rem;
+    text-align: center;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    background: var(--surface-2);
+    box-shadow: var(--shadow-xs);
+  }
+
+  .action-result-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 3rem;
+    height: 3rem;
+    border-radius: 50%;
+    font-size: 1.3rem;
+    font-weight: 700;
+    line-height: 1;
+  }
+
+  .action-result h2 {
+    margin: 0;
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: var(--ink-strong);
+  }
+
+  .action-result p {
+    margin: 0;
+    font-size: 0.9rem;
+    color: var(--ink);
+    max-width: 30rem;
+  }
+
+  .action-result-success {
+    border-color: var(--success-border);
+    background: linear-gradient(180deg, var(--success-bg), var(--surface-2) 70%);
+  }
+
+  .action-result-success .action-result-icon {
+    background: var(--success);
+    color: var(--ink-inverse);
+  }
+
+  .action-result-danger {
+    border-color: var(--danger-border);
+    background: linear-gradient(180deg, var(--danger-bg), var(--surface-2) 70%);
+  }
+
+  .action-result-danger .action-result-icon {
+    background: var(--danger);
+    color: var(--ink-inverse);
+  }
+
+  .action-result-loading {
+    border-color: var(--border);
+    background: var(--surface-2);
+  }
+
+  .action-result-loading .action-result-icon {
+    background: var(--accent-soft);
+    color: var(--accent-strong);
+    position: relative;
+  }
+
+  .action-result-loading .action-result-icon::before {
+    content: "";
+    position: absolute;
+    inset: 6px;
+    border-radius: 50%;
+    border: 3px solid var(--accent-strong);
+    border-top-color: transparent;
+    animation: action-spin 0.8s linear infinite;
+  }
+
+  /* =====================================================
+     Brand block (shown atop auth pages)
+  ===================================================== */
+  .auth-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.65rem;
+    padding: 0.35rem 0.65rem 0.35rem 0.4rem;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    box-shadow: var(--shadow-xs);
+    width: fit-content;
+    font-size: 0.8rem;
+    font-weight: 500;
+    color: var(--ink);
+    margin: 0 0 0.25rem;
+  }
+
+  .auth-brand-mark {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.5rem;
+    height: 1.5rem;
+    border-radius: 50%;
+    background: var(--gradient-accent);
+    color: var(--ink-inverse);
+    font-weight: 700;
+    font-size: 0.75rem;
+  }
+
+  /* Split actions row (left-aligned vs right-aligned links inside a card) */
+  .action-footer-links {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--divider);
+    font-size: 0.85rem;
+    text-align: center;
+  }
+
+  @media (min-width: 520px) {
+    .action-footer-links {
+      flex-direction: row;
+      justify-content: space-between;
+      text-align: left;
+    }
+  }
+
+  .action-footer-links a {
+    color: var(--ink-muted);
+    transition: color var(--duration-base) var(--ease-out);
+  }
+
+  .action-footer-links a:hover {
+    color: var(--accent-strong);
+  }
+
+  @keyframes action-spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+}

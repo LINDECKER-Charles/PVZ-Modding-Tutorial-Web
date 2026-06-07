@@ -1,0 +1,153 @@
+import {ChangeDetectorRef, Component, computed, inject, OnInit, signal} from '@angular/core';
+import { firstValueFrom } from 'rxjs';
+import { FriendRequestService } from '../../../services/request/user/friend-request';
+import { FriendRequestDto, ServiceResult, UserPreview } from '../../../models/user/friend.model';
+import {ToastService} from '../../../services/toaster/toast.service';
+import { RevealDirective } from '../../../directives/reveal.directive';
+import { ValidationService } from '../../../services/utils/validation.service';
+import { RouterLink } from '@angular/router';
+import { SupporterBadgeComponent } from '../../shared/supporter-badge/supporter-badge.component';
+
+
+@Component({
+  selector: 'app-friend-list',
+  standalone: true,
+  imports: [RevealDirective, RouterLink, SupporterBadgeComponent],
+  templateUrl: './friend-list.html',
+  styleUrl: './friend-list.css',
+})
+export class FriendList implements OnInit {
+
+  private friendRequestService = inject(FriendRequestService);
+  private cdr = inject(ChangeDetectorRef);
+  private toaster = inject(ToastService);
+  private validation = inject(ValidationService);
+
+  public friends = signal<UserPreview[]>([]);
+  public receivedRequests = signal<FriendRequestDto[]>([]);
+  public sentRequests = signal<FriendRequestDto[]>([]);
+
+  public loading = signal<boolean>(false);
+  public sendingRequest = signal<boolean>(false);
+
+  public friendSlug = signal<string>('');
+
+  async ngOnInit(): Promise<void> {
+    await this.loadAll();
+  }
+
+  public async loadAll(): Promise<void> {
+    this.loading.set(true);
+
+    try {
+      const [friends, received, sent] = await Promise.all([
+        firstValueFrom(this.friendRequestService.getFriends()),
+        firstValueFrom(this.friendRequestService.getReceivedRequests()),
+        firstValueFrom(this.friendRequestService.getSentRequests()),
+      ]);
+
+      this.friends.set(friends);
+      this.receivedRequests.set(received);
+      this.sentRequests.set(sent);
+    } catch (error: any) {
+      console.error(error);
+      this.toaster.error(error?.error?.message ?? 'Impossible de charger les relations.');
+    } finally {
+      this.loading.set(false);
+      this.cdr.markForCheck();
+    }
+  }
+
+  public onFriendSlugInput(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    this.friendSlug.set(input.value.trim().toLowerCase());
+  }
+
+  public async sendRequest(): Promise<void> {
+    const slug = this.friendSlug().trim().toLowerCase();
+
+    if (!slug) {
+      this.toaster.error('Veuillez renseigner un slug.');
+      return;
+    }
+
+    if (!this.validation.validSlug(slug)) {
+      this.toaster.error('Slug invalide (3-30 caractères, a-z, 0-9, tirets).');
+      return;
+    }
+
+    this.sendingRequest.set(true);
+
+    try {
+      const result: ServiceResult = await firstValueFrom(
+        this.friendRequestService.sendRequest(slug)
+      );
+
+      this.toaster.success(result.message);
+      this.friendSlug.set('');
+      await this.loadAll();
+    } catch (error: any) {
+      console.error(error);
+      this.toaster.error(error?.error?.message ?? 'Impossible d’envoyer la demande.');
+    } finally {
+      this.sendingRequest.set(false);
+      this.cdr.markForCheck();
+    }
+  }
+
+  public async acceptRequest(slug: string): Promise<void> {
+    await this.executeAction(() => this.friendRequestService.acceptRequest(slug));
+  }
+
+  public async rejectRequest(slug: string): Promise<void> {
+    await this.executeAction(() => this.friendRequestService.rejectRequest(slug));
+  }
+
+  public async cancelRequest(slug: string): Promise<void> {
+    await this.executeAction(() => this.friendRequestService.cancelRequest(slug));
+  }
+
+  public async removeFriend(slug: string): Promise<void> {
+    await this.executeAction(() => this.friendRequestService.removeFriend(slug));
+  }
+
+  private async executeAction(action: () => any): Promise<void> {
+    try {
+      const result: ServiceResult = await firstValueFrom(action());
+      this.toaster.success(result.message);
+      await this.loadAll();
+    } catch (error: any) {
+      console.error(error);
+      this.toaster.error(error?.error?.message ?? 'Une erreur est survenue.');
+    }
+  }
+
+  public getSenderSlug(request: FriendRequestDto): string {
+    return request.requestSender?.slug ?? '';
+  }
+
+  public getGetterSlug(request: FriendRequestDto): string {
+    return request.requestGetter?.slug ?? '';
+  }
+
+  public getDisplayName(user?: UserPreview): string {
+    if (!user) return 'Utilisateur inconnu';
+    return user.username?.trim() || user.slug;
+  }
+
+  public pendingReceivedRequests = computed(() =>
+    this.receivedRequests().filter(request => request.isAccepted === null)
+  );
+
+  public pendingSentRequests = computed(() =>
+    this.sentRequests().filter(request => request.isAccepted === null)
+  );
+
+  public pendingReceivedCount = computed(() =>
+    this.pendingReceivedRequests().length
+  );
+
+  public pendingSentCount = computed(() =>
+    this.pendingSentRequests().length
+  );
+}

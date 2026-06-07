@@ -1,0 +1,26 @@
+@import "tailwindcss";
+
+@layer components {
+  .panel {
+    @apply p-4 md:p-5 flex flex-col gap-4;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    background: var(--surface-2);
+    box-shadow: var(--shadow-xs);
+  }
+
+  .panel header {
+    @apply pb-3;
+    border-bottom: 1px solid var(--divider);
+  }
+
+  .panel header h2 {
+    @apply text-lg font-semibold leading-tight;
+    color: var(--ink-strong);
+  }
+
+  .panel header p {
+    @apply text-sm mt-1;
+    color: var(--ink-muted);
+  }
+}

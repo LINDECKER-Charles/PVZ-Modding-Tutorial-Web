@@ -1,0 +1,120 @@
+import { CommonModule } from '@angular/common';
+import { Component, inject, signal } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { RouterModule } from '@angular/router';
+import { firstValueFrom } from 'rxjs';
+
+import { DonationService } from '../../../services/request/payment/donation.service';
+import { AuthService } from '../../../services/request/auth.service';
+import { ToastService } from '../../../services/toaster/toast.service';
+import { RevealDirective } from '../../../directives/reveal.directive';
+import { DonationType } from '../../../models/payment/donation.model';
+
+interface Preset {
+  amount: number;
+  highlight?: boolean;
+}
+
+@Component({
+  selector: 'app-donation',
+  standalone: true,
+  imports: [CommonModule, FormsModule, RouterModule, RevealDirective],
+  templateUrl: './donation.component.html',
+  styleUrl: './donation.component.css',
+})
+export class DonationComponent {
+  public type = signal<DonationType>('oneshot');
+  public amount = signal<number>(5);
+  public email = signal<string>('');
+  public isLoading = signal<boolean>(false);
+
+  private donationService = inject(DonationService);
+  private authService = inject(AuthService);
+  private toaster = inject(ToastService);
+
+  public readonly isLogged = this.authService.isLoggedSignal;
+
+  public readonly oneshotPresets: Preset[] = [
+    { amount: 3 },
+    { amount: 5, highlight: true },
+    { amount: 10 },
+    { amount: 20 },
+    { amount: 50 },
+  ];
+
+  public readonly monthlyPresets: Preset[] = [
+    { amount: 2 },
+    { amount: 5, highlight: true },
+    { amount: 10 },
+    { amount: 20 },
+  ];
+
+  public readonly yearlyPresets: Preset[] = [
+    { amount: 20 },
+    { amount: 50, highlight: true },
+    { amount: 100 },
+    { amount: 200 },
+  ];
+
+  public get presets(): Preset[] {
+    switch (this.type()) {
+      case 'subscription_monthly': return this.monthlyPresets;
+      case 'subscription_yearly': return this.yearlyPresets;
+      default: return this.oneshotPresets;
+    }
+  }
+
+  public setType(type: DonationType): void {
+    this.type.set(type);
+    this.amount.set(this.presets.find(p => p.highlight)?.amount ?? this.presets[0].amount);
+  }
+
+  public setPreset(amount: number): void {
+    this.amount.set(amount);
+  }
+
+  public onAmountInput(event: Event): void {
+    const raw = (event.target as HTMLInputElement).value;
+    const num = parseFloat(raw);
+    if (Number.isFinite(num) && num >= 0) this.amount.set(num);
+  }
+
+  public get label(): string {
+    switch (this.type()) {
+      case 'subscription_monthly': return 'par mois';
+      case 'subscription_yearly': return 'par an';
+      default: return '';
+    }
+  }
+
+  public async submit(): Promise<void> {
+    const amountCents = Math.round(this.amount() * 100);
+
+    if (amountCents < 100 || amountCents > 50000) {
+      this.toaster.error('Le montant doit être entre 1€ et 500€.');
+      return;
+    }
+
+    const logged = this.isLogged();
+    const email = this.email().trim();
+
+    if (!logged && !email) {
+      // Stripe demandera l'email sur sa page, mais on peut aussi l'avoir ici
+    }
+
+    this.isLoading.set(true);
+    try {
+      const response = await firstValueFrom(
+        this.donationService.createCheckout({
+          amountCents,
+          type: this.type(),
+          email: !logged && email ? email : null,
+        })
+      );
+      window.location.href = response.url;
+    } catch (err: any) {
+      this.isLoading.set(false);
+      this.toaster.error(err?.error?.message ?? 'Impossible de lancer le paiement.');
+    }
+  }
+}

@@ -1,0 +1,223 @@
+<main class="logs-page" aria-labelledby="logs-title" appReveal="stagger">
+  <section class="logs-hero">
+    <div class="logs-hero-copy">
+      <p class="eyebrow">Audit</p>
+      <h1 id="logs-title">Journal des actions</h1>
+      <p class="hero-lead">
+        {{ entries.length }} entrée(s) chargée(s){{ hasMore ? ' — plus disponibles' : '' }}.
+      </p>
+    </div>
+    <div class="logs-hero-meta">
+      @if (userIdFilter != null) {
+        <span class="meta-chip">
+          <strong>user #{{ userIdFilter }}</strong>
+          <small>filtré</small>
+        </span>
+      }
+    </div>
+  </section>
+
+  <section class="logs-panel">
+    <div class="filters">
+      <label class="field">
+        <span class="field-label">User ID</span>
+        <input
+          class="input-admin"
+          type="number"
+          min="1"
+          placeholder="Tous"
+          [(ngModel)]="userIdFilter"
+        >
+      </label>
+      <label class="field">
+        <span class="field-label">Action</span>
+        <input
+          class="input-admin"
+          type="text"
+          placeholder="ex: USER_SLUG_UPDATED"
+          [(ngModel)]="actionFilter"
+        >
+      </label>
+      <div class="field field-wide">
+        <span class="field-label">Méthodes</span>
+        <div class="method-chips" role="group" aria-label="Filtrer par méthode HTTP">
+          @for (m of availableMethods; track m) {
+            <button
+              type="button"
+              class="method-chip"
+              [class.is-active]="isMethodSelected(m)"
+              [attr.data-method]="m"
+              [attr.aria-pressed]="isMethodSelected(m)"
+              (click)="toggleMethod(m)"
+            >
+              {{ m }}
+            </button>
+          }
+        </div>
+      </div>
+      <label class="field">
+        <span class="field-label">Chemin</span>
+        <input
+          class="input-admin"
+          type="text"
+          placeholder="ex: /api/user"
+          [(ngModel)]="pathFilter"
+        >
+      </label>
+      <label class="field">
+        <span class="field-label">IP</span>
+        <input
+          class="input-admin"
+          type="text"
+          placeholder="ex: 192.168"
+          [(ngModel)]="ipFilter"
+        >
+      </label>
+      <label class="field">
+        <span class="field-label">Statut</span>
+        <input
+          class="input-admin"
+          type="number"
+          min="100"
+          max="599"
+          placeholder="ex: 200"
+          [(ngModel)]="statusFilter"
+        >
+      </label>
+      <label class="field">
+        <span class="field-label">Depuis</span>
+        <input
+          class="input-admin"
+          type="datetime-local"
+          [(ngModel)]="fromFilter"
+        >
+      </label>
+      <label class="field">
+        <span class="field-label">Jusqu'à</span>
+        <input
+          class="input-admin"
+          type="datetime-local"
+          [(ngModel)]="toFilter"
+        >
+      </label>
+      <div class="filters-actions">
+        <button class="btn-primary btn-compact" type="button" (click)="search()">Rechercher</button>
+        <button class="btn-secondary btn-compact" type="button" (click)="resetFilters()">Réinitialiser</button>
+      </div>
+    </div>
+
+    @if (error) {
+      <div class="state-alert state-alert-danger" role="alert">{{ error }}</div>
+    }
+
+    @if (loading) {
+      <div class="state-alert" aria-live="polite">
+        <span class="spinner" aria-hidden="true"></span>
+        Chargement des journaux...
+      </div>
+    }
+
+    @if (!loading && entries.length) {
+      <div class="desktop-table" role="table" aria-label="Liste des actions">
+        <article class="row row-head" role="row">
+          <span role="columnheader">Horodatage (UTC)</span>
+          <span role="columnheader">Action</span>
+          <span role="columnheader">User</span>
+          <span role="columnheader">Méthode</span>
+          <span role="columnheader">Chemin</span>
+          <span role="columnheader">Statut</span>
+          <span role="columnheader">IP</span>
+        </article>
+        @for (e of entries; track $index) {
+          <article class="row" role="row">
+            <span class="row-ts" role="cell">{{ e.ts | date:'yyyy-MM-dd HH:mm:ss' : 'UTC' }}</span>
+            <span class="row-action" role="cell">{{ e.action }}</span>
+            <span role="cell">
+              @if (e.userId != null) {
+                #{{ e.userId }}
+              } @else {
+                <em class="muted">anon</em>
+              }
+            </span>
+            <span class="method-badge" [attr.data-method]="e.method" role="cell">{{ e.method || '—' }}</span>
+            <span class="row-path break-all" role="cell">{{ e.path || '—' }}</span>
+            <span class="status-pill" [ngClass]="statusClass(e.status)" role="cell">
+              {{ e.status ?? '—' }}
+            </span>
+            <span class="row-ip" role="cell">{{ e.ip || '—' }}</span>
+          </article>
+        }
+      </div>
+
+      <div class="mobile-cards">
+        @for (e of entries; track $index) {
+          <article class="log-card">
+            <div class="log-card-head">
+              <span class="row-action">{{ e.action }}</span>
+              <span class="status-pill" [ngClass]="statusClass(e.status)">{{ e.status ?? '—' }}</span>
+            </div>
+            <p class="log-card-meta">
+              <span class="method-badge" [attr.data-method]="e.method">{{ e.method || '—' }}</span>
+              <span class="row-path break-all">{{ e.path || '—' }}</span>
+            </p>
+            <p class="log-card-footer">
+              <span>{{ e.ts | date:'yyyy-MM-dd HH:mm:ss' : 'UTC' }}</span>
+              <span>
+                @if (e.userId != null) { #{{ e.userId }} } @else { anon }
+                · {{ e.ip || '—' }}
+              </span>
+            </p>
+            @if (e.message) {
+              <p class="log-card-message">{{ e.message }}</p>
+            }
+          </article>
+        }
+      </div>
+
+    }
+
+    @if (!loading && (entries.length || pageIndex > 0)) {
+      <div class="pagination">
+        <label class="page-size">
+          <span class="field-label">Par page</span>
+          <select
+            class="input-admin select-admin"
+            [(ngModel)]="pageSize"
+            (change)="onPageSizeChange()"
+          >
+            @for (size of pageSizeOptions; track size) {
+              <option [ngValue]="size">{{ size }}</option>
+            }
+          </select>
+        </label>
+
+        <div class="pagination-controls">
+          <button
+            class="btn-secondary btn-compact"
+            type="button"
+            [disabled]="pageIndex === 0 || loading"
+            (click)="previousPage()"
+          >
+            ← Précédent
+          </button>
+          <span class="page-indicator">Page {{ pageIndex + 1 }}</span>
+          <button
+            class="btn-secondary btn-compact"
+            type="button"
+            [disabled]="!hasMore || loading"
+            (click)="nextPage()"
+          >
+            Suivant →
+          </button>
+        </div>
+      </div>
+    }
+
+    @if (!loading && !entries.length && pageIndex === 0) {
+      <div class="empty-state">
+        <p class="empty-title">Aucune action trouvée</p>
+        <p class="empty-hint">Ajustez les filtres ou élargissez la plage de dates.</p>
+      </div>
+    }
+  </section>
+</main>

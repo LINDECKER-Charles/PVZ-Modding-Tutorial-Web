@@ -1,0 +1,111 @@
+.donation-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.4rem;
+  padding: 0.3rem;
+  border-radius: var(--radius-md);
+  background: var(--surface-1);
+  border: 1px solid var(--border);
+}
+
+.donation-tab {
+  padding: 0.6rem 0.5rem;
+  border: none;
+  background: transparent;
+  color: var(--ink-muted);
+  font-size: 0.88rem;
+  font-weight: 500;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition:
+    background-color var(--duration-base) var(--ease-out),
+    color var(--duration-base) var(--ease-out);
+}
+
+.donation-tab:hover {
+  color: var(--ink-strong);
+}
+
+.donation-tab.is-active {
+  background: var(--surface-inverse);
+  color: var(--ink-inverse);
+  font-weight: 600;
+}
+
+.preset-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(6rem, 1fr));
+  gap: 0.5rem;
+}
+
+.preset-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.15rem;
+  padding: 0.75rem 0.5rem;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  background: var(--surface-1);
+  color: var(--ink-strong);
+  cursor: pointer;
+  transition:
+    border-color var(--duration-base) var(--ease-out),
+    background-color var(--duration-base) var(--ease-out),
+    transform var(--duration-base) var(--ease-out);
+}
+
+.preset-btn strong {
+  font-size: 1.1rem;
+  font-weight: 600;
+}
+
+.preset-btn small {
+  font-size: 0.7rem;
+  color: var(--ink-muted);
+  text-transform: lowercase;
+}
+
+.preset-btn:hover {
+  border-color: var(--accent-strong);
+  transform: translateY(-1px);
+}
+
+.preset-btn.is-highlight {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent-soft);
+}
+
+.preset-btn.is-active {
+  border-color: var(--accent-strong);
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+}
+
+.preset-btn.is-active small {
+  color: var(--accent-strong);
+}
+
+.donation-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.85rem 1rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface-1);
+  font-size: 0.9rem;
+}
+
+.donation-summary strong {
+  font-size: 1.1rem;
+  color: var(--ink-strong);
+}
+
+.donation-disclaimer {
+  font-size: 0.75rem;
+  color: var(--ink-muted);
+  text-align: center;
+  margin: 0;
+}

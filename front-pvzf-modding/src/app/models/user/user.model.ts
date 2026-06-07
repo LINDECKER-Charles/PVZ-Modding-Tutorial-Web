@@ -1,0 +1,45 @@
+export interface UserModel {
+  id?: number,
+  username: string,
+  email: string,
+  slug: string,
+  isPublic: boolean,
+  role: string,
+  isVerified: boolean,
+  cardDust: number,
+  cardFragment: number,
+  slugChangedAt?: string | null,
+  supporterSince?: string | null
+}
+
+export interface PublicProfileModel {
+  slug: string,
+  username?: string | null,
+  pdpPath?: string | null,
+  createdAt: string,
+  supporterSince?: string | null
+}
+export interface giftAvailable {
+  message: string,
+  available: boolean,
+  nextGift?: Date,
+  remainingHour?: number,
+  remainingMinute?: number,
+  remainingSecond?: number
+}
+
+export interface claimGift {
+  cardDust: number,
+  cardFragment: number,
+  addedCardDust : number,
+  addedCardFragment : number,
+  nextGift: Date
+}
+
+export interface uncraftPreview {
+  common: number,
+  rare: number,
+  epic : number,
+  ultimate : number,
+  cardFragment: number
+}

@@ -1,0 +1,24 @@
+<button
+  type="button"
+  class="nav-menu-trigger"
+  (click)="toggle()"
+  [class.is-active]="open()"
+  [attr.aria-expanded]="open()"
+  aria-haspopup="menu"
+>
+  <span class="nav-menu-label">{{ label }}</span>
+  <svg class="nav-menu-caret" viewBox="0 0 12 12" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <path d="M2 4.5l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+  </svg>
+</button>
+
+<div
+  class="nav-menu-panel"
+  [class.is-open]="open()"
+  role="menu"
+  [attr.inert]="!open() ? '' : null"
+>
+  <div class="nav-menu-items">
+    <ng-content></ng-content>
+  </div>
+</div>

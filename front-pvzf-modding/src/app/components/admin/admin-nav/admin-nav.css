@@ -1,0 +1,243 @@
+@import "tailwindcss";
+
+@layer components {
+  .admin-menu-btn {
+    position: fixed;
+    bottom: 1rem;
+    left: 1rem;
+    z-index: 80;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.6rem 0.9rem;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-pill);
+    background: var(--surface-raised);
+    color: var(--ink-strong);
+    box-shadow: var(--shadow-md);
+    cursor: pointer;
+    transition:
+      background-color var(--duration-base) var(--ease-out),
+      border-color var(--duration-base) var(--ease-out),
+      color var(--duration-base) var(--ease-out),
+      transform 0.2s var(--ease-out),
+      opacity 0.25s var(--ease-out);
+  }
+
+  .admin-menu-btn:hover {
+    background: var(--accent-soft);
+    border-color: var(--accent-strong);
+    transform: translateY(-2px);
+  }
+
+  .admin-menu-btn:active {
+    transform: translateY(0);
+  }
+
+  .admin-menu-btn:focus-visible {
+    outline: 2px solid var(--accent-strong);
+    outline-offset: 2px;
+  }
+
+  .admin-menu-btn small {
+    @apply text-xs uppercase tracking-[0.12em];
+    color: var(--ink-muted);
+  }
+
+  /* Hide the floating FAB while the sidebar is open, so it doesn't overlap. */
+  .admin-menu-btn.is-hidden {
+    opacity: 0;
+    transform: translateY(8px) scale(0.9);
+    pointer-events: none;
+  }
+
+  .admin-overlay {
+    @apply fixed inset-0 z-[60];
+    background: rgba(20, 14, 9, 0.55);
+    cursor: pointer;
+    opacity: 0;
+    animation: admin-overlay-in 0.25s var(--ease-out) forwards;
+  }
+
+  @keyframes admin-overlay-in {
+    to { opacity: 1; }
+  }
+
+  /* Mobile (< lg): sidebar is a drawer that must sit ABOVE the global
+     app-header (z-50). Desktop (>= lg): sidebar is part of the grid layout
+     and must stay BELOW the sticky app-header so the header keeps precedence
+     at the top of the viewport. */
+  .admin-sidebar {
+    @apply fixed lg:sticky top-0 left-0 z-[70] lg:z-40 h-dvh w-[17rem] xl:w-[19rem] p-4 flex flex-col gap-5 -translate-x-full lg:translate-x-0;
+    background: var(--surface-1);
+    border-right: 1px solid var(--border);
+    color: var(--ink-strong);
+    transition: transform 0.35s cubic-bezier(0.32, 0.72, 0.35, 1);
+    box-shadow: var(--shadow-xs);
+    will-change: transform;
+  }
+
+  .admin-sidebar.is-open {
+    @apply translate-x-0;
+    box-shadow: var(--shadow-lg);
+  }
+
+  /* Stagger sidebar children on open — subtle reveal */
+  @media (max-width: 1023px) {
+    .admin-sidebar > * {
+      opacity: 0;
+      transform: translateX(-8px);
+      transition:
+        opacity 0.35s var(--ease-out),
+        transform 0.35s var(--ease-out);
+    }
+
+    .admin-sidebar.is-open > * {
+      opacity: 1;
+      transform: translateX(0);
+    }
+
+    .admin-sidebar.is-open > *:nth-child(1) { transition-delay: 0.08s; }
+    .admin-sidebar.is-open > *:nth-child(2) { transition-delay: 0.14s; }
+    .admin-sidebar.is-open > *:nth-child(3) { transition-delay: 0.2s; }
+  }
+
+  .sidebar-brand {
+    @apply flex items-center gap-3 p-3;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    background: var(--surface-2);
+    box-shadow: var(--shadow-xs);
+  }
+
+  .brand-mark {
+    @apply inline-flex items-center justify-center w-10 h-10 text-sm font-semibold tracking-wide;
+    border-radius: var(--radius-md);
+    background: var(--gradient-accent);
+    color: var(--ink-inverse);
+    box-shadow: var(--shadow-xs);
+  }
+
+  .brand-text {
+    @apply flex flex-col min-w-0;
+  }
+
+  .brand-eyebrow {
+    @apply text-[0.65rem] uppercase tracking-[0.14em] font-medium;
+    color: var(--ink-muted);
+  }
+
+  .brand-title {
+    @apply text-sm font-semibold leading-tight truncate;
+    color: var(--ink-strong);
+  }
+
+  .sidebar-close {
+    @apply ml-auto inline-flex items-center justify-center w-8 h-8 text-sm;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: transparent;
+    color: var(--ink-muted);
+    cursor: pointer;
+    transition:
+      background-color var(--duration-base) var(--ease-out),
+      color var(--duration-base) var(--ease-out);
+  }
+
+  .sidebar-close:hover {
+    background: var(--accent-soft);
+    color: var(--ink-strong);
+  }
+
+  .sidebar-nav {
+    @apply flex flex-col gap-1;
+  }
+
+  .nav-section {
+    @apply px-2 pt-2 pb-1 text-[0.65rem] uppercase tracking-[0.14em] font-medium;
+    color: var(--ink-muted);
+  }
+
+  .nav-item {
+    @apply relative flex items-center gap-3 pl-5 pr-3 py-2.5 text-left text-sm;
+    border: 1px solid transparent;
+    border-radius: var(--radius-md);
+    background: transparent;
+    color: var(--ink);
+    cursor: pointer;
+    transition:
+      background-color var(--duration-base) var(--ease-out),
+      border-color var(--duration-base) var(--ease-out),
+      color var(--duration-base) var(--ease-out),
+      transform var(--duration-base) var(--ease-out);
+  }
+
+  .nav-item::before {
+    content: "";
+    position: absolute;
+    left: 0.25rem;
+    top: 0.55rem;
+    bottom: 0.55rem;
+    width: 3px;
+    border-radius: var(--radius-pill);
+    background: transparent;
+    transition: background-color var(--duration-base) var(--ease-out);
+  }
+
+  .nav-item:hover {
+    background: var(--accent-soft);
+    border-color: var(--border);
+    color: var(--ink-strong);
+  }
+
+  .nav-item:active {
+    transform: translateY(1px);
+  }
+
+  .nav-item:focus-visible {
+    outline: 2px solid var(--accent-strong);
+    outline-offset: 2px;
+  }
+
+  .nav-item.is-active {
+    background: var(--accent-soft);
+    border-color: var(--accent-strong);
+    color: var(--ink-strong);
+    font-weight: 600;
+  }
+
+  .nav-item.is-active::before {
+    background: var(--accent-strong);
+  }
+
+  .nav-icon {
+    @apply inline-flex items-center justify-center w-6 text-base leading-none;
+    color: var(--ink-muted);
+  }
+
+  .nav-item.is-active .nav-icon,
+  .nav-item:hover .nav-icon {
+    color: var(--accent-strong);
+  }
+
+  .nav-label {
+    @apply truncate;
+  }
+
+  .sidebar-footer {
+    @apply mt-auto p-3 flex flex-col gap-0.5;
+    border: 1px dashed var(--border-strong);
+    border-radius: var(--radius-md);
+    background: var(--surface-2);
+  }
+
+  .sidebar-footer-label {
+    @apply text-[0.65rem] uppercase tracking-[0.14em];
+    color: var(--ink-muted);
+  }
+
+  .sidebar-footer-value {
+    @apply text-sm font-medium;
+    color: var(--ink-strong);
+  }
+}

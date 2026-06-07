@@ -1,0 +1,40 @@
+import { Component, inject } from '@angular/core';
+import { RouterModule } from '@angular/router';
+import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
+import { finalize } from 'rxjs/operators';
+
+import { AuthService } from '../../../services/request/auth.service';
+import { RevealDirective } from '../../../directives/reveal.directive';
+import { PasswordInputComponent } from '../../shared/password-input/password-input.component';
+
+@Component({
+  selector: 'app-login',
+  standalone: true,
+  imports: [CommonModule, FormsModule, RouterModule, RevealDirective, PasswordInputComponent],
+  templateUrl: './login.component.html',
+  styleUrl: './login.component.css',
+})
+export class LoginComponent {
+  public email = '';
+  public password = '';
+  public errorMessage = '';
+  public isLoading = false;
+
+  private readonly authService = inject(AuthService);
+
+  public onSubmit(): void {
+    this.isLoading = true;
+    this.errorMessage = '';
+
+    this.authService.login(this.email, this.password)
+      .pipe(finalize(() => this.isLoading = false))
+      .subscribe({
+        next: () => {},
+        error: (err) => {
+          console.error('Erreur de connexion :', err);
+          this.errorMessage = 'Impossible de vous connecter. Verifiez vos identifiants et reessayez.';
+        }
+      });
+  }
+}

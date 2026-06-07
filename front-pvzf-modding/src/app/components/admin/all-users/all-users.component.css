@@ -1,0 +1,86 @@
+@import "tailwindcss";
+
+@layer components {
+  .page {
+    @apply flex justify-center px-4 py-12;
+    background-color: var(--surface-0);
+  }
+
+  .page .card {
+    @apply w-full max-w-3xl p-8 space-y-6;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    background: var(--surface-2);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .section-title {
+    @apply text-2xl font-bold;
+    color: var(--ink-strong);
+  }
+
+  .page .text-muted {
+    color: var(--ink-muted);
+  }
+
+  .page table {
+    @apply w-full border-collapse text-sm;
+  }
+
+  .page thead {
+    background-color: var(--surface-inverse);
+  }
+
+  .page thead th {
+    @apply py-3 px-4 font-semibold text-left;
+    color: var(--ink-inverse);
+  }
+
+  .page tbody tr {
+    transition: background-color var(--duration-base) var(--ease-out);
+    border-top: 1px solid var(--border);
+  }
+
+  .page tbody tr:hover {
+    background-color: var(--accent-soft);
+  }
+
+  .page td {
+    @apply py-3 px-4;
+    color: var(--ink);
+  }
+
+  .role-user {
+    color: var(--info);
+  }
+
+  .role-admin {
+    color: var(--danger);
+  }
+
+  .verified {
+    color: var(--success);
+  }
+
+  .not-verified {
+    color: var(--danger);
+  }
+
+  .btn-outline {
+    @apply rounded-md text-sm px-3 py-1.5;
+    border: 1px solid var(--border-strong);
+    color: var(--ink);
+    background: transparent;
+    transition:
+      background-color var(--duration-base) var(--ease-out),
+      border-color var(--duration-base) var(--ease-out),
+      color var(--duration-base) var(--ease-out);
+  }
+
+  .btn-outline:hover {
+    @apply cursor-pointer;
+    background: var(--accent-soft);
+    border-color: var(--accent-strong);
+    color: var(--accent);
+  }
+}

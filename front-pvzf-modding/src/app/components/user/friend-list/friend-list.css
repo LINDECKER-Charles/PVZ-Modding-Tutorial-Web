@@ -1,0 +1,672 @@
+@import "tailwindcss";
+
+@layer components {
+  .friend-row-heading {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    flex-wrap: wrap;
+  }
+
+  /* =====================================================
+     Shell
+  ===================================================== */
+  .friend-shell {
+    width: 100%;
+    max-width: 1280px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+    padding: clamp(1rem, 2vw, 2rem);
+  }
+
+  /* =====================================================
+     Hero
+  ===================================================== */
+  .friend-hero {
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+    padding: clamp(1.25rem, 2.5vw, 2rem);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-xl);
+    background: var(--gradient-panel);
+    box-shadow: var(--shadow-sm);
+  }
+
+  @media (min-width: 768px) {
+    .friend-hero {
+      flex-direction: row;
+      align-items: flex-end;
+      justify-content: space-between;
+    }
+  }
+
+  .friend-hero::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background:
+      radial-gradient(circle at 0% 0%, var(--accent-soft), transparent 40%),
+      radial-gradient(circle at 100% 100%, var(--secondary-soft), transparent 35%);
+    opacity: 0.6;
+  }
+
+  .friend-hero > * {
+    position: relative;
+    z-index: 1;
+  }
+
+  .friend-hero .hero-copy {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    max-width: 42rem;
+  }
+
+  .friend-hero .hero-title {
+    margin: 0;
+    font-size: clamp(1.75rem, 3vw, 2.5rem);
+    font-weight: 700;
+    line-height: 1.1;
+    color: var(--ink-strong);
+  }
+
+  .friend-hero .hero-lead {
+    margin: 0;
+    font-size: 0.95rem;
+    color: var(--ink);
+  }
+
+  .friend-hero .hero-loading {
+    margin: 0.25rem 0 0;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.85rem;
+    color: var(--ink-muted);
+  }
+
+  .friend-hero .hero-loading .spinner,
+  .add-btn .spinner,
+  .friend-panel .spinner {
+    display: inline-block;
+    width: 0.9rem;
+    height: 0.9rem;
+    border-radius: 50%;
+    border: 2px solid var(--border-strong);
+    border-top-color: var(--accent-strong);
+    animation: spin 0.8s linear infinite;
+  }
+
+  /* Stats chips in hero */
+  .hero-stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(5.5rem, 1fr));
+    gap: 0.6rem;
+    min-width: 0;
+  }
+
+  @media (min-width: 768px) {
+    .hero-stats {
+      grid-template-columns: repeat(3, minmax(6rem, auto));
+    }
+  }
+
+  .stat-card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+    padding: 0.75rem 1rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    background: var(--surface-2);
+    box-shadow: var(--shadow-xs);
+  }
+
+  .stat-card small {
+    font-size: 0.65rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    color: var(--ink-muted);
+  }
+
+  .stat-card strong {
+    font-size: 1.5rem;
+    font-weight: 700;
+    line-height: 1;
+    color: var(--ink-strong);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .stat-card-accent {
+    border-color: var(--accent-strong);
+    background: var(--accent-soft);
+  }
+
+  .stat-card-accent strong {
+    color: var(--accent-strong);
+  }
+
+  .skeleton-stat {
+    display: inline-block;
+    width: 2.5rem;
+    height: 1.5rem;
+    border-radius: var(--radius-sm);
+  }
+
+  /* =====================================================
+     Add friend bar
+  ===================================================== */
+  .add-friend-bar {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    padding: 1.25rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    background: var(--surface-2);
+    box-shadow: var(--shadow-xs);
+  }
+
+  @media (min-width: 768px) {
+    .add-friend-bar {
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1.5rem;
+    }
+  }
+
+  .add-friend-copy {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+    min-width: 0;
+  }
+
+  .add-friend-copy h2 {
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--ink-strong);
+  }
+
+  .add-friend-copy p {
+    margin: 0;
+    font-size: 0.85rem;
+    color: var(--ink-muted);
+  }
+
+  .add-friend-form {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    flex: 1;
+    width: 100%;
+  }
+
+  @media (min-width: 640px) {
+    .add-friend-form {
+      flex-direction: row;
+      align-items: center;
+    }
+  }
+
+  .search-field {
+    position: relative;
+    flex: 1;
+    min-width: 0;
+  }
+
+  .field-icon {
+    position: absolute;
+    left: 0.85rem;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 1rem;
+    color: var(--ink-muted);
+    pointer-events: none;
+  }
+
+  .friend-input {
+    width: 100%;
+    min-height: 44px;
+    padding: 0.75rem 0.9rem 0.75rem 2.25rem;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border-strong);
+    background: var(--surface-1);
+    color: var(--ink-strong);
+    font-size: 0.95rem;
+    outline: none;
+    transition:
+      border-color var(--duration-base) var(--ease-out),
+      box-shadow var(--duration-base) var(--ease-out);
+  }
+
+  .friend-input::placeholder {
+    color: var(--ink-subtle);
+  }
+
+  .friend-input:hover:not(:disabled) {
+    border-color: var(--accent);
+  }
+
+  .friend-input:focus {
+    border-color: var(--accent-strong);
+    box-shadow: 0 0 0 3px var(--accent-soft);
+  }
+
+  .friend-input:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+
+  .add-btn {
+    min-width: 12rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+  }
+
+  /* =====================================================
+     Layout grid (main / sidebar)
+  ===================================================== */
+  .friend-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 340px;
+    gap: 1rem;
+    min-height: 0;
+  }
+
+  .friend-sidebar {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    min-width: 0;
+  }
+
+  .friend-main {
+    min-width: 0;
+  }
+
+  /* =====================================================
+     Panel
+  ===================================================== */
+  .friend-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 0.9rem;
+    padding: 1.15rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    background: var(--surface-2);
+    box-shadow: var(--shadow-xs);
+  }
+
+  .friend-main-panel {
+    min-height: 100%;
+  }
+
+  .panel-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 1px solid var(--divider);
+  }
+
+  .panel-title {
+    display: flex;
+    flex-direction: column;
+    gap: 0.1rem;
+    min-width: 0;
+  }
+
+  .panel-title h2 {
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--ink-strong);
+  }
+
+  .panel-sub {
+    margin: 0;
+    font-size: 0.8rem;
+    color: var(--ink-muted);
+  }
+
+  .panel-count {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 28px;
+    height: 28px;
+    padding: 0 0.55rem;
+    border-radius: var(--radius-pill);
+    background: var(--muted);
+    color: var(--ink-muted);
+    font-size: 0.8rem;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+
+  .panel-count-active {
+    background: var(--accent-soft);
+    color: var(--accent);
+    border: 1px solid var(--accent-strong);
+  }
+
+  .panel-list,
+  .friend-list-main {
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+  }
+
+  /* =====================================================
+     List items
+  ===================================================== */
+  .sidebar-item,
+  .friend-row {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0.85rem;
+    padding: 0.85rem;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border);
+    background: var(--surface-1);
+    transition:
+      border-color var(--duration-base) var(--ease-out),
+      transform var(--duration-base) var(--ease-out),
+      background-color var(--duration-base) var(--ease-out),
+      box-shadow var(--duration-base) var(--ease-out);
+  }
+
+  .sidebar-item:hover,
+  .friend-row:hover {
+    transform: translateY(-1px);
+    border-color: var(--accent-strong);
+    background: var(--surface-2);
+    box-shadow: var(--shadow-xs);
+  }
+
+  /* Avatar with initial */
+  .avatar-initial {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: 50%;
+    background: var(--gradient-accent);
+    color: var(--ink-inverse);
+    font-weight: 700;
+    font-size: 1rem;
+    flex-shrink: 0;
+    box-shadow: var(--shadow-xs);
+  }
+
+  .avatar-initial-sm {
+    width: 2rem;
+    height: 2rem;
+    font-size: 0.85rem;
+  }
+
+  .friend-row-left,
+  .user-text {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    min-width: 0;
+  }
+
+  .username {
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: var(--ink-strong);
+    line-height: 1.2;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .email {
+    font-size: 0.82rem;
+    color: var(--ink-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+  }
+
+  /* =====================================================
+     Buttons
+  ===================================================== */
+  .primary-btn,
+  .danger-btn {
+    min-height: 40px;
+    padding: 0.68rem 0.95rem;
+    border: 1px solid transparent;
+    border-radius: var(--radius-md);
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition:
+      transform var(--duration-base) var(--ease-out),
+      box-shadow var(--duration-base) var(--ease-out),
+      opacity var(--duration-base) var(--ease-out),
+      background-color var(--duration-base) var(--ease-out),
+      border-color var(--duration-base) var(--ease-out);
+  }
+
+  .compact-btn {
+    min-height: 34px;
+    padding: 0.48rem 0.72rem;
+    font-size: 0.82rem;
+    border-radius: var(--radius-sm);
+  }
+
+  .primary-btn {
+    background: var(--gradient-accent);
+    color: var(--ink-inverse);
+    box-shadow: var(--shadow-xs);
+  }
+
+  .primary-btn:hover:not(:disabled) {
+    transform: translateY(-1px);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .primary-btn:focus-visible,
+  .danger-btn:focus-visible {
+    outline: 2px solid var(--accent-strong);
+    outline-offset: 2px;
+  }
+
+  .danger-btn {
+    background: var(--danger-bg);
+    border-color: var(--danger-border);
+    color: var(--danger);
+  }
+
+  .danger-btn:hover:not(:disabled) {
+    transform: translateY(-1px);
+    background: var(--danger);
+    border-color: var(--danger);
+    color: var(--ink-inverse);
+  }
+
+  .primary-btn:disabled,
+  .danger-btn:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+    transform: none;
+    box-shadow: none;
+  }
+
+  .friend-page .status,
+  .friend-shell .status {
+    display: inline-flex;
+    align-items: center;
+    min-height: 34px;
+    padding: 0.35rem 0.7rem;
+    border-radius: var(--radius-pill);
+    font-size: 0.8rem;
+    font-weight: 700;
+    border: 1px solid transparent;
+  }
+
+  .friend-shell .status.refused {
+    color: var(--danger);
+    background: var(--danger-bg);
+    border-color: var(--danger-border);
+  }
+
+  /* =====================================================
+     Empty states
+  ===================================================== */
+  .empty {
+    margin: 0;
+    padding: 0.85rem 1rem;
+    border-radius: var(--radius-md);
+    background: var(--muted);
+    border: 1px dashed var(--border-strong);
+    color: var(--ink-muted);
+    font-size: 0.9rem;
+  }
+
+  .empty-state {
+    padding: 2rem 1rem;
+    text-align: center;
+    border: 1px dashed var(--border-strong);
+    border-radius: var(--radius-md);
+    background: var(--surface-1);
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+
+  .empty-title {
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--ink-strong);
+  }
+
+  .empty-hint {
+    margin: 0;
+    font-size: 0.9rem;
+    color: var(--ink-muted);
+  }
+
+  /* =====================================================
+     Loading skeletons
+  ===================================================== */
+  .friend-shell .skeleton {
+    position: relative;
+    overflow: hidden;
+    border-radius: var(--radius-md);
+    background: var(--surface-1);
+    border: 1px solid var(--border);
+  }
+
+  .friend-shell .skeleton::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    transform: translateX(-100%);
+    background: linear-gradient(to right, transparent, var(--accent-soft), transparent);
+    animation: shimmer 1.5s infinite;
+  }
+
+  .skeleton-count {
+    display: inline-block;
+    width: 2rem;
+    height: 1.5rem;
+    border-radius: var(--radius-pill);
+  }
+
+  .skeleton-item {
+    height: 3.75rem;
+  }
+
+  .skeleton-item-lg {
+    height: 4.25rem;
+  }
+
+  /* =====================================================
+     Responsive
+  ===================================================== */
+  @media (max-width: 1100px) {
+    .friend-layout {
+      grid-template-columns: 1fr;
+    }
+
+    .friend-sidebar {
+      order: 2;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 1rem;
+    }
+
+    .friend-main {
+      order: 1;
+    }
+  }
+
+  @media (max-width: 768px) {
+    .friend-sidebar {
+      grid-template-columns: 1fr;
+    }
+
+    .add-btn {
+      min-width: 0;
+      width: 100%;
+    }
+
+    .sidebar-item,
+    .friend-row {
+      grid-template-columns: auto minmax(0, 1fr);
+      grid-template-rows: auto auto;
+    }
+
+    .sidebar-item .actions,
+    .friend-row .actions {
+      grid-column: 1 / -1;
+      justify-content: flex-start;
+    }
+
+    .compact-btn,
+    .danger-btn {
+      flex: 1;
+    }
+  }
+
+  @keyframes shimmer {
+    100% {
+      transform: translateX(100%);
+    }
+  }
+
+  @keyframes spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+}

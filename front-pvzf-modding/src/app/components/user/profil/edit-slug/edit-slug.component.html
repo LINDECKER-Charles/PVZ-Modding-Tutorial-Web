@@ -1,0 +1,81 @@
+<main class="action-shell" appReveal="stagger">
+  <a routerLink="/profil" class="action-back">
+    <span aria-hidden="true">←</span>
+    Retour au profil
+  </a>
+
+  <header class="action-hero">
+    <p class="eyebrow">Identité publique</p>
+    <h1 id="edit-slug-title">Changer de slug</h1>
+    <p class="action-lead">
+      Votre slug est votre identifiant public unique. Vos amis l'utilisent pour
+      vous envoyer une demande d'ami.
+    </p>
+  </header>
+
+  <section class="action-card" aria-labelledby="edit-slug-title">
+    @if (error) {
+      <div class="action-alert action-alert-danger" role="alert">{{ error }}</div>
+    }
+
+    @if (success) {
+      <div class="action-alert action-alert-success" role="status">
+        {{ success }}
+      </div>
+    }
+
+    @if (nextAllowedAt && !isAdmin) {
+      <div class="action-alert action-alert-warning" role="status">
+        Prochain changement possible le {{ nextAllowedAt | date:'dd/MM/yyyy HH:mm' }}.
+      </div>
+    }
+
+    @if (isAdmin) {
+      <div class="action-alert action-alert-success" role="status">
+        Mode administrateur : aucun délai de modification.
+      </div>
+    }
+
+    <p class="action-current">
+      Slug actuel : <strong>#{{ currentSlug }}</strong>
+    </p>
+
+    <form (ngSubmit)="updateSlug()" #slugForm="ngForm" class="action-form">
+      <div class="action-field">
+        <label for="newSlug">Nouveau slug</label>
+        <input
+          type="text"
+          id="newSlug"
+          name="newSlug"
+          [ngModel]="newSlug"
+          (ngModelChange)="onSlugInput($event)"
+          required
+          minlength="3"
+          maxlength="30"
+          placeholder="ex. charles-lindecker"
+          class="input-field"
+          autocomplete="off"
+          spellcheck="false"
+        />
+        <small class="action-field-hint">
+          3 à 30 caractères : lettres minuscules (a-z), chiffres (0-9) et tirets.
+          Pas de tirets consécutifs ni en début/fin.
+        </small>
+      </div>
+
+      <div class="action-buttons">
+        <a routerLink="/profil" class="btn-secondary">Annuler</a>
+        <button
+          type="submit"
+          [disabled]="slugForm.invalid || isLoading || (!!nextAllowedAt && !isAdmin)"
+          class="btn-primary"
+        >
+          Mettre à jour
+          @if (isLoading) {
+            <span class="action-spinner" aria-hidden="true"></span>
+          }
+        </button>
+      </div>
+    </form>
+  </section>
+</main>

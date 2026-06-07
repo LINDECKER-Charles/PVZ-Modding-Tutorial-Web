@@ -1,0 +1,185 @@
+<main class="users-page" aria-labelledby="users-title" appReveal="stagger">
+  <section class="users-hero">
+    <div class="users-hero-copy">
+      <p class="eyebrow">Modération</p>
+      <h1 id="users-title">Gestion des utilisateurs</h1>
+      <p class="hero-lead">
+        @if (total > 0) {
+          {{ rangeFrom }}–{{ rangeTo }} sur {{ total }} utilisateur(s).
+        } @else {
+          Aucun utilisateur à afficher.
+        }
+      </p>
+    </div>
+    <div class="users-hero-meta">
+      <span class="meta-chip">
+        <strong>{{ total }}</strong>
+        <small>total</small>
+      </span>
+    </div>
+  </section>
+
+  <section class="users-panel">
+    <div class="filters">
+      <label class="field search-field">
+        <span class="field-icon" aria-hidden="true">⌕</span>
+        <input
+          class="input-admin has-icon"
+          type="text"
+          placeholder="Rechercher par nom ou email"
+          [(ngModel)]="search"
+          (ngModelChange)="onSearchChange()"
+        >
+      </label>
+      <select
+        class="field input-admin select-admin"
+        [(ngModel)]="roleFilter"
+        (ngModelChange)="onFilterChange()"
+      >
+        <option value="ALL">Tous les rôles</option>
+        <option value="USER">USER</option>
+        <option value="ADMIN">ADMIN</option>
+        <option value="SUPER_ADMIN">SUPER_ADMIN</option>
+        <option value="BANNED">BANNED</option>
+      </select>
+      <select
+        class="field input-admin select-admin"
+        [(ngModel)]="verificationFilter"
+        (ngModelChange)="onFilterChange()"
+      >
+        <option value="ALL">Tous les statuts</option>
+        <option value="VERIFIED">Vérifiés</option>
+        <option value="UNVERIFIED">Non vérifiés</option>
+      </select>
+      <label class="field page-size-field">
+        <span class="page-size-label">Par page</span>
+        <select
+          class="input-admin select-admin"
+          [(ngModel)]="pageSize"
+          (ngModelChange)="onPageSizeChange()"
+        >
+          @for (size of pageSizeOptions; track size) {
+            <option [ngValue]="size">{{ size }}</option>
+          }
+        </select>
+      </label>
+    </div>
+
+    @if (error) {
+      <div class="state-alert state-alert-danger" role="alert">{{ error }}</div>
+    }
+
+    @if (loading) {
+      <div class="state-alert" aria-live="polite">
+        <span class="spinner" aria-hidden="true"></span>
+        Chargement des utilisateurs...
+      </div>
+    }
+
+    @if (!loading && users.length) {
+      <div class="desktop-table" role="table" aria-label="Liste des utilisateurs">
+        <article class="row row-head" role="row">
+          <span role="columnheader">Utilisateur</span>
+          <span role="columnheader">Email</span>
+          <span role="columnheader">Rôle</span>
+          <span role="columnheader">Statut</span>
+          <span role="columnheader"></span>
+        </article>
+        @for (u of users; track u.email) {
+          <article class="row" role="row">
+            <span class="row-name" role="cell">{{ u.username }}</span>
+            <span class="row-email break-all" role="cell">{{ u.email }}</span>
+            <span class="role-badge" [attr.data-role]="u.role" role="cell">{{ u.role }}</span>
+            <span
+              class="status-pill"
+              [class.status-pill-off]="!u.isVerified"
+              role="cell"
+            >
+              {{ u.isVerified ? 'Vérifié' : 'Non vérifié' }}
+            </span>
+            <a
+              class="btn-secondary btn-compact"
+              routerLink="/admin/user/{{ u.email }}"
+              role="cell"
+            >
+              Gérer
+            </a>
+          </article>
+        }
+      </div>
+
+      <div class="mobile-cards">
+        @for (u of users; track u.email) {
+          <article class="user-card">
+            <div class="user-card-head">
+              <p class="user-card-name">{{ u.username }}</p>
+              <span class="role-badge" [attr.data-role]="u.role">{{ u.role }}</span>
+            </div>
+            <p class="user-card-email">{{ u.email }}</p>
+            <div class="user-card-footer">
+              <span
+                class="status-pill"
+                [class.status-pill-off]="!u.isVerified"
+              >
+                {{ u.isVerified ? 'Vérifié' : 'Non vérifié' }}
+              </span>
+              <a class="btn-secondary btn-compact" routerLink="/admin/user/{{ u.email }}">Gérer</a>
+            </div>
+          </article>
+        }
+      </div>
+
+      <nav class="pagination" aria-label="Pagination utilisateurs">
+        <button
+          type="button"
+          class="btn-secondary btn-compact"
+          [disabled]="page === 1 || loading"
+          (click)="first()"
+          aria-label="Première page"
+        >«</button>
+        <button
+          type="button"
+          class="btn-secondary btn-compact"
+          [disabled]="page === 1 || loading"
+          (click)="previous()"
+          aria-label="Page précédente"
+        >‹</button>
+
+        @for (p of pageNumbers; track p) {
+          <button
+            type="button"
+            class="btn-secondary btn-compact page-number"
+            [class.is-active]="p === page"
+            [attr.aria-current]="p === page ? 'page' : null"
+            [disabled]="loading"
+            (click)="goToPage(p)"
+          >{{ p }}</button>
+        }
+
+        <button
+          type="button"
+          class="btn-secondary btn-compact"
+          [disabled]="page === totalPages || loading"
+          (click)="next()"
+          aria-label="Page suivante"
+        >›</button>
+        <button
+          type="button"
+          class="btn-secondary btn-compact"
+          [disabled]="page === totalPages || loading"
+          (click)="last()"
+          aria-label="Dernière page"
+        >»</button>
+
+        <span class="pagination-info">Page {{ page }} / {{ totalPages }}</span>
+      </nav>
+    }
+
+    @if (!loading && users.length === 0) {
+      <div class="empty-state">
+        <p class="empty-title">Aucun utilisateur trouvé</p>
+        <p class="empty-hint">Essayez d'ajuster la recherche ou les filtres.</p>
+      </div>
+    }
+  </section>
+</main>

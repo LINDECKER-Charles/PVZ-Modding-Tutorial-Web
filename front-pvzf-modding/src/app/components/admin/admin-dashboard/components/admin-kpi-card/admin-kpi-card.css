@@ -1,0 +1,105 @@
+@import "tailwindcss";
+
+@layer components {
+  .kpi-card {
+    @apply relative overflow-hidden p-4 md:p-5 flex flex-col gap-3 min-h-32;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    background: var(--surface-2);
+    box-shadow: var(--shadow-xs);
+    transition:
+      transform var(--duration-base) var(--ease-out),
+      box-shadow var(--duration-base) var(--ease-out),
+      border-color var(--duration-base) var(--ease-out);
+  }
+
+  .kpi-card::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: var(--accent-strong);
+    opacity: 0.75;
+  }
+
+  .kpi-card:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-sm);
+    border-color: var(--border-strong);
+  }
+
+  .kpi-header {
+    @apply flex items-center justify-between gap-2 text-xs uppercase tracking-[0.12em];
+    color: var(--ink-muted);
+  }
+
+  .kpi-header span {
+    @apply inline-flex items-center justify-center w-8 h-8;
+    border-radius: var(--radius-sm);
+    background: var(--accent-soft);
+    color: var(--accent-strong);
+  }
+
+  .kpi-icon svg {
+    width: 1.1rem;
+    height: 1.1rem;
+    display: block;
+  }
+
+  .kpi-card strong {
+    @apply text-2xl md:text-3xl font-semibold leading-none;
+    color: var(--ink-strong);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .kpi-card small {
+    @apply text-xs;
+    color: var(--ink-muted);
+  }
+
+  .accent-violet::before {
+    background: var(--info);
+  }
+  .accent-violet {
+    background: linear-gradient(180deg, var(--info-bg), var(--surface-2) 60%);
+  }
+  .accent-violet .kpi-header span {
+    background: var(--info-bg);
+    color: var(--info);
+  }
+
+  .accent-emerald::before {
+    background: var(--success);
+  }
+  .accent-emerald {
+    background: linear-gradient(180deg, var(--success-bg), var(--surface-2) 60%);
+  }
+  .accent-emerald .kpi-header span {
+    background: var(--success-bg);
+    color: var(--success);
+  }
+
+  .accent-amber::before {
+    background: var(--warning);
+  }
+  .accent-amber {
+    background: linear-gradient(180deg, var(--warning-bg), var(--surface-2) 60%);
+  }
+  .accent-amber .kpi-header span {
+    background: var(--warning-bg);
+    color: var(--warning);
+  }
+
+  .accent-rose::before {
+    background: var(--danger);
+  }
+  .accent-rose {
+    background: linear-gradient(180deg, var(--danger-bg), var(--surface-2) 60%);
+  }
+  .accent-rose .kpi-header span {
+    background: var(--danger-bg);
+    color: var(--danger);
+  }
+}

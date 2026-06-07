@@ -1,0 +1,130 @@
+import { CommonModule, isPlatformBrowser } from '@angular/common';
+import {
+  AfterViewInit,
+  Component,
+  ElementRef,
+  inject,
+  OnDestroy,
+  PLATFORM_ID,
+} from '@angular/core';
+import { RouterModule } from '@angular/router';
+import { siteConfig } from '../../../site.config';
+import { AuthService } from '../../../services/request/auth.service';
+
+@Component({
+  selector: 'app-home',
+  standalone: true,
+  imports: [CommonModule, RouterModule],
+  templateUrl: './home.component.html',
+  styleUrl: './home.component.css',
+})
+export class HomeComponent implements AfterViewInit, OnDestroy {
+  protected readonly appName = siteConfig.name;
+  protected readonly auth = inject(AuthService);
+
+  private readonly platformId = inject(PLATFORM_ID);
+  private readonly host = inject(ElementRef<HTMLElement>);
+
+  private cleanup: (() => void) | null = null;
+
+  public async ngAfterViewInit(): Promise<void> {
+    if (!isPlatformBrowser(this.platformId)) return;
+
+    const prefersReduced = window.matchMedia?.(
+      '(prefers-reduced-motion: reduce)',
+    ).matches;
+    if (prefersReduced) return;
+
+    const [{ gsap }, { ScrollTrigger }] = await Promise.all([
+      import('gsap'),
+      import('gsap/ScrollTrigger'),
+    ]);
+    gsap.registerPlugin(ScrollTrigger);
+
+    const root = this.host.nativeElement as HTMLElement;
+
+    const ctx = gsap.context(() => {
+      const heroItems = root.querySelectorAll('[data-anim-item]');
+      const heroCard = root.querySelector('[data-anim-card]');
+      const features = root.querySelectorAll('[data-anim-feature]');
+      const cta = root.querySelector('[data-anim="cta"]');
+
+      const intro = gsap.timeline({ defaults: { ease: 'power3.out' } });
+
+      if (heroItems.length) {
+        intro.from(heroItems, {
+          opacity: 0,
+          y: 24,
+          duration: 0.65,
+          stagger: 0.08,
+        });
+      }
+
+      if (heroCard) {
+        intro.from(
+          heroCard,
+          {
+            opacity: 0,
+            x: 36,
+            duration: 0.8,
+          },
+          '-=0.5',
+        );
+
+        const listItems = (heroCard as HTMLElement).querySelectorAll(
+          '.hero-card-list li',
+        );
+        if (listItems.length) {
+          intro.from(
+            listItems,
+            {
+              opacity: 0,
+              x: 12,
+              duration: 0.4,
+              stagger: 0.08,
+            },
+            '-=0.4',
+          );
+        }
+      }
+
+      if (features.length) {
+        gsap.from(features, {
+          opacity: 0,
+          y: 32,
+          duration: 0.7,
+          stagger: 0.12,
+          ease: 'power3.out',
+          scrollTrigger: {
+            trigger: features[0] as Element,
+            start: 'top 85%',
+            toggleActions: 'play none none reverse',
+          },
+        });
+      }
+
+      if (cta) {
+        gsap.from(cta, {
+          opacity: 0,
+          y: 32,
+          duration: 0.7,
+          ease: 'power3.out',
+          scrollTrigger: {
+            trigger: cta,
+            start: 'top 90%',
+            toggleActions: 'play none none reverse',
+          },
+        });
+      }
+    }, root);
+
+    this.cleanup = () => {
+      ctx.revert();
+      ScrollTrigger.getAll().forEach((st) => st.kill());
+    };
+  }
+
+  public ngOnDestroy(): void {
+    this.cleanup?.();
+  }
+}

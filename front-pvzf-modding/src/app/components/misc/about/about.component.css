@@ -1,0 +1,46 @@
+@import "tailwindcss";
+
+@layer components {
+  .about-container {
+    @apply flex justify-center items-center px-6 py-20;
+    background-color: var(--surface-0);
+  }
+
+  .about-content {
+    @apply space-y-6 text-lg leading-relaxed;
+    color: var(--ink);
+  }
+
+  .about-content strong {
+    color: var(--ink-strong);
+    font-weight: 600;
+  }
+
+  .about-contact {
+    @apply not-italic space-y-3 text-sm;
+    color: var(--ink);
+  }
+
+  .contact-title {
+    @apply text-xl font-semibold mb-4;
+    color: var(--ink-strong);
+  }
+
+  .contact-label {
+    @apply font-medium;
+    color: var(--ink-strong);
+  }
+
+  .about-contact a {
+    transition: color var(--duration-base) var(--ease-out);
+  }
+
+  .about-contact a:hover {
+    color: var(--accent-strong);
+    text-decoration: underline;
+  }
+
+  .about-footer {
+    @apply pt-6;
+  }
+}

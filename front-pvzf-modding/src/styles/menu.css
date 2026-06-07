@@ -1,0 +1,63 @@
+@layer components {
+  /*
+   * Menu item primitives.
+   * Designed to be projected inside `<app-nav-menu>` (or any dropdown surface),
+   * but usable standalone.
+   */
+  .nav-menu-item {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    width: 100%;
+    padding: 0.55rem 0.75rem;
+    border-radius: var(--radius-sm);
+    font-size: 0.9rem;
+    font-weight: 500;
+    color: var(--ink);
+    text-decoration: none;
+    text-align: left;
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    transition:
+      background-color var(--duration-fast) var(--ease-out),
+      color var(--duration-fast) var(--ease-out);
+  }
+
+  .nav-menu-item:hover,
+  .nav-menu-item:focus-visible {
+    background: var(--accent-soft);
+    color: var(--accent-strong);
+    outline: none;
+  }
+
+  .nav-menu-item.is-active {
+    background: var(--accent-soft);
+    color: var(--accent-strong);
+    font-weight: 600;
+  }
+
+  .nav-menu-item.is-danger {
+    color: var(--danger);
+  }
+
+  .nav-menu-item.is-danger:hover,
+  .nav-menu-item.is-danger:focus-visible {
+    background: var(--danger-bg);
+    color: var(--danger);
+  }
+
+  .nav-menu-separator {
+    height: 1px;
+    margin: 0.25rem 0.25rem;
+    background: var(--divider);
+    border: none;
+  }
+
+  @media (max-width: 768px) {
+    .nav-menu-item {
+      padding: 0.55rem 0.5rem;
+      font-size: 1rem;
+    }
+  }
+}
