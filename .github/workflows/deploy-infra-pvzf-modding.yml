@@ -129,6 +129,12 @@ jobs:
                   cert="$(awk '/^[[:space:]]*SSLCertificateFile[[:space:]]/{print $2; exit}' "$f")"
                   if [ -n "$cert" ] && [ ! -f "$cert" ]; then
                     echo "==> SKIP $base : certificat absent ($cert). Bootstrap certbot requis — vhost HTTPS différé."
+                    # Purge un éventuel vhost obsolète laissé en place (cert révoqué, ou run antérieur) :
+                    # sinon configtest échouerait sur ce fichier malgré le skip de la copie.
+                    if [ -f "$APACHE_SITES_DIR/$base" ]; then
+                      sudo rm -f "$APACHE_SITES_DIR/$base"
+                      APACHE_APPLIED=1
+                    fi
                     continue
                   fi
                   ;;
@@ -140,6 +146,9 @@ jobs:
               echo "==> apache2ctl configtest"
               if ! sudo apache2ctl configtest; then
                 echo "!! configtest FAILED — rollback apache"
+                # Restauration propre : on vide d'abord le répertoire (sinon un fichier ajouté
+                # pendant l'apply survivrait, cp -a étant additif), puis on remet le backup.
+                sudo find "$APACHE_SITES_DIR" -mindepth 1 -delete
                 sudo cp -a "$BACKUP/sites-enabled/." "$APACHE_SITES_DIR/"
                 sudo apache2ctl configtest
                 rm -rf "$STAGING"
