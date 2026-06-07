@@ -49,6 +49,12 @@ Le déploiement utilise `sudo` sans TTY :
 
 ## Ordre de mise en place
 
-1. `boiler-auth cert` — bootstrap **initial** du certificat (`certbot --apache`, idempotent).
-2. Premier apply du `-le-ssl` (auto via pipeline, ou `boiler-auth upload`) — le template pointe vers
-   les chemins `letsencrypt/live` standard, donc réappliquer n'efface jamais le certificat.
+1. **Premier déploiement (serveur vierge, sans certificat)** : la pipeline applique le vhost `:80` et
+   **diffère** le vhost `-le-ssl` (cf. garde certbot dans `deploy-infra-pvzf-modding.yml` : si
+   `/etc/letsencrypt/live/<domain>/fullchain.pem` est absent, le vhost HTTPS est *skippé* au lieu de
+   faire échouer `configtest`). La pipeline reste donc verte.
+2. `boiler-auth cert` — bootstrap **initial** du certificat (`certbot --apache`, idempotent), le vhost
+   `:80` étant déjà en place pour le challenge HTTP-01.
+3. Apply suivant du `-le-ssl` (auto au prochain run de pipeline, ou `boiler-auth upload`) — le cert
+   existe désormais, le vhost HTTPS est appliqué. Le template pointe vers les chemins `letsencrypt/live`
+   standard, donc réappliquer n'efface jamais le certificat.

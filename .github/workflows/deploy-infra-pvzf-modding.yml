@@ -119,7 +119,21 @@ jobs:
             APACHE_APPLIED=0
             for f in "$STAGING"/apache/*.conf; do
               [ -e "$f" ] || continue
-              sudo cp "$f" "$APACHE_SITES_DIR/$(basename "$f")"
+              base="$(basename "$f")"
+              # Garde certbot : un vhost -le-ssl pointe vers /etc/letsencrypt/live/<domain>/.
+              # Tant que le certificat n'a pas été bootstrappé (certbot), configtest échoue sur un
+              # serveur vierge. On diffère ce vhost au lieu de hard-fail ; il sera appliqué au
+              # prochain run, une fois le cert présent.
+              case "$base" in
+                *-le-ssl.conf)
+                  cert="$(awk '/^[[:space:]]*SSLCertificateFile[[:space:]]/{print $2; exit}' "$f")"
+                  if [ -n "$cert" ] && [ ! -f "$cert" ]; then
+                    echo "==> SKIP $base : certificat absent ($cert). Bootstrap certbot requis — vhost HTTPS différé."
+                    continue
+                  fi
+                  ;;
+              esac
+              sudo cp "$f" "$APACHE_SITES_DIR/$base"
               APACHE_APPLIED=1
             done
             if [ "$APACHE_APPLIED" -eq 1 ]; then
