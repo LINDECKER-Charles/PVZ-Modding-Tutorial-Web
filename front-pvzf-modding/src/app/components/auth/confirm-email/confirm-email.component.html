@@ -1,0 +1,49 @@
+<main class="action-shell" appReveal="stagger">
+  <header class="action-hero">
+    <p class="eyebrow">Vérification</p>
+    <h1 id="verify-title">Confirmez votre adresse e-mail</h1>
+    <p class="action-lead">
+      Un e-mail de confirmation a été envoyé. Cliquez sur le lien contenu dans ce message
+      pour valider votre compte.
+    </p>
+  </header>
+
+  <section class="action-card" aria-labelledby="verify-title">
+    <div class="action-alert" role="note">
+      <span aria-hidden="true">⚠</span>
+      Pensez à vérifier votre dossier <strong>Spam</strong> ou
+      <strong>Courrier indésirable</strong> si vous ne voyez pas l'e-mail.
+    </div>
+
+    @if (successMessage) {
+      <div class="action-alert action-alert-success" role="status">
+        {{ successMessage }}
+      </div>
+    }
+
+    @if (errorMessage) {
+      <div class="action-alert action-alert-danger" role="alert">
+        {{ errorMessage }}
+      </div>
+    }
+
+    <div class="action-buttons">
+      <a routerLink="/profil" class="btn-secondary">Retour au profil</a>
+      <button
+        type="button"
+        (click)="resendEmail()"
+        [disabled]="cooldown() > 0 || isLoading"
+        class="btn-primary"
+      >
+        @if (isLoading) {
+          Envoi en cours
+          <span class="action-spinner" aria-hidden="true"></span>
+        } @else if (cooldown() > 0) {
+          Renvoyer dans {{ cooldown() }}s
+        } @else {
+          Renvoyer l'e-mail
+        }
+      </button>
+    </div>
+  </section>
+</main>

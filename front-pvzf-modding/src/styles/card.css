@@ -1,0 +1,45 @@
+@layer components {
+  /*
+   * Surface containers (paper / panels).
+   */
+
+  .card-base {
+    @apply max-w-3xl mx-auto p-10 space-y-6;
+    background: var(--gradient-panel);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-xl);
+    box-shadow: var(--shadow-md);
+    color: var(--ink-strong);
+  }
+
+  .card-alt {
+    @apply w-full max-w-lg p-8 space-y-6;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-sm);
+    color: var(--ink-strong);
+  }
+
+  .card-panel {
+    @apply p-6 space-y-4;
+    background: var(--surface-translucent);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-sm);
+    backdrop-filter: blur(8px);
+  }
+
+  .card-inverse {
+    @apply p-6 space-y-4;
+    background: var(--surface-inverse);
+    color: var(--ink-inverse);
+    border: 1px solid transparent;
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-inverse);
+  }
+
+  .card-inverse * {
+    color: inherit;
+  }
+}

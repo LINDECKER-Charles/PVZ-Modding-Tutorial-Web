@@ -1,0 +1,96 @@
+using System.ComponentModel.DataAnnotations;
+using System.Text.Json.Serialization;
+using BoilerplateJWT.API_Layer.Dtos.Users;
+using BoilerplateJWT.Domain.Entities.AuthTokens;
+using BoilerplateJWT.Infrastructure.Services.Security.Email;
+
+namespace BoilerplateJWT.Domain.Entities.Users
+{
+    public class User
+    {
+        [Key]
+        public int Id { get; set; }
+
+        [Required, MaxLength(254)]
+        public required string Email { get; set; }
+
+        [MaxLength(100)]
+        public string? Username { get; set; }
+
+        [MaxLength(255)]
+        public string? PdpPath { get; set; } = "public/assets/placeholder.png";
+
+        [Required, MaxLength(30)]
+        public required string Slug { get; set; }
+
+        // Stocke le hash bcrypt (60 octets en standard, `$2a$$...`). 72 sert de plafond
+        // explicitement aligné sur la limite d'entrée imposée par PasswordPolicy
+        // (MaxBcryptBytes=72) : plus personne ne peut insérer un hash anormalement long.
+        [Required, MaxLength(72)]
+        public required string Password { get; set; }
+
+        [Required, MaxLength(50)]
+        public string Role { get; set; } = "USER";
+
+        [Required]
+        public bool IsVerified { get; set; } = false;
+
+        [Required]
+        public bool IsPublic { get; set; } = false;
+
+        public DateTime? SlugChangedAt { get; set; }
+
+        public DateTime? SupporterSince { get; set; }
+
+        [MaxLength(255)]
+        public string? StripeCustomerId { get; set; }
+
+        [Required]
+        public DateTime NextDaily { get; set; } = DateTime.UtcNow;
+        
+        [Required]
+        public DateTime NextWeekly { get; set; } = DateTime.UtcNow;
+
+        [Required]
+        public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+
+        // Relations
+        public VerificationToken? VerificationToken { get; set; }
+        public ResetToken? ResetToken { get; set; }
+        public RefreshToken? RefreshToken { get; set; }
+        [JsonIgnore]
+        public List<FriendRequest> SentFriendRequests { get; set; } = new List<FriendRequest>();
+        [JsonIgnore]
+        public List<FriendRequest> ReceivedFriendRequests { get; set; } = new List<FriendRequest>();
+        [JsonIgnore]
+        public ICollection<Notification> Notifications { get; set; } = new List<Notification>();
+        public void UpdateProfile(UpdateUserRequest request)
+        {
+            if (!string.IsNullOrWhiteSpace(request.Username))
+                Username = request.Username;
+
+            if (!string.IsNullOrWhiteSpace(request.Email))
+            {
+                Email = EmailNormalizer.Normalize(request.Email)!;
+                IsVerified = false;
+            }
+            if (!string.IsNullOrEmpty(request.Password))
+                Password = BCrypt.Net.BCrypt.HashPassword(request.Password);
+        }
+
+        public void UpdateProfileAdmin(UpdateUserAdminRequest request)
+        {
+            if (!string.IsNullOrWhiteSpace(request.Username))
+                Username = request.Username;
+
+            if (!string.IsNullOrWhiteSpace(request.Email))
+            {
+                Email = EmailNormalizer.Normalize(request.Email)!;
+                IsVerified = false;
+            }
+
+            if (!string.IsNullOrEmpty(request.Password))
+                Password = BCrypt.Net.BCrypt.HashPassword(request.Password);
+        }
+    }
+}

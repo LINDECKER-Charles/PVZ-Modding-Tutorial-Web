@@ -1,0 +1,120 @@
+<main class="action-shell" appReveal="stagger">
+  <header class="action-hero">
+    <p class="eyebrow">Soutenir</p>
+    <h1>Faire un don</h1>
+    <p class="action-lead">
+      Votre soutien permet de faire vivre le projet. Choisissez le format qui
+      vous convient et le montant qui vous semble juste.
+    </p>
+  </header>
+
+  <section class="action-card">
+    <div class="donation-tabs" role="tablist" aria-label="Type de don">
+      <button
+        type="button"
+        role="tab"
+        class="donation-tab"
+        [class.is-active]="type() === 'oneshot'"
+        [attr.aria-selected]="type() === 'oneshot'"
+        (click)="setType('oneshot')"
+      >
+        Don unique
+      </button>
+      <button
+        type="button"
+        role="tab"
+        class="donation-tab"
+        [class.is-active]="type() === 'subscription_monthly'"
+        [attr.aria-selected]="type() === 'subscription_monthly'"
+        (click)="setType('subscription_monthly')"
+      >
+        Mensuel
+      </button>
+      <button
+        type="button"
+        role="tab"
+        class="donation-tab"
+        [class.is-active]="type() === 'subscription_yearly'"
+        [attr.aria-selected]="type() === 'subscription_yearly'"
+        (click)="setType('subscription_yearly')"
+      >
+        Annuel
+      </button>
+    </div>
+
+    <div class="preset-grid">
+      @for (preset of presets; track preset.amount) {
+        <button
+          type="button"
+          class="preset-btn"
+          [class.is-active]="amount() === preset.amount"
+          [class.is-highlight]="preset.highlight"
+          (click)="setPreset(preset.amount)"
+        >
+          <strong>{{ preset.amount }} €</strong>
+          @if (label) {
+            <small>{{ label }}</small>
+          }
+        </button>
+      }
+    </div>
+
+    <div class="action-field">
+      <label for="donation-amount">Ou montant libre (€)</label>
+      <input
+        id="donation-amount"
+        class="input-field"
+        type="number"
+        min="1"
+        max="500"
+        step="1"
+        [value]="amount()"
+        (input)="onAmountInput($event)"
+      />
+      <small class="action-field-hint">
+        Entre 1€ et 500€. {{ label }}
+      </small>
+    </div>
+
+    @if (!isLogged()) {
+      <div class="action-field">
+        <label for="donation-email">E-mail (optionnel)</label>
+        <input
+          id="donation-email"
+          class="input-field"
+          type="email"
+          placeholder="vous@exemple.com"
+          [value]="email()"
+          (input)="email.set($any($event.target).value)"
+          autocomplete="email"
+        />
+        <small class="action-field-hint">
+          Pour recevoir votre reçu. Sinon vous le saisirez sur la page suivante.
+        </small>
+      </div>
+    }
+
+    <div class="donation-summary">
+      <span>Vous allez payer</span>
+      <strong>{{ amount() }} €{{ label ? ' ' + label : '' }}</strong>
+    </div>
+
+    <button
+      type="button"
+      class="btn-primary"
+      [disabled]="isLoading()"
+      (click)="submit()"
+    >
+      @if (isLoading()) {
+        <span class="action-spinner" aria-hidden="true"></span>
+        Redirection...
+      } @else {
+        Continuer sur Stripe
+      }
+    </button>
+
+    <p class="donation-disclaimer">
+      Paiement sécurisé via Stripe. Aucune information bancaire n'est stockée sur nos serveurs.
+    </p>
+  </section>
+</main>

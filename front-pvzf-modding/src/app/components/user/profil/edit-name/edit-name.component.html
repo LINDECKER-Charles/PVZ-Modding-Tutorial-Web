@@ -1,0 +1,60 @@
+<main class="action-shell" appReveal="stagger">
+  <a routerLink="/profil" class="action-back">
+    <span aria-hidden="true">←</span>
+    Retour au profil
+  </a>
+
+  <header class="action-hero">
+    <p class="eyebrow">Compte</p>
+    <h1 id="edit-name-title">Changer de nom d'utilisateur</h1>
+    <p class="action-lead">
+      Votre identifiant public est visible par les autres utilisateurs. Choisissez un nom
+      distinctif et facile à retenir.
+    </p>
+  </header>
+
+  <section class="action-card" aria-labelledby="edit-name-title">
+    @if (error) {
+      <div class="action-alert action-alert-danger" role="alert">{{ error }}</div>
+    }
+
+    @if (success) {
+      <div class="action-alert action-alert-success" role="status">
+        Nom mis à jour avec succès !
+      </div>
+    }
+
+    <form (ngSubmit)="updateName()" #nameForm="ngForm" class="action-form">
+      <div class="action-field">
+        <label for="newName">Nouveau nom</label>
+        <input
+          type="text"
+          id="newName"
+          name="newName"
+          [(ngModel)]="newName"
+          required
+          placeholder="ex. jean.dupont"
+          class="input-field"
+          autocomplete="username"
+        />
+        <small class="action-field-hint">
+          2 caractères minimum. Évitez les espaces et caractères spéciaux.
+        </small>
+      </div>
+
+      <div class="action-buttons">
+        <a routerLink="/profil" class="btn-secondary">Annuler</a>
+        <button
+          type="submit"
+          [disabled]="nameForm.invalid || isLoading"
+          class="btn-primary"
+        >
+          Mettre à jour
+          @if (isLoading) {
+            <span class="action-spinner" aria-hidden="true"></span>
+          }
+        </button>
+      </div>
+    </form>
+  </section>
+</main>

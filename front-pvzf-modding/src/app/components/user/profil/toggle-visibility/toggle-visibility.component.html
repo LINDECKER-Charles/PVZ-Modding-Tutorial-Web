@@ -1,0 +1,57 @@
+<main class="action-shell" appReveal="stagger">
+  <a routerLink="/profil" class="action-back">
+    <span aria-hidden="true">←</span>
+    Retour au profil
+  </a>
+
+  <header class="action-hero">
+    <p class="eyebrow">Vie privée</p>
+    <h1 id="visibility-title">Visibilité du profil</h1>
+    <p class="action-lead">
+      Un profil public peut être consulté par n'importe qui via l'URL
+      <code>/profil/#{{ slug }}</code>. Un profil privé reste invisible aux
+      non-amis, mais n'importe qui peut toujours vous envoyer une demande
+      d'ami via votre slug.
+    </p>
+  </header>
+
+  <section class="action-card" aria-labelledby="visibility-title">
+    @if (error) {
+      <div class="action-alert action-alert-danger" role="alert">{{ error }}</div>
+    }
+
+    @if (success) {
+      <div class="action-alert action-alert-success" role="status">
+        {{ success }}
+      </div>
+    }
+
+    @if (isInitialLoading) {
+      <p class="action-loading">
+        <span class="action-spinner" aria-hidden="true"></span>
+        Chargement...
+      </p>
+    } @else {
+      <div class="action-form">
+        <div class="action-field">
+          <label class="visibility-toggle">
+            <span>
+              <strong>{{ isPublic ? 'Profil public' : 'Profil privé' }}</strong>
+              <small>
+                {{ isPublic
+                  ? 'Votre profil apparaît en consultation publique.'
+                  : 'Seuls vos amis accèdent à votre profil.' }}
+              </small>
+            </span>
+            <input
+              type="checkbox"
+              [checked]="isPublic"
+              [disabled]="isLoading"
+              (change)="toggle()"
+            />
+          </label>
+        </div>
+      </div>
+    }
+  </section>
+</main>

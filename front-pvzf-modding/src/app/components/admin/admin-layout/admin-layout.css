@@ -1,0 +1,18 @@
+@import "tailwindcss";
+
+@layer components {
+  .admin-shell {
+    @apply min-h-dvh lg:grid lg:grid-cols-[17rem_1fr] xl:grid-cols-[19rem_1fr];
+    background: var(--gradient-canvas);
+    color: var(--ink-strong);
+  }
+
+  .admin-content {
+    @apply pt-16 lg:pt-0 px-4 md:px-6 xl:px-10 pb-10;
+  }
+
+  .admin-content-inner {
+    @apply w-full mx-auto;
+    max-width: 1440px;
+  }
+}

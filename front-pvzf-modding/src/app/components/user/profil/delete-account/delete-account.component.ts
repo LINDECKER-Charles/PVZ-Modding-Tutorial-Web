@@ -1,0 +1,64 @@
+import { CommonModule } from '@angular/common';
+import {ChangeDetectorRef, Component, inject} from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { RouterModule } from '@angular/router';
+import { AuthService } from '../../../../services/request/auth.service';
+import { UserRequestService } from '../../../../services/request/user/user-request.service';
+import { RevealDirective } from '../../../../directives/reveal.directive';
+import { PasswordInputComponent } from '../../../shared/password-input/password-input.component';
+
+@Component({
+  selector: 'app-delete-account',
+  standalone: true,
+  imports: [CommonModule, FormsModule, RouterModule, RevealDirective, PasswordInputComponent],
+  templateUrl: './delete-account.component.html',
+  styleUrl: './delete-account.component.css'
+})
+export class DeleteAccountComponent {
+
+  public confirmationText: string = '';
+  public password: string = '';
+  public email: string = '';
+
+  public error: string | null = null;
+  public showPasswordModal: boolean = false;
+  public isLoading: boolean = false;
+
+  private cd: ChangeDetectorRef = inject(ChangeDetectorRef);
+  private userRequest: UserRequestService = inject(UserRequestService);
+  private auth: AuthService = inject(AuthService);
+
+  public openPasswordModal() {
+    this.showPasswordModal = true;
+  }
+
+  public closePasswordModal() {
+    this.showPasswordModal = false;
+    this.password = '';
+    this.error = null;
+  }
+
+  public confirmDeletion() {
+    console.log('confirmDeletion');
+    this.auth.login(this.email, this.password).subscribe({
+      next: () => {
+        this.userRequest.deleteUser().subscribe({
+          next: (result) => {
+            console.log(result);
+            this.auth.logout();
+          },
+          error: () => {
+            this.error = "Une erreur c'est produite";
+          },
+          complete: () => {
+            this.cd.markForCheck();
+          }
+        })
+      },
+      error: () => {
+        this.error = "Acces refusé";
+      }
+    })
+
+  }
+}

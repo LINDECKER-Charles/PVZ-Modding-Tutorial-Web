@@ -1,0 +1,242 @@
+import { Routes } from '@angular/router';
+
+import { ConfirmEmailComponent } from './components/auth/confirm-email/confirm-email.component';
+import { ForgotPasswordComponent } from './components/auth/forgot-password/forgot-password.component';
+import { LoginComponent } from './components/auth/login/login.component';
+import { RegisterComponent } from './components/auth/register/register.component';
+import { ResetPasswordComponent } from './components/auth/reset-password/reset-password.component';
+import { VerifyEmailComponent } from './components/auth/verify-email/verify-email.component';
+import { AboutComponent } from './components/misc/about/about.component';
+import { HomeComponent } from './components/misc/home/home.component';
+import { FriendList } from './components/user/friend-list/friend-list';
+import { DeleteAccountComponent } from './components/user/profil/delete-account/delete-account.component';
+import { EditEmailComponent } from './components/user/profil/edit-email/edit-email.component';
+import { EditNameComponent } from './components/user/profil/edit-name/edit-name.component';
+import { EditPasswordComponent } from './components/user/profil/edit-password/edit-password.component';
+import { EditSlugComponent } from './components/user/profil/edit-slug/edit-slug.component';
+import { ProfilComponent } from './components/user/profil/profil.component';
+import { PublicProfileComponent } from './components/user/public-profile/public-profile.component';
+import { ToggleVisibilityComponent } from './components/user/profil/toggle-visibility/toggle-visibility.component';
+import { DonationComponent } from './components/payment/donation/donation.component';
+import { DonationSuccessComponent } from './components/payment/donation-success/donation-success.component';
+import { DonationCancelComponent } from './components/payment/donation-cancel/donation-cancel.component';
+import { DonationHistoryComponent } from './components/payment/donation-history/donation-history.component';
+import { authGuard } from './guards/auth.guard';
+import { isAdminGuard } from './guards/is-admin.guard';
+import { NoAuthGuard } from './guards/no-auth.guard';
+import { buildSiteUrl, siteConfig } from './site.config';
+
+export type SitemapFrequency = 'daily' | 'weekly' | 'monthly' | 'yearly';
+
+export type SitemapConfig = {
+  changeFrequency?: SitemapFrequency;
+  indexable?: boolean;
+  priority?: number;
+};
+
+const seo = (
+  title: string,
+  description: string,
+  path: string,
+  sitemap: SitemapConfig = {},
+) => ({
+  title,
+  data: {
+    canonical: buildSiteUrl(path),
+    description,
+    ogDescription: description,
+    ogImage: buildSiteUrl(siteConfig.defaultOgImagePath),
+    ogTitle: title,
+    ogType: 'website',
+    ogUrl: buildSiteUrl(path),
+    robots: sitemap.indexable === false ? 'noindex, nofollow' : 'index, follow',
+    sitemap: {
+      changeFrequency: sitemap.changeFrequency ?? 'monthly',
+      indexable: sitemap.indexable ?? true,
+      priority: sitemap.priority ?? 0.5,
+    },
+  },
+});
+
+export const routes: Routes = [
+  {
+    path: '',
+    component: HomeComponent,
+    ...seo(`${siteConfig.name} - Accueil`, 'Starter auth, user et admin pret a reutiliser.', '/', {
+      changeFrequency: 'weekly',
+      priority: 1,
+    }),
+  },
+  {
+    path: 'login',
+    component: LoginComponent,
+    canActivate: [NoAuthGuard],
+    ...seo(`${siteConfig.name} - Connexion`, 'Connexion a votre compte.', '/login', {
+      changeFrequency: 'monthly',
+      priority: 0.7,
+    }),
+  },
+  {
+    path: 'register',
+    component: RegisterComponent,
+    canActivate: [NoAuthGuard],
+    ...seo(`${siteConfig.name} - Inscription`, 'Creer un compte.', '/register', {
+      changeFrequency: 'monthly',
+      priority: 0.8,
+    }),
+  },
+  {
+    path: 'check-email',
+    component: ConfirmEmailComponent,
+    canActivate: [authGuard],
+    ...seo(`${siteConfig.name} - Verification email`, 'Confirmez votre email.', '/check-email', {
+      indexable: false,
+    }),
+  },
+  {
+    path: 'verify',
+    component: VerifyEmailComponent,
+    ...seo(`${siteConfig.name} - Verification`, 'Validation de votre email.', '/verify', {
+      indexable: false,
+    }),
+  },
+  {
+    path: 'send-reset-password',
+    component: ForgotPasswordComponent,
+    canActivate: [NoAuthGuard],
+    ...seo(
+      `${siteConfig.name} - Mot de passe oublie`,
+      'Reinitialisation du mot de passe.',
+      '/send-reset-password',
+      {
+        indexable: false,
+      },
+    ),
+  },
+  {
+    path: 'reset',
+    component: ResetPasswordComponent,
+    ...seo(`${siteConfig.name} - Nouveau mot de passe`, 'Definir un nouveau mot de passe.', '/reset', {
+      indexable: false,
+    }),
+  },
+  {
+    path: 'profil',
+    component: ProfilComponent,
+    canActivate: [authGuard],
+    ...seo(`${siteConfig.name} - Profil`, 'Gerez votre profil.', '/profil', {
+      indexable: false,
+    }),
+  },
+  {
+    path: 'profil/password-change',
+    component: EditPasswordComponent,
+    canActivate: [authGuard],
+    ...seo(
+      `${siteConfig.name} - Changer mot de passe`,
+      'Modifier votre mot de passe.',
+      '/profil/password-change',
+      {
+        indexable: false,
+      },
+    ),
+  },
+  {
+    path: 'profil/email-change',
+    component: EditEmailComponent,
+    canActivate: [authGuard],
+    ...seo(`${siteConfig.name} - Changer email`, 'Modifier votre adresse email.', '/profil/email-change', {
+      indexable: false,
+    }),
+  },
+  {
+    path: 'profil/name-change',
+    component: EditNameComponent,
+    canActivate: [authGuard],
+    ...seo(`${siteConfig.name} - Changer nom`, 'Modifier votre nom.', '/profil/name-change', {
+      indexable: false,
+    }),
+  },
+  {
+    path: 'profil/slug-change',
+    component: EditSlugComponent,
+    canActivate: [authGuard],
+    ...seo(`${siteConfig.name} - Changer slug`, 'Modifier votre slug public.', '/profil/slug-change', {
+      indexable: false,
+    }),
+  },
+  {
+    path: 'profil/visibility',
+    component: ToggleVisibilityComponent,
+    canActivate: [authGuard],
+    ...seo(`${siteConfig.name} - Visibilité`, 'Gérer la visibilité de votre profil.', '/profil/visibility', {
+      indexable: false,
+    }),
+  },
+  {
+    path: 'profil/delete-account',
+    component: DeleteAccountComponent,
+    canActivate: [authGuard],
+    ...seo(`${siteConfig.name} - Supprimer compte`, 'Supprimer votre compte.', '/profil/delete-account', {
+      indexable: false,
+    }),
+  },
+  {
+    path: 'profil/:slug',
+    component: PublicProfileComponent,
+    ...seo(`${siteConfig.name} - Profil public`, 'Profil public d un utilisateur.', '/profil', {
+      indexable: false,
+    }),
+  },
+  {
+    path: 'friend',
+    component: FriendList,
+    canActivate: [authGuard],
+    ...seo(`${siteConfig.name} - Amis`, 'Gestion des demandes et de la liste d amis.', '/friend', {
+      indexable: false,
+    }),
+  },
+  {
+    path: 'donation',
+    component: DonationComponent,
+    ...seo(`${siteConfig.name} - Soutenir`, 'Soutenez le projet via un don unique ou recurrent.', '/donation'),
+  },
+  {
+    path: 'donation/success',
+    component: DonationSuccessComponent,
+    ...seo(`${siteConfig.name} - Don reussi`, 'Confirmation de votre don.', '/donation/success', {
+      indexable: false,
+    }),
+  },
+  {
+    path: 'donation/cancel',
+    component: DonationCancelComponent,
+    ...seo(`${siteConfig.name} - Don annule`, 'Don annule.', '/donation/cancel', {
+      indexable: false,
+    }),
+  },
+  {
+    path: 'donation/history',
+    component: DonationHistoryComponent,
+    canActivate: [authGuard],
+    ...seo(`${siteConfig.name} - Mes dons`, 'Historique de vos dons et gestion des abonnements.', '/donation/history', {
+      indexable: false,
+    }),
+  },
+  {
+    path: 'admin',
+    loadChildren: () => import('./components/admin/admin.routes').then((r) => r.ADMIN_ROUTES),
+    canActivate: [isAdminGuard],
+    ...seo(`${siteConfig.name} - Admin`, 'Interface d administration.', '/admin', {
+      indexable: false,
+    }),
+  },
+  {
+    path: 'about',
+    component: AboutComponent,
+    ...seo(`${siteConfig.name} - A propos`, 'Informations du boilerplate.', '/about', {
+      changeFrequency: 'yearly',
+      priority: 0.6,
+    }),
+  },
+];

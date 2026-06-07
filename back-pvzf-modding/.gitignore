@@ -1,0 +1,11 @@
+bin/
+obj/
+.idea/
+uploads/
+logs/
+appsettings.json
+appsettings.Test.json
+appsettings.Production.json
+LoopingImage.jpg
+logs-app/
+.octogent

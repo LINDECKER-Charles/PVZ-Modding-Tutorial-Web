@@ -1,0 +1,234 @@
+<div class="nav-container">
+  <a routerLink="/" class="nav-brand">
+    <span class="nav-brand-name">{{ appName }}</span>
+    <span class="nav-brand-dot" aria-hidden="true"></span>
+  </a>
+
+  <nav class="nav-desktop" aria-label="Navigation principale">
+    <ul class="nav-menu">
+      <li>
+        <a
+          routerLink="/"
+          routerLinkActive="nav-link-active"
+          [routerLinkActiveOptions]="{ exact: true }"
+          class="nav-link"
+        >
+          Accueil
+        </a>
+      </li>
+
+      @if (auth.isAdminSignal()) {
+        <li>
+          <app-nav-menu label="Admin" align="end">
+            <a class="nav-menu-item" routerLink="/admin/users" routerLinkActive="is-active">
+              Utilisateurs
+            </a>
+          </app-nav-menu>
+        </li>
+      }
+
+      @if (auth.isLoggedSignal()) {
+        <li>
+          <app-nav-menu label="Compte" align="end">
+            <a class="nav-menu-item" routerLink="/profil" routerLinkActive="is-active">Profil</a>
+            <a class="nav-menu-item" routerLink="/friend" routerLinkActive="is-active">Amis</a>
+            <hr class="nav-menu-separator" />
+            <button type="button" class="nav-menu-item is-danger" (click)="logout()">
+              Déconnexion
+            </button>
+          </app-nav-menu>
+        </li>
+      } @else {
+        <li>
+          <a routerLink="/login" routerLinkActive="nav-link-active" class="nav-link">Connexion</a>
+        </li>
+        <li>
+          <a routerLink="/register" routerLinkActive="nav-link-active" class="nav-link">Inscription</a>
+        </li>
+      }
+    </ul>
+  </nav>
+
+  <div class="nav-controls">
+    <a
+      routerLink="/donation"
+      class="donate-icon-btn"
+      aria-label="Soutenir le projet"
+      title="Soutenir"
+    >
+      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        <path d="M12 21s-7.5-4.5-9.5-9.2C1.2 8 3.5 4.5 7 4.5c2 0 3.5 1 5 2.5 1.5-1.5 3-2.5 5-2.5 3.5 0 5.8 3.5 4.5 7.3C19.5 16.5 12 21 12 21Z" />
+      </svg>
+    </a>
+
+    <button
+      type="button"
+      class="theme-toggle"
+      (click)="theme.updateThemeMode()"
+      [attr.aria-label]="theme.isDark() ? 'Activer le thème clair' : 'Activer le thème sombre'"
+      [attr.aria-pressed]="theme.isDark()"
+    >
+      <svg
+        class="theme-icon"
+        [class.is-active]="theme.themeModeSignal() === 'light'"
+        viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"
+        aria-hidden="true"
+      >
+        <circle cx="12" cy="12" r="4" fill="currentColor" />
+        <g stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+          <path d="M12 2v2.2" />
+          <path d="M12 19.8V22" />
+          <path d="M2 12h2.2" />
+          <path d="M19.8 12H22" />
+          <path d="M4.6 4.6l1.55 1.55" />
+          <path d="M17.85 17.85l1.55 1.55" />
+          <path d="M4.6 19.4l1.55-1.55" />
+          <path d="M17.85 6.15l1.55-1.55" />
+        </g>
+      </svg>
+      <svg
+        class="theme-icon"
+        [class.is-active]="theme.themeModeSignal() === 'dark'"
+        viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"
+        aria-hidden="true"
+      >
+        <path
+          d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5a.8.8 0 0 0-1-1A9.5 9.5 0 1 0 21.5 15.2a.8.8 0 0 0-1-1z"
+          fill="currentColor"
+        />
+      </svg>
+    </button>
+
+    <button
+      type="button"
+      class="nav-burger"
+      (click)="toggleDrawer()"
+      [attr.aria-label]="drawerOpen() ? 'Fermer la navigation' : 'Ouvrir la navigation'"
+      [attr.aria-expanded]="drawerOpen()"
+      aria-controls="nav-drawer"
+    >
+      <span class="burger-bars" [class.is-open]="drawerOpen()" aria-hidden="true">
+        <span></span>
+        <span></span>
+        <span></span>
+      </span>
+    </button>
+  </div>
+</div>
+
+<button
+  type="button"
+  class="nav-backdrop"
+  [class.is-open]="drawerOpen()"
+  (click)="closeDrawer()"
+  aria-hidden="true"
+  tabindex="-1"
+></button>
+
+<aside
+  id="nav-drawer"
+  class="nav-drawer"
+  [class.is-open]="drawerOpen()"
+  aria-label="Menu mobile"
+>
+  <header class="drawer-header">
+    <span class="drawer-brand">
+      <span class="nav-brand-name">{{ appName }}</span>
+      <span class="nav-brand-dot" aria-hidden="true"></span>
+    </span>
+    <button
+      type="button"
+      class="drawer-close"
+      (click)="closeDrawer()"
+      aria-label="Fermer le menu"
+    >
+      <svg viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <path
+          d="M17.778.808l1.414 1.414L11.414 10l7.778 7.778-1.414 1.414L10 11.414l-7.778 7.778-1.414-1.414L8.586 10 .808 2.222 2.222.808 10 8.586 17.778.808z"
+          fill="currentColor"
+        />
+      </svg>
+    </button>
+  </header>
+
+  <nav class="drawer-nav" aria-label="Navigation mobile">
+    <a
+      routerLink="/"
+      routerLinkActive="is-active"
+      [routerLinkActiveOptions]="{ exact: true }"
+      class="drawer-link"
+      (click)="closeDrawer()"
+    >
+      Accueil
+    </a>
+    <a
+      routerLink="/donation"
+      routerLinkActive="is-active"
+      class="drawer-link drawer-link-donate"
+      (click)="closeDrawer()"
+    >
+      Soutenir
+    </a>
+
+    @if (auth.isAdminSignal()) {
+      <p class="drawer-section">Administration</p>
+      <a
+        routerLink="/admin/general"
+        routerLinkActive="is-active"
+        class="drawer-link"
+        (click)="closeDrawer()"
+      >
+        Vue générale
+      </a>
+      <a
+        routerLink="/admin/users"
+        routerLinkActive="is-active"
+        class="drawer-link"
+        (click)="closeDrawer()"
+      >
+        Utilisateurs
+      </a>
+    }
+
+    @if (auth.isLoggedSignal()) {
+      <p class="drawer-section">Compte</p>
+      <a
+        routerLink="/profil"
+        routerLinkActive="is-active"
+        class="drawer-link"
+        (click)="closeDrawer()"
+      >
+        Profil
+      </a>
+      <a
+        routerLink="/friend"
+        routerLinkActive="is-active"
+        class="drawer-link"
+        (click)="closeDrawer()"
+      >
+        Amis
+      </a>
+      <button type="button" class="drawer-link is-danger" (click)="logout()">
+        Déconnexion
+      </button>
+    } @else {
+      <p class="drawer-section">Authentification</p>
+      <a
+        routerLink="/login"
+        routerLinkActive="is-active"
+        class="drawer-link"
+        (click)="closeDrawer()"
+      >
+        Connexion
+      </a>
+      <a
+        routerLink="/register"
+        routerLinkActive="is-active"
+        class="drawer-link"
+        (click)="closeDrawer()"
+      >
+        Inscription
+      </a>
+    }
+  </nav>
+</aside>

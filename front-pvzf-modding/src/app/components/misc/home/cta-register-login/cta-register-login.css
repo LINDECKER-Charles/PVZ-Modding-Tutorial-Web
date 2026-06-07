@@ -1,0 +1,80 @@
+@import "tailwindcss";
+
+@layer components {
+  .daily-card {
+    position: relative;
+    overflow: hidden;
+    padding: clamp(1.5rem, 3vw, 2.5rem);
+    border-radius: var(--radius-xl);
+    border: 1px solid var(--border);
+    background: var(--surface-inverse);
+    color: var(--ink-inverse);
+    box-shadow: var(--shadow-inverse);
+    @apply w-11/12 md:w-3/4 mx-auto mb-2;
+  }
+
+  .daily-card::before {
+    content: "";
+    position: absolute;
+    inset: -2px;
+    background: linear-gradient(
+      120deg,
+      transparent,
+      var(--accent-soft),
+      transparent
+    );
+    opacity: 0.35;
+    filter: blur(20px);
+    z-index: 0;
+  }
+
+  .daily-content {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    align-items: center;
+    text-align: center;
+  }
+
+  .daily-title {
+    font-size: clamp(1.5rem, 2.5vw, 1.9rem);
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    color: var(--ink-inverse);
+  }
+
+  .daily-subtitle {
+    max-width: 42rem;
+    font-size: 1rem;
+    line-height: 1.6;
+    color: var(--ink-inverse-muted);
+  }
+
+  .daily-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    width: 100%;
+    max-width: 22rem;
+  }
+
+  .daily-actions .btn-secondary {
+    color: var(--ink-inverse);
+    border-color: var(--ink-inverse-muted);
+  }
+
+  .daily-actions .btn-secondary:not(:disabled):hover {
+    background: var(--surface-inverse-2);
+    color: var(--ink-inverse);
+    border-color: var(--surface-inverse-2);
+  }
+
+  @media (min-width: 640px) {
+    .daily-actions {
+      flex-direction: row;
+      justify-content: center;
+    }
+  }
+}

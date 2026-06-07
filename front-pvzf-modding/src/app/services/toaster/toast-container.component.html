@@ -1,0 +1,24 @@
+<section class="toast-container" aria-live="polite" aria-atomic="true">
+  @for (item of toast.toasts(); track item.id) {
+    <article
+      class="toast"
+      [class.success]="item.type === 'success'"
+      [class.error]="item.type === 'error'"
+      [class.warning]="item.type === 'warning'"
+      [class.info]="item.type === 'info'"
+      [class.clickable]="!!item.link"
+      (click)="handleClick(item)">
+
+      <div class="toast-content">
+        <span class="toast-badge">{{ item.type }}</span>
+        <p class="toast-message">{{ item.message }}</p>
+
+        @if (item.link) {
+          <span class="toast-link-hint">Cliquer pour ouvrir</span>
+        }
+      </div>
+
+      <button class="toast-close" (click)="$event.stopPropagation(); dismiss(item.id)">✕</button>
+    </article>
+  }
+</section>

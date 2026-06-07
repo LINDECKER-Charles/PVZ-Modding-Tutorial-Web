@@ -1,0 +1,17 @@
+[Unit]
+Description=pvzf-modding test Angular SSR
+After=network.target
+
+[Service]
+WorkingDirectory=${APACHE_PVZF_MODDING_TEST_DEPLOY_DIR}/wwwroot/pvzf-modding/server
+ExecStart=/usr/bin/node server.mjs
+Environment=NODE_ENV=production
+Environment=PORT=${APACHE_PVZF_MODDING_TEST_FRONT_PORT}
+Restart=always
+RestartSec=5
+User=www-data
+StandardOutput=append:/var/log/pvzf-modding-front-test.log
+StandardError=append:/var/log/pvzf-modding-front-test-error.log
+
+[Install]
+WantedBy=multi-user.target

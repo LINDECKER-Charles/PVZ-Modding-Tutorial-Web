@@ -1,0 +1,44 @@
+<main class="public-profile-shell" appReveal="stagger">
+
+  @if (loading) {
+    <div class="public-loading" aria-busy="true">
+      <div class="skeleton skeleton-avatar" aria-hidden="true"></div>
+      <div class="skeleton skeleton-line" aria-hidden="true"></div>
+      <div class="skeleton skeleton-line skeleton-line-sm" aria-hidden="true"></div>
+    </div>
+  } @else if (notFound || !profile) {
+    <section class="public-empty">
+      <h1>Profil privé ou inexistant</h1>
+      <p>
+        Ce profil n'existe pas ou est privé. Seuls les profils publics sont
+        consultables sans être ami.
+      </p>
+      <a routerLink="/" class="btn-primary">Retour à l'accueil</a>
+    </section>
+  } @else {
+    <header class="public-hero">
+      <figure class="public-avatar">
+        @if (pdpUrl) {
+          <img [src]="pdpUrl" [alt]="(profile.username ?? profile.slug) + ' — profil public'" />
+        } @else {
+          <span class="avatar-initial">
+            {{ (profile.username || profile.slug).charAt(0).toUpperCase() }}
+          </span>
+        }
+      </figure>
+
+      <div class="public-hero-copy">
+        <p class="eyebrow">Profil public</p>
+        <div class="public-name-row">
+          <h1>{{ profile.username || profile.slug }}</h1>
+          <app-supporter-badge [since]="profile.supporterSince" size="md"></app-supporter-badge>
+        </div>
+        <p class="public-slug">#{{ profile.slug }}</p>
+        <p class="public-meta">
+          Membre depuis le {{ profile.createdAt | date:'dd/MM/yyyy' }}
+        </p>
+      </div>
+    </header>
+  }
+
+</main>

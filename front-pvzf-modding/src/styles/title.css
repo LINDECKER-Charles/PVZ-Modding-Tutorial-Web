@@ -1,0 +1,71 @@
+@layer components {
+  /* ================================================================
+     Display & titles
+  =================================================================*/
+  .title-big {
+    @apply font-extrabold mb-4;
+    font-size: clamp(2.5rem, 6vw, 4.25rem);
+    line-height: 1;
+    letter-spacing: -0.035em;
+    color: var(--ink-strong);
+  }
+
+  .title-medium {
+    @apply text-2xl font-semibold;
+    color: var(--ink-strong);
+  }
+
+  .title-mini {
+    @apply text-lg font-medium;
+    color: var(--ink-strong);
+  }
+
+  .title-mini-mini {
+    @apply text-sm font-medium;
+    color: var(--ink-strong);
+  }
+
+  .sub-title {
+    @apply max-w-2xl;
+    color: var(--ink);
+  }
+
+  /* ================================================================
+     Eyebrow (tag au-dessus d'un titre)
+  =================================================================*/
+  .eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5ch;
+    font-size: 0.85rem;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin: 0 0 1rem;
+  }
+
+  /* ================================================================
+     Helpers de couleur sémantique
+  =================================================================*/
+  .text-good {
+    color: var(--success);
+  }
+
+  .text-danger {
+    color: var(--danger);
+  }
+
+  .text-warning {
+    color: var(--warning);
+  }
+
+  .text-muted {
+    color: var(--ink-muted);
+  }
+
+  .highlight {
+    @apply font-semibold;
+    color: var(--accent-strong);
+  }
+}

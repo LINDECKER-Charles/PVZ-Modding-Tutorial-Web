@@ -1,0 +1,55 @@
+/*
+ * Base styles: resets, document typography and body surface.
+ */
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-feature-settings: "ss01", "cv11";
+  background-color: var(--surface-0);
+  color: var(--ink-strong);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body.nav-drawer-locked {
+  overflow: hidden;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent-strong);
+  outline-offset: 2px;
+  border-radius: var(--radius-xs);
+}
+
+::selection {
+  background-color: var(--accent-soft);
+  color: var(--ink-strong);
+}
+
+/*
+ * Theme change animation.
+ * The `theme-transitioning` class is toggled by the Theme service for ~450ms
+ * around each light/dark switch, making the cross-fade smooth instead of brutal.
+ * We target only color / background / border / shadow / fill / stroke so that
+ * transform / opacity animations elsewhere (GSAP, hover lifts) keep their own
+ * timings outside of theme switches.
+ */
+html.theme-transitioning,
+html.theme-transitioning *,
+html.theme-transitioning *::before,
+html.theme-transitioning *::after {
+  transition:
+    background-color 0.35s var(--ease-out),
+    background-image 0.35s var(--ease-out),
+    color 0.35s var(--ease-out),
+    border-color 0.35s var(--ease-out),
+    box-shadow 0.35s var(--ease-out),
+    fill 0.35s var(--ease-out),
+    stroke 0.35s var(--ease-out) !important;
+}

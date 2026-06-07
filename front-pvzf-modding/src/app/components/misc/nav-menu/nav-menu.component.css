@@ -1,0 +1,169 @@
+@import "tailwindcss";
+
+:host {
+  position: relative;
+  display: inline-flex;
+  align-items: stretch;
+}
+
+@layer components {
+  /* ================================================================
+     Trigger
+  =================================================================*/
+  .nav-menu-trigger {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.35rem 0;
+    background: transparent;
+    border: none;
+    font: inherit;
+    font-size: 0.95rem;
+    font-weight: 500;
+    color: var(--ink-strong);
+    cursor: pointer;
+    position: relative;
+    transition: color var(--duration-base) var(--ease-out);
+  }
+
+  .nav-menu-trigger::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -6px;
+    height: 2px;
+    background: var(--accent-strong);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform var(--duration-base) var(--ease-out);
+  }
+
+  .nav-menu-trigger:hover,
+  .nav-menu-trigger.is-active {
+    color: var(--accent-strong);
+  }
+
+  .nav-menu-trigger:hover::after,
+  .nav-menu-trigger.is-active::after {
+    transform: scaleX(1);
+  }
+
+  .nav-menu-caret {
+    width: 0.7rem;
+    height: 0.7rem;
+    transition: transform var(--duration-base) var(--ease-out);
+  }
+
+  :host(.is-open) .nav-menu-caret {
+    transform: rotate(180deg);
+  }
+
+  /* ================================================================
+     Panel (desktop dropdown)
+  =================================================================*/
+  .nav-menu-panel {
+    position: absolute;
+    top: calc(100% + 0.75rem);
+    left: 0;
+    min-width: 12rem;
+    padding: 0.4rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    background: var(--surface-2);
+    box-shadow: var(--shadow-md);
+    opacity: 0;
+    transform: translateY(-6px);
+    pointer-events: none;
+    visibility: hidden;
+    transition:
+      opacity var(--duration-base) var(--ease-out),
+      transform var(--duration-base) var(--ease-out),
+      visibility 0s linear var(--duration-base);
+    z-index: 40;
+  }
+
+  :host(.align-end) .nav-menu-panel {
+    left: auto;
+    right: 0;
+  }
+
+  .nav-menu-panel.is-open {
+    opacity: 1;
+    transform: translateY(0);
+    pointer-events: auto;
+    visibility: visible;
+    transition:
+      opacity var(--duration-base) var(--ease-out),
+      transform var(--duration-base) var(--ease-out),
+      visibility 0s;
+  }
+
+  .nav-menu-items {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+  }
+
+  /* Les items (.nav-menu-item, .nav-menu-separator) sont définis
+     dans src/styles/menu.css pour rester utilisables hors de ce
+     composant (pas de ::ng-deep nécessaire). */
+
+  /* ================================================================
+     Mobile : panel devient accordéon inline
+  =================================================================*/
+  @media (max-width: 768px) {
+    :host {
+      width: 100%;
+      display: block;
+    }
+
+    .nav-menu-trigger {
+      width: 100%;
+      justify-content: space-between;
+      padding: 0.75rem 0;
+      font-size: 1.1rem;
+    }
+
+    .nav-menu-trigger::after {
+      display: none;
+    }
+
+    .nav-menu-panel {
+      position: static;
+      width: 100%;
+      min-width: 0;
+      margin: 0;
+      padding: 0;
+      background: transparent;
+      border: none;
+      border-radius: 0;
+      box-shadow: none;
+      transform: none;
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+      display: grid;
+      grid-template-rows: 0fr;
+      transition: grid-template-rows var(--duration-base) var(--ease-out);
+    }
+
+    .nav-menu-panel.is-open {
+      grid-template-rows: 1fr;
+      transform: none;
+    }
+
+    .nav-menu-items {
+      min-height: 0;
+      overflow: hidden;
+      padding-left: 1rem;
+      margin-left: 0.25rem;
+      border-left: 2px solid var(--border);
+    }
+
+    .nav-menu-panel.is-open .nav-menu-items {
+      padding-top: 0.25rem;
+      padding-bottom: 0.5rem;
+    }
+  }
+}

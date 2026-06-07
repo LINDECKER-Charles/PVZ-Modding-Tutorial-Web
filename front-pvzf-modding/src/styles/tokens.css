@@ -1,0 +1,168 @@
+/*
+ * Design tokens.
+ * Warm "paper + espresso" palette, inspired by the home page hero.
+ * Light theme is default; dark theme applies when `.dark` is present on an ancestor.
+ */
+
+:root {
+  /* ===== Surfaces ===== */
+  --surface-0: #f7f2e8;
+  --surface-1: #fffbf5;
+  --surface-2: #ffffff;
+  --surface-raised: rgba(255, 251, 245, 0.96);
+  --surface-translucent: rgba(255, 255, 255, 0.82);
+  --surface-inverse: #20180f;
+  --surface-inverse-2: #2c2018;
+
+  /* ===== Ink (text) ===== */
+  --ink-strong: #20180f;
+  --ink: #4e4237;
+  --ink-muted: #8a7e70;
+  --ink-subtle: #a89c8e;
+  --ink-inverse: #fff7ef;
+  --ink-inverse-muted: #e8d9c4;
+
+  /* ===== Accent ===== */
+  --accent: #8a4b14;
+  --accent-strong: #b4661a;
+  --accent-soft: rgba(244, 177, 131, 0.22);
+  --secondary: #345e7e;
+  --secondary-soft: rgba(31, 78, 121, 0.18);
+
+  /* ===== Borders & lines ===== */
+  --border: rgba(34, 24, 15, 0.08);
+  --border-strong: rgba(34, 24, 15, 0.18);
+  --divider: rgba(34, 24, 15, 0.1);
+
+  /* ===== Feedback ===== */
+  --success: #3d7e5a;
+  --success-bg: rgba(61, 126, 90, 0.12);
+  --success-border: rgba(61, 126, 90, 0.32);
+
+  --warning: #b26a1a;
+  --warning-bg: rgba(178, 106, 26, 0.12);
+  --warning-border: rgba(178, 106, 26, 0.32);
+
+  --danger: #b44224;
+  --danger-bg: rgba(180, 66, 36, 0.1);
+  --danger-border: rgba(180, 66, 36, 0.3);
+
+  --info: #345e7e;
+  --info-bg: rgba(52, 94, 126, 0.12);
+  --info-border: rgba(52, 94, 126, 0.32);
+
+  /* ===== Radius ===== */
+  --radius-xs: 6px;
+  --radius-sm: 10px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+  --radius-xl: 28px;
+  --radius-pill: 999px;
+
+  /* ===== Shadows ===== */
+  --shadow-xs: 0 1px 2px rgba(44, 36, 22, 0.05);
+  --shadow-sm: 0 4px 16px rgba(44, 36, 22, 0.06);
+  --shadow-md: 0 18px 60px rgba(44, 36, 22, 0.08);
+  --shadow-lg: 0 24px 80px rgba(44, 36, 22, 0.14);
+  --shadow-inverse: 0 10px 30px rgba(0, 0, 0, 0.22);
+
+  /* ===== Backdrops (gradients réutilisables, ex. hero) ===== */
+  --gradient-canvas:
+    radial-gradient(circle at top left, var(--accent-soft), transparent 28rem),
+    radial-gradient(circle at bottom right, var(--secondary-soft), transparent 26rem),
+    linear-gradient(180deg, var(--surface-0) 0%, #f3eee3 100%);
+  --gradient-panel: linear-gradient(135deg, rgba(255, 251, 245, 0.96), rgba(255, 245, 230, 0.92));
+  --gradient-accent: linear-gradient(135deg, var(--accent-strong), var(--accent));
+
+  /* ===== Motion ===== */
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --duration-fast: 150ms;
+  --duration-base: 250ms;
+  --duration-slow: 400ms;
+
+  /* ===== Legacy aliases (ne pas utiliser pour de nouveaux styles) ===== */
+  --background: var(--surface-0);
+  --foreground: var(--ink-strong);
+  --card: var(--surface-2);
+  --card-foreground: var(--ink-strong);
+  --input: rgba(34, 24, 15, 0.06);
+  --muted: rgba(34, 24, 15, 0.04);
+  --muted-foreground: var(--ink-muted);
+  --primary: var(--accent-strong);
+  --text-secondary: var(--ink-muted);
+  --good: var(--success);
+  --gold: var(--accent-strong);
+  --gold-light: var(--accent);
+  --gold-dark: #6b3a10;
+  --arcane: var(--accent);
+  --energy: var(--secondary);
+  --glow: var(--accent-strong);
+}
+
+.dark {
+  /* ===== Surfaces ===== */
+  --surface-0: #1b120b;
+  --surface-1: #241811;
+  --surface-2: #2e2017;
+  --surface-raised: rgba(36, 24, 17, 0.92);
+  --surface-translucent: rgba(36, 24, 17, 0.75);
+  --surface-inverse: #fff7ef;
+  --surface-inverse-2: #f2e8d7;
+
+  /* ===== Ink ===== */
+  --ink-strong: #fff7ef;
+  --ink: #e8dccc;
+  --ink-muted: #b8a78f;
+  --ink-subtle: #8c7b64;
+  --ink-inverse: #20180f;
+  --ink-inverse-muted: #5e5247;
+
+  /* ===== Accent ===== */
+  --accent: #e9a461;
+  --accent-strong: #f4b183;
+  --accent-soft: rgba(244, 177, 131, 0.18);
+  --secondary: #87b8dc;
+  --secondary-soft: rgba(120, 170, 210, 0.15);
+
+  /* ===== Borders ===== */
+  --border: rgba(255, 247, 239, 0.08);
+  --border-strong: rgba(255, 247, 239, 0.18);
+  --divider: rgba(255, 247, 239, 0.1);
+
+  /* ===== Feedback (brighter for dark bg) ===== */
+  --success: #7dcea0;
+  --success-bg: rgba(125, 206, 160, 0.14);
+  --success-border: rgba(125, 206, 160, 0.35);
+
+  --warning: #f4b183;
+  --warning-bg: rgba(244, 177, 131, 0.14);
+  --warning-border: rgba(244, 177, 131, 0.35);
+
+  --danger: #ef8a7a;
+  --danger-bg: rgba(239, 138, 122, 0.14);
+  --danger-border: rgba(239, 138, 122, 0.35);
+
+  --info: #87b8dc;
+  --info-bg: rgba(135, 184, 220, 0.14);
+  --info-border: rgba(135, 184, 220, 0.35);
+
+  /* ===== Shadows (plus profondes en sombre) ===== */
+  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --shadow-sm: 0 4px 16px rgba(0, 0, 0, 0.35);
+  --shadow-md: 0 18px 60px rgba(0, 0, 0, 0.45);
+  --shadow-lg: 0 24px 80px rgba(0, 0, 0, 0.55);
+  --shadow-inverse: 0 10px 30px rgba(0, 0, 0, 0.6);
+
+  /* ===== Backdrops ===== */
+  --gradient-canvas:
+    radial-gradient(circle at top left, var(--accent-soft), transparent 28rem),
+    radial-gradient(circle at bottom right, var(--secondary-soft), transparent 26rem),
+    linear-gradient(180deg, var(--surface-0) 0%, #120c08 100%);
+  --gradient-panel: linear-gradient(135deg, rgba(46, 32, 23, 0.92), rgba(36, 24, 17, 0.88));
+  --gradient-accent: linear-gradient(135deg, var(--accent-strong), var(--accent));
+
+  /* ===== Legacy aliases ===== */
+  --input: rgba(255, 247, 239, 0.06);
+  --muted: rgba(255, 247, 239, 0.05);
+  --gold-dark: #c17a3a;
+}
