@@ -125,6 +125,13 @@
                 <div class="actions">
                   <button
                     type="button"
+                    class="primary-btn compact-btn"
+                    (click)="messageFriend(friend)"
+                  >
+                    {{ 'messaging.messageBtn' | translate }}
+                  </button>
+                  <button
+                    type="button"
                     class="danger-btn compact-btn"
                     (click)="removeFriend(friend.slug)"
                   >

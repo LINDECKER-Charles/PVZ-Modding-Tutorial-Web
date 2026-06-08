@@ -1,0 +1,17 @@
+<a
+  class="msg-btn"
+  [routerLink]="'/messages' | locLink"
+  [attr.aria-label]="'messaging.bellAria' | translate:{ count: unreadTotal() }"
+>
+  <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <path
+      d="M4 5h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H8l-4 3.5V6a1 1 0 0 1 1-1Z"
+      stroke="currentColor"
+      stroke-width="1.8"
+      stroke-linejoin="round"
+    />
+  </svg>
+  @if (hasUnread()) {
+    <span class="msg-badge" aria-hidden="true">{{ badge() }}</span>
+  }
+</a>

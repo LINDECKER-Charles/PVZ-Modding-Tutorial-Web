@@ -219,6 +219,24 @@ const localizedRoutes: Routes = [
     }),
   },
   {
+    path: 'messages',
+    loadComponent: () =>
+      import('./components/user/messaging/messaging.component').then((m) => m.MessagingComponent),
+    canActivate: [authGuard],
+    ...seo(`${siteConfig.name} - Messagerie`, 'Vos messages privés.', '/messages', {
+      indexable: false,
+    }),
+  },
+  {
+    path: 'messages/:conversationId',
+    loadComponent: () =>
+      import('./components/user/messaging/messaging.component').then((m) => m.MessagingComponent),
+    canActivate: [authGuard],
+    ...seo(`${siteConfig.name} - Messagerie`, 'Vos messages privés.', '/messages', {
+      indexable: false,
+    }),
+  },
+  {
     path: 'forum',
     loadComponent: () =>
       import('./components/forum/topic-list/topic-list').then((m) => m.TopicListComponent),

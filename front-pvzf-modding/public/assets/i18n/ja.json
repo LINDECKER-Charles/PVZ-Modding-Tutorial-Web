@@ -40,7 +40,8 @@
     "themeDark": "ダークテーマに切り替え",
     "moderation": "Moderation",
     "searchPlaceholder": "検索…",
-    "searchLabel": "サイト内を検索"
+    "searchLabel": "サイト内を検索",
+    "messages": "Messages"
   },
   "language": {
     "label": "言語",
@@ -1402,7 +1403,24 @@
       "comment_reply": "{{actorName}} replied to your comment",
       "topic_vote": "Your topic « {{topicTitle}} » received a new vote",
       "friend_request": "{{actorName}} sent you a friend request",
-      "friend_accept": "{{actorName}} accepted your friend request"
+      "friend_accept": "{{actorName}} accepted your friend request",
+      "new_message": "{{actorName}} sent you a message"
     }
+  },
+  "messaging": {
+    "title": "Messages",
+    "conversationsTitle": "Conversations",
+    "emptyConversations": "No conversations yet.",
+    "selectConversation": "Select a conversation to start chatting.",
+    "inputPlaceholder": "Write a message…",
+    "send": "Send",
+    "back": "Back to conversations",
+    "loadOlder": "Load older messages",
+    "read": "Read",
+    "sent": "Sent",
+    "messageBtn": "Message",
+    "bellAria": "Messages ({{count}} unread)",
+    "errorSend": "Unable to send your message.",
+    "errorOpen": "Unable to open the conversation."
   }
 }

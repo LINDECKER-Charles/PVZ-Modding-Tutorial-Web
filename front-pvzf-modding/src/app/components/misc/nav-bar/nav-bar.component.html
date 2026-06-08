@@ -65,6 +65,7 @@
           <app-nav-menu [label]="'nav.account' | translate" align="end">
             <a class="nav-menu-item" [routerLink]="'/profil' | locLink" routerLinkActive="is-active">{{ 'nav.profile' | translate }}</a>
             <a class="nav-menu-item" [routerLink]="'/friend' | locLink" routerLinkActive="is-active">{{ 'nav.friends' | translate }}</a>
+            <a class="nav-menu-item" [routerLink]="'/messages' | locLink" routerLinkActive="is-active">{{ 'nav.messages' | translate }}</a>
             <hr class="nav-menu-separator" />
             <button type="button" class="nav-menu-item is-danger" (click)="logout()">
               {{ 'nav.logout' | translate }}
@@ -84,6 +85,7 @@
 
   <div class="nav-controls">
     @if (auth.isLoggedSignal()) {
+      <app-messaging-bell />
       <app-notification-bell />
     }
 
@@ -280,6 +282,14 @@
         (click)="closeDrawer()"
       >
         {{ 'nav.friends' | translate }}
+      </a>
+      <a
+        [routerLink]="'/messages' | locLink"
+        routerLinkActive="is-active"
+        class="drawer-link"
+        (click)="closeDrawer()"
+      >
+        {{ 'nav.messages' | translate }}
       </a>
       <button type="button" class="drawer-link is-danger" (click)="logout()">
         {{ 'nav.logout' | translate }}

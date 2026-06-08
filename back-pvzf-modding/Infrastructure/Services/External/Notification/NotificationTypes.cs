@@ -13,5 +13,6 @@ namespace BoilerplateJWT.Infrastructure.Services.External.Notification
         public const string TopicVote = "topic_vote";
         public const string FriendRequest = "friend_request";
         public const string FriendAccept = "friend_accept";
+        public const string NewMessage = "new_message";
     }
 }

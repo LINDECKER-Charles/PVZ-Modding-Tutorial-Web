@@ -74,6 +74,7 @@ namespace BoilerplateJWT.Infrastructure.Services.External.Notification
             NotificationTypes.TopicVote => "Someone upvoted your topic",
             NotificationTypes.FriendRequest => "You received a friend request",
             NotificationTypes.FriendAccept => "Your friend request was accepted",
+            NotificationTypes.NewMessage => "You have a new message",
             _ => "You have a new notification"
         };
 

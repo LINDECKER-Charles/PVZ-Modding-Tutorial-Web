@@ -19,6 +19,8 @@ namespace BoilerplateJWT.Infrastructure.Data
         public DbSet<RefreshToken> RefreshTokens { get; set; }
         public DbSet<FriendRequest> FriendRequests { get; set; }
         public DbSet<Notification> Notifications { get; set; }
+        public DbSet<Conversation> Conversations { get; set; }
+        public DbSet<Message> Messages { get; set; }
         public DbSet<Donation> Donations { get; set; }
         public DbSet<ProcessedStripeEvent> ProcessedStripeEvents { get; set; }
 
@@ -139,6 +141,42 @@ namespace BoilerplateJWT.Infrastructure.Data
                     "CK_FriendRequest_NoSelfRequest",
                     "\"RequestSenderId\" <> \"RequestGetterId\""
                 ));
+
+            // ========================= Messagerie =========================
+
+            // Paire ordonnée (A = min(id), B = max(id)) : un index unique garantit
+            // une seule conversation par couple d'utilisateurs (cf. Conversation).
+            modelBuilder.Entity<Conversation>(entity =>
+            {
+                entity.HasIndex(c => new { c.ParticipantAId, c.ParticipantBId }).IsUnique();
+
+                entity.HasOne(c => c.ParticipantA).WithMany()
+                    .HasForeignKey(c => c.ParticipantAId)
+                    .OnDelete(DeleteBehavior.Restrict);
+                entity.HasOne(c => c.ParticipantB).WithMany()
+                    .HasForeignKey(c => c.ParticipantBId)
+                    .OnDelete(DeleteBehavior.Restrict);
+
+                entity.ToTable(t => t.HasCheckConstraint(
+                    "CK_Conversation_OrderedDistinctPair",
+                    "\"ParticipantAId\" < \"ParticipantBId\""));
+            });
+
+            modelBuilder.Entity<Message>(entity =>
+            {
+                entity.HasOne(m => m.Conversation).WithMany(c => c.Messages)
+                    .HasForeignKey(m => m.ConversationId)
+                    .OnDelete(DeleteBehavior.Cascade);
+
+                // L'expéditeur quittant la plateforme : on garde l'historique (Restrict),
+                // cohérent avec Comment.Author.
+                entity.HasOne(m => m.Sender).WithMany()
+                    .HasForeignKey(m => m.SenderId)
+                    .OnDelete(DeleteBehavior.Restrict);
+
+                // Listing du fil d'une conversation, ordonné chronologiquement.
+                entity.HasIndex(m => new { m.ConversationId, m.CreatedAt });
+            });
 
             // ========================= Forum =========================
 

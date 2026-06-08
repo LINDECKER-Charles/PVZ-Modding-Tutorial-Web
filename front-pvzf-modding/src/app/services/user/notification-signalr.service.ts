@@ -5,11 +5,13 @@ import { environment } from '../../../environments/environment';
 import { TranslateService } from '@ngx-translate/core';
 import { ToastService } from '../toaster/toast.service';
 import { NotificationStoreService } from './notification-store.service';
+import { MessagingStoreService } from './messaging-store.service';
 import {
   NotificationDto,
   notificationTypeKey,
   parseMetadata,
 } from '../../models/user/notification.model';
+import { IncomingMessagePayload } from '../../models/user/message.model';
 
 @Injectable({
   providedIn: 'root'
@@ -21,6 +23,7 @@ export class NotificationSignalRService {
   private platformId = inject(PLATFORM_ID);
   private toast = inject(ToastService);
   private store = inject(NotificationStoreService);
+  private messagingStore = inject(MessagingStoreService);
   private translate = inject(TranslateService);
 
   public async startConnection(): Promise<void> {
@@ -28,6 +31,8 @@ export class NotificationSignalRService {
 
     // Amorce l'état (compteur + aperçu) dès la connexion, indépendamment du transport.
     void this.store.load();
+    // Amorce le compteur de messages non lus + l'id utilisateur (badge messagerie).
+    void this.messagingStore.load();
 
     if (
       this.connection &&
@@ -55,6 +60,7 @@ export class NotificationSignalRService {
   public async stopConnection(): Promise<void> {
     if (!isPlatformBrowser(this.platformId)) return;
     this.store.reset();
+    this.messagingStore.reset();
     if (!this.connection) return;
 
     try {
@@ -79,9 +85,15 @@ export class NotificationSignalRService {
       this.toast.info(this.resolveText(notif), 8000, notif.link ?? null);
     });
 
+    // Messagerie privée : même connexion partagée, store dédié.
+    this.connection.on('message_received', (payload: IncomingMessagePayload) => {
+      this.messagingStore.pushIncoming(payload);
+    });
+
     // Après une reconnexion, l'état a pu diverger (events ratés) : resynchronise.
     this.connection.onreconnected(() => {
       void this.store.load();
+      void this.messagingStore.load();
     });
   }
 

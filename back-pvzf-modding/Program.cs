@@ -19,6 +19,7 @@ using BoilerplateJWT.Infrastructure.Services.Application.Admin;
 using BoilerplateJWT.Infrastructure.Services.Application.Forum;
 using BoilerplateJWT.Infrastructure.Services.Application.Friends;
 using BoilerplateJWT.Infrastructure.Services.Application.I18n;
+using BoilerplateJWT.Infrastructure.Services.Application.Messaging;
 using BoilerplateJWT.Infrastructure.Services.Application.Payments;
 using BoilerplateJWT.Infrastructure.Services.Application.Search;
 using BoilerplateJWT.Infrastructure.Services.Application.Tutorial;
@@ -132,8 +133,11 @@ builder.Services.AddSingleton<IAsyncAuditLogger, AsyncAuditLogger>();
 
 builder.Services.AddSignalR();
 builder.Services.AddSingleton<IUserIdProvider, CustomUserIdProvider>();
+// Registre de présence in-memory (single-instance ; backplane Redis en scale-out, follow-up).
+builder.Services.AddSingleton<IPresenceTracker, PresenceTracker>();
 
 builder.Services.AddScoped<INotificationService, NotificationService>();
+builder.Services.AddScoped<IMessagingService, MessagingService>();
 
 
 builder.Services.AddSingleton<IBackgroundTaskQueue, BackgroundTaskQueue>();

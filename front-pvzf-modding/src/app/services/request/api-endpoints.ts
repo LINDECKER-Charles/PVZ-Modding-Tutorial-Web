@@ -156,6 +156,15 @@ export const API = {
     readAll: '/notifications/read-all',
   },
 
+  /** Messagerie privée 1-à-1. */
+  messages: {
+    base: '/messages',
+    conversations: '/messages/conversations',
+    unreadCount: '/messages/unread-count',
+    conversation: (id: number) => `/messages/conversations/${id}`,
+    read: (id: number) => `/messages/conversations/${id}/read`,
+  },
+
   /** Internationalisation. */
   i18n: {
     base: '/i18n',

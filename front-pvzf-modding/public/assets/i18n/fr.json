@@ -40,7 +40,8 @@
     "mobileMenu": "Menu mobile",
     "moderation": "Modération",
     "searchPlaceholder": "Rechercher…",
-    "searchLabel": "Rechercher sur le site"
+    "searchLabel": "Rechercher sur le site",
+    "messages": "Messagerie"
   },
   "language": {
     "label": "Langue",
@@ -1402,7 +1403,24 @@
       "comment_reply": "{{actorName}} a répondu à votre commentaire",
       "topic_vote": "Votre sujet « {{topicTitle}} » a reçu un nouveau vote",
       "friend_request": "{{actorName}} vous a envoyé une demande d ami",
-      "friend_accept": "{{actorName}} a accepté votre demande d ami"
+      "friend_accept": "{{actorName}} a accepté votre demande d ami",
+      "new_message": "{{actorName}} vous a envoyé un message"
     }
+  },
+  "messaging": {
+    "title": "Messagerie",
+    "conversationsTitle": "Conversations",
+    "emptyConversations": "Aucune conversation pour le moment.",
+    "selectConversation": "Sélectionnez une conversation pour discuter.",
+    "inputPlaceholder": "Écrivez un message…",
+    "send": "Envoyer",
+    "back": "Retour aux conversations",
+    "loadOlder": "Charger les messages plus anciens",
+    "read": "Lu",
+    "sent": "Envoyé",
+    "messageBtn": "Message",
+    "bellAria": "Messagerie ({{count}} non lus)",
+    "errorSend": "Impossible d envoyer votre message.",
+    "errorOpen": "Impossible d ouvrir la conversation."
   }
 }

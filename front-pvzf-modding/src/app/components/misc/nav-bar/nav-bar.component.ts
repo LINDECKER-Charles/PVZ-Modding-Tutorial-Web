@@ -15,11 +15,12 @@ import { NavMenuComponent } from '../nav-menu/nav-menu.component';
 import { LanguageSwitcherComponent } from '../language-switcher/language-switcher.component';
 import { LocLinkPipe } from '../../../pipes/loc-link.pipe';
 import { NotificationBellComponent } from '../../user/notification-bell/notification-bell.component';
+import { MessagingBellComponent } from '../../user/messaging-bell/messaging-bell.component';
 
 @Component({
   selector: 'app-nav-bar',
   standalone: true,
-  imports: [CommonModule, RouterModule, NavMenuComponent, LanguageSwitcherComponent, TranslateModule, LocLinkPipe, NotificationBellComponent],
+  imports: [CommonModule, RouterModule, NavMenuComponent, LanguageSwitcherComponent, TranslateModule, LocLinkPipe, NotificationBellComponent, MessagingBellComponent],
   templateUrl: './nav-bar.component.html',
   styleUrl: './nav-bar.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

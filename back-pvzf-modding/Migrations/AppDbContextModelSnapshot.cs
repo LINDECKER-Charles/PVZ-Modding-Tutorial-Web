@@ -886,6 +886,39 @@ namespace backboilerauth.Migrations
                     b.ToTable("Modules");
                 });
 
+            modelBuilder.Entity("BoilerplateJWT.Domain.Entities.Users.Conversation", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("ParticipantAId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("ParticipantBId")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ParticipantBId");
+
+                    b.HasIndex("ParticipantAId", "ParticipantBId")
+                        .IsUnique();
+
+                    b.ToTable("Conversations", t =>
+                        {
+                            t.HasCheckConstraint("CK_Conversation_OrderedDistinctPair", "\"ParticipantAId\" < \"ParticipantBId\"");
+                        });
+                });
+
             modelBuilder.Entity("BoilerplateJWT.Domain.Entities.Users.FriendRequest", b =>
                 {
                     b.Property<int>("RequestSenderId")
@@ -908,6 +941,40 @@ namespace backboilerauth.Migrations
                         {
                             t.HasCheckConstraint("CK_FriendRequest_NoSelfRequest", "\"RequestSenderId\" <> \"RequestGetterId\"");
                         });
+                });
+
+            modelBuilder.Entity("BoilerplateJWT.Domain.Entities.Users.Message", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Body")
+                        .IsRequired()
+                        .HasMaxLength(4000)
+                        .HasColumnType("character varying(4000)");
+
+                    b.Property<int>("ConversationId")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime?>("ReadAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("SenderId")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("SenderId");
+
+                    b.HasIndex("ConversationId", "CreatedAt");
+
+                    b.ToTable("Messages");
                 });
 
             modelBuilder.Entity("BoilerplateJWT.Domain.Entities.Users.Notification", b =>
@@ -1279,6 +1346,25 @@ namespace backboilerauth.Migrations
                     b.Navigation("Author");
                 });
 
+            modelBuilder.Entity("BoilerplateJWT.Domain.Entities.Users.Conversation", b =>
+                {
+                    b.HasOne("BoilerplateJWT.Domain.Entities.Users.User", "ParticipantA")
+                        .WithMany()
+                        .HasForeignKey("ParticipantAId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("BoilerplateJWT.Domain.Entities.Users.User", "ParticipantB")
+                        .WithMany()
+                        .HasForeignKey("ParticipantBId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("ParticipantA");
+
+                    b.Navigation("ParticipantB");
+                });
+
             modelBuilder.Entity("BoilerplateJWT.Domain.Entities.Users.FriendRequest", b =>
                 {
                     b.HasOne("BoilerplateJWT.Domain.Entities.Users.User", "RequestGetter")
@@ -1296,6 +1382,25 @@ namespace backboilerauth.Migrations
                     b.Navigation("RequestGetter");
 
                     b.Navigation("RequestSender");
+                });
+
+            modelBuilder.Entity("BoilerplateJWT.Domain.Entities.Users.Message", b =>
+                {
+                    b.HasOne("BoilerplateJWT.Domain.Entities.Users.Conversation", "Conversation")
+                        .WithMany("Messages")
+                        .HasForeignKey("ConversationId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("BoilerplateJWT.Domain.Entities.Users.User", "Sender")
+                        .WithMany()
+                        .HasForeignKey("SenderId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Conversation");
+
+                    b.Navigation("Sender");
                 });
 
             modelBuilder.Entity("BoilerplateJWT.Domain.Entities.Users.Notification", b =>
@@ -1344,6 +1449,11 @@ namespace backboilerauth.Migrations
             modelBuilder.Entity("BoilerplateJWT.Domain.Entities.Tutorial.Module", b =>
                 {
                     b.Navigation("Lessons");
+                });
+
+            modelBuilder.Entity("BoilerplateJWT.Domain.Entities.Users.Conversation", b =>
+                {
+                    b.Navigation("Messages");
                 });
 
             modelBuilder.Entity("BoilerplateJWT.Domain.Entities.Users.User", b =>
