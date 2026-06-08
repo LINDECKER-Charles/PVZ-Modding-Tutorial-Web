@@ -99,7 +99,9 @@
       "recent": "最新",
       "popular": "人気",
       "mostCommented": "コメント数",
-      "hot": "Hot"
+      "hot": "Hot",
+      "top": "高評価",
+      "unanswered": "未回答"
     },
     "language": "言語",
     "allLanguages": "すべての言語",
@@ -156,6 +158,7 @@
       "solution": "解決策",
       "deleted": "削除されたコメント",
       "loginToComment": "コメントするにはログインしてください。",
+      "loadMore": "コメントをさらに読み込む",
       "loadError": "コメントを読み込めません。",
       "submitError": "コメントを投稿できません。",
       "editError": "コメントを編集できません。",
@@ -186,7 +189,8 @@
     "hideResolved": "解決済みを非表示",
     "stats": {
       "comments": "コメント",
-      "reactions": "リアクション"
+      "reactions": "リアクション",
+      "upvotes": "投票"
     },
     "empty": {
       "title": "トピックがありません",

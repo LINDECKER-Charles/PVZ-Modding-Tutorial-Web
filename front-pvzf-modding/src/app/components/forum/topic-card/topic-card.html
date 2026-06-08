@@ -51,6 +51,10 @@
   </div>
 
   <div class="topic-row-stats">
+    <span class="stat" [title]="'forum.stats.upvotes' | translate">
+      <span class="stat-value">{{ topic.score }}</span>
+      <span class="stat-label">{{ 'forum.stats.upvotes' | translate }}</span>
+    </span>
     <span class="stat" [title]="'forum.stats.comments' | translate">
       <span class="stat-value">{{ topic.commentCount }}</span>
       <span class="stat-label">{{ 'forum.stats.comments' | translate }}</span>

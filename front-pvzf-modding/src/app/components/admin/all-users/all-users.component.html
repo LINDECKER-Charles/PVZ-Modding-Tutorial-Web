@@ -5,19 +5,19 @@
       {{ 'admin.allUsers.title' | translate }}
     </h1>
 
-    @if(loading){
+    @if(loading()){
       <div class="text-center text-muted animate-pulse py-6">
         {{ 'admin.allUsers.loading' | translate }}
       </div>
     }
 
-    @if(error){
+    @if(error()){
       <div class="text-center text-red-500 font-semibold py-4">
-        {{ error }}
+        {{ error() }}
       </div>
     }
 
-    @if(!loading && users.length){
+    @if(!loading() && users().length){
       <div class="overflow-x-auto">
 
         <table class="w-full text-left border-collapse">
@@ -32,7 +32,7 @@
           </thead>
 
           <tbody>
-            @for(u of users; track u.email){
+            @for(u of users(); track u.email){
               <tr
                 class="border-t border-neutral-700 hover:bg-neutral-800/70 transition duration-200"
               >
@@ -79,7 +79,7 @@
       </div>
     }
 
-    @if(!loading && (!users.length || users.length === 0)){
+    @if(!loading() && (!users().length || users().length === 0)){
       <div class="text-center text-muted py-6">
         {{ 'admin.allUsers.empty' | translate }}
       </div>

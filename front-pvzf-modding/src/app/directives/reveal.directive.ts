@@ -52,13 +52,24 @@ export class RevealDirective implements AfterViewInit, OnDestroy {
 
   private observer: IntersectionObserver | null = null;
   private played = false;
+  private hiddenChildren: HTMLElement[] = [];
 
   public ngAfterViewInit(): void {
+    // Fail-open contract: the host content is authored visible. We only ever
+    // *hide* it here when we are certain we can reveal it again (browser, no
+    // reduced-motion, IntersectionObserver available). Any uncertainty leaves
+    // the content untouched / visible, so a missing API, an SSR pass, a failed
+    // GSAP chunk load, or async content added after init can never strand the
+    // markup at opacity:0.
     if (!isPlatformBrowser(this.platformId)) return;
 
     const prefersReduced =
       window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
     if (prefersReduced) return;
+
+    // Without IntersectionObserver we cannot reliably know when to reveal, so
+    // we never hide. Leave everything visible.
+    if (typeof IntersectionObserver === 'undefined') return;
 
     // Content already in the viewport was painted by SSR and kept through
     // hydration. Hiding it here (opacity 0) and only revealing it after the
@@ -101,11 +112,13 @@ export class RevealDirective implements AfterViewInit, OnDestroy {
         child.style.transform = `translateY(${this.revealDistance * 0.6}px)`;
         child.style.willChange = 'opacity, transform';
       }
+      this.hiddenChildren = children;
       return;
     }
 
     el.style.opacity = '0';
     el.style.willChange = 'opacity, transform';
+    this.hiddenChildren = [el];
     switch (variant) {
       case 'up':
         el.style.transform = `translateY(${this.revealDistance}px)`;
@@ -135,11 +148,22 @@ export class RevealDirective implements AfterViewInit, OnDestroy {
 
     const el = this.host.nativeElement;
     const variant = this.resolvedVariant();
-    const gsap = await loadGsap();
+
+    let gsap: typeof import('gsap').gsap;
+    try {
+      gsap = await loadGsap();
+    } catch {
+      // GSAP chunk failed to load (offline, CSP, deploy mismatch). Fail open:
+      // restore the elements we hid so content is never stranded invisible.
+      this.revealWithoutAnimation();
+      return;
+    }
 
     this.zone.runOutsideAngular(() => {
       if (variant === 'stagger') {
-        const children = Array.from(el.children) as HTMLElement[];
+        // Reveal exactly the children we hid at init. Children added after
+        // init (async @if/@for content) were never hidden and stay visible.
+        const children = this.hiddenChildren;
         gsap.to(children, {
           opacity: 1,
           y: 0,
@@ -171,6 +195,20 @@ export class RevealDirective implements AfterViewInit, OnDestroy {
         },
       });
     });
+  }
+
+  /**
+   * Fallback used when the animation cannot run (e.g. GSAP failed to load).
+   * Clears the inline styles we applied so the host content returns to its
+   * authored, visible state without any transition.
+   */
+  private revealWithoutAnimation(): void {
+    for (const node of this.hiddenChildren) {
+      node.style.opacity = '';
+      node.style.transform = '';
+      node.style.willChange = '';
+    }
+    this.hiddenChildren = [];
   }
 
   private resolvedVariant(): RevealVariant {

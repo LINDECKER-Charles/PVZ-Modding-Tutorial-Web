@@ -1,4 +1,4 @@
-using System.Security.Claims;
+using BoilerplateJWT.API_Layer.Dtos;
 using BoilerplateJWT.API_Layer.Dtos.Forum;
 using BoilerplateJWT.Domain.Authorization;
 using BoilerplateJWT.Infrastructure.Services.Application.Forum;
@@ -20,10 +20,10 @@ namespace BoilerplateJWT.API_Layer.Controllers.Forum
 
         [HttpGet("/api/topics/{topicId:int}/comments")]
         [RateLimit(120, 1)]
-        public async Task<IActionResult> ListForTopic(int topicId)
+        public async Task<IActionResult> ListForTopic(int topicId, [FromQuery] int limit = 20, [FromQuery] int offset = 0)
         {
-            int? currentUserId = TryGetCurrentUserId();
-            List<CommentDto> comments = await _commentService.ListForTopic(topicId, currentUserId);
+            int? currentUserId = User.GetUserIdOrNull();
+            PagedResult<CommentDto> comments = await _commentService.ListForTopic(topicId, currentUserId, limit, offset);
             return Ok(comments);
         }
 
@@ -32,7 +32,7 @@ namespace BoilerplateJWT.API_Layer.Controllers.Forum
         [RateLimit(20, 1)]
         public async Task<IActionResult> Create(int topicId, [FromBody] CreateCommentRequest req)
         {
-            int actorId = GetCurrentUserId();
+            int actorId = User.GetUserId();
             string? actorRole = Roles.RoleOf(User);
 
             var result = await _commentService.Create(actorId, actorRole, topicId, req);
@@ -44,7 +44,7 @@ namespace BoilerplateJWT.API_Layer.Controllers.Forum
         [RateLimit(20, 1)]
         public async Task<IActionResult> Update(int id, [FromBody] UpdateCommentRequest req)
         {
-            int actorId = GetCurrentUserId();
+            int actorId = User.GetUserId();
 
             var result = await _commentService.Update(actorId, id, req);
             return result.Success ? Ok(result) : BadRequest(result);
@@ -55,31 +55,11 @@ namespace BoilerplateJWT.API_Layer.Controllers.Forum
         [RateLimit(20, 1)]
         public async Task<IActionResult> Delete(int id)
         {
-            int actorId = GetCurrentUserId();
+            int actorId = User.GetUserId();
             string? actorRole = Roles.RoleOf(User);
 
             var result = await _commentService.Delete(actorId, actorRole, id);
             return result.Success ? Ok(result) : BadRequest(result);
-        }
-
-        private int GetCurrentUserId()
-        {
-            string? userId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
-
-            if (string.IsNullOrWhiteSpace(userId))
-                throw new UnauthorizedAccessException("Utilisateur non authentifié.");
-
-            return int.Parse(userId);
-        }
-
-        private int? TryGetCurrentUserId()
-        {
-            string? userId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
-
-            if (string.IsNullOrWhiteSpace(userId))
-                return null;
-
-            return int.TryParse(userId, out int id) ? id : null;
         }
     }
 }

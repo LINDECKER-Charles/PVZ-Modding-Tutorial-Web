@@ -1,0 +1,84 @@
+# Plan d'implémentation global — Roadmap post-refacto
+
+Ce document est l'**orchestrateur** des fonctionnalités à livrer après le refacto (`PLAN-REFACTORING.md`). Il est conçu pour être donné tel quel à une instance de **Claude Code**, élément par élément.
+
+- Diagramme de dépendances et ordre : [`diagramme-dependances.md`](./diagramme-dependances.md)
+- Fiche détaillée par élément : [`feature/`](./feature/)
+
+## Contexte technique (rappel)
+
+- **Backend** : .NET 10, architecture en couches `API Layer` / `Domain` / `Infrastructure`. EF Core + migrations. SignalR câblé (`NotificationHub` sur `/api/hubs/notification`). Rôles `USER/BANNED/MODDER/ADMIN/SUPER_ADMIN` (`Domain/Authorization/Roles.cs`). Upload sécurisé par magic-number (`FileUploadService`).
+- **Frontend** : Angular standalone + signals, SSR, i18n (routing localisé, préfixe d'URL, `loc-link`, `SupportedLanguages`).
+- **Pré-requis** : le refacto de `PLAN-REFACTORING.md` doit être terminé (extraction `userId`, `ProblemDetails`, repositories par agrégat, pagination généralisée) avant de démarrer.
+- **Graphify** : pour toute question sur le code, lancer `graphify query "<question>"` avant de fouiller (cf. `CLAUDE.md`). Après modification : `graphify update .`.
+
+## Ordre d'exécution
+
+```
+Refacto terminé
+  └─ Phase 1 (Features) :  01 → 02 → 04 → 03 → 05 → 06 → 14
+  └─ Phase 2 (Pré-prod) :  07 → 08 → 09 → 10
+  └─ Phase 3 (Tests)    :  11 → 12 → 13
+```
+
+> Note d'ordre : **04 (notifications) avant 03 (messagerie)** car la messagerie réutilise le hub SignalR et le centre de notifications. 06 et 07 sont indépendants et peuvent être avancés si besoin.
+
+## Tableau de bord
+
+| # | Élément | Phase | Dépend de | Fiche | État |
+|---|---------|-------|-----------|-------|------|
+| 01 | Upload images (Forum + Tuto) | Feature | Refacto | [fiche](./feature/01-upload-images-forum-tuto.md) | ☐ |
+| 02 | Sharp + formats alternatifs + description SEO | Feature | 01 | [fiche](./feature/02-sharp-formats-alternatifs-seo.md) | ☐ |
+| 04 | Système de notifications | Feature | Refacto | [fiche](./feature/04-notifications.md) | ☐ |
+| 03 | Messagerie entre utilisateurs | Feature | 04 | [fiche](./feature/03-messagerie.md) | ☐ |
+| 05 | Rôle modérateur | Feature | 04 | [fiche](./feature/05-role-moderateur.md) | ☐ |
+| 06 | Tutoriels multilingues | Feature | Refacto | [fiche](./feature/06-tutoriels-multilingues.md) | ☐ |
+| 14 | Export / Import Module JSON | Feature | 01, 06 | [fiche](./feature/14-export-import-module-json.md) | ☐ |
+| 07 | Page mentions légales | Pré-prod | — | [fiche](./feature/07-preprod-mentions-legales.md) | ☐ |
+| 08 | Sharp assets statiques | Pré-prod | 02 | [fiche](./feature/08-preprod-sharp-assets-statiques.md) | ☐ |
+| 09 | Mise en place SEO | Pré-prod | 01,02,06,07 | [fiche](./feature/09-preprod-seo.md) | ☐ |
+| 10 | Check final i18n | Pré-prod | toutes features | [fiche](./feature/10-preprod-check-i18n.md) | ☐ |
+| 11 | Tests unitaires 85% | Test | toutes features | [fiche](./feature/11-test-unitaires-coverage.md) | ☐ |
+| 12 | A11y · Playwright · Lighthouse | Test | 11 + pré-prod | [fiche](./feature/12-test-accessibilite-e2e-lighthouse.md) | ☐ |
+| 13 | Tests de charge | Test | 11,03,04 | [fiche](./feature/13-test-charge.md) | ☐ |
+
+## Comment lancer Claude Code sur un élément
+
+Pour chaque élément, ouvrir une session Claude Code à la racine du repo et donner un prompt du type :
+
+```
+Implémente l'élément <NN> de la roadmap.
+Lis d'abord docs/feature/<NN>-<slug>.md (la fiche), docs/diagramme-dependances.md
+et CLAUDE.md (utilise `graphify query` pour explorer le code).
+
+Contraintes :
+- Respecte l'architecture en couches existante (API/Domain/Infrastructure) et le refacto déjà fait.
+- Réutilise l'existant mentionné dans la fiche (ne réécris pas FileUploadService, NotificationHub, Roles, etc.).
+- Tous les textes utilisateur passent par des clés i18n (back et front).
+- Sécurité côté serveur (le front ne fait que cacher), RateLimit sur les endpoints sensibles.
+- Migration EF si le modèle change. Lance `graphify update .` après modification.
+- Ajoute les tests unitaires correspondants (objectif 85%, cf. élément 11).
+
+Livrable : code + migration éventuelle + tests, et coche l'élément dans docs/PLAN-IMPLEMENTATION-GLOBAL.md.
+Respecte les critères d'acceptation listés en bas de la fiche.
+```
+
+Remplacer `<NN>` et `<slug>` par l'élément visé (ex. `01-upload-images-forum-tuto`).
+
+## Règles transverses (valables pour tous les éléments)
+
+1. **Réutiliser avant de créer** : une grande partie est déjà scaffoldée (notifications, hub SignalR, rôles, upload, i18n, `TranslationGroupId`). Chaque fiche liste l'existant.
+2. **i18n systématique** : aucun texte en dur, ni côté front ni dans les messages backend (notifications/erreurs). Vérifié en élément 10.
+3. **Sécurité** : autorisation côté serveur via `Roles`/`CanActOn`, validation des entrées, `RateLimit`. Le front ne masque que l'UI.
+4. **Cohérence des erreurs** : utiliser le contrat `ProblemDetails` issu du refacto.
+5. **Performance** : pagination sur toute liste, projection DTO, `AsNoTracking`, attention au coût CPU de Sharp.
+6. **Tests** : chaque feature livre ses tests unitaires (plancher 85%).
+7. **Graphify** : `graphify query` pour explorer, `graphify update .` après chaque modification.
+
+## Définition de « terminé » (par élément)
+
+- Critères d'acceptation de la fiche remplis.
+- Tests unitaires ajoutés et verts ; couverture maintenue ≥ 85%.
+- Aucun texte en dur (clés i18n).
+- Migration EF appliquée si nécessaire ; `graphify update .` exécuté.
+- Élément coché dans le tableau de bord ci-dessus.

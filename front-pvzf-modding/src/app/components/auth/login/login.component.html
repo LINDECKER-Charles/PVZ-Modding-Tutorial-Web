@@ -1,63 +1,57 @@
-<main class="action-shell" appReveal="stagger">
-  <header class="action-hero">
-    <p class="eyebrow">{{ 'auth.login.eyebrow' | translate }}</p>
-    <h1>{{ 'auth.login.title' | translate }}</h1>
-    <p class="action-lead">{{ 'auth.login.lead' | translate }}</p>
-  </header>
+<app-form-action
+  eyebrowKey="auth.login.eyebrow"
+  titleKey="auth.login.title"
+  leadKey="auth.login.lead"
+  titleId="login-title"
+  [error]="state.error()"
+>
+  <form
+    #loginForm="ngForm"
+    (ngSubmit)="onSubmit()"
+    class="action-form"
+    [attr.aria-label]="'auth.login.formAriaLabel' | translate"
+  >
+    <div class="action-field">
+      <label for="email">{{ 'auth.login.emailLabel' | translate }}</label>
+      <input
+        class="input-field"
+        id="email"
+        [disabled]="state.loading()"
+        type="email"
+        name="email"
+        [placeholder]="'auth.login.emailPlaceholder' | translate"
+        [(ngModel)]="email"
+        required
+        autocomplete="email"
+      />
+    </div>
 
-  <section class="action-card" aria-labelledby="login-title">
-    @if (errorMessage) {
-      <div class="action-alert action-alert-danger" role="alert">{{ errorMessage }}</div>
-    }
+    <div class="action-field">
+      <label for="password">{{ 'auth.login.passwordLabel' | translate }}</label>
+      <app-password-input
+        id="password"
+        name="password"
+        [(ngModel)]="password"
+        [disabled]="state.loading()"
+        [required]="true"
+        autocomplete="current-password"
+      ></app-password-input>
+    </div>
 
-    <form
-      #loginForm="ngForm"
-      (ngSubmit)="onSubmit()"
-      class="action-form"
-      [attr.aria-label]="'auth.login.formAriaLabel' | translate"
+    <button
+      type="submit"
+      [disabled]="loginForm.invalid || state.loading()"
+      class="btn-primary"
     >
-      <div class="action-field">
-        <label for="email">{{ 'auth.login.emailLabel' | translate }}</label>
-        <input
-          class="input-field"
-          id="email"
-          [disabled]="isLoading"
-          type="email"
-          name="email"
-          [placeholder]="'auth.login.emailPlaceholder' | translate"
-          [(ngModel)]="email"
-          required
-          autocomplete="email"
-        />
-      </div>
+      {{ 'auth.login.submit' | translate }}
+      @if (state.loading()) {
+        <span class="action-spinner" aria-hidden="true"></span>
+      }
+    </button>
+  </form>
 
-      <div class="action-field">
-        <label for="password">{{ 'auth.login.passwordLabel' | translate }}</label>
-        <app-password-input
-          id="password"
-          name="password"
-          [(ngModel)]="password"
-          [disabled]="isLoading"
-          [required]="true"
-          autocomplete="current-password"
-        ></app-password-input>
-      </div>
-
-      <button
-        type="submit"
-        [disabled]="loginForm.invalid || isLoading"
-        class="btn-primary"
-      >
-        {{ 'auth.login.submit' | translate }}
-        @if (isLoading) {
-          <span class="action-spinner" aria-hidden="true"></span>
-        }
-      </button>
-    </form>
-
-    <nav class="action-footer-links" [attr.aria-label]="'auth.login.secondaryLinksAriaLabel' | translate">
-      <a [routerLink]="'/register' | locLink">{{ 'auth.login.linkRegister' | translate }}</a>
-      <a [routerLink]="'/send-reset-password' | locLink">{{ 'auth.login.linkForgotPassword' | translate }}</a>
-    </nav>
-  </section>
-</main>
+  <nav class="action-footer-links" [attr.aria-label]="'auth.login.secondaryLinksAriaLabel' | translate">
+    <a [routerLink]="'/register' | locLink">{{ 'auth.login.linkRegister' | translate }}</a>
+    <a [routerLink]="'/send-reset-password' | locLink">{{ 'auth.login.linkForgotPassword' | translate }}</a>
+  </nav>
+</app-form-action>

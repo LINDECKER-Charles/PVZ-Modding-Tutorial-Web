@@ -1,41 +1,42 @@
 import { CommonModule } from '@angular/common';
-import { Component, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, inject } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
-import { finalize } from 'rxjs/operators';
+import { catchError, EMPTY } from 'rxjs';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 
 import { AuthService } from '../../../services/request/auth.service';
 import { PasswordRequirement, ValidationService } from '../../../services/utils/validation.service';
-import { RevealDirective } from '../../../directives/reveal.directive';
 import { PasswordInputComponent } from '../../shared/password-input/password-input.component';
+import { PasswordStrengthDirective } from '../../../directives/password-strength.directive';
 import { LocLinkPipe } from '../../../pipes/loc-link.pipe';
+import { FormActionComponent } from '../../shared/form-action/form-action.component';
+import { FormState } from '../../../services/forms/form-state';
 
 @Component({
   selector: 'app-register',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterModule, RevealDirective, PasswordInputComponent, TranslateModule,  LocLinkPipe],
+  imports: [CommonModule, FormsModule, RouterModule, PasswordInputComponent, PasswordStrengthDirective, TranslateModule, LocLinkPipe, FormActionComponent],
   templateUrl: './register.component.html',
-  styleUrl: './register.component.css'
+  styleUrl: './register.component.css',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  providers: [FormState],
 })
 export class RegisterComponent {
   public email = '';
   public username = '';
   public password = '';
   public passwordConfirm = '';
-  public errorMessage = '';
-  public isLoading = false;
 
+  protected readonly state = inject(FormState);
   private readonly authService = inject(AuthService);
   private readonly validate = inject(ValidationService);
   private readonly translate = inject(TranslateService);
+  private readonly destroyRef = inject(DestroyRef);
 
   public get passwordRequirements(): PasswordRequirement[] {
     return this.validate.passwordRequirements(this.password);
-  }
-
-  public get isPasswordValid(): boolean {
-    return this.validate.validPassword(this.password);
   }
 
   public get passwordsMatch(): boolean {
@@ -43,22 +44,17 @@ export class RegisterComponent {
   }
 
   public onSubmit(): void {
-    if (!this.validate.validPassword(this.password)) {
-      this.errorMessage = this.translate.instant('auth.register.errorWeakPassword');
-      return;
-    }
-
-    this.isLoading = true;
-    this.errorMessage = '';
-
-    this.authService.register(this.email, this.password, this.username)
-      .pipe(finalize(() => this.isLoading = false))
-      .subscribe({
-        next: () => {},
-        error: (err) => {
+    this.state
+      .run(this.authService.register(this.email, this.password, this.username), {
+        errorMessage: this.translate.instant('auth.register.errorEmailTaken'),
+      })
+      .pipe(
+        catchError((err) => {
           console.error('Erreur lors de l\'inscription :', err);
-          this.errorMessage = this.translate.instant('auth.register.errorEmailTaken');
-        }
-      });
+          return EMPTY;
+        }),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe();
   }
 }

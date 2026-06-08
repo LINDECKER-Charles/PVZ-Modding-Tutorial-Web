@@ -1,4 +1,4 @@
-import {ChangeDetectorRef, Component, computed, inject, OnInit, signal} from '@angular/core';
+import {ChangeDetectionStrategy, Component, computed, inject, OnInit, signal} from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import { FriendRequestService } from '../../../services/request/user/friend-request';
 import { FriendRequestDto, ServiceResult, UserPreview } from '../../../models/user/friend.model';
@@ -17,11 +17,11 @@ import { LocLinkPipe } from '../../../pipes/loc-link.pipe';
   imports: [RevealDirective, RouterLink, SupporterBadgeComponent, TranslateModule,  LocLinkPipe],
   templateUrl: './friend-list.html',
   styleUrl: './friend-list.css',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class FriendList implements OnInit {
 
   private friendRequestService = inject(FriendRequestService);
-  private cdr = inject(ChangeDetectorRef);
   private toaster = inject(ToastService);
   private validation = inject(ValidationService);
   private readonly translate = inject(TranslateService);
@@ -57,7 +57,6 @@ export class FriendList implements OnInit {
       this.toaster.error(error?.error?.message ?? this.translate.instant('social.friends.errorLoad'));
     } finally {
       this.loading.set(false);
-      this.cdr.markForCheck();
     }
   }
 
@@ -94,7 +93,6 @@ export class FriendList implements OnInit {
       this.toaster.error(error?.error?.message ?? this.translate.instant('social.friends.errorSendRequest'));
     } finally {
       this.sendingRequest.set(false);
-      this.cdr.markForCheck();
     }
   }
 

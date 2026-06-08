@@ -1,6 +1,8 @@
 import { Injectable } from '@angular/core';
+import { HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { AbstractRequestService } from '../abstract-request.service';
+import { API } from '../api-endpoints';
 import { PagedResult } from '../../../models/interface/paged';
 import { ServiceResult } from '../../../models/user/friend.model';
 import {
@@ -19,16 +21,14 @@ import {
 })
 export class TopicService extends AbstractRequestService {
 
-  private readonly topicsUrl = `${this.baseUrl}/topics`;
-
   public list(query: TopicQuery): Observable<PagedResult<TopicListItem>> {
-    const params = new URLSearchParams();
+    let params = new HttpParams();
 
     const append = (key: string, value: unknown): void => {
       if (value === null || value === undefined) return;
       const str = typeof value === 'string' ? value.trim() : String(value);
       if (str.length === 0) return;
-      params.append(key, str);
+      params = params.append(key, str);
     };
 
     append('limit', query.limit);
@@ -45,10 +45,7 @@ export class TopicService extends AbstractRequestService {
     else append('language', query.language);
     if (query.hideResolved) append('hideResolved', true);
 
-    const qs = params.toString();
-    const url = qs.length > 0 ? `${this.topicsUrl}?${qs}` : this.topicsUrl;
-
-    return this.request<PagedResult<TopicListItem>>('GET', url);
+    return this.httpGet<PagedResult<TopicListItem>>(API.topics.base, params);
   }
 
   /**
@@ -64,31 +61,31 @@ export class TopicService extends AbstractRequestService {
   }
 
   public getBySlug(slug: string): Observable<TopicDetail> {
-    return this.request<TopicDetail>('GET', `${this.topicsUrl}/${encodeURIComponent(slug)}`);
+    return this.httpGet<TopicDetail>(API.topics.bySlug(encodeURIComponent(slug)));
   }
 
   public create(req: CreateTopicRequest): Observable<ServiceResultData<string>> {
-    return this.request<ServiceResultData<string>>('POST', this.topicsUrl, req);
+    return this.httpPost<ServiceResultData<string>>(API.topics.base, req);
   }
 
   public update(id: number, req: UpdateTopicRequest): Observable<ServiceResult> {
-    return this.request<ServiceResult>('PATCH', `${this.topicsUrl}/${id}`, req);
+    return this.httpPatch<ServiceResult>(API.topics.byId(id), req);
   }
 
   public delete(id: number): Observable<ServiceResult> {
-    return this.request<ServiceResult>('DELETE', `${this.topicsUrl}/${id}`);
+    return this.httpDelete<ServiceResult>(API.topics.byId(id));
   }
 
   public publish(id: number): Observable<ServiceResult> {
-    return this.request<ServiceResult>('POST', `${this.topicsUrl}/${id}/publish`);
+    return this.httpPost<ServiceResult>(API.topics.publish(id));
   }
 
   public pin(id: number, pinned: boolean): Observable<ServiceResult> {
-    return this.request<ServiceResult>('POST', `${this.topicsUrl}/${id}/pin`, { pinned });
+    return this.httpPost<ServiceResult>(API.topics.pin(id), { pinned });
   }
 
   public lock(id: number, locked: boolean): Observable<ServiceResult> {
-    return this.request<ServiceResult>('POST', `${this.topicsUrl}/${id}/lock`, { locked });
+    return this.httpPost<ServiceResult>(API.topics.lock(id), { locked });
   }
 
   /**
@@ -96,15 +93,15 @@ export class TopicService extends AbstractRequestService {
    * valeur opposée => bascule. Retourne le score recalculé et le vote courant.
    */
   public vote(topicId: number, value: VoteValue): Observable<ServiceResultData<VoteResult>> {
-    return this.request<ServiceResultData<VoteResult>>('POST', `${this.topicsUrl}/${topicId}/vote`, { value });
+    return this.httpPost<ServiceResultData<VoteResult>>(API.topics.vote(topicId), { value });
   }
 
   public acceptAnswer(id: number, commentId: number): Observable<ServiceResult> {
-    return this.request<ServiceResult>('POST', `${this.topicsUrl}/${id}/accept-answer`, { commentId });
+    return this.httpPost<ServiceResult>(API.topics.acceptAnswer(id), { commentId });
   }
 
   /** Rattache ce topic au groupe de traductions du topic cible (MODDER+/auteur). */
   public linkTranslation(id: number, targetSlug: string): Observable<ServiceResult> {
-    return this.request<ServiceResult>('POST', `${this.topicsUrl}/${id}/translations/link`, { targetSlug });
+    return this.httpPost<ServiceResult>(API.topics.linkTranslation(id), { targetSlug });
   }
 }

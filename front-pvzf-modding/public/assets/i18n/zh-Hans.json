@@ -99,7 +99,9 @@
       "recent": "最新",
       "popular": "热门",
       "mostCommented": "评论最多",
-      "hot": "热门"
+      "hot": "热门",
+      "top": "最受欢迎",
+      "unanswered": "无回复"
     },
     "language": "语言",
     "allLanguages": "所有语言",
@@ -156,6 +158,7 @@
       "solution": "解决方案",
       "deleted": "评论已删除",
       "loginToComment": "请登录后发表评论。",
+      "loadMore": "加载更多评论",
       "loadError": "无法加载评论。",
       "submitError": "无法发布评论。",
       "editError": "无法修改评论。",
@@ -186,7 +189,8 @@
     "hideResolved": "隐藏已解决",
     "stats": {
       "comments": "评论",
-      "reactions": "反应"
+      "reactions": "反应",
+      "upvotes": "赞同"
     },
     "empty": {
       "title": "暂无主题",

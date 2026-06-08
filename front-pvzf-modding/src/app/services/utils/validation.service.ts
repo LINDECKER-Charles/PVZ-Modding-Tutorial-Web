@@ -1,4 +1,5 @@
 import { Injectable } from '@angular/core';
+import { AbstractControl, ValidationErrors, ValidatorFn } from '@angular/forms';
 
 export interface PasswordRequirement {
   key: string;
@@ -33,6 +34,25 @@ export class ValidationService {
 
   public validPassword(password: string): boolean {
     return this.passwordRequirements(password).every(requirement => requirement.met);
+  }
+
+  /**
+   * Validator Angular réutilisable (point de vérité unique) pour la force du
+   * mot de passe. S'appuie sur {@link validPassword} : pas de duplication de la
+   * règle dans les composants. À brancher sur le `FormControl`/`ngModel` du
+   * champ password — la validité du formulaire reflète alors la politique sans
+   * re-check manuel au submit.
+   *
+   * Un champ vide est laissé à `Validators.required` (renvoie `null`).
+   */
+  public passwordStrengthValidator(): ValidatorFn {
+    return (control: AbstractControl): ValidationErrors | null => {
+      const value = control.value as string;
+      if (!value) {
+        return null;
+      }
+      return this.validPassword(value) ? null : { passwordStrength: true };
+    };
   }
 
   public validEmail(email: string): boolean{

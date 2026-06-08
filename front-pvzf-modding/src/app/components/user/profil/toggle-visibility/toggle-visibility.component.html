@@ -8,22 +8,22 @@
     <p class="eyebrow">{{ 'profile.visibility.eyebrow' | translate }}</p>
     <h1 id="visibility-title">{{ 'profile.visibility.title' | translate }}</h1>
     <p class="action-lead">
-      {{ 'profile.visibility.lead' | translate:{ slug: slug } }}
+      {{ 'profile.visibility.lead' | translate:{ slug: slug() } }}
     </p>
   </header>
 
   <section class="action-card" aria-labelledby="visibility-title">
-    @if (error) {
-      <div class="action-alert action-alert-danger" role="alert">{{ error }}</div>
+    @if (error()) {
+      <div class="action-alert action-alert-danger" role="alert">{{ error() }}</div>
     }
 
-    @if (success) {
+    @if (success()) {
       <div class="action-alert action-alert-success" role="status">
-        {{ success }}
+        {{ success() }}
       </div>
     }
 
-    @if (isInitialLoading) {
+    @if (isInitialLoading()) {
       <p class="action-loading">
         <span class="action-spinner" aria-hidden="true"></span>
         {{ 'common.loading' | translate }}
@@ -33,17 +33,17 @@
         <div class="action-field">
           <div class="visibility-toggle">
             <span>
-              <strong>{{ (isPublic ? 'profile.visibility.statusPublic' : 'profile.visibility.statusPrivate') | translate }}</strong>
+              <strong>{{ (isPublic() ? 'profile.visibility.statusPublic' : 'profile.visibility.statusPrivate') | translate }}</strong>
               <small>
-                {{ (isPublic ? 'profile.visibility.descPublic' : 'profile.visibility.descPrivate') | translate }}
+                {{ (isPublic() ? 'profile.visibility.descPublic' : 'profile.visibility.descPrivate') | translate }}
               </small>
             </span>
             <pvz-checkbox
               [switch]="true"
-              [checked]="isPublic"
+              [checked]="isPublic()"
               (checkedChange)="toggle()"
-              [disabled]="isLoading"
-              [ariaLabel]="(isPublic ? 'profile.visibility.statusPublic' : 'profile.visibility.statusPrivate') | translate"
+              [disabled]="isLoading()"
+              [ariaLabel]="(isPublic() ? 'profile.visibility.statusPublic' : 'profile.visibility.statusPrivate') | translate"
             ></pvz-checkbox>
           </div>
         </div>

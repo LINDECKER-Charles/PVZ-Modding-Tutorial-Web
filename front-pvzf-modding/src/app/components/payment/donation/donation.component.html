@@ -42,7 +42,7 @@
     </div>
 
     <div class="preset-grid">
-      @for (preset of presets; track preset.amount) {
+      @for (preset of presets(); track preset.amount) {
         <button
           type="button"
           class="preset-btn"
@@ -51,8 +51,8 @@
           (click)="setPreset(preset.amount)"
         >
           <strong>{{ preset.amount }} €</strong>
-          @if (label) {
-            <small>{{ label }}</small>
+          @if (label()) {
+            <small>{{ label() }}</small>
           }
         </button>
       }
@@ -71,7 +71,7 @@
         (input)="onAmountInput($event)"
       />
       <small class="action-field-hint">
-        {{ 'payment.donation.amountHint' | translate }} {{ label }}
+        {{ 'payment.donation.amountHint' | translate }} {{ label() }}
       </small>
     </div>
 
@@ -95,7 +95,7 @@
 
     <div class="donation-summary">
       <span>{{ 'payment.donation.summaryLabel' | translate }}</span>
-      <strong>{{ amount() }} €{{ label ? ' ' + label : '' }}</strong>
+      <strong>{{ amount() }} €{{ label() ? ' ' + label() : '' }}</strong>
     </div>
 
     <button

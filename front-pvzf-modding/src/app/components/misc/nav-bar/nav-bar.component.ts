@@ -1,4 +1,4 @@
-import { Component, effect, inject, PLATFORM_ID } from '@angular/core';
+import { ChangeDetectionStrategy, Component, effect, inject, PLATFORM_ID } from '@angular/core';
 import { CommonModule, DOCUMENT, isPlatformBrowser } from '@angular/common';
 import { NavigationEnd, Router, RouterModule } from '@angular/router';
 import { filter } from 'rxjs';
@@ -21,6 +21,7 @@ import { LocLinkPipe } from '../../../pipes/loc-link.pipe';
   imports: [CommonModule, RouterModule, NavMenuComponent, LanguageSwitcherComponent, TranslateModule, LocLinkPipe],
   templateUrl: './nav-bar.component.html',
   styleUrl: './nav-bar.component.css',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class NavBarComponent {
   public readonly drawerOpen = signal(false);

@@ -9,6 +9,7 @@ using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.IdentityModel.Tokens;
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using BoilerplateJWT.API_Layer.Errors;
 using BoilerplateJWT.API_Layer.Hubs;
 using BoilerplateJWT.API_Layer.Hubs.Core;
 using BoilerplateJWT.API_Layer.Middleware;
@@ -88,7 +89,7 @@ builder.Services.AddAuthentication(options =>
     {
         OnMessageReceived = context =>
         {
-            var token = context.Request.Cookies["access_token"];
+            var token = context.Request.Cookies[AuthCookieNames.AccessToken];
             if (!string.IsNullOrEmpty(token))
             {
                 context.Token = token;
@@ -151,6 +152,13 @@ builder.Services.AddScoped<IUserRepository, UserRepository>();
 builder.Services.AddScoped<IFriendRequestService, FriendRequestService>();
 builder.Services.AddScoped<ISlugService, SlugService>();
 builder.Services.AddScoped<IStripeService, StripeService>();
+builder.Services.AddScoped<IDonationService, DonationService>();
+
+// Services applicatifs Users extraits des controllers (sortie de l'accès EF).
+builder.Services.AddScoped<IAuthService, AuthService>();
+builder.Services.AddScoped<ISecurityService, SecurityService>();
+builder.Services.AddScoped<IUserAccountService, UserAccountService>();
+builder.Services.AddScoped<IAdminUserService, AdminUserService>();
 
 builder.Services.AddScoped<ITopicService, TopicService>();
 builder.Services.AddScoped<ICommentService, CommentService>();
@@ -175,20 +183,46 @@ builder.Logging.SetMinimumLevel(LogLevel.Debug);
 
 builder.Services.AddMemoryCache();
 
+// Contrat d'erreur normalisé (RFC 7807) + handler global : remplace les try/catch
+// dispersés des controllers et l'exposition d'ex.Message en 500.
+builder.Services.AddProblemDetails();
+builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
+
 builder.Services.AddCors(options =>
 {
     options.AddPolicy("AllowAngular",
         p => p.WithOrigins(builder.Configuration["App:BaseUrl"] ?? "http://localhost:4200")
-              .AllowAnyHeader()
-              .AllowAnyMethod()
+              // Restreint aux méthodes/headers réellement utilisés (au lieu de AllowAny*).
+              .WithMethods("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS")
+              .WithHeaders("Content-Type", "Authorization", "X-Requested-With", "x-signalr-user-agent")
               .AllowCredentials());
 });
 
 var app = builder.Build();
 
+// En tête de pipeline : toute exception non gérée est convertie en ProblemDetails
+// par GlobalExceptionHandler (401/400/500 selon le type), sans fuiter de détails en 500.
+app.UseExceptionHandler();
+
 // DOIT être enregistré AVANT UseAuthentication pour que Connection.RemoteIpAddress
 // reflète l'IP réelle du client et non 127.0.0.1 (proxy Apache).
 app.UseForwardedHeaders();
+
+// Headers de sécurité transverses. HSTS uniquement en prod (HTTPS effectif).
+app.Use(async (context, next) =>
+{
+    var headers = context.Response.Headers;
+    headers["X-Content-Type-Options"] = "nosniff";
+    headers["X-Frame-Options"] = "DENY";
+    headers["Referrer-Policy"] = "no-referrer";
+    // API JSON : aucune ressource active n'est servie en document → CSP verrouillée.
+    headers["Content-Security-Policy"] = "default-src 'none'; frame-ancestors 'none'";
+    if (app.Environment.IsProduction())
+    {
+        headers["Strict-Transport-Security"] = "max-age=31536000; includeSubDomains";
+    }
+    await next();
+});
 
 app.UseCors("AllowAngular");
 

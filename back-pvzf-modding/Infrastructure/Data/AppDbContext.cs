@@ -92,6 +92,12 @@ namespace BoilerplateJWT.Infrastructure.Data
                 .HasForeignKey<RefreshToken>(t => t.UserId)
                 .OnDelete(DeleteBehavior.Cascade);
 
+            // Le token (hash) est l'unique critère de lookup au login/refresh : un index
+            // unique évite le scan séquentiel et garantit l'absence de collision de hash.
+            modelBuilder.Entity<RefreshToken>()
+                .HasIndex(rt => rt.Token)
+                .IsUnique();
+
             modelBuilder.Entity<Notification>()
                 .HasOne(n => n.User)
                 .WithMany(u => u.Notifications)

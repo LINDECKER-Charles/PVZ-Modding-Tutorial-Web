@@ -1,15 +1,15 @@
 import { Injectable } from '@angular/core';
+import { HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 
 import { AbstractRequestService } from '../abstract-request.service';
+import { API } from '../api-endpoints';
 import { SearchResult, SearchScope } from '../../../models/search/search.model';
 
 @Injectable({
   providedIn: 'root',
 })
 export class SearchService extends AbstractRequestService {
-
-  private readonly searchUrl = `${this.baseUrl}/search`;
 
   /**
    * Recherche unifiée (mini-cours + sujets + tags populaires).
@@ -21,15 +21,13 @@ export class SearchService extends AbstractRequestService {
     language?: string,
     limit?: number,
   ): Observable<SearchResult> {
-    const params = new URLSearchParams();
+    let params = new HttpParams().set('scope', scope);
 
     const trimmed = q.trim();
-    if (trimmed.length > 0) params.append('q', trimmed);
-    params.append('scope', scope);
-    if (language) params.append('language', language);
-    if (limit && limit > 0) params.append('limit', String(limit));
+    if (trimmed.length > 0) params = params.set('q', trimmed);
+    if (language) params = params.set('language', language);
+    if (limit && limit > 0) params = params.set('limit', String(limit));
 
-    const qs = params.toString();
-    return this.request<SearchResult>('GET', `${this.searchUrl}?${qs}`);
+    return this.httpGet<SearchResult>(API.search.base, params);
   }
 }

@@ -1,10 +1,8 @@
-using System.Security.Claims;
 using BoilerplateJWT.API_Layer.Dtos;
 using BoilerplateJWT.API_Layer.Dtos.Admin;
 using BoilerplateJWT.API_Layer.Dtos.Users;
 using BoilerplateJWT.Domain.Authorization;
 using BoilerplateJWT.Domain.Entities.Users;
-using BoilerplateJWT.Infrastructure.Data;
 using BoilerplateJWT.Infrastructure.Repositories.Users;
 using BoilerplateJWT.Infrastructure.Services.Application.Admin;
 using BoilerplateJWT.Infrastructure.Services.External.Logger;
@@ -14,7 +12,6 @@ using BoilerplateJWT.Infrastructure.Services.Security.RateLimiting;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.StaticFiles;
-using Microsoft.EntityFrameworkCore;
 
 namespace BoilerplateJWT.API_Layer.Controllers.Admin
 {
@@ -24,21 +21,21 @@ namespace BoilerplateJWT.API_Layer.Controllers.Admin
     [Route("api/[controller]")]
     public class AdminController : ControllerBase
     {
-        private readonly AppDbContext _context;
         private readonly IUserRepository _userRepository;
+        private readonly IAdminUserService _adminUserService;
         private readonly IWebHostEnvironment _env;
         private readonly IAuditLogger _auditLogger;
         private readonly IAdminContentService _adminContentService;
 
         public AdminController(
-            AppDbContext context,
             IUserRepository userRepository,
+            IAdminUserService adminUserService,
             IWebHostEnvironment env,
             IAuditLogger auditLogger,
             IAdminContentService adminContentService)
         {
-            _context = context;
             _userRepository = userRepository;
+            _adminUserService = adminUserService;
             _env = env;
             _auditLogger = auditLogger;
             _adminContentService = adminContentService;
@@ -82,7 +79,7 @@ namespace BoilerplateJWT.API_Layer.Controllers.Admin
             }
 
             string normalized = EmailNormalizer.Normalize(userEmail) ?? string.Empty;
-            User? user = await _context.Users.FirstOrDefaultAsync(u => u.Email == normalized);
+            User? user = await _adminUserService.FindTrackedByNormalizedEmailAsync(normalized);
             if (user == null)
                 return NotFound(new { message = "Utilisateur introuvable" });
 
@@ -90,7 +87,7 @@ namespace BoilerplateJWT.API_Layer.Controllers.Admin
                 return Forbid();
 
             user.UpdateProfileAdmin(request);
-            await _context.SaveChangesAsync();
+            await _adminUserService.SaveChangesAsync();
 
             return Ok(new { message = "Profil mis à jour avec succès." });
         }
@@ -112,7 +109,7 @@ namespace BoilerplateJWT.API_Layer.Controllers.Admin
                 return BadRequest(new { message = "Le rôle SUPER_ADMIN ne peut être assigné via l'API." });
 
             string normalized = EmailNormalizer.Normalize(userEmail) ?? string.Empty;
-            User? user = await _context.Users.FirstOrDefaultAsync(u => u.Email == normalized);
+            User? user = await _adminUserService.FindTrackedByNormalizedEmailAsync(normalized);
             if (user == null)
                 return NotFound(new { message = "Utilisateur introuvable" });
 
@@ -133,7 +130,7 @@ namespace BoilerplateJWT.API_Layer.Controllers.Admin
 
             string previousRole = user.Role;
             user.Role = request.Role;
-            await _context.SaveChangesAsync();
+            await _adminUserService.SaveChangesAsync();
 
             await _auditLogger.LogAsync(
                 "ADMIN_ROLE_CHANGED",
@@ -147,7 +144,7 @@ namespace BoilerplateJWT.API_Layer.Controllers.Admin
         public async Task<IActionResult> GetUserPdp(string userEmail)
         {
             string normalized = EmailNormalizer.Normalize(userEmail) ?? string.Empty;
-            User? user = await _context.Users.FirstOrDefaultAsync(u => u.Email == normalized);
+            User? user = await _adminUserService.FindTrackedByNormalizedEmailAsync(normalized);
             if (user == null)
                 return NotFound(new { message = "Utilisateur introuvable" });
 
@@ -169,15 +166,14 @@ namespace BoilerplateJWT.API_Layer.Controllers.Admin
         public async Task<IActionResult> DeleteUser(string userEmail)
         {
             string normalized = EmailNormalizer.Normalize(userEmail) ?? string.Empty;
-            User? user = await _context.Users.FirstOrDefaultAsync(u => u.Email == normalized);
+            User? user = await _adminUserService.FindTrackedByNormalizedEmailAsync(normalized);
             if (user == null)
                 return NotFound(new { message = "Utilisateur introuvable" });
 
             if (!IsSelf(user) && !Roles.CanActOn(CurrentRole(), user.Role))
                 return Forbid();
 
-            _context.Users.Remove(user);
-            await _context.SaveChangesAsync();
+            await _adminUserService.DeleteAsync(user);
 
             await _auditLogger.LogAsync(
                 "ADMIN_USER_DELETED",
@@ -196,7 +192,7 @@ namespace BoilerplateJWT.API_Layer.Controllers.Admin
             [FromQuery] int page = 1,
             [FromQuery] int pageSize = 20)
         {
-            if (!await _context.Users.AnyAsync(u => u.Id == userId))
+            if (!await _adminUserService.ExistsAsync(userId))
                 return NotFound(new { message = "Utilisateur introuvable" });
 
             PagedResult<AdminUserContentItem> result =
@@ -237,11 +233,7 @@ namespace BoilerplateJWT.API_Layer.Controllers.Admin
 
         private string? CurrentRole() => Roles.RoleOf(User);
 
-        private int? CurrentUserId()
-        {
-            string? raw = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
-            return int.TryParse(raw, out int id) ? id : null;
-        }
+        private int? CurrentUserId() => User.GetUserIdOrNull();
 
         private bool IsSelf(User target)
         {

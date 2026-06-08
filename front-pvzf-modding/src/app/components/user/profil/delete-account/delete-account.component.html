@@ -13,7 +13,7 @@
   </header>
 
   <!-- Step 1: textual confirmation -->
-  @if (!showPasswordModal) {
+  @if (!showPasswordModal()) {
     <section class="action-card action-card-danger" aria-labelledby="delete-title">
       <header class="action-card-header">
         <h2>{{ 'profile.deleteAccount.step1Title' | translate }}</h2>
@@ -63,15 +63,15 @@
   }
 
   <!-- Step 2: re-authentication -->
-  @if (showPasswordModal) {
+  @if (showPasswordModal()) {
     <section class="action-card action-card-danger">
       <header class="action-card-header">
         <h2>{{ 'profile.deleteAccount.step2Title' | translate }}</h2>
         <p>{{ 'profile.deleteAccount.step2Instruction' | translate }}</p>
       </header>
 
-      @if (error) {
-        <div class="action-alert action-alert-danger" role="alert">{{ error }}</div>
+      @if (state.error()) {
+        <div class="action-alert action-alert-danger" role="alert">{{ state.error() }}</div>
       }
 
       <form (ngSubmit)="confirmDeletion()" class="action-form">
@@ -94,7 +94,7 @@
             id="delete-password"
             name="password"
             [(ngModel)]="password"
-            [disabled]="isLoading"
+            [disabled]="state.loading()"
             autocomplete="current-password"
           ></app-password-input>
         </div>
@@ -110,7 +110,7 @@
           <button
             type="button"
             class="btn-danger"
-            [disabled]="!password || !email"
+            [disabled]="!password || !email || state.loading()"
             (click)="confirmDeletion()"
           >
             {{ 'profile.deleteAccount.deleteBtn' | translate }}

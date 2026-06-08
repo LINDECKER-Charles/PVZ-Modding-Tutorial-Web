@@ -1,13 +1,21 @@
+using System.ComponentModel.DataAnnotations;
+using BoilerplateJWT.Infrastructure.Services.Security.Password;
 
 namespace BoilerplateJWT.API_Layer.Dtos.Users
 {
-    public record UpdateUserRequest(string? Username, string? Password, string? Email);
-    public record UpdateUserAdminRequest(
-        string? Username,
-        string? Password,
-        string? Email);
+    // Mises à jour partielles : tous les champs sont optionnels. Les validateurs de
+    // format/longueur ne se déclenchent que sur les valeurs non nulles fournies.
+    public record UpdateUserRequest(
+        [MinLength(3), MaxLength(100)] string? Username,
+        [MinLength(PasswordPolicy.MinLength), MaxLength(PasswordPolicy.MaxBcryptBytes)] string? Password,
+        [EmailAddress, MaxLength(320)] string? Email);
 
-    public record UpdateUserRoleRequest(string Role);
+    public record UpdateUserAdminRequest(
+        [MinLength(3), MaxLength(100)] string? Username,
+        [MinLength(PasswordPolicy.MinLength), MaxLength(PasswordPolicy.MaxBcryptBytes)] string? Password,
+        [EmailAddress, MaxLength(320)] string? Email);
+
+    public record UpdateUserRoleRequest([Required] string Role);
     public record UsersInfo(
         int Id,
         string Email,
@@ -25,9 +33,9 @@ namespace BoilerplateJWT.API_Layer.Dtos.Users
         bool? Verified
     );
 
-    public record UpdateSlugRequest(string Slug);
+    public record UpdateSlugRequest([Required, MinLength(3), MaxLength(30)] string Slug);
     public record UpdateVisibilityRequest(bool IsPublic);
-    public record UpdateLanguageRequest(string Language);
+    public record UpdateLanguageRequest([Required, MaxLength(30)] string Language);
 
     public record PublicProfileResponse(
         string Slug,

@@ -1,4 +1,4 @@
-import { Component, inject, OnInit, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, OnInit, signal } from '@angular/core';
 import { ActivatedRoute, NavigationEnd, Router, RouterOutlet } from '@angular/router';
 import { NavBarComponent } from './components/misc/nav-bar/nav-bar.component';
 import { FooterComponent } from './components/misc/footer/footer.component';
@@ -19,7 +19,8 @@ import {
   selector: 'app-root',
   imports: [RouterOutlet, NavBarComponent, FooterComponent, CommonModule, ToastContainerComponent],
   templateUrl: './app.html',
-  styleUrl: './app.css'
+  styleUrl: './app.css',
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class App implements OnInit {
   protected readonly title = signal(siteConfig.name);

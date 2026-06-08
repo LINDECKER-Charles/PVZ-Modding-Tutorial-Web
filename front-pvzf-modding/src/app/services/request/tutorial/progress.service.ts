@@ -1,6 +1,7 @@
 import { Injectable, computed, signal } from '@angular/core';
 import { Observable, catchError, of, tap } from 'rxjs';
 import { AbstractRequestService } from '../abstract-request.service';
+import { API } from '../api-endpoints';
 import { LessonProgress, LessonProgressState } from '../../../models/tutorial/progress.model';
 
 /**
@@ -14,7 +15,6 @@ import { LessonProgress, LessonProgressState } from '../../../models/tutorial/pr
 export class ProgressService extends AbstractRequestService {
 
   private static readonly ALL = '*';
-  private readonly tutorialUrl = `${this.baseUrl}/tutorial`;
 
   /** État indexé par lessonId, source de vérité de l'UI. */
   private readonly stateById = signal<ReadonlyMap<number, LessonProgressState>>(new Map());
@@ -24,9 +24,7 @@ export class ProgressService extends AbstractRequestService {
 
   /** Charge la progression (cursus ou module) et hydrate le cache. */
   public getProgress(moduleSlug?: string): Observable<LessonProgress[]> {
-    const params = moduleSlug ? `?moduleSlug=${encodeURIComponent(moduleSlug)}` : '';
-
-    return this.request<LessonProgress[]>('GET', `${this.tutorialUrl}/progress${params}`).pipe(
+    return this.httpGet<LessonProgress[]>(API.tutorialProgress.base, { moduleSlug }).pipe(
       tap((rows) => this.mergeRows(rows ?? [])),
       catchError(() => {
         // 401 anonyme / réseau : progression vide, pas de crash.
@@ -38,9 +36,8 @@ export class ProgressService extends AbstractRequestService {
 
   /** Upsert d'un état de leçon ; met à jour le cache de façon optimiste au succès. */
   public setProgress(lessonId: number, state: LessonProgressState): Observable<LessonProgress> {
-    return this.request<LessonProgress>(
-      'POST',
-      `${this.tutorialUrl}/lessons/${lessonId}/progress`,
+    return this.httpPost<LessonProgress>(
+      API.tutorialLessons.progress(lessonId),
       { state },
     ).pipe(
       tap(() => this.patch(lessonId, state)),

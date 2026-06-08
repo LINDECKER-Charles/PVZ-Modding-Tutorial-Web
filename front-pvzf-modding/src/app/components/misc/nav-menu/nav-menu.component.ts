@@ -1,5 +1,6 @@
 import { CommonModule } from '@angular/common';
 import {
+  ChangeDetectionStrategy,
   Component,
   ElementRef,
   HostBinding,
@@ -21,6 +22,7 @@ export type NavMenuAlign = 'start' | 'end';
   imports: [CommonModule],
   templateUrl: './nav-menu.component.html',
   styleUrl: './nav-menu.component.css',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class NavMenuComponent {
   @Input({ required: true }) label!: string;

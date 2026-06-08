@@ -1,8 +1,25 @@
+using System.ComponentModel.DataAnnotations;
+using BoilerplateJWT.Infrastructure.Services.Security.Password;
 
 namespace BoilerplateJWT.API_Layer.Dtos.Users
 {
 
-    public record LoginRequest(string Email, string Password);
-    public record RegisterRequest(string Email, string Password, string Username);
-    public record ResetPasswordRequest(string Token, string NewPassword);
+    public record LoginRequest(
+        [Required, EmailAddress, MaxLength(320)] string Email,
+        [Required] string Password);
+
+    public record RegisterRequest(
+        [Required, EmailAddress, MaxLength(320)] string Email,
+        [Required]
+        [MinLength(PasswordPolicy.MinLength)]
+        [MaxLength(PasswordPolicy.MaxBcryptBytes)]
+        string Password,
+        [Required, MinLength(3), MaxLength(100)] string Username);
+
+    public record ResetPasswordRequest(
+        [Required] string Token,
+        [Required]
+        [MinLength(PasswordPolicy.MinLength)]
+        [MaxLength(PasswordPolicy.MaxBcryptBytes)]
+        string NewPassword);
 }

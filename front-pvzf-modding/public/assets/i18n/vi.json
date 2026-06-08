@@ -99,7 +99,9 @@
       "recent": "Mới nhất",
       "popular": "Phổ biến",
       "mostCommented": "Bình luận nhiều nhất",
-      "hot": "Hot"
+      "hot": "Hot",
+      "top": "Yêu thích nhất",
+      "unanswered": "Chưa trả lời"
     },
     "language": "Ngôn ngữ",
     "allLanguages": "Tất cả ngôn ngữ",
@@ -156,6 +158,7 @@
       "solution": "Giải pháp",
       "deleted": "Bình luận đã bị xóa",
       "loginToComment": "Đăng nhập để bình luận.",
+      "loadMore": "Tải thêm bình luận",
       "loadError": "Không thể tải bình luận.",
       "submitError": "Không thể đăng bình luận.",
       "editError": "Không thể sửa bình luận.",
@@ -186,7 +189,8 @@
     "hideResolved": "Ẩn câu đã giải quyết",
     "stats": {
       "comments": "bình luận",
-      "reactions": "phản ứng"
+      "reactions": "phản ứng",
+      "upvotes": "phiếu"
     },
     "empty": {
       "title": "Không có chủ đề",

@@ -14,7 +14,7 @@ export type TopicStatus = 'draft' | 'published' | 'archived';
 export type ReactionType = 'thumbs_up' | 'heart' | 'tada' | 'rocket' | 'eyes' | 'bug';
 export type ReactionTarget = 'topic' | 'comment';
 /** Bindé par nom en query string (insensible à la casse). */
-export type TopicSort = 'Recent' | 'Popular' | 'MostCommented' | 'Hot';
+export type TopicSort = 'Recent' | 'Popular' | 'MostCommented' | 'Hot' | 'Top' | 'Unanswered';
 
 // --- DTOs de sortie ---
 export interface CodeSnippetDto {

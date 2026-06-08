@@ -13,11 +13,11 @@
     <a class="btn-secondary" [routerLink]="'/admin/users' | locLink">{{ 'admin.userDetail.usersList' | translate }}</a>
   </header>
 
-  @if (error) {
-    <div class="state-alert state-alert-danger" role="alert">{{ error }}</div>
+  @if (error()) {
+    <div class="state-alert state-alert-danger" role="alert">{{ error() }}</div>
   }
 
-  @if (loading) {
+  @if (loading()) {
     <section class="loading-shell" aria-live="polite">
       <div class="spinner" aria-hidden="true"></div>
       <p>{{ 'admin.userDetail.loadingProfile' | translate }}</p>
@@ -29,16 +29,16 @@
     </section>
   }
 
-  @if (!loading && user) {
+  @if (!loading() && user()) {
     <div class="tabs" role="tablist" [attr.aria-label]="'admin.userContent.tabsAriaLabel' | translate">
       <button
         type="button"
         class="tab"
         role="tab"
         id="tab-details"
-        [class.is-active]="activeTab === 'details'"
-        [attr.aria-selected]="activeTab === 'details'"
-        [attr.tabindex]="activeTab === 'details' ? 0 : -1"
+        [class.is-active]="activeTab() === 'details'"
+        [attr.aria-selected]="activeTab() === 'details'"
+        [attr.tabindex]="activeTab() === 'details' ? 0 : -1"
         aria-controls="panel-details"
         (click)="selectTab('details')"
       >
@@ -49,9 +49,9 @@
         class="tab"
         role="tab"
         id="tab-content"
-        [class.is-active]="activeTab === 'content'"
-        [attr.aria-selected]="activeTab === 'content'"
-        [attr.tabindex]="activeTab === 'content' ? 0 : -1"
+        [class.is-active]="activeTab() === 'content'"
+        [attr.aria-selected]="activeTab() === 'content'"
+        [attr.tabindex]="activeTab() === 'content' ? 0 : -1"
         aria-controls="panel-content"
         (click)="selectTab('content')"
       >
@@ -60,35 +60,36 @@
     </div>
   }
 
-  @if (!loading && user && activeTab === 'details') {
+  @if (!loading() && user(); as u) {
+   @if (activeTab() === 'details') {
     <div id="panel-details" role="tabpanel" aria-labelledby="tab-details">
     <section class="profile-grid">
       <article class="panel profile-panel">
         <img
           class="profile-image"
-          [src]="userImage ? userImage : '/assets/default-avatar.svg'"
+          [src]="userImage() ? userImage() : '/assets/default-avatar.svg'"
           [attr.alt]="'admin.userDetail.avatarAlt' | translate"
         >
         <div class="profile-body">
-          <p class="name">{{ user.username }}</p>
-          <p class="mail">{{ user.email }}</p>
+          <p class="name">{{ u.username }}</p>
+          <p class="mail">{{ u.email }}</p>
           <span
             class="role-chip"
-            [attr.data-role]="user.role"
+            [attr.data-role]="u.role"
           >
-            {{ user.role }}
+            {{ u.role }}
           </span>
 
           <div class="meta-grid">
             <div class="meta-item">
               <small>{{ 'admin.userDetail.statusLabel' | translate }}</small>
-              <strong [class.text-danger]="user.role === 'BANNED'">
-                {{ (user.role === 'BANNED' ? 'admin.userDetail.banned' : 'admin.userDetail.active') | translate }}
+              <strong [class.text-danger]="u.role === 'BANNED'">
+                {{ (u.role === 'BANNED' ? 'admin.userDetail.banned' : 'admin.userDetail.active') | translate }}
               </strong>
             </div>
             <div class="meta-item">
               <small>{{ 'admin.userDetail.verificationLabel' | translate }}</small>
-              <strong>{{ (user.isVerified ? 'admin.userDetail.verified' : 'admin.userDetail.unverified') | translate }}</strong>
+              <strong>{{ (u.isVerified ? 'admin.userDetail.verified' : 'admin.userDetail.unverified') | translate }}</strong>
             </div>
           </div>
         </div>
@@ -104,23 +105,23 @@
           <button
             class="btn-secondary"
             type="button"
-            [disabled]="!canModerate"
-            [title]="canModerate ? '' : ('admin.userDetail.forbiddenAction' | translate)"
-            (click)="banUnban(user.role !== 'BANNED')"
+            [disabled]="!canModerate()"
+            [title]="canModerate() ? '' : ('admin.userDetail.forbiddenAction' | translate)"
+            (click)="banUnban(u.role !== 'BANNED')"
           >
-            {{ (user.role === 'BANNED' ? 'admin.userDetail.unban' : 'admin.userDetail.ban') | translate }}
+            {{ (u.role === 'BANNED' ? 'admin.userDetail.unban' : 'admin.userDetail.ban') | translate }}
           </button>
           <button
             class="btn-danger"
             type="button"
-            [disabled]="!canModerate"
-            [title]="canModerate ? '' : ('admin.userDetail.forbiddenAction' | translate)"
+            [disabled]="!canModerate()"
+            [title]="canModerate() ? '' : ('admin.userDetail.forbiddenAction' | translate)"
             (click)="delete()"
           >
             {{ 'admin.userDetail.deleteAccount' | translate }}
           </button>
 
-          @if (isTargetUser && canGrantRole('MODDER')) {
+          @if (isTargetUser() && canGrantRole('MODDER')) {
             <button
               class="btn-primary"
               type="button"
@@ -129,7 +130,7 @@
               {{ 'admin.userDetail.promoteModder' | translate }}
             </button>
           }
-          @if (isTargetModder && canGrantRole('USER')) {
+          @if (isTargetModder() && canGrantRole('USER')) {
             <button
               class="btn-secondary"
               type="button"
@@ -138,7 +139,7 @@
               {{ 'admin.userDetail.revokeModder' | translate }}
             </button>
           }
-          @if (isTargetUser && canGrantRole('ADMIN')) {
+          @if (isTargetUser() && canGrantRole('ADMIN')) {
             <button
               class="btn-primary"
               type="button"
@@ -147,7 +148,7 @@
               {{ 'admin.userDetail.promoteAdmin' | translate }}
             </button>
           }
-          @if (isTargetAdmin && canGrantRole('USER')) {
+          @if (isTargetAdmin() && canGrantRole('USER')) {
             <button
               class="btn-secondary"
               type="button"
@@ -165,32 +166,32 @@
         <div>
           <h2>{{ 'admin.userDetail.recentActions' | translate }}</h2>
           <p>
-            {{ 'admin.userDetail.recentActionsCount' | translate:{ count: recentActions.length } }}
+            {{ 'admin.userDetail.recentActionsCount' | translate:{ count: recentActions().length } }}
           </p>
         </div>
-        @if (user.id != null) {
+        @if (u.id != null) {
           <a
             class="btn-secondary btn-compact"
             [routerLink]="(['/admin/audit-logs']) | locLink"
-            [queryParams]="{ userId: user.id }"
+            [queryParams]="{ userId: u.id }"
           >
             {{ 'admin.userDetail.viewAll' | translate }}
           </a>
         }
       </header>
 
-      @if (logsError) {
-        <div class="state-alert state-alert-danger" role="alert">{{ logsError }}</div>
+      @if (logsError()) {
+        <div class="state-alert state-alert-danger" role="alert">{{ logsError() }}</div>
       }
 
-      @if (logsLoading) {
+      @if (logsLoading()) {
         <div class="state-alert" aria-live="polite">
           <span class="spinner-inline" aria-hidden="true"></span>
           {{ 'admin.userDetail.loadingActions' | translate }}
         </div>
       }
 
-      @if (!logsLoading && recentActions.length) {
+      @if (!logsLoading() && recentActions().length) {
         <div class="logs-table" role="table" [attr.aria-label]="'admin.userDetail.recentActionsAriaLabel' | translate">
           <div class="logs-row logs-row-head" role="row">
             <span role="columnheader">{{ 'admin.userDetail.colTimestamp' | translate }}</span>
@@ -200,7 +201,7 @@
             <span role="columnheader">{{ 'admin.userDetail.colStatus' | translate }}</span>
             <span role="columnheader">{{ 'admin.userDetail.colIp' | translate }}</span>
           </div>
-          @for (e of recentActions; track $index) {
+          @for (e of recentActions(); track $index) {
             <div class="logs-row" role="row">
               <span class="logs-ts" role="cell">{{ e.ts | date:'yyyy-MM-dd HH:mm:ss' : 'UTC' }}</span>
               <span class="logs-action" role="cell">{{ e.action }}</span>
@@ -213,43 +214,43 @@
         </div>
       }
 
-      @if (!logsLoading && !recentActions.length && !logsError) {
+      @if (!logsLoading() && !recentActions().length && !logsError()) {
         <div class="empty-state">
           <p>{{ 'admin.userDetail.noActions' | translate }}</p>
         </div>
       }
     </section>
     </div>
-  }
+   }
 
-  @if (!loading && user && activeTab === 'content') {
+   @if (activeTab() === 'content') {
     <section id="panel-content" role="tabpanel" aria-labelledby="tab-content" class="panel content-panel">
       <header class="panel-header content-header">
         <div>
           <h2>{{ 'admin.userContent.title' | translate }}</h2>
           <p>{{ 'admin.userContent.lead' | translate }}</p>
         </div>
-        @if (contentTotal > 0) {
+        @if (contentTotal() > 0) {
           <span class="content-range">
-            {{ 'admin.userContent.rangeInfo' | translate:{ from: contentRangeFrom, to: contentRangeTo, total: contentTotal } }}
+            {{ 'admin.userContent.rangeInfo' | translate:{ from: contentRangeFrom(), to: contentRangeTo(), total: contentTotal() } }}
           </span>
         }
       </header>
 
-      @if (contentError) {
-        <div class="state-alert state-alert-danger" role="alert">{{ contentError }}</div>
+      @if (contentError()) {
+        <div class="state-alert state-alert-danger" role="alert">{{ contentError() }}</div>
       }
 
-      @if (contentLoading) {
+      @if (contentLoading()) {
         <div class="state-alert" aria-live="polite">
           <span class="spinner-inline" aria-hidden="true"></span>
           {{ 'admin.userContent.loading' | translate }}
         </div>
       }
 
-      @if (!contentLoading && content.length) {
+      @if (!contentLoading() && content().length) {
         <ul class="content-list">
-          @for (item of content; track itemKey(item)) {
+          @for (item of content(); track itemKey(item)) {
             <li class="content-item" [class.is-deleted]="item.isDeleted">
               <div class="content-main">
                 <div class="content-meta">
@@ -283,16 +284,16 @@
                   <button type="button" class="btn-secondary btn-compact" disabled>
                     {{ 'admin.userContent.deleted' | translate }}
                   </button>
-                } @else if (pendingDeleteKey === itemKey(item)) {
+                } @else if (pendingDeleteKey() === itemKey(item)) {
                   <span class="confirm-inline" role="group" [attr.aria-label]="'admin.userContent.confirmDeletePrompt' | translate">
                     <span class="confirm-text">{{ 'admin.userContent.confirmDeletePrompt' | translate }}</span>
                     <button
                       type="button"
                       class="btn-danger btn-compact"
-                      [disabled]="deletingKey === itemKey(item)"
+                      [disabled]="deletingKey() === itemKey(item)"
                       (click)="confirmDelete(item)"
                     >
-                      @if (deletingKey === itemKey(item)) {
+                      @if (deletingKey() === itemKey(item)) {
                         <span class="spinner-inline" aria-hidden="true"></span>
                       }
                       {{ 'admin.userContent.confirmDelete' | translate }}
@@ -300,7 +301,7 @@
                     <button
                       type="button"
                       class="btn-secondary btn-compact"
-                      [disabled]="deletingKey === itemKey(item)"
+                      [disabled]="deletingKey() === itemKey(item)"
                       (click)="cancelDelete()"
                     >
                       {{ 'admin.userContent.cancel' | translate }}
@@ -310,8 +311,8 @@
                   <button
                     type="button"
                     class="btn-danger btn-compact"
-                    [disabled]="!canModerate"
-                    [title]="canModerate ? '' : ('admin.userDetail.forbiddenAction' | translate)"
+                    [disabled]="!canModerate()"
+                    [title]="canModerate() ? '' : ('admin.userDetail.forbiddenAction' | translate)"
                     (click)="requestDelete(item)"
                   >
                     {{ 'admin.userContent.delete' | translate }}
@@ -322,20 +323,20 @@
           }
         </ul>
 
-        @if (contentTotalPages > 1) {
+        @if (contentTotalPages() > 1) {
           <nav class="pagination" [attr.aria-label]="'admin.userContent.paginationAriaLabel' | translate">
             <button
               type="button"
               class="btn-secondary btn-compact"
-              [disabled]="contentPage === 1 || contentLoading"
+              [disabled]="contentPage() === 1 || contentLoading()"
               (click)="previousContent()"
               [attr.aria-label]="'admin.userContent.previousPage' | translate"
             >‹</button>
-            <span class="pagination-info">{{ 'admin.userContent.pageInfo' | translate:{ page: contentPage, total: contentTotalPages } }}</span>
+            <span class="pagination-info">{{ 'admin.userContent.pageInfo' | translate:{ page: contentPage(), total: contentTotalPages() } }}</span>
             <button
               type="button"
               class="btn-secondary btn-compact"
-              [disabled]="contentPage === contentTotalPages || contentLoading"
+              [disabled]="contentPage() === contentTotalPages() || contentLoading()"
               (click)="nextContent()"
               [attr.aria-label]="'admin.userContent.nextPage' | translate"
             >›</button>
@@ -343,11 +344,12 @@
         }
       }
 
-      @if (!contentLoading && !content.length && !contentError) {
+      @if (!contentLoading() && !content().length && !contentError()) {
         <div class="empty-state">
           <p>{{ 'admin.userContent.empty' | translate }}</p>
         </div>
       }
     </section>
+   }
   }
 </main>

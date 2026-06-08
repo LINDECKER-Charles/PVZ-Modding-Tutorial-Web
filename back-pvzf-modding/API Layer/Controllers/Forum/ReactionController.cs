@@ -1,4 +1,3 @@
-using System.Security.Claims;
 using BoilerplateJWT.API_Layer.Dtos.Forum;
 using BoilerplateJWT.Domain.Authorization;
 using BoilerplateJWT.Infrastructure.Services.Application.Forum;
@@ -24,22 +23,12 @@ namespace BoilerplateJWT.API_Layer.Controllers.Forum
         [HttpPost]
         public async Task<IActionResult> Toggle([FromBody] ToggleReactionRequest req)
         {
-            int userId = GetCurrentUserId();
+            int userId = User.GetUserId();
             string? role = Roles.RoleOf(User);
 
             var result = await _reactionService.Toggle(userId, role, req);
 
             return result.Success ? Ok(result) : BadRequest(result);
-        }
-
-        private int GetCurrentUserId()
-        {
-            string? userId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
-
-            if (string.IsNullOrWhiteSpace(userId))
-                throw new UnauthorizedAccessException("Utilisateur non authentifié.");
-
-            return int.Parse(userId);
         }
     }
 }

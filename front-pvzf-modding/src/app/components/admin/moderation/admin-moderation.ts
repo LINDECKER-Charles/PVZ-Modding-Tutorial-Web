@@ -1,4 +1,5 @@
-import {Component, OnInit, computed, inject, signal, PLATFORM_ID} from '@angular/core';
+import {ChangeDetectionStrategy, Component, DestroyRef, OnInit, computed, inject, signal, PLATFORM_ID} from '@angular/core';
+import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
 import {CommonModule, isPlatformBrowser} from '@angular/common';
 import {RouterModule} from '@angular/router';
 import {finalize} from 'rxjs/operators';
@@ -15,6 +16,7 @@ import { LocLinkPipe } from '../../../pipes/loc-link.pipe';
   imports: [CommonModule, RouterModule, TranslateModule, RevealDirective,  LocLinkPipe],
   templateUrl: './admin-moderation.html',
   styleUrl: './admin-moderation.css',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AdminModeration implements OnInit {
   public readonly loading = signal(true);
@@ -30,6 +32,7 @@ export class AdminModeration implements OnInit {
   private readonly platformId = inject(PLATFORM_ID);
   private readonly adminRequest = inject(AdminRequest);
   private readonly translate = inject(TranslateService);
+  private readonly destroyRef = inject(DestroyRef);
 
   public ngOnInit(): void {
     if (!isPlatformBrowser(this.platformId)) return;
@@ -41,7 +44,7 @@ export class AdminModeration implements OnInit {
     this.error.set(null);
 
     this.adminRequest.getModerationQueue()
-      .pipe(finalize(() => this.loading.set(false)))
+      .pipe(finalize(() => this.loading.set(false)), takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (queue) => this.queue.set(queue),
         error: () => this.error.set(this.translate.instant('admin.moderation.loadError')),

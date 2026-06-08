@@ -1,32 +1,14 @@
-import { CanActivateFn, Router } from '@angular/router';
-import { inject } from '@angular/core';
-import { AuthService } from '../services/request/auth.service';
-import { LanguageService } from '../services/core/language';
-import { map } from 'rxjs/operators';
+import { CanActivateFn } from '@angular/router';
 
-export const isAdminGuard: CanActivateFn = () => {
+import { roleGuard } from './role-guard.factory';
 
-  const auth = inject(AuthService);
-  const router = inject(Router);
-  const lang = inject(LanguageService).current();
-
-  // rapide si déjà chargé
-  if (auth.isLogged() && auth.isAdmin()) {
-    return true;
-  }
-
-  return auth.ensureSession().pipe(
-    map(success => {
-
-      if (!success) {
-        return router.createUrlTree(['/', lang, 'login']);
-      }
-
-      if (!auth.isAdmin()) {
-        return router.createUrlTree(['/', lang]); // ou page forbidden
-      }
-
-      return true;
-    })
-  );
-};
+/**
+ * Exige une session active + rôle admin.
+ * - Non connecté → page de connexion localisée.
+ * - Connecté sans le rôle → racine localisée.
+ */
+export const isAdminGuard: CanActivateFn = roleGuard({
+  requireRole: (auth) => auth.isAdmin(),
+  redirectWhenUnauthed: (lang) => ['/', lang, 'login'],
+  redirectWhenDenied: (lang) => ['/', lang],
+});

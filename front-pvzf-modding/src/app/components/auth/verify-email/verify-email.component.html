@@ -7,7 +7,7 @@
     </p>
   </header>
 
-  @if (loading) {
+  @if (loading()) {
     <section class="action-result action-result-loading" aria-live="polite">
       <span class="action-result-icon" aria-hidden="true"></span>
       <h2>{{ 'auth.verifyEmail.loadingTitle' | translate }}</h2>
@@ -15,12 +15,12 @@
     </section>
   }
 
-  @if (!loading && successMessage) {
+  @if (!loading() && successMessage()) {
     <section class="action-result action-result-success" role="status">
       <span class="action-result-icon" aria-hidden="true">
         <img src="assets/pvzf/check.png" alt="" width="22" height="22" />
       </span>
-      <h2>{{ successMessage }}</h2>
+      <h2>{{ successMessage() }}</h2>
       <p>
         {{ 'auth.verifyEmail.successDetail' | translate }}
       </p>
@@ -28,10 +28,10 @@
     </section>
   }
 
-  @if (!loading && errorMessage) {
+  @if (!loading() && errorMessage()) {
     <section class="action-result action-result-danger" role="alert">
       <span class="action-result-icon" aria-hidden="true">✕</span>
-      <h2>{{ errorMessage }}</h2>
+      <h2>{{ errorMessage() }}</h2>
       <p>{{ 'auth.verifyEmail.errorDetail' | translate }}</p>
       <a [routerLink]="'/check-email' | locLink" class="btn-secondary">{{ 'auth.verifyEmail.resendLink' | translate }}</a>
     </section>

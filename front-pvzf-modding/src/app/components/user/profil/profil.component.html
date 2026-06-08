@@ -2,9 +2,9 @@
   <header class="profil-hero">
     <div class="hero-copy">
       <p class="eyebrow">{{ 'profile.main.eyebrow' | translate }}</p>
-      @if (!loading && user) {
-        <h1 id="profile-title" class="hero-title">{{ 'profile.main.greeting' | translate:{ username: user.username } }}</h1>
-      } @else if (loading) {
+      @if (!loading() && user()) {
+        <h1 id="profile-title" class="hero-title">{{ 'profile.main.greeting' | translate:{ username: user()!.username } }}</h1>
+      } @else if (loading()) {
         <div class="skeleton skeleton-title" aria-hidden="true"></div>
       }
       <p class="hero-lead">
@@ -12,7 +12,7 @@
       </p>
     </div>
 
-    @if (!loading && user) {
+    @if (!loading() && user(); as user) {
       <div class="hero-badges">
         <span class="pill pill-icon" [attr.data-role]="user.role">
           <svg class="pill-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -54,11 +54,11 @@
     }
   </header>
 
-  @if (error) {
-    <div class="state-alert state-alert-danger" role="alert">{{ error }}</div>
+  @if (error()) {
+    <div class="state-alert state-alert-danger" role="alert">{{ error() }}</div>
   }
 
-  @if (loading) {
+  @if (loading()) {
     <div class="profil-loading" aria-live="polite" aria-busy="true">
       <div class="skeleton skeleton-avatar" aria-hidden="true"></div>
 
@@ -82,7 +82,7 @@
     </div>
   }
 
-  @if (!loading && user) {
+  @if (!loading() && user(); as user) {
     <section class="profil-grid">
       <aside class="identity-card">
         <figure
@@ -94,8 +94,8 @@
         >
           <img
             class="avatar-img"
-            [src]="userImage ? userImage : '/assets/default-avatar.svg'"
-            [alt]="userImage ? user.username + ' profil image' : ('profile.main.defaultAvatar' | translate)"
+            [src]="userImage() ? userImage() : '/assets/default-avatar.svg'"
+            [alt]="userImage() ? user.username + ' profil image' : ('profile.main.defaultAvatar' | translate)"
           >
           <div class="avatar-overlay">
             <svg class="w-10 h-10 animate-spin" fill="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
@@ -119,14 +119,14 @@
         <button
           type="button"
           class="identity-slug"
-          [class.identity-slug-copied]="slugCopied"
+          [class.identity-slug-copied]="slugCopied()"
           (click)="copySlug()"
           [attr.aria-label]="'profile.main.copySlug' | translate:{ slug: user.slug }"
           [attr.title]="'profile.main.clickToCopy' | translate"
         >
           <span class="identity-slug-text">#{{ user.slug }}</span>
           <span class="identity-slug-icon" aria-hidden="true">
-            @if (slugCopied) {
+            @if (slugCopied()) {
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <polyline points="20 6 9 17 4 12" />
               </svg>
@@ -268,7 +268,7 @@
                 <p>
                   @if (user.supporterSince) {
                     {{ 'profile.main.supporterSince' | translate:{ date: (user.supporterSince | date:'dd/MM/yyyy') } }}
-                    @if (subscriptionLabel) {
+                    @if (subscriptionLabel(); as subscriptionLabel) {
                       <span class="supporter-sub-tag">· {{ subscriptionLabel }}</span>
                     }
                   } @else {

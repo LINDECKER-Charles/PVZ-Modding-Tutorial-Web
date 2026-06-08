@@ -183,44 +183,95 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Forum
             return ServiceResult.Fail("Action non autorisée.");
         }
 
-        public async Task<List<CommentDto>> ListForTopic(int topicId, int? currentUserId)
+        /// <summary>
+        /// Liste paginée des commentaires d'un topic. La pagination s'applique aux
+        /// commentaires racines (un fil = un commentaire racine + ses réponses de
+        /// profondeur 1, cf. <see cref="Create"/>). <see cref="PagedResult{T}.Total"/>
+        /// reflète le nombre total de racines, et chaque racine de la page est
+        /// retournée avec l'intégralité de ses réponses.
+        /// </summary>
+        public async Task<PagedResult<CommentDto>> ListForTopic(int topicId, int? currentUserId, int limit, int offset)
         {
+            limit = limit <= 0 ? 20 : limit;
+            offset = offset < 0 ? 0 : offset;
+
             int? acceptedAnswerId = await _context.Topics
+                .AsNoTracking()
                 .Where(t => t.Id == topicId)
                 .Select(t => t.AcceptedAnswerId)
                 .FirstOrDefaultAsync();
 
-            List<Comment> comments = await _context.Comments
-                .Where(c => c.TopicId == topicId)
-                .Include(c => c.Author)
-                .Include(c => c.Reactions)
-                .OrderBy(c => c.CreatedAt)
+            IQueryable<Comment> roots = _context.Comments
+                .AsNoTracking()
+                .Where(c => c.TopicId == topicId && c.ParentCommentId == null)
+                .OrderBy(c => c.CreatedAt);
+
+            int totalRoots = await roots.CountAsync();
+
+            List<int> pageRootIds = await roots
+                .Skip(offset)
+                .Take(limit)
+                .Select(c => c.Id)
                 .ToListAsync();
 
-            List<CommentDto> dtos = comments
-                .Select(c => MapToDto(c, acceptedAnswerId, currentUserId))
+            // Racines de la page + leurs réponses (profondeur 1) en une seule requête.
+            // On projette une forme plate (CommentRow) avec les réactions brutes : le
+            // filtrage et la pagination restent côté base, et l'agrégation des réactions
+            // s'effectue sur l'ensemble déjà borné par la page (pas de matérialisation
+            // d'entités trackées ni de chargement non paginé).
+            List<CommentRow> rows = await _context.Comments
+                .AsNoTracking()
+                .Where(c => c.TopicId == topicId
+                    && (pageRootIds.Contains(c.Id) || (c.ParentCommentId != null && pageRootIds.Contains(c.ParentCommentId.Value))))
+                .OrderBy(c => c.CreatedAt)
+                .Select(c => new CommentRow(
+                    c.Id,
+                    c.ParentCommentId,
+                    new UserPreview(
+                        c.Author.Id,
+                        c.Author.Slug,
+                        c.Author.Username,
+                        c.Author.PdpPath,
+                        c.Author.Role,
+                        c.Author.SupporterSince),
+                    c.IsDeleted ? null : c.BodyMarkdown,
+                    c.IsDeleted,
+                    c.CreatedAt,
+                    c.UpdatedAt,
+                    c.Reactions
+                        .Select(r => new ReactionRow(r.Type, r.UserId))
+                        .ToList()))
+                .ToListAsync();
+
+            List<CommentDto> page = rows
+                .Select(r => MapToDto(r, acceptedAnswerId, currentUserId))
                 .ToList();
 
-            Dictionary<int, CommentDto> byId = dtos.ToDictionary(d => d.Id);
+            Dictionary<int, CommentDto> byId = page.ToDictionary(d => d.Id);
+            List<CommentDto> items = new List<CommentDto>(pageRootIds.Count);
 
-            List<CommentDto> roots = new List<CommentDto>();
-
-            foreach (Comment comment in comments)
+            foreach (CommentDto dto in page)
             {
-                CommentDto dto = byId[comment.Id];
-
-                if (comment.ParentCommentId is int parentId && byId.TryGetValue(parentId, out CommentDto? parentDto))
+                if (dto.ParentCommentId is int parentId && byId.TryGetValue(parentId, out CommentDto? parentDto))
                     ((List<CommentDto>)parentDto.Replies).Add(dto);
-                else
-                    roots.Add(dto);
+                else if (dto.ParentCommentId == null)
+                    items.Add(dto);
             }
 
-            return roots;
+            return new PagedResult<CommentDto>(items, totalRoots, limit, offset);
         }
 
-        private static CommentDto MapToDto(Comment comment, int? acceptedAnswerId, int? currentUserId)
+        // Forme plate matérialisée depuis la base (projection EF, AsNoTracking).
+        private sealed record CommentRow(
+            int Id, int? ParentCommentId, UserPreview Author, string? BodyMarkdown,
+            bool IsDeleted, DateTime CreatedAt, DateTime? UpdatedAt,
+            List<ReactionRow> Reactions);
+
+        private sealed record ReactionRow(ReactionType Type, int UserId);
+
+        private static CommentDto MapToDto(CommentRow row, int? acceptedAnswerId, int? currentUserId)
         {
-            List<ReactionSummary> reactions = comment.Reactions
+            List<ReactionSummary> reactions = row.Reactions
                 .GroupBy(r => r.Type)
                 .Select(g => new ReactionSummary(
                     g.Key,
@@ -228,24 +279,16 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Forum
                     currentUserId != null && g.Any(r => r.UserId == currentUserId.Value)))
                 .ToList();
 
-            UserPreview author = new UserPreview(
-                comment.Author.Id,
-                comment.Author.Slug,
-                comment.Author.Username,
-                comment.Author.PdpPath,
-                comment.Author.Role,
-                comment.Author.SupporterSince);
-
             return new CommentDto(
-                comment.Id,
-                comment.ParentCommentId,
-                author,
-                comment.IsDeleted ? null : comment.BodyMarkdown,
-                comment.IsDeleted,
-                comment.Id == acceptedAnswerId,
+                row.Id,
+                row.ParentCommentId,
+                row.Author,
+                row.BodyMarkdown,
+                row.IsDeleted,
+                row.Id == acceptedAnswerId,
                 reactions,
-                comment.CreatedAt,
-                comment.UpdatedAt,
+                row.CreatedAt,
+                row.UpdatedAt,
                 new List<CommentDto>());
         }
 

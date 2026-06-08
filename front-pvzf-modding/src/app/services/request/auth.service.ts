@@ -10,6 +10,7 @@ import { environment } from '../../../environments/environment';
 import { NotificationSignalRService } from '../user/notification-signalr.service';
 import { isAdminRole, isModderRole, isSuperAdmin } from '../../models/user/roles';
 import { LanguageService } from '../core/language';
+import { API } from './api-endpoints';
 
 export interface AuthUser {
   email: string;
@@ -28,7 +29,8 @@ export class AuthService {
     '/send-reset-password'
   ];
 
-  private readonly apiUrl = `${environment.apiUrl}/api/auth`;
+  /** Racine API (équivalent de `AbstractRequestService.baseUrl`) ; chemins via `API.auth.*`. */
+  private readonly apiRoot = `${environment.apiUrl}/api`;
   private readonly isBrowser: boolean;
   private readonly injector = inject(Injector);
   private readonly signalR = inject(NotificationSignalRService);
@@ -73,7 +75,7 @@ export class AuthService {
 
     this.statusState.set('loading');
 
-    return this.http.get<AuthUser>(this.apiUrl, {
+    return this.http.get<AuthUser>(`${this.apiRoot}${API.auth.base}`, {
       withCredentials: true
     }).pipe(
       tap((user) => this.applyAuthenticatedState(user)),
@@ -92,7 +94,7 @@ export class AuthService {
   public login(email: string, password: string): Observable<AuthUser | false> {
     this.statusState.set('loading');
 
-    return this.http.post<void>(`${this.apiUrl}/login`, { email, password }, {
+    return this.http.post<void>(`${this.apiRoot}${API.auth.login}`, { email, password }, {
       withCredentials: true
     }).pipe(
       switchMap(() => this.init(true))
@@ -102,7 +104,7 @@ export class AuthService {
   public register(email: string, password: string, username: string): Observable<AuthUser | false> {
     this.statusState.set('loading');
 
-    return this.http.post<void>(`${this.apiUrl}/register`, { email, password, username }, {
+    return this.http.post<void>(`${this.apiRoot}${API.auth.register}`, { email, password, username }, {
       withCredentials: true
     }).pipe(
       switchMap(() => this.init(true))
@@ -117,7 +119,7 @@ export class AuthService {
 
     this.statusState.set('loading');
 
-    return this.http.post<void>(`${this.apiUrl}/refresh`, {}, {
+    return this.http.post<void>(`${this.apiRoot}${API.auth.refresh}`, {}, {
       withCredentials: true
     }).pipe(
       switchMap(() => this.init(true)),
@@ -130,7 +132,7 @@ export class AuthService {
   }
 
   public logout(): void {
-    this.http.post<void>(`${this.apiUrl}/logout`, {}, {
+    this.http.post<void>(`${this.apiRoot}${API.auth.logout}`, {}, {
       withCredentials: true
     }).subscribe({
       next: () => {

@@ -1,51 +1,46 @@
-<main class="action-shell" appReveal="stagger">
-  <header class="action-hero">
-    <p class="eyebrow">{{ 'auth.confirmEmail.eyebrow' | translate }}</p>
-    <h1 id="verify-title">{{ 'auth.confirmEmail.title' | translate }}</h1>
-    <p class="action-lead">
-      {{ 'auth.confirmEmail.lead' | translate }}
-    </p>
-  </header>
+<app-form-action
+  eyebrowKey="auth.confirmEmail.eyebrow"
+  titleKey="auth.confirmEmail.title"
+  leadKey="auth.confirmEmail.lead"
+  titleId="verify-title"
+>
+  <div class="action-alert" role="note">
+    <span aria-hidden="true">⚠</span>
+    {{ 'auth.confirmEmail.spamNote' | translate }}
+    <strong>{{ 'auth.confirmEmail.spamFolder' | translate }}</strong>
+    {{ 'auth.confirmEmail.spamNoteOr' | translate }}
+    <strong>{{ 'auth.confirmEmail.junkFolder' | translate }}</strong>
+    {{ 'auth.confirmEmail.spamNoteSuffix' | translate }}
+  </div>
 
-  <section class="action-card" aria-labelledby="verify-title">
-    <div class="action-alert" role="note">
-      <span aria-hidden="true">⚠</span>
-      {{ 'auth.confirmEmail.spamNote' | translate }}
-      <strong>{{ 'auth.confirmEmail.spamFolder' | translate }}</strong>
-      {{ 'auth.confirmEmail.spamNoteOr' | translate }}
-      <strong>{{ 'auth.confirmEmail.junkFolder' | translate }}</strong>
-      {{ 'auth.confirmEmail.spamNoteSuffix' | translate }}
+  @if (state.success()) {
+    <div class="action-alert action-alert-success" role="status">
+      {{ state.success() }}
     </div>
+  }
 
-    @if (successMessage) {
-      <div class="action-alert action-alert-success" role="status">
-        {{ successMessage }}
-      </div>
-    }
-
-    @if (errorMessage) {
-      <div class="action-alert action-alert-danger" role="alert">
-        {{ errorMessage }}
-      </div>
-    }
-
-    <div class="action-buttons">
-      <a [routerLink]="'/profil' | locLink" class="btn-secondary">{{ 'auth.confirmEmail.backToProfile' | translate }}</a>
-      <button
-        type="button"
-        (click)="resendEmail()"
-        [disabled]="cooldown() > 0 || isLoading"
-        class="btn-primary"
-      >
-        @if (isLoading) {
-          {{ 'auth.confirmEmail.submitSending' | translate }}
-          <span class="action-spinner" aria-hidden="true"></span>
-        } @else if (cooldown() > 0) {
-          {{ 'auth.confirmEmail.submitCooldown' | translate:{ seconds: cooldown() } }}
-        } @else {
-          {{ 'auth.confirmEmail.submit' | translate }}
-        }
-      </button>
+  @if (state.error()) {
+    <div class="action-alert action-alert-danger" role="alert">
+      {{ state.error() }}
     </div>
-  </section>
-</main>
+  }
+
+  <div class="action-buttons">
+    <a [routerLink]="'/profil' | locLink" class="btn-secondary">{{ 'auth.confirmEmail.backToProfile' | translate }}</a>
+    <button
+      type="button"
+      (click)="resendEmail()"
+      [disabled]="cooldown() > 0 || state.loading()"
+      class="btn-primary"
+    >
+      @if (state.loading()) {
+        {{ 'auth.confirmEmail.submitSending' | translate }}
+        <span class="action-spinner" aria-hidden="true"></span>
+      } @else if (cooldown() > 0) {
+        {{ 'auth.confirmEmail.submitCooldown' | translate:{ seconds: cooldown() } }}
+      } @else {
+        {{ 'auth.confirmEmail.submit' | translate }}
+      }
+    </button>
+  </div>
+</app-form-action>

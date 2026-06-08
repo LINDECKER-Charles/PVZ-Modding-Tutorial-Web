@@ -100,7 +100,9 @@
       "recent": "Recent",
       "popular": "Popular",
       "mostCommented": "Most commented",
-      "hot": "Hot"
+      "hot": "Hot",
+      "top": "Most liked",
+      "unanswered": "Unanswered"
     },
     "language": "Language",
     "allLanguages": "All languages",
@@ -114,7 +116,8 @@
     "hideResolved": "Hide resolved",
     "stats": {
       "comments": "comm.",
-      "reactions": "react."
+      "reactions": "react.",
+      "upvotes": "votes"
     },
     "empty": {
       "title": "No topic",
@@ -205,6 +208,7 @@
       "solution": "Solution",
       "deleted": "Deleted comment",
       "loginToComment": "Log in to comment.",
+      "loadMore": "Load more comments",
       "loadError": "Unable to load comments.",
       "submitError": "Unable to publish the comment.",
       "editError": "Unable to update the comment.",

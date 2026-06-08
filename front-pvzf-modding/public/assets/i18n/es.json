@@ -99,7 +99,9 @@
       "recent": "Reciente",
       "popular": "Popular",
       "mostCommented": "Más comentados",
-      "hot": "Hot"
+      "hot": "Hot",
+      "top": "Más votados",
+      "unanswered": "Sin respuesta"
     },
     "language": "Idioma",
     "allLanguages": "Todos los idiomas",
@@ -156,6 +158,7 @@
       "solution": "Solución",
       "deleted": "Comentario eliminado",
       "loginToComment": "Inicia sesión para comentar.",
+      "loadMore": "Cargar más comentarios",
       "loadError": "No se pueden cargar los comentarios.",
       "submitError": "No se puede publicar el comentario.",
       "editError": "No se puede modificar el comentario.",
@@ -186,7 +189,8 @@
     "hideResolved": "Ocultar resueltas",
     "stats": {
       "comments": "com.",
-      "reactions": "reacc."
+      "reactions": "reacc.",
+      "upvotes": "votos"
     },
     "empty": {
       "title": "Ningún tema",

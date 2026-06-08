@@ -12,7 +12,7 @@
     </div>
   </section>
 
-  @if (loading) {
+  @if (loading()) {
     <section class="loading-state" aria-live="polite">
       <div class="spinner" aria-hidden="true"></div>
       <p>{{ 'admin.dashboard.loadingKpis' | translate }}</p>
@@ -21,27 +21,27 @@
     <section class="kpi-grid" appReveal="stagger" [revealStagger]="0.06">
       <app-admin-kpi-card
         [title]="'admin.dashboard.kpi.usersLoaded' | translate"
-        [value]="users.length.toString()"
+        [value]="users().length.toString()"
         [hint]="'admin.dashboard.kpi.usersLoadedHint' | translate"
         icon="users"
       ></app-admin-kpi-card>
       <app-admin-kpi-card
         [title]="'admin.dashboard.kpi.verifiedAccounts' | translate"
-        [value]="verifiedCount + ' (' + verificationRate + '%)'"
+        [value]="verifiedCount() + ' (' + verificationRate() + '%)'"
         [hint]="'admin.dashboard.kpi.verifiedAccountsHint' | translate"
         icon="verified"
         accent="emerald"
       ></app-admin-kpi-card>
       <app-admin-kpi-card
         [title]="'admin.dashboard.kpi.bannedAccounts' | translate"
-        [value]="bannedCount + ' (' + banRate + '%)'"
+        [value]="bannedCount() + ' (' + banRate() + '%)'"
         [hint]="'admin.dashboard.kpi.bannedAccountsHint' | translate"
         icon="banned"
         accent="rose"
       ></app-admin-kpi-card>
       <app-admin-kpi-card
         [title]="'admin.dashboard.kpi.admins' | translate"
-        [value]="adminCount.toString()"
+        [value]="adminCount().toString()"
         [hint]="'admin.dashboard.kpi.adminsHint' | translate"
         icon="admin"
         accent="amber"
@@ -56,15 +56,15 @@
         <div class="metric-stack">
           <div class="metric-row">
             <span>{{ 'admin.dashboard.platformHealth.verificationRate' | translate }}</span>
-            <strong>{{ verificationRate }}%</strong>
+            <strong>{{ verificationRate() }}%</strong>
           </div>
-          <div class="meter"><span [style.width.%]="verificationRate"></span></div>
+          <div class="meter"><span [style.width.%]="verificationRate()"></span></div>
 
           <div class="metric-row">
             <span>{{ 'admin.dashboard.platformHealth.banRate' | translate }}</span>
-            <strong>{{ banRate }}%</strong>
+            <strong>{{ banRate() }}%</strong>
           </div>
-          <div class="meter danger"><span [style.width.%]="banRate"></span></div>
+          <div class="meter danger"><span [style.width.%]="banRate()"></span></div>
         </div>
       </app-admin-panel>
 
@@ -73,7 +73,7 @@
         [subtitle]="'admin.dashboard.recentAccounts.subtitle' | translate"
       >
         <div class="users-list">
-          @for (user of newestUsers; track user.email) {
+          @for (user of newestUsers(); track user.email) {
             <a class="user-row" [routerLink]="('/admin/user/' + user.email) | locLink">
               <div class="user-row-main">
                 <p class="user-row-name">{{ user.username }}</p>
@@ -88,7 +88,7 @@
               <span class="user-row-chevron" aria-hidden="true">›</span>
             </a>
           }
-          @if (!newestUsers.length) {
+          @if (!newestUsers().length) {
             <p class="users-empty">{{ 'admin.dashboard.recentAccounts.empty' | translate }}</p>
           }
         </div>

@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using Microsoft.Extensions.Caching.Memory;
 
 namespace BoilerplateJWT.Infrastructure.Services.Security.RateLimiting
@@ -6,6 +7,12 @@ namespace BoilerplateJWT.Infrastructure.Services.Security.RateLimiting
     {
         private readonly IMemoryCache _cache;
 
+        // Per-key locks: the check-then-increment must be a single critical section
+        // for a given key. This guards a single in-process instance only; for a
+        // multi-instance deployment the counter must live in a distributed store
+        // (e.g. Redis with INCR + EXPIRE or a Lua script) to stay atomic across nodes.
+        private readonly ConcurrentDictionary<string, object> _locks = new();
+
         public RateLimiter(IMemoryCache cache)
         {
             _cache = cache;
@@ -13,17 +20,26 @@ namespace BoilerplateJWT.Infrastructure.Services.Security.RateLimiting
 
         public bool IsAllowed(string key, int limit, TimeSpan window)
         {
-            int count = _cache.GetOrCreate(key, entry =>
+            var gate = _locks.GetOrAdd(key, _ => new object());
+
+            lock (gate)
             {
-                entry.AbsoluteExpirationRelativeToNow = window;
-                return 0;
-            });
+                int count = _cache.GetOrCreate(key, entry =>
+                {
+                    entry.AbsoluteExpirationRelativeToNow = window;
+                    return 0;
+                });
 
-            if (count >= limit)
-                return false;
+                if (count >= limit)
+                    return false;
 
-            _cache.Set(key, count + 1, DateTimeOffset.Now.Add(window));
-            return true;
+                // Relative expiration preserves the original sliding-window semantics.
+                _cache.Set(key, count + 1, new MemoryCacheEntryOptions
+                {
+                    AbsoluteExpirationRelativeToNow = window
+                });
+                return true;
+            }
         }
     }
 }

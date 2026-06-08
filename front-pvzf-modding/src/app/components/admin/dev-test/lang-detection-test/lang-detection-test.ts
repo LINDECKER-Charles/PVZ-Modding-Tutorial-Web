@@ -1,4 +1,5 @@
-import { Component, OnInit, PLATFORM_ID, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, OnInit, PLATFORM_ID, computed, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { isPlatformBrowser } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { TranslateModule } from '@ngx-translate/core';
@@ -25,12 +26,14 @@ import {
   imports: [FormsModule, TranslateModule],
   templateUrl: './lang-detection-test.html',
   styleUrl: './lang-detection-test.css',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class LangDetectionTest implements OnInit {
 
   private readonly language = inject(LanguageService);
   private readonly i18n = inject(I18nService);
   private readonly isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
+  private readonly destroyRef = inject(DestroyRef);
 
   public readonly current = this.language.current;
   public readonly supported = SUPPORTED_LANGUAGES;
@@ -72,7 +75,7 @@ export class LangDetectionTest implements OnInit {
   public refreshServer(): void {
     this.serverLoading.set(true);
     this.serverError.set(false);
-    this.i18n.detect().subscribe({
+    this.i18n.detect().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: (res) => {
         this.serverDetected.set(canonicalLanguage(res.language) ?? res.language);
         this.serverLoading.set(false);
@@ -85,7 +88,7 @@ export class LangDetectionTest implements OnInit {
   }
 
   public refreshLanguages(): void {
-    this.i18n.getLanguages().subscribe({
+    this.i18n.getLanguages().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: (langs) => this.apiLanguages.set(langs),
       error: () => {},
     });

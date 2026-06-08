@@ -1,13 +1,10 @@
-using System.Security.Claims;
+using BoilerplateJWT.API_Layer.Dtos;
 using BoilerplateJWT.API_Layer.Dtos.Payments;
-using BoilerplateJWT.Domain.Entities.Payments;
-using BoilerplateJWT.Domain.Entities.Users;
-using BoilerplateJWT.Infrastructure.Data;
+using BoilerplateJWT.Domain.Authorization;
 using BoilerplateJWT.Infrastructure.Services.Application.Payments;
 using BoilerplateJWT.Infrastructure.Services.Security.RateLimiting;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
 
 namespace BoilerplateJWT.API_Layer.Controllers.Payments
 {
@@ -15,100 +12,94 @@ namespace BoilerplateJWT.API_Layer.Controllers.Payments
     [Route("api/[controller]")]
     public class DonationController : ControllerBase
     {
+        // Borne de sécurité sur la taille du payload webhook : un body Stripe
+        // légitime (event JSON) reste très en-deçà. Au-delà, on rejette sans lire
+        // pour éviter une lecture mémoire non bornée (DoS).
+        private const long MaxWebhookPayloadBytes = 64 * 1024;
+
         private readonly IStripeService _stripeService;
-        private readonly AppDbContext _context;
-        private readonly ILogger<DonationController> _logger;
+        private readonly IDonationService _donationService;
 
         public DonationController(
             IStripeService stripeService,
-            AppDbContext context,
-            ILogger<DonationController> logger)
+            IDonationService donationService)
         {
             _stripeService = stripeService;
-            _context = context;
-            _logger = logger;
+            _donationService = donationService;
         }
 
         [RateLimit(10, 60)]
         [HttpPost("checkout")]
         public async Task<IActionResult> CreateCheckout([FromBody] CreateCheckoutRequest request, CancellationToken ct)
         {
-            int? userId = GetCurrentUserIdOrNull();
+            int? userId = User.GetUserIdOrNull();
 
-            try
-            {
-                CheckoutSessionResult result = await _stripeService.CreateCheckoutSessionAsync(
-                    request.AmountCents,
-                    request.Type,
-                    userId,
-                    request.Email,
-                    ct);
+            CheckoutSessionResult result = await _stripeService.CreateCheckoutSessionAsync(
+                request.AmountCents,
+                request.Type,
+                userId,
+                request.Email,
+                ct);
 
-                return Ok(new CreateCheckoutResponse(result.Url));
-            }
-            catch (ArgumentException ex)
-            {
-                return BadRequest(new { message = ex.Message });
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "Erreur création session Stripe");
-                return StatusCode(500, new { message = "Impossible de créer la session de paiement." });
-            }
+            return Ok(new CreateCheckoutResponse(result.Url));
         }
 
         [HttpPost("webhook")]
         public async Task<IActionResult> Webhook(CancellationToken ct)
         {
-            Request.EnableBuffering();
-            using StreamReader reader = new(Request.Body, leaveOpen: true);
-            string payload = await reader.ReadToEndAsync(ct);
-            Request.Body.Position = 0;
+            // Rejet précoce si la taille annoncée dépasse la borne (avant toute lecture).
+            if (Request.ContentLength is long declared && declared > MaxWebhookPayloadBytes)
+                return BadRequest(new { message = "Payload trop volumineux." });
 
             string signature = Request.Headers["Stripe-Signature"].ToString();
             if (string.IsNullOrEmpty(signature))
                 return BadRequest(new { message = "Signature manquante." });
 
-            try
+            Request.EnableBuffering();
+            string payload;
+            // Lecture bornée même sans Content-Length fiable : on plafonne à la borne + 1
+            // pour détecter (et rejeter) un dépassement sans matérialiser tout le flux.
+            using (StreamReader reader = new(Request.Body, leaveOpen: true))
             {
-                await _stripeService.HandleWebhookAsync(payload, signature, ct);
-                return Ok();
+                char[] buffer = new char[MaxWebhookPayloadBytes + 1];
+                int read = 0;
+                int chunk;
+                while (read < buffer.Length
+                    && (chunk = await reader.ReadAsync(buffer.AsMemory(read, buffer.Length - read), ct)) > 0)
+                {
+                    read += chunk;
+                }
+
+                if (read > MaxWebhookPayloadBytes)
+                {
+                    Request.Body.Position = 0;
+                    return BadRequest(new { message = "Payload trop volumineux." });
+                }
+
+                payload = new string(buffer, 0, read);
             }
-            catch (UnauthorizedAccessException)
-            {
-                return Unauthorized();
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "Erreur webhook Stripe");
-                return StatusCode(500);
-            }
+            Request.Body.Position = 0;
+
+            // La validation de signature lève UnauthorizedAccessException -> 401 via le
+            // handler global ; on ne traduit que pour conserver un 401 explicite ici.
+            await _stripeService.HandleWebhookAsync(payload, signature, ct);
+            return Ok();
         }
 
         [RateLimit(60, 1)]
         [Authorize]
         [HttpGet("my-donations")]
-        public async Task<IActionResult> GetMyDonations()
+        public async Task<IActionResult> GetMyDonations(
+            [FromQuery] int limit = 20,
+            [FromQuery] int offset = 0,
+            CancellationToken ct = default)
         {
-            int? userId = GetCurrentUserIdOrNull();
+            int? userId = User.GetUserIdOrNull();
             if (!userId.HasValue)
                 return Unauthorized();
 
-            List<DonationSummary> donations = await _context.Donations
-                .AsNoTracking()
-                .Where(d => d.UserId == userId.Value)
-                .OrderByDescending(d => d.CreatedAt)
-                .Select(d => new DonationSummary(
-                    d.Id,
-                    d.AmountCents,
-                    d.Currency,
-                    d.Type,
-                    d.Status,
-                    d.CreatedAt,
-                    d.CompletedAt,
-                    d.StripeSubscriptionId != null && d.Status == DonationStatus.Completed
-                ))
-                .ToListAsync();
+            PagedResult<DonationSummary> donations =
+                await _donationService.GetMyDonationsAsync(userId.Value, limit, offset, ct);
 
             return Ok(donations);
         }
@@ -118,56 +109,28 @@ namespace BoilerplateJWT.API_Layer.Controllers.Payments
         [HttpPost("portal")]
         public async Task<IActionResult> CreatePortalSession(CancellationToken ct)
         {
-            int? userId = GetCurrentUserIdOrNull();
+            int? userId = User.GetUserIdOrNull();
             if (!userId.HasValue)
                 return Unauthorized();
 
-            try
-            {
-                string url = await _stripeService.CreateBillingPortalSessionAsync(userId.Value, ct);
-                return Ok(new PortalSessionResponse(url));
-            }
-            catch (InvalidOperationException ex)
-            {
-                return BadRequest(new { message = ex.Message });
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "Erreur création session Billing Portal");
-                return StatusCode(500, new { message = "Impossible d'ouvrir le portail de gestion." });
-            }
+            string url = await _stripeService.CreateBillingPortalSessionAsync(userId.Value, ct);
+            return Ok(new PortalSessionResponse(url));
         }
 
         [RateLimit(120, 1)]
         [Authorize]
         [HttpGet("supporter-status")]
-        public async Task<IActionResult> GetSupporterStatus()
+        public async Task<IActionResult> GetSupporterStatus(CancellationToken ct)
         {
-            int? userId = GetCurrentUserIdOrNull();
+            int? userId = User.GetUserIdOrNull();
             if (!userId.HasValue)
                 return Unauthorized();
 
-            User? user = await _context.Users
-                .AsNoTracking()
-                .FirstOrDefaultAsync(u => u.Id == userId.Value);
-
-            if (user == null)
+            SupporterStatusResponse? status = await _donationService.GetSupporterStatusAsync(userId.Value, ct);
+            if (status == null)
                 return NotFound();
 
-            int? durationDays = user.SupporterSince.HasValue
-                ? (int)(DateTime.UtcNow - user.SupporterSince.Value).TotalDays
-                : null;
-
-            return Ok(new SupporterStatusResponse(
-                user.SupporterSince.HasValue,
-                user.SupporterSince,
-                durationDays));
-        }
-
-        private int? GetCurrentUserIdOrNull()
-        {
-            string? raw = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
-            return int.TryParse(raw, out int id) ? id : null;
+            return Ok(status);
         }
     }
 }

@@ -1,106 +1,103 @@
 import { CommonModule } from '@angular/common';
-import {ChangeDetectorRef, Component, inject} from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
+import { catchError, EMPTY, switchMap } from 'rxjs';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
+
 import { AuthService } from '../../../../services/request/auth.service';
 import { UserRequestService } from '../../../../services/request/user/user-request.service';
 import { ValidationService } from '../../../../services/utils/validation.service';
-import { UserModel } from '../../../../models/user/user.model';
 import { SecurityRequestService } from '../../../../services/request/user/security-request.service';
-import { RevealDirective } from '../../../../directives/reveal.directive';
-import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { LocLinkPipe } from '../../../../pipes/loc-link.pipe';
+import { FormActionComponent } from '../../../shared/form-action/form-action.component';
+import { FormState } from '../../../../services/forms/form-state';
 
 @Component({
   selector: 'app-edit-email',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterModule, RevealDirective, TranslateModule,  LocLinkPipe],
+  imports: [CommonModule, FormsModule, RouterModule, TranslateModule, LocLinkPipe, FormActionComponent],
   templateUrl: './edit-email.component.html',
-  styleUrl: './edit-email.component.css'
+  styleUrl: './edit-email.component.css',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  providers: [FormState],
 })
 export class EditEmailComponent {
+  public newEmail = '';
 
-  public newEmail: string = '';
-  public user : UserModel | null = null;
+  public readonly checking = signal(true);
+  public readonly emailTaken = signal(false);
+  public readonly submitted = signal(false);
 
-  private checkTimeout: any = null;
-  public checking: boolean = true;
-  public emailTaken: boolean = false;
+  protected readonly state = inject(FormState);
+  private readonly userRequest = inject(UserRequestService);
+  private readonly auth = inject(AuthService);
+  private readonly validate = inject(ValidationService);
+  private readonly securityRequest = inject(SecurityRequestService);
+  private readonly translate = inject(TranslateService);
+  private readonly destroyRef = inject(DestroyRef);
 
-  public submitted: boolean = false;
-  public error: string | null = null;
-  public success: string | null = null;
-  public isLoading: boolean = false;
+  private checkTimeout: ReturnType<typeof setTimeout> | null = null;
 
-  private cd: ChangeDetectorRef = inject(ChangeDetectorRef);
-  private userRequest: UserRequestService = inject(UserRequestService);
-  private auth: AuthService = inject(AuthService);
-  private validate: ValidationService = inject(ValidationService);
-  private securityRequest: SecurityRequestService = inject(SecurityRequestService);
-  private readonly translate: TranslateService = inject(TranslateService);
+  constructor() {
+    this.destroyRef.onDestroy(() => {
+      if (this.checkTimeout) {
+        clearTimeout(this.checkTimeout);
+      }
+    });
+  }
 
   public checkEmailAvailability(): void {
-    this.checking = true;
-    this.success = null;
-    this.submitted = false;
+    this.checking.set(true);
+    this.state.success.set(null);
+    this.submitted.set(false);
     if (this.checkTimeout) {
       clearTimeout(this.checkTimeout);
     }
 
     this.checkTimeout = setTimeout(() => {
-      if(!this.validate.validEmail(this.newEmail)){
-        this.error = this.translate.instant('profile.editEmail.invalidEmail');
-        this.checking = false;
+      if (!this.validate.validEmail(this.newEmail)) {
+        this.state.error.set(this.translate.instant('profile.editEmail.invalidEmail'));
+        this.checking.set(false);
         return;
       }
-      this.securityRequest.getEmailAvailability(this.newEmail).subscribe({
-        next: (response) => {
-          response ? this.emailTaken = true : this.emailTaken = false;
-          this.checking = false;
-        },
-        error: (err) => {
-          console.log(err);
-          this.error = this.translate.instant('profile.editEmail.checkError');
-          this.checking = false;
-        }
-      });
+
+      this.securityRequest
+        .getEmailAvailability(this.newEmail)
+        .pipe(takeUntilDestroyed(this.destroyRef))
+        .subscribe({
+          next: (taken) => {
+            this.emailTaken.set(taken);
+            this.checking.set(false);
+          },
+          error: (err) => {
+            console.log(err);
+            this.state.error.set(this.translate.instant('profile.editEmail.checkError'));
+            this.checking.set(false);
+          },
+        });
     }, 500);
   }
 
   public submit(): void {
-    this.loading();
+    this.submitted.set(true);
 
-    this.userRequest.patchUserEmail(this.newEmail).subscribe({
-      next: () => {
-        this.auth.refresh().subscribe({
-          next: () => {
-            console.log('dernier step : ' + this.isLoading);
-            this.success = this.translate.instant('profile.editEmail.success');
-            this.isLoading = false;
-            console.log('dernier step : ' + this.isLoading);
-          },
-          error: (err) => {
-            console.log(err);
-            this.error = this.translate.instant('profile.editEmail.error');
-            this.isLoading = false;
-          },
-          complete: () => {
-            this.cd.markForCheck();
-          }
-        });
-      },
-      error: (error) => {
-        console.log(error);
-        this.error = this.translate.instant('profile.editEmail.error');
-        this.isLoading = false;
-      }
-    });
-  }
-
-  private loading(): void {
-    this.isLoading = true;
-    this.success = null;
-    this.submitted = true;
-    this.error = null;
+    this.state
+      .run(
+        this.userRequest.patchUserEmail(this.newEmail).pipe(switchMap(() => this.auth.refresh())),
+        {
+          successMessage: this.translate.instant('profile.editEmail.success'),
+          errorMessage: this.translate.instant('profile.editEmail.error'),
+        },
+      )
+      .pipe(
+        catchError((err) => {
+          console.log(err);
+          return EMPTY;
+        }),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe();
   }
 }

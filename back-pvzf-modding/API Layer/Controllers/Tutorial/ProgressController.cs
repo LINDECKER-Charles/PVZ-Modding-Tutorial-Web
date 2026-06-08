@@ -1,5 +1,5 @@
-using System.Security.Claims;
 using BoilerplateJWT.API_Layer.Dtos.Tutorial;
+using BoilerplateJWT.Domain.Authorization;
 using BoilerplateJWT.Domain.Entities.Tutorial;
 using BoilerplateJWT.Infrastructure.Services.Application.Tutorial;
 using BoilerplateJWT.Infrastructure.Services.Security.RateLimiting;
@@ -25,7 +25,7 @@ namespace BoilerplateJWT.API_Layer.Controllers.Tutorial
         public async Task<IActionResult> GetForUser([FromQuery] string? moduleSlug = null)
         {
             IReadOnlyList<LessonProgressItem> items =
-                await _progressService.GetForUser(GetUserId(), moduleSlug);
+                await _progressService.GetForUser(User.GetUserId(), moduleSlug);
             return Ok(items);
         }
 
@@ -33,7 +33,7 @@ namespace BoilerplateJWT.API_Layer.Controllers.Tutorial
         [RateLimit(60, 1)]
         public async Task<IActionResult> Set(int lessonId, [FromBody] SetLessonProgressRequest req)
         {
-            var result = await _progressService.Set(GetUserId(), lessonId, req.State);
+            var result = await _progressService.Set(User.GetUserId(), lessonId, req.State);
             return result.Success ? Ok(result) : NotFound(result);
         }
 
@@ -41,7 +41,7 @@ namespace BoilerplateJWT.API_Layer.Controllers.Tutorial
         [RateLimit(60, 1)]
         public async Task<IActionResult> Complete(int lessonId)
         {
-            var result = await _progressService.Set(GetUserId(), lessonId, LessonProgressState.Done);
+            var result = await _progressService.Set(User.GetUserId(), lessonId, LessonProgressState.Done);
             return result.Success ? Ok(result) : NotFound(result);
         }
 
@@ -49,16 +49,8 @@ namespace BoilerplateJWT.API_Layer.Controllers.Tutorial
         [RateLimit(60, 1)]
         public async Task<IActionResult> Clear(int lessonId)
         {
-            var result = await _progressService.Clear(GetUserId(), lessonId);
+            var result = await _progressService.Clear(User.GetUserId(), lessonId);
             return result.Success ? Ok(result) : BadRequest(result);
-        }
-
-        private int GetUserId()
-        {
-            string? raw = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
-            if (!int.TryParse(raw, out int id))
-                throw new UnauthorizedAccessException("Utilisateur non authentifié.");
-            return id;
         }
     }
 }

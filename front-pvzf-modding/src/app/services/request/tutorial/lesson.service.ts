@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { AbstractRequestService } from '../abstract-request.service';
+import { API } from '../api-endpoints';
 import { ServiceResult } from '../../../models/user/friend.model';
 import {
   CreateLessonRequest,
@@ -17,33 +18,33 @@ import {
 })
 export class LessonService extends AbstractRequestService {
 
-  private readonly tutorialUrl = `${this.baseUrl}/tutorial`;
-
   public getBySlug(slug: string, includeDrafts = false): Observable<LessonDetail> {
-    const suffix = includeDrafts ? '?includeDrafts=true' : '';
-    return this.request<LessonDetail>('GET', `${this.tutorialUrl}/lessons/${encodeURIComponent(slug)}${suffix}`);
+    return this.httpGet<LessonDetail>(
+      API.tutorialLessons.bySlug(encodeURIComponent(slug)),
+      { includeDrafts: includeDrafts ? 'true' : undefined },
+    );
   }
 
   public create(moduleId: number, req: CreateLessonRequest): Observable<ServiceResultData<string>> {
-    return this.request<ServiceResultData<string>>('POST', `${this.tutorialUrl}/modules/${moduleId}/lessons`, req);
+    return this.httpPost<ServiceResultData<string>>(API.tutorialModules.lessons(moduleId), req);
   }
 
   public update(id: number, req: UpdateLessonRequest): Observable<ServiceResult> {
-    return this.request<ServiceResult>('PATCH', `${this.tutorialUrl}/lessons/${id}`, req);
+    return this.httpPatch<ServiceResult>(API.tutorialLessons.byId(id), req);
   }
 
   public reorder(moduleId: number, orderedIds: number[]): Observable<ServiceResult> {
     const body: ReorderRequest = { orderedIds };
-    return this.request<ServiceResult>('POST', `${this.tutorialUrl}/modules/${moduleId}/lessons/reorder`, body);
+    return this.httpPost<ServiceResult>(API.tutorialModules.lessonsReorder(moduleId), body);
   }
 
   public delete(id: number): Observable<ServiceResult> {
-    return this.request<ServiceResult>('DELETE', `${this.tutorialUrl}/lessons/${id}`);
+    return this.httpDelete<ServiceResult>(API.tutorialLessons.byId(id));
   }
 
   /** Crée (ou récupère) le topic forum de discussion lié à la leçon ; renvoie son slug. */
   public startDiscussion(lessonId: number): Observable<{ slug: string }> {
-    return this.request<{ slug: string }>('POST', `${this.tutorialUrl}/lessons/${lessonId}/discussion`);
+    return this.httpPost<{ slug: string }>(API.tutorialLessons.discussion(lessonId));
   }
 
   /**
@@ -53,36 +54,33 @@ export class LessonService extends AbstractRequestService {
   public uploadMedia(file: File): Observable<{ url: string }> {
     const form = new FormData();
     form.append('file', file);
-    return this.request<{ url: string }>('POST', `${this.tutorialUrl}/media`, form);
+    return this.httpPost<{ url: string }>(API.tutorialLessons.media, form);
   }
 
   /** Rattache cette leçon au groupe de traductions de la leçon cible (MODDER+/auteur). */
   public linkTranslation(lessonId: number, targetSlug: string): Observable<ServiceResult> {
-    return this.request<ServiceResult>(
-      'POST',
-      `${this.tutorialUrl}/lessons/${lessonId}/translations/link`,
+    return this.httpPost<ServiceResult>(
+      API.tutorialLessons.linkTranslation(lessonId),
       { targetSlug },
     );
   }
 
   /** Historique des versions (plus récente d'abord), MODDER+. */
   public getVersions(lessonId: number): Observable<LessonVersionSummary[]> {
-    return this.request<LessonVersionSummary[]>('GET', `${this.tutorialUrl}/lessons/${lessonId}/versions`);
+    return this.httpGet<LessonVersionSummary[]>(API.tutorialLessons.versions(lessonId));
   }
 
   /** Instantané complet d'une version. */
   public getVersion(lessonId: number, versionNumber: number): Observable<LessonVersionDetail> {
-    return this.request<LessonVersionDetail>(
-      'GET',
-      `${this.tutorialUrl}/lessons/${lessonId}/versions/${versionNumber}`,
+    return this.httpGet<LessonVersionDetail>(
+      API.tutorialLessons.version(lessonId, versionNumber),
     );
   }
 
   /** Restaure la leçon à l'état d'une version donnée. */
   public restoreVersion(lessonId: number, versionNumber: number): Observable<ServiceResult> {
-    return this.request<ServiceResult>(
-      'POST',
-      `${this.tutorialUrl}/lessons/${lessonId}/versions/${versionNumber}/restore`,
+    return this.httpPost<ServiceResult>(
+      API.tutorialLessons.restoreVersion(lessonId, versionNumber),
     );
   }
 }

@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { ToastService } from './toast.service';
 import { ToastItem } from '../../models/interface/toast.model';
@@ -9,7 +9,8 @@ import { localizeCommands } from '../../pipes/loc-link.pipe';
   selector: 'app-toast-container',
   standalone: true,
   templateUrl: './toast-container.component.html',
-  styleUrl: './toast-container.component.css'
+  styleUrl: './toast-container.component.css',
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class ToastContainerComponent {
   readonly toast = inject(ToastService);

@@ -1,59 +1,43 @@
-<main class="action-shell" appReveal="stagger">
-  <a [routerLink]="'/profil' | locLink" class="action-back">
-    <span aria-hidden="true">←</span>
-    {{ 'profile.editName.backToProfile' | translate }}
-  </a>
+<app-form-action
+  backLink="/profil"
+  backLabelKey="profile.editName.backToProfile"
+  eyebrowKey="profile.editName.eyebrow"
+  titleKey="profile.editName.title"
+  leadKey="profile.editName.lead"
+  titleId="edit-name-title"
+  [error]="state.error()"
+  [success]="state.success()"
+>
+  <form (ngSubmit)="updateName()" #nameForm="ngForm" class="action-form">
+    <div class="action-field">
+      <label for="newName">{{ 'profile.editName.fieldLabel' | translate }}</label>
+      <input
+        type="text"
+        id="newName"
+        name="newName"
+        [(ngModel)]="newName"
+        required
+        [placeholder]="'profile.editName.fieldPlaceholder' | translate"
+        class="input-field"
+        autocomplete="username"
+      />
+      <small class="action-field-hint">
+        {{ 'profile.editName.fieldHint' | translate }}
+      </small>
+    </div>
 
-  <header class="action-hero">
-    <p class="eyebrow">{{ 'profile.editName.eyebrow' | translate }}</p>
-    <h1 id="edit-name-title">{{ 'profile.editName.title' | translate }}</h1>
-    <p class="action-lead">
-      {{ 'profile.editName.lead' | translate }}
-    </p>
-  </header>
-
-  <section class="action-card" aria-labelledby="edit-name-title">
-    @if (error) {
-      <div class="action-alert action-alert-danger" role="alert">{{ error }}</div>
-    }
-
-    @if (success) {
-      <div class="action-alert action-alert-success" role="status">
-        {{ success }}
-      </div>
-    }
-
-    <form (ngSubmit)="updateName()" #nameForm="ngForm" class="action-form">
-      <div class="action-field">
-        <label for="newName">{{ 'profile.editName.fieldLabel' | translate }}</label>
-        <input
-          type="text"
-          id="newName"
-          name="newName"
-          [(ngModel)]="newName"
-          required
-          [placeholder]="'profile.editName.fieldPlaceholder' | translate"
-          class="input-field"
-          autocomplete="username"
-        />
-        <small class="action-field-hint">
-          {{ 'profile.editName.fieldHint' | translate }}
-        </small>
-      </div>
-
-      <div class="action-buttons">
-        <a [routerLink]="'/profil' | locLink" class="btn-secondary">{{ 'common.cancel' | translate }}</a>
-        <button
-          type="submit"
-          [disabled]="nameForm.invalid || isLoading"
-          class="btn-primary"
-        >
-          {{ 'profile.editName.submit' | translate }}
-          @if (isLoading) {
-            <span class="action-spinner" aria-hidden="true"></span>
-          }
-        </button>
-      </div>
-    </form>
-  </section>
-</main>
+    <div class="action-buttons">
+      <a [routerLink]="'/profil' | locLink" class="btn-secondary">{{ 'common.cancel' | translate }}</a>
+      <button
+        type="submit"
+        [disabled]="nameForm.invalid || state.loading()"
+        class="btn-primary"
+      >
+        {{ 'profile.editName.submit' | translate }}
+        @if (state.loading()) {
+          <span class="action-spinner" aria-hidden="true"></span>
+        }
+      </button>
+    </div>
+  </form>
+</app-form-action>

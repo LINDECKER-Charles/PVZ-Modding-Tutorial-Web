@@ -1,0 +1,106 @@
+# Diagramme de dépendances — Roadmap post-refacto
+
+Ce document fixe **l'ordre d'implémentation** des fonctionnalités prévues après le refacto (`PLAN-REFACTORING.md`). Chaque nœud renvoie à sa fiche détaillée dans [`docs/feature/`](./feature/).
+
+> Hypothèse de départ : le refacto de `PLAN-REFACTORING.md` est terminé (extraction `userId`, `ProblemDetails`, repositories par agrégat, pagination généralisée). Tout ce qui suit s'appuie sur cette base assainie.
+
+## Principe
+
+Trois phases successives. On ne démarre une phase que lorsque la précédente est stabilisée, mais **à l'intérieur d'une phase** certains chantiers sont parallélisables (cf. flèches du graphe).
+
+1. **Phase 1 — Features** : les 6 fonctionnalités produit.
+2. **Phase 2 — Pré-prod** : durcissement avant mise en ligne.
+3. **Phase 3 — Tests** : couverture, accessibilité, charge.
+
+## Graphe de dépendances
+
+```mermaid
+graph TD
+    subgraph P0["Pré-requis"]
+        REFACTO["Refacto terminé<br/>(PLAN-REFACTORING.md)"]
+    end
+
+    subgraph P1["Phase 1 — Features"]
+        F1["01 · Upload images<br/>Forum + Tuto"]
+        F2["02 · Sharp + formats alternatifs<br/>+ description SEO"]
+        F3["03 · Messagerie<br/>entre utilisateurs"]
+        F4["04 · Système de notifications"]
+        F5["05 · Rôle modérateur<br/>masquer/supprimer + gel compte"]
+        F6["06 · Tutoriels multilingues"]
+        F14["14 · Export / Import<br/>Module JSON"]
+    end
+
+    subgraph P2["Phase 2 — Pré-prod"]
+        PP1["07 · Page mentions légales"]
+        PP2["08 · Sharp assets statiques"]
+        PP3["09 · Mise en place SEO"]
+        PP4["10 · Check final i18n"]
+    end
+
+    subgraph P3["Phase 3 — Tests"]
+        T1["11 · Tests unitaires 85%<br/>back + front"]
+        T2["12 · A11y · Playwright · Lighthouse"]
+        T3["13 · Tests de charge"]
+    end
+
+    REFACTO --> F1
+    REFACTO --> F4
+    REFACTO --> F6
+
+    F1 --> F2
+    F4 --> F3
+    F4 --> F5
+    F2 -.option.-> F1
+    F1 --> F14
+    F6 --> F14
+
+    F1 --> PP3
+    F2 --> PP2
+    F2 --> PP3
+    F6 --> PP3
+
+    F1 & F2 & F3 & F4 & F5 & F6 & F14 --> PP4
+    PP1 --> PP3
+
+    F1 & F2 & F3 & F4 & F5 & F6 & F14 --> T1
+    PP1 & PP2 & PP3 & PP4 --> T2
+    T1 --> T2
+    F3 & F4 --> T3
+    T1 --> T3
+
+    classDef done fill:#2d6a4f,stroke:#1b4332,color:#fff;
+    classDef feat fill:#1e3a5f,stroke:#0d1b2a,color:#fff;
+    classDef pre fill:#5f3a1e,stroke:#3a2310,color:#fff;
+    classDef test fill:#4a1e5f,stroke:#2d0d3a,color:#fff;
+    class REFACTO done;
+    class F1,F2,F3,F4,F5,F6,F14 feat;
+    class PP1,PP2,PP3,PP4 pre;
+    class T1,T2,T3 test;
+```
+
+## Ordre d'implémentation recommandé
+
+| # | Élément | Dépend de | Pourquoi cet ordre | Fiche |
+|---|---------|-----------|--------------------|-------|
+| 01 | Upload images (Forum + Tuto) | Refacto | Brique fondatrice : pipeline d'upload réutilisé par le reste. `FileUploadService` existe déjà (validation magic-number). | [01](./feature/01-upload-images-forum-tuto.md) |
+| 02 | Sharp + formats alternatifs + description SEO | 01 | Se branche sur le pipeline d'upload : génère AVIF/WebP et capture l'`alt`/description à l'upload. | [02](./feature/02-sharp-formats-alternatifs-seo.md) |
+| 03 | Messagerie entre utilisateurs | 04 (idéalement) | Consomme le hub SignalR et le système de notifications pour l'UX temps réel. `FriendRequest` existe déjà. | [03](./feature/03-messagerie.md) |
+| 04 | Système de notifications | Refacto | Entité `Notification` + `NotificationHub` SignalR déjà câblés. Brique transverse consommée par messagerie, modération, forum. | [04](./feature/04-notifications.md) |
+| 05 | Rôle modérateur | 04 | Notifie l'utilisateur lors d'un gel/masquage. Rôles `MODDER`/`BANNED` + `CanActOn` + file de modération admin déjà présents. | [05](./feature/05-role-moderateur.md) |
+| 06 | Tutoriels multilingues | Refacto | Indépendant. `TranslationGroupId`/`Language` déjà sur `Module`/`Lesson`, routing i18n front déjà en place. | [06](./feature/06-tutoriels-multilingues.md) |
+| 14 | Export / Import Module JSON | 01, 06 | Sérialise un module complet (leçons + blocs + médias). A besoin du modèle de contenu, de l'upload (médias) et du multilingue (groupe de traduction). | [14](./feature/14-export-import-module-json.md) |
+| 07 | Page mentions légales | — | Indépendant, peut être fait tôt. Alimente le SEO (liens footer). | [07](./feature/07-preprod-mentions-legales.md) |
+| 08 | Sharp assets statiques | 02 | Réutilise le pipeline Sharp de la feature 02 sur les assets du repo. | [08](./feature/08-preprod-sharp-assets-statiques.md) |
+| 09 | Mise en place SEO | 01, 02, 06, 07 | A besoin des images (`og:image`, `alt`), du multilingue (`hreflang`) et de la page légale. `meta.service` + `sitemap.service` existent. | [09](./feature/09-preprod-seo.md) |
+| 10 | Check final i18n | toutes features | Vérifie que **tous** les textes statiques ont une clé — donc après que toutes les features ont introduit leurs textes. | [10](./feature/10-preprod-check-i18n.md) |
+| 11 | Tests unitaires 85% | toutes features | On fige le comportement une fois les features stabilisées. | [11](./feature/11-test-unitaires-coverage.md) |
+| 12 | A11y · Playwright · Lighthouse | 11 + pré-prod | E2E sur des parcours complets, après que SEO/i18n/pages sont en place. | [12](./feature/12-test-accessibilite-e2e-lighthouse.md) |
+| 13 | Tests de charge | 11, 03, 04 | Cible les goulots : SignalR (messagerie/notifs) et requêtes DB. | [13](./feature/13-test-charge.md) |
+
+## Lecture des dépendances clés
+
+- **04 avant 03** : la messagerie réutilise le hub SignalR et le centre de notifications. Construire les notifications d'abord évite de recâbler le temps réel deux fois. *(Si tu préfères suivre l'ordre de ta liste — 03 puis 04 — c'est possible, mais prévois alors le hub `NotificationHub` partagé dès la messagerie.)*
+- **01 avant 02** : Sharp se greffe sur l'upload existant ; sans pipeline d'upload, pas de dérivés à générer.
+- **02 avant 08** : le même service Sharp sert pour l'upload utilisateur (02) puis pour les assets statiques du build (08).
+- **01 + 06 avant 14** : l'export/import d'un module embarque ses médias (upload, feature 01) et doit savoir traiter les versions traduites (`TranslationGroupId`, feature 06). À faire en fin de Phase 1, une fois le modèle de contenu figé.
+- **Tout avant 10 et 11** : le check i18n et la couverture de tests valident l'existant, ils viennent en clôture de chaque bloc.
