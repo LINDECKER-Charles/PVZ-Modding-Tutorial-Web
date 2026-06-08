@@ -18,7 +18,7 @@ namespace BoilerplateJWT.Tests.Tutorial
         private async Task<int> NewLessonAsync(int moduleId, string title = "Cours")
         {
             await Lessons.Create(ModderId, Roles.Modder, moduleId,
-                new CreateLessonRequest(title, null, "corps", true));
+                new CreateLessonRequest(Title: title, Summary: null, Publish: true, BodyMarkdown: "corps"));
             return (await Db.Lessons.OrderByDescending(l => l.Id).FirstAsync()).Id;
         }
 

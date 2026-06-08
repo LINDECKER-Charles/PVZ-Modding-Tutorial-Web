@@ -24,7 +24,7 @@ namespace BoilerplateJWT.Tests.Tutorial
         }
 
         private static CreateLessonRequest LessonWithBlocks(params ContentBlockInput[] blocks) =>
-            new("Cours", null, "x", true, blocks.ToList());
+            new(Title: "Cours", Summary: null, Publish: true, BodyMarkdown: "x", Blocks: blocks.ToList());
 
         // --- Part 1 : blocs média ---
 
@@ -144,7 +144,7 @@ namespace BoilerplateJWT.Tests.Tutorial
         {
             int moduleId = await NewModuleAsync();
             string slug = (await Lessons.Create(ModderId, Roles.Modder, moduleId,
-                new CreateLessonRequest("Titre A", null, "corps A", true))).Data!;
+                new CreateLessonRequest(Title: "Titre A", Summary: null, Publish: true, BodyMarkdown: "corps A"))).Data!;
             int id = (await Db.Lessons.SingleAsync()).Id;
 
             Assert.Equal(0, await Db.LessonVersions.CountAsync()); // pas de snapshot à la création
@@ -161,7 +161,7 @@ namespace BoilerplateJWT.Tests.Tutorial
         {
             int moduleId = await NewModuleAsync();
             string slug = (await Lessons.Create(ModderId, Roles.Modder, moduleId,
-                new CreateLessonRequest("Cours", null, "corps", true))).Data!;
+                new CreateLessonRequest(Title: "Cours", Summary: null, Publish: true, BodyMarkdown: "corps"))).Data!;
             int id = (await Db.Lessons.SingleAsync()).Id;
 
             Assert.False((await Lessons.GetVersions(Roles.User, id)).Success);
@@ -172,7 +172,7 @@ namespace BoilerplateJWT.Tests.Tutorial
         {
             int moduleId = await NewModuleAsync();
             await Lessons.Create(ModderId, Roles.Modder, moduleId,
-                new CreateLessonRequest("Version un", null, "corps un", true));
+                new CreateLessonRequest(Title: "Version un", Summary: null, Publish: true, BodyMarkdown: "corps un"));
             int id = (await Db.Lessons.SingleAsync()).Id;
 
             // Update -> snapshot v1 (= "Version un"), état courant devient "Version deux".
@@ -213,9 +213,9 @@ namespace BoilerplateJWT.Tests.Tutorial
             int frModule = await NewModuleAsync("Module FR", "fr");
             int enModule = await NewModuleAsync("Module EN", "en");
             string frSlug = (await Lessons.Create(ModderId, Roles.Modder, frModule,
-                new CreateLessonRequest("Bonjour", null, "x", true))).Data!;
+                new CreateLessonRequest(Title: "Bonjour", Summary: null, Publish: true, BodyMarkdown: "x"))).Data!;
             string enSlug = (await Lessons.Create(ModderId, Roles.Modder, enModule,
-                new CreateLessonRequest("Hello", null, "x", true))).Data!;
+                new CreateLessonRequest(Title: "Hello", Summary: null, Publish: true, BodyMarkdown: "x"))).Data!;
             int frId = (await Db.Lessons.SingleAsync(l => l.Slug == frSlug)).Id;
 
             ServiceResult res = await Lessons.LinkTranslation(ModderId, Roles.Modder, frId,
@@ -234,9 +234,9 @@ namespace BoilerplateJWT.Tests.Tutorial
         {
             int moduleId = await NewModuleAsync("Module FR", "fr");
             string a = (await Lessons.Create(ModderId, Roles.Modder, moduleId,
-                new CreateLessonRequest("Cours A", null, "x", true))).Data!;
+                new CreateLessonRequest(Title: "Cours A", Summary: null, Publish: true, BodyMarkdown: "x"))).Data!;
             string b = (await Lessons.Create(ModderId, Roles.Modder, moduleId,
-                new CreateLessonRequest("Cours B", null, "x", true))).Data!;
+                new CreateLessonRequest(Title: "Cours B", Summary: null, Publish: true, BodyMarkdown: "x"))).Data!;
             int aId = (await Db.Lessons.SingleAsync(l => l.Slug == a)).Id;
 
             Assert.False((await Lessons.LinkTranslation(ModderId, Roles.Modder, aId,
@@ -248,7 +248,7 @@ namespace BoilerplateJWT.Tests.Tutorial
         {
             int moduleId = await NewModuleAsync();
             string slug = (await Lessons.Create(ModderId, Roles.Modder, moduleId,
-                new CreateLessonRequest("Seul", null, "x", true))).Data!;
+                new CreateLessonRequest(Title: "Seul", Summary: null, Publish: true, BodyMarkdown: "x"))).Data!;
 
             LessonDetail? detail = await Lessons.GetBySlug(slug, null, false);
             Assert.Null(detail!.TranslationGroupId);
