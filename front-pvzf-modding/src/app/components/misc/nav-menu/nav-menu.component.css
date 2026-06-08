@@ -14,39 +14,36 @@
     display: inline-flex;
     align-items: center;
     gap: 0.4rem;
-    padding: 0.35rem 0;
+    padding: 0.35rem 0.75rem;
     background: transparent;
-    border: none;
-    font: inherit;
+    border: 2px solid transparent;
+    border-radius: var(--radius-pill);
+    font-family: var(--font-head);
     font-size: 0.95rem;
-    font-weight: 500;
-    color: var(--ink-strong);
+    font-weight: 600;
+    /* Rides the wooden header bar */
+    color: var(--cream);
     cursor: pointer;
     position: relative;
-    transition: color var(--duration-base) var(--ease-out);
-  }
-
-  .nav-menu-trigger::after {
-    content: "";
-    position: absolute;
-    left: 0;
-    right: 0;
-    bottom: -6px;
-    height: 2px;
-    background: var(--accent-strong);
-    transform: scaleX(0);
-    transform-origin: left;
-    transition: transform var(--duration-base) var(--ease-out);
+    transition:
+      color var(--duration-fast) var(--ease-out),
+      background-color var(--duration-fast) var(--ease-out),
+      border-color var(--duration-fast) var(--ease-out);
   }
 
   .nav-menu-trigger:hover,
   .nav-menu-trigger.is-active {
-    color: var(--accent-strong);
+    color: var(--ink-strong);
+    background: var(--sun);
+    border-color: var(--sun-deep);
   }
 
-  .nav-menu-trigger:hover::after,
-  .nav-menu-trigger.is-active::after {
-    transform: scaleX(1);
+  /* Mobile: trigger lives inside the light drawer, not on the wood bar */
+  @media (max-width: 768px) {
+    .nav-menu-trigger {
+      color: var(--ink-strong);
+      border-radius: var(--radius-md);
+    }
   }
 
   .nav-menu-caret {

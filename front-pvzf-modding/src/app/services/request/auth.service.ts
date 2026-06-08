@@ -8,7 +8,7 @@ import { catchError, map, switchMap, tap } from 'rxjs/operators';
 
 import { environment } from '../../../environments/environment';
 import { NotificationSignalRService } from '../user/notification-signalr.service';
-import { isAdminRole, isSuperAdmin } from '../../models/user/roles';
+import { isAdminRole, isModderRole, isSuperAdmin } from '../../models/user/roles';
 
 export interface AuthUser {
   email: string;
@@ -39,6 +39,7 @@ export class AuthService {
   public readonly statusSignal = computed(() => this.statusState());
   public readonly isLoggedSignal = computed(() => this.statusState() === 'authenticated');
   public readonly isAdminSignal = computed(() => isAdminRole(this.userState()?.role));
+  public readonly isModderSignal = computed(() => isModderRole(this.userState()?.role));
   public readonly isSuperAdminSignal = computed(() => isSuperAdmin(this.userState()?.role));
   public readonly isReadySignal = computed(() => {
     const status = this.statusState();
@@ -48,6 +49,7 @@ export class AuthService {
   public readonly user$ = toObservable(this.userSignal, { injector: this.injector });
   public readonly isLogged$ = toObservable(this.isLoggedSignal, { injector: this.injector });
   public readonly isAdmin$ = toObservable(this.isAdminSignal, { injector: this.injector });
+  public readonly isModder$ = toObservable(this.isModderSignal, { injector: this.injector });
   public readonly isSuperAdmin$ = toObservable(this.isSuperAdminSignal, { injector: this.injector });
 
   constructor(
@@ -149,6 +151,10 @@ export class AuthService {
 
   public isAdmin(): boolean {
     return this.isAdminSignal();
+  }
+
+  public isModder(): boolean {
+    return this.isModderSignal();
   }
 
   public isSuperAdmin(): boolean {

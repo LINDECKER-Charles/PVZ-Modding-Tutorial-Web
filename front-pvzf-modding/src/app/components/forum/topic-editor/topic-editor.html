@@ -1,0 +1,322 @@
+<section class="editor-shell" appReveal="stagger">
+
+  <header class="editor-hero">
+    <div class="hero-copy">
+      <p class="eyebrow">Forum</p>
+      <h1 class="hero-title">
+        {{ isEdit() ? 'Modifier le sujet' : 'Nouveau sujet' }}
+      </h1>
+      <p class="hero-lead">
+        {{ isEdit()
+          ? 'Mettez à jour le contenu, les tags et les extraits de code.'
+          : 'Posez une question ou publiez un tutoriel pour la communauté.' }}
+      </p>
+      @if (loading()) {
+        <p class="hero-loading" aria-live="polite">
+          <span class="spinner" aria-hidden="true"></span>
+          Chargement...
+        </p>
+      }
+    </div>
+
+    <a class="ghost-btn" routerLink="/forum">Retour au forum</a>
+  </header>
+
+  <form class="editor-form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+
+    <div class="editor-layout">
+
+      <!-- Colonne principale -->
+      <main class="editor-main">
+
+        <!-- Titre -->
+        <section class="panel">
+          <label class="field">
+            <span class="field-label">
+              Titre
+              <span class="req" aria-hidden="true">*</span>
+            </span>
+            <input
+              type="text"
+              class="text-input"
+              formControlName="title"
+              [maxlength]="TITLE_MAX"
+              placeholder="Un titre clair et descriptif"
+              autocomplete="off"
+            />
+            <div class="field-foot">
+              @if (titleCtrl.touched && titleCtrl.invalid) {
+                <span class="field-error">
+                  Le titre doit faire entre {{ TITLE_MIN }} et {{ TITLE_MAX }} caractères.
+                </span>
+              } @else {
+                <span></span>
+              }
+              <span class="field-count">{{ titleCtrl.value.length }}/{{ TITLE_MAX }}</span>
+            </div>
+          </label>
+        </section>
+
+        <!-- Corps Markdown + preview -->
+        <section class="panel">
+          <div class="panel-header">
+            <div class="panel-title">
+              <h2>Contenu</h2>
+              <p class="panel-sub">Markdown supporté. Prévisualisation à droite.</p>
+            </div>
+          </div>
+
+          <div class="markdown-grid">
+            <label class="field markdown-input">
+              <span class="field-label">
+                Corps
+                <span class="req" aria-hidden="true">*</span>
+              </span>
+              <textarea
+                class="text-area body-area"
+                formControlName="bodyMarkdown"
+                [maxlength]="BODY_MAX"
+                rows="16"
+                placeholder="Décrivez votre sujet en Markdown..."
+              ></textarea>
+              <div class="field-foot">
+                @if (bodyCtrl.touched && bodyCtrl.invalid) {
+                  <span class="field-error">Le contenu est requis (≤ {{ BODY_MAX }} caractères).</span>
+                } @else {
+                  <span></span>
+                }
+                <span class="field-count">{{ bodyCtrl.value.length }}/{{ BODY_MAX }}</span>
+              </div>
+            </label>
+
+            <div class="markdown-preview">
+              <span class="field-label">Prévisualisation</span>
+              @if (bodyPreview()) {
+                <div class="preview-body markdown-body" [innerHTML]="bodyPreview()"></div>
+              } @else {
+                <div class="preview-empty">Rien à prévisualiser pour le moment.</div>
+              }
+            </div>
+          </div>
+        </section>
+
+        <!-- Snippets -->
+        <section class="panel">
+          <div class="panel-header">
+            <div class="panel-title">
+              <h2>Extraits de code</h2>
+              <p class="panel-sub">{{ snippets.length }}/{{ MAX_SNIPPETS }} extraits.</p>
+            </div>
+            <button
+              type="button"
+              class="primary-btn compact-btn"
+              (click)="addSnippet()"
+              [disabled]="snippetsFull"
+            >
+              + Ajouter
+            </button>
+          </div>
+
+          @if (snippets.length === 0) {
+            <p class="empty">Aucun extrait de code. Ajoutez-en si nécessaire.</p>
+          } @else {
+            <div class="snippet-list" formArrayName="snippets">
+              @for (snippet of snippets.controls; track $index; let i = $index) {
+                <article class="snippet-card" [formGroupName]="i">
+                  <header class="snippet-head">
+                    <span class="snippet-index">#{{ i + 1 }}</span>
+                    <button
+                      type="button"
+                      class="danger-btn compact-btn"
+                      (click)="removeSnippet(i)"
+                    >
+                      Supprimer
+                    </button>
+                  </header>
+
+                  <div class="snippet-meta">
+                    <label class="field">
+                      <span class="field-label">Titre</span>
+                      <input type="text" class="text-input" formControlName="title" placeholder="Optionnel" />
+                    </label>
+                    <label class="field">
+                      <span class="field-label">Nom de fichier</span>
+                      <input type="text" class="text-input" formControlName="fileName" placeholder="Optionnel" />
+                    </label>
+                    <label class="field">
+                      <span class="field-label">Langage</span>
+                      <select class="text-input" formControlName="language">
+                        @for (lang of languages; track lang.value) {
+                          <option [value]="lang.value">{{ lang.label }}</option>
+                        }
+                      </select>
+                    </label>
+                  </div>
+
+                  <label class="field">
+                    <span class="field-label">
+                      Code
+                      <span class="req" aria-hidden="true">*</span>
+                    </span>
+                    <textarea
+                      class="text-area code-area"
+                      formControlName="code"
+                      rows="6"
+                      spellcheck="false"
+                      placeholder="// votre code ici"
+                    ></textarea>
+                    @if (snippet.get('code')?.touched && snippet.get('code')?.invalid) {
+                      <span class="field-error">Le code est requis.</span>
+                    }
+                  </label>
+                </article>
+              }
+            </div>
+          }
+        </section>
+
+      </main>
+
+      <!-- Sidebar -->
+      <aside class="editor-sidebar">
+
+        <!-- Type -->
+        <section class="panel">
+          <div class="panel-title">
+            <h2>Type</h2>
+            <p class="panel-sub">
+              {{ isEdit() ? 'Non modifiable après création.' : 'Choisissez la nature du sujet.' }}
+            </p>
+          </div>
+
+          @if (isEdit()) {
+            <div class="type-readonly">
+              <span class="type-badge" [class.type-badge-tutorial]="type() === 'tutorial'">
+                {{ typeLabel(type()) }}
+              </span>
+            </div>
+          } @else {
+            <div class="type-options" role="radiogroup" aria-label="Type de sujet">
+              <button
+                type="button"
+                class="type-option"
+                role="radio"
+                [attr.aria-checked]="type() === 'question'"
+                [class.active]="type() === 'question'"
+                (click)="selectType('question')"
+              >
+                <span class="type-name">Question</span>
+                <span class="type-desc">Demander de l'aide à la communauté.</span>
+              </button>
+
+              @if (isModder()) {
+                <button
+                  type="button"
+                  class="type-option"
+                  role="radio"
+                  [attr.aria-checked]="type() === 'tutorial'"
+                  [class.active]="type() === 'tutorial'"
+                  (click)="selectType('tutorial')"
+                >
+                  <span class="type-name">Tutoriel</span>
+                  <span class="type-desc">Partager un guide ou une technique.</span>
+                </button>
+              }
+            </div>
+          }
+        </section>
+
+        <!-- Catégorie -->
+        <section class="panel">
+          <label class="field">
+            <span class="field-label">Catégorie</span>
+            <select class="text-input" formControlName="categoryId">
+              <option [ngValue]="null">— Aucune —</option>
+              @for (category of categories(); track category.id) {
+                <option [ngValue]="category.id">{{ category.name }}</option>
+              }
+            </select>
+          </label>
+        </section>
+
+        <!-- Tags -->
+        <section class="panel">
+          <div class="panel-title">
+            <h2>Tags</h2>
+            <p class="panel-sub">{{ tags().length }}/{{ MAX_TAGS }} — séparés par virgule.</p>
+          </div>
+
+          @if (tags().length > 0) {
+            <div class="chips">
+              @for (tag of tags(); track tag) {
+                <span class="chip">
+                  #{{ tag }}
+                  <button type="button" class="chip-remove" (click)="removeTag(tag)" aria-label="Retirer le tag">×</button>
+                </span>
+              }
+            </div>
+          }
+
+          <div class="tag-entry">
+            <input
+              type="text"
+              class="text-input"
+              [(ngModel)]="tagInput"
+              [ngModelOptions]="{ standalone: true }"
+              (keydown)="onTagKeydown($event)"
+              [disabled]="tagsFull"
+              placeholder="ajouter-un-tag"
+              autocomplete="off"
+              spellcheck="false"
+            />
+            <button
+              type="button"
+              class="ghost-btn compact-btn"
+              (click)="addTagFromInput()"
+              [disabled]="tagsFull"
+            >
+              Ajouter
+            </button>
+          </div>
+          @if (tagsFull) {
+            <span class="field-hint">Limite de {{ MAX_TAGS }} tags atteinte.</span>
+          }
+        </section>
+
+        <!-- Publication (création uniquement) -->
+        @if (!isEdit()) {
+          <section class="panel">
+            <label class="checkbox-field">
+              <input type="checkbox" formControlName="publish" />
+              <span>
+                <strong>Publier maintenant</strong>
+                <span class="field-hint">Décochez pour enregistrer en brouillon.</span>
+              </span>
+            </label>
+          </section>
+        }
+
+        <!-- Actions -->
+        <section class="panel actions-panel">
+          <button
+            type="submit"
+            class="primary-btn submit-btn"
+            [disabled]="!canSubmit"
+          >
+            @if (submitting()) {
+              <span class="spinner" aria-hidden="true"></span>
+              Envoi...
+            } @else {
+              {{ isEdit() ? 'Enregistrer' : (form.value.publish ? 'Publier' : 'Créer le brouillon') }}
+            }
+          </button>
+          <button type="button" class="ghost-btn" (click)="cancel()" [disabled]="submitting()">
+            Annuler
+          </button>
+        </section>
+
+      </aside>
+
+    </div>
+  </form>
+</section>

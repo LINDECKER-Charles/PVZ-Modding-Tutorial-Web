@@ -1,0 +1,20 @@
+<div class="reaction-bar" role="group" aria-label="Réactions">
+  @for (reaction of views(); track reaction.type) {
+    <button
+      type="button"
+      class="reaction-chip"
+      [class.reaction-chip-active]="reaction.reactedByMe"
+      [class.reaction-chip-empty]="reaction.count === 0"
+      [disabled]="pending() === reaction.type"
+      [attr.aria-pressed]="reaction.reactedByMe"
+      [attr.aria-label]="reaction.label + ' (' + reaction.count + ')'"
+      [title]="reaction.label"
+      (click)="toggle(reaction.type)"
+    >
+      <span class="reaction-emoji" aria-hidden="true">{{ reaction.emoji }}</span>
+      @if (reaction.count > 0) {
+        <span class="reaction-count">{{ reaction.count }}</span>
+      }
+    </button>
+  }
+</div>

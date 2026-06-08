@@ -1,0 +1,262 @@
+using BoilerplateJWT.API_Layer.Dtos;
+using BoilerplateJWT.API_Layer.Dtos.Forum;
+using BoilerplateJWT.API_Layer.Dtos.Users;
+using BoilerplateJWT.Domain.Authorization;
+using BoilerplateJWT.Domain.Entities.Forum;
+using BoilerplateJWT.Infrastructure.Data;
+using BoilerplateJWT.Infrastructure.Services.External.Logger;
+using BoilerplateJWT.Infrastructure.Services.External.Notification;
+using Microsoft.EntityFrameworkCore;
+
+namespace BoilerplateJWT.Infrastructure.Services.Application.Forum
+{
+    public class CommentService : ICommentService
+    {
+        private const int MaxBodyLength = 50_000;
+
+        private readonly AppDbContext _context;
+        private readonly INotificationService _notificationService;
+        private readonly IAuditLogger _auditLogger;
+
+        public CommentService(
+            AppDbContext context,
+            INotificationService notificationService,
+            IAuditLogger auditLogger)
+        {
+            _context = context;
+            _notificationService = notificationService;
+            _auditLogger = auditLogger;
+        }
+
+        public async Task<ServiceResult> Create(int actorId, string? actorRole, int topicId, CreateCommentRequest req)
+        {
+            if (actorRole == Roles.Banned)
+                return ServiceResult.Fail("Action non autorisée.");
+
+            Topic? topic = await _context.Topics
+                .FirstOrDefaultAsync(t => t.Id == topicId);
+
+            if (topic == null)
+                return ServiceResult.Fail("Topic introuvable.");
+
+            if (topic.IsLocked)
+                return ServiceResult.Fail("Topic verrouillé.");
+
+            string? body = ValidateBody(req.BodyMarkdown);
+            if (body == null)
+                return ServiceResult.Fail("Le contenu du commentaire est vide ou trop long (50 000 caractères max).");
+
+            int? parentCommentId = null;
+
+            if (req.ParentCommentId != null)
+            {
+                Comment? parent = await _context.Comments
+                    .FirstOrDefaultAsync(c => c.Id == req.ParentCommentId.Value);
+
+                if (parent == null)
+                    return ServiceResult.Fail("Commentaire parent introuvable.");
+
+                if (parent.TopicId != topicId)
+                    return ServiceResult.Fail("Le commentaire parent n'appartient pas à ce topic.");
+
+                // 1 niveau de profondeur : une réponse à une réponse est rattachée au commentaire racine.
+                parentCommentId = parent.ParentCommentId ?? parent.Id;
+            }
+
+            Comment comment = new Comment
+            {
+                TopicId = topicId,
+                AuthorId = actorId,
+                ParentCommentId = parentCommentId,
+                BodyMarkdown = body,
+                CreatedAt = DateTime.UtcNow
+            };
+
+            _context.Comments.Add(comment);
+            await _context.SaveChangesAsync();
+
+            await _auditLogger.LogAsync(
+                "COMMENT_CREATED",
+                actorId,
+                $"Comment {comment.Id} created on topic {topicId}.");
+
+            // Notification à l'auteur du topic (jamais auto-notification).
+            if (topic.AuthorId != actorId)
+            {
+                await _notificationService.CreateAsync(
+                    topic.AuthorId,
+                    "topic_comment",
+                    "Nouveau commentaire sur votre topic",
+                    $"/topics/{topic.Slug}");
+            }
+
+            // Notification à l'auteur du commentaire parent en cas de réponse.
+            if (parentCommentId != null)
+            {
+                int parentAuthorId = await _context.Comments
+                    .Where(c => c.Id == parentCommentId.Value)
+                    .Select(c => c.AuthorId)
+                    .FirstAsync();
+
+                if (parentAuthorId != actorId)
+                {
+                    await _notificationService.CreateAsync(
+                        parentAuthorId,
+                        "comment_reply",
+                        "Quelqu'un a répondu à votre commentaire",
+                        $"/topics/{topic.Slug}#c{comment.Id}");
+                }
+            }
+
+            return ServiceResult.Ok("Commentaire publié.");
+        }
+
+        public async Task<ServiceResult> Update(int actorId, int commentId, UpdateCommentRequest req)
+        {
+            Comment? comment = await _context.Comments
+                .FirstOrDefaultAsync(c => c.Id == commentId);
+
+            if (comment == null)
+                return ServiceResult.Fail("Commentaire introuvable.");
+
+            if (comment.AuthorId != actorId)
+                return ServiceResult.Fail("Action non autorisée.");
+
+            if (comment.IsDeleted)
+                return ServiceResult.Fail("Commentaire supprimé.");
+
+            string? body = ValidateBody(req.BodyMarkdown);
+            if (body == null)
+                return ServiceResult.Fail("Le contenu du commentaire est vide ou trop long (50 000 caractères max).");
+
+            comment.BodyMarkdown = body;
+            comment.UpdatedAt = DateTime.UtcNow;
+            await _context.SaveChangesAsync();
+
+            await _auditLogger.LogAsync(
+                "COMMENT_UPDATED",
+                actorId,
+                $"Comment {comment.Id} updated.");
+
+            return ServiceResult.Ok("Commentaire mis à jour.");
+        }
+
+        public async Task<ServiceResult> Delete(int actorId, string? actorRole, int commentId)
+        {
+            Comment? comment = await _context.Comments
+                .FirstOrDefaultAsync(c => c.Id == commentId);
+
+            if (comment == null)
+                return ServiceResult.Fail("Commentaire introuvable.");
+
+            if (comment.IsDeleted)
+                return ServiceResult.Fail("Commentaire déjà supprimé.");
+
+            if (comment.AuthorId == actorId)
+            {
+                comment.IsDeleted = true;
+                await _context.SaveChangesAsync();
+
+                await _auditLogger.LogAsync(
+                    "COMMENT_DELETED_SELF",
+                    actorId,
+                    $"Comment {comment.Id} deleted by its author.");
+
+                return ServiceResult.Ok("Commentaire supprimé.");
+            }
+
+            if (Roles.Rank(actorRole) >= Roles.Rank(Roles.Modder))
+            {
+                comment.IsDeleted = true;
+                await _context.SaveChangesAsync();
+
+                await _auditLogger.LogAsync(
+                    "COMMENT_DELETED_BY_MOD",
+                    actorId,
+                    $"Comment {comment.Id} (author {comment.AuthorId}) deleted by moderator {actorId}.");
+
+                return ServiceResult.Ok("Commentaire supprimé (modération).");
+            }
+
+            return ServiceResult.Fail("Action non autorisée.");
+        }
+
+        public async Task<List<CommentDto>> ListForTopic(int topicId, int? currentUserId)
+        {
+            int? acceptedAnswerId = await _context.Topics
+                .Where(t => t.Id == topicId)
+                .Select(t => t.AcceptedAnswerId)
+                .FirstOrDefaultAsync();
+
+            List<Comment> comments = await _context.Comments
+                .Where(c => c.TopicId == topicId)
+                .Include(c => c.Author)
+                .Include(c => c.Reactions)
+                .OrderBy(c => c.CreatedAt)
+                .ToListAsync();
+
+            List<CommentDto> dtos = comments
+                .Select(c => MapToDto(c, acceptedAnswerId, currentUserId))
+                .ToList();
+
+            Dictionary<int, CommentDto> byId = dtos.ToDictionary(d => d.Id);
+
+            List<CommentDto> roots = new List<CommentDto>();
+
+            foreach (Comment comment in comments)
+            {
+                CommentDto dto = byId[comment.Id];
+
+                if (comment.ParentCommentId is int parentId && byId.TryGetValue(parentId, out CommentDto? parentDto))
+                    ((List<CommentDto>)parentDto.Replies).Add(dto);
+                else
+                    roots.Add(dto);
+            }
+
+            return roots;
+        }
+
+        private static CommentDto MapToDto(Comment comment, int? acceptedAnswerId, int? currentUserId)
+        {
+            List<ReactionSummary> reactions = comment.Reactions
+                .GroupBy(r => r.Type)
+                .Select(g => new ReactionSummary(
+                    g.Key,
+                    g.Count(),
+                    currentUserId != null && g.Any(r => r.UserId == currentUserId.Value)))
+                .ToList();
+
+            UserPreview author = new UserPreview(
+                comment.Author.Id,
+                comment.Author.Slug,
+                comment.Author.Username,
+                comment.Author.PdpPath,
+                comment.Author.SupporterSince);
+
+            return new CommentDto(
+                comment.Id,
+                comment.ParentCommentId,
+                author,
+                comment.IsDeleted ? null : comment.BodyMarkdown,
+                comment.IsDeleted,
+                comment.Id == acceptedAnswerId,
+                reactions,
+                comment.CreatedAt,
+                comment.UpdatedAt,
+                new List<CommentDto>());
+        }
+
+        private static string? ValidateBody(string? bodyMarkdown)
+        {
+            if (string.IsNullOrWhiteSpace(bodyMarkdown))
+                return null;
+
+            string trimmed = bodyMarkdown.Trim();
+
+            if (trimmed.Length == 0 || trimmed.Length > MaxBodyLength)
+                return null;
+
+            return trimmed;
+        }
+    }
+}

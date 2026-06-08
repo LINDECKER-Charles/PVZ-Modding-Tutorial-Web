@@ -1,18 +1,50 @@
 <footer class="site-footer" role="contentinfo">
+  <div class="footer-lawn" aria-hidden="true"></div>
+
   <div class="footer-inner">
     <section class="footer-brand">
       <a routerLink="/" class="footer-logo">
-        <span class="footer-logo-name">{{ title }}</span>
-        <span class="footer-logo-dot" aria-hidden="true"></span>
+        <img class="footer-logo-img" src="assets/pvzf/fusion-logo.png" alt="" aria-hidden="true" />
+        <span class="footer-logo-name">Fusion</span>
+        <span class="footer-logo-accent">Docs</span>
       </a>
       <p class="footer-tagline">{{ describe }}</p>
+      <p class="footer-mantra">Sunny lawn + golden fusion energy</p>
     </section>
 
-    <nav class="footer-col" aria-label="Contact">
+    <nav class="footer-col" aria-label="Resources">
+      <h2 class="footer-title">Resources</h2>
+      <ul>
+        <li><a class="footer-link" routerLink="/">Home</a></li>
+        <li><a class="footer-link" routerLink="/register">Get started</a></li>
+        <li>
+          <a
+            class="footer-link"
+            href="https://discord.gg"
+            target="_blank"
+            rel="noopener"
+          >
+            Discord community
+          </a>
+        </li>
+        <li>
+          <a
+            class="footer-link"
+            href="https://github.com/LINDECKER-Charles"
+            target="_blank"
+            rel="noopener"
+          >
+            GitHub
+          </a>
+        </li>
+      </ul>
+    </nav>
+
+    <section class="footer-col" aria-label="Contact">
       <h2 class="footer-title">Contact</h2>
       <ul>
         <li>
-          <span class="footer-label">Développeur</span>
+          <span class="footer-label">Maintainer</span>
           <span>Charles Lindecker</span>
         </li>
         <li>
@@ -21,42 +53,21 @@
             charles.lindecker&#64;outlook.fr
           </a>
         </li>
-        <li>
-          <span class="footer-label">GitHub</span>
-          <a
-            class="footer-link"
-            href="https://github.com/LINDECKER-Charles"
-            target="_blank"
-            rel="noopener"
-          >
-            LINDECKER-Charles
-          </a>
-        </li>
       </ul>
-    </nav>
-
-    <section class="footer-col" aria-label="Mentions légales">
-      <h2 class="footer-title">Mentions légales</h2>
-      <p>
-        Propriété de
-        <a class="footer-link" href="https://dev-mates.com" target="_blank" rel="noopener">
-          Dev-Mates
-        </a>.
-      </p>
-      <p>Contenus protégés.</p>
-      <p>
-        Hébergement :
-        <a class="footer-link" href="https://www.hostinger.com" target="_blank" rel="noopener">
-          Hostinger
-        </a>.
-      </p>
     </section>
   </div>
 
   <div class="footer-bottom">
-    <small>© {{ currentYear }}
-      <a class="footer-link" href="https://dev-mates.com" target="_blank" rel="noopener">Dev-Mates</a>
-      — Tous droits réservés.
+    <small>
+      © {{ currentYear }} Fusion Docs — a fan project, not affiliated with PopCap Games or
+      Electronic Arts. Plants vs. Zombies™ belongs to its respective owners.
     </small>
   </div>
+
+  <img
+    class="footer-char"
+    src="assets/pvzf/mascotte-idle.png"
+    alt=""
+    aria-hidden="true"
+  />
 </footer>

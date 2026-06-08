@@ -12,6 +12,7 @@ using BoilerplateJWT.API_Layer.Hubs.Core;
 using BoilerplateJWT.API_Layer.Middleware;
 using BoilerplateJWT.Infrastructure.Data;
 using BoilerplateJWT.Infrastructure.Repositories.Users;
+using BoilerplateJWT.Infrastructure.Services.Application.Forum;
 using BoilerplateJWT.Infrastructure.Services.Application.Friends;
 using BoilerplateJWT.Infrastructure.Services.Application.Payments;
 using BoilerplateJWT.Infrastructure.Services.Application.Users;
@@ -143,6 +144,11 @@ builder.Services.AddScoped<IUserRepository, UserRepository>();
 builder.Services.AddScoped<IFriendRequestService, FriendRequestService>();
 builder.Services.AddScoped<ISlugService, SlugService>();
 builder.Services.AddScoped<IStripeService, StripeService>();
+
+builder.Services.AddScoped<ITopicService, TopicService>();
+builder.Services.AddScoped<ICommentService, CommentService>();
+builder.Services.AddScoped<IReactionService, ReactionService>();
+builder.Services.AddScoped<ICategoryService, CategoryService>();
 
 
 builder.Logging.ClearProviders();

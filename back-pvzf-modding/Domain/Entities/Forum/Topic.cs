@@ -1,0 +1,65 @@
+using System.ComponentModel.DataAnnotations;
+using System.Text.Json.Serialization;
+using BoilerplateJWT.Domain.Entities.Users;
+
+namespace BoilerplateJWT.Domain.Entities.Forum
+{
+    public class Topic
+    {
+        [Key]
+        public int Id { get; set; }
+
+        [Required, MaxLength(80)]
+        public required string Slug { get; set; }   // unique
+
+        [Required, MaxLength(200)]
+        public required string Title { get; set; }
+
+        [Required]
+        public TopicType Type { get; set; } = TopicType.Question;
+
+        [Required]
+        public TopicStatus Status { get; set; } = TopicStatus.Published;
+
+        // Corps en Markdown brut. Pas de MaxLength EF -> colonne text. Limite applicative (cf. §6).
+        [Required]
+        public required string BodyMarkdown { get; set; }
+
+        [MaxLength(280)]
+        public string? Excerpt { get; set; }   // résumé optionnel pour les listes
+
+        public int AuthorId { get; set; }
+        public User Author { get; set; } = null!;
+
+        public int? CategoryId { get; set; }
+        public Category? Category { get; set; }
+
+        [Required]
+        public bool IsPinned { get; set; } = false;
+
+        [Required]
+        public bool IsLocked { get; set; } = false;   // verrouillé = plus de nouveaux commentaires
+
+        [Required]
+        public int ViewCount { get; set; } = 0;
+
+        // Question résolue : id du commentaire marqué comme solution (null sinon).
+        public int? AcceptedAnswerId { get; set; }
+
+        [Required]
+        public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+
+        public DateTime? UpdatedAt { get; set; }
+
+        public ICollection<CodeSnippet> CodeSnippets { get; set; } = new List<CodeSnippet>();
+
+        [JsonIgnore]
+        public ICollection<Comment> Comments { get; set; } = new List<Comment>();
+
+        [JsonIgnore]
+        public ICollection<Reaction> Reactions { get; set; } = new List<Reaction>();
+
+        [JsonIgnore]
+        public ICollection<TopicTag> TopicTags { get; set; } = new List<TopicTag>();
+    }
+}

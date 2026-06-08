@@ -1,0 +1,265 @@
+import {
+  ChangeDetectionStrategy,
+  ChangeDetectorRef,
+  Component,
+  EventEmitter,
+  Input,
+  OnInit,
+  Output,
+  computed,
+  inject,
+  signal,
+} from '@angular/core';
+import { DatePipe, NgTemplateOutlet } from '@angular/common';
+import { FormsModule } from '@angular/forms';
+import { RouterLink } from '@angular/router';
+import { firstValueFrom } from 'rxjs';
+import {
+  CommentDto,
+  CreateCommentRequest,
+  TopicDetail,
+  UserPreview,
+} from '../../../../models/forum/forum.model';
+import { CommentService } from '../../../../services/request/forum/comment.service';
+import { TopicService } from '../../../../services/request/forum/topic.service';
+import { UserRequestService } from '../../../../services/request/user/user-request.service';
+import { AuthService } from '../../../../services/request/auth.service';
+import { ToastService } from '../../../../services/toaster/toast.service';
+import { MarkdownService } from '../../../../services/forum/markdown.service';
+import { ReactionBarComponent } from '../reaction-bar/reaction-bar';
+
+@Component({
+  selector: 'app-comment-thread',
+  standalone: true,
+  imports: [FormsModule, RouterLink, ReactionBarComponent, NgTemplateOutlet, DatePipe],
+  templateUrl: './comment-thread.html',
+  styleUrl: './comment-thread.css',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class CommentThreadComponent implements OnInit {
+  protected readonly md = inject(MarkdownService);
+  protected readonly auth = inject(AuthService);
+  private readonly commentService = inject(CommentService);
+  private readonly topicService = inject(TopicService);
+  private readonly userRequest = inject(UserRequestService);
+  private readonly toaster = inject(ToastService);
+  private readonly cdr = inject(ChangeDetectorRef);
+
+  @Input({ required: true }) topic!: TopicDetail;
+  @Output() changed = new EventEmitter<void>();
+
+  protected readonly comments = signal<CommentDto[]>([]);
+  protected readonly loading = signal<boolean>(false);
+  protected readonly submitting = signal<boolean>(false);
+
+  /** Slug de l'utilisateur courant (null si anonyme), résolu via UserRequestService. */
+  private readonly currentUserSlug = signal<string | null>(null);
+
+  /** Brouillons des formulaires de réponse, indexés par id du commentaire racine. */
+  protected readonly replyDrafts = signal<Record<number, string>>({});
+  protected readonly openReplyFor = signal<number | null>(null);
+
+  /** Édition inline : id du commentaire en cours d'édition + buffer de texte. */
+  protected readonly editingId = signal<number | null>(null);
+  protected readonly editDraft = signal<string>('');
+
+  protected readonly rootDraft = signal<string>('');
+
+  protected readonly isQuestion = computed(() => this.topic.type === 'question');
+
+  async ngOnInit(): Promise<void> {
+    if (this.auth.isLogged()) {
+      try {
+        const user = await firstValueFrom(this.userRequest.getUser());
+        this.currentUserSlug.set(user.slug ?? null);
+      } catch (error) {
+        console.error(error);
+      }
+    }
+    await this.reload();
+  }
+
+  public async reload(): Promise<void> {
+    this.loading.set(true);
+
+    try {
+      const tree = await firstValueFrom(this.commentService.listForTopic(this.topic.id));
+      this.comments.set(tree);
+    } catch (error: any) {
+      console.error(error);
+      this.toaster.error(error?.error?.message ?? 'Impossible de charger les commentaires.');
+    } finally {
+      this.loading.set(false);
+      this.cdr.markForCheck();
+    }
+  }
+
+  // --- Helpers d'affichage --------------------------------------------------
+
+  protected displayName(author?: UserPreview | null): string {
+    if (!author) return 'Utilisateur inconnu';
+    return author.username?.trim() || author.slug;
+  }
+
+  protected renderBody(comment: CommentDto): string {
+    return this.md.render(comment.bodyMarkdown ?? '');
+  }
+
+  protected isHidden(comment: CommentDto): boolean {
+    return comment.isDeleted || !comment.bodyMarkdown;
+  }
+
+  // --- Gating ---------------------------------------------------------------
+
+  /** Ownership : le slug auteur correspond à l'utilisateur courant. */
+  protected isOwner(comment: CommentDto): boolean {
+    const slug = this.currentUserSlug();
+    return slug !== null && slug === comment.author?.slug;
+  }
+
+  /** Éditer : auteur uniquement, et commentaire non supprimé. */
+  protected canEdit(comment: CommentDto): boolean {
+    return !this.isHidden(comment) && this.isOwner(comment);
+  }
+
+  /** Supprimer : auteur ou modérateur. */
+  protected canDelete(comment: CommentDto): boolean {
+    return !this.isHidden(comment) && (this.isOwner(comment) || this.auth.isModder());
+  }
+
+  /** Marquer comme solution : question + (auteur du topic ou modérateur), racine non supprimée. */
+  protected canAcceptAnswer(comment: CommentDto): boolean {
+    if (!this.isQuestion() || this.isHidden(comment) || comment.parentCommentId) {
+      return false;
+    }
+    const slug = this.currentUserSlug();
+    const isTopicAuthor = slug !== null && slug === this.topic.author?.slug;
+    return isTopicAuthor || this.auth.isModder();
+  }
+
+  // --- Mutations ------------------------------------------------------------
+
+  protected toggleReply(commentId: number): void {
+    this.openReplyFor.update((current) => (current === commentId ? null : commentId));
+  }
+
+  protected onReplyInput(commentId: number, event: Event): void {
+    const value = (event.target as HTMLTextAreaElement).value;
+    this.replyDrafts.update((drafts) => ({ ...drafts, [commentId]: value }));
+  }
+
+  protected replyValue(commentId: number): string {
+    return this.replyDrafts()[commentId] ?? '';
+  }
+
+  protected onRootInput(event: Event): void {
+    this.rootDraft.set((event.target as HTMLTextAreaElement).value);
+  }
+
+  protected onEditInput(event: Event): void {
+    this.editDraft.set((event.target as HTMLTextAreaElement).value);
+  }
+
+  protected async submitRoot(): Promise<void> {
+    if (this.topic.isLocked) return;
+    const body = this.rootDraft().trim();
+    if (!this.assertBody(body)) return;
+
+    await this.create({ bodyMarkdown: body }, () => this.rootDraft.set(''));
+  }
+
+  protected async submitReply(parentCommentId: number): Promise<void> {
+    if (this.topic.isLocked) return;
+    const body = this.replyValue(parentCommentId).trim();
+    if (!this.assertBody(body)) return;
+
+    await this.create({ bodyMarkdown: body, parentCommentId }, () => {
+      this.replyDrafts.update((drafts) => ({ ...drafts, [parentCommentId]: '' }));
+      this.openReplyFor.set(null);
+    });
+  }
+
+  private async create(req: CreateCommentRequest, onSuccess: () => void): Promise<void> {
+    if (!this.auth.isLogged()) {
+      this.toaster.warning('Connectez-vous pour commenter.');
+      return;
+    }
+
+    this.submitting.set(true);
+
+    try {
+      await firstValueFrom(this.commentService.create(this.topic.id, req));
+      onSuccess();
+      await this.reload();
+      this.changed.emit();
+    } catch (error: any) {
+      console.error(error);
+      this.toaster.error(error?.error?.message ?? 'Impossible de publier le commentaire.');
+    } finally {
+      this.submitting.set(false);
+      this.cdr.markForCheck();
+    }
+  }
+
+  protected startEdit(comment: CommentDto): void {
+    this.editingId.set(comment.id);
+    this.editDraft.set(comment.bodyMarkdown ?? '');
+  }
+
+  protected cancelEdit(): void {
+    this.editingId.set(null);
+    this.editDraft.set('');
+  }
+
+  protected async submitEdit(comment: CommentDto): Promise<void> {
+    const body = this.editDraft().trim();
+    if (!this.assertBody(body)) return;
+
+    this.submitting.set(true);
+
+    try {
+      await firstValueFrom(this.commentService.update(comment.id, { bodyMarkdown: body }));
+      this.cancelEdit();
+      await this.reload();
+      this.changed.emit();
+    } catch (error: any) {
+      console.error(error);
+      this.toaster.error(error?.error?.message ?? 'Impossible de modifier le commentaire.');
+    } finally {
+      this.submitting.set(false);
+      this.cdr.markForCheck();
+    }
+  }
+
+  protected async deleteComment(comment: CommentDto): Promise<void> {
+    try {
+      await firstValueFrom(this.commentService.delete(comment.id));
+      this.toaster.success('Commentaire supprimé.');
+      await this.reload();
+      this.changed.emit();
+    } catch (error: any) {
+      console.error(error);
+      this.toaster.error(error?.error?.message ?? 'Impossible de supprimer le commentaire.');
+    }
+  }
+
+  protected async acceptAnswer(comment: CommentDto): Promise<void> {
+    try {
+      await firstValueFrom(this.topicService.acceptAnswer(this.topic.id, comment.id));
+      this.toaster.success('Réponse marquée comme solution.');
+      await this.reload();
+      this.changed.emit();
+    } catch (error: any) {
+      console.error(error);
+      this.toaster.error(error?.error?.message ?? 'Impossible de marquer la solution.');
+    }
+  }
+
+  private assertBody(body: string): boolean {
+    if (!body) {
+      this.toaster.error('Le commentaire ne peut pas être vide.');
+      return false;
+    }
+    return true;
+  }
+}

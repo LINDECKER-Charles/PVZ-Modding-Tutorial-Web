@@ -1,0 +1,406 @@
+import {
+  ChangeDetectorRef,
+  Component,
+  OnInit,
+  computed,
+  inject,
+  signal,
+} from '@angular/core';
+import {
+  FormArray,
+  FormBuilder,
+  FormControl,
+  FormGroup,
+  FormsModule,
+  ReactiveFormsModule,
+  Validators,
+} from '@angular/forms';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { firstValueFrom } from 'rxjs';
+
+import { TopicService } from '../../../services/request/forum/topic.service';
+import { ForumCategoryService } from '../../../services/request/forum/forum-category.service';
+import { AuthService } from '../../../services/request/auth.service';
+import { ToastService } from '../../../services/toaster/toast.service';
+import { MarkdownService } from '../../../services/forum/markdown.service';
+import { RevealDirective } from '../../../directives/reveal.directive';
+import {
+  CategoryDto,
+  CodeSnippetInput,
+  CreateTopicRequest,
+  TopicDetail,
+  TopicType,
+  UpdateTopicRequest,
+} from '../../../models/forum/forum.model';
+
+interface LanguageOption {
+  value: string;
+  label: string;
+}
+
+const TITLE_MIN = 3;
+const TITLE_MAX = 200;
+const BODY_MAX = 50_000;
+const MAX_TAGS = 8;
+const MAX_SNIPPETS = 20;
+
+@Component({
+  selector: 'app-topic-editor',
+  standalone: true,
+  imports: [ReactiveFormsModule, FormsModule, RouterLink, RevealDirective],
+  templateUrl: './topic-editor.html',
+  styleUrl: './topic-editor.css',
+})
+export class TopicEditorComponent implements OnInit {
+
+  private readonly fb = inject(FormBuilder);
+  private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
+  private readonly topicService = inject(TopicService);
+  private readonly categoryService = inject(ForumCategoryService);
+  private readonly auth = inject(AuthService);
+  private readonly toaster = inject(ToastService);
+  private readonly markdown = inject(MarkdownService);
+  private readonly cdr = inject(ChangeDetectorRef);
+
+  public readonly TITLE_MIN = TITLE_MIN;
+  public readonly TITLE_MAX = TITLE_MAX;
+  public readonly BODY_MAX = BODY_MAX;
+  public readonly MAX_TAGS = MAX_TAGS;
+  public readonly MAX_SNIPPETS = MAX_SNIPPETS;
+
+  public readonly languages: readonly LanguageOption[] = [
+    { value: 'csharp', label: 'C#' },
+    { value: 'cpp', label: 'C++' },
+    { value: 'lua', label: 'Lua' },
+    { value: 'python', label: 'Python' },
+    { value: 'js', label: 'JavaScript' },
+    { value: 'ts', label: 'TypeScript' },
+    { value: 'json', label: 'JSON' },
+    { value: 'xml', label: 'XML' },
+    { value: 'glsl', label: 'GLSL' },
+    { value: 'hlsl', label: 'HLSL' },
+    { value: 'bash', label: 'Bash' },
+    { value: 'plaintext', label: 'Texte brut' },
+  ];
+
+  // --- État ---
+  public readonly loading = signal<boolean>(false);
+  public readonly submitting = signal<boolean>(false);
+  public readonly categories = signal<CategoryDto[]>([]);
+  public readonly isEdit = signal<boolean>(false);
+  public readonly tags = signal<string[]>([]);
+  public readonly bodyPreview = signal<string>('');
+
+  // En création seulement : le type est éditable et soumis au gating modder.
+  public readonly isModder = computed(() => this.auth.isModderSignal());
+
+  private editTopicId: number | null = null;
+  private editSlug: string | null = null;
+  // Le type courant, source de vérité côté composant (radio géré hors form pour
+  // pouvoir le verrouiller proprement en édition).
+  public readonly type = signal<TopicType>('question');
+
+  public readonly form: FormGroup = this.fb.group({
+    title: this.fb.control('', {
+      nonNullable: true,
+      validators: [
+        Validators.required,
+        Validators.minLength(TITLE_MIN),
+        Validators.maxLength(TITLE_MAX),
+      ],
+    }),
+    categoryId: this.fb.control<number | null>(null),
+    bodyMarkdown: this.fb.control('', {
+      nonNullable: true,
+      validators: [Validators.required, Validators.maxLength(BODY_MAX)],
+    }),
+    publish: this.fb.control(false, { nonNullable: true }),
+    snippets: this.fb.array<FormGroup>([]),
+  });
+
+  public tagInput = '';
+
+  public get snippets(): FormArray<FormGroup> {
+    return this.form.get('snippets') as FormArray<FormGroup>;
+  }
+
+  public get titleCtrl(): FormControl<string> {
+    return this.form.get('title') as FormControl<string>;
+  }
+
+  public get bodyCtrl(): FormControl<string> {
+    return this.form.get('bodyMarkdown') as FormControl<string>;
+  }
+
+  async ngOnInit(): Promise<void> {
+    this.loading.set(true);
+
+    // La preview suit la valeur du textarea (gate navigateur géré par le service).
+    this.bodyCtrl.valueChanges.subscribe((value) => {
+      this.bodyPreview.set(this.markdown.render(value));
+    });
+
+    const slug = this.route.snapshot.paramMap.get('slug');
+
+    try {
+      await this.loadCategories();
+
+      if (slug) {
+        await this.loadForEdit(slug);
+      } else {
+        // Création : type par défaut question ; tutorial réservé aux modders.
+        this.type.set('question');
+      }
+
+      this.bodyPreview.set(this.markdown.render(this.bodyCtrl.value));
+    } finally {
+      this.loading.set(false);
+      this.cdr.markForCheck();
+    }
+  }
+
+  private async loadCategories(): Promise<void> {
+    try {
+      const categories = await firstValueFrom(this.categoryService.list());
+      this.categories.set(categories);
+    } catch (error: any) {
+      console.error(error);
+      this.toaster.error(error?.error?.message ?? 'Impossible de charger les catégories.');
+    }
+  }
+
+  private async loadForEdit(slug: string): Promise<void> {
+    try {
+      const topic = await firstValueFrom(this.topicService.getBySlug(slug));
+      this.applyTopic(topic);
+      this.isEdit.set(true);
+    } catch (error: any) {
+      console.error(error);
+      this.toaster.error(error?.error?.message ?? 'Sujet introuvable.');
+      await this.router.navigate(['/forum']);
+    }
+  }
+
+  private applyTopic(topic: TopicDetail): void {
+    this.editTopicId = topic.id;
+    this.editSlug = topic.slug;
+    this.type.set(topic.type); // non modifiable en édition (lecture seule UI)
+
+    this.form.patchValue({
+      title: topic.title,
+      categoryId: this.resolveCategoryId(topic.categoryName),
+      bodyMarkdown: topic.bodyMarkdown,
+    });
+
+    this.tags.set([...topic.tags]);
+
+    this.snippets.clear();
+    for (const s of topic.snippets) {
+      this.snippets.push(this.buildSnippet({
+        title: s.title ?? '',
+        fileName: s.fileName ?? '',
+        language: s.language,
+        code: s.code,
+        order: s.order,
+      }));
+    }
+  }
+
+  /** Le DTO renvoie le nom de catégorie ; on le remappe vers l'id pour le select. */
+  private resolveCategoryId(categoryName?: string | null): number | null {
+    if (!categoryName) return null;
+    return this.categories().find((c) => c.name === categoryName)?.id ?? null;
+  }
+
+  // --- Type (création uniquement) ---
+
+  public selectType(type: TopicType): void {
+    if (this.isEdit()) return;
+    if (type === 'tutorial' && !this.isModder()) return;
+    this.type.set(type);
+  }
+
+  public typeLabel(type: TopicType): string {
+    return type === 'tutorial' ? 'Tutoriel' : 'Question';
+  }
+
+  // --- Tags ---
+
+  public addTagFromInput(): void {
+    const raw = this.tagInput;
+    this.tagInput = '';
+
+    const candidates = raw
+      .split(',')
+      .map((t) => t.trim().toLowerCase())
+      .filter((t) => t.length > 0);
+
+    if (candidates.length === 0) return;
+
+    this.tags.update((current) => {
+      const next = [...current];
+      for (const tag of candidates) {
+        if (next.length >= MAX_TAGS) break;
+        if (!next.includes(tag)) next.push(tag);
+      }
+      return next;
+    });
+  }
+
+  public onTagKeydown(event: KeyboardEvent): void {
+    if (event.key === 'Enter' || event.key === ',') {
+      event.preventDefault();
+      this.addTagFromInput();
+      return;
+    }
+    if (event.key === 'Backspace' && this.tagInput.length === 0 && this.tags().length > 0) {
+      this.tags.update((current) => current.slice(0, -1));
+    }
+  }
+
+  public removeTag(tag: string): void {
+    this.tags.update((current) => current.filter((t) => t !== tag));
+  }
+
+  public get tagsFull(): boolean {
+    return this.tags().length >= MAX_TAGS;
+  }
+
+  // --- Snippets ---
+
+  private buildSnippet(value?: Partial<CodeSnippetInput>): FormGroup {
+    return this.fb.group({
+      title: this.fb.control(value?.title ?? '', { nonNullable: true }),
+      fileName: this.fb.control(value?.fileName ?? '', { nonNullable: true }),
+      language: this.fb.control(value?.language ?? 'csharp', {
+        nonNullable: true,
+        validators: [Validators.required],
+      }),
+      code: this.fb.control(value?.code ?? '', {
+        nonNullable: true,
+        validators: [Validators.required],
+      }),
+      order: this.fb.control<number | null>(value?.order ?? null),
+    });
+  }
+
+  public addSnippet(): void {
+    if (this.snippets.length >= MAX_SNIPPETS) return;
+    this.snippets.push(this.buildSnippet({ order: this.snippets.length }));
+  }
+
+  public removeSnippet(index: number): void {
+    this.snippets.removeAt(index);
+  }
+
+  public get snippetsFull(): boolean {
+    return this.snippets.length >= MAX_SNIPPETS;
+  }
+
+  // --- Soumission ---
+
+  public get canSubmit(): boolean {
+    return this.form.valid && !this.submitting() && !this.loading();
+  }
+
+  public async submit(): Promise<void> {
+    if (!this.form.valid) {
+      this.form.markAllAsTouched();
+      this.toaster.error('Le formulaire contient des erreurs.');
+      return;
+    }
+
+    this.submitting.set(true);
+
+    try {
+      if (this.isEdit()) {
+        await this.submitUpdate();
+      } else {
+        await this.submitCreate();
+      }
+    } catch (error: any) {
+      console.error(error);
+      this.toaster.error(error?.error?.message ?? 'Une erreur est survenue.');
+    } finally {
+      this.submitting.set(false);
+      this.cdr.markForCheck();
+    }
+  }
+
+  private async submitCreate(): Promise<void> {
+    const req: CreateTopicRequest = {
+      title: this.titleCtrl.value.trim(),
+      type: this.type(),
+      bodyMarkdown: this.bodyCtrl.value,
+      categoryId: this.form.value.categoryId ?? undefined,
+      tags: this.tags().length > 0 ? this.tags() : undefined,
+      snippets: this.collectSnippets(),
+      publish: this.form.value.publish === true,
+    };
+
+    const result = await firstValueFrom(this.topicService.create(req));
+    const slug = result?.data;
+
+    this.toaster.success(result?.message ?? 'Sujet créé.');
+
+    if (slug) {
+      await this.router.navigate(['/forum', slug]);
+    } else {
+      await this.router.navigate(['/forum']);
+    }
+  }
+
+  private async submitUpdate(): Promise<void> {
+    if (this.editTopicId === null) return;
+
+    const req: UpdateTopicRequest = {
+      title: this.titleCtrl.value.trim(),
+      bodyMarkdown: this.bodyCtrl.value,
+      categoryId: this.form.value.categoryId ?? undefined,
+      tags: this.tags(),
+      snippets: this.collectSnippets(),
+    };
+
+    const result = await firstValueFrom(this.topicService.update(this.editTopicId, req));
+    this.toaster.success(result?.message ?? 'Sujet mis à jour.');
+
+    await this.router.navigate(['/forum', this.editSlug]);
+  }
+
+  private collectSnippets(): CodeSnippetInput[] | undefined {
+    const raw = this.snippets.controls;
+    if (raw.length === 0) return undefined;
+
+    return raw.map((group, index) => {
+      const value = group.value as {
+        title?: string;
+        fileName?: string;
+        language: string;
+        code: string;
+        order?: number | null;
+      };
+
+      const snippet: CodeSnippetInput = {
+        language: value.language,
+        code: value.code,
+        order: value.order ?? index,
+      };
+
+      const title = value.title?.trim();
+      const fileName = value.fileName?.trim();
+      if (title) snippet.title = title;
+      if (fileName) snippet.fileName = fileName;
+
+      return snippet;
+    });
+  }
+
+  public cancel(): void {
+    if (this.isEdit() && this.editSlug) {
+      void this.router.navigate(['/forum', this.editSlug]);
+    } else {
+      void this.router.navigate(['/forum']);
+    }
+  }
+}

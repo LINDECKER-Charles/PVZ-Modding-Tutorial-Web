@@ -197,6 +197,43 @@ export const routes: Routes = [
     }),
   },
   {
+    path: 'forum',
+    loadComponent: () =>
+      import('./components/forum/topic-list/topic-list').then((m) => m.TopicListComponent),
+    ...seo(
+      `${siteConfig.name} - Forum`,
+      'Tutoriels de modding PVZ Fusion et entraide communautaire.',
+      '/forum',
+      { changeFrequency: 'daily', priority: 0.9 },
+    ),
+  },
+  {
+    path: 'forum/new',
+    loadComponent: () =>
+      import('./components/forum/topic-editor/topic-editor').then((m) => m.TopicEditorComponent),
+    canActivate: [authGuard],
+    ...seo(`${siteConfig.name} - Nouveau sujet`, 'Créer un sujet ou un tutoriel.', '/forum/new', {
+      indexable: false,
+    }),
+  },
+  {
+    path: 'forum/:slug/edit',
+    loadComponent: () =>
+      import('./components/forum/topic-editor/topic-editor').then((m) => m.TopicEditorComponent),
+    canActivate: [authGuard],
+    ...seo(`${siteConfig.name} - Éditer le sujet`, 'Modifier un sujet du forum.', '/forum', {
+      indexable: false,
+    }),
+  },
+  {
+    path: 'forum/:slug',
+    loadComponent: () =>
+      import('./components/forum/topic-detail/topic-detail').then((m) => m.TopicDetailComponent),
+    ...seo(`${siteConfig.name} - Forum`, 'Sujet du forum PVZ Fusion.', '/forum', {
+      indexable: false,
+    }),
+  },
+  {
     path: 'donation',
     component: DonationComponent,
     ...seo(`${siteConfig.name} - Soutenir`, 'Soutenez le projet via un don unique ou recurrent.', '/donation'),

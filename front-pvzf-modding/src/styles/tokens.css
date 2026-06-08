@@ -1,168 +1,268 @@
 /*
- * Design tokens.
- * Warm "paper + espresso" palette, inspired by the home page hero.
- * Light theme is default; dark theme applies when `.dark` is present on an ancestor.
+ * Design tokens — Plants vs. Zombies: Fusion modding docs.
+ *
+ * Two layers, per the brand charter:
+ *   1. "Lawn defense" base — sunny, warm, hand-painted, thick outlines, sticker shadows.
+ *   2. "Fusion" overlay — green content meets golden action (Silver -> Gold grammar).
+ *
+ * The PvZ primitives (--sun, --leaf, --wood, --outline, --grad-*, sticker shadows,
+ * fonts) are the source of truth. The semantic aliases that the rest of the app
+ * already consumes (--surface-*, --ink-*, --accent*, --border*, feedback, radius,
+ * shadows) are remapped onto this palette so every existing page inherits the DA
+ * without per-component edits.
+ *
+ * Light theme is default; `.dark` switches to the charter's night palette.
  */
 
 :root {
-  /* ===== Surfaces ===== */
-  --surface-0: #f7f2e8;
-  --surface-1: #fffbf5;
-  --surface-2: #ffffff;
-  --surface-raised: rgba(255, 251, 245, 0.96);
-  --surface-translucent: rgba(255, 255, 255, 0.82);
-  --surface-inverse: #20180f;
-  --surface-inverse-2: #2c2018;
+  /* ===================================================================
+     PvZ Fusion primitives (charter §14)
+  =================================================================== */
+  /* Lawn (primaries) */
+  --lawn-light: #a7d94a;
+  --lawn-dark: #8dc63f;
+  --leaf: #4a8b2c;
+  --leaf-deep: #356b1e;
+  --leaf-bright: #7ed957;
 
-  /* ===== Ink (text) ===== */
-  --ink-strong: #20180f;
-  --ink: #4e4237;
-  --ink-muted: #8a7e70;
-  --ink-subtle: #a89c8e;
-  --ink-inverse: #fff7ef;
-  --ink-inverse-muted: #e8d9c4;
+  /* Fusion / sun (signature) */
+  --sun: #fdb827;
+  --sun-core: #ffc81f;
+  --sun-deep: #f59e1b;
+  --sun-glow: #ffe89a;
+  --gold-fusion: #e8a317;
 
-  /* ===== Accent ===== */
-  --accent: #8a4b14;
-  --accent-strong: #b4661a;
-  --accent-soft: rgba(244, 177, 131, 0.22);
-  --secondary: #345e7e;
-  --secondary-soft: rgba(31, 78, 121, 0.18);
+  /* Sky & surfaces */
+  --sky-top: #7fcbee;
+  --sky-bottom: #cfeffb;
+  --parchment: #f4e7c8;
+  --parchment-deep: #ead7a8;
+  --cream: #fff8e7;
 
-  /* ===== Borders & lines ===== */
-  --border: rgba(34, 24, 15, 0.08);
-  --border-strong: rgba(34, 24, 15, 0.18);
-  --divider: rgba(34, 24, 15, 0.1);
+  /* Wood & materials */
+  --wood: #6e4a2a;
+  --wood-dark: #5a3c22;
+  --wood-tan: #c9a06b;
 
-  /* ===== Feedback ===== */
-  --success: #3d7e5a;
-  --success-bg: rgba(61, 126, 90, 0.12);
-  --success-border: rgba(61, 126, 90, 0.32);
+  /* Zombies / semantic accents */
+  --zombie-skin: #9aa98c;
+  --zombie-cloth: #6b5436;
+  --brain: #d98aa8;
+  --danger-bright: #d7352b;
+  --danger-deep: #a8241c;
 
-  --warning: #b26a1a;
-  --warning-bg: rgba(178, 106, 26, 0.12);
-  --warning-border: rgba(178, 106, 26, 0.32);
+  /* Night / fog */
+  --night-top: #2a2f55;
+  --night-bottom: #1e2240;
+  --fog: #b9c4c9;
 
-  --danger: #b44224;
-  --danger-bg: rgba(180, 66, 36, 0.1);
-  --danger-border: rgba(180, 66, 36, 0.3);
+  /* Neutrals / text */
+  --ink-base: #3a2a1a;
+  --ink-softer: #6b5a45;
+  --outline: #2b2117;
+  --paper-white: #ffffff;
+  --silver: #c7cdd4;
 
-  --info: #345e7e;
-  --info-bg: rgba(52, 94, 126, 0.12);
-  --info-border: rgba(52, 94, 126, 0.32);
+  /* Signature gradients */
+  --grad-sky: linear-gradient(180deg, var(--sky-top), var(--sky-bottom));
+  --grad-sun: radial-gradient(circle at 50% 45%, var(--sun-core), var(--sun) 55%, var(--sun-deep));
+  --grad-lawn: repeating-linear-gradient(90deg, var(--lawn-light) 0 56px, var(--lawn-dark) 56px 112px);
+  --grad-fusion: linear-gradient(120deg, var(--leaf-bright), var(--sun) 50%, var(--gold-fusion));
+  --grad-night: linear-gradient(180deg, var(--night-top), var(--night-bottom));
+  --grad-wood:
+    repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.05) 0 2px, transparent 2px 24px),
+    linear-gradient(180deg, #7d5532, var(--wood) 70%, var(--wood-dark));
 
-  /* ===== Radius ===== */
-  --radius-xs: 6px;
-  --radius-sm: 10px;
-  --radius-md: 14px;
-  --radius-lg: 20px;
+  /* Sticker shadows & fusion glow (signature relief) */
+  --shadow-sticker: 0 4px 0 var(--outline);
+  --shadow-card: 0 6px 0 rgba(43, 33, 23, 0.35), 0 10px 18px rgba(0, 0, 0, 0.18);
+  --shadow-pop: 0 8px 0 var(--sun-deep), 0 14px 22px rgba(0, 0, 0, 0.22);
+  --glow-fusion: 0 0 0 4px var(--sun-glow), 0 0 24px 4px rgba(253, 184, 39, 0.6);
+
+  /* Type families & scale */
+  --font-display: "Luckiest Guy", "Bowlby One SC", cursive;
+  --font-head: "Fredoka", "Baloo 2", sans-serif;
+  --font-body: "Nunito", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", "Fira Code", monospace;
+  --font-note: "Caveat", cursive;
+  --fs-hero: clamp(40px, 6vw, 64px);
+  --fs-h1: 40px;
+  --fs-h2: 30px;
+  --fs-h3: 24px;
+  --fs-body-lg: 19px;
+  --fs-body: 17px;
+  --fs-small: 14px;
+  --fs-code: 15px;
+
+  --ease-bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
+
+  /* ===================================================================
+     Semantic aliases consumed by the existing component library.
+     Remapped onto the PvZ palette so every page inherits the DA.
+  =================================================================== */
+
+  /* Surfaces */
+  --surface-0: var(--parchment); /* page background */
+  --surface-1: var(--cream); /* raised reading surface */
+  --surface-2: var(--paper-white); /* cards */
+  --surface-card: var(--cream); /* parchment "almanac sheet" cards (theme-aware) */
+  --surface-sunk: var(--parchment-deep); /* inset rows / neutral alerts (theme-aware) */
+  --surface-raised: rgba(255, 248, 231, 0.96);
+  --surface-translucent: rgba(255, 248, 231, 0.85);
+  --surface-inverse: var(--wood); /* dark wood panels / primary buttons */
+  --surface-inverse-2: #241b12; /* espresso (code surfaces) */
+
+  /* Ink (text) */
+  --ink-strong: var(--ink-base);
+  --ink: #463422;
+  --ink-muted: var(--ink-softer);
+  --ink-subtle: #8a795f;
+  --ink-inverse: var(--cream);
+  --ink-inverse-muted: #e3d2ae;
+
+  /* Accent — green reads as content/links, gold soft as highlight */
+  --accent: var(--leaf-deep);
+  --accent-strong: var(--leaf);
+  --accent-soft: rgba(253, 184, 39, 0.2);
+  --secondary: #2c6e91;
+  --secondary-soft: rgba(127, 203, 238, 0.22);
+
+  /* Borders & lines */
+  --border: rgba(43, 33, 23, 0.14);
+  --border-strong: rgba(43, 33, 23, 0.3);
+  --divider: rgba(43, 33, 23, 0.12);
+
+  /* Feedback */
+  --success: var(--leaf-deep);
+  --success-bg: rgba(126, 217, 87, 0.18);
+  --success-border: rgba(53, 107, 30, 0.35);
+
+  --warning: #b5710f;
+  --warning-bg: rgba(245, 158, 27, 0.16);
+  --warning-border: rgba(245, 158, 27, 0.4);
+
+  --danger: var(--danger-deep);
+  --danger-bg: rgba(215, 53, 43, 0.1);
+  --danger-border: rgba(168, 36, 28, 0.3);
+
+  --info: var(--secondary);
+  --info-bg: rgba(127, 203, 238, 0.18);
+  --info-border: rgba(44, 110, 145, 0.35);
+
+  /* Radius — chunky cartoon corners */
+  --radius-xs: 8px;
+  --radius-sm: 12px;
+  --radius-md: 16px;
+  --radius-lg: 22px;
   --radius-xl: 28px;
   --radius-pill: 999px;
 
-  /* ===== Shadows ===== */
-  --shadow-xs: 0 1px 2px rgba(44, 36, 22, 0.05);
-  --shadow-sm: 0 4px 16px rgba(44, 36, 22, 0.06);
-  --shadow-md: 0 18px 60px rgba(44, 36, 22, 0.08);
-  --shadow-lg: 0 24px 80px rgba(44, 36, 22, 0.14);
-  --shadow-inverse: 0 10px 30px rgba(0, 0, 0, 0.22);
+  /* Shadows — sticker relief + soft drop, applied app-wide */
+  --shadow-xs: 0 2px 0 rgba(43, 33, 23, 0.18);
+  --shadow-sm: 0 4px 0 rgba(43, 33, 23, 0.2), 0 8px 14px rgba(0, 0, 0, 0.1);
+  --shadow-md: 0 6px 0 rgba(43, 33, 23, 0.26), 0 12px 22px rgba(0, 0, 0, 0.14);
+  --shadow-lg: 0 10px 0 rgba(43, 33, 23, 0.28), 0 18px 30px rgba(0, 0, 0, 0.18);
+  --shadow-inverse: 0 8px 0 rgba(20, 14, 9, 0.45), 0 16px 28px rgba(0, 0, 0, 0.3);
 
-  /* ===== Backdrops (gradients réutilisables, ex. hero) ===== */
+  /* Backdrops */
   --gradient-canvas:
-    radial-gradient(circle at top left, var(--accent-soft), transparent 28rem),
-    radial-gradient(circle at bottom right, var(--secondary-soft), transparent 26rem),
-    linear-gradient(180deg, var(--surface-0) 0%, #f3eee3 100%);
-  --gradient-panel: linear-gradient(135deg, rgba(255, 251, 245, 0.96), rgba(255, 245, 230, 0.92));
-  --gradient-accent: linear-gradient(135deg, var(--accent-strong), var(--accent));
+    radial-gradient(circle at 12% 8%, rgba(255, 255, 255, 0.5), transparent 38%),
+    radial-gradient(circle at 88% 6%, rgba(253, 184, 39, 0.1), transparent 32%),
+    linear-gradient(180deg, var(--parchment) 0%, var(--parchment-deep) 100%);
+  --gradient-panel: linear-gradient(150deg, var(--cream), var(--parchment-deep));
+  --gradient-accent: linear-gradient(135deg, var(--sun-core), var(--sun-deep));
 
-  /* ===== Motion ===== */
+  /* Motion */
   --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
   --duration-fast: 150ms;
   --duration-base: 250ms;
-  --duration-slow: 400ms;
+  --duration-slow: 450ms;
 
-  /* ===== Legacy aliases (ne pas utiliser pour de nouveaux styles) ===== */
+  /* Legacy aliases (do not use for new styles) */
   --background: var(--surface-0);
   --foreground: var(--ink-strong);
   --card: var(--surface-2);
   --card-foreground: var(--ink-strong);
-  --input: rgba(34, 24, 15, 0.06);
-  --muted: rgba(34, 24, 15, 0.04);
+  --input: rgba(43, 33, 23, 0.05);
+  --muted: rgba(43, 33, 23, 0.04);
   --muted-foreground: var(--ink-muted);
-  --primary: var(--accent-strong);
+  --primary: var(--sun-deep);
   --text-secondary: var(--ink-muted);
   --good: var(--success);
-  --gold: var(--accent-strong);
-  --gold-light: var(--accent);
-  --gold-dark: #6b3a10;
-  --arcane: var(--accent);
+  --gold: var(--gold-fusion);
+  --gold-light: var(--sun);
+  --gold-dark: var(--wood-dark);
+  --arcane: var(--leaf);
   --energy: var(--secondary);
-  --glow: var(--accent-strong);
+  --glow: var(--sun);
 }
 
 .dark {
-  /* ===== Surfaces ===== */
-  --surface-0: #1b120b;
-  --surface-1: #241811;
-  --surface-2: #2e2017;
-  --surface-raised: rgba(36, 24, 17, 0.92);
-  --surface-translucent: rgba(36, 24, 17, 0.75);
-  --surface-inverse: #fff7ef;
-  --surface-inverse-2: #f2e8d7;
+  /* ===== Surfaces (night palette) ===== */
+  --surface-0: var(--night-bottom);
+  --surface-1: #262b4d;
+  --surface-2: #2f3560;
+  --surface-card: #2f3560; /* night panel replaces the cream sheet */
+  --surface-sunk: #21264a; /* slightly recessed night fill */
+  --surface-raised: rgba(38, 43, 77, 0.94);
+  --surface-translucent: rgba(38, 43, 77, 0.8);
+  --surface-inverse: var(--cream);
+  --surface-inverse-2: #11142b;
 
   /* ===== Ink ===== */
-  --ink-strong: #fff7ef;
-  --ink: #e8dccc;
-  --ink-muted: #b8a78f;
-  --ink-subtle: #8c7b64;
-  --ink-inverse: #20180f;
+  --ink-strong: #fbf3df;
+  --ink: #e6dcc4;
+  --ink-muted: #b7b9c9;
+  --ink-subtle: #8a8da3;
+  --ink-inverse: var(--ink-base);
   --ink-inverse-muted: #5e5247;
 
-  /* ===== Accent ===== */
-  --accent: #e9a461;
-  --accent-strong: #f4b183;
-  --accent-soft: rgba(244, 177, 131, 0.18);
-  --secondary: #87b8dc;
-  --secondary-soft: rgba(120, 170, 210, 0.15);
+  /* ===== Accent — gold leads on dark, leaf-bright as readable green ===== */
+  --accent: var(--sun);
+  --accent-strong: var(--sun-core);
+  --accent-soft: rgba(253, 184, 39, 0.18);
+  --secondary: #8fd0f1;
+  --secondary-soft: rgba(127, 203, 238, 0.16);
 
   /* ===== Borders ===== */
-  --border: rgba(255, 247, 239, 0.08);
-  --border-strong: rgba(255, 247, 239, 0.18);
+  --border: rgba(255, 247, 239, 0.1);
+  --border-strong: rgba(255, 247, 239, 0.22);
   --divider: rgba(255, 247, 239, 0.1);
 
   /* ===== Feedback (brighter for dark bg) ===== */
-  --success: #7dcea0;
-  --success-bg: rgba(125, 206, 160, 0.14);
-  --success-border: rgba(125, 206, 160, 0.35);
+  --success: var(--leaf-bright);
+  --success-bg: rgba(126, 217, 87, 0.14);
+  --success-border: rgba(126, 217, 87, 0.35);
 
-  --warning: #f4b183;
-  --warning-bg: rgba(244, 177, 131, 0.14);
-  --warning-border: rgba(244, 177, 131, 0.35);
+  --warning: var(--sun);
+  --warning-bg: rgba(253, 184, 39, 0.14);
+  --warning-border: rgba(253, 184, 39, 0.35);
 
   --danger: #ef8a7a;
   --danger-bg: rgba(239, 138, 122, 0.14);
   --danger-border: rgba(239, 138, 122, 0.35);
 
-  --info: #87b8dc;
-  --info-bg: rgba(135, 184, 220, 0.14);
-  --info-border: rgba(135, 184, 220, 0.35);
+  --info: #8fd0f1;
+  --info-bg: rgba(143, 208, 241, 0.14);
+  --info-border: rgba(143, 208, 241, 0.35);
 
-  /* ===== Shadows (plus profondes en sombre) ===== */
+  /* ===== Shadows (deeper, less sticker on night) ===== */
   --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.4);
-  --shadow-sm: 0 4px 16px rgba(0, 0, 0, 0.35);
-  --shadow-md: 0 18px 60px rgba(0, 0, 0, 0.45);
-  --shadow-lg: 0 24px 80px rgba(0, 0, 0, 0.55);
+  --shadow-sm: 0 4px 16px rgba(0, 0, 0, 0.4);
+  --shadow-md: 0 18px 50px rgba(0, 0, 0, 0.5);
+  --shadow-lg: 0 24px 70px rgba(0, 0, 0, 0.6);
   --shadow-inverse: 0 10px 30px rgba(0, 0, 0, 0.6);
 
   /* ===== Backdrops ===== */
   --gradient-canvas:
-    radial-gradient(circle at top left, var(--accent-soft), transparent 28rem),
-    radial-gradient(circle at bottom right, var(--secondary-soft), transparent 26rem),
-    linear-gradient(180deg, var(--surface-0) 0%, #120c08 100%);
-  --gradient-panel: linear-gradient(135deg, rgba(46, 32, 23, 0.92), rgba(36, 24, 17, 0.88));
-  --gradient-accent: linear-gradient(135deg, var(--accent-strong), var(--accent));
+    radial-gradient(circle at 12% 8%, rgba(143, 208, 241, 0.1), transparent 40%),
+    radial-gradient(circle at 88% 6%, rgba(253, 184, 39, 0.12), transparent 32%),
+    var(--grad-night);
+  --gradient-panel: linear-gradient(150deg, #2f3560, #242a4d);
+  --gradient-accent: linear-gradient(135deg, var(--sun-core), var(--sun-deep));
 
   /* ===== Legacy aliases ===== */
   --input: rgba(255, 247, 239, 0.06);
   --muted: rgba(255, 247, 239, 0.05);
-  --gold-dark: #c17a3a;
+  --gold-dark: var(--sun-deep);
 }

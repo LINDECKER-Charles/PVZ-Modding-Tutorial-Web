@@ -1,0 +1,224 @@
+<section class="topic-shell">
+
+  <header class="topic-hero">
+    <div class="hero-copy">
+      <p class="eyebrow">Forum</p>
+      <h1 class="hero-title">Sujets</h1>
+      <p class="hero-lead">
+        Questions de la communauté et tutoriels de modding PvZ Fusion.
+      </p>
+    </div>
+
+    @if (isLogged()) {
+      <a class="primary-btn new-topic-btn" [routerLink]="['/forum', 'new']">
+        Nouveau sujet
+      </a>
+    }
+  </header>
+
+  <section class="topic-toolbar">
+    <div class="type-tabs" role="tablist" aria-label="Filtrer par type">
+      <button
+        type="button"
+        role="tab"
+        class="type-tab"
+        [class.is-active]="type() === undefined"
+        [attr.aria-selected]="type() === undefined"
+        (click)="setType(undefined)"
+      >
+        Tous
+      </button>
+      <button
+        type="button"
+        role="tab"
+        class="type-tab"
+        [class.is-active]="type() === 'question'"
+        [attr.aria-selected]="type() === 'question'"
+        (click)="setType('question')"
+      >
+        Questions
+      </button>
+      <button
+        type="button"
+        role="tab"
+        class="type-tab"
+        [class.is-active]="type() === 'tutorial'"
+        [attr.aria-selected]="type() === 'tutorial'"
+        (click)="setType('tutorial')"
+      >
+        Tutoriels
+      </button>
+    </div>
+
+    <div class="toolbar-controls">
+      <label class="search-field">
+        <span class="field-icon" aria-hidden="true">⌕</span>
+        <input
+          type="search"
+          class="topic-input"
+          placeholder="Rechercher un sujet…"
+          autocomplete="off"
+          spellcheck="false"
+          [value]="search()"
+          (input)="onSearchInput($event)"
+        />
+      </label>
+
+      <label class="select-field">
+        <span class="select-label">Catégorie</span>
+        <select class="topic-select" (change)="onCategoryChange($event)">
+          <option value="" [selected]="!category()">Toutes</option>
+          @for (cat of categories(); track cat.id) {
+            <option [value]="cat.slug" [selected]="category() === cat.slug">
+              {{ cat.name }}
+            </option>
+          }
+        </select>
+      </label>
+
+      <label class="select-field">
+        <span class="select-label">Tri</span>
+        <select class="topic-select" (change)="onSortChange($event)">
+          @for (option of sortOptions; track option.value) {
+            <option [value]="option.value" [selected]="sort() === option.value">
+              {{ option.label }}
+            </option>
+          }
+        </select>
+      </label>
+    </div>
+  </section>
+
+  @if (tag()) {
+    <div class="active-tag-bar">
+      <span class="active-tag-label">Tag actif :</span>
+      <button type="button" class="active-tag-chip" (click)="clearTag()">
+        #{{ tag() }}
+        <span class="active-tag-remove" aria-hidden="true">×</span>
+      </button>
+    </div>
+  }
+
+  <div class="topic-meta-bar">
+    @if (!loading() && !hasError()) {
+      <span class="result-count">
+        {{ total() }} sujet{{ total() > 1 ? 's' : '' }}
+        @if (total() > 0) {
+          <span class="result-range">
+            · {{ rangeStart() }}–{{ rangeEnd() }}
+          </span>
+        }
+      </span>
+    } @else if (loading()) {
+      <span class="result-count result-count-loading">
+        <span class="spinner" aria-hidden="true"></span>
+        Chargement…
+      </span>
+    }
+  </div>
+
+  <section class="topic-list" aria-live="polite" [class.is-refreshing]="loading()">
+    @if (loading() && topics().length === 0) {
+      <div class="topic-skeleton-list" aria-busy="true">
+        @for (i of [1, 2, 3, 4, 5]; track i) {
+          <div class="skeleton skeleton-row" aria-hidden="true"></div>
+        }
+      </div>
+    } @else if (hasError()) {
+      <div class="empty-state">
+        <p class="empty-title">Une erreur est survenue</p>
+        <p class="empty-hint">Impossible de charger les sujets pour le moment.</p>
+        <button type="button" class="primary-btn" (click)="loadTopics()">Réessayer</button>
+      </div>
+    } @else if (topics().length === 0) {
+      <div class="empty-state">
+        <p class="empty-title">Aucun sujet</p>
+        <p class="empty-hint">Aucun sujet ne correspond à vos filtres.</p>
+      </div>
+    } @else {
+      @for (topic of topics(); track trackBySlug($index, topic)) {
+        <article class="topic-row" [class.is-pinned]="topic.isPinned">
+          <div class="topic-row-main">
+            <div class="topic-row-heading">
+              @if (topic.isPinned) {
+                <span class="status-icon status-pinned" title="Épinglé" aria-label="Épinglé">📌</span>
+              }
+              @if (topic.isResolved) {
+                <span class="status-icon status-resolved" title="Résolu" aria-label="Résolu">✓</span>
+              }
+              <span
+                class="type-badge"
+                [class.type-badge-question]="topic.type === 'question'"
+                [class.type-badge-tutorial]="topic.type === 'tutorial'"
+              >
+                {{ typeLabel(topic.type) }}
+              </span>
+              <a class="topic-title" [routerLink]="['/forum', topic.slug]">{{ topic.title }}</a>
+            </div>
+
+            @if (topic.excerpt) {
+              <p class="topic-excerpt">{{ topic.excerpt }}</p>
+            }
+
+            <div class="topic-row-meta">
+              <span class="meta-author">{{ authorName(topic.author) }}</span>
+              @if (topic.categoryName) {
+                <span class="meta-sep" aria-hidden="true">·</span>
+                <span class="meta-category">{{ topic.categoryName }}</span>
+              }
+              <span class="meta-sep" aria-hidden="true">·</span>
+              <time class="meta-date" [attr.datetime]="topic.createdAt">
+                {{ topic.createdAt | date:'mediumDate' }}
+              </time>
+            </div>
+
+            @if (topic.tags.length > 0) {
+              <div class="topic-tags">
+                @for (t of topic.tags; track t) {
+                  <button type="button" class="tag-chip" (click)="selectTag(t)">#{{ t }}</button>
+                }
+              </div>
+            }
+          </div>
+
+          <div class="topic-row-stats">
+            <span class="stat" title="Commentaires">
+              <span class="stat-value">{{ topic.commentCount }}</span>
+              <span class="stat-label">comm.</span>
+            </span>
+            <span class="stat" title="Réactions">
+              <span class="stat-value">{{ topic.reactionCount }}</span>
+              <span class="stat-label">réact.</span>
+            </span>
+          </div>
+        </article>
+      }
+    }
+  </section>
+
+  @if (!loading() && !hasError() && total() > limit()) {
+    <nav class="topic-pagination" aria-label="Pagination">
+      <button
+        type="button"
+        class="page-btn"
+        [disabled]="!canPrev()"
+        (click)="prevPage()"
+      >
+        ← Précédent
+      </button>
+
+      <span class="page-status">
+        Page {{ currentPage() }} / {{ pageCount() }}
+      </span>
+
+      <button
+        type="button"
+        class="page-btn"
+        [disabled]="!canNext()"
+        (click)="nextPage()"
+      >
+        Suivant →
+      </button>
+    </nav>
+  }
+</section>
