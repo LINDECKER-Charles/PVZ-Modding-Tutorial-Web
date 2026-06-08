@@ -1,0 +1,64 @@
+using BoilerplateJWT.API_Layer.Dtos.Users;
+using BoilerplateJWT.Domain.Entities.Forum;
+
+namespace BoilerplateJWT.API_Layer.Dtos.Forum
+{
+    // --- Entrées ---
+
+    public record CreateTopicRequest(
+        string Title,
+        TopicType Type,
+        string BodyMarkdown,
+        string? Excerpt,
+        int? CategoryId,
+        IReadOnlyList<string>? Tags,
+        IReadOnlyList<CodeSnippetInput>? Snippets,
+        bool Publish);          // false => brouillon (Draft)
+
+    public record UpdateTopicRequest(
+        string? Title, string? BodyMarkdown, string? Excerpt,
+        int? CategoryId, IReadOnlyList<string>? Tags,
+        IReadOnlyList<CodeSnippetInput>? Snippets);
+
+    public record CodeSnippetInput(string? Title, string? FileName, string Language, string Code, int Order);
+
+    public record CreateCommentRequest(string BodyMarkdown, int? ParentCommentId);
+    public record UpdateCommentRequest(string BodyMarkdown);
+
+    public record ToggleReactionRequest(ReactionTarget Target, int TargetId, ReactionType Type);
+    public enum ReactionTarget { Topic, Comment }
+
+    public record TopicQuery(
+        int Limit = 20, int Offset = 0,
+        TopicType? Type = null, string? Category = null, string? Tag = null,
+        string? Search = null, string? Author = null,
+        TopicSort Sort = TopicSort.Recent);
+    public enum TopicSort { Recent, Popular, MostCommented }
+
+    // --- Sorties ---
+
+    public record TopicListItem(
+        int Id, string Slug, string Title, TopicType Type, string? Excerpt,
+        UserPreview Author, string? CategoryName, IReadOnlyList<string> Tags,
+        int CommentCount, int ReactionCount, bool IsPinned, bool IsLocked,
+        bool IsResolved, DateTime CreatedAt);
+
+    public record TopicDetail(
+        int Id, string Slug, string Title, TopicType Type, TopicStatus Status,
+        string BodyMarkdown, UserPreview Author, string? CategoryName,
+        IReadOnlyList<string> Tags, IReadOnlyList<CodeSnippetDto> Snippets,
+        IReadOnlyList<ReactionSummary> Reactions, int ViewCount,
+        bool IsPinned, bool IsLocked, int? AcceptedAnswerId,
+        DateTime CreatedAt, DateTime? UpdatedAt);
+
+    public record CodeSnippetDto(int Id, string? Title, string? FileName, string Language, string Code, int Order);
+
+    public record CommentDto(
+        int Id, int? ParentCommentId, UserPreview Author, string? BodyMarkdown,
+        bool IsDeleted, bool IsAcceptedAnswer,
+        IReadOnlyList<ReactionSummary> Reactions,
+        DateTime CreatedAt, DateTime? UpdatedAt, IReadOnlyList<CommentDto> Replies);
+
+    // Compteur agrégé + ce que l'utilisateur courant a posé.
+    public record ReactionSummary(ReactionType Type, int Count, bool ReactedByMe);
+}

@@ -1,0 +1,29 @@
+using BoilerplateJWT.API_Layer.Dtos;
+using BoilerplateJWT.API_Layer.Dtos.Forum;
+
+namespace BoilerplateJWT.Infrastructure.Services.Application.Forum
+{
+    public interface ITopicService
+    {
+        /// <summary>Crée un topic. Data = slug généré.</summary>
+        Task<ServiceResult<string>> Create(int actorId, string? actorRole, CreateTopicRequest req);
+
+        Task<ServiceResult> Update(int actorId, string? actorRole, int topicId, UpdateTopicRequest req);
+
+        Task<ServiceResult> Delete(int actorId, string? actorRole, int topicId);
+
+        Task<TopicDetail?> GetBySlug(string slug, int? currentUserId);
+
+        Task<PagedResult<TopicListItem>> List(TopicQuery query, int? currentUserId);
+
+        Task<ServiceResult> Publish(int actorId, int topicId);
+
+        Task<ServiceResult> Pin(int topicId, bool pinned);
+
+        Task<ServiceResult> Lock(int topicId, bool locked);
+
+        Task<ServiceResult> AcceptAnswer(int actorId, string? actorRole, int topicId, int commentId);
+
+        Task IncrementView(string slug);
+    }
+}

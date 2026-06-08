@@ -1,4 +1,5 @@
 using BoilerplateJWT.Domain.Entities.AuthTokens;
+using BoilerplateJWT.Domain.Entities.Forum;
 using BoilerplateJWT.Domain.Entities.Payments;
 using BoilerplateJWT.Domain.Entities.Users;
 using BoilerplateJWT.Infrastructure.Data.Converters;
@@ -19,6 +20,14 @@ namespace BoilerplateJWT.Infrastructure.Data
         public DbSet<Notification> Notifications { get; set; }
         public DbSet<Donation> Donations { get; set; }
         public DbSet<ProcessedStripeEvent> ProcessedStripeEvents { get; set; }
+
+        public DbSet<Topic> Topics { get; set; }
+        public DbSet<CodeSnippet> CodeSnippets { get; set; }
+        public DbSet<Comment> Comments { get; set; }
+        public DbSet<Reaction> Reactions { get; set; }
+        public DbSet<Category> Categories { get; set; }
+        public DbSet<Tag> Tags { get; set; }
+        public DbSet<TopicTag> TopicTags { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -104,6 +113,87 @@ namespace BoilerplateJWT.Infrastructure.Data
                     "CK_FriendRequest_NoSelfRequest",
                     "\"RequestSenderId\" <> \"RequestGetterId\""
                 ));
+
+            // ========================= Forum =========================
+
+            // --- Slugs uniques ---
+            modelBuilder.Entity<Topic>().HasIndex(t => t.Slug).IsUnique();
+            modelBuilder.Entity<Category>().HasIndex(c => c.Slug).IsUnique();
+            modelBuilder.Entity<Tag>().HasIndex(t => t.Slug).IsUnique();
+
+            // --- Enums en snake_case (comme Donation) ---
+            modelBuilder.Entity<Topic>().Property(t => t.Type)
+                .HasConversion(new SnakeCaseLowerEnumConverter<TopicType>()).HasMaxLength(20);
+            modelBuilder.Entity<Topic>().Property(t => t.Status)
+                .HasConversion(new SnakeCaseLowerEnumConverter<TopicStatus>()).HasMaxLength(20);
+            modelBuilder.Entity<Reaction>().Property(r => r.Type)
+                .HasConversion(new SnakeCaseLowerEnumConverter<ReactionType>()).HasMaxLength(20);
+
+            // --- Topic : auteur, catégorie ---
+            modelBuilder.Entity<Topic>()
+                .HasOne(t => t.Author).WithMany()
+                .HasForeignKey(t => t.AuthorId)
+                .OnDelete(DeleteBehavior.Cascade);   // suppression du compte -> ses topics partent
+            modelBuilder.Entity<Topic>()
+                .HasOne(t => t.Category).WithMany()
+                .HasForeignKey(t => t.CategoryId)
+                .OnDelete(DeleteBehavior.SetNull);
+
+            // --- CodeSnippet ---
+            modelBuilder.Entity<CodeSnippet>()
+                .HasOne(s => s.Topic).WithMany(t => t.CodeSnippets)
+                .HasForeignKey(s => s.TopicId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            // --- Comment : topic (cascade), auteur (restrict pour éviter cycles), self-ref ---
+            modelBuilder.Entity<Comment>()
+                .HasOne(c => c.Topic).WithMany(t => t.Comments)
+                .HasForeignKey(c => c.TopicId)
+                .OnDelete(DeleteBehavior.Cascade);
+            modelBuilder.Entity<Comment>()
+                .HasOne(c => c.Author).WithMany()
+                .HasForeignKey(c => c.AuthorId)
+                .OnDelete(DeleteBehavior.Restrict);  // on soft-delete le compte ? sinon gérer en amont
+            modelBuilder.Entity<Comment>()
+                .HasOne(c => c.ParentComment).WithMany(c => c.Replies)
+                .HasForeignKey(c => c.ParentCommentId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            // --- Reaction : table unique polymorphe ---
+            modelBuilder.Entity<Reaction>()
+                .HasOne(r => r.User).WithMany()
+                .HasForeignKey(r => r.UserId).OnDelete(DeleteBehavior.Cascade);
+            modelBuilder.Entity<Reaction>()
+                .HasOne(r => r.Topic).WithMany(t => t.Reactions)
+                .HasForeignKey(r => r.TopicId).OnDelete(DeleteBehavior.Cascade);
+            modelBuilder.Entity<Reaction>()
+                .HasOne(r => r.Comment).WithMany(c => c.Reactions)
+                .HasForeignKey(r => r.CommentId).OnDelete(DeleteBehavior.Cascade);
+
+            modelBuilder.Entity<Reaction>().ToTable(t => t.HasCheckConstraint(
+                "CK_Reaction_OneTarget",
+                "((\"TopicId\" IS NOT NULL)::int + (\"CommentId\" IS NOT NULL)::int) = 1"));
+
+            // Une seule réaction d'un type donné par user et par cible.
+            modelBuilder.Entity<Reaction>()
+                .HasIndex(r => new { r.UserId, r.TopicId, r.Type })
+                .IsUnique().HasFilter("\"TopicId\" IS NOT NULL");
+            modelBuilder.Entity<Reaction>()
+                .HasIndex(r => new { r.UserId, r.CommentId, r.Type })
+                .IsUnique().HasFilter("\"CommentId\" IS NOT NULL");
+
+            // --- TopicTag : clé composite + cascade ---
+            modelBuilder.Entity<TopicTag>().HasKey(tt => new { tt.TopicId, tt.TagId });
+            modelBuilder.Entity<TopicTag>()
+                .HasOne(tt => tt.Topic).WithMany(t => t.TopicTags)
+                .HasForeignKey(tt => tt.TopicId).OnDelete(DeleteBehavior.Cascade);
+            modelBuilder.Entity<TopicTag>()
+                .HasOne(tt => tt.Tag).WithMany(t => t.TopicTags)
+                .HasForeignKey(tt => tt.TagId).OnDelete(DeleteBehavior.Cascade);
+
+            // Index de listing fréquents
+            modelBuilder.Entity<Topic>().HasIndex(t => new { t.Status, t.Type, t.CreatedAt });
+            modelBuilder.Entity<Comment>().HasIndex(c => new { c.TopicId, c.CreatedAt });
         }
     }
 }

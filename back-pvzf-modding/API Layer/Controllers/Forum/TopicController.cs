@@ -1,0 +1,120 @@
+using System.Security.Claims;
+using BoilerplateJWT.API_Layer.Dtos.Forum;
+using BoilerplateJWT.Domain.Authorization;
+using BoilerplateJWT.Infrastructure.Services.Application.Forum;
+using BoilerplateJWT.Infrastructure.Services.Security.RateLimiting;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+
+namespace BoilerplateJWT.API_Layer.Controllers.Forum
+{
+    [ApiController]
+    [Route("api/topics")]
+    [Authorize]
+    public class TopicController : ControllerBase
+    {
+        private readonly ITopicService _topicService;
+
+        public TopicController(ITopicService topicService)
+        {
+            _topicService = topicService;
+        }
+
+        [HttpGet]
+        [AllowAnonymous]
+        [RateLimit(120, 1)]
+        public async Task<IActionResult> List([FromQuery] TopicQuery query)
+        {
+            var page = await _topicService.List(query, TryGetUserId());
+            return Ok(page);
+        }
+
+        [HttpGet("{slug}")]
+        [AllowAnonymous]
+        [RateLimit(120, 1)]
+        public async Task<IActionResult> GetBySlug(string slug)
+        {
+            int? currentUserId = TryGetUserId();
+
+            TopicDetail? topic = await _topicService.GetBySlug(slug, currentUserId);
+            if (topic == null)
+                return NotFound(new { message = "Topic introuvable." });
+
+            await _topicService.IncrementView(slug);
+
+            return Ok(topic);
+        }
+
+        [HttpPost]
+        [RateLimit(10, 1)]
+        public async Task<IActionResult> Create([FromBody] CreateTopicRequest req)
+        {
+            var result = await _topicService.Create(GetUserId(), Roles.RoleOf(User), req);
+            return result.Success ? Ok(result) : BadRequest(result);
+        }
+
+        [HttpPatch("{id}")]
+        [RateLimit(20, 1)]
+        public async Task<IActionResult> Update(int id, [FromBody] UpdateTopicRequest req)
+        {
+            var result = await _topicService.Update(GetUserId(), Roles.RoleOf(User), id, req);
+            return result.Success ? Ok(result) : BadRequest(result);
+        }
+
+        [HttpDelete("{id}")]
+        [RateLimit(10, 1)]
+        public async Task<IActionResult> Delete(int id)
+        {
+            var result = await _topicService.Delete(GetUserId(), Roles.RoleOf(User), id);
+            return result.Success ? Ok(result) : BadRequest(result);
+        }
+
+        [HttpPost("{id}/publish")]
+        [RateLimit(10, 1)]
+        public async Task<IActionResult> Publish(int id)
+        {
+            var result = await _topicService.Publish(GetUserId(), id);
+            return result.Success ? Ok(result) : BadRequest(result);
+        }
+
+        [HttpPost("{id}/pin")]
+        [Authorize(Roles = Roles.AdminPolicy)]
+        [RateLimit(20, 1)]
+        public async Task<IActionResult> Pin(int id, [FromBody] PinRequest req)
+        {
+            var result = await _topicService.Pin(id, req.Pinned);
+            return result.Success ? Ok(result) : BadRequest(result);
+        }
+
+        [HttpPost("{id}/lock")]
+        [Authorize(Roles = Roles.AdminPolicy)]
+        [RateLimit(20, 1)]
+        public async Task<IActionResult> Lock(int id, [FromBody] LockRequest req)
+        {
+            var result = await _topicService.Lock(id, req.Locked);
+            return result.Success ? Ok(result) : BadRequest(result);
+        }
+
+        [HttpPost("{id}/accept-answer")]
+        [RateLimit(20, 1)]
+        public async Task<IActionResult> AcceptAnswer(int id, [FromBody] AcceptAnswerRequest req)
+        {
+            var result = await _topicService.AcceptAnswer(GetUserId(), Roles.RoleOf(User), id, req.CommentId);
+            return result.Success ? Ok(result) : BadRequest(result);
+        }
+
+        private int GetUserId()
+        {
+            int? userId = TryGetUserId();
+            if (userId == null)
+                throw new UnauthorizedAccessException("Utilisateur non authentifié.");
+            return userId.Value;
+        }
+
+        private int? TryGetUserId()
+        {
+            string? raw = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+            return int.TryParse(raw, out int id) ? id : null;
+        }
+    }
+}

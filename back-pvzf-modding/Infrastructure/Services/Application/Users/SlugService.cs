@@ -11,6 +11,7 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Users
     {
         private const int MinLength = 3;
         private const int MaxLength = 30;
+        private const int TopicMaxLength = 80;
         private const int RandomSuffixLength = 4;
         private const int MaxCollisionRetries = 10;
         private const string SuffixAlphabet = "abcdefghijklmnopqrstuvwxyz0123456789";
@@ -83,6 +84,36 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Users
             // Ultime repli : suffixe long pour virtuellement garantir l'unicité.
             string fallback = $"{truncatedBase}-{RandomSuffix(RandomSuffixLength * 2)}";
             return fallback.Length > MaxLength ? fallback.Substring(0, MaxLength) : fallback;
+        }
+
+        public async Task<string> GenerateUniqueTopicSlugAsync(string title, CancellationToken ct = default)
+        {
+            string normalized = Normalize(title);
+
+            if (normalized.Length < MinLength)
+                normalized = PadBase(normalized);
+
+            if (normalized.Length > TopicMaxLength)
+                normalized = normalized.Substring(0, TopicMaxLength).TrimEnd('-');
+
+            string truncatedBase = normalized.Length > TopicMaxLength - RandomSuffixLength - 1
+                ? normalized.Substring(0, TopicMaxLength - RandomSuffixLength - 1).TrimEnd('-')
+                : normalized;
+
+            if (!await _context.Topics.AnyAsync(t => t.Slug == normalized, ct))
+                return normalized;
+
+            for (int i = 0; i < MaxCollisionRetries; i++)
+            {
+                string candidate = $"{truncatedBase}-{RandomSuffix(RandomSuffixLength)}";
+
+                if (!await _context.Topics.AnyAsync(t => t.Slug == candidate, ct))
+                    return candidate;
+            }
+
+            // Ultime repli : suffixe long pour virtuellement garantir l'unicité.
+            string fallback = $"{truncatedBase}-{RandomSuffix(RandomSuffixLength * 2)}";
+            return fallback.Length > TopicMaxLength ? fallback.Substring(0, TopicMaxLength) : fallback;
         }
 
         public bool IsValidUserProvidedSlug(string slug)
