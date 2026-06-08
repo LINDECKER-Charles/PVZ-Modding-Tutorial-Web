@@ -18,6 +18,12 @@
         </a>
       </li>
 
+      <li>
+        <a routerLink="/forum" routerLinkActive="nav-link-active" class="nav-link">
+          Forum
+        </a>
+      </li>
+
       @if (auth.isAdminSignal()) {
         <li>
           <app-nav-menu label="Admin" align="end">
@@ -162,6 +168,14 @@
       (click)="closeDrawer()"
     >
       Home
+    </a>
+    <a
+      routerLink="/forum"
+      routerLinkActive="is-active"
+      class="drawer-link"
+      (click)="closeDrawer()"
+    >
+      Forum
     </a>
     <a
       routerLink="/donation"

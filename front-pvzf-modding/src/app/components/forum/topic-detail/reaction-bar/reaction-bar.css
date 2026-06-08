@@ -1,0 +1,71 @@
+@import "tailwindcss";
+
+@layer components {
+  .reaction-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem;
+  }
+
+  .reaction-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    min-height: 32px;
+    padding: 0.3rem 0.6rem;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--border);
+    background: var(--surface-1);
+    color: var(--ink);
+    font-size: 0.9rem;
+    line-height: 1;
+    cursor: pointer;
+    transition:
+      transform var(--duration-base) var(--ease-out),
+      border-color var(--duration-base) var(--ease-out),
+      background-color var(--duration-base) var(--ease-out),
+      box-shadow var(--duration-base) var(--ease-out);
+  }
+
+  .reaction-chip:hover:not(:disabled) {
+    transform: translateY(-1px);
+    border-color: var(--accent-strong);
+    background: var(--surface-2);
+    box-shadow: var(--shadow-xs);
+  }
+
+  .reaction-chip:focus-visible {
+    outline: 2px solid var(--accent-strong);
+    outline-offset: 2px;
+  }
+
+  .reaction-chip:disabled {
+    opacity: 0.6;
+    cursor: progress;
+  }
+
+  .reaction-chip-empty {
+    opacity: 0.7;
+  }
+
+  .reaction-chip-empty:hover:not(:disabled) {
+    opacity: 1;
+  }
+
+  .reaction-chip-active {
+    border-color: var(--accent-strong);
+    background: var(--accent-soft);
+    color: var(--accent-strong);
+  }
+
+  .reaction-emoji {
+    font-size: 1rem;
+  }
+
+  .reaction-count {
+    font-size: 0.82rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+}

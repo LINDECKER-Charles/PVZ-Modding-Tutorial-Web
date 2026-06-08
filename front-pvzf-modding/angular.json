@@ -23,7 +23,8 @@
             ],
             "styles": [
               "src/custom-theme.scss",
-              "src/styles.css"
+              "src/styles.css",
+              "node_modules/prismjs/themes/prism-tomorrow.css"
             ],
             "server": "src/main.server.ts",
             "outputMode": "server",
