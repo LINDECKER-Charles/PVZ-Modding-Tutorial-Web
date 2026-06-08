@@ -686,3 +686,33 @@
     }
   }
 }
+
+/* --- Traductions liées (panneau latéral) --- */
+.editor-link-existing {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  margin: 0 0 0.75rem;
+  padding: 0;
+  list-style: none;
+}
+
+.editor-link-existing li {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+}
+
+.editor-link-lang {
+  font-weight: 800;
+  color: var(--ink-strong);
+}
+
+.editor-link-slug {
+  color: var(--ink-muted);
+  font-size: var(--fs-small);
+}
+
+.editor-link-form {
+  margin-top: 0.6rem;
+}

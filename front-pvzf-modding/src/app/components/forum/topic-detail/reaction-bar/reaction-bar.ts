@@ -34,10 +34,10 @@ interface ReactionView {
 // aucune migration. Icônes issues du pack PvZ Fusion (public/assets/pvzf/).
 const REACTION_DEFS: ReadonlyArray<{ type: ReactionType; icon: string; labelKey: string }> = [
   { type: 'thumbs_up', icon: 'assets/pvzf/sun.png', labelKey: 'forum.reactions.thumbsUp' },
-  { type: 'heart', icon: 'assets/pvzf/fusion-logo.png', labelKey: 'forum.reactions.heart' },
+  { type: 'heart', icon: 'assets/pvzf/plant.png', labelKey: 'forum.reactions.heart' },
   { type: 'tada', icon: 'assets/pvzf/golden-bean.png', labelKey: 'forum.reactions.tada' },
   { type: 'rocket', icon: 'assets/pvzf/arrow.png', labelKey: 'forum.reactions.rocket' },
-  { type: 'eyes', icon: 'assets/pvzf/book.png', labelKey: 'forum.reactions.eyes' },
+  { type: 'eyes', icon: 'assets/pvzf/brain.png', labelKey: 'forum.reactions.eyes' },
   { type: 'bug', icon: 'assets/pvzf/warning.png', labelKey: 'forum.reactions.bug' },
 ];
 

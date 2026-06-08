@@ -9,11 +9,11 @@ import {
   signal,
   untracked,
 } from '@angular/core';
-import { DatePipe } from '@angular/common';
 import { firstValueFrom } from 'rxjs';
 import { RouterLink } from '@angular/router';
 import { TranslateModule } from '@ngx-translate/core';
 
+import { TopicCardComponent } from '../topic-card/topic-card';
 import { TopicService } from '../../../services/request/forum/topic.service';
 import { ForumCategoryService } from '../../../services/request/forum/forum-category.service';
 import { AuthService } from '../../../services/request/auth.service';
@@ -25,7 +25,6 @@ import {
   TopicQuery,
   TopicSort,
   TopicType,
-  UserPreview,
 } from '../../../models/forum/forum.model';
 import { LanguageDto, NATIVE_NAMES, SUPPORTED_LANGUAGES } from '../../../models/i18n/i18n.model';
 
@@ -41,7 +40,7 @@ interface SortOption {
 @Component({
   selector: 'app-topic-list',
   standalone: true,
-  imports: [RouterLink, DatePipe, TranslateModule],
+  imports: [RouterLink, TranslateModule, TopicCardComponent],
   templateUrl: './topic-list.html',
   styleUrl: './topic-list.css',
 })
@@ -59,9 +58,15 @@ export class TopicListComponent implements OnInit, OnDestroy {
   /** Sentinelle « toutes langues » du sélecteur de langue de contenu. */
   public static readonly ALL_LANGUAGES = 'all';
 
+  /** Segments primaires du tri (maquette : Récent / Populaire / Hot). */
   public readonly sortOptions: readonly SortOption[] = [
     { value: 'Recent', labelKey: 'forum.sort.recent' },
     { value: 'Popular', labelKey: 'forum.sort.popular' },
+    { value: 'Hot', labelKey: 'forum.sort.hot' },
+  ];
+
+  /** Tri secondaire conservé hors segments (accessible via le menu). */
+  public readonly extraSortOptions: readonly SortOption[] = [
     { value: 'MostCommented', labelKey: 'forum.sort.mostCommented' },
   ];
 
@@ -93,12 +98,25 @@ export class TopicListComponent implements OnInit, OnDestroy {
   public readonly offset = signal<number>(0);
   /** Bascule « Mes brouillons » : n'affiche que les brouillons de l'utilisateur courant. */
   public readonly myDraftsOnly = signal<boolean>(false);
+  /** Nombre de brouillons de l'utilisateur (badge de l'onglet), -1 tant qu'inconnu. */
+  public readonly draftsCount = signal<number>(-1);
   /** Filtre par langue du contenu : code BCP-47 ou ALL_LANGUAGES. */
   public readonly languageFilter = signal<LanguageFilter>(TopicListComponent.ALL_LANGUAGES);
 
   public readonly ALL_LANGUAGES = TopicListComponent.ALL_LANGUAGES;
 
   public readonly isLogged = computed(() => this.auth.isLoggedSignal());
+
+  /** Vrai si le tri courant est un des segments primaires (sinon : menu « plus »). */
+  public readonly isPrimarySort = computed(() =>
+    this.sortOptions.some((o) => o.value === this.sort())
+  );
+
+  /** Badge de l'onglet brouillons : null tant qu'inconnu ou vide. */
+  public readonly draftsBadge = computed(() => {
+    const count = this.draftsCount();
+    return count > 0 ? count : null;
+  });
 
   public readonly currentPage = computed(() =>
     Math.floor(this.offset() / this.limit()) + 1
@@ -152,7 +170,23 @@ export class TopicListComponent implements OnInit, OnDestroy {
 
   async ngOnInit(): Promise<void> {
     this.languageFilter.set(this.initialLanguageFilter());
-    await Promise.all([this.loadCategories(), this.loadTopics()]);
+    await Promise.all([this.loadCategories(), this.loadTopics(), this.refreshDraftsCount()]);
+  }
+
+  /** Total des brouillons de l'utilisateur courant (pour le badge de l'onglet). */
+  private async refreshDraftsCount(): Promise<void> {
+    if (!this.isLogged()) {
+      this.draftsCount.set(-1);
+      return;
+    }
+    try {
+      const result = await firstValueFrom(this.topicService.listMyDrafts(1, 0));
+      this.draftsCount.set(result.total);
+    } catch (error) {
+      console.error(error);
+    } finally {
+      this.cdr.markForCheck();
+    }
   }
 
   /**
@@ -213,6 +247,8 @@ export class TopicListComponent implements OnInit, OnDestroy {
       const result = await firstValueFrom(this.topicService.list(query));
       this.topics.set(result.items);
       this.total.set(result.total);
+      // En vue brouillons, le total reflète directement le compteur de l'onglet.
+      if (mine) this.draftsCount.set(result.total);
     } catch (error: any) {
       console.error(error);
       this.hasError.set(true);
@@ -237,10 +273,10 @@ export class TopicListComponent implements OnInit, OnDestroy {
     void this.reloadFromStart();
   }
 
-  public onSortChange(event: Event): void {
-    const value = (event.target as HTMLSelectElement).value as TopicSort;
+  public async setSort(value: TopicSort): Promise<void> {
+    if (this.sort() === value) return;
     this.sort.set(value);
-    void this.reloadFromStart();
+    await this.reloadFromStart();
   }
 
   public onLanguageFilterChange(event: Event): void {
@@ -281,8 +317,11 @@ export class TopicListComponent implements OnInit, OnDestroy {
 
   public async toggleMyDrafts(): Promise<void> {
     if (!this.isLogged()) return;
-    this.myDraftsOnly.update((v) => !v);
+    const next = !this.myDraftsOnly();
+    this.myDraftsOnly.set(next);
     await this.reloadFromStart();
+    // En quittant la vue brouillons, le total ne porte plus le compteur : on rafraîchit.
+    if (!next) await this.refreshDraftsCount();
   }
 
   // --- Pagination ---
@@ -312,15 +351,6 @@ export class TopicListComponent implements OnInit, OnDestroy {
   }
 
   // --- Helpers template ---
-
-  public authorName(author?: UserPreview): string {
-    if (!author) return 'Anonyme';
-    return author.username?.trim() || author.slug;
-  }
-
-  public typeLabel(type: TopicType): string {
-    return type === 'question' ? 'Question' : 'Tutoriel';
-  }
 
   public trackBySlug(_index: number, topic: TopicListItem): string {
     return topic.slug;

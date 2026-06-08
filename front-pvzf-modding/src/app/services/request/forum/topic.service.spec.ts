@@ -36,7 +36,7 @@ describe('TopicService', () => {
     req.flush({ items: [], total: 0, limit: 20, offset: 0 });
   });
 
-  it('list n’ajoute pas mine/status par défaut (feed public inchangé)', () => {
+  it("list n'ajoute pas mine/status par défaut (feed public inchangé)", () => {
     service.list({ limit: 10 }).subscribe();
 
     const req = httpMock.expectOne((r) => r.url.includes('/topics'));

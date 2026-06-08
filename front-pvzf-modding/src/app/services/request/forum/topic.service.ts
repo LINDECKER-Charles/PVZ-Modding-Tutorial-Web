@@ -84,4 +84,9 @@ export class TopicService extends AbstractRequestService {
   public acceptAnswer(id: number, commentId: number): Observable<ServiceResult> {
     return this.request<ServiceResult>('POST', `${this.topicsUrl}/${id}/accept-answer`, { commentId });
   }
+
+  /** Rattache ce topic au groupe de traductions du topic cible (MODDER+/auteur). */
+  public linkTranslation(id: number, targetSlug: string): Observable<ServiceResult> {
+    return this.request<ServiceResult>('POST', `${this.topicsUrl}/${id}/translations/link`, { targetSlug });
+  }
 }

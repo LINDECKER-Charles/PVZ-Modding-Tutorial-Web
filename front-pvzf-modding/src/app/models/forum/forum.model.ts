@@ -1,6 +1,7 @@
 import { UserPreview, ServiceResult } from '../user/friend.model';
+import { ContentTranslation } from '../tutorial/tutorial.model';
 
-export type { ServiceResult, UserPreview };
+export type { ServiceResult, UserPreview, ContentTranslation };
 
 /** Carrier pour les commandes qui renvoient une donnée (ex: slug du topic créé). */
 export interface ServiceResultData<T> extends ServiceResult {
@@ -13,7 +14,7 @@ export type TopicStatus = 'draft' | 'published' | 'archived';
 export type ReactionType = 'thumbs_up' | 'heart' | 'tada' | 'rocket' | 'eyes' | 'bug';
 export type ReactionTarget = 'topic' | 'comment';
 /** Bindé par nom en query string (insensible à la casse). */
-export type TopicSort = 'Recent' | 'Popular' | 'MostCommented';
+export type TopicSort = 'Recent' | 'Popular' | 'MostCommented' | 'Hot';
 
 // --- DTOs de sortie ---
 export interface CodeSnippetDto {
@@ -70,6 +71,10 @@ export interface TopicDetail {
   updatedAt?: string | null;
   /** Code BCP-47 de la langue du contenu. */
   language: string;
+  /** Identifiant du groupe de traductions partagé entre langues (si lié). */
+  translationGroupId?: string;
+  /** Autres variantes publiées du même groupe (self exclu ; vide si aucune). */
+  translations?: ContentTranslation[];
 }
 
 export interface CommentDto {

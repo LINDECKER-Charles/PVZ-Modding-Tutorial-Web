@@ -54,6 +54,13 @@
         </div>
       }
 
+      <app-translation-switcher
+        contentType="topic"
+        [contentLanguage]="t.language"
+        [contentSlug]="t.slug"
+        [translations]="t.translations ?? []"
+      ></app-translation-switcher>
+
       <!-- ============ Actions conditionnelles ============ -->
       @if (canManage() || canPublish() || canModerate()) {
         <div class="topic-actions">

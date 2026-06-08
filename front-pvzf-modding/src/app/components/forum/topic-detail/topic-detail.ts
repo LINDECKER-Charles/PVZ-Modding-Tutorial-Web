@@ -20,11 +20,12 @@ import { ToastService } from '../../../services/toaster/toast.service';
 import { MarkdownService } from '../../../services/forum/markdown.service';
 import { ReactionBarComponent } from './reaction-bar/reaction-bar';
 import { CommentThreadComponent } from './comment-thread/comment-thread';
+import { TranslationSwitcherComponent } from '../../shared/translation-switcher/translation-switcher';
 
 @Component({
   selector: 'app-topic-detail',
   standalone: true,
-  imports: [RouterLink, DatePipe, ReactionBarComponent, CommentThreadComponent, TranslateModule],
+  imports: [RouterLink, DatePipe, ReactionBarComponent, CommentThreadComponent, TranslateModule, TranslationSwitcherComponent],
   templateUrl: './topic-detail.html',
   styleUrl: './topic-detail.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

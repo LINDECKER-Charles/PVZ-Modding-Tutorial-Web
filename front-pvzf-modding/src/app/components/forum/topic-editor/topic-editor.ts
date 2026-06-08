@@ -17,7 +17,7 @@ import {
 } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
 
 import { TopicService } from '../../../services/request/forum/topic.service';
 import { ForumCategoryService } from '../../../services/request/forum/forum-category.service';
@@ -30,6 +30,7 @@ import { MarkdownEditorComponent } from '../../shared/markdown-editor/markdown-e
 import {
   CategoryDto,
   CodeSnippetInput,
+  ContentTranslation,
   CreateTopicRequest,
   TopicDetail,
   TopicType,
@@ -72,6 +73,7 @@ export class TopicEditorComponent implements OnInit {
   private readonly toaster = inject(ToastService);
   private readonly markdown = inject(MarkdownService);
   private readonly cdr = inject(ChangeDetectorRef);
+  private readonly translate = inject(TranslateService);
 
   public readonly TITLE_MIN = TITLE_MIN;
   public readonly TITLE_MAX = TITLE_MAX;
@@ -118,6 +120,13 @@ export class TopicEditorComponent implements OnInit {
 
   private editTopicId: number | null = null;
   private editSlug: string | null = null;
+
+  /** Variantes traduites du topic en édition (lecture seule). */
+  public readonly translations = signal<ContentTranslation[]>([]);
+  public readonly editTopicSlug = signal<string | null>(null);
+  public readonly linkTargetSlug = signal<string>('');
+  public readonly linking = signal<boolean>(false);
+  public readonly linkPanelOpen = signal<boolean>(false);
   // Le type courant, source de vérité côté composant (radio géré hors form pour
   // pouvoir le verrouiller proprement en édition).
   public readonly type = signal<TopicType>('question');
@@ -182,6 +191,11 @@ export class TopicEditorComponent implements OnInit {
         this.type.set('question');
         // Langue de contenu pré-remplie avec la langue de l'utilisateur (spec §6.5).
         this.contentLanguageCtrl.setValue(this.language.current() || DEFAULT_LANGUAGE);
+        // Pont « discuter ce cours » : titre pré-rempli depuis le mini-cours.
+        const prefillTitle = this.route.snapshot.queryParamMap.get('title');
+        if (prefillTitle) {
+          this.titleCtrl.setValue(prefillTitle.slice(0, TITLE_MAX));
+        }
       }
 
       this.bodyPreview.set(this.markdown.render(this.bodyCtrl.value));
@@ -216,6 +230,8 @@ export class TopicEditorComponent implements OnInit {
   private applyTopic(topic: TopicDetail): void {
     this.editTopicId = topic.id;
     this.editSlug = topic.slug;
+    this.editTopicSlug.set(topic.slug);
+    this.translations.set(topic.translations ?? []);
     this.type.set(topic.type); // non modifiable en édition (lecture seule UI)
 
     this.form.patchValue({
@@ -243,6 +259,41 @@ export class TopicEditorComponent implements OnInit {
   private resolveCategoryId(categoryName?: string | null): number | null {
     if (!categoryName) return null;
     return this.categories().find((c) => c.name === categoryName)?.id ?? null;
+  }
+
+  // --- Traductions liées (MODDER+ / auteur, édition uniquement) ---
+
+  public nativeName(language: string): string {
+    return NATIVE_NAMES[language] ?? language;
+  }
+
+  public toggleLinkPanel(): void {
+    this.linkPanelOpen.update((v) => !v);
+  }
+
+  public onLinkTargetInput(event: Event): void {
+    this.linkTargetSlug.set((event.target as HTMLInputElement).value);
+  }
+
+  /** Rattache ce topic au groupe de traductions du topic cible. */
+  public async linkTranslation(): Promise<void> {
+    const target = this.linkTargetSlug().trim();
+    if (this.editTopicId == null || !target || this.linking()) return;
+
+    this.linking.set(true);
+    try {
+      await firstValueFrom(this.topicService.linkTranslation(this.editTopicId, target));
+      this.toaster.success(this.translate.instant('tutorial.translations.linkSuccess'));
+      this.linkTargetSlug.set('');
+      this.linkPanelOpen.set(false);
+      if (this.editSlug) await this.loadForEdit(this.editSlug);
+    } catch (error: any) {
+      console.error(error);
+      this.toaster.error(error?.error?.message ?? this.translate.instant('tutorial.translations.linkError'));
+    } finally {
+      this.linking.set(false);
+      this.cdr.markForCheck();
+    }
   }
 
   // --- Type (création uniquement) ---

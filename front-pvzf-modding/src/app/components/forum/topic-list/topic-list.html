@@ -36,6 +36,7 @@
         [attr.aria-selected]="type() === 'question'"
         (click)="setType('question')"
       >
+        <span class="tab-emoji" aria-hidden="true">❓</span>
         {{ 'forum.types.questions' | translate }}
       </button>
       <button
@@ -46,6 +47,7 @@
         [attr.aria-selected]="type() === 'tutorial'"
         (click)="setType('tutorial')"
       >
+        <span class="tab-emoji" aria-hidden="true">📘</span>
         {{ 'forum.types.tutorials' | translate }}
       </button>
 
@@ -58,6 +60,10 @@
           (click)="toggleMyDrafts()"
         >
           {{ 'forum.myDrafts' | translate }}
+          @if (draftsBadge() !== null) {
+            <span class="tab-badge" aria-hidden="true">{{ draftsBadge() }}</span>
+            <span class="sr-only">{{ 'forum.draftsCount' | translate:{ count: draftsBadge() } }}</span>
+          }
         </button>
       }
     </div>
@@ -102,16 +108,38 @@
         </select>
       </label>
 
-      <label class="select-field">
-        <span class="select-label">{{ 'forum.sort.label' | translate }}</span>
-        <select class="topic-select" (change)="onSortChange($event)">
+      <div class="select-field sort-field">
+        <span class="select-label" id="sort-label">{{ 'forum.sort.label' | translate }}</span>
+        <div class="sort-segment" role="radiogroup" [attr.aria-labelledby]="'sort-label'">
           @for (option of sortOptions; track option.value) {
-            <option [value]="option.value" [selected]="sort() === option.value">
+            <button
+              type="button"
+              role="radio"
+              class="sort-option"
+              [class.is-active]="sort() === option.value"
+              [attr.aria-checked]="sort() === option.value"
+              (click)="setSort(option.value)"
+            >
+              @if (option.value === 'Hot') {
+                <span class="tab-emoji" aria-hidden="true">🔥</span>
+              }
               {{ option.labelKey | translate }}
-            </option>
+            </button>
           }
-        </select>
-      </label>
+          @for (option of extraSortOptions; track option.value) {
+            <button
+              type="button"
+              role="radio"
+              class="sort-option sort-option-extra"
+              [class.is-active]="sort() === option.value"
+              [attr.aria-checked]="sort() === option.value"
+              (click)="setSort(option.value)"
+            >
+              {{ option.labelKey | translate }}
+            </button>
+          }
+        </div>
+      </div>
     </div>
   </section>
 
@@ -152,72 +180,20 @@
       </div>
     } @else if (hasError()) {
       <div class="empty-state">
+        <img class="empty-mascot" src="assets/pvzf/mascotte-warning.png" alt="" aria-hidden="true" />
         <p class="empty-title">{{ 'forum.error.title' | translate }}</p>
         <p class="empty-hint">{{ 'forum.error.hint' | translate }}</p>
         <button type="button" class="primary-btn" (click)="loadTopics()">{{ 'common.retry' | translate }}</button>
       </div>
     } @else if (topics().length === 0) {
       <div class="empty-state">
+        <img class="empty-mascot" src="assets/pvzf/mascotte-thinking.png" alt="" aria-hidden="true" />
         <p class="empty-title">{{ 'forum.empty.title' | translate }}</p>
-        <p class="empty-hint">{{ 'forum.empty.hint' | translate }}</p>
+        <p class="empty-hint">{{ 'forum.empty.subtitle' | translate }}</p>
       </div>
     } @else {
       @for (topic of topics(); track trackBySlug($index, topic)) {
-        <article class="topic-row" [class.is-pinned]="topic.isPinned">
-          <div class="topic-row-main">
-            <div class="topic-row-heading">
-              @if (topic.isPinned) {
-                <span class="status-icon status-pinned" [title]="'forum.pinned' | translate" [attr.aria-label]="'forum.pinned' | translate">📌</span>
-              }
-              @if (topic.isResolved) {
-                <span class="status-icon status-resolved" [title]="'forum.resolved' | translate" [attr.aria-label]="'forum.resolved' | translate">✓</span>
-              }
-              <span
-                class="type-badge"
-                [class.type-badge-question]="topic.type === 'question'"
-                [class.type-badge-tutorial]="topic.type === 'tutorial'"
-              >
-                {{ 'forum.types.' + topic.type | translate }}
-              </span>
-              <a class="topic-title" [routerLink]="['/forum', topic.slug]">{{ topic.title }}</a>
-            </div>
-
-            @if (topic.excerpt) {
-              <p class="topic-excerpt">{{ topic.excerpt }}</p>
-            }
-
-            <div class="topic-row-meta">
-              <span class="meta-author">{{ authorName(topic.author) }}</span>
-              @if (topic.categoryName) {
-                <span class="meta-sep" aria-hidden="true">·</span>
-                <span class="meta-category">{{ topic.categoryName }}</span>
-              }
-              <span class="meta-sep" aria-hidden="true">·</span>
-              <time class="meta-date" [attr.datetime]="topic.createdAt">
-                {{ topic.createdAt | date:'mediumDate' }}
-              </time>
-            </div>
-
-            @if (topic.tags.length > 0) {
-              <div class="topic-tags">
-                @for (t of topic.tags; track t) {
-                  <button type="button" class="tag-chip" (click)="selectTag(t)">#{{ t }}</button>
-                }
-              </div>
-            }
-          </div>
-
-          <div class="topic-row-stats">
-            <span class="stat" [title]="'forum.types.question' | translate">
-              <span class="stat-value">{{ topic.commentCount }}</span>
-              <span class="stat-label">{{ 'forum.stats.comments' | translate }}</span>
-            </span>
-            <span class="stat">
-              <span class="stat-value">{{ topic.reactionCount }}</span>
-              <span class="stat-label">{{ 'forum.stats.reactions' | translate }}</span>
-            </span>
-          </div>
-        </article>
+        <app-topic-card [topic]="topic" (tagClick)="selectTag($event)" />
       }
     }
   </section>
