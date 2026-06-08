@@ -1,0 +1,112 @@
+:host {
+  display: block;
+}
+
+.ts-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin: 0.75rem 0;
+}
+
+.ts-langs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+}
+
+.ts-langs-label {
+  font-size: var(--fs-small);
+  font-weight: 700;
+  color: var(--ink-muted);
+}
+
+.ts-lang-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ts-lang {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  padding: 0.25rem 0.7rem;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border-strong);
+  background: var(--surface-card);
+  color: var(--ink);
+  font-size: var(--fs-small);
+  font-weight: 700;
+  text-decoration: none;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+a.ts-lang:hover,
+a.ts-lang:focus-visible {
+  border-color: var(--accent-strong);
+  background: var(--surface-sunk);
+}
+
+.ts-lang-active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--ink-inverse);
+  cursor: default;
+}
+
+.ts-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0.55rem 0.85rem;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-strong);
+  background: var(--surface-sunk);
+  color: var(--ink);
+  font-size: var(--fs-small);
+  line-height: 1.45;
+}
+
+.ts-banner-warn {
+  border-color: var(--gold);
+}
+
+.ts-banner-icon {
+  font-size: 1rem;
+}
+
+.ts-banner-text {
+  flex: 1 1 auto;
+}
+
+.ts-banner-action {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  padding: 0.2rem 0.7rem;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--accent-strong);
+  background: transparent;
+  color: var(--accent);
+  font-weight: 800;
+  text-decoration: none;
+}
+
+.ts-banner-action:hover,
+.ts-banner-action:focus-visible {
+  background: var(--accent);
+  color: var(--ink-inverse);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ts-lang {
+    transition: none;
+  }
+}

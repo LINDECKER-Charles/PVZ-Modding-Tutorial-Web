@@ -8,7 +8,12 @@
     "search": "검색",
     "all": "전체",
     "required": "필수",
-    "optional": "선택"
+    "optional": "선택",
+    "role": {
+      "MODDER": "Modder",
+      "ADMIN": "Admin",
+      "SUPER_ADMIN": "Super admin"
+    }
   },
   "nav": {
     "home": "홈",
@@ -30,12 +35,46 @@
     "closeMenu": "내비게이션 닫기",
     "mobileMenu": "모바일 메뉴",
     "tutorial": "튜토리얼",
+    "search": "Search",
     "themeLight": "라이트 테마로 전환",
-    "themeDark": "다크 테마로 전환"
+    "themeDark": "다크 테마로 전환",
+    "moderation": "Moderation"
   },
   "language": {
     "label": "언어",
     "select": "언어 선택"
+  },
+  "search": {
+    "eyebrow": "Discovery",
+    "title": "Search everything",
+    "subtitle": "Find lessons, forum topics and popular tags in one place.",
+    "inputLabel": "Search lessons and topics",
+    "placeholder": "Search lessons, topics, tags…",
+    "clear": "Clear search",
+    "scopeLabel": "Filter results by scope",
+    "scope": {
+      "all": "All",
+      "tutorial": "Tutorial",
+      "forum": "Forum"
+    },
+    "hotTitle": "Hot right now",
+    "popularTags": "Popular tags",
+    "lessonsTitle": "Lessons",
+    "topicsTitle": "Topics",
+    "readingMinutes": "{{count}} min read",
+    "discoverEmpty": {
+      "title": "Nothing to show yet",
+      "hint": "Be the first to plant a lesson or a topic."
+    },
+    "empty": {
+      "title": "No results for \"{{query}}\"",
+      "hint": "Try another wording, or ask the community directly.",
+      "ask": "Ask the community"
+    },
+    "error": {
+      "title": "Search failed",
+      "hint": "Unable to run the search right now."
+    }
   },
   "forum": {
     "title": "토픽",
@@ -57,7 +96,8 @@
       "label": "정렬",
       "recent": "최신",
       "popular": "인기",
-      "mostCommented": "댓글 많은순"
+      "mostCommented": "댓글 많은순",
+      "hot": "Hot"
     },
     "language": "언어",
     "allLanguages": "모든 언어",
@@ -147,7 +187,8 @@
     },
     "empty": {
       "title": "주제 없음",
-      "hint": "필터와 일치하는 주제가 없습니다."
+      "hint": "필터와 일치하는 주제가 없습니다.",
+      "subtitle": "아직 아무것도 없습니다. 첫 번째 주제를 올려보세요!"
     },
     "error": {
       "title": "오류가 발생했습니다",
@@ -178,7 +219,8 @@
       "typeLockedHint": "생성 후에는 변경할 수 없습니다.",
       "typeChooseHint": "주제의 유형을 선택하세요.",
       "contentLanguageHint": "콘텐츠가 작성된 언어."
-    }
+    },
+    "draftsCount": "초안 {count}개"
   },
   "auth": {
     "login": {
@@ -449,7 +491,9 @@
       "backHome": "홈으로 돌아가기",
       "eyebrow": "공개 프로필",
       "avatarAlt": "{{name}} — 공개 프로필",
-      "memberSince": "가입일: {{date}}"
+      "memberSince": "가입일: {{date}}",
+      "reputation": "Reputation",
+      "reputationLabel": "Reputation: {{count}} points"
     }
   },
   "social": {
@@ -582,6 +626,8 @@
       "deleteAccount": "계정 삭제",
       "promoteAdmin": "관리자로 승격",
       "demoteUser": "사용자로 강등",
+      "promoteModder": "모더로 승급",
+      "revokeModder": "모더 권한 회수",
       "forbiddenAction": "이 작업을 수행할 권한이 없습니다.",
       "confirmDelete": "{{email}}을(를) 영구 삭제하시겠습니까? 이 작업은 취소할 수 없습니다.",
       "confirmChangeRole": "{{email}}의 역할을 {{role}}(으)로 변경하시겠습니까?",
@@ -871,6 +917,31 @@
       "months": "{{count}}개월",
       "years_one": "1년",
       "years": "{{count}}년"
+    },
+    "codeBlock": {
+      "copy": "Copy",
+      "copied": "Copied",
+      "copiedStatus": "Code copied to clipboard",
+      "copyAriaLabel": "Copy code {{name}}",
+      "codeAriaLabel": "{{lang}} code block",
+      "copyUnsupported": "Clipboard is not available.",
+      "copyFailed": "Copy failed."
+    },
+    "videoEmbed": {
+      "openLink": "Open the video",
+      "unavailable": "Video unavailable."
+    },
+    "media": {
+      "openImage": "Open image {{index}} of {{total}}",
+      "lightboxLabel": "Image viewer",
+      "lightboxClose": "Close",
+      "lightboxPrev": "Previous image",
+      "lightboxNext": "Next image",
+      "lightboxCounter": "Image {{index}} of {{total}}",
+      "compareBefore": "Before",
+      "compareAfter": "After",
+      "compareSlider": "Before / after comparison slider",
+      "compareValueText": "{{after}}% {{afterLabel}}, {{before}}% {{beforeLabel}}"
     }
   },
   "tutorial": {
@@ -896,7 +967,8 @@
       "errorLoad": "커리큘럼을 불러올 수 없습니다.",
       "orderModulesSaved": "모듈 순서가 저장되었습니다.",
       "orderLessonsSaved": "강의 순서가 저장되었습니다.",
-      "errorReorder": "순서 변경에 실패했습니다."
+      "errorReorder": "순서 변경에 실패했습니다.",
+      "blockLibrary": "Block library"
     },
     "lesson": {
       "breadcrumbRoot": "튜토리얼",
@@ -942,7 +1014,77 @@
       "created": "강의가 생성되었습니다.",
       "deleted": "강의가 삭제되었습니다.",
       "errorGeneric": "오류가 발생했습니다.",
-      "errorDelete": "삭제에 실패했습니다."
+      "errorDelete": "삭제에 실패했습니다.",
+      "studioTitle": "Content blocks",
+      "noBlocks": "No block yet. Add one below.",
+      "addBlock": "+ Add block",
+      "dragHandle": "Drag to reorder block",
+      "moveUp": "Move block up",
+      "moveDown": "Move block down",
+      "deleteBlock": "Delete block",
+      "blockMoved": "Block moved to position {{position}}",
+      "blockDeleted": "Block deleted",
+      "blocksInvalid": "Please complete or remove the highlighted blocks.",
+      "blockType": {
+        "markdown": "Markdown",
+        "code": "Code",
+        "video": "Video",
+        "callout": "Callout",
+        "image": "Image",
+        "gallery": "Gallery",
+        "compare": "Before / after"
+      },
+      "blockError": {
+        "markdown": "This block is empty or too long.",
+        "code": "Code is required (and within the size limit).",
+        "video": "A valid video URL and a title are required.",
+        "callout": "Pick a variant and write the callout body.",
+        "image": "An image with alt text is required.",
+        "gallery": "Add at least one image (max 12).",
+        "compare": "Both before and after images are required."
+      },
+      "markdownPlaceholder": "Write this section in Markdown…",
+      "codeLanguage": "Language",
+      "codeFileName": "File name (optional)",
+      "codeFileNamePlaceholder": "e.g. Plugin.cs",
+      "codeContent": "Code",
+      "codePlaceholder": "Paste your code here…",
+      "videoUrl": "Video URL",
+      "videoUrlPlaceholder": "YouTube or Vimeo link",
+      "videoTitle": "Video title",
+      "videoTitlePlaceholder": "Describe the video",
+      "previewShow": "Show preview",
+      "previewHide": "Hide preview",
+      "previewLabel": "Live preview",
+      "calloutPaletteTitle": "Callout blocks",
+      "calloutHeading": "Heading",
+      "calloutHeadingPlaceholder": "Override the default heading (optional)",
+      "calloutBodyPlaceholder": "Write the callout body in Markdown...",
+      "fieldDifficulty": "Difficulty",
+      "difficultyNone": "None",
+      "difficultyEasy": "Easy (1 sun)",
+      "difficultyMedium": "Medium (2 suns)",
+      "difficultyHard": "Hard (3 suns)",
+      "media": {
+        "upload": "Upload",
+        "uploading": "Uploading...",
+        "uploadFailed": "Upload failed.",
+        "url": "Image URL",
+        "urlPlaceholder": "Uploaded path or allowed https URL",
+        "alt": "Alt text",
+        "altPlaceholder": "Describe the image for screen readers",
+        "caption": "Caption",
+        "captionPlaceholder": "Optional caption",
+        "addImage": "Add image",
+        "removeImage": "Remove image",
+        "imageUp": "Move image up",
+        "imageDown": "Move image down",
+        "before": "Before",
+        "after": "After",
+        "label": "Label (optional)",
+        "beforeLabelPlaceholder": "e.g. Before",
+        "afterLabelPlaceholder": "e.g. After"
+      }
     },
     "moduleEditor": {
       "backToCurriculum": "← 커리큘럼으로 돌아가기",
@@ -967,6 +1109,157 @@
       "deleted": "모듈이 삭제되었습니다.",
       "errorGeneric": "오류가 발생했습니다.",
       "errorDelete": "삭제에 실패했습니다."
+    },
+    "callout": {
+      "family": {
+        "Structure": "Structure",
+        "Pedagogy": "Pedagogy",
+        "Alert": "Alert",
+        "Lore": "Lore"
+      },
+      "variant": {
+        "objectives": {
+          "name": "Objectives",
+          "tone": "Goal-setting",
+          "heading": "What you'll build",
+          "sample": "By the end of this lesson you'll have a working BepInEx plugin that adds a brand-new fusion to the game."
+        },
+        "prereq": {
+          "name": "Prerequisites",
+          "tone": "Gating",
+          "heading": "Before you start",
+          "sample": "You'll need .NET SDK 6.0, BepInEx 5.4 installed, and a copy of PvZ Fusion V3.5."
+        },
+        "steps": {
+          "name": "Steps",
+          "tone": "Procedure",
+          "heading": "Follow along",
+          "sample": "1. Create the plugin class\n2. Hook `Awake()`\n3. Register your fusion\n4. Build & test."
+        },
+        "tip": {
+          "name": "Pro-tip",
+          "tone": "Shortcut",
+          "heading": "Sunny side up",
+          "sample": "Keep CustomizeLib's hot-reload on -- you'll see fusion changes without restarting the game. Huge time-saver."
+        },
+        "idea": {
+          "name": "Idea",
+          "tone": "Insight",
+          "heading": "Why it works",
+          "sample": "Fusions are just data + sprites. Once you grasp that, every hybrid in the game is yours to remix."
+        },
+        "note": {
+          "name": "Note",
+          "tone": "Reference",
+          "heading": "Good to know",
+          "sample": "`CustomizeLib` reads your config at load time -- restart after editing the JSON manifest."
+        },
+        "example": {
+          "name": "Example",
+          "tone": "Sample",
+          "heading": "In practice",
+          "sample": "Peashooter + Sunflower -> **SunPea**: fires peas that drop sun on impact. Two plants, one hybrid."
+        },
+        "warning": {
+          "name": "Warning",
+          "tone": "Caution",
+          "heading": "Careful now",
+          "sample": "Version mismatch is the #1 crash cause. Confirm BepInEx 5.4.x -- the 6.x preview breaks CustomizeLib."
+        },
+        "danger": {
+          "name": "Danger / Trap",
+          "tone": "Critical",
+          "heading": "Don't let the zombies in",
+          "sample": "Never ship a plugin that writes outside its own folder. It will corrupt saves and the zombies WILL eat your brains."
+        },
+        "lore": {
+          "name": "Lore / Almanac",
+          "tone": "Flavor",
+          "heading": "From the Almanac",
+          "sample": "Fusion was introduced by LanPiaoPiao in 2024 -- 474 hand-drawn hybrids and counting in V3.5."
+        },
+        "recap": {
+          "name": "Recap / Bravo",
+          "tone": "Celebration",
+          "heading": "Fused! On to the next one",
+          "sample": "You built, registered and tested a fusion. That's the whole loop -- every mod from here is a variation on it."
+        }
+      }
+    },
+    "blockLibrary": {
+      "breadcrumb": "< Tutorial",
+      "kicker": "The differentiator",
+      "title": "Pre-built blocks & mascot callouts",
+      "subtitle": "One shared anatomy, eleven flavours. Authors drop these in to make lessons clear, friendly and unmistakably PvZ Fusion.",
+      "density": "Density",
+      "modeRich": "Rich",
+      "modeCompact": "Compact",
+      "useInEditor": "Use in editor ->",
+      "mediaNote": "Media blocks (code & video) are handled as their own block types alongside these callouts in the lesson editor."
+    },
+    "progress": {
+      "doneOfTotal": "{{done}} of {{total}} completed",
+      "barLabel": "Course completion",
+      "stepperLabel": "Progression stages",
+      "stage": {
+        "setup": "Setup",
+        "build": "Build",
+        "ship": "Ship"
+      },
+      "allComplete": "All lessons completed. Gold unlocked!",
+      "signInToTrack": "Sign in to track your progress",
+      "resumeKicker": "Resume",
+      "resumeCta": "Continue",
+      "skip": "Skip",
+      "tocTitle": "Curriculum",
+      "moduleComplete": "Module completed",
+      "stateDone": "Completed",
+      "stateCurrent": "Current lesson",
+      "stateLocked": "Locked",
+      "markComplete": "Mark complete",
+      "completed": "Completed",
+      "markedDone": "Lesson marked as completed."
+    },
+    "reading": {
+      "onThisPage": "On this page",
+      "updated": "Updated",
+      "supporter": "Supporter",
+      "discuss": "Discuss this lesson",
+      "difficultyLabel": "Difficulty: {{value}} of {{max}}",
+      "discussStart": "Start the discussion",
+      "discussJoin": "Discuss this lesson",
+      "discussSignIn": "Sign in to discuss",
+      "modderCount": "{{count}} modders discussing"
+    },
+    "translations": {
+      "switcherLabel": "Available languages",
+      "availableIn": "Available in",
+      "notYetTranslated": "Not yet translated — viewing in {{language}}.",
+      "availablePrompt": "Also available in {{language}}.",
+      "viewIn": "View in {{language}}",
+      "panelTitle": "Translations",
+      "linkAction": "Link a translation",
+      "linkHint": "Enter the slug of a published item in another language to link them as translations.",
+      "linkLabel": "Target slug",
+      "linkPlaceholder": "target-slug",
+      "linkSubmit": "Link",
+      "linkSuccess": "Translation linked.",
+      "linkError": "Could not link the translation."
+    },
+    "versions": {
+      "openHistory": "History",
+      "dialogTitle": "Version history",
+      "versionLabel": "Version {{version}}",
+      "view": "View",
+      "restore": "Restore",
+      "restoreConfirm": "Restore version {{version}}? Current content will be replaced.",
+      "restored": "Restored to version {{version}}.",
+      "restoreError": "Could not restore this version.",
+      "loadError": "Could not load version history.",
+      "viewError": "Could not load this version.",
+      "backToList": "Back to history",
+      "empty": "No previous versions yet.",
+      "unknownEditor": "Unknown editor"
     }
   },
   "categories": {
@@ -976,5 +1269,31 @@
     "showcase": "쇼케이스",
     "outils-ressources": "도구 및 리소스",
     "discussions": "일반 토론"
+  },
+  "moderation": {
+    "title": "Moderation dashboard",
+    "subtitle": "Your drafts, items awaiting review and recently updated content.",
+    "error": "Could not load the dashboard.",
+    "sections": {
+      "myDrafts": "My drafts",
+      "needsReview": "Needs review",
+      "recentlyUpdated": "Recently updated"
+    },
+    "empty": {
+      "myDrafts": "You have no drafts.",
+      "needsReview": "Nothing awaiting review.",
+      "recentlyUpdated": "Nothing updated recently."
+    },
+    "groups": {
+      "lessons": "Lessons",
+      "topics": "Topics"
+    },
+    "status": {
+      "draft": "Draft",
+      "archived": "Archived"
+    },
+    "actions": {
+      "edit": "Edit"
+    }
   }
 }

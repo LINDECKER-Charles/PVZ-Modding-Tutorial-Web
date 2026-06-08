@@ -1,0 +1,43 @@
+@if (hasSiblings() || showUntranslatedBanner() || uiTranslationLink()) {
+  <div class="ts-wrap">
+
+    @if (hasSiblings()) {
+      <nav class="ts-langs" [attr.aria-label]="'tutorial.translations.switcherLabel' | translate">
+        <span class="ts-langs-label">{{ 'tutorial.translations.availableIn' | translate }}</span>
+        <ul class="ts-lang-list">
+          @for (link of links(); track link.language) {
+            <li>
+              @if (link.active) {
+                <span class="ts-lang ts-lang-active" aria-current="true" lang="{{ link.language }}">
+                  {{ link.label }}
+                </span>
+              } @else {
+                <a class="ts-lang" [routerLink]="link.routerLink" lang="{{ link.language }}">
+                  {{ link.label }}
+                </a>
+              }
+            </li>
+          }
+        </ul>
+      </nav>
+    }
+
+    @if (showUntranslatedBanner()) {
+      <p class="ts-banner ts-banner-warn" role="note">
+        <span class="ts-banner-icon" aria-hidden="true">🌐</span>
+        <span class="ts-banner-text">
+          {{ 'tutorial.translations.notYetTranslated' | translate:{ language: nativeName(contentLanguage()) } }}
+        </span>
+      </p>
+    } @else if (uiTranslationLink(); as uiLink) {
+      <p class="ts-banner ts-banner-prompt" role="note">
+        <span class="ts-banner-text">
+          {{ 'tutorial.translations.availablePrompt' | translate:{ language: nativeName(uiLanguage()) } }}
+        </span>
+        <a class="ts-banner-action" [routerLink]="uiLink">
+          {{ 'tutorial.translations.viewIn' | translate:{ language: nativeName(uiLanguage()) } }}
+        </a>
+      </p>
+    }
+  </div>
+}

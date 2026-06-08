@@ -30,6 +30,20 @@
         </a>
       </li>
 
+      <li>
+        <a routerLink="/search" routerLinkActive="nav-link-active" class="nav-link">
+          {{ 'nav.search' | translate }}
+        </a>
+      </li>
+
+      @if (auth.isModderSignal()) {
+        <li>
+          <a routerLink="/moderation" routerLinkActive="nav-link-active" class="nav-link">
+            {{ 'nav.moderation' | translate }}
+          </a>
+        </li>
+      }
+
       @if (auth.isAdminSignal()) {
         <li>
           <app-nav-menu [label]="'nav.admin' | translate" align="end">
@@ -186,6 +200,22 @@
       {{ 'nav.forum' | translate }}
     </a>
     <a
+      routerLink="/tutorial"
+      routerLinkActive="is-active"
+      class="drawer-link"
+      (click)="closeDrawer()"
+    >
+      {{ 'nav.tutorial' | translate }}
+    </a>
+    <a
+      routerLink="/search"
+      routerLinkActive="is-active"
+      class="drawer-link"
+      (click)="closeDrawer()"
+    >
+      {{ 'nav.search' | translate }}
+    </a>
+    <a
       routerLink="/donation"
       routerLinkActive="is-active"
       class="drawer-link drawer-link-donate"
@@ -193,6 +223,17 @@
     >
       {{ 'nav.support' | translate }}
     </a>
+
+    @if (auth.isModderSignal()) {
+      <a
+        routerLink="/moderation"
+        routerLinkActive="is-active"
+        class="drawer-link"
+        (click)="closeDrawer()"
+      >
+        {{ 'nav.moderation' | translate }}
+      </a>
+    }
 
     @if (auth.isAdminSignal()) {
       <p class="drawer-section">{{ 'nav.administration' | translate }}</p>
