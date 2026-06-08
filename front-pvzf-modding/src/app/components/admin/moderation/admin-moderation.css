@@ -1,0 +1,212 @@
+@import "tailwindcss";
+
+@layer components {
+  .moderation-page {
+    @apply py-4 md:py-6 flex flex-col gap-4;
+  }
+
+  /* ============ Header ============ */
+  .moderation-page .page-header {
+    @apply p-5 md:p-6 flex flex-col lg:flex-row lg:items-end lg:justify-between gap-3;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-xl);
+    background: var(--gradient-panel);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .moderation-page .eyebrow {
+    @apply text-xs uppercase tracking-[0.16em] font-medium;
+    color: var(--ink-muted);
+  }
+
+  .moderation-page h1 {
+    @apply text-2xl md:text-3xl font-semibold mt-2 leading-tight;
+    color: var(--ink-strong);
+  }
+
+  .moderation-page .hero-lead {
+    @apply mt-2 text-sm;
+    color: var(--ink);
+  }
+
+  .btn-compact {
+    @apply px-3 py-1.5 text-xs;
+    min-height: 44px;
+    cursor: pointer;
+  }
+
+  /* ============ State alerts ============ */
+  .moderation-page .state-alert {
+    @apply inline-flex items-center gap-2 px-3 py-2 text-sm;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    background: var(--surface-1);
+    color: var(--ink);
+  }
+
+  .moderation-page .state-alert-danger {
+    border-color: var(--danger-border);
+    background: var(--danger-bg);
+    color: var(--danger);
+  }
+
+  .moderation-page .spinner-inline {
+    @apply inline-block w-4 h-4 rounded-full animate-spin;
+    border: 2px solid var(--border-strong);
+    border-top-color: var(--accent-strong);
+  }
+
+  /* ============ Sections ============ */
+  .moderation-page .panel {
+    @apply p-5 flex flex-col gap-3;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    background: var(--surface-2);
+    box-shadow: var(--shadow-xs);
+  }
+
+  .section-header {
+    @apply flex items-center gap-3 pb-2;
+    border-bottom: 1px solid var(--divider);
+  }
+
+  .section-header h2 {
+    @apply text-lg font-semibold leading-tight;
+    color: var(--ink-strong);
+  }
+
+  .count-badge {
+    @apply inline-flex items-center justify-center px-2.5 py-0.5 text-xs font-semibold;
+    min-width: 1.75rem;
+    border: 1px solid var(--accent-strong);
+    border-radius: var(--radius-pill);
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .section-lead {
+    @apply text-sm;
+    color: var(--ink-muted);
+  }
+
+  .section-empty {
+    @apply text-sm py-2;
+    color: var(--ink-muted);
+  }
+
+  /* ============ Item groups ============ */
+  .item-group {
+    @apply flex flex-col gap-2 mt-2;
+  }
+
+  .group-label {
+    @apply text-[0.7rem] uppercase tracking-[0.12em] font-medium;
+    color: var(--ink-muted);
+  }
+
+  .item-list {
+    @apply flex flex-col gap-2;
+  }
+
+  .queue-item {
+    @apply flex flex-col sm:flex-row sm:items-center gap-3 p-3;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    background: var(--surface-1);
+    transition: border-color var(--duration-base) var(--ease-out);
+  }
+
+  .queue-item:hover {
+    border-color: var(--accent-strong);
+  }
+
+  .item-body {
+    @apply flex items-start gap-3 flex-1 min-w-0;
+  }
+
+  .item-text {
+    @apply flex flex-col gap-1 min-w-0;
+  }
+
+  .item-title {
+    @apply text-sm font-semibold leading-snug;
+    color: var(--ink-strong);
+  }
+
+  .item-excerpt {
+    @apply text-xs leading-snug line-clamp-2;
+    color: var(--ink-muted);
+  }
+
+  .type-tag {
+    @apply inline-flex items-center px-2 py-0.5 text-[0.65rem] font-semibold uppercase tracking-wide w-fit flex-shrink-0;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--border-strong);
+    background: var(--surface-2);
+    color: var(--ink-muted);
+  }
+
+  .type-tag.type-lesson {
+    border-color: var(--info-border);
+    background: var(--info-bg);
+    color: var(--info);
+  }
+
+  .type-tag.type-topic {
+    border-color: var(--accent-strong);
+    background: var(--accent-soft);
+    color: var(--accent);
+  }
+
+  .status-pill {
+    @apply inline-flex items-center px-2.5 py-1 text-xs font-medium w-fit whitespace-nowrap flex-shrink-0;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-pill);
+    background: var(--surface-2);
+    color: var(--ink-muted);
+  }
+
+  .status-pill[data-status="published"] {
+    border-color: var(--success-border);
+    background: var(--success-bg);
+    color: var(--success);
+  }
+
+  .status-pill[data-status="draft"] {
+    border-color: var(--warning-border);
+    background: var(--warning-bg);
+    color: var(--warning);
+  }
+
+  .item-actions {
+    @apply flex items-center gap-2 flex-shrink-0;
+  }
+
+  .item-actions a {
+    text-decoration: none;
+  }
+
+  /* ============ Empty state ============ */
+  .moderation-page .empty-state {
+    @apply p-6 text-center text-sm flex flex-col gap-1;
+    border: 1px dashed var(--border-strong);
+    border-radius: var(--radius-md);
+    background: var(--surface-1);
+    color: var(--ink-muted);
+  }
+
+  .empty-title {
+    @apply text-base font-semibold;
+    color: var(--ink-strong);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .queue-item {
+      transition: none;
+    }
+    .moderation-page .spinner-inline {
+      animation: none;
+    }
+  }
+}

@@ -7,10 +7,11 @@ import {UserModel} from '../../../models/user/user.model';
 import {AdminKpiCard} from './components/admin-kpi-card/admin-kpi-card';
 import {AdminPanel} from './components/admin-panel/admin-panel';
 import {RevealDirective} from '../../../directives/reveal.directive';
+import { LocLinkPipe } from '../../../pipes/loc-link.pipe';
 
 @Component({
   selector: 'app-admin-dashboard',
-  imports: [CommonModule, RouterModule, TranslateModule, AdminKpiCard, AdminPanel, RevealDirective],
+  imports: [CommonModule, RouterModule, TranslateModule, AdminKpiCard, AdminPanel, RevealDirective,  LocLinkPipe],
   templateUrl: './admin-dashboard.html',
   styleUrl: './admin-dashboard.css',
 })

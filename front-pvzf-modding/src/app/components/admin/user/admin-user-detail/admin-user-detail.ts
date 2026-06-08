@@ -11,11 +11,14 @@ import {UserModel} from '../../../../models/user/user.model';
 import {AuditLogEntry} from '../../../../models/audit/audit-log.model';
 import {Role, Roles, canActOn, rank} from '../../../../models/user/roles';
 import {RevealDirective} from '../../../../directives/reveal.directive';
+import {UserContentItem} from '../../../../models/admin/admin-user-content.model';
+import {LanguageService} from '../../../../services/core/language';
+import { LocLinkPipe } from '../../../../pipes/loc-link.pipe';
 
 @Component({
   selector: 'app-admin-user-detail',
   standalone: true,
-  imports: [CommonModule, RouterModule, TranslateModule, RevealDirective],
+  imports: [CommonModule, RouterModule, TranslateModule, RevealDirective,  LocLinkPipe],
   templateUrl: './admin-user-detail.html',
   styleUrl: './admin-user-detail.css'
 })
@@ -32,10 +35,27 @@ export class AdminUserDetail implements OnInit {
 
   private readonly recentActionsLimit = 20;
 
+  // ===== Onglet "Messages" (contenu utilisateur) =====
+  public activeTab: 'details' | 'content' = 'details';
+
+  public content: UserContentItem[] = [];
+  public contentTotal = 0;
+  public contentPage = 1;
+  public readonly contentPageSize = 20;
+  public contentLoading = false;
+  public contentError: string | null = null;
+  public contentLoaded = false;
+
+  /** Clé `${type}:${id}` de l'item en attente de confirmation de suppression. */
+  public pendingDeleteKey: string | null = null;
+  /** Clé `${type}:${id}` de l'item en cours de suppression (requête en vol). */
+  public deletingKey: string | null = null;
+
   private readonly adminRequest = inject(AdminRequest);
   private readonly authService = inject(AuthService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
+  private readonly language = inject(LanguageService);
   private readonly translate = inject(TranslateService);
 
   public ngOnInit(): void {
@@ -154,11 +174,104 @@ export class AdminUserDetail implements OnInit {
     if (!confirmed) return;
 
     this.adminRequest.deleteUser(this.user.email).subscribe({
-      next: () => this.router.navigate(['/admin/users']),
+      next: () => this.router.navigate(['/', this.language.current(), 'admin', 'users']),
       error: (err: HttpErrorResponse) => {
         this.error = this.extractError(err, this.translate.instant('admin.userDetail.errorDelete'));
       }
     });
+  }
+
+  // ===== Onglet Messages =====
+
+  public selectTab(tab: 'details' | 'content'): void {
+    if (this.activeTab === tab) return;
+    this.activeTab = tab;
+    if (tab === 'content' && !this.contentLoaded && this.user?.id != null) {
+      this.loadContent(1);
+    }
+  }
+
+  public get contentTotalPages(): number {
+    return Math.max(1, Math.ceil(this.contentTotal / this.contentPageSize));
+  }
+
+  public get contentRangeFrom(): number {
+    return this.contentTotal === 0 ? 0 : (this.contentPage - 1) * this.contentPageSize + 1;
+  }
+
+  public get contentRangeTo(): number {
+    return Math.min(this.contentPage * this.contentPageSize, this.contentTotal);
+  }
+
+  public itemKey(item: UserContentItem): string {
+    return `${item.type}:${item.id}`;
+  }
+
+  public contentLinkFor(item: UserContentItem): unknown[] | null {
+    const lang = this.language.current();
+    if ((item.type === 'topic' || item.type === 'comment') && item.topicSlug) {
+      return ['/', lang, 'forum', item.topicSlug];
+    }
+    return null;
+  }
+
+  public goToContentPage(target: number): void {
+    const bounded = Math.min(Math.max(1, target), this.contentTotalPages);
+    if (bounded === this.contentPage && this.contentLoaded) return;
+    this.loadContent(bounded);
+  }
+
+  public previousContent(): void { this.goToContentPage(this.contentPage - 1); }
+  public nextContent(): void { this.goToContentPage(this.contentPage + 1); }
+
+  public requestDelete(item: UserContentItem): void {
+    if (item.isDeleted || !this.canModerate) return;
+    this.pendingDeleteKey = this.itemKey(item);
+  }
+
+  public cancelDelete(): void {
+    this.pendingDeleteKey = null;
+  }
+
+  public confirmDelete(item: UserContentItem): void {
+    if (item.isDeleted || !this.canModerate) return;
+    const key = this.itemKey(item);
+    this.deletingKey = key;
+    this.contentError = null;
+
+    this.adminRequest.deleteContent(item.type, item.id)
+      .pipe(finalize(() => {
+        this.deletingKey = null;
+        this.pendingDeleteKey = null;
+      }))
+      .subscribe({
+        next: () => { item.isDeleted = true; },
+        error: (err: HttpErrorResponse) => {
+          this.contentError = this.extractError(err, this.translate.instant('admin.userContent.deleteError'));
+        }
+      });
+  }
+
+  private loadContent(page: number): void {
+    if (this.user?.id == null) return;
+    this.contentLoading = true;
+    this.contentError = null;
+    this.contentPage = page;
+
+    this.adminRequest.getUserContent(this.user.id, page, this.contentPageSize)
+      .pipe(finalize(() => {
+        this.contentLoading = false;
+        this.contentLoaded = true;
+      }))
+      .subscribe({
+        next: (res) => {
+          this.content = res.items;
+          this.contentTotal = res.total;
+        },
+        error: () => {
+          this.contentError = this.translate.instant('admin.userContent.loadError');
+        }
+      });
   }
 
   private extractError(error: HttpErrorResponse, fallback: string): string {

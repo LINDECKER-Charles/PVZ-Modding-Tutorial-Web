@@ -22,7 +22,14 @@
   <section class="users-panel">
     <div class="filters">
       <label class="field search-field">
-        <span class="field-icon" aria-hidden="true">⌕</span>
+        <span class="field-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none"
+               stroke="currentColor" stroke-width="2"
+               stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="7"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+        </span>
         <input
           class="input-admin has-icon"
           type="text"
@@ -99,7 +106,7 @@
             </span>
             <a
               class="btn-secondary btn-compact"
-              routerLink="/admin/user/{{ u.email }}"
+              [routerLink]="('/admin/user/' + u.email) | locLink"
               role="cell"
             >
               {{ 'admin.users.manage' | translate }}
@@ -123,7 +130,7 @@
               >
                 {{ (u.isVerified ? 'admin.users.verified' : 'admin.users.unverified') | translate }}
               </span>
-              <a class="btn-secondary btn-compact" routerLink="/admin/user/{{ u.email }}">{{ 'admin.users.manage' | translate }}</a>
+              <a class="btn-secondary btn-compact" [routerLink]="('/admin/user/' + u.email) | locLink">{{ 'admin.users.manage' | translate }}</a>
             </div>
           </article>
         }

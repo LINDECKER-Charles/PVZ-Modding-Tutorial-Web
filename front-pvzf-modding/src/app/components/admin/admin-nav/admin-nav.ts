@@ -3,6 +3,8 @@ import {CommonModule} from '@angular/common';
 import {Router} from '@angular/router';
 import {TranslateModule} from '@ngx-translate/core';
 import { siteConfig } from '../../../site.config';
+import { LanguageService } from '../../../services/core/language';
+import { localizeCommands } from '../../../pipes/loc-link.pipe';
 
 @Component({
   selector: 'app-admin-nav',
@@ -15,6 +17,7 @@ export class AdminNav {
   protected readonly appName = siteConfig.name;
 
   private readonly router = inject(Router);
+  private readonly language = inject(LanguageService);
 
   public toggleMenu(): void {
     this.isOpen = !this.isOpen;
@@ -25,17 +28,24 @@ export class AdminNav {
   }
 
   public navigateTo(path: string): void {
-    this.router.navigate([path]);
+    this.router.navigate(localizeCommands(path, this.language.current()) as unknown[]);
     this.closeMenu();
   }
 
   public isActive(path: string): boolean {
-    const url = this.router.url;
+    // L'URL courante est préfixée (`/<lang>/admin/...`) : on compare sans le préfixe.
+    const url = this.stripLang(this.router.url);
     if (path === '/admin/users') {
       return url === '/admin/users'
         || url.startsWith('/admin/users/')
         || url.startsWith('/admin/user/');
     }
     return url === path || url.startsWith(path + '/');
+  }
+
+  private stripLang(url: string): string {
+    const match = /^\/[^/?#]+(\/[^?#]*)?/.exec(url);
+    const rest = match?.[1];
+    return rest ? rest.replace(/[?#].*$/, '') : '/';
   }
 }
