@@ -1,5 +1,7 @@
 # Assets à générer — Site tutoriel de modding *PvZ Fusion*
 
+> 📦 **Déplacé hors racine** — document de **référence** (production d'assets), pas une tâche à exécuter. Conservé ici. Déplacé le 2026-06-08.
+
 > Liste de production des assets graphiques du site. Complète la [charte graphique](./charte-graphique.md).
 > Prompts en **anglais** (meilleurs résultats en génération IA). Style commun à injecter dans chaque prompt :
 

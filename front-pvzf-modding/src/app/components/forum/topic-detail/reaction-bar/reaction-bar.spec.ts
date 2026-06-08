@@ -49,11 +49,11 @@ describe('ReactionBarComponent', () => {
 
     // Les types non renvoyés par l'API restent à zéro mais conservent leur icône.
     const heart = views.find((v) => v.type === 'heart')!;
-    expect(heart.icon).toBe('assets/pvzf/fusion-logo.png');
+    expect(heart.icon).toBe('assets/pvzf/plant.png');
     expect(heart.count).toBe(0);
   });
 
-  it('rend des <img> décoratifs (alt vide) au lieu d’emojis', () => {
+  it("rend des <img> décoratifs (alt vide) au lieu d'emojis", () => {
     component.reactions = [];
     fixture.detectChanges();
 

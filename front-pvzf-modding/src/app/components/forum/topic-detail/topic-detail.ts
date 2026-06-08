@@ -12,7 +12,7 @@ import { DatePipe } from '@angular/common';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
-import { TopicDetail, UserPreview } from '../../../models/forum/forum.model';
+import { TopicDetail, UserPreview, VoteValue } from '../../../models/forum/forum.model';
 import { TopicService } from '../../../services/request/forum/topic.service';
 import { UserRequestService } from '../../../services/request/user/user-request.service';
 import { AuthService } from '../../../services/request/auth.service';
@@ -20,11 +20,14 @@ import { ToastService } from '../../../services/toaster/toast.service';
 import { MarkdownService } from '../../../services/forum/markdown.service';
 import { ReactionBarComponent } from './reaction-bar/reaction-bar';
 import { CommentThreadComponent } from './comment-thread/comment-thread';
+import { TranslationSwitcherComponent } from '../../shared/translation-switcher/translation-switcher';
+import { LocLinkPipe } from '../../../pipes/loc-link.pipe';
+import { LanguageService } from '../../../services/core/language';
 
 @Component({
   selector: 'app-topic-detail',
   standalone: true,
-  imports: [RouterLink, DatePipe, ReactionBarComponent, CommentThreadComponent, TranslateModule],
+  imports: [RouterLink, DatePipe, ReactionBarComponent, CommentThreadComponent, TranslateModule, TranslationSwitcherComponent,  LocLinkPipe],
   templateUrl: './topic-detail.html',
   styleUrl: './topic-detail.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -39,11 +42,19 @@ export class TopicDetailComponent implements OnInit, OnDestroy {
   private readonly toaster = inject(ToastService);
   private readonly cdr = inject(ChangeDetectorRef);
   private readonly translate = inject(TranslateService);
+  private readonly language = inject(LanguageService);
 
   protected readonly topic = signal<TopicDetail | null>(null);
   protected readonly loading = signal<boolean>(true);
   protected readonly notFound = signal<boolean>(false);
   protected readonly mutating = signal<boolean>(false);
+
+  /** État de vote local (optimiste) découplé de l'objet topic rechargé. */
+  protected readonly score = signal<number>(0);
+  protected readonly myVote = signal<VoteValue | null>(null);
+  /** Anti-rebond : empêche les requêtes de vote concurrentes. */
+  protected readonly voting = signal<boolean>(false);
+
   /** Id de l'extrait dont le code vient d'être copié (feedback « Copié »). */
   protected readonly copiedId = signal<number | null>(null);
   /** Message annoncé via `aria-live` après une copie. */
@@ -64,6 +75,11 @@ export class TopicDetailComponent implements OnInit, OnDestroy {
     const t = this.topic();
     return t ? [...t.snippets].sort((a, b) => a.order - b.order) : [];
   });
+
+  /** Le contrôle de vote n'est proposé que sur les questions (type connu). */
+  protected readonly showVote = computed(() => this.topic()?.type === 'question');
+
+  protected readonly isLogged = computed(() => this.auth.isLoggedSignal());
 
   protected readonly isResolved = computed(() => {
     const t = this.topic();
@@ -114,6 +130,8 @@ export class TopicDetailComponent implements OnInit, OnDestroy {
     try {
       const topic = await firstValueFrom(this.topicService.getBySlug(this.slug()));
       this.topic.set(topic);
+      this.score.set(topic.score ?? 0);
+      this.myVote.set(topic.myVote ?? null);
     } catch (error: any) {
       console.error(error);
       if (error?.status === 404) {
@@ -162,6 +180,59 @@ export class TopicDetailComponent implements OnInit, OnDestroy {
     }
   }
 
+  // --- Vote -----------------------------------------------------------------
+
+  /** Redirige l'utilisateur anonyme vers la connexion (retour sur la page courante). */
+  protected goToLogin(): void {
+    void this.router.navigate(['/', this.language.current(), 'login'], {
+      queryParams: { redirect: this.router.url },
+    });
+  }
+
+  /**
+   * Vote optimiste avec rollback. La sémantique de bascule (même valeur =>
+   * annule, opposée => inverse) est appliquée localement puis confirmée par le
+   * back ; en cas d'erreur on restaure l'état précédent.
+   */
+  protected async vote(value: VoteValue): Promise<void> {
+    const t = this.topic();
+    if (!t) return;
+
+    if (!this.isLogged()) {
+      this.goToLogin();
+      return;
+    }
+    if (this.voting()) return;
+
+    const prevVote = this.myVote();
+    const prevScore = this.score();
+
+    const nextVote: VoteValue | null = prevVote === value ? null : value;
+    // Delta = retrait de l'ancien vote + application du nouveau.
+    const nextScore = prevScore - (prevVote ?? 0) + (nextVote ?? 0);
+
+    this.myVote.set(nextVote);
+    this.score.set(nextScore);
+    this.voting.set(true);
+
+    try {
+      const result = await firstValueFrom(this.topicService.vote(t.id, value));
+      const state = result.data;
+      if (state) {
+        this.score.set(state.score);
+        this.myVote.set(state.myVote);
+      }
+    } catch (error: any) {
+      this.myVote.set(prevVote);
+      this.score.set(prevScore);
+      console.error(error);
+      this.toaster.error(error?.error?.message ?? this.translate.instant('forum.topicDetail.errorGeneric'));
+    } finally {
+      this.voting.set(false);
+      this.cdr.markForCheck();
+    }
+  }
+
   // --- Actions --------------------------------------------------------------
 
   protected async publish(): Promise<void> {
@@ -181,7 +252,7 @@ export class TopicDetailComponent implements OnInit, OnDestroy {
       () => this.topicService.delete(t.id),
       this.translate.instant('forum.topicDetail.deleted'),
       async () => {
-        await this.router.navigate(['/forum']);
+        await this.router.navigate(['/', this.language.current(), 'forum']);
       }
     );
   }

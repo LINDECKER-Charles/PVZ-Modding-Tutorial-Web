@@ -25,5 +25,11 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Forum
         Task<ServiceResult> AcceptAnswer(int actorId, string? actorRole, int topicId, int commentId);
 
         Task IncrementView(string slug);
+
+        /// <summary>
+        /// Rattache le topic <paramref name="topicId"/> au groupe de traduction du topic cible
+        /// (créé si besoin). Refuse deux topics de même langue. MODDER+ ou auteur.
+        /// </summary>
+        Task<ServiceResult> LinkTranslation(int actorId, string? actorRole, int topicId, string targetSlug);
     }
 }

@@ -93,7 +93,7 @@ export class MarkdownEditorComponent {
       {
         key: 'question',
         label: this.t.instant('shared.markdownEditor.templateQuestion'),
-        body: '## Contexte\n\n## Ce que j’ai essayé\n\n## Résultat attendu\n',
+        body: "## Contexte\n\n## Ce que j'ai essayé\n\n## Résultat attendu\n",
       },
       {
         key: 'tutorial',

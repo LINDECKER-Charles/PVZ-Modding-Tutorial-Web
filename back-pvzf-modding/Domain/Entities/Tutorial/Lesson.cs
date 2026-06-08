@@ -24,7 +24,10 @@ namespace BoilerplateJWT.Domain.Entities.Tutorial
         [MaxLength(300)]
         public string? Summary { get; set; }
 
-        // Corps en Markdown brut. Pas de MaxLength EF -> colonne text. Limite applicative (cf. §8).
+        // [Déprécié] Corps Markdown legacy mono-champ. Conservé en base pour sécurité après
+        // migration des données vers <see cref="ContentBlocks"/> (Lot B). Ne plus écrire/lire
+        // côté API : la source de vérité est la liste ordonnée de blocs. Colonne text, limite
+        // applicative (cf. §8). Maintenu non-null pour compat schéma ; rempli en interne.
         [Required]
         public required string BodyMarkdown { get; set; }
 
@@ -37,6 +40,17 @@ namespace BoilerplateJWT.Domain.Entities.Tutorial
         // Durée de lecture estimée (min), calculée à l'enregistrement.
         public int? ReadingMinutes { get; set; }
 
+        // Difficulté pédagogique (1 = débutant, 3 = avancé). Null = non renseignée.
+        public int? Difficulty { get; set; }
+
+        // Partagé entre les versions traduites d'un même mini-cours. Voir Module.TranslationGroupId.
+        public Guid? TranslationGroupId { get; set; }
+
+        // Topic de discussion associé (FK -> Topic, SET NULL si le topic est supprimé).
+        // Créé à la demande via POST /lessons/{id}/discussion ; un seul par mini-cours.
+        public int? DiscussionTopicId { get; set; }
+        public Forum.Topic? DiscussionTopic { get; set; }
+
         public int AuthorId { get; set; }
         public User Author { get; set; } = null!;
 
@@ -44,5 +58,11 @@ namespace BoilerplateJWT.Domain.Entities.Tutorial
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 
         public DateTime? UpdatedAt { get; set; }
+
+        /// <summary>Blocs de contenu ordonnés (source de vérité depuis le Lot B).</summary>
+        public ICollection<ContentBlock> ContentBlocks { get; set; } = new List<ContentBlock>();
+
+        /// <summary>Historique des versions (snapshots) du mini-cours, du plus récent au plus ancien.</summary>
+        public ICollection<LessonVersion> Versions { get; set; } = new List<LessonVersion>();
     }
 }

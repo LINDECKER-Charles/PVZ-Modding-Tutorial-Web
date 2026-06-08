@@ -10,13 +10,14 @@ import {TranslateModule, TranslateService} from '@ngx-translate/core';
 import {UserModel} from '../../../../models/user/user.model';
 import {AdminRequest} from '../../../../services/request/admin/admin-request';
 import {RevealDirective} from '../../../../directives/reveal.directive';
+import { LocLinkPipe } from '../../../../pipes/loc-link.pipe';
 
 type RoleFilter = 'ALL' | 'USER' | 'ADMIN' | 'SUPER_ADMIN' | 'BANNED';
 type VerificationFilter = 'ALL' | 'VERIFIED' | 'UNVERIFIED';
 
 @Component({
   selector: 'app-admin-users',
-  imports: [CommonModule, RouterModule, FormsModule, TranslateModule, RevealDirective],
+  imports: [CommonModule, RouterModule, FormsModule, TranslateModule, RevealDirective,  LocLinkPipe],
   templateUrl: './admin-users.html',
   styleUrl: './admin-users.css',
 })

@@ -37,7 +37,7 @@
     </address>
 
     <footer class="about-footer">
-      <a routerLink="/" class="btn-primary">
+      <a [routerLink]="'/' | locLink" class="btn-primary">
         {{ 'about.backHome' | translate }}
       </a>
     </footer>

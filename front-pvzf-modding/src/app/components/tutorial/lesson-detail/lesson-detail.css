@@ -1,7 +1,188 @@
-.lesson {
-  max-width: 760px;
+.lesson-shell {
+  max-width: 1080px;
   margin: 0 auto;
   padding: 2rem 1.25rem 4rem;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 240px;
+  gap: 2.5rem;
+  align-items: start;
+}
+
+.lesson {
+  max-width: 760px;
+  min-width: 0;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ===================== Barre méta ===================== */
+.lesson-meta-bar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.9rem;
+  font-size: 0.85rem;
+  color: var(--ink-muted, #9ca3af);
+}
+
+.meta-author {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.meta-avatar {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  object-fit: cover;
+  background: var(--surface-sunk, rgba(0, 0, 0, 0.06));
+}
+
+.meta-author-name {
+  font-weight: 600;
+  color: var(--ink-strong, inherit);
+}
+
+.meta-role {
+  color: var(--gold-fusion, #e8a317);
+  font-size: 0.95rem;
+  line-height: 1;
+}
+
+.meta-sep { opacity: 0.6; }
+
+.meta-difficulty {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.15rem;
+}
+
+.difficulty-sun {
+  width: 16px;
+  height: 16px;
+  display: block;
+}
+
+.difficulty-sun.is-off {
+  opacity: 0.28;
+  filter: grayscale(0.6);
+}
+
+/* ===================== Badge « terminé » ===================== */
+.badge-done {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  background: var(--accent-soft, rgba(253, 184, 39, 0.2));
+  color: var(--gold-fusion, #b5710f);
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+/* ===================== Rangée d'actions ===================== */
+.lesson-cta-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 2rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--border, #e5e7eb);
+}
+
+.btn-complete {
+  background: var(--accent-strong, #4a8b2c);
+  color: #fff;
+  min-height: 44px;
+}
+
+.btn-discuss {
+  min-height: 44px;
+}
+
+.discuss-count {
+  display: inline-flex;
+  align-items: center;
+  font-size: 0.85rem;
+  color: var(--ink-muted, #9ca3af);
+}
+
+.btn-complete.is-done {
+  background: var(--gold-fusion, #e8a317);
+  color: #fff;
+}
+
+.btn-complete:disabled.is-done {
+  opacity: 1;
+  cursor: default;
+}
+
+/* ===================== Sommaire « Sur cette page » ===================== */
+.lesson-onpage-toc {
+  position: sticky;
+  top: 1.5rem;
+}
+
+.onpage-title {
+  margin: 0 0 0.6rem;
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--ink-muted, #6b7280);
+}
+
+.onpage-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-left: 2px solid var(--border, #e5e7eb);
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+}
+
+.onpage-list a {
+  display: block;
+  padding: 0.3rem 0 0.3rem 0.85rem;
+  margin-left: -2px;
+  border-left: 2px solid transparent;
+  font-size: 0.85rem;
+  line-height: 1.35;
+  text-decoration: none;
+  color: var(--ink-muted, #6b7280);
+}
+
+.onpage-list a:hover,
+.onpage-list a:focus-visible {
+  color: var(--accent, #16a34a);
+  border-left-color: var(--accent, #16a34a);
+}
+
+@media (max-width: 1024px) {
+  .lesson-shell {
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+  }
+  .lesson-onpage-toc {
+    position: static;
+    order: -1;
+    border: 1px solid var(--border, #e5e7eb);
+    border-radius: var(--radius-md, 0.7rem);
+    padding: 0.9rem 1.1rem;
+    background: var(--surface-card, #fff);
+  }
 }
 
 .lesson-state {

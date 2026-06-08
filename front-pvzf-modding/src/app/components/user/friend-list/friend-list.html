@@ -116,7 +116,7 @@
                 </span>
                 <div class="friend-row-left">
                   <div class="friend-row-heading">
-                    <a class="username" [routerLink]="['/profil', friend.slug]">{{ getDisplayName(friend) }}</a>
+                    <a class="username" [routerLink]="(['/profil', friend.slug]) | locLink">{{ getDisplayName(friend) }}</a>
                     <app-supporter-badge [since]="friend.supporterSince"></app-supporter-badge>
                   </div>
                   <span class="email">#{{ friend.slug }}</span>

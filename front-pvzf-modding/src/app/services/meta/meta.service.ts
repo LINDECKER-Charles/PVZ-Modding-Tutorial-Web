@@ -29,6 +29,26 @@ export class MetaService {
     link.setAttribute('href', value);
   }
 
+  /**
+   * Réécrit l'ensemble des `<link rel="alternate" hreflang>` (SEO multilingue).
+   * Purge les balises gérées précédemment puis réémet la liste fournie.
+   */
+  updateAlternates(alternates: { hreflang: string; href: string }[]): void {
+    this.document
+      .querySelectorAll("link[rel='alternate'][data-managed-hreflang]")
+      .forEach((node) => node.remove());
+
+    const head = this.document.head;
+    for (const alt of alternates) {
+      const link = this.document.createElement('link');
+      link.setAttribute('rel', 'alternate');
+      link.setAttribute('hreflang', alt.hreflang);
+      link.setAttribute('href', alt.href);
+      link.setAttribute('data-managed-hreflang', '');
+      head.appendChild(link);
+    }
+  }
+
   updateRobots(value: string): void {
     this.meta.updateTag({ name: 'robots', content: value });
   }

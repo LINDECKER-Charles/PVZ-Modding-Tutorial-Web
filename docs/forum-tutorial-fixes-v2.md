@@ -1,7 +1,7 @@
 # Corrections v2 — Build cassé (Markdown & réactions), remontée des topics, mini-cours en blocs
 
 > Cible : `front-pvzf-modding` (Angular 20, standalone, signals, `@angular/cdk` déjà présent) + `back-pvzf-modding`.
-> Complète : [`forum-ux-fixes.md`](./forum-ux-fixes.md), [`tutorial-system.md`](./tutorial-system.md), [`charte-graphique.md`](./charte-graphique.md).
+> Complète : [`forum-ux-fixes.md`](./forum-ux-fixes.md), [`tutorial-system.md`](archived/tutorial-system.md), [`charte-graphique.md`](./charte-graphique.md).
 > Statut : correctif urgent + évolutions. Dernière maj : 2026-06-08.
 
 ---

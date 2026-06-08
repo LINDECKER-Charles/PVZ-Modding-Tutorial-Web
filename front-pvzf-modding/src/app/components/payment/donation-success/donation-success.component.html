@@ -8,8 +8,8 @@
     <h2>{{ 'payment.success.title' | translate }}</h2>
     <p>{{ 'payment.success.message' | translate }}</p>
     <div class="action-buttons">
-      <a routerLink="/profil" class="btn-primary">{{ 'payment.success.backToProfile' | translate }}</a>
-      <a routerLink="/" class="btn-secondary">{{ 'payment.success.home' | translate }}</a>
+      <a [routerLink]="'/profil' | locLink" class="btn-primary">{{ 'payment.success.backToProfile' | translate }}</a>
+      <a [routerLink]="'/' | locLink" class="btn-secondary">{{ 'payment.success.home' | translate }}</a>
     </div>
   </section>
 </main>

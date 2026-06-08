@@ -30,14 +30,21 @@ namespace BoilerplateJWT.API_Layer.Dtos.Forum
     public record ToggleReactionRequest(ReactionTarget Target, int TargetId, ReactionType Type);
     public enum ReactionTarget { Topic, Comment }
 
+    /// <summary>Vote sur un topic : Value = +1 (up) ou -1 (down).</summary>
+    public record CastVoteRequest(short Value);
+
+    /// <summary>État du vote d'un topic après application : score cumulé + vote de l'appelant.</summary>
+    public record VoteState(int Score, int? MyVote);
+
     public record TopicQuery(
         int Limit = 20, int Offset = 0,
         TopicType? Type = null, string? Category = null, string? Tag = null,
         string? Search = null, string? Author = null,
         TopicSort Sort = TopicSort.Recent,
         bool Mine = false, TopicStatus? Status = null,
-        string? Language = null, bool AllLanguages = false);
-    public enum TopicSort { Recent, Popular, MostCommented }
+        string? Language = null, bool AllLanguages = false,
+        bool HideResolved = false);
+    public enum TopicSort { Recent, Popular, MostCommented, Hot, Top }
 
     // --- Sorties ---
 
@@ -45,7 +52,7 @@ namespace BoilerplateJWT.API_Layer.Dtos.Forum
         int Id, string Slug, string Title, TopicType Type, string? Excerpt,
         UserPreview Author, string? CategoryName, IReadOnlyList<string> Tags,
         int CommentCount, int ReactionCount, bool IsPinned, bool IsLocked,
-        bool IsResolved, DateTime CreatedAt, string Language);
+        bool IsResolved, DateTime CreatedAt, string Language, int Score);
 
     public record TopicDetail(
         int Id, string Slug, string Title, TopicType Type, TopicStatus Status,
@@ -53,7 +60,12 @@ namespace BoilerplateJWT.API_Layer.Dtos.Forum
         IReadOnlyList<string> Tags, IReadOnlyList<CodeSnippetDto> Snippets,
         IReadOnlyList<ReactionSummary> Reactions, int ViewCount,
         bool IsPinned, bool IsLocked, int? AcceptedAnswerId,
-        DateTime CreatedAt, DateTime? UpdatedAt, string Language);
+        DateTime CreatedAt, DateTime? UpdatedAt, string Language,
+        Guid? TranslationGroupId, IReadOnlyList<TopicTranslationLink> Translations,
+        int Score, int? MyVote);
+
+    /// <summary>Autre version publiée d'un même groupe de traduction de topic (hors soi-même).</summary>
+    public record TopicTranslationLink(string Language, string Slug, string Title);
 
     public record CodeSnippetDto(int Id, string? Title, string? FileName, string Language, string Code, int Order);
 

@@ -1,0 +1,158 @@
+:host {
+  display: block;
+}
+
+.co-card {
+  display: flex;
+  gap: 0.9rem;
+  align-items: flex-start;
+  padding: 1rem 1.1rem;
+  border: 2px solid var(--co-border, var(--border-strong));
+  border-left-width: 6px;
+  border-radius: var(--radius-md, 16px);
+  background: var(--co-bg, var(--surface-card));
+  box-shadow: var(--shadow-xs);
+}
+
+/* Mascotte plein cadre (tip / idea / warning / danger / recap). */
+.co-card.co-rich {
+  padding-top: 1.15rem;
+}
+
+/* Compact : pastille + nom + tone sur une ligne, pas de corps. */
+.co-card.co-compact {
+  align-items: center;
+  padding: 0.6rem 0.8rem;
+  border-left-width: 4px;
+}
+
+/* ---- Médias (pastille / mascotte) ---- */
+.co-pastille {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border: 2px solid var(--co-border, var(--border-strong));
+  border-radius: var(--radius-pill, 999px);
+  background: var(--cream);
+  box-shadow: var(--shadow-xs);
+}
+
+.co-card.co-compact .co-pastille {
+  width: 34px;
+  height: 34px;
+}
+
+.co-pastille img {
+  width: 26px;
+  height: 26px;
+  object-fit: contain;
+}
+
+.co-card.co-compact .co-pastille img {
+  width: 20px;
+  height: 20px;
+}
+
+.co-mascot {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: flex-start;
+  justify-content: center;
+  width: 76px;
+}
+
+.co-mascot img {
+  width: 76px;
+  height: auto;
+  object-fit: contain;
+  filter: drop-shadow(0 8px 8px rgba(43, 33, 23, 0.28));
+}
+
+/* ---- Contenu ---- */
+.co-content {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.co-tonebar {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.co-name {
+  font-family: var(--font-head, inherit);
+  font-weight: 800;
+  font-size: 0.95rem;
+  color: var(--co-accent, var(--accent));
+}
+
+.co-tone {
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--ink-muted);
+  padding: 0.1rem 0.5rem;
+  border: 1px solid var(--co-border, var(--border));
+  border-radius: var(--radius-pill, 999px);
+  background: var(--surface-translucent, rgba(255, 255, 255, 0.4));
+}
+
+.co-heading {
+  margin: 0.45rem 0 0.35rem;
+  font-family: var(--font-head, inherit);
+  font-weight: 800;
+  font-size: 1.05rem;
+  line-height: 1.25;
+  color: var(--ink-strong);
+}
+
+.co-body {
+  font-size: 0.95rem;
+  line-height: 1.65;
+  color: var(--ink);
+}
+
+.co-body :first-child {
+  margin-top: 0;
+}
+
+.co-body :last-child {
+  margin-bottom: 0;
+}
+
+/* ---- Variante « célébration » (recap) : fond saturé, ink clair + relief ---- */
+.co-card.co-light .co-name,
+.co-card.co-light .co-heading {
+  color: var(--cream);
+  text-shadow: 0 2px 0 var(--wood-dark);
+}
+
+.co-card.co-light .co-body {
+  color: var(--cream);
+  font-weight: 700;
+}
+
+.co-card.co-light .co-tone {
+  color: var(--wood-dark);
+  background: var(--cream);
+  border-color: var(--outline);
+}
+
+@media (max-width: 520px) {
+  .co-mascot,
+  .co-mascot img {
+    width: 60px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .co-mascot img {
+    filter: none;
+  }
+}

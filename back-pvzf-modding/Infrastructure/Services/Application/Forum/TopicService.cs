@@ -92,6 +92,7 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Forum
             string language = SupportedLanguages.Canonical(req.Language)
                 ?? await ResolveAuthorLanguage(actorId);
 
+            DateTime now = DateTime.UtcNow;
             Topic topic = new()
             {
                 Slug = slug,
@@ -103,7 +104,8 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Forum
                 Language = language,
                 AuthorId = actorId,
                 CategoryId = req.CategoryId,
-                CreatedAt = DateTime.UtcNow
+                CreatedAt = now,
+                LastActivityAt = now
             };
 
             if (req.Snippets != null)
@@ -205,8 +207,11 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Forum
             if (string.IsNullOrWhiteSpace(slug))
                 return null;
 
+            // AsSplitQuery : 3 collections (CodeSnippets, TopicTags, Reactions) en un seul
+            // Include provoquent une explosion cartésienne (snippets × tags × réactions).
             Topic? topic = await _context.Topics
                 .AsNoTracking()
+                .AsSplitQuery()
                 .Include(t => t.Author)
                 .Include(t => t.Category)
                 .Include(t => t.CodeSnippets)
@@ -225,6 +230,20 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Forum
 
             if (topic.Status != TopicStatus.Published && !canSeeUnpublished)
                 return null;
+
+            // Topic soft-deleté : visible uniquement par un modérateur ADMIN+ (lecture de modération).
+            bool isAdmin = Roles.Rank(currentRole) >= Roles.Rank(Roles.Admin);
+            if (topic.IsDeleted && !isAdmin)
+                return null;
+
+            IReadOnlyList<TopicTranslationLink> translations = await GetTopicTranslations(topic.TranslationGroupId, topic.Id);
+
+            int? myVote = null;
+            if (currentUserId.HasValue)
+                myVote = await _context.Votes
+                    .Where(v => v.TopicId == topic.Id && v.UserId == currentUserId.Value)
+                    .Select(v => (int?)v.Value)
+                    .FirstOrDefaultAsync();
 
             return new TopicDetail(
                 topic.Id,
@@ -247,12 +266,17 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Forum
                 topic.AcceptedAnswerId,
                 topic.CreatedAt,
                 topic.UpdatedAt,
-                topic.Language);
+                topic.Language,
+                topic.TranslationGroupId,
+                translations,
+                topic.Score,
+                myVote);
         }
 
         public async Task<PagedResult<TopicListItem>> List(TopicQuery query, int? currentUserId)
         {
-            IQueryable<Topic> q = _context.Topics.AsNoTracking();
+            // Les topics soft-deletés (modération) sont exclus de toute lecture publique.
+            IQueryable<Topic> q = _context.Topics.AsNoTracking().Where(t => !t.IsDeleted);
 
             // « Mes sujets » : l'auteur authentifié peut lister ses brouillons/archivés.
             // Sinon (anonyme ou Mine=false), comportement public inchangé : Published only.
@@ -269,6 +293,11 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Forum
 
             if (query.Type.HasValue)
                 q = q.Where(t => t.Type == query.Type.Value);
+
+            // Masque les questions résolues (réponse acceptée). Sans effet sur les
+            // tutoriels, qui n'ont jamais de réponse acceptée.
+            if (query.HideResolved)
+                q = q.Where(t => t.AcceptedAnswerId == null);
 
             if (!string.IsNullOrWhiteSpace(query.Category))
                 q = q.Where(t => t.Category != null && t.Category.Slug == query.Category);
@@ -298,36 +327,25 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Forum
 
             int total = await q.CountAsync();
 
+            int limit = query.Limit <= 0 ? 20 : query.Limit;
+            int offset = query.Offset < 0 ? 0 : query.Offset;
+
+            if (query.Sort == TopicSort.Hot)
+                return await ListHot(q, total, limit, offset);
+
             IOrderedQueryable<Topic> ordered = q.OrderByDescending(t => t.IsPinned);
             q = query.Sort switch
             {
                 TopicSort.Popular => ordered.ThenByDescending(t => t.Reactions.Count),
                 TopicSort.MostCommented => ordered.ThenByDescending(t => t.Comments.Count),
-                _ => ordered.ThenByDescending(t => t.CreatedAt)
+                TopicSort.Top => ordered.ThenByDescending(t => t.Score).ThenByDescending(t => t.LastActivityAt),
+                _ => ordered.ThenByDescending(t => t.LastActivityAt)
             };
-
-            int limit = query.Limit <= 0 ? 20 : query.Limit;
-            int offset = query.Offset < 0 ? 0 : query.Offset;
 
             List<TopicListItem> items = await q
                 .Skip(offset)
                 .Take(limit)
-                .Select(t => new TopicListItem(
-                    t.Id,
-                    t.Slug,
-                    t.Title,
-                    t.Type,
-                    t.Excerpt,
-                    new UserPreview(t.Author.Id, t.Author.Slug, t.Author.Username, t.Author.PdpPath, t.Author.SupporterSince),
-                    t.Category != null ? t.Category.Name : null,
-                    t.TopicTags.Select(tt => tt.Tag.Name).ToList(),
-                    t.Comments.Count,
-                    t.Reactions.Count,
-                    t.IsPinned,
-                    t.IsLocked,
-                    t.AcceptedAnswerId != null,
-                    t.CreatedAt,
-                    t.Language))
+                .Select(ToListItem)
                 .ToListAsync();
 
             return new PagedResult<TopicListItem>(items, total, limit, offset);
@@ -431,7 +449,144 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Forum
                 .ExecuteUpdateAsync(s => s.SetProperty(t => t.ViewCount, t => t.ViewCount + 1));
         }
 
+        public async Task<ServiceResult> LinkTranslation(int actorId, string? actorRole, int topicId, string targetSlug)
+        {
+            if (actorRole == Roles.Banned)
+                return ServiceResult.Fail("Action non autorisée.");
+
+            Topic? topic = await _context.Topics.FirstOrDefaultAsync(t => t.Id == topicId);
+            if (topic == null)
+                return ServiceResult.Fail("Topic introuvable.");
+
+            if (!CanMutate(topic.AuthorId, actorId, actorRole) &&
+                Roles.Rank(actorRole) < Roles.Rank(Roles.Modder))
+                return ServiceResult.Fail("Action non autorisée.");
+
+            string? slug = targetSlug?.Trim();
+            if (string.IsNullOrEmpty(slug))
+                return ServiceResult.Fail("Slug cible requis.");
+
+            Topic? target = await _context.Topics.FirstOrDefaultAsync(t => t.Slug == slug);
+            if (target == null)
+                return ServiceResult.Fail("Topic cible introuvable.");
+
+            if (target.Id == topic.Id)
+                return ServiceResult.Fail("Un topic ne peut pas être lié à lui-même.");
+
+            if (string.Equals(topic.Language, target.Language, StringComparison.OrdinalIgnoreCase))
+                return ServiceResult.Fail("Impossible de lier deux topics de la même langue.");
+
+            Guid group = target.TranslationGroupId ?? topic.TranslationGroupId ?? Guid.NewGuid();
+            topic.TranslationGroupId = group;
+            target.TranslationGroupId = group;
+            await _context.SaveChangesAsync();
+
+            await _auditLogger.LogAsync("TOPIC_TRANSLATION_LINKED", actorId,
+                $"Topic #{topic.Id} '{topic.Slug}' lié à #{target.Id} '{target.Slug}' (groupe {group}).");
+
+            return ServiceResult.Ok("Traduction liée.");
+        }
+
+        /// <summary>
+        /// Autres topics PUBLIÉS partageant le même groupe de traduction non-null, soi-même exclu.
+        /// Groupe null -> liste vide.
+        /// </summary>
+        private async Task<IReadOnlyList<TopicTranslationLink>> GetTopicTranslations(Guid? groupId, int selfId)
+        {
+            if (groupId is not { } group)
+                return Array.Empty<TopicTranslationLink>();
+
+            return await _context.Topics
+                .AsNoTracking()
+                .Where(t => t.TranslationGroupId == group && t.Id != selfId &&
+                            t.Status == TopicStatus.Published)
+                .Select(t => new TopicTranslationLink(t.Language, t.Slug, t.Title))
+                .ToListAsync();
+        }
+
         // --- Helpers ---
+
+        // Projection partagée Topic -> TopicListItem (traduisible côté base).
+        private static readonly System.Linq.Expressions.Expression<Func<Topic, TopicListItem>> ToListItem =
+            t => new TopicListItem(
+                t.Id,
+                t.Slug,
+                t.Title,
+                t.Type,
+                t.Excerpt,
+                new UserPreview(t.Author.Id, t.Author.Slug, t.Author.Username, t.Author.PdpPath, t.Author.Role, t.Author.SupporterSince),
+                t.Category != null ? t.Category.Name : null,
+                t.TopicTags.Select(tt => tt.Tag.Name).ToList(),
+                t.Comments.Count,
+                t.Reactions.Count,
+                t.IsPinned,
+                t.IsLocked,
+                t.AcceptedAnswerId != null,
+                t.CreatedAt,
+                t.Language,
+                t.Score);
+
+        // Tri « Hot » : score amorti (reactions*2 + comments*3) / (heures_depuis_activité + 2)^1.5,
+        // épinglés toujours en tête. Le score (power, diff de dates) n'est pas fiablement traduisible
+        // en LINQ-to-SQL tous fournisseurs confondus ; on borne donc l'ensemble candidat côté base
+        // (top-N par activité récente, fenêtre = offset+limit plafonnée), puis on score et pagine en
+        // mémoire. La pagination « Hot » étant bornée, la fenêtre couvre largement les pages servies.
+        private const int HotCandidateCap = 500;
+
+        private async Task<PagedResult<TopicListItem>> ListHot(
+            IQueryable<Topic> q, int total, int limit, int offset)
+        {
+            int window = Math.Min(offset + limit, HotCandidateCap);
+
+            var candidates = await q
+                .OrderByDescending(t => t.IsPinned)
+                .ThenByDescending(t => t.LastActivityAt)
+                .Take(window)
+                .Select(t => new HotCandidate(
+                    new TopicListItem(
+                        t.Id,
+                        t.Slug,
+                        t.Title,
+                        t.Type,
+                        t.Excerpt,
+                        new UserPreview(t.Author.Id, t.Author.Slug, t.Author.Username, t.Author.PdpPath, t.Author.Role, t.Author.SupporterSince),
+                        t.Category != null ? t.Category.Name : null,
+                        t.TopicTags.Select(tt => tt.Tag.Name).ToList(),
+                        t.Comments.Count,
+                        t.Reactions.Count,
+                        t.IsPinned,
+                        t.IsLocked,
+                        t.AcceptedAnswerId != null,
+                        t.CreatedAt,
+                        t.Language,
+                        t.Score),
+                    t.IsPinned,
+                    t.LastActivityAt,
+                    t.Reactions.Count,
+                    t.Comments.Count))
+                .ToListAsync();
+
+            DateTime now = DateTime.UtcNow;
+
+            List<TopicListItem> items = candidates
+                .OrderByDescending(c => c.IsPinned)
+                .ThenByDescending(c => HotScore(c.ReactionCount, c.CommentCount, c.LastActivityAt, now))
+                .Skip(offset)
+                .Take(limit)
+                .Select(c => c.Item)
+                .ToList();
+
+            return new PagedResult<TopicListItem>(items, total, limit, offset);
+        }
+
+        private sealed record HotCandidate(
+            TopicListItem Item, bool IsPinned, DateTime LastActivityAt, int ReactionCount, int CommentCount);
+
+        private static double HotScore(int reactionCount, int commentCount, DateTime lastActivityAt, DateTime now)
+        {
+            double hours = Math.Max(0d, (now - lastActivityAt).TotalHours);
+            return (reactionCount * 2 + commentCount * 3) / Math.Pow(hours + 2, 1.5);
+        }
 
         private static bool CanMutate(int authorId, int actorId, string? actorRole) =>
             authorId == actorId || Roles.Rank(actorRole) >= Roles.Rank(Roles.Admin);
@@ -551,6 +706,6 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Forum
                 .ToList();
 
         private static UserPreview ToPreview(Domain.Entities.Users.User user) =>
-            new(user.Id, user.Slug, user.Username, user.PdpPath, user.SupporterSince);
+            new(user.Id, user.Slug, user.Username, user.PdpPath, user.Role, user.SupporterSince);
     }
 }

@@ -19,7 +19,7 @@
       }
     </div>
 
-    <a class="ghost-btn" routerLink="/forum">Retour au forum</a>
+    <a class="ghost-btn" [routerLink]="'/forum' | locLink">Retour au forum</a>
   </header>
 
   <form class="editor-form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
@@ -235,6 +235,60 @@
           </label>
         </section>
 
+        <!-- Traductions liées (MODDER+, édition, tutoriels uniquement) -->
+        @if (isEdit() && isModder() && type() === 'tutorial') {
+          <section class="panel">
+            <div class="panel-title">
+              <h2>{{ 'tutorial.translations.panelTitle' | translate }}</h2>
+              <p class="panel-sub">{{ 'tutorial.translations.linkHint' | translate }}</p>
+            </div>
+
+            @if (translations().length > 0) {
+              <ul class="editor-link-existing">
+                @for (t of translations(); track t.language) {
+                  <li>
+                    <span class="editor-link-lang" lang="{{ t.language }}">{{ nativeName(t.language) }}</span>
+                    <span class="editor-link-slug">{{ t.title }}</span>
+                  </li>
+                }
+              </ul>
+            }
+
+            <button
+              type="button"
+              class="ghost-btn compact-btn"
+              [attr.aria-expanded]="linkPanelOpen()"
+              (click)="toggleLinkPanel()"
+            >
+              {{ 'tutorial.translations.linkAction' | translate }}
+            </button>
+
+            @if (linkPanelOpen()) {
+              <div class="tag-entry editor-link-form">
+                <label class="sr-only" for="topic-link-target">{{ 'tutorial.translations.linkLabel' | translate }}</label>
+                <input
+                  id="topic-link-target"
+                  type="text"
+                  class="text-input"
+                  [value]="linkTargetSlug()"
+                  (input)="onLinkTargetInput($event)"
+                  [placeholder]="'tutorial.translations.linkPlaceholder' | translate"
+                  autocomplete="off"
+                  spellcheck="false"
+                />
+                <button
+                  type="button"
+                  class="ghost-btn compact-btn"
+                  [disabled]="linking() || !linkTargetSlug().trim()"
+                  (click)="linkTranslation()"
+                >
+                  {{ 'tutorial.translations.linkSubmit' | translate }}
+                </button>
+              </div>
+            }
+          </section>
+        }
+
         <!-- Tags -->
         <section class="panel">
           <div class="panel-title">
@@ -282,13 +336,13 @@
         <!-- Publication (création uniquement) -->
         @if (!isEdit()) {
           <section class="panel">
-            <label class="checkbox-field">
-              <input type="checkbox" formControlName="publish" />
-              <span>
-                <strong>Publier maintenant</strong>
-                <span class="field-hint">Décochez pour enregistrer en brouillon.</span>
-              </span>
-            </label>
+            <div class="checkbox-field">
+              <pvz-checkbox
+                formControlName="publish"
+                [label]="'forum.editor.publishNow' | translate"
+              ></pvz-checkbox>
+              <span class="field-hint">{{ 'forum.editor.publishHint' | translate }}</span>
+            </div>
           </section>
         }
 

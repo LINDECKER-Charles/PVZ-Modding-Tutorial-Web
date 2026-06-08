@@ -1,5 +1,5 @@
 <main class="action-shell" appReveal="stagger">
-  <a routerLink="/profil" class="action-back">
+  <a [routerLink]="'/profil' | locLink" class="action-back">
     <span aria-hidden="true">←</span>
     {{ 'profile.editSlug.backToProfile' | translate }}
   </a>
@@ -62,7 +62,7 @@
       </div>
 
       <div class="action-buttons">
-        <a routerLink="/profil" class="btn-secondary">{{ 'common.cancel' | translate }}</a>
+        <a [routerLink]="'/profil' | locLink" class="btn-secondary">{{ 'common.cancel' | translate }}</a>
         <button
           type="submit"
           [disabled]="slugForm.invalid || isLoading || (!!nextAllowedAt && !isAdmin)"

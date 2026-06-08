@@ -1,0 +1,180 @@
+<section class="discovery-shell">
+
+  <header class="discovery-hero">
+    <p class="eyebrow">{{ 'search.eyebrow' | translate }}</p>
+    <h1 class="hero-title">{{ 'search.title' | translate }}</h1>
+    <p class="hero-lead">{{ 'search.subtitle' | translate }}</p>
+  </header>
+
+  <div class="discovery-controls">
+    <div class="search-field">
+      <span class="field-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2" />
+          <path d="M16.5 16.5L21 21" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+        </svg>
+      </span>
+      <label class="sr-only" for="discovery-input">{{ 'search.inputLabel' | translate }}</label>
+      <input
+        id="discovery-input"
+        type="search"
+        class="discovery-input"
+        [placeholder]="'search.placeholder' | translate"
+        autocomplete="off"
+        spellcheck="false"
+        [value]="query()"
+        (input)="onInput($event)"
+      />
+      @if (query().length > 0) {
+        <button
+          type="button"
+          class="clear-btn"
+          (click)="clearQuery()"
+          [attr.aria-label]="'search.clear' | translate"
+        >
+          <span aria-hidden="true">✕</span>
+        </button>
+      }
+    </div>
+
+    <div
+      class="scope-segment"
+      role="radiogroup"
+      [attr.aria-label]="'search.scopeLabel' | translate"
+    >
+      @for (option of scopeOptions; track option.value) {
+        <button
+          type="button"
+          role="radio"
+          class="scope-option"
+          [class.is-active]="scope() === option.value"
+          [attr.aria-checked]="scope() === option.value"
+          (click)="setScope(option.value)"
+        >
+          @if (option.icon) {
+            <img class="scope-icon" src="assets/pvzf/{{ option.icon }}" alt="" aria-hidden="true" />
+          }
+          {{ option.labelKey | translate }}
+        </button>
+      }
+    </div>
+  </div>
+
+  <div class="discovery-status" aria-live="polite">
+    @if (loading()) {
+      <span class="status-line">
+        <span class="spinner" aria-hidden="true"></span>
+        {{ 'common.loading' | translate }}
+      </span>
+    }
+  </div>
+
+  @if (loading()) {
+    <div class="skeleton-grid" aria-busy="true">
+      @for (i of [1, 2, 3, 4]; track i) {
+        <div class="skeleton skeleton-card" aria-hidden="true"></div>
+      }
+    </div>
+  } @else if (hasError()) {
+    <div class="state-card">
+      <img class="state-mascot" src="assets/pvzf/mascotte-warning.png" alt="" aria-hidden="true" />
+      <p class="state-title">{{ 'search.error.title' | translate }}</p>
+      <p class="state-hint">{{ 'search.error.hint' | translate }}</p>
+      <button type="button" class="primary-btn" (click)="retry()">{{ 'common.retry' | translate }}</button>
+    </div>
+  } @else if (!hasQuery()) {
+
+    <!-- Vue découverte : hot strip + nuage de tags -->
+    @if (hotTopics().length > 0) {
+      <section class="discovery-block">
+        <h2 class="block-title">
+          <img class="block-icon" src="assets/pvzf/sun.png" alt="" aria-hidden="true" />
+          {{ 'search.hotTitle' | translate }}
+        </h2>
+        <div class="card-grid">
+          @for (topic of hotTopics(); track trackTopic($index, topic)) {
+            <app-topic-card [topic]="topic" [interactiveTags]="false" />
+          }
+        </div>
+      </section>
+    }
+
+    @if (tags().length > 0) {
+      <section class="discovery-block">
+        <h2 class="block-title">{{ 'search.popularTags' | translate }}</h2>
+        <div class="tag-cloud">
+          @for (tag of tags(); track trackTag($index, tag)) {
+            <button
+              type="button"
+              class="cloud-tag cloud-size-{{ tag.bucket }}"
+              (click)="selectTag(tag.tag)"
+            >
+              <span class="cloud-hash" aria-hidden="true">#</span>{{ tag.tag }}
+              <span class="cloud-count">{{ tag.count }}</span>
+            </button>
+          }
+        </div>
+      </section>
+    }
+
+    @if (hotTopics().length === 0 && tags().length === 0) {
+      <div class="state-card">
+        <img class="state-mascot" src="assets/pvzf/mascotte-idle.png" alt="" aria-hidden="true" />
+        <p class="state-title">{{ 'search.discoverEmpty.title' | translate }}</p>
+        <p class="state-hint">{{ 'search.discoverEmpty.hint' | translate }}</p>
+      </div>
+    }
+
+  } @else if (isEmptyResult()) {
+
+    <!-- Aucun résultat -->
+    <div class="state-card">
+      <img class="state-mascot" src="assets/pvzf/mascotte-thinking.png" alt="" aria-hidden="true" />
+      <p class="state-title">{{ 'search.empty.title' | translate:{ query: query() } }}</p>
+      <p class="state-hint">{{ 'search.empty.hint' | translate }}</p>
+      <a class="primary-btn" [routerLink]="(['/forum', 'new']) | locLink" [queryParams]="askParams()">
+        {{ 'search.empty.ask' | translate }}
+      </a>
+    </div>
+
+  } @else {
+
+    <!-- Résultats -->
+    @if (showLessons()) {
+      <section class="discovery-block">
+        <h2 class="block-title">
+          <img class="block-icon" src="assets/pvzf/book.png" alt="" aria-hidden="true" />
+          {{ 'search.lessonsTitle' | translate }}
+        </h2>
+        <div class="lesson-grid">
+          @for (lesson of lessons(); track trackLesson($index, lesson)) {
+            <a class="lesson-card" [routerLink]="(['/tutorial/lecon', lesson.slug]) | locLink">
+              <span class="lesson-module">{{ lesson.moduleTitle }}</span>
+              <span class="lesson-title">{{ lesson.title }}</span>
+              @if (lesson.readingMinutes) {
+                <span class="lesson-time">
+                  {{ 'search.readingMinutes' | translate:{ count: lesson.readingMinutes } }}
+                </span>
+              }
+            </a>
+          }
+        </div>
+      </section>
+    }
+
+    @if (showTopics()) {
+      <section class="discovery-block">
+        <h2 class="block-title">
+          <img class="block-icon" src="assets/pvzf/panneau.png" alt="" aria-hidden="true" />
+          {{ 'search.topicsTitle' | translate }}
+        </h2>
+        <div class="card-grid">
+          @for (topic of topics(); track trackTopic($index, topic)) {
+            <app-topic-card [topic]="topic" (tagClick)="selectTag($event)" />
+          }
+        </div>
+      </section>
+    }
+
+  }
+</section>

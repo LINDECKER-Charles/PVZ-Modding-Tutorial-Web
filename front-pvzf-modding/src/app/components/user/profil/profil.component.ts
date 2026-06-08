@@ -11,11 +11,12 @@ import { DonationService } from '../../../services/request/payment/donation.serv
 import { DonationType } from '../../../models/payment/donation.model';
 import { finalize } from 'rxjs/operators';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { LocLinkPipe } from '../../../pipes/loc-link.pipe';
 
 @Component({
   selector: 'app-profil',
   standalone: true,
-  imports: [CommonModule, RouterModule, RevealDirective, SupporterBadgeComponent, TranslateModule],
+  imports: [CommonModule, RouterModule, RevealDirective, SupporterBadgeComponent, TranslateModule,  LocLinkPipe],
   templateUrl: './profil.component.html',
   styleUrl: './profil.component.css'
 })

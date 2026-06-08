@@ -8,7 +8,12 @@
     "search": "Buscar",
     "all": "Todos",
     "required": "Obligatorio",
-    "optional": "Opcional"
+    "optional": "Opcional",
+    "role": {
+      "MODDER": "Modder",
+      "ADMIN": "Admin",
+      "SUPER_ADMIN": "Super admin"
+    }
   },
   "nav": {
     "home": "Inicio",
@@ -30,12 +35,48 @@
     "closeMenu": "Cerrar navegación",
     "mobileMenu": "Menú móvil",
     "tutorial": "Tutorial",
+    "search": "Search",
     "themeLight": "Cambiar al tema claro",
-    "themeDark": "Cambiar al tema oscuro"
+    "themeDark": "Cambiar al tema oscuro",
+    "moderation": "Moderation",
+    "searchPlaceholder": "Buscar…",
+    "searchLabel": "Buscar en el sitio"
   },
   "language": {
     "label": "Idioma",
     "select": "Elegir un idioma"
+  },
+  "search": {
+    "eyebrow": "Discovery",
+    "title": "Search everything",
+    "subtitle": "Find lessons, forum topics and popular tags in one place.",
+    "inputLabel": "Search lessons and topics",
+    "placeholder": "Search lessons, topics, tags…",
+    "clear": "Clear search",
+    "scopeLabel": "Filter results by scope",
+    "scope": {
+      "all": "All",
+      "tutorial": "Tutorial",
+      "forum": "Forum"
+    },
+    "hotTitle": "Hot right now",
+    "popularTags": "Popular tags",
+    "lessonsTitle": "Lessons",
+    "topicsTitle": "Topics",
+    "readingMinutes": "{{count}} min read",
+    "discoverEmpty": {
+      "title": "Nothing to show yet",
+      "hint": "Be the first to plant a lesson or a topic."
+    },
+    "empty": {
+      "title": "No results for \"{{query}}\"",
+      "hint": "Try another wording, or ask the community directly.",
+      "ask": "Ask the community"
+    },
+    "error": {
+      "title": "Search failed",
+      "hint": "Unable to run the search right now."
+    }
   },
   "forum": {
     "title": "Temas",
@@ -57,7 +98,8 @@
       "label": "Orden",
       "recent": "Reciente",
       "popular": "Popular",
-      "mostCommented": "Más comentados"
+      "mostCommented": "Más comentados",
+      "hot": "Hot"
     },
     "language": "Idioma",
     "allLanguages": "Todos los idiomas",
@@ -141,13 +183,15 @@
     "anonymous": "Anónimo",
     "pinned": "Fijado",
     "resolved": "Resuelto",
+    "hideResolved": "Ocultar resueltas",
     "stats": {
       "comments": "com.",
       "reactions": "reacc."
     },
     "empty": {
       "title": "Ningún tema",
-      "hint": "Ningún tema coincide con tus filtros."
+      "hint": "Ningún tema coincide con tus filtros.",
+      "subtitle": "Aún no hay nada aquí. ¡Sé el primero en plantar un tema!"
     },
     "error": {
       "title": "Se produjo un error",
@@ -177,7 +221,16 @@
       "type": "Tipo",
       "typeLockedHint": "No se puede cambiar después de la creación.",
       "typeChooseHint": "Elige la naturaleza del tema.",
-      "contentLanguageHint": "El idioma en el que está escrito el contenido."
+      "contentLanguageHint": "El idioma en el que está escrito el contenido.",
+      "publishNow": "Publicar ahora",
+      "publishHint": "Desmarca para guardar como borrador."
+    },
+    "draftsCount": "{count} borradores",
+    "vote": {
+      "label": "Vota esta pregunta",
+      "up": "Voto positivo",
+      "down": "Voto negativo",
+      "score": "Puntuación: {{count}}"
     }
   },
   "auth": {
@@ -449,7 +502,9 @@
       "backHome": "Volver al inicio",
       "eyebrow": "Perfil público",
       "avatarAlt": "{{name}} — perfil público",
-      "memberSince": "Miembro desde el {{date}}"
+      "memberSince": "Miembro desde el {{date}}",
+      "reputation": "Reputation",
+      "reputationLabel": "Reputation: {{count}} points"
     }
   },
   "social": {
@@ -530,7 +585,8 @@
       "userManagement": "Gestión de usuarios",
       "auditLog": "Registro de auditoría",
       "activeSession": "Sesión activa",
-      "devTest": "Prueba dev"
+      "devTest": "Prueba dev",
+      "moderation": "Moderación"
     },
     "users": {
       "eyebrow": "Administración",
@@ -582,6 +638,8 @@
       "deleteAccount": "Eliminar cuenta",
       "promoteAdmin": "Promover a Admin",
       "demoteUser": "Degradar a Usuario",
+      "promoteModder": "Promover a Modder",
+      "revokeModder": "Revocar Modder",
       "forbiddenAction": "No tiene permiso para realizar esta acción.",
       "confirmDelete": "¿Eliminar permanentemente {{email}}? Esta acción no se puede deshacer.",
       "confirmChangeRole": "¿Cambiar el rol a {{role}} para {{email}}?",
@@ -673,6 +731,51 @@
         "switchLabel": "Cambiar el idioma de la interfaz",
         "apiLanguages": "Idiomas de la API"
       }
+    },
+    "moderation": {
+      "eyebrow": "Cola de revisión",
+      "title": "Moderación",
+      "lead": "Contenido pendiente de revisión y borradores del equipo.",
+      "refresh": "Actualizar",
+      "loading": "Cargando la cola de revisión…",
+      "loadError": "No se pudo cargar la cola de moderación.",
+      "emptyTitle": "Nada que revisar",
+      "emptyHint": "No hay contenido pendiente de revisión ni borradores del equipo.",
+      "needsReview": "Por revisar",
+      "needsReviewLead": "Contenido enviado a la espera de la revisión de un administrador.",
+      "teamDrafts": "Borradores del equipo",
+      "teamDraftsLead": "Borradores en curso del equipo.",
+      "sectionEmpty": "Nada aquí.",
+      "lessons": "Lecciones",
+      "topics": "Temas",
+      "typeLesson": "Lección",
+      "typeTopic": "Tema",
+      "view": "Ver",
+      "edit": "Editar"
+    },
+    "userContent": {
+      "tab": "Mensajes",
+      "tabDetails": "Detalles",
+      "tabsAriaLabel": "Secciones del detalle del usuario",
+      "title": "Mensajes",
+      "lead": "Temas y comentarios publicados por este usuario, los más recientes primero.",
+      "loading": "Cargando mensajes…",
+      "loadError": "No se pudo cargar el contenido de este usuario.",
+      "empty": "Este usuario no ha publicado ningún contenido.",
+      "typeTopic": "Tema",
+      "typeComment": "Comentario",
+      "view": "Ver",
+      "delete": "Eliminar",
+      "confirmDelete": "Confirmar",
+      "confirmDeletePrompt": "¿Eliminar este mensaje?",
+      "cancel": "Cancelar",
+      "deleted": "Eliminado",
+      "deleteError": "No se pudo eliminar este contenido.",
+      "rangeInfo": "{{from}}–{{to}} de {{total}}",
+      "pageInfo": "Página {{page}} / {{total}}",
+      "paginationAriaLabel": "Paginación del contenido",
+      "previousPage": "Página anterior",
+      "nextPage": "Página siguiente"
     }
   },
   "payment": {
@@ -794,7 +897,8 @@
       "workshop": "Mi taller",
       "friends": "Mis amigos",
       "createAccount": "Crear mi cuenta",
-      "login": "Iniciar sesión"
+      "login": "Iniciar sesión",
+      "joinDiscord": "Únete a nuestro Discord"
     },
     "ctaRegister": {
       "title": "¿Listo para un nuevo desafío?",
@@ -871,6 +975,31 @@
       "months": "{{count}} mes",
       "years_one": "1 año",
       "years": "{{count}} años"
+    },
+    "codeBlock": {
+      "copy": "Copy",
+      "copied": "Copied",
+      "copiedStatus": "Code copied to clipboard",
+      "copyAriaLabel": "Copy code {{name}}",
+      "codeAriaLabel": "{{lang}} code block",
+      "copyUnsupported": "Clipboard is not available.",
+      "copyFailed": "Copy failed."
+    },
+    "videoEmbed": {
+      "openLink": "Open the video",
+      "unavailable": "Video unavailable."
+    },
+    "media": {
+      "openImage": "Open image {{index}} of {{total}}",
+      "lightboxLabel": "Image viewer",
+      "lightboxClose": "Close",
+      "lightboxPrev": "Previous image",
+      "lightboxNext": "Next image",
+      "lightboxCounter": "Image {{index}} of {{total}}",
+      "compareBefore": "Before",
+      "compareAfter": "After",
+      "compareSlider": "Before / after comparison slider",
+      "compareValueText": "{{after}}% {{afterLabel}}, {{before}}% {{beforeLabel}}"
     }
   },
   "tutorial": {
@@ -896,7 +1025,9 @@
       "errorLoad": "No se puede cargar el plan de estudios.",
       "orderModulesSaved": "Orden de módulos guardado.",
       "orderLessonsSaved": "Orden de lecciones guardado.",
-      "errorReorder": "Reordenación fallida."
+      "errorReorder": "Reordenación fallida.",
+      "blockLibrary": "Block library",
+      "allLanguages": "Todos los idiomas"
     },
     "lesson": {
       "breadcrumbRoot": "Tutorial",
@@ -942,7 +1073,89 @@
       "created": "Lección creada.",
       "deleted": "Lección eliminada.",
       "errorGeneric": "Se ha producido un error.",
-      "errorDelete": "Eliminación fallida."
+      "errorDelete": "Eliminación fallida.",
+      "studioTitle": "Content blocks",
+      "noBlocks": "No block yet. Add one below.",
+      "addBlock": "+ Add block",
+      "dragHandle": "Drag to reorder block",
+      "moveUp": "Move block up",
+      "moveDown": "Move block down",
+      "deleteBlock": "Delete block",
+      "blockMoved": "Block moved to position {{position}}",
+      "blockDeleted": "Block deleted",
+      "blocksInvalid": "Please complete or remove the highlighted blocks.",
+      "blockType": {
+        "markdown": "Markdown",
+        "code": "Code",
+        "video": "Video",
+        "callout": "Callout",
+        "image": "Image",
+        "gallery": "Gallery",
+        "compare": "Before / after"
+      },
+      "blockError": {
+        "markdown": "This block is empty or too long.",
+        "code": "Code is required (and within the size limit).",
+        "video": "A valid video URL and a title are required.",
+        "callout": "Pick a variant and write the callout body.",
+        "image": "An image with alt text is required.",
+        "gallery": "Add at least one image (max 12).",
+        "compare": "Both before and after images are required."
+      },
+      "markdownPlaceholder": "Write this section in Markdown…",
+      "codeLanguage": "Language",
+      "codeFileName": "File name (optional)",
+      "codeFileNamePlaceholder": "e.g. Plugin.cs",
+      "codeContent": "Code",
+      "codePlaceholder": "Paste your code here…",
+      "videoUrl": "Video URL",
+      "videoUrlPlaceholder": "YouTube or Vimeo link",
+      "videoTitle": "Video title",
+      "videoTitlePlaceholder": "Describe the video",
+      "previewShow": "Show preview",
+      "previewHide": "Hide preview",
+      "previewLabel": "Live preview",
+      "calloutPaletteTitle": "Callout blocks",
+      "calloutHeading": "Heading",
+      "calloutHeadingPlaceholder": "Override the default heading (optional)",
+      "calloutBodyPlaceholder": "Write the callout body in Markdown...",
+      "fieldDifficulty": "Difficulty",
+      "difficultyNone": "None",
+      "difficultyEasy": "Easy (1 sun)",
+      "difficultyMedium": "Medium (2 suns)",
+      "difficultyHard": "Hard (3 suns)",
+      "media": {
+        "upload": "Upload",
+        "uploading": "Uploading...",
+        "uploadFailed": "Upload failed.",
+        "url": "Image URL",
+        "urlPlaceholder": "Uploaded path or allowed https URL",
+        "alt": "Alt text",
+        "altPlaceholder": "Describe the image for screen readers",
+        "caption": "Caption",
+        "captionPlaceholder": "Optional caption",
+        "addImage": "Add image",
+        "removeImage": "Remove image",
+        "imageUp": "Move image up",
+        "imageDown": "Move image down",
+        "before": "Before",
+        "after": "After",
+        "label": "Label (optional)",
+        "beforeLabelPlaceholder": "e.g. Before",
+        "afterLabelPlaceholder": "e.g. After"
+      },
+      "openPalette": "Añadir bloque",
+      "paletteTitle": "Biblioteca de bloques",
+      "paletteHint": "Haz clic o arrastra un bloque a la lección.",
+      "collapse": "Contraer bloque",
+      "expand": "Expandir bloque",
+      "family": {
+        "Structure": "Estructura",
+        "Pedagogy": "Pedagogía",
+        "Alert": "Alerta",
+        "Media": "Medios",
+        "Lore": "Lore"
+      }
     },
     "moduleEditor": {
       "backToCurriculum": "← Volver al plan de estudios",
@@ -967,6 +1180,160 @@
       "deleted": "Módulo eliminado.",
       "errorGeneric": "Se ha producido un error.",
       "errorDelete": "Eliminación fallida."
+    },
+    "callout": {
+      "family": {
+        "Structure": "Structure",
+        "Pedagogy": "Pedagogy",
+        "Alert": "Alert",
+        "Lore": "Lore"
+      },
+      "variant": {
+        "objectives": {
+          "name": "Objectives",
+          "tone": "Goal-setting",
+          "heading": "What you'll build",
+          "sample": "By the end of this lesson you'll have a working BepInEx plugin that adds a brand-new fusion to the game."
+        },
+        "prereq": {
+          "name": "Prerequisites",
+          "tone": "Gating",
+          "heading": "Before you start",
+          "sample": "You'll need .NET SDK 6.0, BepInEx 5.4 installed, and a copy of PvZ Fusion V3.5."
+        },
+        "steps": {
+          "name": "Steps",
+          "tone": "Procedure",
+          "heading": "Follow along",
+          "sample": "1. Create the plugin class\n2. Hook `Awake()`\n3. Register your fusion\n4. Build & test."
+        },
+        "tip": {
+          "name": "Pro-tip",
+          "tone": "Shortcut",
+          "heading": "Sunny side up",
+          "sample": "Keep CustomizeLib's hot-reload on -- you'll see fusion changes without restarting the game. Huge time-saver."
+        },
+        "idea": {
+          "name": "Idea",
+          "tone": "Insight",
+          "heading": "Why it works",
+          "sample": "Fusions are just data + sprites. Once you grasp that, every hybrid in the game is yours to remix."
+        },
+        "note": {
+          "name": "Note",
+          "tone": "Reference",
+          "heading": "Good to know",
+          "sample": "`CustomizeLib` reads your config at load time -- restart after editing the JSON manifest."
+        },
+        "example": {
+          "name": "Example",
+          "tone": "Sample",
+          "heading": "In practice",
+          "sample": "Peashooter + Sunflower -> **SunPea**: fires peas that drop sun on impact. Two plants, one hybrid."
+        },
+        "warning": {
+          "name": "Warning",
+          "tone": "Caution",
+          "heading": "Careful now",
+          "sample": "Version mismatch is the #1 crash cause. Confirm BepInEx 5.4.x -- the 6.x preview breaks CustomizeLib."
+        },
+        "danger": {
+          "name": "Danger / Trap",
+          "tone": "Critical",
+          "heading": "Don't let the zombies in",
+          "sample": "Never ship a plugin that writes outside its own folder. It will corrupt saves and the zombies WILL eat your brains."
+        },
+        "lore": {
+          "name": "Lore / Almanac",
+          "tone": "Flavor",
+          "heading": "From the Almanac",
+          "sample": "Fusion was introduced by LanPiaoPiao in 2024 -- 474 hand-drawn hybrids and counting in V3.5."
+        },
+        "recap": {
+          "name": "Recap / Bravo",
+          "tone": "Celebration",
+          "heading": "Fused! On to the next one",
+          "sample": "You built, registered and tested a fusion. That's the whole loop -- every mod from here is a variation on it."
+        }
+      }
+    },
+    "blockLibrary": {
+      "breadcrumb": "< Tutorial",
+      "kicker": "The differentiator",
+      "title": "Pre-built blocks & mascot callouts",
+      "subtitle": "One shared anatomy, eleven flavours. Authors drop these in to make lessons clear, friendly and unmistakably PvZ Fusion.",
+      "density": "Density",
+      "modeRich": "Rich",
+      "modeCompact": "Compact",
+      "useInEditor": "Use in editor ->",
+      "mediaNote": "Media blocks (code & video) are handled as their own block types alongside these callouts in the lesson editor."
+    },
+    "progress": {
+      "doneOfTotal": "{{done}} of {{total}} completed",
+      "barLabel": "Course completion",
+      "stepperLabel": "Progression stages",
+      "stage": {
+        "setup": "Setup",
+        "build": "Build",
+        "ship": "Ship"
+      },
+      "allComplete": "All lessons completed. Gold unlocked!",
+      "signInToTrack": "Sign in to track your progress",
+      "resumeKicker": "Resume",
+      "resumeCta": "Continue",
+      "skip": "Skip",
+      "tocTitle": "Curriculum",
+      "moduleComplete": "Module completed",
+      "stateDone": "Completed",
+      "stateCurrent": "Current lesson",
+      "stateLocked": "Locked",
+      "markComplete": "Mark complete",
+      "completed": "Completed",
+      "markedDone": "Lesson marked as completed."
+    },
+    "reading": {
+      "onThisPage": "On this page",
+      "updated": "Updated",
+      "supporter": "Supporter",
+      "discuss": "Discuss this lesson",
+      "difficultyLabel": "Difficulty: {{value}} of {{max}}",
+      "discussStart": "Start the discussion",
+      "discussJoin": "Discuss this lesson",
+      "discussSignIn": "Sign in to discuss",
+      "modderCount": "{{count}} modders discussing"
+    },
+    "translations": {
+      "switcherLabel": "Available languages",
+      "availableIn": "Available in",
+      "notYetTranslated": "Not yet translated — viewing in {{language}}.",
+      "availablePrompt": "Also available in {{language}}.",
+      "viewIn": "View in {{language}}",
+      "panelTitle": "Translations",
+      "linkAction": "Link a translation",
+      "linkHint": "Enter the slug of a published item in another language to link them as translations.",
+      "linkLabel": "Target slug",
+      "linkPlaceholder": "target-slug",
+      "linkSubmit": "Link",
+      "linkSuccess": "Translation linked.",
+      "linkError": "Could not link the translation.",
+      "currentTag": "idioma actual",
+      "missingHint": "Aún falta una traducción para:",
+      "allCovered": "Todos los idiomas compatibles están cubiertos."
+    },
+    "versions": {
+      "openHistory": "History",
+      "dialogTitle": "Version history",
+      "versionLabel": "Version {{version}}",
+      "view": "View",
+      "restore": "Restore",
+      "restoreConfirm": "Restore version {{version}}? Current content will be replaced.",
+      "restored": "Restored to version {{version}}.",
+      "restoreError": "Could not restore this version.",
+      "loadError": "Could not load version history.",
+      "viewError": "Could not load this version.",
+      "backToList": "Back to history",
+      "empty": "No previous versions yet.",
+      "unknownEditor": "Unknown editor"
     }
   },
   "categories": {
@@ -976,5 +1343,31 @@
     "showcase": "Vitrina",
     "outils-ressources": "Herramientas y recursos",
     "discussions": "Discusiones generales"
+  },
+  "moderation": {
+    "title": "Moderation dashboard",
+    "subtitle": "Your drafts, items awaiting review and recently updated content.",
+    "error": "Could not load the dashboard.",
+    "sections": {
+      "myDrafts": "My drafts",
+      "needsReview": "Needs review",
+      "recentlyUpdated": "Recently updated"
+    },
+    "empty": {
+      "myDrafts": "You have no drafts.",
+      "needsReview": "Nothing awaiting review.",
+      "recentlyUpdated": "Nothing updated recently."
+    },
+    "groups": {
+      "lessons": "Lessons",
+      "topics": "Topics"
+    },
+    "status": {
+      "draft": "Draft",
+      "archived": "Archived"
+    },
+    "actions": {
+      "edit": "Edit"
+    }
   }
 }

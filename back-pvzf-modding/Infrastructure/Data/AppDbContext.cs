@@ -26,12 +26,16 @@ namespace BoilerplateJWT.Infrastructure.Data
         public DbSet<CodeSnippet> CodeSnippets { get; set; }
         public DbSet<Comment> Comments { get; set; }
         public DbSet<Reaction> Reactions { get; set; }
+        public DbSet<Vote> Votes { get; set; }
         public DbSet<Category> Categories { get; set; }
         public DbSet<Tag> Tags { get; set; }
         public DbSet<TopicTag> TopicTags { get; set; }
 
         public DbSet<Module> Modules { get; set; }
         public DbSet<Lesson> Lessons { get; set; }
+        public DbSet<ContentBlock> ContentBlocks { get; set; }
+        public DbSet<LessonProgress> LessonProgresses { get; set; }
+        public DbSet<LessonVersion> LessonVersions { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -186,6 +190,22 @@ namespace BoilerplateJWT.Infrastructure.Data
                 .HasIndex(r => new { r.UserId, r.CommentId, r.Type })
                 .IsUnique().HasFilter("\"CommentId\" IS NOT NULL");
 
+            // --- Vote : up/down sur topic uniquement, score dénormalisé sur Topic ---
+            modelBuilder.Entity<Vote>()
+                .HasOne(v => v.User).WithMany()
+                .HasForeignKey(v => v.UserId).OnDelete(DeleteBehavior.Cascade);
+            modelBuilder.Entity<Vote>()
+                .HasOne(v => v.Topic).WithMany(t => t.Votes)
+                .HasForeignKey(v => v.TopicId).OnDelete(DeleteBehavior.Cascade);
+
+            // Un seul vote par utilisateur et par topic (cible de l'upsert/toggle).
+            modelBuilder.Entity<Vote>()
+                .HasIndex(v => new { v.UserId, v.TopicId })
+                .IsUnique();
+
+            modelBuilder.Entity<Vote>().ToTable(t => t.HasCheckConstraint(
+                "CK_Vote_Value", "\"Value\" IN (-1, 1)"));
+
             // --- TopicTag : clé composite + cascade ---
             modelBuilder.Entity<TopicTag>().HasKey(tt => new { tt.TopicId, tt.TagId });
             modelBuilder.Entity<TopicTag>()
@@ -198,6 +218,14 @@ namespace BoilerplateJWT.Infrastructure.Data
             // Index de listing fréquents. Language en tête : le filtrage par langue est
             // appliqué par défaut sur la liste des topics (cf. spec i18n §4.2).
             modelBuilder.Entity<Topic>().HasIndex(t => new { t.Language, t.Status, t.Type, t.CreatedAt });
+            // Tri par activité récente (« Recent » / fenêtre de candidats « Hot »).
+            modelBuilder.Entity<Topic>()
+                .HasIndex(t => new { t.Status, t.LastActivityAt })
+                .IsDescending(false, true);
+            // Tri « Top » (par score décroissant) sur les topics publiés visibles.
+            modelBuilder.Entity<Topic>()
+                .HasIndex(t => new { t.Status, t.Score })
+                .IsDescending(false, true);
             modelBuilder.Entity<Comment>().HasIndex(c => new { c.TopicId, c.CreatedAt });
 
             // ========================= Tutoriel =========================
@@ -228,9 +256,78 @@ namespace BoilerplateJWT.Infrastructure.Data
                 .HasForeignKey(l => l.AuthorId)
                 .OnDelete(DeleteBehavior.Restrict);
 
+            // --- Lesson : topic de discussion associé (optionnel, SET NULL si le topic part) ---
+            modelBuilder.Entity<Lesson>()
+                .HasOne(l => l.DiscussionTopic).WithMany()
+                .HasForeignKey(l => l.DiscussionTopicId)
+                .OnDelete(DeleteBehavior.SetNull);
+
             // --- Index de listing (cursus par langue ordonné/publié ; lessons d'un module) ---
             modelBuilder.Entity<Module>().HasIndex(m => new { m.Language, m.Status, m.Order });
             modelBuilder.Entity<Lesson>().HasIndex(l => new { l.ModuleId, l.Status, l.Order });
+
+            // --- ContentBlock : blocs ordonnés d'un mini-cours ---
+            modelBuilder.Entity<ContentBlock>().Property(b => b.Type)
+                .HasConversion(new SnakeCaseLowerEnumConverter<ContentBlockType>()).HasMaxLength(20);
+            modelBuilder.Entity<ContentBlock>().Property(b => b.VideoProvider)
+                .HasConversion(new SnakeCaseLowerEnumConverter<VideoProvider>()).HasMaxLength(20);
+
+            modelBuilder.Entity<ContentBlock>().Property(b => b.Language).HasMaxLength(30);
+            modelBuilder.Entity<ContentBlock>().Property(b => b.FileName).HasMaxLength(200);
+            modelBuilder.Entity<ContentBlock>().Property(b => b.VideoUrl).HasMaxLength(500);
+            modelBuilder.Entity<ContentBlock>().Property(b => b.VideoId).HasMaxLength(64);
+            modelBuilder.Entity<ContentBlock>().Property(b => b.VideoTitle).HasMaxLength(200);
+            modelBuilder.Entity<ContentBlock>().Property(b => b.CalloutVariant).HasMaxLength(40);
+            modelBuilder.Entity<ContentBlock>().Property(b => b.Heading).HasMaxLength(200);
+
+            // --- Blocs média (image / gallery / compare) ---
+            modelBuilder.Entity<ContentBlock>().Property(b => b.CompareBeforeUrl).HasMaxLength(500);
+            modelBuilder.Entity<ContentBlock>().Property(b => b.CompareAfterUrl).HasMaxLength(500);
+            modelBuilder.Entity<ContentBlock>().Property(b => b.CompareBeforeLabel).HasMaxLength(120);
+            modelBuilder.Entity<ContentBlock>().Property(b => b.CompareAfterLabel).HasMaxLength(120);
+
+            modelBuilder.Entity<ContentBlock>()
+                .HasOne(b => b.Lesson).WithMany(l => l.ContentBlocks)
+                .HasForeignKey(b => b.LessonId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            modelBuilder.Entity<ContentBlock>().HasIndex(b => new { b.LessonId, b.Order });
+
+            // --- Groupes de traduction (modules déjà géré ; lessons + topics ajoutés) ---
+            modelBuilder.Entity<Lesson>().HasIndex(l => l.TranslationGroupId);
+            modelBuilder.Entity<Topic>().HasIndex(t => t.TranslationGroupId);
+            modelBuilder.Entity<Module>().HasIndex(m => m.TranslationGroupId);
+
+            // --- LessonVersion : snapshots immuables d'un mini-cours ---
+            modelBuilder.Entity<LessonVersion>()
+                .HasOne(v => v.Lesson).WithMany(l => l.Versions)
+                .HasForeignKey(v => v.LessonId)
+                .OnDelete(DeleteBehavior.Cascade);
+            modelBuilder.Entity<LessonVersion>()
+                .HasOne(v => v.Editor).WithMany()
+                .HasForeignKey(v => v.EditorId)
+                .OnDelete(DeleteBehavior.Restrict);
+            modelBuilder.Entity<LessonVersion>()
+                .HasIndex(v => new { v.LessonId, v.VersionNumber })
+                .IsUnique();
+
+            // --- LessonProgress : progression par utilisateur ---
+            modelBuilder.Entity<LessonProgress>().Property(p => p.State)
+                .HasConversion(new SnakeCaseLowerEnumConverter<LessonProgressState>()).HasMaxLength(20);
+
+            modelBuilder.Entity<LessonProgress>()
+                .HasOne(p => p.User).WithMany()
+                .HasForeignKey(p => p.UserId)
+                .OnDelete(DeleteBehavior.Cascade);
+            modelBuilder.Entity<LessonProgress>()
+                .HasOne(p => p.Lesson).WithMany()
+                .HasForeignKey(p => p.LessonId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            // Une seule ligne de progression par couple user/lesson (cible de l'upsert).
+            modelBuilder.Entity<LessonProgress>()
+                .HasIndex(p => new { p.UserId, p.LessonId })
+                .IsUnique();
 
             // --- Seed des catégories de base du forum ---
             modelBuilder.Entity<Category>().HasData(

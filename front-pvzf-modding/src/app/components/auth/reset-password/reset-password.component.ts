@@ -6,11 +6,12 @@ import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { SecurityRequestService } from '../../../services/request/user/security-request.service';
 import { RevealDirective } from '../../../directives/reveal.directive';
 import { PasswordInputComponent } from '../../shared/password-input/password-input.component';
+import { LocLinkPipe } from '../../../pipes/loc-link.pipe';
 
 @Component({
   selector: 'app-reset-password',
   standalone: true,
-  imports: [CommonModule, RouterModule, FormsModule, RevealDirective, PasswordInputComponent, TranslateModule],
+  imports: [CommonModule, RouterModule, FormsModule, RevealDirective, PasswordInputComponent, TranslateModule,  LocLinkPipe],
   templateUrl: './reset-password.component.html',
   styleUrl: './reset-password.component.css'
 })

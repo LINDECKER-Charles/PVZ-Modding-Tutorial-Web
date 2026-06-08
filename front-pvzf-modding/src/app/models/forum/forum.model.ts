@@ -1,6 +1,7 @@
 import { UserPreview, ServiceResult } from '../user/friend.model';
+import { ContentTranslation } from '../tutorial/tutorial.model';
 
-export type { ServiceResult, UserPreview };
+export type { ServiceResult, UserPreview, ContentTranslation };
 
 /** Carrier pour les commandes qui renvoient une donnée (ex: slug du topic créé). */
 export interface ServiceResultData<T> extends ServiceResult {
@@ -13,7 +14,7 @@ export type TopicStatus = 'draft' | 'published' | 'archived';
 export type ReactionType = 'thumbs_up' | 'heart' | 'tada' | 'rocket' | 'eyes' | 'bug';
 export type ReactionTarget = 'topic' | 'comment';
 /** Bindé par nom en query string (insensible à la casse). */
-export type TopicSort = 'Recent' | 'Popular' | 'MostCommented';
+export type TopicSort = 'Recent' | 'Popular' | 'MostCommented' | 'Hot';
 
 // --- DTOs de sortie ---
 export interface CodeSnippetDto {
@@ -48,6 +49,17 @@ export interface TopicListItem {
   createdAt: string;
   /** Code BCP-47 de la langue du contenu. */
   language: string;
+  /** Score net des votes (upvotes - downvotes). */
+  score: number;
+}
+
+/** Valeur d'un vote : +1 (up), -1 (down), ou null (aucun vote de l'utilisateur). */
+export type VoteValue = 1 | -1;
+
+/** Réponse de l'endpoint de vote : score net recalculé + vote courant de l'appelant. */
+export interface VoteResult {
+  score: number;
+  myVote: VoteValue | null;
 }
 
 export interface TopicDetail {
@@ -63,6 +75,10 @@ export interface TopicDetail {
   snippets: CodeSnippetDto[];
   reactions: ReactionSummary[];
   viewCount: number;
+  /** Score net des votes (upvotes - downvotes). */
+  score: number;
+  /** Vote de l'utilisateur courant : +1, -1, ou null s'il n'a pas voté. */
+  myVote: VoteValue | null;
   isPinned: boolean;
   isLocked: boolean;
   acceptedAnswerId?: number | null;
@@ -70,6 +86,10 @@ export interface TopicDetail {
   updatedAt?: string | null;
   /** Code BCP-47 de la langue du contenu. */
   language: string;
+  /** Identifiant du groupe de traductions partagé entre langues (si lié). */
+  translationGroupId?: string;
+  /** Autres variantes publiées du même groupe (self exclu ; vide si aucune). */
+  translations?: ContentTranslation[];
 }
 
 export interface CommentDto {
@@ -163,6 +183,8 @@ export interface TopicQuery {
   language?: string;
   /** Désactive le filtre par langue (vue « toutes langues »). */
   allLanguages?: boolean;
+  /** Masque les questions résolues (avec réponse acceptée). Sans effet sur les tutoriels. */
+  hideResolved?: boolean;
 }
 
 export interface CreateCategoryRequest {

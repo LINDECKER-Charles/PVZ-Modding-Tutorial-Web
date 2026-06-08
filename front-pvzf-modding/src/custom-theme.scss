@@ -33,3 +33,10 @@ body {
   // Reset the user agent margin.
   margin: 0;
 }
+
+// Le thème sombre vit sur `html.dark`, mais `color-scheme` est figé sur `body`
+// ci-dessus : sans cette surcharge les contrôles natifs (panneau des <select>,
+// scrollbars) héritent du `light` et flashent en blanc en mode sombre.
+html.dark body {
+  color-scheme: dark;
+}

@@ -6,11 +6,12 @@ import { UserRequestService } from '../../../services/request/user/user-request.
 import { PublicProfileModel } from '../../../models/user/user.model';
 import { RevealDirective } from '../../../directives/reveal.directive';
 import { SupporterBadgeComponent } from '../../shared/supporter-badge/supporter-badge.component';
+import { LocLinkPipe } from '../../../pipes/loc-link.pipe';
 
 @Component({
   selector: 'app-public-profile',
   standalone: true,
-  imports: [CommonModule, RouterModule, RevealDirective, SupporterBadgeComponent, TranslateModule],
+  imports: [CommonModule, RouterModule, RevealDirective, SupporterBadgeComponent, TranslateModule,  LocLinkPipe],
   templateUrl: './public-profile.component.html',
   styleUrl: './public-profile.component.css'
 })

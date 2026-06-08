@@ -1,0 +1,63 @@
+<article class="topic-row" [class.is-pinned]="topic.isPinned">
+  <div class="topic-row-main">
+    <div class="topic-row-heading">
+      @if (topic.isPinned) {
+        <span class="status-icon status-pinned" [title]="'forum.pinned' | translate" [attr.aria-label]="'forum.pinned' | translate">
+          <img src="assets/pvzf/ruban.png" alt="" aria-hidden="true" width="16" height="16" />
+        </span>
+      }
+      @if (topic.isResolved) {
+        <span class="status-icon status-resolved" [title]="'forum.resolved' | translate" [attr.aria-label]="'forum.resolved' | translate">
+          <img src="assets/pvzf/check.png" alt="" aria-hidden="true" width="14" height="14" />
+        </span>
+      }
+      <span
+        class="type-badge"
+        [class.type-badge-question]="topic.type === 'question'"
+        [class.type-badge-tutorial]="topic.type === 'tutorial'"
+      >
+        {{ 'forum.types.' + topic.type | translate }}
+      </span>
+      <a class="topic-title" [routerLink]="(['/forum', topic.slug]) | locLink">{{ topic.title }}</a>
+    </div>
+
+    @if (topic.excerpt) {
+      <p class="topic-excerpt">{{ topic.excerpt }}</p>
+    }
+
+    <div class="topic-row-meta">
+      <span class="meta-author">{{ authorName(topic.author) }}</span>
+      @if (topic.categoryName) {
+        <span class="meta-sep" aria-hidden="true">·</span>
+        <span class="meta-category">{{ topic.categoryName }}</span>
+      }
+      <span class="meta-sep" aria-hidden="true">·</span>
+      <time class="meta-date" [attr.datetime]="topic.createdAt">
+        {{ topic.createdAt | date:'mediumDate' }}
+      </time>
+    </div>
+
+    @if (topic.tags.length > 0) {
+      <div class="topic-tags">
+        @for (t of topic.tags; track t) {
+          @if (interactiveTags) {
+            <button type="button" class="tag-chip" (click)="onTag(t)">#{{ t }}</button>
+          } @else {
+            <span class="tag-chip tag-chip-static">#{{ t }}</span>
+          }
+        }
+      </div>
+    }
+  </div>
+
+  <div class="topic-row-stats">
+    <span class="stat" [title]="'forum.stats.comments' | translate">
+      <span class="stat-value">{{ topic.commentCount }}</span>
+      <span class="stat-label">{{ 'forum.stats.comments' | translate }}</span>
+    </span>
+    <span class="stat" [title]="'forum.stats.reactions' | translate">
+      <span class="stat-value">{{ topic.reactionCount }}</span>
+      <span class="stat-label">{{ 'forum.stats.reactions' | translate }}</span>
+    </span>
+  </div>
+</article>

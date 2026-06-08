@@ -4,6 +4,8 @@ import { UserModel } from '../../../models/user/user.model';
 import { Role, Roles } from '../../../models/user/roles';
 import { AuditLogPage, AuditLogQuery } from '../../../models/audit/audit-log.model';
 import { AdminUsersFilters, PagedResult } from '../../../models/interface/paged';
+import { AdminModerationQueue } from '../../../models/admin/admin-moderation.model';
+import { UserContentPage, UserContentType } from '../../../models/admin/admin-user-content.model';
 import { Observable } from 'rxjs';
 
 @Injectable({
@@ -67,5 +69,25 @@ export class AdminRequest extends AbstractRequestService {
     params.push(`offset=${query.offset ?? 0}`);
 
     return this.request<AuditLogPage>('GET', `${this.auditLogsUrl}?${params.join('&')}`);
+  }
+
+  /** File de relecture ADMIN : contenu à relire + brouillons d'équipe. */
+  public getModerationQueue(): Observable<AdminModerationQueue> {
+    return this.request<AdminModerationQueue>('GET', `${this.url}/moderation`);
+  }
+
+  /** Contenu (topics + commentaires) d'un utilisateur, plus récent d'abord, paginé. */
+  public getUserContent(
+    userId: number,
+    page: number = 1,
+    pageSize: number = 20
+  ): Observable<UserContentPage> {
+    const params = `page=${page}&pageSize=${pageSize}`;
+    return this.request<UserContentPage>('GET', `${this.url}/users/${userId}/content?${params}`);
+  }
+
+  /** Soft-delete audité d'un contenu (topic ou commentaire). */
+  public deleteContent(type: UserContentType, id: number): Observable<void> {
+    return this.request<void>('DELETE', `${this.url}/content/${type}/${id}`);
   }
 }

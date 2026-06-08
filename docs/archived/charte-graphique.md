@@ -1,5 +1,7 @@
 # Charte graphique — Site tutoriel de modding *PvZ Fusion*
 
+> 📦 **Déplacé hors racine** — document de **référence** (DA / design tokens), pas une tâche à exécuter. Source de vérité pour le design. Déplacé le 2026-06-08.
+
 > Document de référence pour la conception du site. Destiné à être lu et appliqué par **Claude (Design)** pour produire une interface qui colle à fond à la direction artistique de *Plants vs. Zombies: Fusion*.
 >
 > **Version :** 1.0 · **Langue du site :** anglais · **Langue de la charte :** français

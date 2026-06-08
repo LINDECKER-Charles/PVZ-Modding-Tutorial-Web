@@ -5,11 +5,12 @@ import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { SecurityRequestService } from '../../../services/request/user/security-request.service';
 import { UserModel } from '../../../models/user/user.model';
 import { RevealDirective } from '../../../directives/reveal.directive';
+import { LocLinkPipe } from '../../../pipes/loc-link.pipe';
 
 @Component({
   selector: 'app-confirm-email',
   standalone: true,
-  imports: [CommonModule, RouterModule, RevealDirective, TranslateModule],
+  imports: [CommonModule, RouterModule, RevealDirective, TranslateModule,  LocLinkPipe],
   templateUrl: './confirm-email.component.html',
   styleUrl: './confirm-email.component.css'
 })

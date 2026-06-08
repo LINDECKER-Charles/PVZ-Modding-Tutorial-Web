@@ -7,11 +7,12 @@ import { AuthService } from '../../../../services/request/auth.service';
 import { UserRequestService } from '../../../../services/request/user/user-request.service';
 import { RevealDirective } from '../../../../directives/reveal.directive';
 import { PasswordInputComponent } from '../../../shared/password-input/password-input.component';
+import { LocLinkPipe } from '../../../../pipes/loc-link.pipe';
 
 @Component({
   selector: 'app-delete-account',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterModule, RevealDirective, PasswordInputComponent, TranslateModule],
+  imports: [CommonModule, FormsModule, RouterModule, RevealDirective, PasswordInputComponent, TranslateModule,  LocLinkPipe],
   templateUrl: './delete-account.component.html',
   styleUrl: './delete-account.component.css'
 })

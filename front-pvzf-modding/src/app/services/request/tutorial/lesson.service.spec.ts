@@ -44,11 +44,12 @@ describe('LessonService', () => {
   });
 
   it('create POST niché sous le module', () => {
-    service.create(5, { title: 'Cours', bodyMarkdown: 'x', publish: false }).subscribe();
+    const blocks = [{ order: 0, type: 'markdown' as const, markdown: 'x' }];
+    service.create(5, { title: 'Cours', blocks, publish: false }).subscribe();
 
     const req = httpMock.expectOne((r) => r.url.endsWith('/tutorial/modules/5/lessons'));
     expect(req.request.method).toBe('POST');
-    expect(req.request.body).toEqual({ title: 'Cours', bodyMarkdown: 'x', publish: false });
+    expect(req.request.body).toEqual({ title: 'Cours', blocks, publish: false });
     req.flush({ success: true, message: 'ok', data: 'cours' });
   });
 

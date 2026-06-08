@@ -8,12 +8,18 @@
     "search": "Rechercher",
     "all": "Tous",
     "required": "Requis",
-    "optional": "Optionnel"
+    "optional": "Optionnel",
+    "role": {
+      "MODDER": "Moddeur",
+      "ADMIN": "Admin",
+      "SUPER_ADMIN": "Super admin"
+    }
   },
   "nav": {
     "home": "Accueil",
     "forum": "Forum",
     "tutorial": "Tutoriel",
+    "search": "Recherche",
     "themeLight": "Activer le thème clair",
     "themeDark": "Activer le thème sombre",
     "login": "Connexion",
@@ -31,11 +37,46 @@
     "authentication": "Authentification",
     "openMenu": "Ouvrir la navigation",
     "closeMenu": "Fermer la navigation",
-    "mobileMenu": "Menu mobile"
+    "mobileMenu": "Menu mobile",
+    "moderation": "Modération",
+    "searchPlaceholder": "Rechercher…",
+    "searchLabel": "Rechercher sur le site"
   },
   "language": {
     "label": "Langue",
     "select": "Choisir une langue"
+  },
+  "search": {
+    "eyebrow": "Découverte",
+    "title": "Tout chercher",
+    "subtitle": "Trouvez mini-cours, sujets du forum et tags populaires au même endroit.",
+    "inputLabel": "Rechercher des mini-cours et des sujets",
+    "placeholder": "Rechercher mini-cours, sujets, tags…",
+    "clear": "Effacer la recherche",
+    "scopeLabel": "Filtrer les résultats par périmètre",
+    "scope": {
+      "all": "Tout",
+      "tutorial": "Tutoriel",
+      "forum": "Forum"
+    },
+    "hotTitle": "En ce moment",
+    "popularTags": "Tags populaires",
+    "lessonsTitle": "Mini-cours",
+    "topicsTitle": "Sujets",
+    "readingMinutes": "{{count}} min de lecture",
+    "discoverEmpty": {
+      "title": "Rien à afficher pour l'instant",
+      "hint": "Soyez le premier à planter un mini-cours ou un sujet."
+    },
+    "empty": {
+      "title": "Aucun résultat pour « {{query}} »",
+      "hint": "Essayez une autre formulation, ou posez directement la question à la communauté.",
+      "ask": "Demander à la communauté"
+    },
+    "error": {
+      "title": "La recherche a échoué",
+      "hint": "Impossible de lancer la recherche pour le moment."
+    }
   },
   "forum": {
     "title": "Sujets",
@@ -58,7 +99,8 @@
       "label": "Tri",
       "recent": "Récent",
       "popular": "Populaire",
-      "mostCommented": "Plus commentés"
+      "mostCommented": "Plus commentés",
+      "hot": "Hot"
     },
     "language": "Langue",
     "allLanguages": "Toutes les langues",
@@ -69,13 +111,15 @@
     "anonymous": "Anonyme",
     "pinned": "Épinglé",
     "resolved": "Résolu",
+    "hideResolved": "Masquer les résolues",
     "stats": {
       "comments": "comm.",
       "reactions": "réact."
     },
     "empty": {
       "title": "Aucun sujet",
-      "hint": "Aucun sujet ne correspond à vos filtres."
+      "hint": "Aucun sujet ne correspond à vos filtres.",
+      "subtitle": "Rien ici pour l'instant. Sois le premier à planter un sujet !"
     },
     "error": {
       "title": "Une erreur est survenue",
@@ -105,7 +149,9 @@
       "type": "Type",
       "typeLockedHint": "Non modifiable après création.",
       "typeChooseHint": "Choisissez la nature du sujet.",
-      "contentLanguageHint": "La langue dans laquelle le contenu est rédigé."
+      "contentLanguageHint": "La langue dans laquelle le contenu est rédigé.",
+      "publishNow": "Publier maintenant",
+      "publishHint": "Décochez pour enregistrer en brouillon."
     },
     "topicDetail": {
       "loading": "Chargement du sujet…",
@@ -178,6 +224,13 @@
       "rocket": "Au top",
       "eyes": "Intéressé",
       "bug": "Bug"
+    },
+    "draftsCount": "{count} brouillons",
+    "vote": {
+      "label": "Voter pour cette question",
+      "up": "Voter pour",
+      "down": "Voter contre",
+      "score": "Score : {{count}}"
     }
   },
   "categories": {
@@ -457,7 +510,9 @@
       "backHome": "Retour à l'accueil",
       "eyebrow": "Profil public",
       "avatarAlt": "{{name}} — profil public",
-      "memberSince": "Membre depuis le {{date}}"
+      "memberSince": "Membre depuis le {{date}}",
+      "reputation": "Réputation",
+      "reputationLabel": "Réputation : {{count}} points"
     }
   },
   "social": {
@@ -538,7 +593,8 @@
       "userManagement": "Gestion des utilisateurs",
       "auditLog": "Journal d'audit",
       "activeSession": "Session active",
-      "devTest": "Test dev"
+      "devTest": "Test dev",
+      "moderation": "Modération"
     },
     "users": {
       "eyebrow": "Administration",
@@ -590,6 +646,8 @@
       "deleteAccount": "Supprimer le compte",
       "promoteAdmin": "Promouvoir en Admin",
       "demoteUser": "Rétrograder en Utilisateur",
+      "promoteModder": "Promouvoir Moddeur",
+      "revokeModder": "Retirer le rôle Moddeur",
       "forbiddenAction": "Vous n'avez pas la permission d'effectuer cette action.",
       "confirmDelete": "Supprimer définitivement {{email}} ? Cette action est irréversible.",
       "confirmChangeRole": "Changer le rôle en {{role}} pour {{email}} ?",
@@ -681,6 +739,51 @@
         "switchLabel": "Changer la langue de l'interface",
         "apiLanguages": "Langues de l'API"
       }
+    },
+    "moderation": {
+      "eyebrow": "File de modération",
+      "title": "Modération",
+      "lead": "Contenu en attente de revue et brouillons de l'équipe.",
+      "refresh": "Actualiser",
+      "loading": "Chargement de la file de modération…",
+      "loadError": "Impossible de charger la file de modération.",
+      "emptyTitle": "Rien à examiner",
+      "emptyHint": "Aucun contenu en attente de revue et aucun brouillon de l'équipe.",
+      "needsReview": "À examiner",
+      "needsReviewLead": "Contenu soumis en attente de revue par un administrateur.",
+      "teamDrafts": "Brouillons de l'équipe",
+      "teamDraftsLead": "Brouillons en cours rédigés par l'équipe.",
+      "sectionEmpty": "Rien ici.",
+      "lessons": "Leçons",
+      "topics": "Sujets",
+      "typeLesson": "Leçon",
+      "typeTopic": "Sujet",
+      "view": "Voir",
+      "edit": "Modifier"
+    },
+    "userContent": {
+      "tab": "Messages",
+      "tabDetails": "Détails",
+      "tabsAriaLabel": "Sections du détail de l'utilisateur",
+      "title": "Messages",
+      "lead": "Sujets et commentaires publiés par cet utilisateur, les plus récents en premier.",
+      "loading": "Chargement des messages…",
+      "loadError": "Impossible de charger le contenu de cet utilisateur.",
+      "empty": "Cet utilisateur n'a publié aucun contenu.",
+      "typeTopic": "Sujet",
+      "typeComment": "Commentaire",
+      "view": "Voir",
+      "delete": "Supprimer",
+      "confirmDelete": "Confirmer",
+      "confirmDeletePrompt": "Supprimer ce message ?",
+      "cancel": "Annuler",
+      "deleted": "Supprimé",
+      "deleteError": "Impossible de supprimer ce contenu.",
+      "rangeInfo": "{{from}}–{{to}} sur {{total}}",
+      "pageInfo": "Page {{page}} / {{total}}",
+      "paginationAriaLabel": "Pagination du contenu",
+      "previousPage": "Page précédente",
+      "nextPage": "Page suivante"
     }
   },
   "payment": {
@@ -802,7 +905,8 @@
       "workshop": "Mon atelier",
       "friends": "Mes amis",
       "createAccount": "Créer mon compte",
-      "login": "Se connecter"
+      "login": "Se connecter",
+      "joinDiscord": "Rejoindre notre Discord"
     },
     "ctaRegister": {
       "title": "Prêt à relever un nouveau défi ?",
@@ -879,6 +983,31 @@
       "months": "{{count}} mois",
       "years_one": "1 an",
       "years": "{{count}} ans"
+    },
+    "codeBlock": {
+      "copy": "Copier",
+      "copied": "Copié",
+      "copiedStatus": "Code copié dans le presse-papiers",
+      "copyAriaLabel": "Copier le code {{name}}",
+      "codeAriaLabel": "Bloc de code {{lang}}",
+      "copyUnsupported": "Le presse-papiers n'est pas disponible.",
+      "copyFailed": "La copie a échoué."
+    },
+    "videoEmbed": {
+      "openLink": "Ouvrir la vidéo",
+      "unavailable": "Vidéo indisponible."
+    },
+    "media": {
+      "openImage": "Ouvrir l image {{index}} sur {{total}}",
+      "lightboxLabel": "Visionneuse d images",
+      "lightboxClose": "Fermer",
+      "lightboxPrev": "Image precedente",
+      "lightboxNext": "Image suivante",
+      "lightboxCounter": "Image {{index}} sur {{total}}",
+      "compareBefore": "Avant",
+      "compareAfter": "Apres",
+      "compareSlider": "Curseur de comparaison avant / apres",
+      "compareValueText": "{{after}}% {{afterLabel}}, {{before}}% {{beforeLabel}}"
     }
   },
   "tutorial": {
@@ -904,7 +1033,9 @@
       "errorLoad": "Impossible de charger le cursus.",
       "orderModulesSaved": "Ordre des modules enregistré.",
       "orderLessonsSaved": "Ordre des mini-cours enregistré.",
-      "errorReorder": "Réordonnancement impossible."
+      "errorReorder": "Réordonnancement impossible.",
+      "blockLibrary": "Bibliotheque de blocs",
+      "allLanguages": "Toutes les langues"
     },
     "lesson": {
       "breadcrumbRoot": "Tutoriel",
@@ -950,7 +1081,89 @@
       "created": "Mini-cours créé.",
       "deleted": "Mini-cours supprimé.",
       "errorGeneric": "Une erreur est survenue.",
-      "errorDelete": "Suppression impossible."
+      "errorDelete": "Suppression impossible.",
+      "studioTitle": "Blocs de contenu",
+      "noBlocks": "Aucun bloc pour l'instant. Ajoutez-en un ci-dessous.",
+      "addBlock": "+ Ajouter un bloc",
+      "dragHandle": "Glisser pour réordonner le bloc",
+      "moveUp": "Déplacer le bloc vers le haut",
+      "moveDown": "Déplacer le bloc vers le bas",
+      "deleteBlock": "Supprimer le bloc",
+      "blockMoved": "Bloc déplacé en position {{position}}",
+      "blockDeleted": "Bloc supprimé",
+      "blocksInvalid": "Veuillez compléter ou retirer les blocs en erreur.",
+      "blockType": {
+        "markdown": "Markdown",
+        "code": "Code",
+        "video": "Vidéo",
+        "callout": "Callout",
+        "image": "Image",
+        "gallery": "Galerie",
+        "compare": "Avant / apres"
+      },
+      "blockError": {
+        "markdown": "Ce bloc est vide ou trop long.",
+        "code": "Le code est requis (dans la limite de taille).",
+        "video": "Une URL de vidéo valide et un titre sont requis.",
+        "callout": "Choisissez une variante et redigez le corps du callout.",
+        "image": "Une image avec un texte alternatif est requise.",
+        "gallery": "Ajoutez au moins une image (max 12).",
+        "compare": "Les images avant et apres sont toutes deux requises."
+      },
+      "markdownPlaceholder": "Rédigez cette section en Markdown…",
+      "codeLanguage": "Langage",
+      "codeFileName": "Nom de fichier (optionnel)",
+      "codeFileNamePlaceholder": "ex. Plugin.cs",
+      "codeContent": "Code",
+      "codePlaceholder": "Collez votre code ici…",
+      "videoUrl": "URL de la vidéo",
+      "videoUrlPlaceholder": "Lien YouTube ou Vimeo",
+      "videoTitle": "Titre de la vidéo",
+      "videoTitlePlaceholder": "Décrivez la vidéo",
+      "previewShow": "Afficher l'aperçu",
+      "previewHide": "Masquer l'aperçu",
+      "previewLabel": "Aperçu live",
+      "calloutPaletteTitle": "Blocs callout",
+      "calloutHeading": "Titre",
+      "calloutHeadingPlaceholder": "Remplacer le titre par defaut (optionnel)",
+      "calloutBodyPlaceholder": "Redigez le corps du callout en Markdown...",
+      "fieldDifficulty": "Difficulté",
+      "difficultyNone": "Aucune",
+      "difficultyEasy": "Facile (1 soleil)",
+      "difficultyMedium": "Intermédiaire (2 soleils)",
+      "difficultyHard": "Difficile (3 soleils)",
+      "media": {
+        "upload": "Televerser",
+        "uploading": "Televersement...",
+        "uploadFailed": "Echec du televersement.",
+        "url": "URL de l image",
+        "urlPlaceholder": "Chemin televerse ou URL https autorisee",
+        "alt": "Texte alternatif",
+        "altPlaceholder": "Decrivez l image pour les lecteurs d ecran",
+        "caption": "Legende",
+        "captionPlaceholder": "Legende optionnelle",
+        "addImage": "Ajouter une image",
+        "removeImage": "Supprimer l image",
+        "imageUp": "Monter l image",
+        "imageDown": "Descendre l image",
+        "before": "Avant",
+        "after": "Apres",
+        "label": "Etiquette (optionnel)",
+        "beforeLabelPlaceholder": "ex. Avant",
+        "afterLabelPlaceholder": "ex. Apres"
+      },
+      "openPalette": "Ajouter un bloc",
+      "paletteTitle": "Bibliothèque de blocs",
+      "paletteHint": "Cliquez ou glissez un bloc sur la leçon.",
+      "collapse": "Réduire le bloc",
+      "expand": "Déplier le bloc",
+      "family": {
+        "Structure": "Structure",
+        "Pedagogy": "Pédagogie",
+        "Alert": "Alerte",
+        "Media": "Média",
+        "Lore": "Lore"
+      }
     },
     "moduleEditor": {
       "backToCurriculum": "← Retour au cursus",
@@ -975,6 +1188,186 @@
       "deleted": "Module supprimé.",
       "errorGeneric": "Une erreur est survenue.",
       "errorDelete": "Suppression impossible."
+    },
+    "callout": {
+      "family": {
+        "Structure": "Structure",
+        "Pedagogy": "Pedagogie",
+        "Alert": "Alerte",
+        "Lore": "Lore"
+      },
+      "variant": {
+        "objectives": {
+          "name": "Objectifs",
+          "tone": "Cadrage",
+          "heading": "Ce que vous allez construire",
+          "sample": "A la fin de ce mini-cours, vous aurez un plugin BepInEx fonctionnel qui ajoute une toute nouvelle fusion au jeu."
+        },
+        "prereq": {
+          "name": "Prerequis",
+          "tone": "Conditions",
+          "heading": "Avant de commencer",
+          "sample": "Il vous faut le SDK .NET 6.0, BepInEx 5.4 installe, et une copie de PvZ Fusion V3.5."
+        },
+        "steps": {
+          "name": "Etapes",
+          "tone": "Procedure",
+          "heading": "Suivez le guide",
+          "sample": "1. Creez la classe du plugin\n2. Hookez `Awake()`\n3. Enregistrez votre fusion\n4. Compilez et testez."
+        },
+        "tip": {
+          "name": "Astuce",
+          "tone": "Raccourci",
+          "heading": "Cote soleil",
+          "sample": "Laissez le hot-reload de CustomizeLib actif : vos changements de fusion apparaissent sans relancer le jeu. Gain de temps enorme."
+        },
+        "idea": {
+          "name": "Idee",
+          "tone": "Eclairage",
+          "heading": "Pourquoi ca marche",
+          "sample": "Une fusion, ce sont juste des donnees + des sprites. Une fois compris, chaque hybride du jeu est a vous de remixer."
+        },
+        "note": {
+          "name": "Note",
+          "tone": "Reference",
+          "heading": "Bon a savoir",
+          "sample": "`CustomizeLib` lit votre config au chargement : redemarrez apres avoir edite le manifeste JSON."
+        },
+        "example": {
+          "name": "Exemple",
+          "tone": "Echantillon",
+          "heading": "En pratique",
+          "sample": "Tireur de pois + Tournesol -> **SunPea** : tire des pois qui laissent tomber du soleil a l'impact. Deux plantes, un hybride."
+        },
+        "warning": {
+          "name": "Avertissement",
+          "tone": "Prudence",
+          "heading": "Attention",
+          "sample": "Le mauvais numero de version est la cause de crash n1. Verifiez BepInEx 5.4.x : la preview 6.x casse CustomizeLib."
+        },
+        "danger": {
+          "name": "Danger / Piege",
+          "tone": "Critique",
+          "heading": "Ne laissez pas entrer les zombies",
+          "sample": "Ne publiez jamais un plugin qui ecrit hors de son propre dossier. Il corrompra les sauvegardes et les zombies mangeront VOS cerveaux."
+        },
+        "lore": {
+          "name": "Lore / Almanach",
+          "tone": "Ambiance",
+          "heading": "Extrait de l'Almanach",
+          "sample": "La Fusion a ete introduite par LanPiaoPiao en 2024 : 474 hybrides dessines a la main et ce n'est pas fini en V3.5."
+        },
+        "recap": {
+          "name": "Recap / Bravo",
+          "tone": "Celebration",
+          "heading": "Fusionne ! Au suivant",
+          "sample": "Vous avez construit, enregistre et teste une fusion. C'est toute la boucle : chaque mod a venir en est une variation."
+        }
+      }
+    },
+    "blockLibrary": {
+      "breadcrumb": "< Tutoriel",
+      "kicker": "Le differenciateur",
+      "title": "Blocs prets a l'emploi & callouts mascotte",
+      "subtitle": "Une seule anatomie partagee, onze saveurs. Les auteurs les deposent pour rendre les lecons claires, accueillantes et indeniablement PvZ Fusion.",
+      "density": "Densite",
+      "modeRich": "Riche",
+      "modeCompact": "Compact",
+      "useInEditor": "Utiliser dans l'editeur ->",
+      "mediaNote": "Les blocs Media (code & video) sont geres comme des types de bloc a part entiere, aux cotes de ces callouts dans l'editeur de lecon."
+    },
+    "progress": {
+      "doneOfTotal": "{{done}} sur {{total}} terminés",
+      "barLabel": "Avancement du cursus",
+      "stepperLabel": "Étapes de progression",
+      "stage": {
+        "setup": "Installation",
+        "build": "Construction",
+        "ship": "Publication"
+      },
+      "allComplete": "Tous les mini-cours terminés. Or débloqué !",
+      "signInToTrack": "Connectez-vous pour suivre votre progression",
+      "resumeKicker": "Reprendre",
+      "resumeCta": "Continuer",
+      "skip": "Passer",
+      "tocTitle": "Cursus",
+      "moduleComplete": "Module terminé",
+      "stateDone": "Terminé",
+      "stateCurrent": "Mini-cours en cours",
+      "stateLocked": "Verrouillé",
+      "markComplete": "Marquer terminé",
+      "completed": "Terminé",
+      "markedDone": "Mini-cours marqué comme terminé."
+    },
+    "reading": {
+      "onThisPage": "Sur cette page",
+      "updated": "Mis à jour",
+      "supporter": "Soutien",
+      "discuss": "Discuter ce cours",
+      "difficultyLabel": "Difficulté : {{value}} sur {{max}}",
+      "discussStart": "Lancer la discussion",
+      "discussJoin": "Discuter ce cours",
+      "discussSignIn": "Se connecter pour discuter",
+      "modderCount": "{{count}} moddeurs en discussion"
+    },
+    "translations": {
+      "switcherLabel": "Langues disponibles",
+      "availableIn": "Disponible en",
+      "notYetTranslated": "Pas encore traduit — affiché en {{language}}.",
+      "availablePrompt": "Aussi disponible en {{language}}.",
+      "viewIn": "Voir en {{language}}",
+      "panelTitle": "Traductions",
+      "linkAction": "Lier une traduction",
+      "linkHint": "Saisissez le slug d un contenu publié dans une autre langue pour les lier comme traductions.",
+      "linkLabel": "Slug cible",
+      "linkPlaceholder": "slug-cible",
+      "linkSubmit": "Lier",
+      "linkSuccess": "Traduction liée.",
+      "linkError": "Impossible de lier la traduction.",
+      "currentTag": "langue actuelle",
+      "missingHint": "Traduction encore manquante pour :",
+      "allCovered": "Toutes les langues prises en charge sont couvertes."
+    },
+    "versions": {
+      "openHistory": "Historique",
+      "dialogTitle": "Historique des versions",
+      "versionLabel": "Version {{version}}",
+      "view": "Voir",
+      "restore": "Restaurer",
+      "restoreConfirm": "Restaurer la version {{version}} ? Le contenu actuel sera remplacé.",
+      "restored": "Restauré à la version {{version}}.",
+      "restoreError": "Impossible de restaurer cette version.",
+      "loadError": "Impossible de charger l historique.",
+      "viewError": "Impossible de charger cette version.",
+      "backToList": "Retour à l historique",
+      "empty": "Aucune version antérieure pour l instant.",
+      "unknownEditor": "Éditeur inconnu"
+    }
+  },
+  "moderation": {
+    "title": "Tableau de bord de modération",
+    "subtitle": "Vos brouillons, les contenus à relire et les mises à jour récentes.",
+    "error": "Impossible de charger le tableau de bord.",
+    "sections": {
+      "myDrafts": "Mes brouillons",
+      "needsReview": "À relire",
+      "recentlyUpdated": "Récemment mis à jour"
+    },
+    "empty": {
+      "myDrafts": "Vous n avez aucun brouillon.",
+      "needsReview": "Rien à relire.",
+      "recentlyUpdated": "Rien de récent."
+    },
+    "groups": {
+      "lessons": "Mini-cours",
+      "topics": "Sujets"
+    },
+    "status": {
+      "draft": "Brouillon",
+      "archived": "Archivé"
+    },
+    "actions": {
+      "edit": "Éditer"
     }
   }
 }

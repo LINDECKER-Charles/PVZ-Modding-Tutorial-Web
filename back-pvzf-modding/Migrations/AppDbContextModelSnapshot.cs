@@ -364,6 +364,9 @@ namespace backboilerauth.Migrations
                         .HasMaxLength(280)
                         .HasColumnType("character varying(280)");
 
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("boolean");
+
                     b.Property<bool>("IsLocked")
                         .HasColumnType("boolean");
 
@@ -374,6 +377,12 @@ namespace backboilerauth.Migrations
                         .IsRequired()
                         .HasMaxLength(10)
                         .HasColumnType("character varying(10)");
+
+                    b.Property<DateTime>("LastActivityAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("Score")
+                        .HasColumnType("integer");
 
                     b.Property<string>("Slug")
                         .IsRequired()
@@ -389,6 +398,9 @@ namespace backboilerauth.Migrations
                         .IsRequired()
                         .HasMaxLength(200)
                         .HasColumnType("character varying(200)");
+
+                    b.Property<Guid?>("TranslationGroupId")
+                        .HasColumnType("uuid");
 
                     b.Property<string>("Type")
                         .IsRequired()
@@ -410,6 +422,14 @@ namespace backboilerauth.Migrations
                     b.HasIndex("Slug")
                         .IsUnique();
 
+                    b.HasIndex("TranslationGroupId");
+
+                    b.HasIndex("Status", "LastActivityAt")
+                        .IsDescending(false, true);
+
+                    b.HasIndex("Status", "Score")
+                        .IsDescending(false, true);
+
                     b.HasIndex("Language", "Status", "Type", "CreatedAt");
 
                     b.ToTable("Topics");
@@ -428,6 +448,39 @@ namespace backboilerauth.Migrations
                     b.HasIndex("TagId");
 
                     b.ToTable("TopicTags");
+                });
+
+            modelBuilder.Entity("BoilerplateJWT.Domain.Entities.Forum.Vote", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("TopicId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("integer");
+
+                    b.Property<short>("Value")
+                        .HasColumnType("smallint");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TopicId");
+
+                    b.HasIndex("UserId", "TopicId")
+                        .IsUnique();
+
+                    b.ToTable("Votes", t =>
+                        {
+                            t.HasCheckConstraint("CK_Vote_Value", "\"Value\" IN (-1, 1)");
+                        });
                 });
 
             modelBuilder.Entity("BoilerplateJWT.Domain.Entities.Payments.Donation", b =>
@@ -526,6 +579,89 @@ namespace backboilerauth.Migrations
                     b.ToTable("ProcessedStripeEvents");
                 });
 
+            modelBuilder.Entity("BoilerplateJWT.Domain.Entities.Tutorial.ContentBlock", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("CalloutVariant")
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)");
+
+                    b.Property<string>("Code")
+                        .HasColumnType("text");
+
+                    b.Property<string>("CompareAfterLabel")
+                        .HasMaxLength(120)
+                        .HasColumnType("character varying(120)");
+
+                    b.Property<string>("CompareAfterUrl")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.Property<string>("CompareBeforeLabel")
+                        .HasMaxLength(120)
+                        .HasColumnType("character varying(120)");
+
+                    b.Property<string>("CompareBeforeUrl")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.Property<string>("FileName")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<string>("Heading")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<string>("ImagesJson")
+                        .HasColumnType("text");
+
+                    b.Property<string>("Language")
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)");
+
+                    b.Property<int>("LessonId")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Markdown")
+                        .HasColumnType("text");
+
+                    b.Property<int>("Order")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Type")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.Property<string>("VideoId")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<string>("VideoProvider")
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.Property<string>("VideoTitle")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<string>("VideoUrl")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("LessonId", "Order");
+
+                    b.ToTable("ContentBlocks");
+                });
+
             modelBuilder.Entity("BoilerplateJWT.Domain.Entities.Tutorial.Lesson", b =>
                 {
                     b.Property<int>("Id")
@@ -543,6 +679,12 @@ namespace backboilerauth.Migrations
 
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
+
+                    b.Property<int?>("Difficulty")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("DiscussionTopicId")
+                        .HasColumnType("integer");
 
                     b.Property<int>("ModuleId")
                         .HasColumnType("integer");
@@ -572,6 +714,9 @@ namespace backboilerauth.Migrations
                         .HasMaxLength(160)
                         .HasColumnType("character varying(160)");
 
+                    b.Property<Guid?>("TranslationGroupId")
+                        .HasColumnType("uuid");
+
                     b.Property<DateTime?>("UpdatedAt")
                         .HasColumnType("timestamp with time zone");
 
@@ -579,12 +724,94 @@ namespace backboilerauth.Migrations
 
                     b.HasIndex("AuthorId");
 
+                    b.HasIndex("DiscussionTopicId");
+
                     b.HasIndex("Slug")
                         .IsUnique();
+
+                    b.HasIndex("TranslationGroupId");
 
                     b.HasIndex("ModuleId", "Status", "Order");
 
                     b.ToTable("Lessons");
+                });
+
+            modelBuilder.Entity("BoilerplateJWT.Domain.Entities.Tutorial.LessonProgress", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("LessonId")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("State")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("LessonId");
+
+                    b.HasIndex("UserId", "LessonId")
+                        .IsUnique();
+
+                    b.ToTable("LessonProgresses");
+                });
+
+            modelBuilder.Entity("BoilerplateJWT.Domain.Entities.Tutorial.LessonVersion", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("BlocksJson")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int?>("Difficulty")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("EditorId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("LessonId")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Summary")
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(160)
+                        .HasColumnType("character varying(160)");
+
+                    b.Property<int>("VersionNumber")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("EditorId");
+
+                    b.HasIndex("LessonId", "VersionNumber")
+                        .IsUnique();
+
+                    b.ToTable("LessonVersions");
                 });
 
             modelBuilder.Entity("BoilerplateJWT.Domain.Entities.Tutorial.Module", b =>
@@ -640,6 +867,8 @@ namespace backboilerauth.Migrations
 
                     b.HasIndex("Slug")
                         .IsUnique();
+
+                    b.HasIndex("TranslationGroupId");
 
                     b.HasIndex("Language", "Status", "Order");
 
@@ -917,6 +1146,25 @@ namespace backboilerauth.Migrations
                     b.Navigation("Topic");
                 });
 
+            modelBuilder.Entity("BoilerplateJWT.Domain.Entities.Forum.Vote", b =>
+                {
+                    b.HasOne("BoilerplateJWT.Domain.Entities.Forum.Topic", "Topic")
+                        .WithMany("Votes")
+                        .HasForeignKey("TopicId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("BoilerplateJWT.Domain.Entities.Users.User", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Topic");
+
+                    b.Navigation("User");
+                });
+
             modelBuilder.Entity("BoilerplateJWT.Domain.Entities.Payments.Donation", b =>
                 {
                     b.HasOne("BoilerplateJWT.Domain.Entities.Users.User", "User")
@@ -927,6 +1175,17 @@ namespace backboilerauth.Migrations
                     b.Navigation("User");
                 });
 
+            modelBuilder.Entity("BoilerplateJWT.Domain.Entities.Tutorial.ContentBlock", b =>
+                {
+                    b.HasOne("BoilerplateJWT.Domain.Entities.Tutorial.Lesson", "Lesson")
+                        .WithMany("ContentBlocks")
+                        .HasForeignKey("LessonId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Lesson");
+                });
+
             modelBuilder.Entity("BoilerplateJWT.Domain.Entities.Tutorial.Lesson", b =>
                 {
                     b.HasOne("BoilerplateJWT.Domain.Entities.Users.User", "Author")
@@ -934,6 +1193,11 @@ namespace backboilerauth.Migrations
                         .HasForeignKey("AuthorId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
+
+                    b.HasOne("BoilerplateJWT.Domain.Entities.Forum.Topic", "DiscussionTopic")
+                        .WithMany()
+                        .HasForeignKey("DiscussionTopicId")
+                        .OnDelete(DeleteBehavior.SetNull);
 
                     b.HasOne("BoilerplateJWT.Domain.Entities.Tutorial.Module", "Module")
                         .WithMany("Lessons")
@@ -943,7 +1207,47 @@ namespace backboilerauth.Migrations
 
                     b.Navigation("Author");
 
+                    b.Navigation("DiscussionTopic");
+
                     b.Navigation("Module");
+                });
+
+            modelBuilder.Entity("BoilerplateJWT.Domain.Entities.Tutorial.LessonProgress", b =>
+                {
+                    b.HasOne("BoilerplateJWT.Domain.Entities.Tutorial.Lesson", "Lesson")
+                        .WithMany()
+                        .HasForeignKey("LessonId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("BoilerplateJWT.Domain.Entities.Users.User", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Lesson");
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("BoilerplateJWT.Domain.Entities.Tutorial.LessonVersion", b =>
+                {
+                    b.HasOne("BoilerplateJWT.Domain.Entities.Users.User", "Editor")
+                        .WithMany()
+                        .HasForeignKey("EditorId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("BoilerplateJWT.Domain.Entities.Tutorial.Lesson", "Lesson")
+                        .WithMany("Versions")
+                        .HasForeignKey("LessonId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Editor");
+
+                    b.Navigation("Lesson");
                 });
 
             modelBuilder.Entity("BoilerplateJWT.Domain.Entities.Tutorial.Module", b =>
@@ -1008,6 +1312,15 @@ namespace backboilerauth.Migrations
                     b.Navigation("Reactions");
 
                     b.Navigation("TopicTags");
+
+                    b.Navigation("Votes");
+                });
+
+            modelBuilder.Entity("BoilerplateJWT.Domain.Entities.Tutorial.Lesson", b =>
+                {
+                    b.Navigation("ContentBlocks");
+
+                    b.Navigation("Versions");
                 });
 
             modelBuilder.Entity("BoilerplateJWT.Domain.Entities.Tutorial.Module", b =>

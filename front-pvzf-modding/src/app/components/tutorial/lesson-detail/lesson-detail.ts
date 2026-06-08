@@ -2,26 +2,40 @@ import {
   ChangeDetectionStrategy,
   ChangeDetectorRef,
   Component,
+  ElementRef,
   OnInit,
+  PLATFORM_ID,
   computed,
   inject,
   signal,
+  viewChild,
 } from '@angular/core';
-import { DatePipe } from '@angular/common';
+import { DatePipe, isPlatformBrowser } from '@angular/common';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 
 import { LessonService } from '../../../services/request/tutorial/lesson.service';
+import { ProgressService } from '../../../services/request/tutorial/progress.service';
 import { AuthService } from '../../../services/request/auth.service';
 import { ToastService } from '../../../services/toaster/toast.service';
 import { MarkdownService } from '../../../services/forum/markdown.service';
-import { LessonDetail, UserPreview } from '../../../models/tutorial/tutorial.model';
+import { ContentBlock, LessonDetail, UserPreview } from '../../../models/tutorial/tutorial.model';
+import { BlockRendererComponent } from '../../shared/block-renderer/block-renderer';
+import { RoleBadgeComponent } from '../../shared/role-badge/role-badge.component';
+import { TranslationSwitcherComponent } from '../../shared/translation-switcher/translation-switcher';
+import { LocLinkPipe } from '../../../pipes/loc-link.pipe';
+import { LanguageService } from '../../../services/core/language';
+
+interface TocEntry {
+  id: string;
+  text: string;
+}
 
 @Component({
   selector: 'app-tutorial-lesson-detail',
   standalone: true,
-  imports: [RouterLink, DatePipe, TranslateModule],
+  imports: [RouterLink, DatePipe, TranslateModule, BlockRendererComponent, RoleBadgeComponent, TranslationSwitcherComponent,  LocLinkPipe],
   templateUrl: './lesson-detail.html',
   styleUrl: './lesson-detail.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -32,25 +46,60 @@ export class LessonDetailComponent implements OnInit {
   protected readonly auth = inject(AuthService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
+  private readonly language = inject(LanguageService);
   private readonly lessonService = inject(LessonService);
+  private readonly progressService = inject(ProgressService);
   private readonly toaster = inject(ToastService);
   private readonly cdr = inject(ChangeDetectorRef);
   private readonly translate = inject(TranslateService);
+  private readonly isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
+
+  private readonly bodyRef = viewChild('lessonBody', { read: ElementRef });
 
   protected readonly lesson = signal<LessonDetail | null>(null);
   protected readonly loading = signal<boolean>(true);
   protected readonly notFound = signal<boolean>(false);
   protected readonly mutating = signal<boolean>(false);
+  protected readonly toc = signal<TocEntry[]>([]);
 
   protected readonly isModder = computed(() => this.auth.isModderSignal());
   protected readonly isAdmin = computed(() => this.auth.isAdminSignal());
+  protected readonly isLogged = computed(() => this.auth.isLoggedSignal());
 
-  protected readonly bodyHtml = computed(() => {
+  private readonly progressMap = computed(() => this.progressService.progress());
+
+  protected readonly isDone = computed(() => {
     const l = this.lesson();
-    return l ? this.md.render(l.bodyMarkdown) : '';
+    return l ? this.progressMap().get(l.id) === 'done' : false;
+  });
+
+  /** Blocs ordonnés ; fallback back-compat sur `bodyMarkdown` si aucun bloc. */
+  protected readonly blocks = computed<ContentBlock[]>(() => {
+    const l = this.lesson();
+    if (!l) return [];
+    if (l.contentBlocks?.length) return l.contentBlocks;
+    if (l.bodyMarkdown) {
+      return [{ id: -1, order: 0, type: 'markdown', markdown: l.bodyMarkdown }];
+    }
+    return [];
   });
 
   protected readonly canPublish = computed(() => this.isModder() && this.lesson()?.status !== 'published');
+
+  /** En cours de création/résolution du topic de discussion (anti double-clic). */
+  protected readonly discussing = signal<boolean>(false);
+
+  /** Difficulté normalisée 1..3 ; null si non renseignée (chip omis). */
+  protected readonly difficulty = computed<number | null>(() => {
+    const d = this.lesson()?.difficulty;
+    return d == null ? null : Math.min(3, Math.max(1, d));
+  });
+
+  /** Échelle [1,2,3] pour itérer les soleils en template (plein/creux). */
+  protected readonly difficultyScale = [1, 2, 3] as const;
+
+  /** Nombre de modders discutant la leçon (0 si aucune discussion). */
+  protected readonly modderCount = computed<number>(() => this.lesson()?.discussionModderCount ?? 0);
 
   async ngOnInit(): Promise<void> {
     // Recharge sur changement de slug (navigation précédent/suivant sans démontage).
@@ -63,11 +112,17 @@ export class LessonDetailComponent implements OnInit {
   private async load(slug: string): Promise<void> {
     this.loading.set(true);
     this.notFound.set(false);
+    this.toc.set([]);
 
     try {
       // Le back n'autorise includeDrafts qu'aux MODDER+ ; sinon il est ignoré.
       const lesson = await firstValueFrom(this.lessonService.getBySlug(slug, this.isModder()));
       this.lesson.set(lesson);
+
+      // Progression du module pour refléter l'état « terminé » (connectés uniquement).
+      if (this.isLogged()) {
+        await firstValueFrom(this.progressService.getProgress(lesson.moduleSlug));
+      }
     } catch (error: any) {
       console.error(error);
       if (error?.status === 404) {
@@ -78,12 +133,113 @@ export class LessonDetailComponent implements OnInit {
     } finally {
       this.loading.set(false);
       this.cdr.markForCheck();
+      // Construit le sommaire après le rendu du corps (h2 disponibles dans le DOM).
+      // setTimeout(0) : macrotask exécutée une fois le block-renderer projeté.
+      if (this.isBrowser) {
+        setTimeout(() => this.buildToc(), 0);
+      }
     }
+  }
+
+  /** Scanne les h2 rendus, leur assigne un id slugifié et alimente le sommaire. */
+  private buildToc(): void {
+    const host = this.bodyRef()?.nativeElement as HTMLElement | undefined;
+    if (!host) {
+      this.toc.set([]);
+      return;
+    }
+
+    const headings = Array.from(host.querySelectorAll<HTMLHeadingElement>('h2'));
+    const used = new Set<string>();
+    const entries: TocEntry[] = [];
+
+    for (const h of headings) {
+      const text = (h.textContent ?? '').trim();
+      if (!text) continue;
+      let id = this.slugify(text);
+      if (!id) id = 'section';
+      let unique = id;
+      let n = 2;
+      while (used.has(unique)) unique = `${id}-${n++}`;
+      used.add(unique);
+      h.id = unique;
+      h.setAttribute('tabindex', '-1');
+      entries.push({ id: unique, text });
+    }
+
+    this.toc.set(entries);
+    this.cdr.markForCheck();
+  }
+
+  protected scrollTo(event: Event, id: string): void {
+    event.preventDefault();
+    if (!this.isBrowser) return;
+    const target = document.getElementById(id);
+    if (!target) return;
+
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    target.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
+    target.focus({ preventScroll: true });
+  }
+
+  private slugify(text: string): string {
+    return text
+      .toLowerCase()
+      .normalize('NFD')
+      .replace(/[̀-ͯ]/g, '')
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-+|-+$/g, '');
   }
 
   protected displayName(author?: UserPreview | null): string {
     if (!author) return this.translate.instant('tutorial.lesson.unknownAuthor');
     return author.username?.trim() || author.slug;
+  }
+
+  protected async markComplete(): Promise<void> {
+    const l = this.lesson();
+    if (!l || this.mutating()) return;
+
+    this.mutating.set(true);
+    try {
+      await firstValueFrom(this.progressService.setProgress(l.id, 'done'));
+      this.toaster.success(this.translate.instant('tutorial.progress.markedDone'));
+    } catch (error: any) {
+      console.error(error);
+      this.toaster.error(error?.error?.message ?? this.translate.instant('tutorial.lesson.errorGeneric'));
+    } finally {
+      this.mutating.set(false);
+      this.cdr.markForCheck();
+    }
+  }
+
+  /**
+   * Pont « discuter ce cours » : navigue vers le topic lié s'il existe déjà,
+   * sinon crée la discussion côté back (POST) puis redirige vers /forum/{slug}.
+   * Réservé aux connectés ; les anonymes voient un lien de connexion (template).
+   */
+  protected async discuss(): Promise<void> {
+    const l = this.lesson();
+    if (!l || this.discussing()) return;
+
+    const lang = this.language.current();
+    const existing = l.discussionTopicSlug?.trim();
+    if (existing) {
+      await this.router.navigate(['/', lang, 'forum', existing]);
+      return;
+    }
+
+    this.discussing.set(true);
+    try {
+      const res = await firstValueFrom(this.lessonService.startDiscussion(l.id));
+      await this.router.navigate(['/', lang, 'forum', res.slug]);
+    } catch (error: any) {
+      console.error(error);
+      this.toaster.error(error?.error?.message ?? this.translate.instant('tutorial.lesson.errorGeneric'));
+    } finally {
+      this.discussing.set(false);
+      this.cdr.markForCheck();
+    }
   }
 
   protected async publish(): Promise<void> {
@@ -103,7 +259,7 @@ export class LessonDetailComponent implements OnInit {
       () => this.lessonService.delete(l.id),
       this.translate.instant('tutorial.lesson.deleted'),
       async () => {
-        await this.router.navigate(['/tutorial']);
+        await this.router.navigate(['/', this.language.current(), 'tutorial']);
       },
     );
   }

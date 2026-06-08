@@ -1,5 +1,5 @@
 <main class="admin-user-page" [attr.aria-labelledby]="'admin-user-title'" appReveal="stagger">
-  <a class="back-link" routerLink="/admin/users">
+  <a class="back-link" [routerLink]="'/admin/users' | locLink">
     <span aria-hidden="true">←</span>
     {{ 'admin.userDetail.backToList' | translate }}
   </a>
@@ -10,7 +10,7 @@
       <h1 id="admin-user-title">{{ 'admin.userDetail.title' | translate }}</h1>
       <p class="hero-lead">{{ 'admin.userDetail.lead' | translate }}</p>
     </div>
-    <a class="btn-secondary" routerLink="/admin/users">{{ 'admin.userDetail.usersList' | translate }}</a>
+    <a class="btn-secondary" [routerLink]="'/admin/users' | locLink">{{ 'admin.userDetail.usersList' | translate }}</a>
   </header>
 
   @if (error) {
@@ -30,6 +30,38 @@
   }
 
   @if (!loading && user) {
+    <div class="tabs" role="tablist" [attr.aria-label]="'admin.userContent.tabsAriaLabel' | translate">
+      <button
+        type="button"
+        class="tab"
+        role="tab"
+        id="tab-details"
+        [class.is-active]="activeTab === 'details'"
+        [attr.aria-selected]="activeTab === 'details'"
+        [attr.tabindex]="activeTab === 'details' ? 0 : -1"
+        aria-controls="panel-details"
+        (click)="selectTab('details')"
+      >
+        {{ 'admin.userContent.tabDetails' | translate }}
+      </button>
+      <button
+        type="button"
+        class="tab"
+        role="tab"
+        id="tab-content"
+        [class.is-active]="activeTab === 'content'"
+        [attr.aria-selected]="activeTab === 'content'"
+        [attr.tabindex]="activeTab === 'content' ? 0 : -1"
+        aria-controls="panel-content"
+        (click)="selectTab('content')"
+      >
+        {{ 'admin.userContent.tab' | translate }}
+      </button>
+    </div>
+  }
+
+  @if (!loading && user && activeTab === 'details') {
+    <div id="panel-details" role="tabpanel" aria-labelledby="tab-details">
     <section class="profile-grid">
       <article class="panel profile-panel">
         <img
@@ -88,25 +120,41 @@
             {{ 'admin.userDetail.deleteAccount' | translate }}
           </button>
 
-          @if (isSuperAdmin()) {
-            @if (isTargetUser) {
-              <button
-                class="btn-primary"
-                type="button"
-                (click)="changeRole('ADMIN')"
-              >
-                {{ 'admin.userDetail.promoteAdmin' | translate }}
-              </button>
-            }
-            @if (isTargetAdmin) {
-              <button
-                class="btn-secondary"
-                type="button"
-                (click)="changeRole('USER')"
-              >
-                {{ 'admin.userDetail.demoteUser' | translate }}
-              </button>
-            }
+          @if (isTargetUser && canGrantRole('MODDER')) {
+            <button
+              class="btn-primary"
+              type="button"
+              (click)="changeRole('MODDER')"
+            >
+              {{ 'admin.userDetail.promoteModder' | translate }}
+            </button>
+          }
+          @if (isTargetModder && canGrantRole('USER')) {
+            <button
+              class="btn-secondary"
+              type="button"
+              (click)="changeRole('USER')"
+            >
+              {{ 'admin.userDetail.revokeModder' | translate }}
+            </button>
+          }
+          @if (isTargetUser && canGrantRole('ADMIN')) {
+            <button
+              class="btn-primary"
+              type="button"
+              (click)="changeRole('ADMIN')"
+            >
+              {{ 'admin.userDetail.promoteAdmin' | translate }}
+            </button>
+          }
+          @if (isTargetAdmin && canGrantRole('USER')) {
+            <button
+              class="btn-secondary"
+              type="button"
+              (click)="changeRole('USER')"
+            >
+              {{ 'admin.userDetail.demoteUser' | translate }}
+            </button>
           }
         </div>
       </article>
@@ -123,7 +171,7 @@
         @if (user.id != null) {
           <a
             class="btn-secondary btn-compact"
-            [routerLink]="['/admin/audit-logs']"
+            [routerLink]="(['/admin/audit-logs']) | locLink"
             [queryParams]="{ userId: user.id }"
           >
             {{ 'admin.userDetail.viewAll' | translate }}
@@ -168,6 +216,136 @@
       @if (!logsLoading && !recentActions.length && !logsError) {
         <div class="empty-state">
           <p>{{ 'admin.userDetail.noActions' | translate }}</p>
+        </div>
+      }
+    </section>
+    </div>
+  }
+
+  @if (!loading && user && activeTab === 'content') {
+    <section id="panel-content" role="tabpanel" aria-labelledby="tab-content" class="panel content-panel">
+      <header class="panel-header content-header">
+        <div>
+          <h2>{{ 'admin.userContent.title' | translate }}</h2>
+          <p>{{ 'admin.userContent.lead' | translate }}</p>
+        </div>
+        @if (contentTotal > 0) {
+          <span class="content-range">
+            {{ 'admin.userContent.rangeInfo' | translate:{ from: contentRangeFrom, to: contentRangeTo, total: contentTotal } }}
+          </span>
+        }
+      </header>
+
+      @if (contentError) {
+        <div class="state-alert state-alert-danger" role="alert">{{ contentError }}</div>
+      }
+
+      @if (contentLoading) {
+        <div class="state-alert" aria-live="polite">
+          <span class="spinner-inline" aria-hidden="true"></span>
+          {{ 'admin.userContent.loading' | translate }}
+        </div>
+      }
+
+      @if (!contentLoading && content.length) {
+        <ul class="content-list">
+          @for (item of content; track itemKey(item)) {
+            <li class="content-item" [class.is-deleted]="item.isDeleted">
+              <div class="content-main">
+                <div class="content-meta">
+                  <span class="type-tag" [attr.data-type]="item.type">
+                    {{ (item.type === 'topic' ? 'admin.userContent.typeTopic' : 'admin.userContent.typeComment') | translate }}
+                  </span>
+                  <time class="content-date" [attr.datetime]="item.createdAt">
+                    {{ item.createdAt | date:'yyyy-MM-dd HH:mm' : 'UTC' }}
+                  </time>
+                  @if (item.isDeleted) {
+                    <span class="deleted-badge">
+                      <span aria-hidden="true">✕</span>
+                      {{ 'admin.userContent.deleted' | translate }}
+                    </span>
+                  }
+                </div>
+                @if (item.title) {
+                  <p class="content-title">{{ item.title }}</p>
+                }
+                <p class="content-excerpt">{{ item.excerpt }}</p>
+              </div>
+
+              <div class="content-actions">
+                @if (contentLinkFor(item); as link) {
+                  <a class="btn-secondary btn-compact" [routerLink]="link">
+                    {{ 'admin.userContent.view' | translate }}
+                  </a>
+                }
+
+                @if (item.isDeleted) {
+                  <button type="button" class="btn-secondary btn-compact" disabled>
+                    {{ 'admin.userContent.deleted' | translate }}
+                  </button>
+                } @else if (pendingDeleteKey === itemKey(item)) {
+                  <span class="confirm-inline" role="group" [attr.aria-label]="'admin.userContent.confirmDeletePrompt' | translate">
+                    <span class="confirm-text">{{ 'admin.userContent.confirmDeletePrompt' | translate }}</span>
+                    <button
+                      type="button"
+                      class="btn-danger btn-compact"
+                      [disabled]="deletingKey === itemKey(item)"
+                      (click)="confirmDelete(item)"
+                    >
+                      @if (deletingKey === itemKey(item)) {
+                        <span class="spinner-inline" aria-hidden="true"></span>
+                      }
+                      {{ 'admin.userContent.confirmDelete' | translate }}
+                    </button>
+                    <button
+                      type="button"
+                      class="btn-secondary btn-compact"
+                      [disabled]="deletingKey === itemKey(item)"
+                      (click)="cancelDelete()"
+                    >
+                      {{ 'admin.userContent.cancel' | translate }}
+                    </button>
+                  </span>
+                } @else {
+                  <button
+                    type="button"
+                    class="btn-danger btn-compact"
+                    [disabled]="!canModerate"
+                    [title]="canModerate ? '' : ('admin.userDetail.forbiddenAction' | translate)"
+                    (click)="requestDelete(item)"
+                  >
+                    {{ 'admin.userContent.delete' | translate }}
+                  </button>
+                }
+              </div>
+            </li>
+          }
+        </ul>
+
+        @if (contentTotalPages > 1) {
+          <nav class="pagination" [attr.aria-label]="'admin.userContent.paginationAriaLabel' | translate">
+            <button
+              type="button"
+              class="btn-secondary btn-compact"
+              [disabled]="contentPage === 1 || contentLoading"
+              (click)="previousContent()"
+              [attr.aria-label]="'admin.userContent.previousPage' | translate"
+            >‹</button>
+            <span class="pagination-info">{{ 'admin.userContent.pageInfo' | translate:{ page: contentPage, total: contentTotalPages } }}</span>
+            <button
+              type="button"
+              class="btn-secondary btn-compact"
+              [disabled]="contentPage === contentTotalPages || contentLoading"
+              (click)="nextContent()"
+              [attr.aria-label]="'admin.userContent.nextPage' | translate"
+            >›</button>
+          </nav>
+        }
+      }
+
+      @if (!contentLoading && !content.length && !contentError) {
+        <div class="empty-state">
+          <p>{{ 'admin.userContent.empty' | translate }}</p>
         </div>
       }
     </section>

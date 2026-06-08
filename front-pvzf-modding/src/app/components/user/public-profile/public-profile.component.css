@@ -55,6 +55,34 @@
   font-size: 0.95rem;
 }
 
+.public-reputation {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0.85rem 0 0;
+  padding: 0.3rem 0.7rem;
+  border-radius: var(--radius-pill, 999px);
+  border: 1px solid var(--warning-border, rgba(245, 158, 27, 0.4));
+  background: var(--warning-bg, rgba(245, 158, 27, 0.16));
+  font-size: 0.95rem;
+}
+
+.reputation-icon {
+  width: 18px;
+  height: 18px;
+  display: block;
+}
+
+.reputation-value {
+  font-weight: 700;
+  color: var(--ink-strong, inherit);
+  font-variant-numeric: tabular-nums;
+}
+
+.reputation-label {
+  color: var(--ink-muted, var(--text-muted, rgba(255, 255, 255, 0.6)));
+}
+
 .public-empty {
   text-align: center;
   padding: 4rem 1.5rem;

@@ -10,6 +10,66 @@ export interface ServiceResultData<T> extends ServiceResult {
 // --- Enums (sérialisés snake_case dans les bodys JSON) ---
 export type ContentStatus = 'draft' | 'published' | 'archived';
 
+// --- Blocs de contenu d'une leçon ---
+export type ContentBlockType =
+  | 'markdown'
+  | 'code'
+  | 'video'
+  | 'callout'
+  | 'image'
+  | 'gallery'
+  | 'compare';
+export type VideoProvider = 'youtube' | 'vimeo';
+
+/** Image média (bloc image/gallery). `url` validé côté back (upload ou allowlist https). */
+export interface MediaImage {
+  url: string;
+  caption?: string;
+  alt?: string;
+}
+
+/** Paire avant/après (bloc compare). */
+export interface CompareMedia {
+  beforeUrl: string;
+  afterUrl: string;
+  beforeLabel?: string;
+  afterLabel?: string;
+}
+
+/**
+ * Bloc de contenu ordonné d'une leçon (contrat back camelCase).
+ * Discriminé par `type` : les champs optionnels dépendent du type.
+ */
+export interface ContentBlock {
+  id: number;
+  order: number;
+  type: ContentBlockType;
+  /** type === 'markdown' */
+  markdown?: string;
+  /** type === 'code' */
+  code?: string;
+  language?: string;
+  fileName?: string;
+  /** type === 'video' */
+  videoProvider?: VideoProvider;
+  /** URL d'origine saisie. */
+  videoUrl?: string;
+  /** Identifiant extrait par le back en lecture. */
+  videoId?: string;
+  videoTitle?: string;
+  /** type === 'callout' : id de variante (cf. allowlist CALLOUT_VARIANT_IDS). */
+  calloutVariant?: string;
+  /** type === 'callout' : titre optionnel (override du heading par défaut). Le corps réutilise `markdown`. */
+  heading?: string;
+  /** type === 'image' (1) | 'gallery' (1..12). */
+  images?: MediaImage[];
+  /** type === 'compare'. */
+  compare?: CompareMedia;
+}
+
+/** Bloc envoyé au back (liste ordonnée complète, reconstruite côté serveur). */
+export type ContentBlockInput = Omit<ContentBlock, 'id'> & { id?: number };
+
 // --- DTOs de sortie ---
 export interface ModuleListItem {
   id: number;
@@ -30,6 +90,8 @@ export interface LessonListItem {
   order: number;
   readingMinutes?: number | null;
   status: ContentStatus;
+  /** Difficulté 1..3 (null = non renseignée). */
+  difficulty?: number | null;
 }
 
 export interface ModuleDetail {
@@ -44,9 +106,23 @@ export interface ModuleDetail {
   createdAt: string;
   updatedAt?: string | null;
   lessons: LessonListItem[];
+  /** Identifiant du groupe de traductions partagé entre langues (si lié). */
+  translationGroupId?: string;
+  /** Autres variantes publiées du même groupe (self exclu ; vide si aucune). */
+  translations?: ContentTranslation[];
 }
 
 export interface LessonNav {
+  slug: string;
+  title: string;
+}
+
+/**
+ * Variante traduite d'un contenu (leçon / module / topic) partageant le même
+ * groupe de traduction. `language` est un code BCP-47 supporté.
+ */
+export interface ContentTranslation {
+  language: string;
   slug: string;
   title: string;
 }
@@ -58,7 +134,9 @@ export interface LessonDetail {
   moduleSlug: string;
   title: string;
   summary?: string | null;
-  bodyMarkdown: string;
+  /** @deprecated Lecture seule (back-compat) ; utiliser `contentBlocks`. */
+  bodyMarkdown?: string;
+  contentBlocks: ContentBlock[];
   order: number;
   readingMinutes?: number | null;
   status: ContentStatus;
@@ -68,6 +146,36 @@ export interface LessonDetail {
   updatedAt?: string | null;
   previous?: LessonNav | null;
   next?: LessonNav | null;
+  /** Difficulté 1..3 (null = non renseignée). */
+  difficulty?: number | null;
+  /** Slug du topic forum de discussion lié, s'il existe déjà. */
+  discussionTopicSlug?: string | null;
+  /** Nombre de modders participant à la discussion liée. */
+  discussionModderCount?: number;
+  /** Identifiant du groupe de traductions partagé entre langues (si lié). */
+  translationGroupId?: string;
+  /** Autres variantes publiées du même groupe (self exclu ; vide si aucune). */
+  translations?: ContentTranslation[];
+}
+
+// --- Historique de versions d'une leçon (MODDER+) ---
+
+/** Entrée de liste d'historique : qui a édité, quand, numéro de version. */
+export interface LessonVersionSummary {
+  versionNumber: number;
+  editor: UserPreview | null;
+  createdAt: string;
+}
+
+/** Instantané complet d'une version, rendu en lecture seule via block-renderer. */
+export interface LessonVersionDetail {
+  versionNumber: number;
+  title: string;
+  summary?: string | null;
+  difficulty?: number | null;
+  blocks: ContentBlock[];
+  createdAt: string;
+  editor: UserPreview | null;
 }
 
 // --- DTOs d'entrée ---
@@ -87,15 +195,19 @@ export interface UpdateModuleRequest {
 export interface CreateLessonRequest {
   title: string;
   summary?: string;
-  bodyMarkdown: string;
+  blocks: ContentBlockInput[];
   publish: boolean;
+  /** Difficulté 1..3 ; omise = non renseignée. */
+  difficulty?: number;
 }
 
 export interface UpdateLessonRequest {
   title?: string;
   summary?: string;
-  bodyMarkdown?: string;
+  blocks?: ContentBlockInput[];
   status?: ContentStatus;
+  /** Difficulté 1..3 ; omise = non renseignée. */
+  difficulty?: number;
 }
 
 export interface ReorderRequest {

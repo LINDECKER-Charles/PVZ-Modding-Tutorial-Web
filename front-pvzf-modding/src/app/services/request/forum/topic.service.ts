@@ -10,6 +10,8 @@ import {
   TopicListItem,
   TopicQuery,
   UpdateTopicRequest,
+  VoteResult,
+  VoteValue,
 } from '../../../models/forum/forum.model';
 
 @Injectable({
@@ -41,6 +43,7 @@ export class TopicService extends AbstractRequestService {
     append('status', query.status);
     if (query.allLanguages) append('allLanguages', true);
     else append('language', query.language);
+    if (query.hideResolved) append('hideResolved', true);
 
     const qs = params.toString();
     const url = qs.length > 0 ? `${this.topicsUrl}?${qs}` : this.topicsUrl;
@@ -48,9 +51,16 @@ export class TopicService extends AbstractRequestService {
     return this.request<PagedResult<TopicListItem>>('GET', url);
   }
 
-  /** Brouillons de l'utilisateur courant (réservé à un appelant authentifié). */
-  public listMyDrafts(limit = 20, offset = 0): Observable<PagedResult<TopicListItem>> {
-    return this.list({ mine: true, status: 'draft', limit, offset });
+  /**
+   * Brouillons de l'utilisateur courant (réservé à un appelant authentifié).
+   * `language` permet de scoper le décompte/la liste à une langue de contenu.
+   */
+  public listMyDrafts(
+    limit = 20,
+    offset = 0,
+    language?: Pick<TopicQuery, 'allLanguages' | 'language'>,
+  ): Observable<PagedResult<TopicListItem>> {
+    return this.list({ mine: true, status: 'draft', limit, offset, ...language });
   }
 
   public getBySlug(slug: string): Observable<TopicDetail> {
@@ -81,7 +91,20 @@ export class TopicService extends AbstractRequestService {
     return this.request<ServiceResult>('POST', `${this.topicsUrl}/${id}/lock`, { locked });
   }
 
+  /**
+   * Vote sur un topic. Sémantique côté back : même valeur => annule le vote,
+   * valeur opposée => bascule. Retourne le score recalculé et le vote courant.
+   */
+  public vote(topicId: number, value: VoteValue): Observable<ServiceResultData<VoteResult>> {
+    return this.request<ServiceResultData<VoteResult>>('POST', `${this.topicsUrl}/${topicId}/vote`, { value });
+  }
+
   public acceptAnswer(id: number, commentId: number): Observable<ServiceResult> {
     return this.request<ServiceResult>('POST', `${this.topicsUrl}/${id}/accept-answer`, { commentId });
+  }
+
+  /** Rattache ce topic au groupe de traductions du topic cible (MODDER+/auteur). */
+  public linkTranslation(id: number, targetSlug: string): Observable<ServiceResult> {
+    return this.request<ServiceResult>('POST', `${this.topicsUrl}/${id}/translations/link`, { targetSlug });
   }
 }

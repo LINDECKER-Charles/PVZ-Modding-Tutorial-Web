@@ -4,11 +4,12 @@ import { ActivatedRoute, RouterModule } from '@angular/router';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { SecurityRequestService } from '../../../services/request/user/security-request.service';
 import { RevealDirective } from '../../../directives/reveal.directive';
+import { LocLinkPipe } from '../../../pipes/loc-link.pipe';
 
 @Component({
   selector: 'app-verify-email',
   standalone: true,
-  imports: [CommonModule, RouterModule, RevealDirective, TranslateModule],
+  imports: [CommonModule, RouterModule, RevealDirective, TranslateModule,  LocLinkPipe],
   templateUrl: './verify-email.component.html',
   styleUrl: './verify-email.component.css'
 })

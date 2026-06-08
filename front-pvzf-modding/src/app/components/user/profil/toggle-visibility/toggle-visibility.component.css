@@ -9,15 +9,11 @@
   border-radius: var(--radius-md);
   background: var(--surface-sunk);
   box-shadow: var(--shadow-sticker);
-  cursor: pointer;
-  transition:
-    border-color var(--duration-fast) var(--ease-out),
-    transform var(--duration-fast) var(--ease-bounce);
+  transition: border-color var(--duration-fast) var(--ease-out);
 }
 
 .visibility-toggle:hover {
   border-color: var(--wood);
-  transform: translateY(-1px);
 }
 
 .visibility-toggle > span {
@@ -38,50 +34,6 @@
   line-height: 1.4;
 }
 
-/* Sliding switch built from the native checkbox */
-.visibility-toggle input[type="checkbox"] {
-  appearance: none;
-  -webkit-appearance: none;
-  position: relative;
+.visibility-toggle pvz-checkbox {
   flex-shrink: 0;
-  width: 3.25rem;
-  height: 1.75rem;
-  border-radius: var(--radius-pill);
-  border: 3px solid var(--outline);
-  background: var(--silver);
-  box-shadow: var(--shadow-sticker);
-  cursor: pointer;
-  transition: background-color var(--duration-base) var(--ease-out);
-}
-
-.visibility-toggle input[type="checkbox"]::after {
-  content: "";
-  position: absolute;
-  top: 50%;
-  left: 0.15rem;
-  width: 1.1rem;
-  height: 1.1rem;
-  transform: translateY(-50%);
-  border-radius: 50%;
-  border: 2px solid var(--outline);
-  background: var(--cream);
-  transition: left var(--duration-base) var(--ease-bounce);
-}
-
-.visibility-toggle input[type="checkbox"]:checked {
-  background: var(--grad-sun);
-}
-
-.visibility-toggle input[type="checkbox"]:checked::after {
-  left: calc(100% - 1.25rem);
-}
-
-.visibility-toggle input[type="checkbox"]:focus-visible {
-  outline: none;
-  box-shadow: var(--glow-fusion);
-}
-
-.visibility-toggle input[type="checkbox"]:disabled {
-  opacity: 0.55;
-  cursor: not-allowed;
 }

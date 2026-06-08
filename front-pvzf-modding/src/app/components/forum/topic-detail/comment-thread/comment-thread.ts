@@ -28,11 +28,12 @@ import { AuthService } from '../../../../services/request/auth.service';
 import { ToastService } from '../../../../services/toaster/toast.service';
 import { MarkdownService } from '../../../../services/forum/markdown.service';
 import { ReactionBarComponent } from '../reaction-bar/reaction-bar';
+import { LocLinkPipe } from '../../../../pipes/loc-link.pipe';
 
 @Component({
   selector: 'app-comment-thread',
   standalone: true,
-  imports: [FormsModule, RouterLink, ReactionBarComponent, NgTemplateOutlet, DatePipe, TranslateModule],
+  imports: [FormsModule, RouterLink, ReactionBarComponent, NgTemplateOutlet, DatePipe, TranslateModule,  LocLinkPipe],
   templateUrl: './comment-thread.html',
   styleUrl: './comment-thread.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

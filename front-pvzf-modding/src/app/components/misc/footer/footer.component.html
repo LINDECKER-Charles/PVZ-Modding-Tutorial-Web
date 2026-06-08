@@ -3,7 +3,7 @@
 
   <div class="footer-inner">
     <section class="footer-brand">
-      <a routerLink="/" class="footer-logo">
+      <a [routerLink]="'/' | locLink" class="footer-logo">
         <img class="footer-logo-img" src="assets/pvzf/fusion-logo.png" alt="" aria-hidden="true" />
         <span class="footer-logo-name">Fusion</span>
         <span class="footer-logo-accent">Docs</span>
@@ -15,8 +15,8 @@
     <nav class="footer-col" [attr.aria-label]="'footer.nav.ariaLabel' | translate">
       <h2 class="footer-title">{{ 'footer.nav.title' | translate }}</h2>
       <ul>
-        <li><a class="footer-link" routerLink="/">{{ 'footer.nav.home' | translate }}</a></li>
-        <li><a class="footer-link" routerLink="/register">{{ 'footer.nav.getStarted' | translate }}</a></li>
+        <li><a class="footer-link" [routerLink]="'/' | locLink">{{ 'footer.nav.home' | translate }}</a></li>
+        <li><a class="footer-link" [routerLink]="'/register' | locLink">{{ 'footer.nav.getStarted' | translate }}</a></li>
         <li>
           <a
             class="footer-link"

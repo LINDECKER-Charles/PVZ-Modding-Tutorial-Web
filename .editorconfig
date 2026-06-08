@@ -1,0 +1,24 @@
+# EditorConfig - https://editorconfig.org
+# Source files must use straight ASCII quotes only.
+# Smart/curly quotes (' ' " " U+2018/U+2019/U+201C/U+201D) are FORBIDDEN in source:
+# they are visually indistinguishable from ASCII quotes and have broken the Angular build.
+# EditorConfig cannot ban specific characters; enforcement lives in the
+# lint:quotes script (front-pvzf-modding/scripts/check-no-smart-quotes.mjs) and CI.
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+insert_final_newline = true
+trim_trailing_whitespace = true
+indent_style = space
+indent_size = 2
+
+[*.{cs,csproj,props,targets}]
+indent_size = 4
+
+[*.md]
+trim_trailing_whitespace = false
+
+[*.{yml,yaml}]
+indent_size = 2

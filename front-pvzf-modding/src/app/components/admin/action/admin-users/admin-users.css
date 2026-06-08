@@ -73,8 +73,12 @@
   }
 
   .field-icon {
-    @apply absolute left-3 top-1/2 -translate-y-1/2 text-base pointer-events-none;
+    @apply absolute left-3 top-1/2 -translate-y-1/2 inline-flex items-center justify-center pointer-events-none;
     color: var(--ink-muted);
+  }
+
+  .field-icon svg {
+    @apply block;
   }
 
   .input-admin {

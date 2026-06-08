@@ -1,0 +1,33 @@
+:host {
+  display: block;
+}
+
+.media-figure {
+  margin: 0;
+}
+
+.media-frame {
+  display: block;
+  overflow: hidden;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border);
+  background: var(--surface-sunk);
+  box-shadow: var(--shadow-xs);
+}
+
+.media-img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 70vh;
+  object-fit: contain;
+  margin-inline: auto;
+}
+
+.media-caption {
+  margin-top: 0.5rem;
+  font-size: var(--fs-small, 0.85rem);
+  line-height: 1.5;
+  color: var(--ink-muted);
+  text-align: center;
+}

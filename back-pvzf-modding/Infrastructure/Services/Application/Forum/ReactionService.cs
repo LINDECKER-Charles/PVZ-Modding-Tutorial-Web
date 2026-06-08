@@ -45,18 +45,34 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Forum
                 return ServiceResult.Ok("Réaction retirée.");
             }
 
+            DateTime now = DateTime.UtcNow;
             Reaction reaction = new Reaction
             {
                 UserId = userId,
                 Type = req.Type,
                 TopicId = req.Target == ReactionTarget.Topic ? req.TargetId : null,
                 CommentId = req.Target == ReactionTarget.Comment ? req.TargetId : null,
-                CreatedAt = DateTime.UtcNow
+                CreatedAt = now
             };
 
             _context.Reactions.Add(reaction);
             await _context.SaveChangesAsync();
+
+            // Bump de l'activité du topic uniquement à l'ajout. Cible commentaire : on remonte
+            // au topic parent via son TopicId. ExecuteUpdate = un seul UPDATE ciblé, sans charger
+            // l'entité ni interférer avec le tracking de la réaction déjà persistée.
+            await BumpTopicActivity(req.Target, req.TargetId, now);
+
             return ServiceResult.Ok("Réaction ajoutée.");
+        }
+
+        private async Task BumpTopicActivity(ReactionTarget target, int targetId, DateTime at)
+        {
+            IQueryable<Topic> topics = target == ReactionTarget.Topic
+                ? _context.Topics.Where(t => t.Id == targetId)
+                : _context.Topics.Where(t => t.Comments.Any(c => c.Id == targetId));
+
+            await topics.ExecuteUpdateAsync(s => s.SetProperty(t => t.LastActivityAt, at));
         }
 
         public async Task<List<ReactionSummary>> SummaryFor(ReactionTarget target, int targetId, int? currentUserId)

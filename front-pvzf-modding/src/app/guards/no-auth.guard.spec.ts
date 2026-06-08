@@ -4,6 +4,7 @@ import { firstValueFrom, Observable, of } from 'rxjs';
 
 import { NoAuthGuard } from './no-auth.guard';
 import { AuthService } from '../services/request/auth.service';
+import { LanguageService } from '../services/core/language';
 
 describe('NoAuthGuard', () => {
   const executeGuard: CanActivateFn = (...guardParameters) =>
@@ -26,7 +27,8 @@ describe('NoAuthGuard', () => {
     TestBed.configureTestingModule({
       providers: [
         { provide: AuthService, useValue: authService },
-        { provide: Router, useValue: router }
+        { provide: Router, useValue: router },
+        { provide: LanguageService, useValue: { current: () => 'en' } }
       ]
     });
   });
@@ -37,7 +39,7 @@ describe('NoAuthGuard', () => {
     const result = executeGuard({} as never, {} as never) as UrlTree;
 
     expect(authService.ensureSession).not.toHaveBeenCalled();
-    expect(router.createUrlTree).toHaveBeenCalledWith(['/profil']);
+    expect(router.createUrlTree).toHaveBeenCalledWith(['/', 'en', 'profil']);
     expect(result).toBe(redirectTree);
   });
 
@@ -50,7 +52,7 @@ describe('NoAuthGuard', () => {
     );
 
     expect(authService.ensureSession).toHaveBeenCalled();
-    expect(router.createUrlTree).toHaveBeenCalledWith(['/profil']);
+    expect(router.createUrlTree).toHaveBeenCalledWith(['/', 'en', 'profil']);
     expect(result).toBe(redirectTree);
   });
 

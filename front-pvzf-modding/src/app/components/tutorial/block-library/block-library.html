@@ -1,0 +1,43 @@
+<section class="library">
+  <nav class="library-breadcrumb">
+    <a [routerLink]="'/tutorial' | locLink">{{ 'tutorial.blockLibrary.breadcrumb' | translate }}</a>
+  </nav>
+
+  <header class="library-head">
+    <div>
+      <p class="library-kicker">{{ 'tutorial.blockLibrary.kicker' | translate }}</p>
+      <h1 class="library-title">{{ 'tutorial.blockLibrary.title' | translate }}</h1>
+      <p class="library-subtitle">{{ 'tutorial.blockLibrary.subtitle' | translate }}</p>
+    </div>
+    <img class="library-mascot" src="assets/pvzf/mascotte-protips.png" alt="" aria-hidden="true" />
+  </header>
+
+  <div class="library-toolbar">
+    <div class="seg" role="group" [attr.aria-label]="'tutorial.blockLibrary.density' | translate">
+      <button type="button" [class.active]="mode() === 'rich'" [attr.aria-pressed]="mode() === 'rich'"
+              (click)="setMode('rich')">{{ 'tutorial.blockLibrary.modeRich' | translate }}</button>
+      <button type="button" [class.active]="mode() === 'compact'" [attr.aria-pressed]="mode() === 'compact'"
+              (click)="setMode('compact')">{{ 'tutorial.blockLibrary.modeCompact' | translate }}</button>
+    </div>
+    <a class="btn btn-primary" [routerLink]="'/tutorial' | locLink">{{ 'tutorial.blockLibrary.useInEditor' | translate }}</a>
+  </div>
+
+  @for (group of families; track group.family) {
+    <div class="library-family">
+      <h2 class="family-title">{{ group.labelKey | translate }}</h2>
+      <div class="family-grid" [class.is-compact]="mode() === 'compact'">
+        @for (variant of group.variants; track variant.id) {
+          <app-callout
+            [variant]="variant"
+            [mode]="mode()"
+            [bodyMarkdown]="variant.sampleKey | translate"></app-callout>
+        }
+      </div>
+    </div>
+  }
+
+  <aside class="library-media">
+    <img src="assets/pvzf/book.png" alt="" aria-hidden="true" width="32" height="32" />
+    <p>{{ 'tutorial.blockLibrary.mediaNote' | translate }}</p>
+  </aside>
+</section>

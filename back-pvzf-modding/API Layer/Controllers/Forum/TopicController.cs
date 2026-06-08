@@ -15,10 +15,12 @@ namespace BoilerplateJWT.API_Layer.Controllers.Forum
     public class TopicController : ControllerBase
     {
         private readonly ITopicService _topicService;
+        private readonly IVoteService _voteService;
 
-        public TopicController(ITopicService topicService)
+        public TopicController(ITopicService topicService, IVoteService voteService)
         {
             _topicService = topicService;
+            _voteService = voteService;
         }
 
         [HttpGet]
@@ -99,11 +101,27 @@ namespace BoilerplateJWT.API_Layer.Controllers.Forum
             return result.Success ? Ok(result) : BadRequest(result);
         }
 
+        [HttpPost("{id}/vote")]
+        [RateLimit(60, 1)]
+        public async Task<IActionResult> Vote(int id, [FromBody] CastVoteRequest req)
+        {
+            var result = await _voteService.Cast(GetUserId(), Roles.RoleOf(User), id, req.Value);
+            return result.Success ? Ok(result) : BadRequest(result);
+        }
+
         [HttpPost("{id}/accept-answer")]
         [RateLimit(20, 1)]
         public async Task<IActionResult> AcceptAnswer(int id, [FromBody] AcceptAnswerRequest req)
         {
             var result = await _topicService.AcceptAnswer(GetUserId(), Roles.RoleOf(User), id, req.CommentId);
+            return result.Success ? Ok(result) : BadRequest(result);
+        }
+
+        [HttpPost("{id}/translations/link")]
+        [RateLimit(20, 1)]
+        public async Task<IActionResult> LinkTranslation(int id, [FromBody] LinkTopicTranslationRequest req)
+        {
+            var result = await _topicService.LinkTranslation(GetUserId(), Roles.RoleOf(User), id, req.TargetSlug);
             return result.Success ? Ok(result) : BadRequest(result);
         }
 

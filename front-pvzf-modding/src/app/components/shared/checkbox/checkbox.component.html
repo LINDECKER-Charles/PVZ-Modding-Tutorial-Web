@@ -1,0 +1,45 @@
+<label
+  class="pvz-checkbox"
+  [class.pvz-checkbox--switch]="switch()"
+  [class.pvz-checkbox--disabled]="isDisabled"
+>
+  <input
+    class="pvz-checkbox__native"
+    type="checkbox"
+    [attr.role]="switch() ? 'switch' : null"
+    [checked]="checked()"
+    [disabled]="isDisabled"
+    [attr.aria-checked]="checked()"
+    [attr.aria-label]="ariaLabel() ?? (label() ? null : 'checkbox')"
+    (change)="onInputChange($event)"
+    (blur)="onBlur()"
+  />
+
+  @if (switch()) {
+    <span class="pvz-checkbox__switch" aria-hidden="true">
+      <span class="pvz-checkbox__thumb"></span>
+    </span>
+  } @else {
+    <span class="pvz-checkbox__box" aria-hidden="true">
+      <svg
+        class="pvz-checkbox__check"
+        viewBox="0 0 24 24"
+        focusable="false"
+        aria-hidden="true"
+      >
+        <path
+          d="M4.5 12.5l4.6 4.6L19.5 6.7"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="3.4"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        />
+      </svg>
+    </span>
+  }
+
+  @if (label()) {
+    <span class="pvz-checkbox__label">{{ label() }}</span>
+  }
+</label>

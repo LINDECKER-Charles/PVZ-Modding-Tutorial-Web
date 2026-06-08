@@ -1,5 +1,5 @@
 <main class="action-shell action-shell-wide" appReveal="stagger">
-  <a routerLink="/profil" class="action-back">
+  <a [routerLink]="'/profil' | locLink" class="action-back">
     <span aria-hidden="true">←</span>
     {{ 'payment.history.backToProfile' | translate }}
   </a>
@@ -67,7 +67,7 @@
     } @else if (donations().length === 0) {
       <div class="history-empty">
         <p>{{ 'payment.history.noDonations' | translate }}</p>
-        <a routerLink="/donation" class="btn-primary">{{ 'payment.history.makeFirstDonation' | translate }}</a>
+        <a [routerLink]="'/donation' | locLink" class="btn-primary">{{ 'payment.history.makeFirstDonation' | translate }}</a>
       </div>
     } @else {
       <ul class="history-list">

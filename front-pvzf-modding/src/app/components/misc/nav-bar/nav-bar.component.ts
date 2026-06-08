@@ -9,14 +9,16 @@ import { TranslateModule } from '@ngx-translate/core';
 
 import { AuthService } from '../../../services/request/auth.service';
 import { Theme } from '../../../services/core/theme';
+import { LanguageService } from '../../../services/core/language';
 import { siteConfig } from '../../../site.config';
 import { NavMenuComponent } from '../nav-menu/nav-menu.component';
 import { LanguageSwitcherComponent } from '../language-switcher/language-switcher.component';
+import { LocLinkPipe } from '../../../pipes/loc-link.pipe';
 
 @Component({
   selector: 'app-nav-bar',
   standalone: true,
-  imports: [CommonModule, RouterModule, NavMenuComponent, LanguageSwitcherComponent, TranslateModule],
+  imports: [CommonModule, RouterModule, NavMenuComponent, LanguageSwitcherComponent, TranslateModule, LocLinkPipe],
   templateUrl: './nav-bar.component.html',
   styleUrl: './nav-bar.component.css',
 })
@@ -27,6 +29,7 @@ export class NavBarComponent {
   public readonly theme = inject(Theme);
   public readonly auth = inject(AuthService);
 
+  private readonly language = inject(LanguageService);
   private readonly router = inject(Router);
   private readonly document = inject(DOCUMENT);
   private readonly platformId = inject(PLATFORM_ID);
@@ -58,5 +61,16 @@ export class NavBarComponent {
   public logout(): void {
     this.auth.logout();
     this.closeDrawer();
+  }
+
+  /**
+   * Navigate to the discovery page with the typed query.
+   * Called on submit (Enter) from the desktop and drawer search fields.
+   */
+  public submitSearch(event: Event, input: HTMLInputElement): void {
+    event.preventDefault();
+    const q = input.value.trim();
+    this.closeDrawer();
+    void this.router.navigate(['/', this.language.current(), 'search'], q ? { queryParams: { q } } : {});
   }
 }

@@ -1,0 +1,20 @@
+@if (embedUrl(); as url) {
+  <div class="video-embed">
+    <iframe
+      [src]="url"
+      [title]="videoTitle()"
+      loading="lazy"
+      allowfullscreen
+      sandbox="allow-scripts allow-same-origin allow-presentation"
+      referrerpolicy="strict-origin-when-cross-origin"
+    ></iframe>
+  </div>
+} @else if (originalUrl(); as link) {
+  <p class="video-fallback">
+    <a [href]="link" target="_blank" rel="nofollow noopener noreferrer">
+      {{ videoTitle() || ('shared.videoEmbed.openLink' | translate) }}
+    </a>
+  </p>
+} @else {
+  <p class="video-fallback video-fallback-empty">{{ 'shared.videoEmbed.unavailable' | translate }}</p>
+}

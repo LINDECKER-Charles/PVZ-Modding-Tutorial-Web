@@ -1,5 +1,8 @@
 import { Route, Routes } from '@angular/router';
 
+import { DEFAULT_LANGUAGE, SUPPORTED_LANGUAGES } from '../../models/i18n/i18n.model';
+import { buildSiteUrl } from '../../site.config';
+
 type RouteData = {
   canonical?: string;
   sitemap?: {
@@ -9,7 +12,17 @@ type RouteData = {
   };
 };
 
+/** Une route indexable « neutre » (sans préfixe de langue), multipliée ensuite par langue. */
+type IndexableRoute = {
+  changeFrequency: 'daily' | 'weekly' | 'monthly' | 'yearly';
+  /** Chemin applicatif sans langue : '' pour la racine, 'forum', 'tutorial/blocks'... */
+  path: string;
+  priority: number;
+};
+
+/** Entrée finale du sitemap : une URL localisée + ses alternates hreflang. */
 export type SitemapEntry = {
+  alternates: { hreflang: string; href: string }[];
   changeFrequency: 'daily' | 'weekly' | 'monthly' | 'yearly';
   lastModified: string;
   priority: number;
@@ -20,75 +33,114 @@ const DEFAULT_PRIORITY = 0.5;
 const DEFAULT_FREQUENCY = 'monthly';
 
 const normalizeSegment = (segment?: string): string => {
-  if (!segment || segment === '/') {
-    return '';
-  }
-
+  if (!segment || segment === '/') return '';
   return segment.replace(/^\/+|\/+$/g, '');
 };
 
 const buildPath = (parentPath: string, routePath?: string): string => {
-  const normalizedParent = normalizeSegment(parentPath);
-  const normalizedChild = normalizeSegment(routePath);
-
-  if (!normalizedChild) {
-    return normalizedParent;
-  }
-
-  if (!normalizedParent) {
-    return normalizedChild;
-  }
-
-  return `${normalizedParent}/${normalizedChild}`;
+  const parent = normalizeSegment(parentPath);
+  const child = normalizeSegment(routePath);
+  if (!child) return parent;
+  if (!parent) return child;
+  return `${parent}/${child}`;
 };
 
 const isSitemapEligible = (route: Route, data: RouteData): boolean => {
-  if (!route.path || route.path === '**') {
-    return false;
-  }
-
-  if (route.redirectTo || route.path.includes(':') || route.path.includes('*')) {
-    return false;
-  }
-
-  if (data.sitemap?.indexable === false) {
-    return false;
-  }
-
+  if (route.path === undefined || route.path === '**') return false;
+  if (route.redirectTo || route.path.includes(':') || route.path.includes('*')) return false;
+  if (data.sitemap?.indexable === false) return false;
   return true;
 };
 
-const collectRoutes = (
-  routes: Routes,
-  lastModified: string,
-  parentPath = '',
-): SitemapEntry[] => {
+/**
+ * Parcourt l'arbre applicatif (enfants du segment `:lang`) et collecte les chemins
+ * indexables, sans préfixe de langue. Le segment `:lang` lui-même est ignoré : ses
+ * enfants sont remontés à la racine neutre.
+ */
+const collectIndexableRoutes = (routes: Routes, parentPath = ''): IndexableRoute[] => {
   return routes.flatMap((route) => {
-    const routeData = (route.data ?? {}) as RouteData;
-    const routePath = buildPath(parentPath, route.path);
-    const entries: SitemapEntry[] = [];
+    // Le parent `:lang` n'est pas une page : on descend directement dans ses enfants.
+    if (route.path === ':lang') {
+      return collectIndexableRoutes(route.children ?? [], parentPath);
+    }
 
-    if (route.path === '' && parentPath === '' && routeData.sitemap?.indexable !== false) {
+    const data = (route.data ?? {}) as RouteData;
+    const path = buildPath(parentPath, route.path);
+    const entries: IndexableRoute[] = [];
+
+    if (isSitemapEligible(route, data)) {
       entries.push({
-        changeFrequency: routeData.sitemap?.changeFrequency ?? DEFAULT_FREQUENCY,
-        lastModified,
-        priority: routeData.sitemap?.priority ?? 1,
-        url: routeData.canonical ?? '/',
-      });
-    } else if (isSitemapEligible(route, routeData)) {
-      entries.push({
-        changeFrequency: routeData.sitemap?.changeFrequency ?? DEFAULT_FREQUENCY,
-        lastModified,
-        priority: routeData.sitemap?.priority ?? DEFAULT_PRIORITY,
-        url: routeData.canonical ?? `/${routePath}`,
+        changeFrequency: data.sitemap?.changeFrequency ?? DEFAULT_FREQUENCY,
+        path,
+        priority: data.sitemap?.priority ?? (route.path === '' && !parentPath ? 1 : DEFAULT_PRIORITY),
       });
     }
 
     if (route.children?.length) {
-      entries.push(...collectRoutes(route.children, lastModified, routePath));
+      entries.push(...collectIndexableRoutes(route.children, path));
     }
 
     return entries;
+  });
+};
+
+/** URL absolue localisée : `<origin>/<lang>` ou `<origin>/<lang>/<path>`. */
+export const localizedUrl = (lang: string, path: string): string =>
+  buildSiteUrl(path ? `/${lang}/${path}` : `/${lang}`);
+
+/**
+ * Liste des chemins neutres indexables (sans langue), pour la résolution SEO
+ * côté serveur (canonical + hreflang du rendu SSR initial).
+ */
+export const getIndexablePaths = (routes: Routes): string[] =>
+  collectIndexableRoutes(routes).map((r) => r.path);
+
+/**
+ * Construit le bloc `<link>` SEO (canonical + hreflang) pour un chemin neutre donné,
+ * si et seulement si ce chemin est indexable. Sinon renvoie une chaîne vide.
+ */
+export const buildSeoHead = (routes: Routes, lang: string, neutralPath: string): string => {
+  const indexable = getIndexablePaths(routes).includes(neutralPath);
+  if (!indexable) return '';
+
+  const canonical = localizedUrl(lang, neutralPath);
+  const alternates = [
+    ...SUPPORTED_LANGUAGES.map((code) => `    <link rel="alternate" hreflang="${code}" href="${localizedUrl(code, neutralPath)}" />`),
+    `    <link rel="alternate" hreflang="x-default" href="${localizedUrl(DEFAULT_LANGUAGE, neutralPath)}" />`,
+  ].join('\n');
+
+  return `    <link rel="canonical" href="${canonical}" />\n${alternates}`;
+};
+
+/**
+ * Génère une entrée de sitemap par couple (route indexable × langue), chacune
+ * portant l'ensemble des alternates hreflang (toutes langues + x-default).
+ */
+export const getSitemapEntries = (routes: Routes, lastModified: string): SitemapEntry[] => {
+  const indexable = collectIndexableRoutes(routes);
+  const seen = new Set<string>();
+
+  return indexable.flatMap((route) => {
+    const alternates = [
+      ...SUPPORTED_LANGUAGES.map((lang) => ({
+        hreflang: lang,
+        href: localizedUrl(lang, route.path),
+      })),
+      { hreflang: 'x-default', href: localizedUrl(DEFAULT_LANGUAGE, route.path) },
+    ];
+
+    return SUPPORTED_LANGUAGES.map((lang) => {
+      const url = localizedUrl(lang, route.path);
+      if (seen.has(url)) return null;
+      seen.add(url);
+      return {
+        alternates,
+        changeFrequency: route.changeFrequency,
+        lastModified,
+        priority: route.priority,
+        url,
+      } satisfies SitemapEntry;
+    }).filter((e): e is SitemapEntry => e !== null);
   });
 };
 
@@ -100,33 +152,27 @@ const escapeXml = (value: string): string =>
     .replaceAll('"', '&quot;')
     .replaceAll("'", '&apos;');
 
-export const getSitemapEntries = (routes: Routes, lastModified: string): SitemapEntry[] => {
-  const seenUrls = new Set<string>();
-
-  return collectRoutes(routes, lastModified).filter((entry) => {
-    if (seenUrls.has(entry.url)) {
-      return false;
-    }
-
-    seenUrls.add(entry.url);
-    return true;
-  });
-};
-
 export const buildSitemapXml = (entries: SitemapEntry[]): string => {
   const urls = entries
-    .map(
-      (entry) => `  <url>
+    .map((entry) => {
+      const links = entry.alternates
+        .map(
+          (alt) =>
+            `    <xhtml:link rel="alternate" hreflang="${alt.hreflang}" href="${escapeXml(alt.href)}" />`,
+        )
+        .join('\n');
+      return `  <url>
     <loc>${escapeXml(entry.url)}</loc>
+${links}
     <lastmod>${entry.lastModified}</lastmod>
     <changefreq>${entry.changeFrequency}</changefreq>
     <priority>${entry.priority.toFixed(1)}</priority>
-  </url>`,
-    )
+  </url>`;
+    })
     .join('\n');
 
   return `<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
 ${urls}
 </urlset>`;
 };

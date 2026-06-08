@@ -1,7 +1,9 @@
 # Système multilingue (i18n) — Spécification d'implémentation
 
+> 📦 **Archivé** — socle **implémenté** (ngx-translate, switcher, `SupportedLanguages`, `PreferredLanguage`, filtre de langue). ⚠️ La section **§10 « Langue dans l'URL (SEO) » n'est PAS encore implémentée** ; elle est aussi suivie dans `../tutorial-system.md §9` (doc active). Déplacé le 2026-06-08.
+
 > Cible : backend `back-pvzf-modding` (ASP.NET Core, .NET 10, EF Core + PostgreSQL) + front Angular.
-> Dépend de / complète : [`docs/forum-system.md`](./forum-system.md) (langue des topics + filtrage).
+> Dépend de / complète : [`forum-system.md`](./forum-system.md) (langue des topics + filtrage).
 > Statut : conception. Dernière maj : 2026-06-08.
 
 ---
@@ -422,7 +424,9 @@ Traduction des noms de catégories (clés `categories.*`). Pluriels (messageform
 
 ---
 
-## 10. Langue dans l'URL (SEO) — décision
+## 10. Langue dans l'URL (SEO) — décision ⚠️ NON IMPLÉMENTÉ
+
+> Cette section décrit une décision **pas encore implémentée**. Travail également référencé dans `../tutorial-system.md §9` (doc active).
 
 **Les URLs publiques sont préfixées par la langue**, car le contenu (topics, tutoriels) **doit être indexé par langue** par les moteurs de recherche.
 
@@ -436,4 +440,3 @@ Traduction des noms de catégories (clés `categories.*`). Pluriels (messageform
 - **Redirections** : `/` (sans préfixe) → `/{langRésolue}/…` (résolution §3.1, étapes 2→5) ; une URL dans une langue **sans contenu** → afficher un bandeau « pas encore traduit, voici la version EN » plutôt qu'une page vide (et ne pas émettre de `hreflang` vers une page inexistante).
 - **Contenu** : le préfixe pilote le filtre `Language` des listes (un `/fr/forum` ne montre que les sujets FR ; idem cursus tutoriel). `Topic.Language` / `Module.Language` + `TranslationGroupId` (versions traduites) déjà prévus.
 - **Cohérence préférence ↔ URL** : changer de langue via le switcher **navigue** vers l'URL équivalente dans la nouvelle langue (et persiste la préférence), plutôt que de muter l'UI sans changer l'URL — sinon l'URL et la langue affichée divergent (mauvais pour le SEO et le partage).
-```

@@ -5,12 +5,13 @@ import { RouterModule } from '@angular/router';
 import { TranslateModule } from '@ngx-translate/core';
 import { UserModel } from '../../../models/user/user.model';
 import { AdminRequest } from '../../../services/request/admin/admin-request';
+import { LocLinkPipe } from '../../../pipes/loc-link.pipe';
 
 
 @Component({
   selector: 'app-all-users',
   standalone: true,
-  imports: [CommonModule, RouterModule, ReactiveFormsModule, FormsModule, TranslateModule],
+  imports: [CommonModule, RouterModule, ReactiveFormsModule, FormsModule, TranslateModule,  LocLinkPipe],
   templateUrl: './all-users.component.html',
   styleUrl: './all-users.component.css'
 })

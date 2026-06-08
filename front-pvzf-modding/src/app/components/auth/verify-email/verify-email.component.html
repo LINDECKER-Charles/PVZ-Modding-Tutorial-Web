@@ -17,12 +17,14 @@
 
   @if (!loading && successMessage) {
     <section class="action-result action-result-success" role="status">
-      <span class="action-result-icon" aria-hidden="true">✓</span>
+      <span class="action-result-icon" aria-hidden="true">
+        <img src="assets/pvzf/check.png" alt="" width="22" height="22" />
+      </span>
       <h2>{{ successMessage }}</h2>
       <p>
         {{ 'auth.verifyEmail.successDetail' | translate }}
       </p>
-      <a routerLink="/login" class="btn-primary">{{ 'auth.verifyEmail.goToLogin' | translate }}</a>
+      <a [routerLink]="'/login' | locLink" class="btn-primary">{{ 'auth.verifyEmail.goToLogin' | translate }}</a>
     </section>
   }
 
@@ -31,7 +33,7 @@
       <span class="action-result-icon" aria-hidden="true">✕</span>
       <h2>{{ errorMessage }}</h2>
       <p>{{ 'auth.verifyEmail.errorDetail' | translate }}</p>
-      <a routerLink="/check-email" class="btn-secondary">{{ 'auth.verifyEmail.resendLink' | translate }}</a>
+      <a [routerLink]="'/check-email' | locLink" class="btn-secondary">{{ 'auth.verifyEmail.resendLink' | translate }}</a>
     </section>
   }
 </main>

@@ -8,7 +8,12 @@
     "search": "検索",
     "all": "すべて",
     "required": "必須",
-    "optional": "任意"
+    "optional": "任意",
+    "role": {
+      "MODDER": "Modder",
+      "ADMIN": "Admin",
+      "SUPER_ADMIN": "Super admin"
+    }
   },
   "nav": {
     "home": "ホーム",
@@ -30,12 +35,48 @@
     "closeMenu": "ナビゲーションを閉じる",
     "mobileMenu": "モバイルメニュー",
     "tutorial": "チュートリアル",
+    "search": "Search",
     "themeLight": "ライトテーマに切り替え",
-    "themeDark": "ダークテーマに切り替え"
+    "themeDark": "ダークテーマに切り替え",
+    "moderation": "Moderation",
+    "searchPlaceholder": "検索…",
+    "searchLabel": "サイト内を検索"
   },
   "language": {
     "label": "言語",
     "select": "言語を選択"
+  },
+  "search": {
+    "eyebrow": "Discovery",
+    "title": "Search everything",
+    "subtitle": "Find lessons, forum topics and popular tags in one place.",
+    "inputLabel": "Search lessons and topics",
+    "placeholder": "Search lessons, topics, tags…",
+    "clear": "Clear search",
+    "scopeLabel": "Filter results by scope",
+    "scope": {
+      "all": "All",
+      "tutorial": "Tutorial",
+      "forum": "Forum"
+    },
+    "hotTitle": "Hot right now",
+    "popularTags": "Popular tags",
+    "lessonsTitle": "Lessons",
+    "topicsTitle": "Topics",
+    "readingMinutes": "{{count}} min read",
+    "discoverEmpty": {
+      "title": "Nothing to show yet",
+      "hint": "Be the first to plant a lesson or a topic."
+    },
+    "empty": {
+      "title": "No results for \"{{query}}\"",
+      "hint": "Try another wording, or ask the community directly.",
+      "ask": "Ask the community"
+    },
+    "error": {
+      "title": "Search failed",
+      "hint": "Unable to run the search right now."
+    }
   },
   "forum": {
     "title": "トピック",
@@ -57,7 +98,8 @@
       "label": "並び替え",
       "recent": "最新",
       "popular": "人気",
-      "mostCommented": "コメント数"
+      "mostCommented": "コメント数",
+      "hot": "Hot"
     },
     "language": "言語",
     "allLanguages": "すべての言語",
@@ -141,13 +183,15 @@
     "anonymous": "匿名",
     "pinned": "ピン留め済み",
     "resolved": "解決済み",
+    "hideResolved": "解決済みを非表示",
     "stats": {
       "comments": "コメント",
       "reactions": "リアクション"
     },
     "empty": {
       "title": "トピックがありません",
-      "hint": "フィルターに一致するトピックがありません。"
+      "hint": "フィルターに一致するトピックがありません。",
+      "subtitle": "まだ何もありません。最初のトピックを投稿しましょう！"
     },
     "error": {
       "title": "エラーが発生しました",
@@ -177,7 +221,16 @@
       "type": "種類",
       "typeLockedHint": "作成後は変更できません。",
       "typeChooseHint": "トピックの種類を選択してください。",
-      "contentLanguageHint": "コンテンツが書かれている言語。"
+      "contentLanguageHint": "コンテンツが書かれている言語。",
+      "publishNow": "今すぐ公開",
+      "publishHint": "チェックを外すと下書きとして保存します。"
+    },
+    "draftsCount": "下書き {count} 件",
+    "vote": {
+      "label": "この質問に投票",
+      "up": "高評価",
+      "down": "低評価",
+      "score": "スコア: {{count}}"
     }
   },
   "auth": {
@@ -449,7 +502,9 @@
       "backHome": "ホームに戻る",
       "eyebrow": "公開プロフィール",
       "avatarAlt": "{{name}} — 公開プロフィール",
-      "memberSince": "メンバー登録日：{{date}}"
+      "memberSince": "メンバー登録日：{{date}}",
+      "reputation": "Reputation",
+      "reputationLabel": "Reputation: {{count}} points"
     }
   },
   "social": {
@@ -530,7 +585,8 @@
       "userManagement": "ユーザー管理",
       "auditLog": "監査ログ",
       "activeSession": "アクティブセッション",
-      "devTest": "開発テスト"
+      "devTest": "開発テスト",
+      "moderation": "モデレーション"
     },
     "users": {
       "eyebrow": "管理",
@@ -582,6 +638,8 @@
       "deleteAccount": "アカウント削除",
       "promoteAdmin": "管理者に昇格",
       "demoteUser": "ユーザーに降格",
+      "promoteModder": "モダーに昇格",
+      "revokeModder": "モダー権限を解除",
       "forbiddenAction": "この操作を行う権限がありません。",
       "confirmDelete": "{{email}} を完全に削除しますか？この操作は取り消せません。",
       "confirmChangeRole": "{{email}} のロールを {{role}} に変更しますか？",
@@ -673,6 +731,51 @@
         "switchLabel": "インターフェース言語を切り替え",
         "apiLanguages": "API の言語"
       }
+    },
+    "moderation": {
+      "eyebrow": "レビュー待ち",
+      "title": "モデレーション",
+      "lead": "レビュー待ちのコンテンツとチームの下書き。",
+      "refresh": "更新",
+      "loading": "レビューキューを読み込み中…",
+      "loadError": "モデレーションキューを読み込めません。",
+      "emptyTitle": "レビューする項目はありません",
+      "emptyHint": "レビュー待ちのコンテンツやチームの下書きはありません。",
+      "needsReview": "要レビュー",
+      "needsReviewLead": "管理者のレビューを待っている投稿済みコンテンツ。",
+      "teamDrafts": "チームの下書き",
+      "teamDraftsLead": "チームが作成中の下書き。",
+      "sectionEmpty": "ここには何もありません。",
+      "lessons": "レッスン",
+      "topics": "トピック",
+      "typeLesson": "レッスン",
+      "typeTopic": "トピック",
+      "view": "表示",
+      "edit": "編集"
+    },
+    "userContent": {
+      "tab": "メッセージ",
+      "tabDetails": "詳細",
+      "tabsAriaLabel": "ユーザー詳細セクション",
+      "title": "メッセージ",
+      "lead": "このユーザーが投稿したトピックとコメント（新しい順）。",
+      "loading": "メッセージを読み込み中…",
+      "loadError": "このユーザーのコンテンツを読み込めません。",
+      "empty": "このユーザーはコンテンツを投稿していません。",
+      "typeTopic": "トピック",
+      "typeComment": "コメント",
+      "view": "表示",
+      "delete": "削除",
+      "confirmDelete": "確認",
+      "confirmDeletePrompt": "このメッセージを削除しますか？",
+      "cancel": "キャンセル",
+      "deleted": "削除済み",
+      "deleteError": "このコンテンツを削除できません。",
+      "rangeInfo": "{{total}} 件中 {{from}}–{{to}}",
+      "pageInfo": "ページ {{page}} / {{total}}",
+      "paginationAriaLabel": "コンテンツのページ送り",
+      "previousPage": "前のページ",
+      "nextPage": "次のページ"
     }
   },
   "payment": {
@@ -794,7 +897,8 @@
       "workshop": "マイワークショップ",
       "friends": "マイフレンド",
       "createAccount": "アカウントを作成",
-      "login": "ログイン"
+      "login": "ログイン",
+      "joinDiscord": "Discord に参加"
     },
     "ctaRegister": {
       "title": "新しい挑戦に準備はいい？",
@@ -871,6 +975,31 @@
       "months": "{{count}} ヶ月",
       "years_one": "1 年",
       "years": "{{count}} 年"
+    },
+    "codeBlock": {
+      "copy": "Copy",
+      "copied": "Copied",
+      "copiedStatus": "Code copied to clipboard",
+      "copyAriaLabel": "Copy code {{name}}",
+      "codeAriaLabel": "{{lang}} code block",
+      "copyUnsupported": "Clipboard is not available.",
+      "copyFailed": "Copy failed."
+    },
+    "videoEmbed": {
+      "openLink": "Open the video",
+      "unavailable": "Video unavailable."
+    },
+    "media": {
+      "openImage": "Open image {{index}} of {{total}}",
+      "lightboxLabel": "Image viewer",
+      "lightboxClose": "Close",
+      "lightboxPrev": "Previous image",
+      "lightboxNext": "Next image",
+      "lightboxCounter": "Image {{index}} of {{total}}",
+      "compareBefore": "Before",
+      "compareAfter": "After",
+      "compareSlider": "Before / after comparison slider",
+      "compareValueText": "{{after}}% {{afterLabel}}, {{before}}% {{beforeLabel}}"
     }
   },
   "tutorial": {
@@ -896,7 +1025,9 @@
       "errorLoad": "カリキュラムを読み込めませんでした。",
       "orderModulesSaved": "モジュールの順序を保存しました。",
       "orderLessonsSaved": "レッスンの順序を保存しました。",
-      "errorReorder": "並び替えに失敗しました。"
+      "errorReorder": "並び替えに失敗しました。",
+      "blockLibrary": "Block library",
+      "allLanguages": "すべての言語"
     },
     "lesson": {
       "breadcrumbRoot": "チュートリアル",
@@ -942,7 +1073,89 @@
       "created": "レッスンを作成しました。",
       "deleted": "レッスンを削除しました。",
       "errorGeneric": "エラーが発生しました。",
-      "errorDelete": "削除に失敗しました。"
+      "errorDelete": "削除に失敗しました。",
+      "studioTitle": "Content blocks",
+      "noBlocks": "No block yet. Add one below.",
+      "addBlock": "+ Add block",
+      "dragHandle": "Drag to reorder block",
+      "moveUp": "Move block up",
+      "moveDown": "Move block down",
+      "deleteBlock": "Delete block",
+      "blockMoved": "Block moved to position {{position}}",
+      "blockDeleted": "Block deleted",
+      "blocksInvalid": "Please complete or remove the highlighted blocks.",
+      "blockType": {
+        "markdown": "Markdown",
+        "code": "Code",
+        "video": "Video",
+        "callout": "Callout",
+        "image": "Image",
+        "gallery": "Gallery",
+        "compare": "Before / after"
+      },
+      "blockError": {
+        "markdown": "This block is empty or too long.",
+        "code": "Code is required (and within the size limit).",
+        "video": "A valid video URL and a title are required.",
+        "callout": "Pick a variant and write the callout body.",
+        "image": "An image with alt text is required.",
+        "gallery": "Add at least one image (max 12).",
+        "compare": "Both before and after images are required."
+      },
+      "markdownPlaceholder": "Write this section in Markdown…",
+      "codeLanguage": "Language",
+      "codeFileName": "File name (optional)",
+      "codeFileNamePlaceholder": "e.g. Plugin.cs",
+      "codeContent": "Code",
+      "codePlaceholder": "Paste your code here…",
+      "videoUrl": "Video URL",
+      "videoUrlPlaceholder": "YouTube or Vimeo link",
+      "videoTitle": "Video title",
+      "videoTitlePlaceholder": "Describe the video",
+      "previewShow": "Show preview",
+      "previewHide": "Hide preview",
+      "previewLabel": "Live preview",
+      "calloutPaletteTitle": "Callout blocks",
+      "calloutHeading": "Heading",
+      "calloutHeadingPlaceholder": "Override the default heading (optional)",
+      "calloutBodyPlaceholder": "Write the callout body in Markdown...",
+      "fieldDifficulty": "Difficulty",
+      "difficultyNone": "None",
+      "difficultyEasy": "Easy (1 sun)",
+      "difficultyMedium": "Medium (2 suns)",
+      "difficultyHard": "Hard (3 suns)",
+      "media": {
+        "upload": "Upload",
+        "uploading": "Uploading...",
+        "uploadFailed": "Upload failed.",
+        "url": "Image URL",
+        "urlPlaceholder": "Uploaded path or allowed https URL",
+        "alt": "Alt text",
+        "altPlaceholder": "Describe the image for screen readers",
+        "caption": "Caption",
+        "captionPlaceholder": "Optional caption",
+        "addImage": "Add image",
+        "removeImage": "Remove image",
+        "imageUp": "Move image up",
+        "imageDown": "Move image down",
+        "before": "Before",
+        "after": "After",
+        "label": "Label (optional)",
+        "beforeLabelPlaceholder": "e.g. Before",
+        "afterLabelPlaceholder": "e.g. After"
+      },
+      "openPalette": "ブロックを追加",
+      "paletteTitle": "ブロックライブラリ",
+      "paletteHint": "ブロックをクリックまたはレッスンにドラッグします。",
+      "collapse": "ブロックを折りたたむ",
+      "expand": "ブロックを展開",
+      "family": {
+        "Structure": "構成",
+        "Pedagogy": "教育",
+        "Alert": "警告",
+        "Media": "メディア",
+        "Lore": "ロア"
+      }
     },
     "moduleEditor": {
       "backToCurriculum": "← カリキュラムに戻る",
@@ -967,6 +1180,160 @@
       "deleted": "モジュールを削除しました。",
       "errorGeneric": "エラーが発生しました。",
       "errorDelete": "削除に失敗しました。"
+    },
+    "callout": {
+      "family": {
+        "Structure": "Structure",
+        "Pedagogy": "Pedagogy",
+        "Alert": "Alert",
+        "Lore": "Lore"
+      },
+      "variant": {
+        "objectives": {
+          "name": "Objectives",
+          "tone": "Goal-setting",
+          "heading": "What you'll build",
+          "sample": "By the end of this lesson you'll have a working BepInEx plugin that adds a brand-new fusion to the game."
+        },
+        "prereq": {
+          "name": "Prerequisites",
+          "tone": "Gating",
+          "heading": "Before you start",
+          "sample": "You'll need .NET SDK 6.0, BepInEx 5.4 installed, and a copy of PvZ Fusion V3.5."
+        },
+        "steps": {
+          "name": "Steps",
+          "tone": "Procedure",
+          "heading": "Follow along",
+          "sample": "1. Create the plugin class\n2. Hook `Awake()`\n3. Register your fusion\n4. Build & test."
+        },
+        "tip": {
+          "name": "Pro-tip",
+          "tone": "Shortcut",
+          "heading": "Sunny side up",
+          "sample": "Keep CustomizeLib's hot-reload on -- you'll see fusion changes without restarting the game. Huge time-saver."
+        },
+        "idea": {
+          "name": "Idea",
+          "tone": "Insight",
+          "heading": "Why it works",
+          "sample": "Fusions are just data + sprites. Once you grasp that, every hybrid in the game is yours to remix."
+        },
+        "note": {
+          "name": "Note",
+          "tone": "Reference",
+          "heading": "Good to know",
+          "sample": "`CustomizeLib` reads your config at load time -- restart after editing the JSON manifest."
+        },
+        "example": {
+          "name": "Example",
+          "tone": "Sample",
+          "heading": "In practice",
+          "sample": "Peashooter + Sunflower -> **SunPea**: fires peas that drop sun on impact. Two plants, one hybrid."
+        },
+        "warning": {
+          "name": "Warning",
+          "tone": "Caution",
+          "heading": "Careful now",
+          "sample": "Version mismatch is the #1 crash cause. Confirm BepInEx 5.4.x -- the 6.x preview breaks CustomizeLib."
+        },
+        "danger": {
+          "name": "Danger / Trap",
+          "tone": "Critical",
+          "heading": "Don't let the zombies in",
+          "sample": "Never ship a plugin that writes outside its own folder. It will corrupt saves and the zombies WILL eat your brains."
+        },
+        "lore": {
+          "name": "Lore / Almanac",
+          "tone": "Flavor",
+          "heading": "From the Almanac",
+          "sample": "Fusion was introduced by LanPiaoPiao in 2024 -- 474 hand-drawn hybrids and counting in V3.5."
+        },
+        "recap": {
+          "name": "Recap / Bravo",
+          "tone": "Celebration",
+          "heading": "Fused! On to the next one",
+          "sample": "You built, registered and tested a fusion. That's the whole loop -- every mod from here is a variation on it."
+        }
+      }
+    },
+    "blockLibrary": {
+      "breadcrumb": "< Tutorial",
+      "kicker": "The differentiator",
+      "title": "Pre-built blocks & mascot callouts",
+      "subtitle": "One shared anatomy, eleven flavours. Authors drop these in to make lessons clear, friendly and unmistakably PvZ Fusion.",
+      "density": "Density",
+      "modeRich": "Rich",
+      "modeCompact": "Compact",
+      "useInEditor": "Use in editor ->",
+      "mediaNote": "Media blocks (code & video) are handled as their own block types alongside these callouts in the lesson editor."
+    },
+    "progress": {
+      "doneOfTotal": "{{done}} of {{total}} completed",
+      "barLabel": "Course completion",
+      "stepperLabel": "Progression stages",
+      "stage": {
+        "setup": "Setup",
+        "build": "Build",
+        "ship": "Ship"
+      },
+      "allComplete": "All lessons completed. Gold unlocked!",
+      "signInToTrack": "Sign in to track your progress",
+      "resumeKicker": "Resume",
+      "resumeCta": "Continue",
+      "skip": "Skip",
+      "tocTitle": "Curriculum",
+      "moduleComplete": "Module completed",
+      "stateDone": "Completed",
+      "stateCurrent": "Current lesson",
+      "stateLocked": "Locked",
+      "markComplete": "Mark complete",
+      "completed": "Completed",
+      "markedDone": "Lesson marked as completed."
+    },
+    "reading": {
+      "onThisPage": "On this page",
+      "updated": "Updated",
+      "supporter": "Supporter",
+      "discuss": "Discuss this lesson",
+      "difficultyLabel": "Difficulty: {{value}} of {{max}}",
+      "discussStart": "Start the discussion",
+      "discussJoin": "Discuss this lesson",
+      "discussSignIn": "Sign in to discuss",
+      "modderCount": "{{count}} modders discussing"
+    },
+    "translations": {
+      "switcherLabel": "Available languages",
+      "availableIn": "Available in",
+      "notYetTranslated": "Not yet translated — viewing in {{language}}.",
+      "availablePrompt": "Also available in {{language}}.",
+      "viewIn": "View in {{language}}",
+      "panelTitle": "Translations",
+      "linkAction": "Link a translation",
+      "linkHint": "Enter the slug of a published item in another language to link them as translations.",
+      "linkLabel": "Target slug",
+      "linkPlaceholder": "target-slug",
+      "linkSubmit": "Link",
+      "linkSuccess": "Translation linked.",
+      "linkError": "Could not link the translation.",
+      "currentTag": "現在の言語",
+      "missingHint": "次の言語の翻訳がまだありません:",
+      "allCovered": "サポートされているすべての言語が揃っています。"
+    },
+    "versions": {
+      "openHistory": "History",
+      "dialogTitle": "Version history",
+      "versionLabel": "Version {{version}}",
+      "view": "View",
+      "restore": "Restore",
+      "restoreConfirm": "Restore version {{version}}? Current content will be replaced.",
+      "restored": "Restored to version {{version}}.",
+      "restoreError": "Could not restore this version.",
+      "loadError": "Could not load version history.",
+      "viewError": "Could not load this version.",
+      "backToList": "Back to history",
+      "empty": "No previous versions yet.",
+      "unknownEditor": "Unknown editor"
     }
   },
   "categories": {
@@ -976,5 +1343,31 @@
     "showcase": "ショーケース",
     "outils-ressources": "ツールとリソース",
     "discussions": "一般ディスカッション"
+  },
+  "moderation": {
+    "title": "Moderation dashboard",
+    "subtitle": "Your drafts, items awaiting review and recently updated content.",
+    "error": "Could not load the dashboard.",
+    "sections": {
+      "myDrafts": "My drafts",
+      "needsReview": "Needs review",
+      "recentlyUpdated": "Recently updated"
+    },
+    "empty": {
+      "myDrafts": "You have no drafts.",
+      "needsReview": "Nothing awaiting review.",
+      "recentlyUpdated": "Nothing updated recently."
+    },
+    "groups": {
+      "lessons": "Lessons",
+      "topics": "Topics"
+    },
+    "status": {
+      "draft": "Draft",
+      "archived": "Archived"
+    },
+    "actions": {
+      "edit": "Edit"
+    }
   }
 }

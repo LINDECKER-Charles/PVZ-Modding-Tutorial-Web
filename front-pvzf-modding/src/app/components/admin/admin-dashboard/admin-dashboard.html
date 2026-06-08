@@ -7,8 +7,8 @@
     </div>
 
     <div class="hero-actions">
-      <a routerLink="/admin/users" class="btn-primary">{{ 'admin.dashboard.manageUsers' | translate }}</a>
-      <a routerLink="/admin/users" class="btn-secondary btn-on-dark">{{ 'admin.dashboard.searchAccount' | translate }}</a>
+      <a [routerLink]="'/admin/users' | locLink" class="btn-primary">{{ 'admin.dashboard.manageUsers' | translate }}</a>
+      <a [routerLink]="'/admin/users' | locLink" class="btn-secondary btn-on-dark">{{ 'admin.dashboard.searchAccount' | translate }}</a>
     </div>
   </section>
 
@@ -74,7 +74,7 @@
       >
         <div class="users-list">
           @for (user of newestUsers; track user.email) {
-            <a class="user-row" [routerLink]="'/admin/user/' + user.email">
+            <a class="user-row" [routerLink]="('/admin/user/' + user.email) | locLink">
               <div class="user-row-main">
                 <p class="user-row-name">{{ user.username }}</p>
                 <small>{{ user.email }}</small>

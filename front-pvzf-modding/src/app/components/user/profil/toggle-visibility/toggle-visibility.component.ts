@@ -1,15 +1,16 @@
 import { CommonModule } from '@angular/common';
 import { Component, OnInit, inject } from '@angular/core';
-import { FormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { UserRequestService } from '../../../../services/request/user/user-request.service';
 import { RevealDirective } from '../../../../directives/reveal.directive';
+import { CheckboxComponent } from '../../../shared/checkbox/checkbox.component';
+import { LocLinkPipe } from '../../../../pipes/loc-link.pipe';
 
 @Component({
   selector: 'app-toggle-visibility',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterModule, RevealDirective, TranslateModule],
+  imports: [CommonModule, RouterModule, RevealDirective, TranslateModule, CheckboxComponent,  LocLinkPipe],
   templateUrl: './toggle-visibility.component.html',
   styleUrl: './toggle-visibility.component.css'
 })

@@ -67,7 +67,7 @@
                 <td class="py-3 px-4 text-center">
                   <button
                     class="btn-secondary py-1.5 px-3 text-sm"
-                    routerLink="/admin/user/{{ u.email }}"
+                    [routerLink]="('/admin/user/' + u.email) | locLink"
                   >
                     {{ 'admin.allUsers.view' | translate }}
                   </button>

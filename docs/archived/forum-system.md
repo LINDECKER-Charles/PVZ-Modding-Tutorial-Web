@@ -1,5 +1,7 @@
 # Système de forum / tutoriels — Spécification d'implémentation
 
+> 📦 **Archivé** — fonctionnalité **implémentée** (entités, services, contrôleurs, front). Conservé comme référence de conception. Déplacé le 2026-06-08.
+
 > Cible : backend `back-pvzf-modding` (ASP.NET Core, .NET 10, EF Core + PostgreSQL, JWT par cookie, Angular en front).
 > Statut : conception, prêt à implémenter (phase 1).
 > Auteur de la spec : à compléter — Dernière maj : 2026-06-08.
@@ -617,4 +619,3 @@ Recherche/tri (`Popular`, `MostCommented`), pagination, compteur de vues, tablea
 - **Anti-spam** : les `RateLimit` couvrent le gros ; envisager un quota quotidien de création de topics pour les nouveaux comptes non vérifiés (`User.IsVerified`).
 - **Recherche plein-texte** : démarrer en `ILIKE` Postgres ; migrer vers `tsvector`/GIN si volume.
 - **Réactions agrégées en notification** : « 5 personnes ont réagi à votre topic » (batch quotidien via `BackgroundTaskQueue`).
-```

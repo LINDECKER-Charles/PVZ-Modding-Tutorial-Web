@@ -9,6 +9,7 @@ import { catchError, map, switchMap, tap } from 'rxjs/operators';
 import { environment } from '../../../environments/environment';
 import { NotificationSignalRService } from '../user/notification-signalr.service';
 import { isAdminRole, isModderRole, isSuperAdmin } from '../../models/user/roles';
+import { LanguageService } from '../core/language';
 
 export interface AuthUser {
   email: string;
@@ -180,7 +181,7 @@ export class AuthService {
   private async completeLogout(): Promise<void> {
     this.applyAnonymousState(false);
     await this.signalR.stopConnection();
-    await this.router.navigate(['/login']);
+    await this.router.navigate(['/', this.currentLang(), 'login']);
   }
 
   private redirectAuthenticatedUserFromGuestOnlyRoutes(): void {
@@ -188,13 +189,31 @@ export class AuthService {
       return;
     }
 
-    const currentUrl = this.router.url;
+    // URL préfixée par la langue (`/<lang>/login`...) : on compare le chemin sans le préfixe.
+    const path = this.stripLangPrefix(this.router.url);
     const isGuestOnlyRoute = AuthService.GUEST_ONLY_ROUTES.some((route) =>
-      currentUrl === route || currentUrl.startsWith(`${route}?`) || currentUrl.startsWith(`${route}#`)
+      path === route || path.startsWith(`${route}?`) || path.startsWith(`${route}#`)
     );
 
     if (isGuestOnlyRoute) {
-      void this.router.navigate(['/profil']);
+      void this.router.navigate(['/', this.currentLang(), 'profil']);
     }
+  }
+
+  /**
+   * Langue active, résolue paresseusement via l'injecteur pour éviter la dépendance
+   * circulaire LanguageService -> AuthService.
+   */
+  private currentLang(): string {
+    return this.injector.get(LanguageService).current();
+  }
+
+  /** Retire le segment `/:lang` initial de l'URL pour comparer aux chemins applicatifs. */
+  private stripLangPrefix(url: string): string {
+    const match = /^\/[^/?#]+(\/[^?#]*|)([?#].*)?$/.exec(url);
+    if (!match) {
+      return url;
+    }
+    return `${match[1] || '/'}${match[2] ?? ''}`;
   }
 }

@@ -1,0 +1,135 @@
+<main class="moderation-page" [attr.aria-labelledby]="'moderation-title'" appReveal="stagger">
+  <header class="page-header">
+    <div>
+      <p class="eyebrow">{{ 'admin.moderation.eyebrow' | translate }}</p>
+      <h1 id="moderation-title">{{ 'admin.moderation.title' | translate }}</h1>
+      <p class="hero-lead">{{ 'admin.moderation.lead' | translate }}</p>
+    </div>
+    <button
+      type="button"
+      class="btn-secondary btn-compact"
+      [disabled]="loading()"
+      (click)="reload()"
+    >
+      {{ 'admin.moderation.refresh' | translate }}
+    </button>
+  </header>
+
+  @if (error()) {
+    <div class="state-alert state-alert-danger" role="alert">{{ error() }}</div>
+  }
+
+  @if (loading()) {
+    <div class="state-alert" aria-live="polite">
+      <span class="spinner-inline" aria-hidden="true"></span>
+      {{ 'admin.moderation.loading' | translate }}
+    </div>
+  }
+
+  @if (!loading() && queue(); as q) {
+    @if (isEmpty()) {
+      <div class="empty-state">
+        <p class="empty-title">{{ 'admin.moderation.emptyTitle' | translate }}</p>
+        <p class="empty-hint">{{ 'admin.moderation.emptyHint' | translate }}</p>
+      </div>
+    } @else {
+      <!-- À relire -->
+      <section class="queue-section panel" aria-labelledby="needs-review-title">
+        <header class="section-header">
+          <h2 id="needs-review-title">{{ 'admin.moderation.needsReview' | translate }}</h2>
+          <span class="count-badge">{{ needsReviewCount() }}</span>
+        </header>
+        <p class="section-lead">{{ 'admin.moderation.needsReviewLead' | translate }}</p>
+
+        @if (needsReviewCount() === 0) {
+          <p class="section-empty">{{ 'admin.moderation.sectionEmpty' | translate }}</p>
+        } @else {
+          <ng-container
+            [ngTemplateOutlet]="bucketTpl"
+            [ngTemplateOutletContext]="{ $implicit: q.needsReview }"
+          ></ng-container>
+        }
+      </section>
+
+      <!-- Brouillons d'équipe -->
+      <section class="queue-section panel" aria-labelledby="team-drafts-title">
+        <header class="section-header">
+          <h2 id="team-drafts-title">{{ 'admin.moderation.teamDrafts' | translate }}</h2>
+          <span class="count-badge">{{ teamDraftsCount() }}</span>
+        </header>
+        <p class="section-lead">{{ 'admin.moderation.teamDraftsLead' | translate }}</p>
+
+        @if (teamDraftsCount() === 0) {
+          <p class="section-empty">{{ 'admin.moderation.sectionEmpty' | translate }}</p>
+        } @else {
+          <ng-container
+            [ngTemplateOutlet]="bucketTpl"
+            [ngTemplateOutletContext]="{ $implicit: q.teamDrafts }"
+          ></ng-container>
+        }
+      </section>
+    }
+  }
+</main>
+
+<!-- Rendu commun d'un bucket (leçons + topics) -->
+<ng-template #bucketTpl let-bucket>
+  @if (bucket.lessons.length) {
+    <div class="item-group">
+      <p class="group-label">{{ 'admin.moderation.lessons' | translate }}</p>
+      <ul class="item-list">
+        @for (lesson of bucket.lessons; track lesson.id) {
+          <li class="queue-item">
+            <div class="item-body">
+              <span class="type-tag type-lesson">{{ 'admin.moderation.typeLesson' | translate }}</span>
+              <div class="item-text">
+                <p class="item-title">{{ lesson.title }}</p>
+                @if (lesson.summary) {
+                  <p class="item-excerpt">{{ lesson.summary }}</p>
+                }
+              </div>
+              <span class="status-pill" [attr.data-status]="lesson.status">{{ lesson.status }}</span>
+            </div>
+            <div class="item-actions">
+              <a class="btn-secondary btn-compact" [routerLink]="(['/tutorial/lecon', lesson.slug]) | locLink">
+                {{ 'admin.moderation.view' | translate }}
+              </a>
+              <a class="btn-primary btn-compact" [routerLink]="(['/tutorial/lecon', lesson.slug, 'edit']) | locLink">
+                {{ 'admin.moderation.edit' | translate }}
+              </a>
+            </div>
+          </li>
+        }
+      </ul>
+    </div>
+  }
+
+  @if (bucket.topics.length) {
+    <div class="item-group">
+      <p class="group-label">{{ 'admin.moderation.topics' | translate }}</p>
+      <ul class="item-list">
+        @for (topic of bucket.topics; track topic.id) {
+          <li class="queue-item">
+            <div class="item-body">
+              <span class="type-tag type-topic">{{ 'admin.moderation.typeTopic' | translate }}</span>
+              <div class="item-text">
+                <p class="item-title">{{ topic.title }}</p>
+                @if (topic.excerpt) {
+                  <p class="item-excerpt">{{ topic.excerpt }}</p>
+                }
+              </div>
+            </div>
+            <div class="item-actions">
+              <a class="btn-secondary btn-compact" [routerLink]="(['/forum', topic.slug]) | locLink">
+                {{ 'admin.moderation.view' | translate }}
+              </a>
+              <a class="btn-primary btn-compact" [routerLink]="(['/forum', topic.slug, 'edit']) | locLink">
+                {{ 'admin.moderation.edit' | translate }}
+              </a>
+            </div>
+          </li>
+        }
+      </ul>
+    </div>
+  }
+</ng-template>

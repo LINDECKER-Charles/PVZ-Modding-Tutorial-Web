@@ -26,6 +26,9 @@ namespace BoilerplateJWT.Domain.Entities.Forum
         [Required, MaxLength(10)]
         public required string Language { get; set; }
 
+        // Partagé entre les versions traduites d'un même topic (groupe de traduction).
+        public Guid? TranslationGroupId { get; set; }
+
         // Corps en Markdown brut. Pas de MaxLength EF -> colonne text. Limite applicative (cf. §6).
         [Required]
         public required string BodyMarkdown { get; set; }
@@ -48,6 +51,16 @@ namespace BoilerplateJWT.Domain.Entities.Forum
         [Required]
         public int ViewCount { get; set; } = 0;
 
+        // Score dénormalisé = somme des Value des votes. Maintenu par VoteService pour
+        // un tri « Top » direct en base, sans agrégation à la lecture.
+        [Required]
+        public int Score { get; set; } = 0;
+
+        // Soft delete : la ligne est conservée (fils de discussion, références), le topic
+        // est masqué des lectures publiques (liste/détail/recherche). Cf. modération admin.
+        [Required]
+        public bool IsDeleted { get; set; } = false;
+
         // Question résolue : id du commentaire marqué comme solution (null sinon).
         public int? AcceptedAnswerId { get; set; }
 
@@ -56,6 +69,11 @@ namespace BoilerplateJWT.Domain.Entities.Forum
 
         public DateTime? UpdatedAt { get; set; }
 
+        // Horodatage UTC de la dernière activité (création, commentaire, réaction). Base de
+        // temps du tri « Recent » et du score « Hot ». Initialisé à CreatedAt à l'insertion.
+        [Required]
+        public DateTime LastActivityAt { get; set; }
+
         public ICollection<CodeSnippet> CodeSnippets { get; set; } = new List<CodeSnippet>();
 
         [JsonIgnore]
@@ -63,6 +81,9 @@ namespace BoilerplateJWT.Domain.Entities.Forum
 
         [JsonIgnore]
         public ICollection<Reaction> Reactions { get; set; } = new List<Reaction>();
+
+        [JsonIgnore]
+        public ICollection<Vote> Votes { get; set; } = new List<Vote>();
 
         [JsonIgnore]
         public ICollection<TopicTag> TopicTags { get; set; } = new List<TopicTag>();

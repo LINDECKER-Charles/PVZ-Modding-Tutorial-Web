@@ -13,12 +13,16 @@
 
   /* ---- States ---- */
   .topic-loading {
-    display: inline-flex;
+    display: flex;
+    flex-direction: column;
     align-items: center;
-    gap: 0.6rem;
+    justify-content: center;
+    gap: 0.75rem;
+    min-height: 60vh;
     padding: 2rem;
     color: var(--ink-muted);
     font-size: 0.95rem;
+    text-align: center;
   }
 
   .topic-error {
@@ -110,6 +114,14 @@
     color: var(--ink-muted);
   }
 
+  .flag-icon {
+    display: inline-block;
+    width: 0.95em;
+    height: 0.95em;
+    object-fit: contain;
+    vertical-align: -0.12em;
+  }
+
   .flag-resolved {
     background: var(--success-bg);
     border-color: var(--success-border);
@@ -126,12 +138,97 @@
     background: var(--muted);
   }
 
+  .title-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.9rem;
+  }
+
   .topic-title {
     margin: 0;
     font-size: clamp(1.5rem, 3vw, 2.1rem);
     font-weight: 700;
     line-height: 1.15;
     color: var(--ink-strong);
+  }
+
+  /* ---- Vote control (questions) ---- */
+  .vote-control {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.15rem;
+    flex-shrink: 0;
+    padding: 0.25rem;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-md);
+    background: var(--surface-1);
+  }
+
+  .vote-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 1px solid transparent;
+    border-radius: var(--radius-md);
+    background: transparent;
+    color: var(--ink-muted);
+    cursor: pointer;
+    transition:
+      background-color var(--duration-base) var(--ease-out),
+      color var(--duration-base) var(--ease-out),
+      border-color var(--duration-base) var(--ease-out),
+      transform var(--duration-base) var(--ease-out);
+  }
+
+  .vote-btn:hover:not(:disabled) {
+    color: var(--ink-strong);
+    background: var(--muted);
+  }
+
+  .vote-btn:focus-visible {
+    outline: 2px solid var(--accent-strong);
+    outline-offset: 2px;
+  }
+
+  .vote-btn:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+
+  /* État actif : couleur + fond plein + bordure + flèche pleine (pas couleur seule). */
+  .vote-up.is-active {
+    color: var(--success, var(--accent-strong));
+    background: var(--success-bg, var(--accent-soft));
+    border-color: var(--success-border, var(--accent-strong));
+  }
+
+  .vote-down.is-active {
+    color: var(--danger, var(--accent-strong));
+    background: var(--danger-bg, var(--accent-soft));
+    border-color: var(--danger-border, var(--accent-strong));
+  }
+
+  .vote-btn.is-active svg {
+    fill: currentColor;
+  }
+
+  .vote-score {
+    min-width: 2ch;
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: var(--ink-strong);
+    font-variant-numeric: tabular-nums;
+    text-align: center;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .vote-btn {
+      transition: none;
+    }
   }
 
   .topic-meta {

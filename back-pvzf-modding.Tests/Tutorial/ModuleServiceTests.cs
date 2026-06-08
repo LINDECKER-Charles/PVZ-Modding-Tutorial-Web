@@ -145,7 +145,7 @@ namespace BoilerplateJWT.Tests.Tutorial
             await Modules.Create(ModderId, Roles.Modder, new CreateModuleRequest("Module", null, "fr", true));
             Module module = await Db.Modules.SingleAsync();
             await Lessons.Create(ModderId, Roles.Modder, module.Id,
-                new CreateLessonRequest("Cours", null, "corps", true));
+                new CreateLessonRequest(Title: "Cours", Summary: null, Publish: true, BodyMarkdown: "corps"));
 
             ServiceResult res = await Modules.Delete(AdminId, Roles.Admin, module.Id);
 
@@ -229,8 +229,8 @@ namespace BoilerplateJWT.Tests.Tutorial
         {
             await Modules.Create(ModderId, Roles.Modder, new CreateModuleRequest("Module", null, "fr", true));
             Module module = await Db.Modules.SingleAsync();
-            await Lessons.Create(ModderId, Roles.Modder, module.Id, new CreateLessonRequest("Pub", null, "x", true));
-            await Lessons.Create(ModderId, Roles.Modder, module.Id, new CreateLessonRequest("Draft", null, "x", false));
+            await Lessons.Create(ModderId, Roles.Modder, module.Id, new CreateLessonRequest(Title: "Pub", Summary: null, Publish: true, BodyMarkdown: "x"));
+            await Lessons.Create(ModderId, Roles.Modder, module.Id, new CreateLessonRequest(Title: "Draft", Summary: null, Publish: false, BodyMarkdown: "x"));
 
             ModuleListItem item = Assert.Single(await Modules.ListCurriculum(new TutorialQuery(Language: "fr"), null));
             Assert.Equal(1, item.LessonCount);
@@ -252,8 +252,8 @@ namespace BoilerplateJWT.Tests.Tutorial
         {
             await Modules.Create(ModderId, Roles.Modder, new CreateModuleRequest("Module", null, "fr", true));
             Module module = await Db.Modules.SingleAsync();
-            await Lessons.Create(ModderId, Roles.Modder, module.Id, new CreateLessonRequest("Cours 1", null, "x", true));
-            await Lessons.Create(ModderId, Roles.Modder, module.Id, new CreateLessonRequest("Cours 2", null, "x", false));
+            await Lessons.Create(ModderId, Roles.Modder, module.Id, new CreateLessonRequest(Title: "Cours 1", Summary: null, Publish: true, BodyMarkdown: "x"));
+            await Lessons.Create(ModderId, Roles.Modder, module.Id, new CreateLessonRequest(Title: "Cours 2", Summary: null, Publish: false, BodyMarkdown: "x"));
 
             ModuleDetail? detail = await Modules.GetBySlug(module.Slug, null, includeDrafts: false);
 

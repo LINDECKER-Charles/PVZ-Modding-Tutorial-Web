@@ -4,8 +4,10 @@ import {
   Component,
   OnInit,
   computed,
+  effect,
   inject,
   signal,
+  untracked,
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import {
@@ -18,32 +20,71 @@ import { TranslateModule, TranslateService } from '@ngx-translate/core';
 
 import { ModuleService } from '../../../services/request/tutorial/module.service';
 import { LessonService } from '../../../services/request/tutorial/lesson.service';
+import { ProgressService } from '../../../services/request/tutorial/progress.service';
 import { AuthService } from '../../../services/request/auth.service';
 import { ToastService } from '../../../services/toaster/toast.service';
+import { LanguageService } from '../../../services/core/language';
 import {
   LessonListItem,
   ModuleDetail,
-  TUTORIAL_LANGUAGES,
 } from '../../../models/tutorial/tutorial.model';
+import {
+  LanguageDto,
+  NATIVE_NAMES,
+  SUPPORTED_LANGUAGES,
+} from '../../../models/i18n/i18n.model';
+import { TranslationSwitcherComponent } from '../../shared/translation-switcher/translation-switcher';
+import { CheckboxComponent } from '../../shared/checkbox/checkbox.component';
+import { LocLinkPipe } from '../../../pipes/loc-link.pipe';
+
+/** Stade Argent->Or (tiers de progression : Setup / Build / Ship). */
+type StepStage = { key: 'setup' | 'build' | 'ship'; reached: boolean };
+
+/** Vue dérivée d'un module avec ses compteurs de progression. */
+interface ModuleProgress {
+  done: number;
+  total: number;
+  complete: boolean;
+}
+
+/** État d'affichage d'une ligne de mini-cours. */
+type LessonState = 'done' | 'current' | 'locked' | 'available';
 
 @Component({
   selector: 'app-tutorial-curriculum',
   standalone: true,
-  imports: [RouterLink, DragDropModule, TranslateModule],
+  imports: [RouterLink, DragDropModule, TranslateModule, TranslationSwitcherComponent, CheckboxComponent,  LocLinkPipe],
   templateUrl: './curriculum.html',
   styleUrl: './curriculum.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class CurriculumComponent implements OnInit {
 
+  /** Sentinelle « toutes langues » du sélecteur de langue de contenu (cf. forum). */
+  protected static readonly ALL_LANGUAGES = 'all';
+
   private readonly moduleService = inject(ModuleService);
   private readonly lessonService = inject(LessonService);
+  private readonly progressService = inject(ProgressService);
   protected readonly auth = inject(AuthService);
   private readonly toaster = inject(ToastService);
   private readonly cdr = inject(ChangeDetectorRef);
   private readonly translate = inject(TranslateService);
+  private readonly languageService = inject(LanguageService);
 
-  protected readonly languages = TUTORIAL_LANGUAGES;
+  protected readonly ALL_LANGUAGES = CurriculumComponent.ALL_LANGUAGES;
+
+  /** Langues proposées au filtre (backend si dispo, sinon repli statique). */
+  protected readonly languageOptions = computed<LanguageDto[]>(() => {
+    const fromApi = this.languageService.languages();
+    if (fromApi.length > 0) return fromApi;
+    return SUPPORTED_LANGUAGES.map((code) => ({
+      code,
+      nativeName: NATIVE_NAMES[code] ?? code,
+      englishName: code,
+    }));
+  });
+
   /** Mode réorganisation (drag-and-drop) — MODDER+ uniquement. */
   protected readonly reorderMode = signal<boolean>(false);
 
@@ -52,29 +93,134 @@ export class CurriculumComponent implements OnInit {
   protected readonly loading = signal<boolean>(true);
   protected readonly hasError = signal<boolean>(false);
 
-  protected readonly language = signal<string>('fr');
-  protected readonly allLanguages = signal<boolean>(false);
+  /**
+   * Filtre par langue du contenu : code BCP-47 ou ALL_LANGUAGES.
+   * Préréglé sur la langue d'interface courante (cf. forum).
+   */
+  protected readonly languageFilter = signal<string>(
+    this.languageService.current() || CurriculumComponent.ALL_LANGUAGES,
+  );
   /** Prévisualisation des brouillons (MODDER+ uniquement). */
   protected readonly includeDrafts = signal<boolean>(false);
 
+  /** Sommaire latéral repliable (<1024px). */
+  protected readonly tocOpen = signal<boolean>(false);
+
   protected readonly isModder = computed(() => this.auth.isModderSignal());
+  protected readonly isLogged = computed(() => this.auth.isLoggedSignal());
   protected readonly isEmpty = computed(() => !this.loading() && this.modules().length === 0);
+
+  /** Réactif sur le cache de progression. */
+  private readonly progressMap = computed(() => this.progressService.progress());
+
+  /**
+   * Séquence linéarisée des mini-cours publiés, dans l'ordre du cursus
+   * (modules par ordre, puis mini-cours dans le module). Base du gating et
+   * des compteurs de progression. La règle de verrouillage est :
+   * « within-module-then-module-order » — un mini-cours est verrouillé si le
+   * mini-cours immédiatement précédent dans CETTE séquence n'est pas `done`.
+   * Le tout premier est toujours déverrouillé.
+   */
+  private readonly sequence = computed<LessonListItem[]>(() =>
+    this.modules().flatMap((m) => m.lessons.filter((l) => l.status === 'published')),
+  );
+
+  protected readonly totalPublished = computed(() => this.sequence().length);
+
+  protected readonly doneCount = computed(() => {
+    const map = this.progressMap();
+    return this.sequence().filter((l) => map.get(l.id) === 'done').length;
+  });
+
+  protected readonly percentDone = computed(() => {
+    const total = this.totalPublished();
+    return total === 0 ? 0 : Math.round((this.doneCount() / total) * 100);
+  });
+
+  protected readonly allComplete = computed(
+    () => this.totalPublished() > 0 && this.doneCount() === this.totalPublished(),
+  );
+
+  /** Stepper Setup -> Build -> Ship mappé sur les tiers de progression. */
+  protected readonly stages = computed<StepStage[]>(() => {
+    const pct = this.percentDone();
+    return [
+      { key: 'setup', reached: pct > 0 || this.allComplete() },
+      { key: 'build', reached: pct >= 34 },
+      { key: 'ship', reached: pct >= 67 },
+    ];
+  });
+
+  /** Premier mini-cours non terminé dans l'ordre du cursus (= reprise). */
+  protected readonly resumeLesson = computed<LessonListItem | null>(() => {
+    const map = this.progressMap();
+    return this.sequence().find((l) => map.get(l.id) !== 'done') ?? null;
+  });
+
+  /** Index du mini-cours « courant » (reprise) dans la séquence, pour le surlignage. */
+  private readonly currentId = computed<number | null>(() => this.resumeLesson()?.id ?? null);
+
+  /** Set des ids déverrouillés (premier + tous ceux suivant un `done`). */
+  private readonly unlockedIds = computed<ReadonlySet<number>>(() => {
+    const seq = this.sequence();
+    const map = this.progressMap();
+    const unlocked = new Set<number>();
+    let prevDone = true; // le premier est toujours déverrouillé
+    for (const lesson of seq) {
+      if (prevDone) unlocked.add(lesson.id);
+      prevDone = map.get(lesson.id) === 'done';
+    }
+    return unlocked;
+  });
+
+  /** Suivi de la langue d'UI pour ne réagir qu'aux vrais changements (pas au run initial). */
+  private trackedLanguage: string | null = null;
+  /**
+   * Jeton de la dernière requête de cursus. Les chargements concurrents (changement
+   * de langue + bascule brouillons enchaînés) sont fréquents ; sans garde, la réponse
+   * la plus lente écrase la plus récente. Seul le jeton courant applique son résultat.
+   */
+  private loadToken = 0;
+
+  constructor() {
+    // Changer la langue d'UI (nav) réaligne le filtre de contenu du cursus, sauf si
+    // l'utilisateur a explicitement choisi « toutes langues » (cf. forum topic-list).
+    effect(() => {
+      const lang = this.languageService.current();
+      untracked(() => {
+        if (this.trackedLanguage === null) {
+          this.trackedLanguage = lang; // run initial : languageFilter est déjà préréglé
+          return;
+        }
+        if (this.trackedLanguage === lang) return;
+        this.trackedLanguage = lang;
+
+        if (this.languageFilter() === CurriculumComponent.ALL_LANGUAGES) return;
+        if (this.languageFilter() === lang) return;
+
+        this.languageFilter.set(lang);
+        void this.load();
+      });
+    });
+  }
 
   async ngOnInit(): Promise<void> {
     await this.load();
   }
 
   protected async load(): Promise<void> {
+    const token = ++this.loadToken;
     this.loading.set(true);
     this.hasError.set(false);
 
     const drafts = this.includeDrafts() && this.isModder();
+    const allLanguages = this.languageFilter() === CurriculumComponent.ALL_LANGUAGES;
 
     try {
       const list = await firstValueFrom(
         this.moduleService.listCurriculum({
-          language: this.allLanguages() ? undefined : this.language(),
-          allLanguages: this.allLanguages() || undefined,
+          language: allLanguages ? undefined : this.languageFilter(),
+          allLanguages: allLanguages || undefined,
           includeDrafts: drafts || undefined,
         }),
       );
@@ -83,30 +229,58 @@ export class CurriculumComponent implements OnInit {
       const details = await Promise.all(
         list.map((m) => firstValueFrom(this.moduleService.getBySlug(m.slug, drafts))),
       );
+
+      // Une charge plus récente a démarré pendant l'attente : on abandonne ce résultat
+      // pour ne pas écraser l'état le plus à jour.
+      if (token !== this.loadToken) return;
+
       this.modules.set(details.filter((d): d is ModuleDetail => d != null));
+
+      // Progression chargée pour les connectés ; anonyme -> map vide (géré côté service).
+      if (this.isLogged()) {
+        await firstValueFrom(this.progressService.getProgress());
+      } else {
+        this.progressService.reset();
+      }
     } catch (error: any) {
+      if (token !== this.loadToken) return;
       console.error(error);
       this.hasError.set(true);
       this.toaster.error(error?.error?.message ?? this.translate.instant('tutorial.curriculum.errorLoad'));
     } finally {
-      this.loading.set(false);
-      this.cdr.markForCheck();
+      if (token === this.loadToken) {
+        this.loading.set(false);
+        this.cdr.markForCheck();
+      }
     }
   }
 
+  // --- Progression (dérivés par module / par leçon) ---
+
+  protected moduleProgress(module: ModuleDetail): ModuleProgress {
+    const map = this.progressMap();
+    const published = module.lessons.filter((l) => l.status === 'published');
+    const done = published.filter((l) => map.get(l.id) === 'done').length;
+    return { done, total: published.length, complete: published.length > 0 && done === published.length };
+  }
+
+  protected lessonState(lesson: LessonListItem): LessonState {
+    if (this.progressMap().get(lesson.id) === 'done') return 'done';
+    if (!this.unlockedIds().has(lesson.id)) return 'locked';
+    if (lesson.id === this.currentId()) return 'current';
+    return 'available';
+  }
+
+  // --- Filtres / toolbar ---
+
   protected onLanguageChange(event: Event): void {
-    this.language.set((event.target as HTMLSelectElement).value);
+    this.languageFilter.set((event.target as HTMLSelectElement).value);
     void this.load();
   }
 
-  protected async toggleAllLanguages(): Promise<void> {
-    this.allLanguages.update((v) => !v);
-    await this.load();
-  }
-
-  protected async toggleDrafts(): Promise<void> {
+  protected async toggleDrafts(checked: boolean): Promise<void> {
     if (!this.isModder()) return;
-    this.includeDrafts.update((v) => !v);
+    this.includeDrafts.set(checked);
     await this.load();
   }
 
@@ -114,6 +288,12 @@ export class CurriculumComponent implements OnInit {
     if (!this.isModder()) return;
     this.reorderMode.update((v) => !v);
   }
+
+  protected toggleToc(): void {
+    this.tocOpen.update((v) => !v);
+  }
+
+  // --- Réorganisation (drag-and-drop) ---
 
   /** Réordonne les modules du cursus puis persiste la nouvelle position. */
   protected async dropModule(event: CdkDragDrop<ModuleDetail[]>): Promise<void> {
@@ -166,5 +346,14 @@ export class CurriculumComponent implements OnInit {
 
   protected trackBySlug(_index: number, item: { slug: string }): string {
     return item.slug;
+  }
+
+  /** Échelle [1,2,3] pour les soleils de difficulté en template. */
+  protected readonly difficultyScale = [1, 2, 3] as const;
+
+  /** Difficulté normalisée 1..3 d'un mini-cours ; null si non renseignée. */
+  protected difficultyOf(lesson: LessonListItem): number | null {
+    const d = lesson.difficulty;
+    return d == null ? null : Math.min(3, Math.max(1, d));
   }
 }

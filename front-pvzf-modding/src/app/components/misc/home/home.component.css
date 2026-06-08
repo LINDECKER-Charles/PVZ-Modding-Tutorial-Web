@@ -627,6 +627,139 @@
   }
 }
 
+/* =====================================================
+   Discord CTA — "blurple sticker"
+   PvZ sticker mechanics (chunky outline, hard candy shadow,
+   bouncy press-down) carrying Discord's brand identity.
+===================================================== */
+.btn-discord {
+  --discord: #5865f2;
+  --discord-bright: #6f7bff;
+  --discord-deep: #4049b8;
+
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  min-height: 44px;
+  padding: 0.7rem 1.4rem 0.75rem 0.65rem;
+  text-align: center;
+  font-family: var(--font-head);
+  font-weight: 700;
+  font-size: 0.95rem;
+  letter-spacing: 0.01em;
+  color: var(--cream);
+  border: 3px solid var(--outline);
+  border-radius: var(--radius-md);
+  background: linear-gradient(
+    180deg,
+    var(--discord-bright),
+    var(--discord) 52%,
+    var(--discord-deep)
+  );
+  box-shadow:
+    0 5px 0 var(--discord-deep),
+    0 11px 16px rgba(40, 32, 88, 0.32);
+  overflow: hidden;
+  isolation: isolate;
+  transition:
+    transform var(--duration-fast) var(--ease-bounce),
+    box-shadow var(--duration-fast) var(--ease-out),
+    filter var(--duration-fast) var(--ease-out);
+}
+
+/* Glossy candy sheen across the top half */
+.btn-discord::before {
+  content: "";
+  position: absolute;
+  inset: 3px 3px 45% 3px;
+  border-radius: calc(var(--radius-md) - 5px) calc(var(--radius-md) - 5px) 40% 40%;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.4), rgba(255, 255, 255, 0));
+  pointer-events: none;
+  z-index: 0;
+}
+
+.btn-discord__badge,
+.btn-discord__label {
+  position: relative;
+  z-index: 1;
+}
+
+/* Logo rides on a cream sticker chip so it reads on any blurple */
+.btn-discord__badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--cream);
+  border: 2px solid var(--outline);
+  box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.12);
+  transition: transform var(--duration-fast) var(--ease-bounce);
+}
+
+.btn-discord__badge img {
+  width: 18px;
+  height: 18px;
+  object-fit: contain;
+}
+
+.btn-discord:not(:disabled):hover {
+  cursor: pointer;
+  transform: translateY(-2px);
+  filter: saturate(1.08) brightness(1.04);
+  box-shadow:
+    0 7px 0 var(--discord-deep),
+    0 15px 22px rgba(40, 32, 88, 0.38);
+}
+
+/* The mascot chip wobbles to invite the click */
+.btn-discord:not(:disabled):hover .btn-discord__badge {
+  animation: discord-wobble var(--duration-slow, 420ms) var(--ease-bounce);
+}
+
+/* Candy press-down: collapse onto the hard shadow */
+.btn-discord:not(:disabled):active {
+  transform: translateY(5px);
+  box-shadow:
+    0 1px 0 var(--discord-deep),
+    0 3px 8px rgba(40, 32, 88, 0.3);
+}
+
+.btn-discord:focus-visible {
+  outline: none;
+  box-shadow:
+    0 5px 0 var(--discord-deep),
+    var(--glow-fusion);
+}
+
+@keyframes discord-wobble {
+  0% { transform: rotate(0); }
+  30% { transform: rotate(-11deg) scale(1.08); }
+  60% { transform: rotate(8deg) scale(1.05); }
+  100% { transform: rotate(0); }
+}
+
+/* On the night CTA panel the blurple already pops — just deepen the relief */
+.btn-discord--night {
+  box-shadow:
+    0 5px 0 var(--discord-deep),
+    0 12px 20px rgba(0, 0, 0, 0.45);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn-discord,
+  .btn-discord:not(:disabled):hover,
+  .btn-discord:not(:disabled):active {
+    transform: none;
+  }
+  .btn-discord:not(:disabled):hover .btn-discord__badge {
+    animation: none;
+  }
+}
+
 /* CTA "Log in" secondary needs cream framing on the night panel */
 .cta-panel .btn-secondary {
   background: transparent;

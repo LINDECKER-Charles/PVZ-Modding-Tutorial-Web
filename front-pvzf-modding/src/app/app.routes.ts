@@ -1,5 +1,10 @@
-import { Routes } from '@angular/router';
+import { inject } from '@angular/core';
+import { RedirectFunction, Routes, UrlSegment } from '@angular/router';
 
+import { LanguageService } from './services/core/language';
+import { canonicalLanguage } from './models/i18n/i18n.model';
+import { LangShellComponent } from './components/misc/lang-shell/lang-shell.component';
+import { langChildGuard, langGuard } from './guards/lang.guard';
 import { ConfirmEmailComponent } from './components/auth/confirm-email/confirm-email.component';
 import { ForgotPasswordComponent } from './components/auth/forgot-password/forgot-password.component';
 import { LoginComponent } from './components/auth/login/login.component';
@@ -59,7 +64,12 @@ const seo = (
   },
 });
 
-export const routes: Routes = [
+/**
+ * Routes applicatives, montées comme enfants du segment `/:lang`.
+ * Les chemins restent inchangés (sans préfixe) : le préfixe de langue est porté
+ * par le parent. Guards, data SEO et imports lazy sont conservés tels quels.
+ */
+const localizedRoutes: Routes = [
   {
     path: '',
     component: HomeComponent,
@@ -246,6 +256,17 @@ export const routes: Routes = [
     ),
   },
   {
+    path: 'tutorial/blocks',
+    loadComponent: () =>
+      import('./components/tutorial/block-library/block-library').then((m) => m.BlockLibraryComponent),
+    ...seo(
+      `${siteConfig.name} - Bibliothèque de blocs`,
+      'Catalogue des callouts et blocs pédagogiques pour les mini-cours PVZ Fusion.',
+      '/tutorial/blocks',
+      { changeFrequency: 'monthly', priority: 0.7 },
+    ),
+  },
+  {
     path: 'tutorial/module/new',
     loadComponent: () =>
       import('./components/tutorial/module-editor/module-editor').then((m) => m.ModuleEditorComponent),
@@ -290,6 +311,17 @@ export const routes: Routes = [
     }),
   },
   {
+    path: 'search',
+    loadComponent: () =>
+      import('./components/search/discovery/discovery').then((m) => m.DiscoveryComponent),
+    ...seo(
+      `${siteConfig.name} - Recherche`,
+      'Recherche unifiée des mini-cours, sujets du forum et tags populaires.',
+      '/search',
+      { changeFrequency: 'weekly', priority: 0.6 },
+    ),
+  },
+  {
     path: 'donation',
     component: DonationComponent,
     ...seo(`${siteConfig.name} - Soutenir`, 'Soutenez le projet via un don unique ou recurrent.', '/donation'),
@@ -331,5 +363,58 @@ export const routes: Routes = [
       changeFrequency: 'yearly',
       priority: 0.6,
     }),
+  },
+];
+
+/** Langue détectée (navigateur côté client, repli neutre côté SSR), via le service partagé. */
+const detectLanguage = (): string => inject(LanguageService).detect();
+
+/**
+ * Redirection vers la racine localisée (`/` -> `/<lang>`), langue détectée à la volée.
+ */
+const redirectToDetectedRoot: RedirectFunction = () => `/${detectLanguage()}`;
+
+/**
+ * Wildcard : si le 1er segment n'est pas une langue valide, on préfixe l'URL
+ * entière par la langue détectée en préservant chemin + query + fragment.
+ * Si le 1er segment EST une langue valide, l'URL est une vraie 404 localisée :
+ * on redirige vers la racine de cette langue.
+ */
+const redirectUnmatched: RedirectFunction = ({ url, queryParams, fragment }) => {
+  const segments = url.map((s: UrlSegment) => s.path);
+  const first = segments[0];
+  const lang = canonicalLanguage(first) ?? detectLanguage();
+  const rest = canonicalLanguage(first) ? '' : segments.join('/');
+  const path = rest ? `/${lang}/${rest}` : `/${lang}`;
+
+  const query = Object.entries(queryParams)
+    .map(([k, v]) => `${encodeURIComponent(k)}=${encodeURIComponent(String(v))}`)
+    .join('&');
+
+  return `${path}${query ? `?${query}` : ''}${fragment ? `#${fragment}` : ''}`;
+};
+
+/**
+ * Structure de routage racine :
+ * - `''`     -> redirection vers `/<langue détectée>`
+ * - `:lang`  -> coquille + guard de langue, parent de toutes les routes applicatives
+ * - `**`     -> préfixe la langue détectée (ou racine localisée si la langue est valide)
+ */
+export const routes: Routes = [
+  {
+    path: '',
+    pathMatch: 'full',
+    redirectTo: redirectToDetectedRoot,
+  },
+  {
+    path: ':lang',
+    component: LangShellComponent,
+    canActivate: [langGuard],
+    canActivateChild: [langChildGuard],
+    children: localizedRoutes,
+  },
+  {
+    path: '**',
+    redirectTo: redirectUnmatched,
   },
 ];

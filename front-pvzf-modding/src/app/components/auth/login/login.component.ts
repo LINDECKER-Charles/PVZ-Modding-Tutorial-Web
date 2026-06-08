@@ -8,11 +8,12 @@ import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { AuthService } from '../../../services/request/auth.service';
 import { RevealDirective } from '../../../directives/reveal.directive';
 import { PasswordInputComponent } from '../../shared/password-input/password-input.component';
+import { LocLinkPipe } from '../../../pipes/loc-link.pipe';
 
 @Component({
   selector: 'app-login',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterModule, RevealDirective, PasswordInputComponent, TranslateModule],
+  imports: [CommonModule, FormsModule, RouterModule, RevealDirective, PasswordInputComponent, TranslateModule,  LocLinkPipe],
   templateUrl: './login.component.html',
   styleUrl: './login.component.css',
 })

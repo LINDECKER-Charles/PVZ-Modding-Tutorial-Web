@@ -1,8 +1,12 @@
 using BoilerplateJWT.API_Layer.Dtos;
+using BoilerplateJWT.API_Layer.Dtos.Forum;
 using BoilerplateJWT.API_Layer.Dtos.Tutorial;
 using BoilerplateJWT.API_Layer.Dtos.Users;
+using BoilerplateJWT.Domain.Authorization;
+using BoilerplateJWT.Domain.Entities.Forum;
 using BoilerplateJWT.Domain.Entities.Tutorial;
 using BoilerplateJWT.Infrastructure.Data;
+using BoilerplateJWT.Infrastructure.Services.Application.Forum;
 using BoilerplateJWT.Infrastructure.Services.Application.Users;
 using BoilerplateJWT.Infrastructure.Services.External.Logger;
 using Microsoft.EntityFrameworkCore;
@@ -14,12 +18,14 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Tutorial
         private readonly AppDbContext _context;
         private readonly ISlugService _slugService;
         private readonly IAuditLogger _auditLogger;
+        private readonly ITopicService _topicService;
 
-        public LessonService(AppDbContext context, ISlugService slugService, IAuditLogger auditLogger)
+        public LessonService(AppDbContext context, ISlugService slugService, IAuditLogger auditLogger, ITopicService topicService)
         {
             _context = context;
             _slugService = slugService;
             _auditLogger = auditLogger;
+            _topicService = topicService;
         }
 
         public async Task<ServiceResult<string>> Create(int actorId, string? actorRole, int moduleId, CreateLessonRequest req)
@@ -31,10 +37,18 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Tutorial
                 return ServiceResult<string>.Fail("Module introuvable.");
 
             string title = (req.Title ?? string.Empty).Trim();
-            string? validationError = ValidateLesson(title, req.Summary, req.BodyMarkdown,
-                out string? summary, out string body);
-            if (validationError != null)
-                return ServiceResult<string>.Fail(validationError);
+            string? metaError = ValidateLessonMeta(title, req.Summary, out string? summary);
+            if (metaError != null)
+                return ServiceResult<string>.Fail(metaError);
+
+            string? difficultyError = ValidateDifficulty(req.Difficulty);
+            if (difficultyError != null)
+                return ServiceResult<string>.Fail(difficultyError);
+
+            string? blocksError = BuildBlocks(req.Blocks, req.BodyMarkdown,
+                out List<ContentBlock> blocks, out string bodyText);
+            if (blocksError != null)
+                return ServiceResult<string>.Fail(blocksError);
 
             string slug = await _slugService.GenerateUniqueLessonSlugAsync(title);
 
@@ -49,12 +63,14 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Tutorial
                 Slug = slug,
                 Title = title,
                 Summary = summary,
-                BodyMarkdown = body,
+                BodyMarkdown = bodyText,
                 Order = nextOrder + 1,
                 Status = req.Publish ? ContentStatus.Published : ContentStatus.Draft,
-                ReadingMinutes = TutorialContent.EstimateReadingMinutes(body),
+                ReadingMinutes = TutorialContent.EstimateReadingMinutes(bodyText),
+                Difficulty = req.Difficulty,
                 AuthorId = actorId,
-                CreatedAt = DateTime.UtcNow
+                CreatedAt = DateTime.UtcNow,
+                ContentBlocks = blocks
             };
 
             _context.Lessons.Add(lesson);
@@ -72,28 +88,52 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Tutorial
             if (!TutorialContent.CanContribute(actorRole))
                 return ServiceResult.Fail("Réservé aux modeurs.");
 
-            Lesson? lesson = await _context.Lessons.FirstOrDefaultAsync(l => l.Id == lessonId);
+            Lesson? lesson = await _context.Lessons
+                .Include(l => l.ContentBlocks)
+                .FirstOrDefaultAsync(l => l.Id == lessonId);
             if (lesson == null)
                 return ServiceResult.Fail("Mini-cours introuvable.");
 
             string title = req.Title != null ? req.Title.Trim() : lesson.Title;
             string? rawSummary = req.Summary ?? lesson.Summary;
-            string rawBody = req.BodyMarkdown ?? lesson.BodyMarkdown;
 
-            string? validationError = ValidateLesson(title, rawSummary, rawBody,
-                out string? summary, out string body);
-            if (validationError != null)
-                return ServiceResult.Fail(validationError);
+            string? metaError = ValidateLessonMeta(title, rawSummary, out string? summary);
+            if (metaError != null)
+                return ServiceResult.Fail(metaError);
+
+            string? difficultyError = ValidateDifficulty(req.Difficulty);
+            if (difficultyError != null)
+                return ServiceResult.Fail(difficultyError);
+
+            // Reconstruction des blocs uniquement si la requête en fournit (rebuild atomique).
+            bool rebuildBlocks = req.Blocks != null || req.BodyMarkdown != null;
+            List<ContentBlock>? newBlocks = null;
+            string? newBodyText = null;
+            if (rebuildBlocks)
+            {
+                string? blocksError = BuildBlocks(req.Blocks, req.BodyMarkdown,
+                    out newBlocks, out newBodyText);
+                if (blocksError != null)
+                    return ServiceResult.Fail(blocksError);
+            }
 
             bool justPublished = req.Status == ContentStatus.Published
                                  && lesson.Status != ContentStatus.Published;
 
+            // Snapshot de l'état COURANT avant application du nouvel état (historique des versions).
+            await SnapshotLesson(lesson, actorId);
+
             lesson.Title = title;
             lesson.Summary = summary;
-            if (req.BodyMarkdown != null)
+            if (req.Difficulty.HasValue)
+                lesson.Difficulty = req.Difficulty;
+            if (rebuildBlocks)
             {
-                lesson.BodyMarkdown = body;
-                lesson.ReadingMinutes = TutorialContent.EstimateReadingMinutes(body);
+                // Supprime les blocs existants puis insère la nouvelle liste ordonnée.
+                _context.ContentBlocks.RemoveRange(lesson.ContentBlocks);
+                lesson.ContentBlocks = newBlocks!;
+                lesson.BodyMarkdown = newBodyText!;
+                lesson.ReadingMinutes = TutorialContent.EstimateReadingMinutes(newBodyText!);
             }
             if (req.Status.HasValue)
                 lesson.Status = req.Status.Value;
@@ -153,6 +193,61 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Tutorial
             return ServiceResult.Ok("Mini-cours réordonnés.");
         }
 
+        public async Task<ServiceResult<string>> CreateDiscussion(int actorId, string? actorRole, int lessonId)
+        {
+            if (actorRole == Roles.Banned)
+                return ServiceResult<string>.Fail("Action non autorisée.");
+
+            Lesson? lesson = await _context.Lessons
+                .Include(l => l.Module)
+                .FirstOrDefaultAsync(l => l.Id == lessonId);
+            if (lesson == null)
+                return ServiceResult<string>.Fail("Mini-cours introuvable.");
+
+            // Topic déjà rattaché : on renvoie son slug (idempotent).
+            if (lesson.DiscussionTopicId is { } existingId)
+            {
+                string? existingSlug = await _context.Topics
+                    .Where(t => t.Id == existingId)
+                    .Select(t => t.Slug)
+                    .FirstOrDefaultAsync();
+                if (existingSlug != null)
+                    return ServiceResult<string>.Ok("Discussion existante.", existingSlug);
+            }
+
+            string body =
+                $"Espace de discussion du mini-cours [**{lesson.Title}**](/tutorial/lessons/{lesson.Slug}).\n\n" +
+                "Posez vos questions et partagez vos retours ici.";
+
+            CreateTopicRequest topicReq = new(
+                Title: $"Discussion — {lesson.Title}",
+                Type: TopicType.Question,
+                BodyMarkdown: body,
+                Excerpt: null,
+                CategoryId: null,
+                Tags: null,
+                Snippets: null,
+                Publish: true,
+                Language: lesson.Module.Language);
+
+            ServiceResult<string> created = await _topicService.Create(actorId, actorRole, topicReq);
+            if (!created.Success || created.Data == null)
+                return ServiceResult<string>.Fail(created.Message);
+
+            int topicId = await _context.Topics
+                .Where(t => t.Slug == created.Data)
+                .Select(t => t.Id)
+                .FirstAsync();
+
+            lesson.DiscussionTopicId = topicId;
+            await _context.SaveChangesAsync();
+
+            await _auditLogger.LogAsync("LESSON_DISCUSSION_CREATED", actorId,
+                $"Topic #{topicId} '{created.Data}' rattaché au mini-cours #{lesson.Id} '{lesson.Slug}'.");
+
+            return ServiceResult<string>.Ok("Discussion créée.", created.Data);
+        }
+
         public async Task<LessonDetail?> GetBySlug(string slug, string? actorRole, bool includeDrafts)
         {
             if (string.IsNullOrWhiteSpace(slug))
@@ -164,6 +259,7 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Tutorial
                 .AsNoTracking()
                 .Include(l => l.Author)
                 .Include(l => l.Module)
+                .Include(l => l.ContentBlocks)
                 .FirstOrDefaultAsync(l => l.Slug == slug);
 
             if (lesson == null)
@@ -191,21 +287,282 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Tutorial
                 ? new LessonNav(siblings[index + 1].Slug, siblings[index + 1].Title)
                 : null;
 
+            List<ContentBlockDto> contentBlocks = lesson.ContentBlocks
+                .OrderBy(b => b.Order)
+                .Select(ToBlockDto)
+                .ToList();
+
+            (string? discussionSlug, int discussionModderCount) =
+                await GetDiscussionInfo(lesson.DiscussionTopicId);
+
+            IReadOnlyList<TranslationLink> translations = await GetLessonTranslations(lesson.TranslationGroupId, lesson.Id);
+
             return new LessonDetail(
                 lesson.Id, lesson.Slug, lesson.ModuleId, lesson.Module.Slug, lesson.Title, lesson.Summary,
-                lesson.BodyMarkdown, lesson.Order, lesson.ReadingMinutes, lesson.Status,
+                lesson.BodyMarkdown, lesson.Order, lesson.ReadingMinutes, lesson.Difficulty, lesson.Status,
                 lesson.Module.Language, ToPreview(lesson.Author), lesson.CreatedAt, lesson.UpdatedAt,
-                previous, next);
+                previous, next, discussionSlug, discussionModderCount, contentBlocks,
+                lesson.TranslationGroupId, translations);
+        }
+
+        /// <summary>
+        /// Slug du topic de discussion et nombre de participants distincts de rang ≥ MODDER
+        /// (auteur du topic + auteurs des commentaires). Le rang n'étant pas traduisible en SQL,
+        /// on projette les couples (userId, role) distincts côté base puis on filtre/dédoublonne
+        /// en mémoire (volume borné par le nombre d'intervenants du fil).
+        /// </summary>
+        private async Task<(string? Slug, int ModderCount)> GetDiscussionInfo(int? discussionTopicId)
+        {
+            if (discussionTopicId is not { } topicId)
+                return (null, 0);
+
+            var topic = await _context.Topics
+                .AsNoTracking()
+                .Where(t => t.Id == topicId)
+                .Select(t => new { t.Slug, t.Author.Id, t.Author.Role })
+                .FirstOrDefaultAsync();
+
+            if (topic == null)
+                return (null, 0);
+
+            var commenters = await _context.Comments
+                .AsNoTracking()
+                .Where(c => c.TopicId == topicId)
+                .Select(c => new { c.Author.Id, c.Author.Role })
+                .Distinct()
+                .ToListAsync();
+
+            int modderRank = Roles.Rank(Roles.Modder);
+            HashSet<int> modderIds = new();
+            if (Roles.Rank(topic.Role) >= modderRank)
+                modderIds.Add(topic.Id);
+            foreach (var c in commenters)
+                if (Roles.Rank(c.Role) >= modderRank)
+                    modderIds.Add(c.Id);
+
+            return (topic.Slug, modderIds.Count);
+        }
+
+        // --- Traductions ---
+
+        public async Task<ServiceResult> LinkTranslation(int actorId, string? actorRole, int lessonId, LinkTranslationRequest req)
+        {
+            Lesson? lesson = await _context.Lessons
+                .Include(l => l.Module)
+                .FirstOrDefaultAsync(l => l.Id == lessonId);
+            if (lesson == null)
+                return ServiceResult.Fail("Mini-cours introuvable.");
+
+            if (!TutorialContent.CanContribute(actorRole) && lesson.AuthorId != actorId)
+                return ServiceResult.Fail("Action non autorisée.");
+
+            string? targetSlug = req.TargetSlug?.Trim();
+            if (string.IsNullOrEmpty(targetSlug))
+                return ServiceResult.Fail("Slug cible requis.");
+
+            Lesson? target = await _context.Lessons
+                .Include(l => l.Module)
+                .FirstOrDefaultAsync(l => l.Slug == targetSlug);
+            if (target == null)
+                return ServiceResult.Fail("Mini-cours cible introuvable.");
+
+            if (target.Id == lesson.Id)
+                return ServiceResult.Fail("Un mini-cours ne peut pas être lié à lui-même.");
+
+            // La langue d'un mini-cours est celle de son module : refuser deux items de même langue.
+            if (string.Equals(lesson.Module.Language, target.Module.Language, StringComparison.OrdinalIgnoreCase))
+                return ServiceResult.Fail("Impossible de lier deux mini-cours de la même langue.");
+
+            Guid group = target.TranslationGroupId ?? lesson.TranslationGroupId ?? Guid.NewGuid();
+            lesson.TranslationGroupId = group;
+            target.TranslationGroupId = group;
+            await _context.SaveChangesAsync();
+
+            await _auditLogger.LogAsync("LESSON_TRANSLATION_LINKED", actorId,
+                $"Mini-cours #{lesson.Id} '{lesson.Slug}' lié à #{target.Id} '{target.Slug}' (groupe {group}).");
+
+            return ServiceResult.Ok("Traduction liée.");
+        }
+
+        /// <summary>
+        /// Autres mini-cours PUBLIÉS partageant le même groupe de traduction non-null, soi-même exclu.
+        /// La langue exposée est celle du module porteur. Groupe null -> liste vide.
+        /// </summary>
+        private async Task<IReadOnlyList<TranslationLink>> GetLessonTranslations(Guid? groupId, int selfId)
+        {
+            if (groupId is not { } group)
+                return Array.Empty<TranslationLink>();
+
+            return await _context.Lessons
+                .AsNoTracking()
+                .Where(l => l.TranslationGroupId == group && l.Id != selfId &&
+                            l.Status == ContentStatus.Published)
+                .Select(l => new TranslationLink(l.Module.Language, l.Slug, l.Title))
+                .ToListAsync();
+        }
+
+        // --- Versions ---
+
+        public async Task<ServiceResult<IReadOnlyList<LessonVersionListItem>>> GetVersions(string? actorRole, int lessonId)
+        {
+            if (!TutorialContent.CanContribute(actorRole))
+                return ServiceResult<IReadOnlyList<LessonVersionListItem>>.Fail("Réservé aux modeurs.");
+
+            if (!await _context.Lessons.AnyAsync(l => l.Id == lessonId))
+                return ServiceResult<IReadOnlyList<LessonVersionListItem>>.Fail("Mini-cours introuvable.");
+
+            List<LessonVersionListItem> versions = await _context.LessonVersions
+                .AsNoTracking()
+                .Where(v => v.LessonId == lessonId)
+                .OrderByDescending(v => v.VersionNumber)
+                .Select(v => new LessonVersionListItem(
+                    v.VersionNumber,
+                    new UserPreview(v.Editor.Id, v.Editor.Slug, v.Editor.Username, v.Editor.PdpPath, v.Editor.Role, v.Editor.SupporterSince),
+                    v.CreatedAt))
+                .ToListAsync();
+
+            return ServiceResult<IReadOnlyList<LessonVersionListItem>>.Ok("Versions récupérées.", versions);
+        }
+
+        public async Task<ServiceResult<LessonVersionDetail>> GetVersion(string? actorRole, int lessonId, int versionNumber)
+        {
+            if (!TutorialContent.CanContribute(actorRole))
+                return ServiceResult<LessonVersionDetail>.Fail("Réservé aux modeurs.");
+
+            LessonVersion? version = await _context.LessonVersions
+                .AsNoTracking()
+                .Include(v => v.Editor)
+                .FirstOrDefaultAsync(v => v.LessonId == lessonId && v.VersionNumber == versionNumber);
+            if (version == null)
+                return ServiceResult<LessonVersionDetail>.Fail("Version introuvable.");
+
+            LessonVersionDetail detail = new(
+                version.VersionNumber, version.Title, version.Summary, version.Difficulty,
+                LessonContentSerializer.DeserializeBlocks(version.BlocksJson),
+                version.CreatedAt, ToPreview(version.Editor));
+
+            return ServiceResult<LessonVersionDetail>.Ok("Version récupérée.", detail);
+        }
+
+        public async Task<ServiceResult> RestoreVersion(int actorId, string? actorRole, int lessonId, int versionNumber)
+        {
+            if (!TutorialContent.CanContribute(actorRole))
+                return ServiceResult.Fail("Réservé aux modeurs.");
+
+            Lesson? lesson = await _context.Lessons
+                .Include(l => l.ContentBlocks)
+                .FirstOrDefaultAsync(l => l.Id == lessonId);
+            if (lesson == null)
+                return ServiceResult.Fail("Mini-cours introuvable.");
+
+            LessonVersion? version = await _context.LessonVersions
+                .AsNoTracking()
+                .FirstOrDefaultAsync(v => v.LessonId == lessonId && v.VersionNumber == versionNumber);
+            if (version == null)
+                return ServiceResult.Fail("Version introuvable.");
+
+            // Snapshot de l'état courant avant restauration, puis application de l'état de la version.
+            await SnapshotLesson(lesson, actorId);
+
+            lesson.Title = version.Title;
+            lesson.Summary = version.Summary;
+            lesson.Difficulty = version.Difficulty;
+
+            IReadOnlyList<ContentBlockDto> snapshotBlocks = LessonContentSerializer.DeserializeBlocks(version.BlocksJson);
+            List<ContentBlock> restored = snapshotBlocks
+                .OrderBy(b => b.Order)
+                .Select((b, idx) => FromBlockDto(b, idx))
+                .ToList();
+
+            _context.ContentBlocks.RemoveRange(lesson.ContentBlocks);
+            lesson.ContentBlocks = restored;
+            string bodyText = BodyTextFromBlocks(restored);
+            lesson.BodyMarkdown = bodyText;
+            lesson.ReadingMinutes = TutorialContent.EstimateReadingMinutes(bodyText);
+            lesson.UpdatedAt = DateTime.UtcNow;
+
+            await _context.SaveChangesAsync();
+
+            await _auditLogger.LogAsync("LESSON_VERSION_RESTORED", actorId,
+                $"Mini-cours #{lesson.Id} '{lesson.Slug}' restauré à la version #{versionNumber}.");
+
+            return ServiceResult.Ok("Version restaurée.");
+        }
+
+        /// <summary>
+        /// Capture l'état courant du mini-cours (titre/résumé/difficulté + blocs ordonnés sérialisés)
+        /// comme nouvelle <see cref="LessonVersion"/>, numéro incrémenté. Suppose les blocs chargés.
+        /// </summary>
+        private async Task SnapshotLesson(Lesson lesson, int editorId)
+        {
+            int lastVersion = await _context.LessonVersions
+                .Where(v => v.LessonId == lesson.Id)
+                .Select(v => (int?)v.VersionNumber)
+                .MaxAsync() ?? 0;
+
+            List<ContentBlockDto> blocks = lesson.ContentBlocks
+                .OrderBy(b => b.Order)
+                .Select(ToBlockDto)
+                .ToList();
+
+            _context.LessonVersions.Add(new LessonVersion
+            {
+                LessonId = lesson.Id,
+                VersionNumber = lastVersion + 1,
+                Title = lesson.Title,
+                Summary = lesson.Summary,
+                Difficulty = lesson.Difficulty,
+                BlocksJson = LessonContentSerializer.SerializeBlocks(blocks),
+                EditorId = editorId,
+                CreatedAt = DateTime.UtcNow
+            });
+        }
+
+        /// <summary>Reconstruit un <see cref="ContentBlock"/> persistant depuis un DTO de snapshot.</summary>
+        private static ContentBlock FromBlockDto(ContentBlockDto b, int order) => new()
+        {
+            Order = order,
+            Type = b.Type,
+            Markdown = b.Markdown,
+            Code = b.Code,
+            Language = b.Language,
+            FileName = b.FileName,
+            VideoProvider = b.VideoProvider,
+            VideoUrl = b.VideoUrl,
+            VideoId = b.VideoId,
+            VideoTitle = b.VideoTitle,
+            CalloutVariant = b.CalloutVariant,
+            Heading = b.Heading,
+            ImagesJson = b.Images is { Count: > 0 } ? LessonContentSerializer.SerializeImages(b.Images) : null,
+            CompareBeforeUrl = b.Compare?.BeforeUrl,
+            CompareAfterUrl = b.Compare?.AfterUrl,
+            CompareBeforeLabel = b.Compare?.BeforeLabel,
+            CompareAfterLabel = b.Compare?.AfterLabel
+        };
+
+        /// <summary>Texte cumulé (markdown/code) d'une liste de blocs, pour durée de lecture et colonne dépréciée.</summary>
+        private static string BodyTextFromBlocks(IEnumerable<ContentBlock> blocks)
+        {
+            IEnumerable<string> parts = blocks
+                .OrderBy(b => b.Order)
+                .Select(b => b.Type switch
+                {
+                    ContentBlockType.Markdown => b.Markdown,
+                    ContentBlockType.Callout => b.Markdown,
+                    ContentBlockType.Code => b.Code,
+                    _ => null
+                })
+                .Where(s => !string.IsNullOrEmpty(s))
+                .Select(s => s!);
+
+            return string.Join("\n\n", parts);
         }
 
         // --- Helpers ---
 
-        private static string? ValidateLesson(
-            string title, string? rawSummary, string? rawBody,
-            out string? summary, out string body)
+        private static string? ValidateLessonMeta(string title, string? rawSummary, out string? summary)
         {
             summary = string.IsNullOrWhiteSpace(rawSummary) ? null : rawSummary.Trim();
-            body = (rawBody ?? string.Empty).Trim();
 
             if (title.Length < TutorialContent.TitleMinLength || title.Length > TutorialContent.LessonTitleMaxLength)
                 return $"Le titre doit contenir entre {TutorialContent.TitleMinLength} et {TutorialContent.LessonTitleMaxLength} caractères.";
@@ -213,16 +570,230 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Tutorial
             if (summary != null && summary.Length > TutorialContent.LessonSummaryMaxLength)
                 return $"Le résumé ne peut pas dépasser {TutorialContent.LessonSummaryMaxLength} caractères.";
 
-            if (body.Length == 0)
-                return "Le corps ne peut pas être vide.";
+            return null;
+        }
 
-            if (body.Length > TutorialContent.BodyMaxLength)
-                return $"Le corps ne peut pas dépasser {TutorialContent.BodyMaxLength} caractères.";
+        private static string? ValidateDifficulty(int? difficulty)
+        {
+            if (difficulty.HasValue &&
+                (difficulty.Value < TutorialContent.MinDifficulty || difficulty.Value > TutorialContent.MaxDifficulty))
+                return $"La difficulté doit être comprise entre {TutorialContent.MinDifficulty} et {TutorialContent.MaxDifficulty}.";
 
             return null;
         }
 
+        /// <summary>
+        /// Valide et construit la liste ordonnée de <see cref="ContentBlock"/> depuis la requête.
+        /// Si <paramref name="inputs"/> est null, retombe sur un unique bloc markdown legacy
+        /// construit depuis <paramref name="legacyBody"/>. <paramref name="bodyText"/> agrège le
+        /// texte markdown/code des blocs (pour l'estimation de durée et la colonne dépréciée).
+        /// Retourne un message d'erreur de validation, ou null si tout est valide.
+        /// </summary>
+        private static string? BuildBlocks(
+            List<ContentBlockInput>? inputs, string? legacyBody,
+            out List<ContentBlock> blocks, out string bodyText)
+        {
+            blocks = new List<ContentBlock>();
+            bodyText = string.Empty;
+
+            // Compatibilité ascendante : pas de blocs fournis -> un seul bloc markdown legacy.
+            if (inputs == null)
+            {
+                string body = (legacyBody ?? string.Empty).Trim();
+                if (body.Length == 0)
+                    return "Le corps ne peut pas être vide.";
+                if (body.Length > TutorialContent.BodyMaxLength)
+                    return $"Le corps ne peut pas dépasser {TutorialContent.BodyMaxLength} caractères.";
+
+                blocks.Add(new ContentBlock { Order = 0, Type = ContentBlockType.Markdown, Markdown = body });
+                bodyText = body;
+                return null;
+            }
+
+            if (inputs.Count == 0)
+                return "Le mini-cours doit contenir au moins un bloc de contenu.";
+
+            if (inputs.Count > TutorialContent.MaxBlocksPerLesson)
+                return $"Un mini-cours ne peut pas dépasser {TutorialContent.MaxBlocksPerLesson} blocs.";
+
+            List<string> textParts = new();
+
+            for (int i = 0; i < inputs.Count; i++)
+            {
+                ContentBlockInput input = inputs[i];
+                ContentBlock block = new() { Order = i, Type = input.Type };
+
+                switch (input.Type)
+                {
+                    case ContentBlockType.Markdown:
+                    {
+                        string markdown = (input.Markdown ?? string.Empty).Trim();
+                        if (markdown.Length == 0)
+                            return $"Bloc #{i + 1} : le markdown ne peut pas être vide.";
+                        block.Markdown = markdown;
+                        textParts.Add(markdown);
+                        break;
+                    }
+                    case ContentBlockType.Code:
+                    {
+                        if (input.Code == null || input.Code.Length == 0)
+                            return $"Bloc #{i + 1} : le code ne peut pas être vide.";
+
+                        string language = string.IsNullOrWhiteSpace(input.Language)
+                            ? TutorialContent.DefaultCodeLanguage
+                            : input.Language.Trim().ToLowerInvariant();
+                        if (!TutorialContent.AllowedCodeLanguages.Contains(language))
+                            return $"Bloc #{i + 1} : langage de code non supporté ('{language}').";
+
+                        block.Code = input.Code;
+                        block.Language = language;
+                        block.FileName = string.IsNullOrWhiteSpace(input.FileName) ? null : input.FileName.Trim();
+                        textParts.Add(input.Code);
+                        break;
+                    }
+                    case ContentBlockType.Video:
+                    {
+                        if (input.VideoProvider is not { } provider)
+                            return $"Bloc #{i + 1} : un fournisseur vidéo (youtube/vimeo) est requis.";
+
+                        if (string.IsNullOrWhiteSpace(input.VideoTitle))
+                            return $"Bloc #{i + 1} : un titre de vidéo est requis (accessibilité).";
+
+                        if (!VideoEmbedParser.TryParse(provider, input.VideoUrl, out VideoEmbed embed))
+                            return $"Bloc #{i + 1} : URL vidéo invalide ou non reconnue pour {provider}.";
+
+                        block.VideoProvider = embed.Provider;
+                        block.VideoId = embed.VideoId;
+                        block.VideoUrl = embed.CanonicalUrl;
+                        block.VideoTitle = input.VideoTitle.Trim();
+                        break;
+                    }
+                    case ContentBlockType.Callout:
+                    {
+                        string variant = (input.CalloutVariant ?? string.Empty).Trim().ToLowerInvariant();
+                        if (variant.Length == 0)
+                            return $"Bloc #{i + 1} : une variante de callout est requise.";
+                        if (!TutorialContent.AllowedCalloutVariants.Contains(variant))
+                            return $"Bloc #{i + 1} : variante de callout non supportée ('{variant}').";
+
+                        string markdown = (input.Markdown ?? string.Empty).Trim();
+                        if (markdown.Length == 0)
+                            return $"Bloc #{i + 1} : le contenu du callout ne peut pas être vide.";
+
+                        block.CalloutVariant = variant;
+                        block.Heading = string.IsNullOrWhiteSpace(input.Heading) ? null : input.Heading.Trim();
+                        block.Markdown = markdown;
+                        textParts.Add(markdown);
+                        break;
+                    }
+                    case ContentBlockType.Image:
+                    {
+                        string? imageError = BuildImageBlock(input, i, expectedCount: 1, block);
+                        if (imageError != null)
+                            return imageError;
+                        break;
+                    }
+                    case ContentBlockType.Gallery:
+                    {
+                        string? galleryError = BuildImageBlock(input, i, expectedCount: null, block);
+                        if (galleryError != null)
+                            return galleryError;
+                        break;
+                    }
+                    case ContentBlockType.Compare:
+                    {
+                        if (input.Compare is not { } compare)
+                            return $"Bloc #{i + 1} : un objet 'compare' (beforeUrl/afterUrl) est requis.";
+
+                        if (!TutorialContent.IsAllowedMediaUrl(compare.BeforeUrl))
+                            return $"Bloc #{i + 1} : 'beforeUrl' invalide (https + hôte autorisé ou média auto-hébergé requis).";
+                        if (!TutorialContent.IsAllowedMediaUrl(compare.AfterUrl))
+                            return $"Bloc #{i + 1} : 'afterUrl' invalide (https + hôte autorisé ou média auto-hébergé requis).";
+
+                        block.CompareBeforeUrl = compare.BeforeUrl.Trim();
+                        block.CompareAfterUrl = compare.AfterUrl.Trim();
+                        block.CompareBeforeLabel = TrimToNull(compare.BeforeLabel, TutorialContent.CompareLabelMaxLength);
+                        block.CompareAfterLabel = TrimToNull(compare.AfterLabel, TutorialContent.CompareLabelMaxLength);
+                        break;
+                    }
+                    default:
+                        return $"Bloc #{i + 1} : type de bloc inconnu.";
+                }
+
+                blocks.Add(block);
+            }
+
+            bodyText = string.Join("\n\n", textParts);
+            if (bodyText.Length > TutorialContent.BodyMaxLength)
+                return $"Le contenu cumulé ne peut pas dépasser {TutorialContent.BodyMaxLength} caractères.";
+
+            return null;
+        }
+
+        /// <summary>
+        /// Construit un bloc image/galerie depuis <paramref name="input"/>.Images. <paramref name="expectedCount"/>
+        /// = 1 force exactement une image (type image) ; null applique la borne galerie (1..12).
+        /// Chaque URL est validée (https + hôte autorisé ou média auto-hébergé) et un <c>alt</c> est
+        /// requis (repli sur la légende) pour l'accessibilité. Sérialise dans <c>ImagesJson</c>.
+        /// </summary>
+        private static string? BuildImageBlock(ContentBlockInput input, int i, int? expectedCount, ContentBlock block)
+        {
+            IReadOnlyList<MediaImage> images = input.Images ?? Array.Empty<MediaImage>();
+
+            if (images.Count == 0)
+                return $"Bloc #{i + 1} : au moins une image est requise.";
+
+            if (expectedCount is { } exact && images.Count != exact)
+                return $"Bloc #{i + 1} : un bloc image doit contenir exactement {exact} image.";
+
+            if (expectedCount == null && images.Count > TutorialContent.MaxGalleryImages)
+                return $"Bloc #{i + 1} : une galerie ne peut pas dépasser {TutorialContent.MaxGalleryImages} images.";
+
+            List<MediaImage> normalized = new(images.Count);
+            for (int j = 0; j < images.Count; j++)
+            {
+                MediaImage image = images[j];
+                if (!TutorialContent.IsAllowedMediaUrl(image.Url))
+                    return $"Bloc #{i + 1}, image #{j + 1} : URL invalide (https + hôte autorisé ou média auto-hébergé requis).";
+
+                string? caption = TrimToNull(image.Caption, TutorialContent.MediaCaptionMaxLength);
+                // a11y : alt obligatoire, repli sur la légende si absent.
+                string? alt = TrimToNull(image.Alt, TutorialContent.MediaAltMaxLength) ?? caption;
+                if (alt == null)
+                    return $"Bloc #{i + 1}, image #{j + 1} : un texte alternatif (alt) est requis (accessibilité).";
+
+                normalized.Add(new MediaImage(image.Url.Trim(), caption, alt));
+            }
+
+            block.ImagesJson = LessonContentSerializer.SerializeImages(normalized);
+            return null;
+        }
+
+        private static string? TrimToNull(string? value, int maxLength)
+        {
+            if (string.IsNullOrWhiteSpace(value))
+                return null;
+            string trimmed = value.Trim();
+            return trimmed.Length > maxLength ? trimmed[..maxLength] : trimmed;
+        }
+
+        private static ContentBlockDto ToBlockDto(ContentBlock b)
+        {
+            IReadOnlyList<MediaImage>? images = b.Type is ContentBlockType.Image or ContentBlockType.Gallery
+                ? LessonContentSerializer.DeserializeImages(b.ImagesJson)
+                : null;
+
+            CompareMedia? compare = b.Type == ContentBlockType.Compare && b.CompareBeforeUrl != null && b.CompareAfterUrl != null
+                ? new CompareMedia(b.CompareBeforeUrl, b.CompareAfterUrl, b.CompareBeforeLabel, b.CompareAfterLabel)
+                : null;
+
+            return new ContentBlockDto(
+                b.Id, b.Order, b.Type, b.Markdown, b.Code, b.Language, b.FileName,
+                b.VideoProvider, b.VideoUrl, b.VideoId, b.VideoTitle,
+                b.CalloutVariant, b.Heading, images, compare);
+        }
+
         private static UserPreview ToPreview(Domain.Entities.Users.User user) =>
-            new(user.Id, user.Slug, user.Username, user.PdpPath, user.SupporterSince);
+            new(user.Id, user.Slug, user.Username, user.PdpPath, user.Role, user.SupporterSince);
     }
 }

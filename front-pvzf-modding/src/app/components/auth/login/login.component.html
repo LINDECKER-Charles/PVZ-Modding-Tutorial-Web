@@ -56,8 +56,8 @@
     </form>
 
     <nav class="action-footer-links" [attr.aria-label]="'auth.login.secondaryLinksAriaLabel' | translate">
-      <a routerLink="/register">{{ 'auth.login.linkRegister' | translate }}</a>
-      <a routerLink="/send-reset-password">{{ 'auth.login.linkForgotPassword' | translate }}</a>
+      <a [routerLink]="'/register' | locLink">{{ 'auth.login.linkRegister' | translate }}</a>
+      <a [routerLink]="'/send-reset-password' | locLink">{{ 'auth.login.linkForgotPassword' | translate }}</a>
     </nav>
   </section>
 </main>

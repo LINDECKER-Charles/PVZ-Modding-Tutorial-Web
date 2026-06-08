@@ -15,7 +15,7 @@ describe('AuthService', () => {
 
   beforeEach(() => {
     router = {
-      url: '/login',
+      url: '/en/login',
       navigate: jasmine.createSpy('navigate').and.resolveTo(true)
     };
     signalR = jasmine.createSpyObj<Pick<NotificationSignalRService, 'startConnection' | 'stopConnection'>>(
@@ -59,7 +59,7 @@ describe('AuthService', () => {
     expect(result).toBeTrue();
     expect(service.isLogged()).toBeTrue();
     expect(service.isAdmin()).toBeFalse();
-    expect(router.navigate).toHaveBeenCalledWith(['/profil']);
+    expect(router.navigate).toHaveBeenCalledWith(['/', 'en', 'profil']);
     expect(signalR.startConnection).toHaveBeenCalled();
   });
 });

@@ -1,0 +1,48 @@
+@for (block of ordered(); track block.id) {
+  @switch (block.type) {
+    @case ('markdown') {
+      <div class="block-markdown markdown-body" [innerHTML]="renderMarkdown(block.markdown)"></div>
+    }
+    @case ('code') {
+      <app-code-block
+        class="block-code"
+        [code]="block.code ?? ''"
+        [language]="block.language"
+        [fileName]="block.fileName ?? null"
+      ></app-code-block>
+    }
+    @case ('video') {
+      <app-video-embed
+        class="block-video"
+        [provider]="block.videoProvider"
+        [videoId]="block.videoId"
+        [videoUrl]="block.videoUrl"
+        [title]="block.videoTitle"
+      ></app-video-embed>
+    }
+    @case ('callout') {
+      @if (block.calloutVariant) {
+        <app-callout
+          class="block-callout"
+          [variant]="block.calloutVariant"
+          [heading]="block.heading"
+          [bodyMarkdown]="block.markdown"
+          mode="rich"
+        ></app-callout>
+      }
+    }
+    @case ('image') {
+      @if (block.images?.[0]; as img) {
+        <app-media-image class="block-image" [image]="img"></app-media-image>
+      }
+    }
+    @case ('gallery') {
+      <app-media-gallery class="block-gallery" [images]="block.images ?? []"></app-media-gallery>
+    }
+    @case ('compare') {
+      @if (block.compare; as cmp) {
+        <app-media-compare class="block-compare" [compare]="cmp"></app-media-compare>
+      }
+    }
+  }
+}

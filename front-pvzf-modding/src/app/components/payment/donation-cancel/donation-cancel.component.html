@@ -9,8 +9,8 @@
     <h2>{{ 'payment.cancel.title' | translate }}</h2>
     <p>{{ 'payment.cancel.message' | translate }}</p>
     <div class="action-buttons">
-      <a routerLink="/donation" class="btn-primary">{{ 'payment.cancel.retry' | translate }}</a>
-      <a routerLink="/" class="btn-secondary">{{ 'payment.cancel.home' | translate }}</a>
+      <a [routerLink]="'/donation' | locLink" class="btn-primary">{{ 'payment.cancel.retry' | translate }}</a>
+      <a [routerLink]="'/' | locLink" class="btn-secondary">{{ 'payment.cancel.home' | translate }}</a>
     </div>
   </section>
 </main>

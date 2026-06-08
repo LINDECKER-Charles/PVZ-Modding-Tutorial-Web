@@ -1,5 +1,5 @@
 <main class="action-shell" appReveal="stagger">
-  <a routerLink="/profil" class="action-back">
+  <a [routerLink]="'/profil' | locLink" class="action-back">
     <span aria-hidden="true">←</span>
     {{ 'profile.visibility.backToProfile' | translate }}
   </a>
@@ -31,20 +31,21 @@
     } @else {
       <div class="action-form">
         <div class="action-field">
-          <label class="visibility-toggle">
+          <div class="visibility-toggle">
             <span>
               <strong>{{ (isPublic ? 'profile.visibility.statusPublic' : 'profile.visibility.statusPrivate') | translate }}</strong>
               <small>
                 {{ (isPublic ? 'profile.visibility.descPublic' : 'profile.visibility.descPrivate') | translate }}
               </small>
             </span>
-            <input
-              type="checkbox"
+            <pvz-checkbox
+              [switch]="true"
               [checked]="isPublic"
+              (checkedChange)="toggle()"
               [disabled]="isLoading"
-              (change)="toggle()"
-            />
-          </label>
+              [ariaLabel]="(isPublic ? 'profile.visibility.statusPublic' : 'profile.visibility.statusPrivate') | translate"
+            ></pvz-checkbox>
+          </div>
         </div>
       </div>
     }
