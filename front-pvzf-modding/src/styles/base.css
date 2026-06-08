@@ -9,12 +9,23 @@ body {
 
 body {
   margin: 0;
-  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
-  font-feature-settings: "ss01", "cv11";
+  font-family: var(--font-body);
+  font-size: var(--fs-body);
+  line-height: 1.65;
   background-color: var(--surface-0);
+  background-image:
+    radial-gradient(circle at 12% 8%, rgba(255, 255, 255, 0.4), transparent 40%),
+    radial-gradient(circle at 88% 4%, rgba(110, 74, 42, 0.05), transparent 30%);
   color: var(--ink-strong);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  font-family: var(--font-head);
 }
 
 body.nav-drawer-locked {

@@ -1,167 +1,174 @@
-<main class="home-shell">
-  <section class="hero-panel" data-anim="hero">
-    <div class="hero-copy">
-      <p class="eyebrow" data-anim-item>Starter auth + SSR</p>
-      <h1 data-anim-item>
-        Déploie <span class="hero-accent">{{ appName }}</span> avec une base front propre
-        et directement exploitable.
-      </h1>
-      <p class="hero-text" data-anim-item>
-        Authentification, gestion de compte, administration, SEO et structure Angular
-        moderne réunis dans une base claire à adapter à votre produit.
-      </p>
+<main class="home">
+  <!-- ============================ HERO ============================ -->
+  <section class="hero" data-anim="hero">
+    <span class="cloud cloud-1" aria-hidden="true"></span>
+    <span class="cloud cloud-2" aria-hidden="true"></span>
+    <span class="sun" aria-hidden="true"></span>
 
-      <div class="hero-actions" data-anim-item>
-        @if (auth.isLoggedSignal()) {
-          <a routerLink="/profil" class="btn-primary">Accéder à mon profil</a>
-          <a routerLink="/friend" class="btn-secondary">Mes amis</a>
-        } @else {
-          <a routerLink="/register" class="btn-primary">Créer un compte</a>
-          <a routerLink="/login" class="btn-secondary">Se connecter</a>
-        }
+    <div class="hero-inner">
+      <div class="hero-copy">
+        <p class="eyebrow" data-anim-item>☀ Mod PvZ: Fusion</p>
+
+        <h1 class="hero-title" data-anim-item>
+          <span class="title-pvz hero-display">Grow your first mod</span>
+          <span class="hero-title-text">Plants vs. Zombies: Fusion — modding docs</span>
+        </h1>
+
+        <p class="hero-lead" data-anim-item>
+          Sunny lawn defense meets golden fusion energy. Learn to build your own
+          <strong>Plants vs. Zombies: Fusion</strong> mods with BepInEx, CustomizeLib
+          and C# — one clear step at a time.
+        </p>
+
+        <div class="hero-cta" data-anim-item>
+          @if (auth.isLoggedSignal()) {
+            <a routerLink="/profil" class="btn-primary">Back to my workshop</a>
+            <a href="#learn" class="btn-leaf">Browse the path</a>
+          } @else {
+            <a routerLink="/register" class="btn-primary">Plant your first mod</a>
+            <a href="#learn" class="btn-leaf">Browse the path</a>
+          }
+        </div>
+
+        <ul class="hero-meta" data-anim-item>
+          <li class="meta-chip"><img src="assets/pvzf/plant.png" alt="" />BepInEx plugins</li>
+          <li class="meta-chip"><img src="assets/pvzf/golden-bean.png" alt="" />CustomizeLib</li>
+          <li class="meta-chip"><img src="assets/pvzf/sun.png" alt="" />C# · .NET</li>
+        </ul>
       </div>
 
-      <div class="hero-meta" data-anim-item>
-        <div class="meta-chip">
-          <span class="meta-dot" aria-hidden="true"></span>
-          Angular 20 · SSR
-        </div>
-        <div class="meta-chip">
-          <span class="meta-dot" aria-hidden="true"></span>
-          .NET API · Cookie Auth
-        </div>
-        <div class="meta-chip">
-          <span class="meta-dot" aria-hidden="true"></span>
-          PostgreSQL
-        </div>
+      <div class="hero-mascot" data-anim-card aria-hidden="true">
+        <img src="assets/pvzf/mascotte-protips.png" alt="" />
       </div>
     </div>
 
-    <aside class="hero-card" aria-label="Résumé du template" data-anim-card>
-      <span class="hero-card-label">Template inclus</span>
-
-      <ul class="hero-card-list">
-        <li>
-          <span class="list-icon" aria-hidden="true">◆</span>
-          <div>
-            <strong>SSR Angular</strong>
-            <small>Routes SEO et prerendering prêts</small>
-          </div>
-        </li>
-        <li>
-          <span class="list-icon" aria-hidden="true">◉</span>
-          <div>
-            <strong>Espace utilisateur</strong>
-            <small>Compte, sécurité, modération</small>
-          </div>
-        </li>
-        <li>
-          <span class="list-icon" aria-hidden="true">▦</span>
-          <div>
-            <strong>Back-office admin</strong>
-            <small>Dashboard, gestion, modération</small>
-          </div>
-        </li>
-        <li>
-          <span class="list-icon" aria-hidden="true">✦</span>
-          <div>
-            <strong>Auth cookie</strong>
-            <small>API .NET sécurisée</small>
-          </div>
-        </li>
-      </ul>
-
-      <div class="hero-card-footer">
-        <span class="version-tag">v0.1</span>
-        <span>Prêt à personnaliser</span>
-      </div>
-    </aside>
+    <div class="hero-lawn" aria-hidden="true"></div>
   </section>
 
-  <section class="advantages" aria-labelledby="advantages-title" data-anim="features">
-    <header class="section-header">
-      <p class="eyebrow">Points forts</p>
-      <h2 id="advantages-title">Un starter sobre et productif</h2>
-      <p class="section-lead">
-        Les briques essentielles pour un SaaS moderne, livrées dans une architecture
-        propre à adapter à votre produit.
+  <!-- ===================== MANTRA RIBBON ===================== -->
+  <div class="mantra-ribbon" data-anim="ribbon">
+    <span>Sunny lawn + golden fusion energy</span>
+  </div>
+
+  <!-- ========================= LEARNING PATH ========================= -->
+  <section id="learn" class="path" aria-labelledby="path-title">
+    <header class="section-head">
+      <p class="eyebrow">🌱 The growing path</p>
+      <h2 id="path-title" class="section-title">From seed to fusion in three steps</h2>
+      <p class="section-intro">
+        Each tutorial is a plant to grow. Start in silver, finish in gold — exactly like
+        the game's Silver → Gold progression.
       </p>
     </header>
 
-    <div class="advantages-grid">
-      <article class="advantage-card" data-anim-feature>
-        <span class="advantage-icon" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-            <rect x="3" y="4" width="18" height="16" rx="2.5" />
-            <path d="M3 9h18" />
-            <path d="M8 14h3" />
-          </svg>
-        </span>
-        <h3>Structure claire</h3>
-        <p>
-          Composants métier, guards, services réseau et briques meta bien séparés pour
-          éviter la dette dès le départ.
-        </p>
+    <div class="seed-grid">
+      <article class="seed-card" data-anim-feature>
+        <div class="seed-vig">
+          <img src="assets/pvzf/book.png" alt="" />
+          <span class="seed-badge badge-silver" title="Start here">1</span>
+        </div>
+        <div class="seed-body">
+          <h3>Set up your lawn</h3>
+          <p>Install BepInEx, drop in CustomizeLib and wire up your first project skeleton.</p>
+        </div>
+        <div class="seed-cost">
+          <span class="diff">☀ Beginner</span>
+          <span class="dur">~15 min</span>
+        </div>
       </article>
 
-      <article class="advantage-card" data-anim-feature>
-        <span class="advantage-icon" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M4 6h16" />
-            <path d="M4 12h16" />
-            <path d="M4 18h10" />
-            <circle cx="18" cy="18" r="3" />
-          </svg>
-        </span>
-        <h3>Multi-environnements</h3>
-        <p>
-          Nom d'application, URLs et configs générés proprement pour
-          <code>dev</code>, <code>test</code> et <code>prod</code>.
-        </p>
+      <article class="seed-card" data-anim-feature>
+        <div class="seed-vig">
+          <img src="assets/pvzf/plant.png" alt="" />
+          <span class="seed-badge badge-grow" title="Grow it">2</span>
+        </div>
+        <div class="seed-body">
+          <h3>Plant your first plugin</h3>
+          <p>Write a C# <code>Plugin</code>, hook <code>Awake()</code> and watch the game load your code.</p>
+        </div>
+        <div class="seed-cost">
+          <span class="diff">☀☀ Intermediate</span>
+          <span class="dur">~25 min</span>
+        </div>
       </article>
 
-      <article class="advantage-card" data-anim-feature>
-        <span class="advantage-icon" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M12 20l9-5-9-5-9 5 9 5z" />
-            <path d="M12 12V4" />
-            <path d="M12 4l-4 2 4 2 4-2-4-2z" />
-          </svg>
-        </span>
-        <h3>Base éditable</h3>
-        <p>
-          Le template reste volontairement compact pour être personnalisé rapidement
-          sans repartir d'un projet vide.
-        </p>
+      <article class="seed-card" data-anim-feature>
+        <div class="seed-vig">
+          <img src="assets/pvzf/golden-bean.png" alt="" />
+          <span class="seed-badge badge-gold" title="Fused!">☯</span>
+        </div>
+        <div class="seed-body">
+          <h3>Forge a custom fusion</h3>
+          <p>Combine two plants into a brand-new hybrid with its own stats, sprites and behaviour.</p>
+        </div>
+        <div class="seed-cost">
+          <span class="diff">☀☀☀ Advanced</span>
+          <span class="dur">~45 min</span>
+        </div>
       </article>
     </div>
   </section>
 
+  <!-- ========================= CODE TEASER ========================= -->
+  <section class="teaser" aria-labelledby="teaser-title">
+    <div class="teaser-copy">
+      <p class="eyebrow">📜 Real code, from line one</p>
+      <h2 id="teaser-title" class="section-title">Your first plugin is ten lines away</h2>
+      <p class="section-intro">
+        No fluff — every tutorial ships copy-paste-ready C#. Here's the entry point you'll
+        write in the very first lesson.
+      </p>
+
+      <div class="callout co-tip">
+        <span class="callout-icon"><img src="assets/pvzf/mascotte-protips.png" alt="" /></span>
+        <div class="callout-text">
+          <strong>Pro-tip from Cinder</strong>
+          <p>Keep the BepInEx console open — it prints your <code>Log.LogInfo</code> in real time.</p>
+        </div>
+      </div>
+    </div>
+
+    <figure class="code-block" aria-label="Example BepInEx plugin in C#">
+      <figcaption class="code-bar">
+        <span class="code-file">Plugin.cs</span>
+        <span class="code-tag">BepInEx</span>
+      </figcaption>
+      <pre><code><span class="tok-com">// Your mod's entry point</span>
+<span class="tok-key">using</span> BepInEx;
+
+[<span class="tok-type">BepInPlugin</span>(<span class="tok-str">"com.you.firstmod"</span>, <span class="tok-str">"First Mod"</span>, <span class="tok-str">"1.0.0"</span>)]
+<span class="tok-key">public class</span> <span class="tok-type">Plugin</span> : <span class="tok-type">BaseUnityPlugin</span>
+&#123;
+    <span class="tok-key">private void</span> <span class="tok-fn">Awake</span>()
+    &#123;
+        Log.<span class="tok-fn">LogInfo</span>(<span class="tok-str">"First Mod loaded — happy fusing!"</span>);
+    &#125;
+&#125;</code></pre>
+    </figure>
+  </section>
+
+  <!-- ============================ CTA ============================ -->
   <section class="cta-panel" aria-labelledby="cta-title" data-anim="cta">
-    @if (auth.isLoggedSignal()) {
-      <div class="cta-copy">
-        <p class="eyebrow">Bon retour parmi nous</p>
-        <h2 id="cta-title">Retrouvez votre espace et continuez là où vous en étiez.</h2>
-        <p class="cta-lead">
-          Gérez votre compte, vos amis et vos préférences en quelques clics.
-        </p>
-      </div>
-      <div class="cta-actions">
-        <a routerLink="/profil" class="btn-primary">Mon profil</a>
-        <a routerLink="/friend" class="btn-secondary btn-on-dark">Mes amis</a>
-      </div>
-    } @else {
-      <div class="cta-copy">
-        <p class="eyebrow">Prêt à démarrer ?</p>
-        <h2 id="cta-title">Créez un compte pour explorer l'interface authentifiée.</h2>
-        <p class="cta-lead">
-          Inscription en moins d'une minute — aucune carte bancaire requise.
-        </p>
-      </div>
-      <div class="cta-actions">
-        <a routerLink="/register" class="btn-primary">Créer un compte</a>
-        <a routerLink="/login" class="btn-secondary btn-on-dark">Se connecter</a>
-      </div>
-    }
+    <img class="cta-mascot" src="assets/pvzf/mascotte-idle.png" alt="" aria-hidden="true" />
+    <div class="cta-copy">
+      @if (auth.isLoggedSignal()) {
+        <p class="eyebrow">Welcome back, modder</p>
+        <h2 id="cta-title">Pick up where you left off and keep growing.</h2>
+        <p class="cta-lead">Your workshop, friends and saved progress are one click away.</p>
+      } @else {
+        <p class="eyebrow">Ready to dig in?</p>
+        <h2 id="cta-title">Grow your first mod today — no zombie will stop you.</h2>
+        <p class="cta-lead">Create a free account to track your progress through every tutorial.</p>
+      }
+    </div>
+    <div class="cta-actions">
+      @if (auth.isLoggedSignal()) {
+        <a routerLink="/profil" class="btn-primary">My workshop</a>
+        <a routerLink="/friend" class="btn-secondary">My friends</a>
+      } @else {
+        <a routerLink="/register" class="btn-primary">Create my account</a>
+        <a routerLink="/login" class="btn-secondary">Log in</a>
+      }
+    </div>
   </section>
 </main>

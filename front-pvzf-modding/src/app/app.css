@@ -6,10 +6,11 @@
     color: var(--ink-strong);
   }
 
+  /* Wooden signage bar (charter §9.4) */
   .app-header {
-    background-color: var(--surface-raised);
-    border-bottom: 1px solid var(--border);
-    box-shadow: var(--shadow-xs);
+    background: var(--grad-wood);
+    border-bottom: 4px solid var(--wood-dark);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
   }
 
   .app-main {

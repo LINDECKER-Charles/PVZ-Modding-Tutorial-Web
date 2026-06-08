@@ -3,11 +3,27 @@
      Display & titles
   =================================================================*/
   .title-big {
-    @apply font-extrabold mb-4;
+    @apply mb-4;
+    font-family: var(--font-head);
+    font-weight: 700;
     font-size: clamp(2.5rem, 6vw, 4.25rem);
-    line-height: 1;
-    letter-spacing: -0.035em;
+    line-height: 1.02;
+    letter-spacing: -0.01em;
     color: var(--ink-strong);
+  }
+
+  /* Signature PvZ cartoon lettering — cream fill, thick outline, carved relief.
+     For large display titles on sky / lawn / wood backgrounds only. */
+  .title-pvz {
+    font-family: var(--font-display);
+    color: var(--cream);
+    -webkit-text-stroke: 3px var(--outline);
+    paint-order: stroke fill;
+    text-shadow:
+      0 4px 0 var(--wood-dark),
+      0 6px 10px rgba(0, 0, 0, 0.35);
+    letter-spacing: 0.5px;
+    line-height: 1.05;
   }
 
   .title-medium {
@@ -33,16 +49,27 @@
   /* ================================================================
      Eyebrow (tag au-dessus d'un titre)
   =================================================================*/
+  /* Eyebrow rendered as a charter "section-tag" sticker pill. */
   .eyebrow {
     display: inline-flex;
     align-items: center;
     gap: 0.5ch;
-    font-size: 0.85rem;
+    font-family: var(--font-head);
+    font-size: 0.78rem;
     font-weight: 700;
-    letter-spacing: 0.16em;
+    letter-spacing: 0.12em;
     text-transform: uppercase;
-    color: var(--accent);
+    color: var(--leaf-deep);
+    background: var(--sun-glow);
+    border: 2px solid var(--leaf-deep);
+    border-radius: var(--radius-pill);
+    padding: 5px 14px;
+    box-shadow: var(--shadow-sticker);
     margin: 0 0 1rem;
+  }
+
+  .dark .eyebrow {
+    color: var(--leaf-deep);
   }
 
   /* ================================================================

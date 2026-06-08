@@ -1,10 +1,11 @@
 <div class="nav-container">
   <a routerLink="/" class="nav-brand">
-    <span class="nav-brand-name">{{ appName }}</span>
-    <span class="nav-brand-dot" aria-hidden="true"></span>
+    <img class="nav-brand-logo" src="assets/pvzf/fusion-logo.png" alt="" aria-hidden="true" />
+    <span class="nav-brand-name">Fusion</span>
+    <span class="nav-brand-accent">Docs</span>
   </a>
 
-  <nav class="nav-desktop" aria-label="Navigation principale">
+  <nav class="nav-desktop" aria-label="Main navigation">
     <ul class="nav-menu">
       <li>
         <a
@@ -13,7 +14,7 @@
           [routerLinkActiveOptions]="{ exact: true }"
           class="nav-link"
         >
-          Accueil
+          Home
         </a>
       </li>
 
@@ -21,7 +22,7 @@
         <li>
           <app-nav-menu label="Admin" align="end">
             <a class="nav-menu-item" routerLink="/admin/users" routerLinkActive="is-active">
-              Utilisateurs
+              Users
             </a>
           </app-nav-menu>
         </li>
@@ -29,21 +30,21 @@
 
       @if (auth.isLoggedSignal()) {
         <li>
-          <app-nav-menu label="Compte" align="end">
-            <a class="nav-menu-item" routerLink="/profil" routerLinkActive="is-active">Profil</a>
-            <a class="nav-menu-item" routerLink="/friend" routerLinkActive="is-active">Amis</a>
+          <app-nav-menu label="Account" align="end">
+            <a class="nav-menu-item" routerLink="/profil" routerLinkActive="is-active">Profile</a>
+            <a class="nav-menu-item" routerLink="/friend" routerLinkActive="is-active">Friends</a>
             <hr class="nav-menu-separator" />
             <button type="button" class="nav-menu-item is-danger" (click)="logout()">
-              Déconnexion
+              Log out
             </button>
           </app-nav-menu>
         </li>
       } @else {
         <li>
-          <a routerLink="/login" routerLinkActive="nav-link-active" class="nav-link">Connexion</a>
+          <a routerLink="/login" routerLinkActive="nav-link-active" class="nav-link">Log in</a>
         </li>
         <li>
-          <a routerLink="/register" routerLinkActive="nav-link-active" class="nav-link">Inscription</a>
+          <a routerLink="/register" routerLinkActive="nav-link-active" class="nav-link">Sign up</a>
         </li>
       }
     </ul>
@@ -133,8 +134,9 @@
 >
   <header class="drawer-header">
     <span class="drawer-brand">
-      <span class="nav-brand-name">{{ appName }}</span>
-      <span class="nav-brand-dot" aria-hidden="true"></span>
+      <img class="nav-brand-logo" src="assets/pvzf/fusion-logo.png" alt="" aria-hidden="true" />
+      <span class="nav-brand-name">Fusion</span>
+      <span class="nav-brand-accent">Docs</span>
     </span>
     <button
       type="button"
@@ -151,7 +153,7 @@
     </button>
   </header>
 
-  <nav class="drawer-nav" aria-label="Navigation mobile">
+  <nav class="drawer-nav" aria-label="Mobile navigation">
     <a
       routerLink="/"
       routerLinkActive="is-active"
@@ -159,7 +161,7 @@
       class="drawer-link"
       (click)="closeDrawer()"
     >
-      Accueil
+      Home
     </a>
     <a
       routerLink="/donation"
@@ -167,7 +169,7 @@
       class="drawer-link drawer-link-donate"
       (click)="closeDrawer()"
     >
-      Soutenir
+      Support
     </a>
 
     @if (auth.isAdminSignal()) {
@@ -178,7 +180,7 @@
         class="drawer-link"
         (click)="closeDrawer()"
       >
-        Vue générale
+        Overview
       </a>
       <a
         routerLink="/admin/users"
@@ -186,19 +188,19 @@
         class="drawer-link"
         (click)="closeDrawer()"
       >
-        Utilisateurs
+        Users
       </a>
     }
 
     @if (auth.isLoggedSignal()) {
-      <p class="drawer-section">Compte</p>
+      <p class="drawer-section">Account</p>
       <a
         routerLink="/profil"
         routerLinkActive="is-active"
         class="drawer-link"
         (click)="closeDrawer()"
       >
-        Profil
+        Profile
       </a>
       <a
         routerLink="/friend"
@@ -206,20 +208,20 @@
         class="drawer-link"
         (click)="closeDrawer()"
       >
-        Amis
+        Friends
       </a>
       <button type="button" class="drawer-link is-danger" (click)="logout()">
-        Déconnexion
+        Log out
       </button>
     } @else {
-      <p class="drawer-section">Authentification</p>
+      <p class="drawer-section">Authentication</p>
       <a
         routerLink="/login"
         routerLinkActive="is-active"
         class="drawer-link"
         (click)="closeDrawer()"
       >
-        Connexion
+        Log in
       </a>
       <a
         routerLink="/register"
@@ -227,7 +229,7 @@
         class="drawer-link"
         (click)="closeDrawer()"
       >
-        Inscription
+        Sign up
       </a>
     }
   </nav>

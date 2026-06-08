@@ -14,5 +14,6 @@ export class FooterComponent {
   public currentYear = new Date().getFullYear();
 
   @Input() title: string = siteConfig.name;
-  @Input() describe: string = siteConfig.name;
+  @Input() describe: string =
+    'Community tutorials for modding Plants vs. Zombies: Fusion with BepInEx, CustomizeLib and C#.';
 }

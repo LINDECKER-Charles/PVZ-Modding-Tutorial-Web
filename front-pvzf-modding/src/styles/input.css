@@ -2,25 +2,36 @@
   /* ================================================================
      Buttons
   =================================================================*/
+  /*
+   * Buttons follow the charter's "seed packet" (gold action) and "leaf / wood"
+   * (neutral) grammar: Fredoka, chunky corners, thick outline, sticker relief
+   * and a bouncy micro-lift on hover.
+   */
   .btn-primary,
   .btn-secondary,
   .btn-danger {
-    @apply inline-flex items-center justify-center gap-3
-           px-6 py-3 rounded-md text-sm font-medium text-center;
+    @apply inline-flex items-center justify-center gap-2
+           px-6 py-3 text-center;
+    font-family: var(--font-head);
+    font-weight: 700;
+    font-size: 0.95rem;
     border-radius: var(--radius-md);
     transition:
-      background-color var(--duration-base) var(--ease-out),
-      color var(--duration-base) var(--ease-out),
-      border-color var(--duration-base) var(--ease-out),
-      box-shadow var(--duration-base) var(--ease-out),
-      transform var(--duration-base) var(--ease-out);
+      background-color var(--duration-fast) var(--ease-bounce),
+      color var(--duration-fast) var(--ease-out),
+      border-color var(--duration-fast) var(--ease-out),
+      box-shadow var(--duration-fast) var(--ease-out),
+      transform var(--duration-fast) var(--ease-bounce);
   }
 
+  /* Seed-packet button — primary call to action */
   .btn-primary {
-    background: var(--surface-inverse);
-    color: var(--ink-inverse);
-    border: 1px solid var(--surface-inverse);
-    box-shadow: var(--shadow-xs);
+    background: var(--grad-sun);
+    color: var(--paper-white);
+    border: 3px solid var(--sun-deep);
+    -webkit-text-stroke: 0.6px var(--outline);
+    paint-order: stroke fill;
+    box-shadow: var(--shadow-pop);
   }
 
   .btn-primary span {
@@ -29,21 +40,25 @@
 
   .btn-primary:not(:disabled):hover {
     @apply cursor-pointer;
-    background: var(--accent-strong);
-    color: var(--ink-inverse);
-    border-color: var(--accent-strong);
-    box-shadow: var(--shadow-sm);
-    transform: translateY(-1px);
+    transform: translateY(-2px) scale(1.02);
+    box-shadow: var(--shadow-pop), var(--glow-fusion);
+  }
+
+  .btn-primary:not(:disabled):active {
+    transform: translateY(3px);
+    box-shadow: 0 2px 0 var(--sun-deep);
   }
 
   .btn-primary:disabled {
     @apply cursor-not-allowed opacity-50;
   }
 
+  /* Wood-framed neutral button */
   .btn-secondary {
-    background: transparent;
-    color: var(--ink-strong);
-    border: 1px solid var(--border-strong);
+    background: var(--cream);
+    color: var(--wood-dark);
+    border: 3px solid var(--wood-tan);
+    box-shadow: var(--shadow-sticker);
   }
 
   .btn-secondary span {
@@ -52,10 +67,15 @@
 
   .btn-secondary:not(:disabled):hover {
     @apply cursor-pointer;
-    background: var(--surface-inverse);
-    color: var(--ink-inverse);
-    border-color: var(--surface-inverse);
-    transform: translateY(-1px);
+    background: var(--parchment-deep);
+    border-color: var(--wood);
+    transform: translateY(-2px) scale(1.02);
+    box-shadow: 0 6px 0 var(--wood-dark);
+  }
+
+  .btn-secondary:not(:disabled):active {
+    transform: translateY(3px);
+    box-shadow: 0 1px 0 var(--wood-dark);
   }
 
   .btn-secondary:disabled {
@@ -63,20 +83,55 @@
   }
 
   .btn-danger {
-    background: transparent;
+    background: var(--cream);
     color: var(--danger);
-    border: 1px solid var(--danger-border);
+    border: 3px solid var(--danger-border);
+    box-shadow: var(--shadow-sticker);
   }
 
   .btn-danger:not(:disabled):hover {
     @apply cursor-pointer;
     background: var(--danger);
-    color: var(--ink-inverse);
-    border-color: var(--danger);
+    color: var(--paper-white);
+    border-color: var(--danger-deep);
+    transform: translateY(-2px) scale(1.02);
+  }
+
+  .btn-danger:not(:disabled):active {
+    transform: translateY(3px);
   }
 
   .btn-danger:disabled {
     @apply cursor-not-allowed opacity-50;
+  }
+
+  /* Leaf button — green filled variant for in-content secondary actions */
+  .btn-leaf {
+    @apply inline-flex items-center justify-center gap-2 px-6 py-3 text-center;
+    font-family: var(--font-head);
+    font-weight: 700;
+    font-size: 0.95rem;
+    border-radius: var(--radius-md);
+    background: var(--leaf);
+    color: var(--cream);
+    border: 3px solid var(--leaf-deep);
+    -webkit-text-stroke: 0.5px var(--outline);
+    paint-order: stroke fill;
+    box-shadow: var(--shadow-sticker);
+    transition:
+      transform var(--duration-fast) var(--ease-bounce),
+      box-shadow var(--duration-fast) var(--ease-out);
+  }
+
+  .btn-leaf:not(:disabled):hover {
+    @apply cursor-pointer;
+    transform: translateY(-2px) scale(1.02);
+    box-shadow: 0 6px 0 var(--leaf-deep);
+  }
+
+  .btn-leaf:not(:disabled):active {
+    transform: translateY(3px);
+    box-shadow: 0 1px 0 var(--leaf-deep);
   }
 
   /* ================================================================
