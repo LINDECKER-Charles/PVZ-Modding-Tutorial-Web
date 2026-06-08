@@ -11,11 +11,12 @@ import { RouterModule } from '@angular/router';
 import { TranslateModule } from '@ngx-translate/core';
 import { siteConfig } from '../../../site.config';
 import { AuthService } from '../../../services/request/auth.service';
+import { LocLinkPipe } from '../../../pipes/loc-link.pipe';
 
 @Component({
   selector: 'app-home',
   standalone: true,
-  imports: [CommonModule, RouterModule, TranslateModule],
+  imports: [CommonModule, RouterModule, TranslateModule,  LocLinkPipe],
   templateUrl: './home.component.html',
   styleUrl: './home.component.css',
 })

@@ -9,6 +9,7 @@ import { RouterLink } from '@angular/router';
 import { TranslateModule } from '@ngx-translate/core';
 
 import { LanguageService } from '../../../services/core/language';
+import { localizeCommands } from '../../../pipes/loc-link.pipe';
 import { ContentTranslation } from '../../../models/tutorial/tutorial.model';
 import { NATIVE_NAMES } from '../../../models/i18n/i18n.model';
 
@@ -106,13 +107,14 @@ export class TranslationSwitcherComponent {
   protected readonly hasSiblings = computed<boolean>(() => this.translations().length > 0);
 
   private routeFor(type: TranslatableContentType, slug: string): unknown[] {
+    const lang = this.uiLanguage();
     switch (type) {
       case 'lesson':
-        return ['/tutorial/lecon', slug];
+        return localizeCommands(['/tutorial/lecon', slug], lang) as unknown[];
       case 'topic':
-        return ['/forum', slug];
+        return localizeCommands(['/forum', slug], lang) as unknown[];
       case 'module':
-        return ['/tutorial/module', slug, 'edit'];
+        return localizeCommands(['/tutorial/module', slug, 'edit'], lang) as unknown[];
     }
   }
 }

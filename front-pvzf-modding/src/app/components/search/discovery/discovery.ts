@@ -22,11 +22,13 @@ import {
   SearchTag,
 } from '../../../models/search/search.model';
 import { TopicListItem } from '../../../models/forum/forum.model';
+import { LocLinkPipe } from '../../../pipes/loc-link.pipe';
 
 interface ScopeOption {
   value: SearchScope;
   labelKey: string;
-  emoji?: string;
+  /** Asset filename under assets/pvzf/ rendered as a decorative icon. */
+  icon?: string;
 }
 
 /** Tag enrichi d'un palier de taille (1..4) pour le nuage. */
@@ -37,7 +39,7 @@ interface SizedTag extends SearchTag {
 @Component({
   selector: 'app-discovery',
   standalone: true,
-  imports: [RouterLink, TranslateModule, TopicCardComponent],
+  imports: [RouterLink, TranslateModule, TopicCardComponent,  LocLinkPipe],
   templateUrl: './discovery.html',
   styleUrl: './discovery.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -56,8 +58,8 @@ export class DiscoveryComponent implements OnInit, OnDestroy {
 
   public readonly scopeOptions: readonly ScopeOption[] = [
     { value: 'all', labelKey: 'search.scope.all' },
-    { value: 'tutorial', labelKey: 'search.scope.tutorial', emoji: '📘' },
-    { value: 'forum', labelKey: 'search.scope.forum', emoji: '🪧' },
+    { value: 'tutorial', labelKey: 'search.scope.tutorial', icon: 'book.png' },
+    { value: 'forum', labelKey: 'search.scope.forum', icon: 'panneau.png' },
   ];
 
   public readonly query = signal<string>('');

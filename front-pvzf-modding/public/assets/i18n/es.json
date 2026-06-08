@@ -38,7 +38,9 @@
     "search": "Search",
     "themeLight": "Cambiar al tema claro",
     "themeDark": "Cambiar al tema oscuro",
-    "moderation": "Moderation"
+    "moderation": "Moderation",
+    "searchPlaceholder": "Buscar…",
+    "searchLabel": "Buscar en el sitio"
   },
   "language": {
     "label": "Idioma",
@@ -181,6 +183,7 @@
     "anonymous": "Anónimo",
     "pinned": "Fijado",
     "resolved": "Resuelto",
+    "hideResolved": "Ocultar resueltas",
     "stats": {
       "comments": "com.",
       "reactions": "reacc."
@@ -218,9 +221,17 @@
       "type": "Tipo",
       "typeLockedHint": "No se puede cambiar después de la creación.",
       "typeChooseHint": "Elige la naturaleza del tema.",
-      "contentLanguageHint": "El idioma en el que está escrito el contenido."
+      "contentLanguageHint": "El idioma en el que está escrito el contenido.",
+      "publishNow": "Publicar ahora",
+      "publishHint": "Desmarca para guardar como borrador."
     },
-    "draftsCount": "{count} borradores"
+    "draftsCount": "{count} borradores",
+    "vote": {
+      "label": "Vota esta pregunta",
+      "up": "Voto positivo",
+      "down": "Voto negativo",
+      "score": "Puntuación: {{count}}"
+    }
   },
   "auth": {
     "login": {
@@ -574,7 +585,8 @@
       "userManagement": "Gestión de usuarios",
       "auditLog": "Registro de auditoría",
       "activeSession": "Sesión activa",
-      "devTest": "Prueba dev"
+      "devTest": "Prueba dev",
+      "moderation": "Moderación"
     },
     "users": {
       "eyebrow": "Administración",
@@ -719,6 +731,51 @@
         "switchLabel": "Cambiar el idioma de la interfaz",
         "apiLanguages": "Idiomas de la API"
       }
+    },
+    "moderation": {
+      "eyebrow": "Cola de revisión",
+      "title": "Moderación",
+      "lead": "Contenido pendiente de revisión y borradores del equipo.",
+      "refresh": "Actualizar",
+      "loading": "Cargando la cola de revisión…",
+      "loadError": "No se pudo cargar la cola de moderación.",
+      "emptyTitle": "Nada que revisar",
+      "emptyHint": "No hay contenido pendiente de revisión ni borradores del equipo.",
+      "needsReview": "Por revisar",
+      "needsReviewLead": "Contenido enviado a la espera de la revisión de un administrador.",
+      "teamDrafts": "Borradores del equipo",
+      "teamDraftsLead": "Borradores en curso del equipo.",
+      "sectionEmpty": "Nada aquí.",
+      "lessons": "Lecciones",
+      "topics": "Temas",
+      "typeLesson": "Lección",
+      "typeTopic": "Tema",
+      "view": "Ver",
+      "edit": "Editar"
+    },
+    "userContent": {
+      "tab": "Mensajes",
+      "tabDetails": "Detalles",
+      "tabsAriaLabel": "Secciones del detalle del usuario",
+      "title": "Mensajes",
+      "lead": "Temas y comentarios publicados por este usuario, los más recientes primero.",
+      "loading": "Cargando mensajes…",
+      "loadError": "No se pudo cargar el contenido de este usuario.",
+      "empty": "Este usuario no ha publicado ningún contenido.",
+      "typeTopic": "Tema",
+      "typeComment": "Comentario",
+      "view": "Ver",
+      "delete": "Eliminar",
+      "confirmDelete": "Confirmar",
+      "confirmDeletePrompt": "¿Eliminar este mensaje?",
+      "cancel": "Cancelar",
+      "deleted": "Eliminado",
+      "deleteError": "No se pudo eliminar este contenido.",
+      "rangeInfo": "{{from}}–{{to}} de {{total}}",
+      "pageInfo": "Página {{page}} / {{total}}",
+      "paginationAriaLabel": "Paginación del contenido",
+      "previousPage": "Página anterior",
+      "nextPage": "Página siguiente"
     }
   },
   "payment": {
@@ -840,7 +897,8 @@
       "workshop": "Mi taller",
       "friends": "Mis amigos",
       "createAccount": "Crear mi cuenta",
-      "login": "Iniciar sesión"
+      "login": "Iniciar sesión",
+      "joinDiscord": "Únete a nuestro Discord"
     },
     "ctaRegister": {
       "title": "¿Listo para un nuevo desafío?",
@@ -968,7 +1026,8 @@
       "orderModulesSaved": "Orden de módulos guardado.",
       "orderLessonsSaved": "Orden de lecciones guardado.",
       "errorReorder": "Reordenación fallida.",
-      "blockLibrary": "Block library"
+      "blockLibrary": "Block library",
+      "allLanguages": "Todos los idiomas"
     },
     "lesson": {
       "breadcrumbRoot": "Tutorial",
@@ -1084,6 +1143,18 @@
         "label": "Label (optional)",
         "beforeLabelPlaceholder": "e.g. Before",
         "afterLabelPlaceholder": "e.g. After"
+      },
+      "openPalette": "Añadir bloque",
+      "paletteTitle": "Biblioteca de bloques",
+      "paletteHint": "Haz clic o arrastra un bloque a la lección.",
+      "collapse": "Contraer bloque",
+      "expand": "Expandir bloque",
+      "family": {
+        "Structure": "Estructura",
+        "Pedagogy": "Pedagogía",
+        "Alert": "Alerta",
+        "Media": "Medios",
+        "Lore": "Lore"
       }
     },
     "moduleEditor": {
@@ -1244,7 +1315,10 @@
       "linkPlaceholder": "target-slug",
       "linkSubmit": "Link",
       "linkSuccess": "Translation linked.",
-      "linkError": "Could not link the translation."
+      "linkError": "Could not link the translation.",
+      "currentTag": "idioma actual",
+      "missingHint": "Aún falta una traducción para:",
+      "allCovered": "Todos los idiomas compatibles están cubiertos."
     },
     "versions": {
       "openHistory": "History",

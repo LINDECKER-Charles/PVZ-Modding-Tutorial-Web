@@ -9,12 +9,11 @@
   </svg>
   <select
     class="lang-select"
-    [value]="current()"
     (change)="onChange($event)"
     [attr.aria-label]="'language.select' | translate"
   >
     @for (lang of options(); track lang.code) {
-      <option [value]="lang.code">{{ lang.nativeName }}</option>
+      <option [value]="lang.code" [selected]="lang.code === current()">{{ lang.nativeName }}</option>
     }
   </select>
 </label>

@@ -38,7 +38,9 @@
     "search": "Search",
     "themeLight": "Chuyển sang giao diện sáng",
     "themeDark": "Chuyển sang giao diện tối",
-    "moderation": "Moderation"
+    "moderation": "Moderation",
+    "searchPlaceholder": "Tìm kiếm…",
+    "searchLabel": "Tìm kiếm trên trang"
   },
   "language": {
     "label": "Ngôn ngữ",
@@ -181,6 +183,7 @@
     "anonymous": "Ẩn danh",
     "pinned": "Đã ghim",
     "resolved": "Đã giải quyết",
+    "hideResolved": "Ẩn câu đã giải quyết",
     "stats": {
       "comments": "bình luận",
       "reactions": "phản ứng"
@@ -218,9 +221,17 @@
       "type": "Loại",
       "typeLockedHint": "Không thể thay đổi sau khi tạo.",
       "typeChooseHint": "Chọn loại chủ đề.",
-      "contentLanguageHint": "Ngôn ngữ mà nội dung được viết."
+      "contentLanguageHint": "Ngôn ngữ mà nội dung được viết.",
+      "publishNow": "Đăng ngay",
+      "publishHint": "Bỏ chọn để lưu dưới dạng bản nháp."
     },
-    "draftsCount": "{count} bản nháp"
+    "draftsCount": "{count} bản nháp",
+    "vote": {
+      "label": "Bình chọn cho câu hỏi này",
+      "up": "Bình chọn tán thành",
+      "down": "Bình chọn phản đối",
+      "score": "Điểm: {{count}}"
+    }
   },
   "auth": {
     "login": {
@@ -574,7 +585,8 @@
       "userManagement": "Quản lý người dùng",
       "auditLog": "Nhật ký kiểm tra",
       "activeSession": "Phiên đang hoạt động",
-      "devTest": "Kiểm thử dev"
+      "devTest": "Kiểm thử dev",
+      "moderation": "Kiểm duyệt"
     },
     "users": {
       "eyebrow": "Quản trị",
@@ -719,6 +731,51 @@
         "switchLabel": "Đổi ngôn ngữ giao diện",
         "apiLanguages": "Ngôn ngữ từ API"
       }
+    },
+    "moderation": {
+      "eyebrow": "Hàng đợi duyệt",
+      "title": "Kiểm duyệt",
+      "lead": "Nội dung đang chờ duyệt và bản nháp của nhóm.",
+      "refresh": "Làm mới",
+      "loading": "Đang tải hàng đợi duyệt…",
+      "loadError": "Không thể tải hàng đợi kiểm duyệt.",
+      "emptyTitle": "Không có gì để duyệt",
+      "emptyHint": "Không có nội dung nào đang chờ duyệt và không có bản nháp của nhóm.",
+      "needsReview": "Cần duyệt",
+      "needsReviewLead": "Nội dung đã gửi đang chờ quản trị viên duyệt.",
+      "teamDrafts": "Bản nháp của nhóm",
+      "teamDraftsLead": "Các bản nháp đang thực hiện của nhóm.",
+      "sectionEmpty": "Không có gì ở đây.",
+      "lessons": "Bài học",
+      "topics": "Chủ đề",
+      "typeLesson": "Bài học",
+      "typeTopic": "Chủ đề",
+      "view": "Xem",
+      "edit": "Chỉnh sửa"
+    },
+    "userContent": {
+      "tab": "Tin nhắn",
+      "tabDetails": "Chi tiết",
+      "tabsAriaLabel": "Các mục chi tiết người dùng",
+      "title": "Tin nhắn",
+      "lead": "Chủ đề và bình luận do người dùng này đăng, mới nhất trước.",
+      "loading": "Đang tải tin nhắn…",
+      "loadError": "Không thể tải nội dung của người dùng này.",
+      "empty": "Người dùng này chưa đăng nội dung nào.",
+      "typeTopic": "Chủ đề",
+      "typeComment": "Bình luận",
+      "view": "Xem",
+      "delete": "Xóa",
+      "confirmDelete": "Xác nhận",
+      "confirmDeletePrompt": "Xóa tin nhắn này?",
+      "cancel": "Hủy",
+      "deleted": "Đã xóa",
+      "deleteError": "Không thể xóa nội dung này.",
+      "rangeInfo": "{{from}}–{{to}} trong {{total}}",
+      "pageInfo": "Trang {{page}} / {{total}}",
+      "paginationAriaLabel": "Phân trang nội dung",
+      "previousPage": "Trang trước",
+      "nextPage": "Trang sau"
     }
   },
   "payment": {
@@ -840,7 +897,8 @@
       "workshop": "Xưởng của tôi",
       "friends": "Bạn bè của tôi",
       "createAccount": "Tạo tài khoản",
-      "login": "Đăng nhập"
+      "login": "Đăng nhập",
+      "joinDiscord": "Tham gia Discord của chúng tôi"
     },
     "ctaRegister": {
       "title": "Sẵn sàng thử thách mới chưa?",
@@ -968,7 +1026,8 @@
       "orderModulesSaved": "Đã lưu thứ tự module.",
       "orderLessonsSaved": "Đã lưu thứ tự bài học.",
       "errorReorder": "Sắp xếp lại thất bại.",
-      "blockLibrary": "Block library"
+      "blockLibrary": "Block library",
+      "allLanguages": "Tất cả ngôn ngữ"
     },
     "lesson": {
       "breadcrumbRoot": "Hướng dẫn",
@@ -1084,6 +1143,18 @@
         "label": "Label (optional)",
         "beforeLabelPlaceholder": "e.g. Before",
         "afterLabelPlaceholder": "e.g. After"
+      },
+      "openPalette": "Thêm khối",
+      "paletteTitle": "Thư viện khối",
+      "paletteHint": "Nhấp hoặc kéo một khối vào bài học.",
+      "collapse": "Thu gọn khối",
+      "expand": "Mở rộng khối",
+      "family": {
+        "Structure": "Cấu trúc",
+        "Pedagogy": "Sư phạm",
+        "Alert": "Cảnh báo",
+        "Media": "Phương tiện",
+        "Lore": "Cốt truyện"
       }
     },
     "moduleEditor": {
@@ -1244,7 +1315,10 @@
       "linkPlaceholder": "target-slug",
       "linkSubmit": "Link",
       "linkSuccess": "Translation linked.",
-      "linkError": "Could not link the translation."
+      "linkError": "Could not link the translation.",
+      "currentTag": "ngôn ngữ hiện tại",
+      "missingHint": "Vẫn còn thiếu bản dịch cho:",
+      "allCovered": "Tất cả ngôn ngữ được hỗ trợ đều đã có bản dịch."
     },
     "versions": {
       "openHistory": "History",

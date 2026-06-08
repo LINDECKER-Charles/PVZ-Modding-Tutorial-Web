@@ -8,11 +8,12 @@ import { DonationService } from '../../../services/request/payment/donation.serv
 import { ToastService } from '../../../services/toaster/toast.service';
 import { RevealDirective } from '../../../directives/reveal.directive';
 import { DonationStatus, DonationSummary, DonationType } from '../../../models/payment/donation.model';
+import { LocLinkPipe } from '../../../pipes/loc-link.pipe';
 
 @Component({
   selector: 'app-donation-history',
   standalone: true,
-  imports: [CommonModule, RouterModule, RevealDirective, TranslateModule],
+  imports: [CommonModule, RouterModule, RevealDirective, TranslateModule,  LocLinkPipe],
   templateUrl: './donation-history.component.html',
   styleUrl: './donation-history.component.css',
 })

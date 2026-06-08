@@ -18,12 +18,24 @@
 
         <div class="hero-cta" data-anim-item>
           @if (auth.isLoggedSignal()) {
-            <a routerLink="/profil" class="btn-primary">{{ 'home.hero.ctaWorkshop' | translate }}</a>
+            <a [routerLink]="'/profil' | locLink" class="btn-primary">{{ 'home.hero.ctaWorkshop' | translate }}</a>
             <a href="#learn" class="btn-leaf">{{ 'home.hero.ctaBrowse' | translate }}</a>
           } @else {
-            <a routerLink="/register" class="btn-primary">{{ 'home.hero.ctaRegister' | translate }}</a>
+            <a [routerLink]="'/register' | locLink" class="btn-primary">{{ 'home.hero.ctaRegister' | translate }}</a>
             <a href="#learn" class="btn-leaf">{{ 'home.hero.ctaBrowse' | translate }}</a>
           }
+          <!-- TODO: real Discord invite URL -->
+          <a
+            href="https://discord.gg/your-invite"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="btn-discord"
+          >
+            <span class="btn-discord__badge">
+              <img src="assets/pvzf/discord.png" alt="" aria-hidden="true" width="20" height="20" />
+            </span>
+            <span class="btn-discord__label">{{ 'home.cta.joinDiscord' | translate }}</span>
+          </a>
         </div>
 
         <ul class="hero-meta" data-anim-item>
@@ -153,12 +165,24 @@
     </div>
     <div class="cta-actions">
       @if (auth.isLoggedSignal()) {
-        <a routerLink="/profil" class="btn-primary">{{ 'home.cta.workshop' | translate }}</a>
-        <a routerLink="/friend" class="btn-secondary">{{ 'home.cta.friends' | translate }}</a>
+        <a [routerLink]="'/profil' | locLink" class="btn-primary">{{ 'home.cta.workshop' | translate }}</a>
+        <a [routerLink]="'/friend' | locLink" class="btn-secondary">{{ 'home.cta.friends' | translate }}</a>
       } @else {
-        <a routerLink="/register" class="btn-primary">{{ 'home.cta.createAccount' | translate }}</a>
-        <a routerLink="/login" class="btn-secondary">{{ 'home.cta.login' | translate }}</a>
+        <a [routerLink]="'/register' | locLink" class="btn-primary">{{ 'home.cta.createAccount' | translate }}</a>
+        <a [routerLink]="'/login' | locLink" class="btn-secondary">{{ 'home.cta.login' | translate }}</a>
       }
+      <!-- TODO: real Discord invite URL -->
+      <a
+        href="https://discord.gg/your-invite"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="btn-discord btn-discord--night"
+      >
+        <span class="btn-discord__badge">
+          <img src="assets/pvzf/discord.png" alt="" aria-hidden="true" width="20" height="20" />
+        </span>
+        <span class="btn-discord__label">{{ 'home.cta.joinDiscord' | translate }}</span>
+      </a>
     </div>
   </section>
 </main>

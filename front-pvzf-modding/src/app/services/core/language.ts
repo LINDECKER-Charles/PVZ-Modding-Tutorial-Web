@@ -1,5 +1,6 @@
 import { computed, inject, Injectable, PLATFORM_ID, signal } from '@angular/core';
-import { isPlatformBrowser } from '@angular/common';
+import { DOCUMENT, isPlatformBrowser } from '@angular/common';
+import { Router, UrlSegment } from '@angular/router';
 import { TranslateService } from '@ngx-translate/core';
 import { firstValueFrom } from 'rxjs';
 
@@ -29,6 +30,8 @@ export class LanguageService {
   private readonly translate = inject(TranslateService);
   private readonly i18n = inject(I18nService);
   private readonly auth = inject(AuthService);
+  private readonly router = inject(Router);
+  private readonly document = inject(DOCUMENT);
   private readonly isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
 
   private readonly currentState = signal<string>(DEFAULT_LANGUAGE);
@@ -46,9 +49,10 @@ export class LanguageService {
   }
 
   /**
-   * Résolution initiale (APP_INITIALIZER). Priorité (cf. spec §6.3) :
-   * choix explicite persistant -> navigateur -> serveur (/detect : compte connecté
-   * via claim, sinon Accept-Language) -> repli.
+   * Résolution initiale (APP_INITIALIZER). Priorité :
+   * choix explicite persistant -> langue du navigateur -> repli.
+   * La détection serveur a été retirée : elle réécrivait la langue après coup
+   * (flash / changement intempestif). La résolution reste donc purement client.
    */
   public async init(): Promise<void> {
     if (!this.isBrowser) {
@@ -65,17 +69,6 @@ export class LanguageService {
     } else {
       const navLanguages = navigator.languages ?? [navigator.language];
       await this.apply(matchNavigatorLanguage(navLanguages), false);
-
-      // Le serveur tranche (filet de sécurité + préférence de compte via claim `lang`).
-      this.i18n.detect().subscribe({
-        next: (res) => {
-          const lang = canonicalLanguage(res.language);
-          if (lang && lang !== this.currentState()) {
-            void this.apply(lang, false);
-          }
-        },
-        error: () => {},
-      });
     }
 
     this.i18n.getLanguages().subscribe({
@@ -84,21 +77,81 @@ export class LanguageService {
     });
   }
 
-  /** Changement explicite via le switcher : commute, persiste et synchronise le compte. */
-  public setLanguage(code: string): void {
-    const lang = canonicalLanguage(code);
-    if (!lang || lang === this.currentState()) return;
+  /**
+   * Langue déduite de l'environnement, sans persistance ni effet de bord :
+   * navigateur ordonné côté client, repli neutre côté serveur.
+   * Utilisée par le routage (`/:lang`) pour choisir le préfixe par défaut.
+   */
+  public detect(): string {
+    if (!this.isBrowser) return DEFAULT_LANGUAGE;
+    const navLanguages = navigator.languages ?? [navigator.language];
+    return matchNavigatorLanguage(navLanguages);
+  }
 
-    void this.apply(lang, true);
+  /**
+   * Aligne la langue active sur celle du segment `/:lang` de l'URL.
+   * Appelé par le guard de langue : applique la traduction et persiste, mais ne
+   * déclenche PAS de re-navigation (l'URL est déjà la bonne) pour éviter une boucle.
+   */
+  public alignToUrl(code: string): void {
+    const lang = canonicalLanguage(code);
+    if (!lang) return;
+
+    // `<html lang>` reflète toujours l'URL (même si la langue active est déjà la bonne :
+    // cas SSR où currentState part du défaut sans passer par apply()).
+    this.document.documentElement.setAttribute('lang', lang);
+
+    if (lang === this.currentState()) return;
+
+    void this.apply(lang, false);
 
     if (this.auth.isLogged()) {
       this.i18n.updateUserLanguage(lang).subscribe({ error: () => {} });
     }
   }
 
-  /** Applique la langue (signal + chargement des traductions + persistance). */
+  /** Changement explicite via le switcher : commute, persiste, synchronise le compte et re-navigue. */
+  public setLanguage(code: string): void {
+    const lang = canonicalLanguage(code);
+    if (!lang || lang === this.currentState()) return;
+
+    void this.apply(lang, true);
+    this.renavigateToLanguage(lang);
+
+    if (this.auth.isLogged()) {
+      this.i18n.updateUserLanguage(lang).subscribe({ error: () => {} });
+    }
+  }
+
+  /**
+   * Re-navigue vers l'URL courante en remplaçant le 1er segment (langue),
+   * en préservant le reste du chemin, les query params et le fragment.
+   * No-op côté SSR / tant que le routeur n'a pas d'URL.
+   */
+  private renavigateToLanguage(lang: string): void {
+    if (!this.isBrowser) return;
+
+    const tree = this.router.parseUrl(this.router.url);
+    const segments = tree.root.children['primary']?.segments ?? [];
+    if (segments.length === 0) {
+      void this.router.navigate(['/', lang]);
+      return;
+    }
+
+    if (canonicalLanguage(segments[0].path)) {
+      segments[0].path = lang;
+    } else {
+      segments.unshift(new UrlSegment(lang, {}));
+    }
+
+    void this.router.navigateByUrl(tree);
+  }
+
+  /** Applique la langue (signal + `<html lang>` + chargement des traductions + persistance). */
   private async apply(lang: string, explicit: boolean): Promise<void> {
     this.currentState.set(lang);
+    // `<html lang>` synchronisé côté SSR (SEO/a11y) comme côté navigateur.
+    this.document.documentElement.setAttribute('lang', lang);
 
     if (!this.isBrowser) return;
 

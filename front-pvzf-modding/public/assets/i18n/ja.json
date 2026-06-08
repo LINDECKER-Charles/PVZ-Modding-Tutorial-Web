@@ -38,7 +38,9 @@
     "search": "Search",
     "themeLight": "ライトテーマに切り替え",
     "themeDark": "ダークテーマに切り替え",
-    "moderation": "Moderation"
+    "moderation": "Moderation",
+    "searchPlaceholder": "検索…",
+    "searchLabel": "サイト内を検索"
   },
   "language": {
     "label": "言語",
@@ -181,6 +183,7 @@
     "anonymous": "匿名",
     "pinned": "ピン留め済み",
     "resolved": "解決済み",
+    "hideResolved": "解決済みを非表示",
     "stats": {
       "comments": "コメント",
       "reactions": "リアクション"
@@ -218,9 +221,17 @@
       "type": "種類",
       "typeLockedHint": "作成後は変更できません。",
       "typeChooseHint": "トピックの種類を選択してください。",
-      "contentLanguageHint": "コンテンツが書かれている言語。"
+      "contentLanguageHint": "コンテンツが書かれている言語。",
+      "publishNow": "今すぐ公開",
+      "publishHint": "チェックを外すと下書きとして保存します。"
     },
-    "draftsCount": "下書き {count} 件"
+    "draftsCount": "下書き {count} 件",
+    "vote": {
+      "label": "この質問に投票",
+      "up": "高評価",
+      "down": "低評価",
+      "score": "スコア: {{count}}"
+    }
   },
   "auth": {
     "login": {
@@ -574,7 +585,8 @@
       "userManagement": "ユーザー管理",
       "auditLog": "監査ログ",
       "activeSession": "アクティブセッション",
-      "devTest": "開発テスト"
+      "devTest": "開発テスト",
+      "moderation": "モデレーション"
     },
     "users": {
       "eyebrow": "管理",
@@ -719,6 +731,51 @@
         "switchLabel": "インターフェース言語を切り替え",
         "apiLanguages": "API の言語"
       }
+    },
+    "moderation": {
+      "eyebrow": "レビュー待ち",
+      "title": "モデレーション",
+      "lead": "レビュー待ちのコンテンツとチームの下書き。",
+      "refresh": "更新",
+      "loading": "レビューキューを読み込み中…",
+      "loadError": "モデレーションキューを読み込めません。",
+      "emptyTitle": "レビューする項目はありません",
+      "emptyHint": "レビュー待ちのコンテンツやチームの下書きはありません。",
+      "needsReview": "要レビュー",
+      "needsReviewLead": "管理者のレビューを待っている投稿済みコンテンツ。",
+      "teamDrafts": "チームの下書き",
+      "teamDraftsLead": "チームが作成中の下書き。",
+      "sectionEmpty": "ここには何もありません。",
+      "lessons": "レッスン",
+      "topics": "トピック",
+      "typeLesson": "レッスン",
+      "typeTopic": "トピック",
+      "view": "表示",
+      "edit": "編集"
+    },
+    "userContent": {
+      "tab": "メッセージ",
+      "tabDetails": "詳細",
+      "tabsAriaLabel": "ユーザー詳細セクション",
+      "title": "メッセージ",
+      "lead": "このユーザーが投稿したトピックとコメント（新しい順）。",
+      "loading": "メッセージを読み込み中…",
+      "loadError": "このユーザーのコンテンツを読み込めません。",
+      "empty": "このユーザーはコンテンツを投稿していません。",
+      "typeTopic": "トピック",
+      "typeComment": "コメント",
+      "view": "表示",
+      "delete": "削除",
+      "confirmDelete": "確認",
+      "confirmDeletePrompt": "このメッセージを削除しますか？",
+      "cancel": "キャンセル",
+      "deleted": "削除済み",
+      "deleteError": "このコンテンツを削除できません。",
+      "rangeInfo": "{{total}} 件中 {{from}}–{{to}}",
+      "pageInfo": "ページ {{page}} / {{total}}",
+      "paginationAriaLabel": "コンテンツのページ送り",
+      "previousPage": "前のページ",
+      "nextPage": "次のページ"
     }
   },
   "payment": {
@@ -840,7 +897,8 @@
       "workshop": "マイワークショップ",
       "friends": "マイフレンド",
       "createAccount": "アカウントを作成",
-      "login": "ログイン"
+      "login": "ログイン",
+      "joinDiscord": "Discord に参加"
     },
     "ctaRegister": {
       "title": "新しい挑戦に準備はいい？",
@@ -968,7 +1026,8 @@
       "orderModulesSaved": "モジュールの順序を保存しました。",
       "orderLessonsSaved": "レッスンの順序を保存しました。",
       "errorReorder": "並び替えに失敗しました。",
-      "blockLibrary": "Block library"
+      "blockLibrary": "Block library",
+      "allLanguages": "すべての言語"
     },
     "lesson": {
       "breadcrumbRoot": "チュートリアル",
@@ -1084,6 +1143,18 @@
         "label": "Label (optional)",
         "beforeLabelPlaceholder": "e.g. Before",
         "afterLabelPlaceholder": "e.g. After"
+      },
+      "openPalette": "ブロックを追加",
+      "paletteTitle": "ブロックライブラリ",
+      "paletteHint": "ブロックをクリックまたはレッスンにドラッグします。",
+      "collapse": "ブロックを折りたたむ",
+      "expand": "ブロックを展開",
+      "family": {
+        "Structure": "構成",
+        "Pedagogy": "教育",
+        "Alert": "警告",
+        "Media": "メディア",
+        "Lore": "ロア"
       }
     },
     "moduleEditor": {
@@ -1244,7 +1315,10 @@
       "linkPlaceholder": "target-slug",
       "linkSubmit": "Link",
       "linkSuccess": "Translation linked.",
-      "linkError": "Could not link the translation."
+      "linkError": "Could not link the translation.",
+      "currentTag": "現在の言語",
+      "missingHint": "次の言語の翻訳がまだありません:",
+      "allCovered": "サポートされているすべての言語が揃っています。"
     },
     "versions": {
       "openHistory": "History",

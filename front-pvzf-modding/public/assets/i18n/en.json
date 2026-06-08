@@ -38,7 +38,9 @@
     "openMenu": "Open navigation",
     "closeMenu": "Close navigation",
     "mobileMenu": "Mobile menu",
-    "moderation": "Moderation"
+    "moderation": "Moderation",
+    "searchPlaceholder": "Search…",
+    "searchLabel": "Search the site"
   },
   "language": {
     "label": "Language",
@@ -109,6 +111,7 @@
     "anonymous": "Anonymous",
     "pinned": "Pinned",
     "resolved": "Resolved",
+    "hideResolved": "Hide resolved",
     "stats": {
       "comments": "comm.",
       "reactions": "react."
@@ -146,7 +149,9 @@
       "type": "Type",
       "typeLockedHint": "Cannot be changed after creation.",
       "typeChooseHint": "Choose the nature of the topic.",
-      "contentLanguageHint": "The language the content is written in."
+      "contentLanguageHint": "The language the content is written in.",
+      "publishNow": "Publish now",
+      "publishHint": "Uncheck to save as a draft."
     },
     "topicDetail": {
       "loading": "Loading topic…",
@@ -220,7 +225,13 @@
       "eyes": "Interested",
       "bug": "Bug"
     },
-    "draftsCount": "{count} drafts"
+    "draftsCount": "{count} drafts",
+    "vote": {
+      "label": "Vote on this question",
+      "up": "Upvote",
+      "down": "Downvote",
+      "score": "Score: {{count}}"
+    }
   },
   "categories": {
     "annonces": "Announcements",
@@ -582,7 +593,8 @@
       "userManagement": "User Management",
       "auditLog": "Audit Log",
       "activeSession": "Active session",
-      "devTest": "Dev test"
+      "devTest": "Dev test",
+      "moderation": "Moderation"
     },
     "users": {
       "eyebrow": "Administration",
@@ -727,6 +739,51 @@
         "switchLabel": "Switch interface language",
         "apiLanguages": "Languages from API"
       }
+    },
+    "moderation": {
+      "eyebrow": "Review queue",
+      "title": "Moderation",
+      "lead": "Content awaiting review and team drafts.",
+      "refresh": "Refresh",
+      "loading": "Loading review queue…",
+      "loadError": "Unable to load the moderation queue.",
+      "emptyTitle": "Nothing to review",
+      "emptyHint": "No content is pending review and there are no team drafts.",
+      "needsReview": "To review",
+      "needsReviewLead": "Submitted content awaiting an admin review.",
+      "teamDrafts": "Team drafts",
+      "teamDraftsLead": "Work-in-progress drafts from the team.",
+      "sectionEmpty": "Nothing here.",
+      "lessons": "Lessons",
+      "topics": "Topics",
+      "typeLesson": "Lesson",
+      "typeTopic": "Topic",
+      "view": "View",
+      "edit": "Edit"
+    },
+    "userContent": {
+      "tab": "Messages",
+      "tabDetails": "Details",
+      "tabsAriaLabel": "User detail sections",
+      "title": "Messages",
+      "lead": "Topics and comments posted by this user, newest first.",
+      "loading": "Loading messages…",
+      "loadError": "Unable to load this user's content.",
+      "empty": "This user has not posted any content.",
+      "typeTopic": "Topic",
+      "typeComment": "Comment",
+      "view": "View",
+      "delete": "Delete",
+      "confirmDelete": "Confirm",
+      "confirmDeletePrompt": "Delete this message?",
+      "cancel": "Cancel",
+      "deleted": "Deleted",
+      "deleteError": "Unable to delete this content.",
+      "rangeInfo": "{{from}}–{{to}} of {{total}}",
+      "pageInfo": "Page {{page}} / {{total}}",
+      "paginationAriaLabel": "Content pagination",
+      "previousPage": "Previous page",
+      "nextPage": "Next page"
     }
   },
   "payment": {
@@ -848,7 +905,8 @@
       "workshop": "My workshop",
       "friends": "My friends",
       "createAccount": "Create my account",
-      "login": "Log in"
+      "login": "Log in",
+      "joinDiscord": "Join our Discord"
     },
     "ctaRegister": {
       "title": "Ready for a new challenge?",
@@ -976,7 +1034,8 @@
       "orderModulesSaved": "Module order saved.",
       "orderLessonsSaved": "Lesson order saved.",
       "errorReorder": "Reorder failed.",
-      "blockLibrary": "Block library"
+      "blockLibrary": "Block library",
+      "allLanguages": "All languages"
     },
     "lesson": {
       "breadcrumbRoot": "Tutorial",
@@ -1092,6 +1151,18 @@
         "label": "Label (optional)",
         "beforeLabelPlaceholder": "e.g. Before",
         "afterLabelPlaceholder": "e.g. After"
+      },
+      "openPalette": "Add block",
+      "paletteTitle": "Block library",
+      "paletteHint": "Click or drag a block onto the lesson.",
+      "collapse": "Collapse block",
+      "expand": "Expand block",
+      "family": {
+        "Structure": "Structure",
+        "Pedagogy": "Pedagogy",
+        "Alert": "Alert",
+        "Media": "Media",
+        "Lore": "Lore"
       }
     },
     "moduleEditor": {
@@ -1252,7 +1323,10 @@
       "linkPlaceholder": "target-slug",
       "linkSubmit": "Link",
       "linkSuccess": "Translation linked.",
-      "linkError": "Could not link the translation."
+      "linkError": "Could not link the translation.",
+      "currentTag": "current language",
+      "missingHint": "Still missing a translation for:",
+      "allCovered": "All supported languages are covered."
     },
     "versions": {
       "openHistory": "History",

@@ -1,5 +1,5 @@
 <div class="nav-container">
-  <a routerLink="/" class="nav-brand">
+  <a [routerLink]="'/' | locLink" class="nav-brand">
     <img class="nav-brand-logo" src="assets/pvzf/fusion-logo.png" alt="" aria-hidden="true" />
     <span class="nav-brand-name">Fusion</span>
     <span class="nav-brand-accent">Docs</span>
@@ -9,7 +9,7 @@
     <ul class="nav-menu">
       <li>
         <a
-          routerLink="/"
+          [routerLink]="'/' | locLink"
           routerLinkActive="nav-link-active"
           [routerLinkActiveOptions]="{ exact: true }"
           class="nav-link"
@@ -19,35 +19,41 @@
       </li>
 
       <li>
-        <a routerLink="/forum" routerLinkActive="nav-link-active" class="nav-link">
+        <a [routerLink]="'/forum' | locLink" routerLinkActive="nav-link-active" class="nav-link">
           {{ 'nav.forum' | translate }}
         </a>
       </li>
 
       <li>
-        <a routerLink="/tutorial" routerLinkActive="nav-link-active" class="nav-link">
+        <a [routerLink]="'/tutorial' | locLink" routerLinkActive="nav-link-active" class="nav-link">
           {{ 'nav.tutorial' | translate }}
         </a>
       </li>
 
-      <li>
-        <a routerLink="/search" routerLinkActive="nav-link-active" class="nav-link">
-          {{ 'nav.search' | translate }}
-        </a>
+      <li class="nav-search-item">
+        <form class="nav-search" role="search" (submit)="submitSearch($event, desktopSearch)">
+          <span class="nav-search-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2" />
+              <path d="M16.5 16.5L21 21" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+            </svg>
+          </span>
+          <input
+            #desktopSearch
+            type="search"
+            class="nav-search-input"
+            name="q"
+            autocomplete="off"
+            [placeholder]="'nav.searchPlaceholder' | translate"
+            [attr.aria-label]="'nav.searchLabel' | translate"
+          />
+        </form>
       </li>
-
-      @if (auth.isModderSignal()) {
-        <li>
-          <a routerLink="/moderation" routerLinkActive="nav-link-active" class="nav-link">
-            {{ 'nav.moderation' | translate }}
-          </a>
-        </li>
-      }
 
       @if (auth.isAdminSignal()) {
         <li>
           <app-nav-menu [label]="'nav.admin' | translate" align="end">
-            <a class="nav-menu-item" routerLink="/admin/users" routerLinkActive="is-active">
+            <a class="nav-menu-item" [routerLink]="'/admin/users' | locLink" routerLinkActive="is-active">
               {{ 'nav.users' | translate }}
             </a>
           </app-nav-menu>
@@ -57,8 +63,8 @@
       @if (auth.isLoggedSignal()) {
         <li>
           <app-nav-menu [label]="'nav.account' | translate" align="end">
-            <a class="nav-menu-item" routerLink="/profil" routerLinkActive="is-active">{{ 'nav.profile' | translate }}</a>
-            <a class="nav-menu-item" routerLink="/friend" routerLinkActive="is-active">{{ 'nav.friends' | translate }}</a>
+            <a class="nav-menu-item" [routerLink]="'/profil' | locLink" routerLinkActive="is-active">{{ 'nav.profile' | translate }}</a>
+            <a class="nav-menu-item" [routerLink]="'/friend' | locLink" routerLinkActive="is-active">{{ 'nav.friends' | translate }}</a>
             <hr class="nav-menu-separator" />
             <button type="button" class="nav-menu-item is-danger" (click)="logout()">
               {{ 'nav.logout' | translate }}
@@ -67,10 +73,10 @@
         </li>
       } @else {
         <li>
-          <a routerLink="/login" routerLinkActive="nav-link-active" class="nav-link">{{ 'nav.login' | translate }}</a>
+          <a [routerLink]="'/login' | locLink" routerLinkActive="nav-link-active" class="nav-link">{{ 'nav.login' | translate }}</a>
         </li>
         <li>
-          <a routerLink="/register" routerLinkActive="nav-link-active" class="nav-link">{{ 'nav.register' | translate }}</a>
+          <a [routerLink]="'/register' | locLink" routerLinkActive="nav-link-active" class="nav-link">{{ 'nav.register' | translate }}</a>
         </li>
       }
     </ul>
@@ -80,7 +86,7 @@
     <app-language-switcher />
 
     <a
-      routerLink="/donation"
+      [routerLink]="'/donation' | locLink"
       class="donate-icon-btn"
       [attr.aria-label]="'nav.donate' | translate"
       [attr.title]="'nav.support' | translate"
@@ -183,7 +189,7 @@
 
   <nav class="drawer-nav" aria-label="Mobile navigation">
     <a
-      routerLink="/"
+      [routerLink]="'/' | locLink"
       routerLinkActive="is-active"
       [routerLinkActiveOptions]="{ exact: true }"
       class="drawer-link"
@@ -192,7 +198,7 @@
       {{ 'nav.home' | translate }}
     </a>
     <a
-      routerLink="/forum"
+      [routerLink]="'/forum' | locLink"
       routerLinkActive="is-active"
       class="drawer-link"
       (click)="closeDrawer()"
@@ -200,23 +206,32 @@
       {{ 'nav.forum' | translate }}
     </a>
     <a
-      routerLink="/tutorial"
+      [routerLink]="'/tutorial' | locLink"
       routerLinkActive="is-active"
       class="drawer-link"
       (click)="closeDrawer()"
     >
       {{ 'nav.tutorial' | translate }}
     </a>
+    <form class="drawer-search" role="search" (submit)="submitSearch($event, drawerSearch)">
+      <span class="drawer-search-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2" />
+          <path d="M16.5 16.5L21 21" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+        </svg>
+      </span>
+      <input
+        #drawerSearch
+        type="search"
+        class="drawer-search-input"
+        name="q"
+        autocomplete="off"
+        [placeholder]="'nav.searchPlaceholder' | translate"
+        [attr.aria-label]="'nav.searchLabel' | translate"
+      />
+    </form>
     <a
-      routerLink="/search"
-      routerLinkActive="is-active"
-      class="drawer-link"
-      (click)="closeDrawer()"
-    >
-      {{ 'nav.search' | translate }}
-    </a>
-    <a
-      routerLink="/donation"
+      [routerLink]="'/donation' | locLink"
       routerLinkActive="is-active"
       class="drawer-link drawer-link-donate"
       (click)="closeDrawer()"
@@ -224,21 +239,10 @@
       {{ 'nav.support' | translate }}
     </a>
 
-    @if (auth.isModderSignal()) {
-      <a
-        routerLink="/moderation"
-        routerLinkActive="is-active"
-        class="drawer-link"
-        (click)="closeDrawer()"
-      >
-        {{ 'nav.moderation' | translate }}
-      </a>
-    }
-
     @if (auth.isAdminSignal()) {
       <p class="drawer-section">{{ 'nav.administration' | translate }}</p>
       <a
-        routerLink="/admin/general"
+        [routerLink]="'/admin/general' | locLink"
         routerLinkActive="is-active"
         class="drawer-link"
         (click)="closeDrawer()"
@@ -246,7 +250,7 @@
         {{ 'nav.overview' | translate }}
       </a>
       <a
-        routerLink="/admin/users"
+        [routerLink]="'/admin/users' | locLink"
         routerLinkActive="is-active"
         class="drawer-link"
         (click)="closeDrawer()"
@@ -258,7 +262,7 @@
     @if (auth.isLoggedSignal()) {
       <p class="drawer-section">{{ 'nav.account' | translate }}</p>
       <a
-        routerLink="/profil"
+        [routerLink]="'/profil' | locLink"
         routerLinkActive="is-active"
         class="drawer-link"
         (click)="closeDrawer()"
@@ -266,7 +270,7 @@
         {{ 'nav.profile' | translate }}
       </a>
       <a
-        routerLink="/friend"
+        [routerLink]="'/friend' | locLink"
         routerLinkActive="is-active"
         class="drawer-link"
         (click)="closeDrawer()"
@@ -279,7 +283,7 @@
     } @else {
       <p class="drawer-section">{{ 'nav.authentication' | translate }}</p>
       <a
-        routerLink="/login"
+        [routerLink]="'/login' | locLink"
         routerLinkActive="is-active"
         class="drawer-link"
         (click)="closeDrawer()"
@@ -287,7 +291,7 @@
         {{ 'nav.login' | translate }}
       </a>
       <a
-        routerLink="/register"
+        [routerLink]="'/register' | locLink"
         routerLinkActive="is-active"
         class="drawer-link"
         (click)="closeDrawer()"

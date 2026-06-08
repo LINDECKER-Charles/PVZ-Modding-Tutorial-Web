@@ -187,7 +187,7 @@
                 {{ (user.isVerified ? 'profile.main.emailValidated' : 'profile.main.emailPending') | translate }}
               </strong>
               @if (!user.isVerified) {
-                <a routerLink="/check-email" class="status-action">{{ 'profile.main.finalizeNow' | translate }}</a>
+                <a [routerLink]="'/check-email' | locLink" class="status-action">{{ 'profile.main.finalizeNow' | translate }}</a>
               }
             </div>
           </article>
@@ -204,7 +204,7 @@
           </header>
           <div class="action-tiles">
             @if (user.isVerified) {
-              <a routerLink="/profil/name-change" class="action-tile">
+              <a [routerLink]="'/profil/name-change' | locLink" class="action-tile">
                 <span class="tile-icon" aria-hidden="true">✎</span>
                 <span class="tile-text">
                   <strong>{{ 'profile.main.tileChangeName' | translate }}</strong>
@@ -212,7 +212,7 @@
                 </span>
                 <span class="tile-chevron" aria-hidden="true">›</span>
               </a>
-              <a routerLink="/profil/password-change" class="action-tile">
+              <a [routerLink]="'/profil/password-change' | locLink" class="action-tile">
                 <span class="tile-icon" aria-hidden="true">◈</span>
                 <span class="tile-text">
                   <strong>{{ 'profile.main.tilePassword' | translate }}</strong>
@@ -221,7 +221,7 @@
                 <span class="tile-chevron" aria-hidden="true">›</span>
               </a>
             }
-            <a routerLink="/profil/email-change" class="action-tile">
+            <a [routerLink]="'/profil/email-change' | locLink" class="action-tile">
               <span class="tile-icon" aria-hidden="true">@</span>
               <span class="tile-text">
                 <strong>{{ 'profile.main.tileEmail' | translate }}</strong>
@@ -229,7 +229,7 @@
               </span>
               <span class="tile-chevron" aria-hidden="true">›</span>
             </a>
-            <a routerLink="/profil/slug-change" class="action-tile">
+            <a [routerLink]="'/profil/slug-change' | locLink" class="action-tile">
               <span class="tile-icon" aria-hidden="true">#</span>
               <span class="tile-text">
                 <strong>{{ 'profile.main.tileSlug' | translate }}</strong>
@@ -237,7 +237,7 @@
               </span>
               <span class="tile-chevron" aria-hidden="true">›</span>
             </a>
-            <a routerLink="/profil/visibility" class="action-tile">
+            <a [routerLink]="'/profil/visibility' | locLink" class="action-tile">
               <span class="tile-icon" aria-hidden="true">{{ user.isPublic ? '◉' : '◎' }}</span>
               <span class="tile-text">
                 <strong>{{ 'profile.main.tileVisibility' | translate }}</strong>
@@ -246,8 +246,10 @@
               <span class="tile-chevron" aria-hidden="true">›</span>
             </a>
             @if (!user.isVerified) {
-              <a routerLink="/check-email" class="action-tile action-tile-highlight">
-                <span class="tile-icon" aria-hidden="true">✓</span>
+              <a [routerLink]="'/check-email' | locLink" class="action-tile action-tile-highlight">
+                <span class="tile-icon" aria-hidden="true">
+                  <img src="assets/pvzf/check.png" alt="" width="20" height="20" />
+                </span>
                 <span class="tile-text">
                   <strong>{{ 'profile.main.tileVerifyEmail' | translate }}</strong>
                   <small>{{ 'profile.main.tileVerifyEmailHint' | translate }}</small>
@@ -280,11 +282,11 @@
             </div>
           </header>
           <div class="supporter-actions">
-            <a routerLink="/donation" class="btn-primary">
+            <a [routerLink]="'/donation' | locLink" class="btn-primary">
               {{ (user.supporterSince ? 'profile.main.donateAgain' : 'profile.main.donate') | translate }}
             </a>
             @if (user.supporterSince) {
-              <a routerLink="/donation/history" class="btn-secondary">
+              <a [routerLink]="'/donation/history' | locLink" class="btn-secondary">
                 {{ 'profile.main.myDonations' | translate }}
               </a>
             }
@@ -299,7 +301,7 @@
             </div>
           </header>
           <div class="danger-actions">
-            <a routerLink="/profil/delete-account" class="btn-danger">
+            <a [routerLink]="'/profil/delete-account' | locLink" class="btn-danger">
               {{ 'profile.main.deleteAccount' | translate }}
             </a>
             <button type="button" class="btn-primary" (click)="logout()">

@@ -9,11 +9,12 @@ import { AuthService } from '../../../services/request/auth.service';
 import { PasswordRequirement, ValidationService } from '../../../services/utils/validation.service';
 import { RevealDirective } from '../../../directives/reveal.directive';
 import { PasswordInputComponent } from '../../shared/password-input/password-input.component';
+import { LocLinkPipe } from '../../../pipes/loc-link.pipe';
 
 @Component({
   selector: 'app-register',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterModule, RevealDirective, PasswordInputComponent, TranslateModule],
+  imports: [CommonModule, FormsModule, RouterModule, RevealDirective, PasswordInputComponent, TranslateModule,  LocLinkPipe],
   templateUrl: './register.component.html',
   styleUrl: './register.component.css'
 })

@@ -8,7 +8,12 @@
 
   <div class="discovery-controls">
     <div class="search-field">
-      <span class="field-icon" aria-hidden="true">⌕</span>
+      <span class="field-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2" />
+          <path d="M16.5 16.5L21 21" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+        </svg>
+      </span>
       <label class="sr-only" for="discovery-input">{{ 'search.inputLabel' | translate }}</label>
       <input
         id="discovery-input"
@@ -46,8 +51,8 @@
           [attr.aria-checked]="scope() === option.value"
           (click)="setScope(option.value)"
         >
-          @if (option.emoji) {
-            <span class="scope-emoji" aria-hidden="true">{{ option.emoji }}</span>
+          @if (option.icon) {
+            <img class="scope-icon" src="assets/pvzf/{{ option.icon }}" alt="" aria-hidden="true" />
           }
           {{ option.labelKey | translate }}
         </button>
@@ -83,7 +88,7 @@
     @if (hotTopics().length > 0) {
       <section class="discovery-block">
         <h2 class="block-title">
-          <span class="block-emoji" aria-hidden="true">🔥</span>
+          <img class="block-icon" src="assets/pvzf/sun.png" alt="" aria-hidden="true" />
           {{ 'search.hotTitle' | translate }}
         </h2>
         <div class="card-grid">
@@ -127,7 +132,7 @@
       <img class="state-mascot" src="assets/pvzf/mascotte-thinking.png" alt="" aria-hidden="true" />
       <p class="state-title">{{ 'search.empty.title' | translate:{ query: query() } }}</p>
       <p class="state-hint">{{ 'search.empty.hint' | translate }}</p>
-      <a class="primary-btn" [routerLink]="['/forum', 'new']" [queryParams]="askParams()">
+      <a class="primary-btn" [routerLink]="(['/forum', 'new']) | locLink" [queryParams]="askParams()">
         {{ 'search.empty.ask' | translate }}
       </a>
     </div>
@@ -138,12 +143,12 @@
     @if (showLessons()) {
       <section class="discovery-block">
         <h2 class="block-title">
-          <span class="block-emoji" aria-hidden="true">📘</span>
+          <img class="block-icon" src="assets/pvzf/book.png" alt="" aria-hidden="true" />
           {{ 'search.lessonsTitle' | translate }}
         </h2>
         <div class="lesson-grid">
           @for (lesson of lessons(); track trackLesson($index, lesson)) {
-            <a class="lesson-card" [routerLink]="['/tutorial/lecon', lesson.slug]">
+            <a class="lesson-card" [routerLink]="(['/tutorial/lecon', lesson.slug]) | locLink">
               <span class="lesson-module">{{ lesson.moduleTitle }}</span>
               <span class="lesson-title">{{ lesson.title }}</span>
               @if (lesson.readingMinutes) {
@@ -160,7 +165,7 @@
     @if (showTopics()) {
       <section class="discovery-block">
         <h2 class="block-title">
-          <span class="block-emoji" aria-hidden="true">🪧</span>
+          <img class="block-icon" src="assets/pvzf/panneau.png" alt="" aria-hidden="true" />
           {{ 'search.topicsTitle' | translate }}
         </h2>
         <div class="card-grid">

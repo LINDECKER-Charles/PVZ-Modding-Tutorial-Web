@@ -5,11 +5,12 @@ import { RouterModule } from '@angular/router';
 import { UserRequestService } from '../../../../services/request/user/user-request.service';
 import { RevealDirective } from '../../../../directives/reveal.directive';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { LocLinkPipe } from '../../../../pipes/loc-link.pipe';
 
 @Component({
   selector: 'app-edit-name',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterModule, RevealDirective, TranslateModule],
+  imports: [CommonModule, FormsModule, RouterModule, RevealDirective, TranslateModule,  LocLinkPipe],
   templateUrl: './edit-name.component.html',
   styleUrl: './edit-name.component.css'
 })

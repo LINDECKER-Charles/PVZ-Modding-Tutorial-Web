@@ -77,9 +77,20 @@
     left: 0.85rem;
     top: 50%;
     transform: translateY(-50%);
-    font-size: 1.05rem;
+    display: inline-flex;
     color: var(--ink-muted);
     pointer-events: none;
+  }
+
+  .field-icon svg {
+    width: 1.15rem;
+    height: 1.15rem;
+  }
+
+  .scope-icon {
+    width: 1.05rem;
+    height: 1.05rem;
+    object-fit: contain;
   }
 
   .discovery-input {
@@ -228,9 +239,10 @@
     color: var(--ink-strong);
   }
 
-  .block-emoji {
-    font-size: 1.1em;
-    line-height: 1;
+  .block-icon {
+    width: 1.4rem;
+    height: 1.4rem;
+    object-fit: contain;
   }
 
   .card-grid {

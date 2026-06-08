@@ -9,11 +9,11 @@
     </p>
 
     <div class="daily-actions">
-      <a routerLink="/register" class="btn-primary">
+      <a [routerLink]="'/register' | locLink" class="btn-primary">
         {{ 'home.cta.createAccount' | translate }}
       </a>
 
-      <a routerLink="/login" class="btn-secondary">
+      <a [routerLink]="'/login' | locLink" class="btn-secondary">
         {{ 'home.cta.login' | translate }}
       </a>
     </div>

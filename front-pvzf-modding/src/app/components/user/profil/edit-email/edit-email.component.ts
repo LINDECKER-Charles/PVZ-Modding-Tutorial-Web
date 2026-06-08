@@ -9,11 +9,12 @@ import { UserModel } from '../../../../models/user/user.model';
 import { SecurityRequestService } from '../../../../services/request/user/security-request.service';
 import { RevealDirective } from '../../../../directives/reveal.directive';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { LocLinkPipe } from '../../../../pipes/loc-link.pipe';
 
 @Component({
   selector: 'app-edit-email',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterModule, RevealDirective, TranslateModule],
+  imports: [CommonModule, FormsModule, RouterModule, RevealDirective, TranslateModule,  LocLinkPipe],
   templateUrl: './edit-email.component.html',
   styleUrl: './edit-email.component.css'
 })

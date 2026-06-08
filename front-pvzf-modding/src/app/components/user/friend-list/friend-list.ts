@@ -8,12 +8,13 @@ import { RevealDirective } from '../../../directives/reveal.directive';
 import { ValidationService } from '../../../services/utils/validation.service';
 import { RouterLink } from '@angular/router';
 import { SupporterBadgeComponent } from '../../shared/supporter-badge/supporter-badge.component';
+import { LocLinkPipe } from '../../../pipes/loc-link.pipe';
 
 
 @Component({
   selector: 'app-friend-list',
   standalone: true,
-  imports: [RevealDirective, RouterLink, SupporterBadgeComponent, TranslateModule],
+  imports: [RevealDirective, RouterLink, SupporterBadgeComponent, TranslateModule,  LocLinkPipe],
   templateUrl: './friend-list.html',
   styleUrl: './friend-list.css',
 })

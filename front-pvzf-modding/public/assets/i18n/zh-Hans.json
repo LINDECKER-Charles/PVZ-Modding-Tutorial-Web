@@ -38,7 +38,9 @@
     "search": "Search",
     "themeLight": "切换到浅色主题",
     "themeDark": "切换到深色主题",
-    "moderation": "Moderation"
+    "moderation": "Moderation",
+    "searchPlaceholder": "搜索…",
+    "searchLabel": "站内搜索"
   },
   "language": {
     "label": "语言",
@@ -181,6 +183,7 @@
     "anonymous": "匿名",
     "pinned": "已置顶",
     "resolved": "已解决",
+    "hideResolved": "隐藏已解决",
     "stats": {
       "comments": "评论",
       "reactions": "反应"
@@ -218,9 +221,17 @@
       "type": "类型",
       "typeLockedHint": "创建后无法更改。",
       "typeChooseHint": "选择主题的类型。",
-      "contentLanguageHint": "内容所使用的语言。"
+      "contentLanguageHint": "内容所使用的语言。",
+      "publishNow": "立即发布",
+      "publishHint": "取消勾选可保存为草稿。"
     },
-    "draftsCount": "{count} 篇草稿"
+    "draftsCount": "{count} 篇草稿",
+    "vote": {
+      "label": "为这个问题投票",
+      "up": "赞成",
+      "down": "反对",
+      "score": "得分：{{count}}"
+    }
   },
   "auth": {
     "login": {
@@ -574,7 +585,8 @@
       "userManagement": "用户管理",
       "auditLog": "审计日志",
       "activeSession": "当前会话",
-      "devTest": "开发测试"
+      "devTest": "开发测试",
+      "moderation": "审核"
     },
     "users": {
       "eyebrow": "管理后台",
@@ -719,6 +731,51 @@
         "switchLabel": "切换界面语言",
         "apiLanguages": "API 提供的语言"
       }
+    },
+    "moderation": {
+      "eyebrow": "审核队列",
+      "title": "审核",
+      "lead": "等待审核的内容和团队草稿。",
+      "refresh": "刷新",
+      "loading": "正在加载审核队列…",
+      "loadError": "无法加载审核队列。",
+      "emptyTitle": "没有需要审核的内容",
+      "emptyHint": "没有待审核的内容，也没有团队草稿。",
+      "needsReview": "待审核",
+      "needsReviewLead": "已提交、等待管理员审核的内容。",
+      "teamDrafts": "团队草稿",
+      "teamDraftsLead": "团队正在编写的草稿。",
+      "sectionEmpty": "这里没有内容。",
+      "lessons": "课程",
+      "topics": "主题",
+      "typeLesson": "课程",
+      "typeTopic": "主题",
+      "view": "查看",
+      "edit": "编辑"
+    },
+    "userContent": {
+      "tab": "消息",
+      "tabDetails": "详情",
+      "tabsAriaLabel": "用户详情分区",
+      "title": "消息",
+      "lead": "该用户发布的主题和评论，最新在前。",
+      "loading": "正在加载消息…",
+      "loadError": "无法加载该用户的内容。",
+      "empty": "该用户尚未发布任何内容。",
+      "typeTopic": "主题",
+      "typeComment": "评论",
+      "view": "查看",
+      "delete": "删除",
+      "confirmDelete": "确认",
+      "confirmDeletePrompt": "删除这条消息？",
+      "cancel": "取消",
+      "deleted": "已删除",
+      "deleteError": "无法删除该内容。",
+      "rangeInfo": "{{total}} 条中的 {{from}}–{{to}}",
+      "pageInfo": "第 {{page}} / {{total}} 页",
+      "paginationAriaLabel": "内容分页",
+      "previousPage": "上一页",
+      "nextPage": "下一页"
     }
   },
   "payment": {
@@ -840,7 +897,8 @@
       "workshop": "我的工坊",
       "friends": "我的朋友",
       "createAccount": "创建我的账号",
-      "login": "登录"
+      "login": "登录",
+      "joinDiscord": "加入我们的 Discord"
     },
     "ctaRegister": {
       "title": "准备好迎接新挑战了吗？",
@@ -968,7 +1026,8 @@
       "orderModulesSaved": "模块顺序已保存。",
       "orderLessonsSaved": "课时顺序已保存。",
       "errorReorder": "重新排序失败。",
-      "blockLibrary": "Block library"
+      "blockLibrary": "Block library",
+      "allLanguages": "所有语言"
     },
     "lesson": {
       "breadcrumbRoot": "教程",
@@ -1084,6 +1143,18 @@
         "label": "Label (optional)",
         "beforeLabelPlaceholder": "e.g. Before",
         "afterLabelPlaceholder": "e.g. After"
+      },
+      "openPalette": "添加区块",
+      "paletteTitle": "区块库",
+      "paletteHint": "点击或将区块拖到课程上。",
+      "collapse": "折叠区块",
+      "expand": "展开区块",
+      "family": {
+        "Structure": "结构",
+        "Pedagogy": "教学",
+        "Alert": "提醒",
+        "Media": "媒体",
+        "Lore": "设定"
       }
     },
     "moduleEditor": {
@@ -1244,7 +1315,10 @@
       "linkPlaceholder": "target-slug",
       "linkSubmit": "Link",
       "linkSuccess": "Translation linked.",
-      "linkError": "Could not link the translation."
+      "linkError": "Could not link the translation.",
+      "currentTag": "当前语言",
+      "missingHint": "仍缺少以下语言的翻译：",
+      "allCovered": "所有支持的语言都已覆盖。"
     },
     "versions": {
       "openHistory": "History",

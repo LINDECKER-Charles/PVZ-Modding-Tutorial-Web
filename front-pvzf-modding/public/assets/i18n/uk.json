@@ -38,7 +38,9 @@
     "search": "Search",
     "themeLight": "Перемкнути на світлу тему",
     "themeDark": "Перемкнути на темну тему",
-    "moderation": "Moderation"
+    "moderation": "Moderation",
+    "searchPlaceholder": "Пошук…",
+    "searchLabel": "Пошук по сайту"
   },
   "language": {
     "label": "Мова",
@@ -181,6 +183,7 @@
     "anonymous": "Анонім",
     "pinned": "Закріплено",
     "resolved": "Вирішено",
+    "hideResolved": "Сховати вирішені",
     "stats": {
       "comments": "комент.",
       "reactions": "реакц."
@@ -218,9 +221,17 @@
       "type": "Тип",
       "typeLockedHint": "Не можна змінити після створення.",
       "typeChooseHint": "Виберіть тип теми.",
-      "contentLanguageHint": "Мова, якою написано вміст."
+      "contentLanguageHint": "Мова, якою написано вміст.",
+      "publishNow": "Опублікувати зараз",
+      "publishHint": "Зніміть позначку, щоб зберегти як чернетку."
     },
-    "draftsCount": "{count} чернеток"
+    "draftsCount": "{count} чернеток",
+    "vote": {
+      "label": "Проголосувати за це запитання",
+      "up": "Підтримати",
+      "down": "Не підтримати",
+      "score": "Оцінка: {{count}}"
+    }
   },
   "auth": {
     "login": {
@@ -574,7 +585,8 @@
       "userManagement": "Управління користувачами",
       "auditLog": "Журнал аудиту",
       "activeSession": "Активна сесія",
-      "devTest": "Тест dev"
+      "devTest": "Тест dev",
+      "moderation": "Модерація"
     },
     "users": {
       "eyebrow": "Адміністрування",
@@ -719,6 +731,51 @@
         "switchLabel": "Змінити мову інтерфейсу",
         "apiLanguages": "Мови з API"
       }
+    },
+    "moderation": {
+      "eyebrow": "Черга перевірки",
+      "title": "Модерація",
+      "lead": "Вміст, що очікує перевірки, та чернетки команди.",
+      "refresh": "Оновити",
+      "loading": "Завантаження черги перевірки…",
+      "loadError": "Не вдалося завантажити чергу модерації.",
+      "emptyTitle": "Немає що перевіряти",
+      "emptyHint": "Немає вмісту, що очікує перевірки, і немає чернеток команди.",
+      "needsReview": "На перевірку",
+      "needsReviewLead": "Надісланий вміст, що очікує перевірки адміністратором.",
+      "teamDrafts": "Чернетки команди",
+      "teamDraftsLead": "Чернетки команди в роботі.",
+      "sectionEmpty": "Тут нічого немає.",
+      "lessons": "Уроки",
+      "topics": "Теми",
+      "typeLesson": "Урок",
+      "typeTopic": "Тема",
+      "view": "Переглянути",
+      "edit": "Редагувати"
+    },
+    "userContent": {
+      "tab": "Повідомлення",
+      "tabDetails": "Деталі",
+      "tabsAriaLabel": "Розділи деталей користувача",
+      "title": "Повідомлення",
+      "lead": "Теми та коментарі, опубліковані цим користувачем, спочатку найновіші.",
+      "loading": "Завантаження повідомлень…",
+      "loadError": "Не вдалося завантажити вміст цього користувача.",
+      "empty": "Цей користувач не опублікував жодного вмісту.",
+      "typeTopic": "Тема",
+      "typeComment": "Коментар",
+      "view": "Переглянути",
+      "delete": "Видалити",
+      "confirmDelete": "Підтвердити",
+      "confirmDeletePrompt": "Видалити це повідомлення?",
+      "cancel": "Скасувати",
+      "deleted": "Видалено",
+      "deleteError": "Не вдалося видалити цей вміст.",
+      "rangeInfo": "{{from}}–{{to}} з {{total}}",
+      "pageInfo": "Сторінка {{page}} / {{total}}",
+      "paginationAriaLabel": "Розбивка вмісту на сторінки",
+      "previousPage": "Попередня сторінка",
+      "nextPage": "Наступна сторінка"
     }
   },
   "payment": {
@@ -840,7 +897,8 @@
       "workshop": "Моя майстерня",
       "friends": "Мої друзі",
       "createAccount": "Створити акаунт",
-      "login": "Увійти"
+      "login": "Увійти",
+      "joinDiscord": "Приєднуйтесь до нашого Discord"
     },
     "ctaRegister": {
       "title": "Готові до нового виклику?",
@@ -968,7 +1026,8 @@
       "orderModulesSaved": "Порядок модулів збережено.",
       "orderLessonsSaved": "Порядок уроків збережено.",
       "errorReorder": "Зміна порядку не вдалася.",
-      "blockLibrary": "Block library"
+      "blockLibrary": "Block library",
+      "allLanguages": "Усі мови"
     },
     "lesson": {
       "breadcrumbRoot": "Підручник",
@@ -1084,6 +1143,18 @@
         "label": "Label (optional)",
         "beforeLabelPlaceholder": "e.g. Before",
         "afterLabelPlaceholder": "e.g. After"
+      },
+      "openPalette": "Додати блок",
+      "paletteTitle": "Бібліотека блоків",
+      "paletteHint": "Натисніть або перетягніть блок на урок.",
+      "collapse": "Згорнути блок",
+      "expand": "Розгорнути блок",
+      "family": {
+        "Structure": "Структура",
+        "Pedagogy": "Педагогіка",
+        "Alert": "Попередження",
+        "Media": "Медіа",
+        "Lore": "Лор"
       }
     },
     "moduleEditor": {
@@ -1244,7 +1315,10 @@
       "linkPlaceholder": "target-slug",
       "linkSubmit": "Link",
       "linkSuccess": "Translation linked.",
-      "linkError": "Could not link the translation."
+      "linkError": "Could not link the translation.",
+      "currentTag": "поточна мова",
+      "missingHint": "Досі бракує перекладу для:",
+      "allCovered": "Усі підтримувані мови охоплено."
     },
     "versions": {
       "openHistory": "History",

@@ -30,7 +30,7 @@
     }
 
     <div class="action-buttons">
-      <a routerLink="/profil" class="btn-secondary">{{ 'auth.confirmEmail.backToProfile' | translate }}</a>
+      <a [routerLink]="'/profil' | locLink" class="btn-secondary">{{ 'auth.confirmEmail.backToProfile' | translate }}</a>
       <button
         type="button"
         (click)="resendEmail()"

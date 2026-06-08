@@ -10,7 +10,7 @@
     <section class="public-empty">
       <h1>{{ 'profile.publicProfile.notFoundTitle' | translate }}</h1>
       <p>{{ 'profile.publicProfile.notFoundDesc' | translate }}</p>
-      <a routerLink="/" class="btn-primary">{{ 'profile.publicProfile.backHome' | translate }}</a>
+      <a [routerLink]="'/' | locLink" class="btn-primary">{{ 'profile.publicProfile.backHome' | translate }}</a>
     </section>
   } @else {
     <header class="public-hero">

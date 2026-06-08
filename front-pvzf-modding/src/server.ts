@@ -10,10 +10,12 @@ import { routes } from './app/app.routes';
 import { buildSiteUrl, siteConfig } from './app/site.config';
 import {
   buildRobotsTxt,
+  buildSeoHead,
   buildSitemapXml,
   buildWebManifest,
   getSitemapEntries,
 } from './app/services/meta/sitemap.service';
+import { canonicalLanguage, DEFAULT_LANGUAGE } from './app/models/i18n/i18n.model';
 
 const browserDistFolder = join(import.meta.dirname, '../browser');
 const sitemapLastModified = new Date().toISOString().split('T')[0];
@@ -67,14 +69,70 @@ app.use(
 );
 
 /**
+ * Découpe le chemin d'une requête `/:lang/<reste>` en langue canonique + chemin neutre.
+ */
+const splitLangPath = (pathname: string): { lang: string; neutralPath: string } => {
+  const segments = pathname.split('/').filter(Boolean);
+  const lang = canonicalLanguage(segments[0]) ?? DEFAULT_LANGUAGE;
+  const neutralPath = canonicalLanguage(segments[0]) ? segments.slice(1).join('/') : segments.join('/');
+  return { lang, neutralPath };
+};
+
+/**
+ * Réécrit le HTML rendu par Angular pour garantir un SEO correct dès le rendu SSR :
+ * `<html lang>` aligné sur l'URL, canonical localisé et alternates hreflang (pages indexables).
+ * Indispensable car la mise à jour côté composant (NavigationEnd) n'est pas reflétée
+ * dans la réponse SSR initiale.
+ */
+const injectSeo = (html: string, pathname: string): string => {
+  const { lang, neutralPath } = splitLangPath(pathname);
+
+  // Normalise la balise <html> : retire tout attribut lang existant (le rendu SSR peut
+  // en émettre plusieurs avec la langue par défaut) puis en réinjecte un seul, localisé.
+  const out0 = html.replace(/<html\b[^>]*>/i, (tag) => {
+    const cleaned = tag.replace(/\s+lang="[^"]*"/gi, '');
+    return cleaned.replace(/^<html\b/i, `<html lang="${lang}"`);
+  });
+  let out = out0;
+
+  // Retire le canonical statique de index.html (remplacé par la version localisée).
+  out = out.replace(/\s*<link rel="canonical"[^>]*>/i, '');
+
+  const seoHead = buildSeoHead(routes, lang, neutralPath);
+  if (seoHead) {
+    out = out.replace(/<\/head>/i, `${seoHead}\n  </head>`);
+  }
+
+  return out;
+};
+
+/**
  * Handle all other requests by rendering the Angular application.
  */
 app.use((req, res, next) => {
   angularApp
     .handle(req)
-    .then((response) =>
-      response ? writeResponseToNodeResponse(response, res) : next(),
-    )
+    .then(async (response) => {
+      if (!response) {
+        next();
+        return;
+      }
+
+      const contentType = response.headers.get('content-type') ?? '';
+      if (!contentType.includes('text/html')) {
+        await writeResponseToNodeResponse(response, res);
+        return;
+      }
+
+      const html = injectSeo(await response.text(), req.path);
+      res.status(response.status);
+      response.headers.forEach((value, key) => {
+        if (key.toLowerCase() === 'content-length') return;
+        res.setHeader(key, value);
+      });
+      res.setHeader('Content-Type', 'text/html; charset=utf-8');
+      res.send(html);
+    })
     .catch(next);
 });
 
