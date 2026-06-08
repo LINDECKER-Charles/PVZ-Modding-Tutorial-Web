@@ -1,51 +1,44 @@
 <main class="page">
   <section aria-labelledby="users-title" class="card max-w-2xl w-full m-8 mx-auto">
 
-    <!-- Titre -->
     <h1 id="users-title" class="section-title text-center mb-6">
-      Liste des utilisateurs
+      {{ 'admin.allUsers.title' | translate }}
     </h1>
 
-    <!-- Loading -->
     @if(loading){
       <div class="text-center text-muted animate-pulse py-6">
-        Chargement des utilisateurs...
+        {{ 'admin.allUsers.loading' | translate }}
       </div>
     }
 
-
-    <!-- Erreur -->
     @if(error){
       <div class="text-center text-red-500 font-semibold py-4">
         {{ error }}
       </div>
     }
 
-    <!-- Tableau des utilisateurs -->
     @if(!loading && users.length){
       <div class="overflow-x-auto">
 
         <table class="w-full text-left border-collapse">
           <thead>
             <tr>
-              <th class="py-3 px-4">Nom</th>
-              <th class="py-3 px-4">Email</th>
-              <th class="py-3 px-4 text-center">Rôle</th>
-              <th class="py-3 px-4 text-center">Vérifié</th>
-              <th class="py-3 px-4 text-center">Actions</th>
+              <th class="py-3 px-4">{{ 'admin.allUsers.colName' | translate }}</th>
+              <th class="py-3 px-4">{{ 'admin.allUsers.colEmail' | translate }}</th>
+              <th class="py-3 px-4 text-center">{{ 'admin.allUsers.colRole' | translate }}</th>
+              <th class="py-3 px-4 text-center">{{ 'admin.allUsers.colVerified' | translate }}</th>
+              <th class="py-3 px-4 text-center">{{ 'admin.allUsers.colActions' | translate }}</th>
             </tr>
           </thead>
 
           <tbody>
-
-
             @for(u of users; track u.email){
               <tr
                 class="border-t border-neutral-700 hover:bg-neutral-800/70 transition duration-200"
               >
                 <td class="py-3 px-4">{{ u.username }}</td>
                 <td class="py-3 px-4">{{ u.email }}</td>
-                              <td class="py-3 px-4 text-center">
+                <td class="py-3 px-4 text-center">
                   <span
                     class="font-semibold"
                     [ngClass]="{
@@ -67,7 +60,7 @@
                       'text-red-400': !u.isVerified
                     }"
                   >
-                    {{ u.isVerified ? 'Oui' : 'Non' }}
+                    {{ (u.isVerified ? 'admin.allUsers.yes' : 'admin.allUsers.no') | translate }}
                   </span>
                 </td>
 
@@ -76,24 +69,19 @@
                     class="btn-secondary py-1.5 px-3 text-sm"
                     routerLink="/admin/user/{{ u.email }}"
                   >
-                    Voir
+                    {{ 'admin.allUsers.view' | translate }}
                   </button>
                 </td>
               </tr>
             }
-
           </tbody>
         </table>
       </div>
     }
 
-
-    <!-- Aucun utilisateur -->
     @if(!loading && (!users.length || users.length === 0)){
-      <div
-        class="text-center text-muted py-6"
-      >
-        Aucun utilisateur trouvé.
+      <div class="text-center text-muted py-6">
+        {{ 'admin.allUsers.empty' | translate }}
       </div>
     }
 

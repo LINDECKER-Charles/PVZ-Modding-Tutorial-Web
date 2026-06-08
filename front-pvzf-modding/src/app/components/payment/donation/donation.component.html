@@ -1,15 +1,14 @@
 <main class="action-shell" appReveal="stagger">
   <header class="action-hero">
-    <p class="eyebrow">Soutenir</p>
-    <h1>Faire un don</h1>
+    <p class="eyebrow">{{ 'payment.donation.eyebrow' | translate }}</p>
+    <h1>{{ 'payment.donation.title' | translate }}</h1>
     <p class="action-lead">
-      Votre soutien permet de faire vivre le projet. Choisissez le format qui
-      vous convient et le montant qui vous semble juste.
+      {{ 'payment.donation.lead' | translate }}
     </p>
   </header>
 
   <section class="action-card">
-    <div class="donation-tabs" role="tablist" aria-label="Type de don">
+    <div class="donation-tabs" role="tablist" [attr.aria-label]="'payment.donation.tabsLabel' | translate">
       <button
         type="button"
         role="tab"
@@ -18,7 +17,7 @@
         [attr.aria-selected]="type() === 'oneshot'"
         (click)="setType('oneshot')"
       >
-        Don unique
+        {{ 'payment.donation.typeOneshot' | translate }}
       </button>
       <button
         type="button"
@@ -28,7 +27,7 @@
         [attr.aria-selected]="type() === 'subscription_monthly'"
         (click)="setType('subscription_monthly')"
       >
-        Mensuel
+        {{ 'payment.donation.typeMonthly' | translate }}
       </button>
       <button
         type="button"
@@ -38,7 +37,7 @@
         [attr.aria-selected]="type() === 'subscription_yearly'"
         (click)="setType('subscription_yearly')"
       >
-        Annuel
+        {{ 'payment.donation.typeYearly' | translate }}
       </button>
     </div>
 
@@ -60,7 +59,7 @@
     </div>
 
     <div class="action-field">
-      <label for="donation-amount">Ou montant libre (€)</label>
+      <label for="donation-amount">{{ 'payment.donation.customAmountLabel' | translate }}</label>
       <input
         id="donation-amount"
         class="input-field"
@@ -72,30 +71,30 @@
         (input)="onAmountInput($event)"
       />
       <small class="action-field-hint">
-        Entre 1€ et 500€. {{ label }}
+        {{ 'payment.donation.amountHint' | translate }} {{ label }}
       </small>
     </div>
 
     @if (!isLogged()) {
       <div class="action-field">
-        <label for="donation-email">E-mail (optionnel)</label>
+        <label for="donation-email">{{ 'payment.donation.emailLabel' | translate }}</label>
         <input
           id="donation-email"
           class="input-field"
           type="email"
-          placeholder="vous@exemple.com"
+          [placeholder]="'payment.donation.emailPlaceholder' | translate"
           [value]="email()"
           (input)="email.set($any($event.target).value)"
           autocomplete="email"
         />
         <small class="action-field-hint">
-          Pour recevoir votre reçu. Sinon vous le saisirez sur la page suivante.
+          {{ 'payment.donation.emailHint' | translate }}
         </small>
       </div>
     }
 
     <div class="donation-summary">
-      <span>Vous allez payer</span>
+      <span>{{ 'payment.donation.summaryLabel' | translate }}</span>
       <strong>{{ amount() }} €{{ label ? ' ' + label : '' }}</strong>
     </div>
 
@@ -107,14 +106,14 @@
     >
       @if (isLoading()) {
         <span class="action-spinner" aria-hidden="true"></span>
-        Redirection...
+        {{ 'payment.donation.redirecting' | translate }}
       } @else {
-        Continuer sur Stripe
+        {{ 'payment.donation.submitBtn' | translate }}
       }
     </button>
 
     <p class="donation-disclaimer">
-      Paiement sécurisé via Stripe. Aucune information bancaire n'est stockée sur nos serveurs.
+      {{ 'payment.donation.disclaimer' | translate }}
     </p>
   </section>
 </main>

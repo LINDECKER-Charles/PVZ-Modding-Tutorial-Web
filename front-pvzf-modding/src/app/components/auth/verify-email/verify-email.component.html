@@ -1,17 +1,17 @@
 <main id="main-content" class="action-shell" appReveal="stagger">
   <header class="action-hero">
-    <p class="eyebrow">Vérification</p>
-    <h1 id="verify-title">Vérification de l'e-mail</h1>
+    <p class="eyebrow">{{ 'auth.verifyEmail.eyebrow' | translate }}</p>
+    <h1 id="verify-title">{{ 'auth.verifyEmail.title' | translate }}</h1>
     <p class="action-lead">
-      Nous validons le lien présent dans votre e-mail de confirmation.
+      {{ 'auth.verifyEmail.lead' | translate }}
     </p>
   </header>
 
   @if (loading) {
     <section class="action-result action-result-loading" aria-live="polite">
       <span class="action-result-icon" aria-hidden="true"></span>
-      <h2>Vérification en cours...</h2>
-      <p>Patientez pendant que nous validons votre lien.</p>
+      <h2>{{ 'auth.verifyEmail.loadingTitle' | translate }}</h2>
+      <p>{{ 'auth.verifyEmail.loadingDetail' | translate }}</p>
     </section>
   }
 
@@ -20,10 +20,9 @@
       <span class="action-result-icon" aria-hidden="true">✓</span>
       <h2>{{ successMessage }}</h2>
       <p>
-        Votre adresse e-mail a été vérifiée avec succès.
-        Vous pouvez maintenant accéder à votre compte.
+        {{ 'auth.verifyEmail.successDetail' | translate }}
       </p>
-      <a routerLink="/login" class="btn-primary">Aller à la connexion</a>
+      <a routerLink="/login" class="btn-primary">{{ 'auth.verifyEmail.goToLogin' | translate }}</a>
     </section>
   }
 
@@ -31,8 +30,8 @@
     <section class="action-result action-result-danger" role="alert">
       <span class="action-result-icon" aria-hidden="true">✕</span>
       <h2>{{ errorMessage }}</h2>
-      <p>Le lien de vérification est invalide ou a expiré.</p>
-      <a routerLink="/check-email" class="btn-secondary">Renvoyer un nouveau lien</a>
+      <p>{{ 'auth.verifyEmail.errorDetail' | translate }}</p>
+      <a routerLink="/check-email" class="btn-secondary">{{ 'auth.verifyEmail.resendLink' | translate }}</a>
     </section>
   }
 </main>

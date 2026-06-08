@@ -1,0 +1,35 @@
+import { Component, computed, inject } from '@angular/core';
+import { TranslateModule } from '@ngx-translate/core';
+
+import { LanguageService } from '../../../services/core/language';
+import { LanguageDto, NATIVE_NAMES, SUPPORTED_LANGUAGES } from '../../../models/i18n/i18n.model';
+
+@Component({
+  selector: 'app-language-switcher',
+  standalone: true,
+  imports: [TranslateModule],
+  templateUrl: './language-switcher.component.html',
+  styleUrl: './language-switcher.component.css',
+})
+export class LanguageSwitcherComponent {
+
+  private readonly language = inject(LanguageService);
+
+  public readonly current = this.language.current;
+
+  /** Langues du backend si disponibles, sinon repli statique (noms natifs). */
+  public readonly options = computed<LanguageDto[]>(() => {
+    const fromApi = this.language.languages();
+    if (fromApi.length > 0) return fromApi;
+    return SUPPORTED_LANGUAGES.map((code) => ({
+      code,
+      nativeName: NATIVE_NAMES[code] ?? code,
+      englishName: code,
+    }));
+  });
+
+  public onChange(event: Event): void {
+    const code = (event.target as HTMLSelectElement).value;
+    this.language.setLanguage(code);
+  }
+}

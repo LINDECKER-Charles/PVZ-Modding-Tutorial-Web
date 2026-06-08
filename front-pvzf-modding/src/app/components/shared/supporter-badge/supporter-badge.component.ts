@@ -1,15 +1,17 @@
 import { CommonModule } from '@angular/common';
-import { Component, Input, computed, signal } from '@angular/core';
+import { Component, Input, computed, inject, signal } from '@angular/core';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
 
 @Component({
   selector: 'app-supporter-badge',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, TranslateModule],
   templateUrl: './supporter-badge.component.html',
   styleUrl: './supporter-badge.component.css',
 })
 export class SupporterBadgeComponent {
   private readonly _since = signal<string | null | undefined>(null);
+  private readonly t = inject(TranslateService);
 
   @Input({ required: true })
   set since(value: string | null | undefined) {
@@ -30,13 +32,17 @@ export class SupporterBadgeComponent {
     const diffMs = now.getTime() - since.getTime();
     const days = Math.floor(diffMs / (1000 * 60 * 60 * 24));
 
-    if (days < 1) return "Aujourd'hui";
-    if (days < 30) return `${days} j`;
+    if (days < 1) return this.t.instant('shared.supporterBadge.today');
+    if (days < 30) return this.t.instant('shared.supporterBadge.days', { count: days });
 
     const months = Math.floor(days / 30);
-    if (months < 12) return `${months} mois`;
+    if (months < 12) return this.t.instant('shared.supporterBadge.months', { count: months });
 
     const years = Math.floor(days / 365);
-    return years === 1 ? '1 an' : `${years} ans`;
+    return this.t.instant('shared.supporterBadge.years', { count: years });
   });
+
+  public readonly supporterTitle = computed<string>(() =>
+    this.t.instant('shared.supporterBadge.title', { duration: this.durationLabel() })
+  );
 }

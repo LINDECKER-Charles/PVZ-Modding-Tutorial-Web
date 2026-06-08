@@ -1,6 +1,7 @@
 import {CommonModule, isPlatformBrowser} from '@angular/common';
 import {Component, inject, OnInit, PLATFORM_ID, signal} from '@angular/core';
 import { RouterModule } from '@angular/router';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { SecurityRequestService } from '../../../services/request/user/security-request.service';
 import { UserModel } from '../../../models/user/user.model';
 import { RevealDirective } from '../../../directives/reveal.directive';
@@ -8,7 +9,7 @@ import { RevealDirective } from '../../../directives/reveal.directive';
 @Component({
   selector: 'app-confirm-email',
   standalone: true,
-  imports: [CommonModule, RouterModule, RevealDirective],
+  imports: [CommonModule, RouterModule, RevealDirective, TranslateModule],
   templateUrl: './confirm-email.component.html',
   styleUrl: './confirm-email.component.css'
 })
@@ -24,6 +25,7 @@ export class ConfirmEmailComponent implements OnInit {
 
   private platformId = inject(PLATFORM_ID);
   private securityRequest: SecurityRequestService = inject(SecurityRequestService);
+  private readonly translate = inject(TranslateService);
 
   ngOnInit(): void {
     this.sendVerificationEmail();
@@ -48,7 +50,7 @@ export class ConfirmEmailComponent implements OnInit {
 
         },
         error: (error) => {
-          this.errorMessage = error.error?.message || 'Trop de demande, réessayer plus tard ! ';
+          this.errorMessage = error.error?.message || this.translate.instant('auth.confirmEmail.errorTooManyRequests');
           this.successMessage = null;
           this.cooldown.set(10);
           this.cooldownTick();

@@ -1,8 +1,8 @@
 <main class="action-shell" appReveal="stagger">
   <header class="action-hero">
-    <p class="eyebrow">Authentification</p>
-    <h1>Connexion</h1>
-    <p class="action-lead">Accédez à votre espace personnel.</p>
+    <p class="eyebrow">{{ 'auth.login.eyebrow' | translate }}</p>
+    <h1>{{ 'auth.login.title' | translate }}</h1>
+    <p class="action-lead">{{ 'auth.login.lead' | translate }}</p>
   </header>
 
   <section class="action-card" aria-labelledby="login-title">
@@ -14,17 +14,17 @@
       #loginForm="ngForm"
       (ngSubmit)="onSubmit()"
       class="action-form"
-      aria-label="Formulaire de connexion"
+      [attr.aria-label]="'auth.login.formAriaLabel' | translate"
     >
       <div class="action-field">
-        <label for="email">Adresse e-mail</label>
+        <label for="email">{{ 'auth.login.emailLabel' | translate }}</label>
         <input
           class="input-field"
           id="email"
           [disabled]="isLoading"
           type="email"
           name="email"
-          placeholder="your.email@exemple.com"
+          [placeholder]="'auth.login.emailPlaceholder' | translate"
           [(ngModel)]="email"
           required
           autocomplete="email"
@@ -32,7 +32,7 @@
       </div>
 
       <div class="action-field">
-        <label for="password">Mot de passe</label>
+        <label for="password">{{ 'auth.login.passwordLabel' | translate }}</label>
         <app-password-input
           id="password"
           name="password"
@@ -48,16 +48,16 @@
         [disabled]="loginForm.invalid || isLoading"
         class="btn-primary"
       >
-        Se connecter
+        {{ 'auth.login.submit' | translate }}
         @if (isLoading) {
           <span class="action-spinner" aria-hidden="true"></span>
         }
       </button>
     </form>
 
-    <nav class="action-footer-links" aria-label="Liens secondaires">
-      <a routerLink="/register">Créer un compte</a>
-      <a routerLink="/send-reset-password">Mot de passe oublié ?</a>
+    <nav class="action-footer-links" [attr.aria-label]="'auth.login.secondaryLinksAriaLabel' | translate">
+      <a routerLink="/register">{{ 'auth.login.linkRegister' | translate }}</a>
+      <a routerLink="/send-reset-password">{{ 'auth.login.linkForgotPassword' | translate }}</a>
     </nav>
   </section>
 </main>

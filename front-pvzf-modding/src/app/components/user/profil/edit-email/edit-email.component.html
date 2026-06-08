@@ -1,15 +1,14 @@
 <main class="action-shell" appReveal="stagger">
   <a routerLink="/profil" class="action-back">
     <span aria-hidden="true">←</span>
-    Retour au profil
+    {{ 'profile.editEmail.backToProfile' | translate }}
   </a>
 
   <header class="action-hero">
-    <p class="eyebrow">Compte</p>
-    <h1 id="email-change-title">Changer d'adresse e-mail</h1>
+    <p class="eyebrow">{{ 'profile.editEmail.eyebrow' | translate }}</p>
+    <h1 id="email-change-title">{{ 'profile.editEmail.title' | translate }}</h1>
     <p class="action-lead">
-      Mettez à jour l'e-mail associé à votre compte. Une vérification de disponibilité
-      est effectuée en temps réel.
+      {{ 'profile.editEmail.lead' | translate }}
     </p>
   </header>
 
@@ -24,7 +23,7 @@
 
     <form (ngSubmit)="submit()" #emailForm="ngForm" class="action-form">
       <div class="action-field">
-        <label for="email">Nouvelle adresse e-mail</label>
+        <label for="email">{{ 'profile.editEmail.fieldLabel' | translate }}</label>
         <input
           type="email"
           id="email"
@@ -32,7 +31,7 @@
           [(ngModel)]="newEmail"
           (ngModelChange)="checkEmailAvailability()"
           required
-          placeholder="nouvel.email@exemple.com"
+          [placeholder]="'profile.editEmail.fieldPlaceholder' | translate"
           class="input-field"
           autocomplete="email"
         />
@@ -41,30 +40,30 @@
           @if (checking) {
             <span class="field-status field-status-muted">
               <span class="dot" aria-hidden="true"></span>
-              Vérification en cours...
+              {{ 'profile.editEmail.checking' | translate }}
             </span>
           } @else if (emailTaken) {
             <span class="field-status field-status-danger">
               <span class="dot" aria-hidden="true"></span>
-              Cette adresse e-mail est déjà utilisée.
+              {{ 'profile.editEmail.emailTaken' | translate }}
             </span>
           } @else {
             <span class="field-status field-status-success">
               <span class="dot" aria-hidden="true"></span>
-              Cette adresse e-mail est disponible.
+              {{ 'profile.editEmail.emailAvailable' | translate }}
             </span>
           }
         }
       </div>
 
       <div class="action-buttons">
-        <a routerLink="/profil" class="btn-secondary">Annuler</a>
+        <a routerLink="/profil" class="btn-secondary">{{ 'common.cancel' | translate }}</a>
         <button
           type="submit"
           [disabled]="emailForm.invalid || emailTaken || checking || isLoading || submitted"
           class="btn-primary"
         >
-          Modifier l'adresse e-mail
+          {{ 'profile.editEmail.submit' | translate }}
           @if (isLoading) {
             <span class="action-spinner" aria-hidden="true"></span>
           }

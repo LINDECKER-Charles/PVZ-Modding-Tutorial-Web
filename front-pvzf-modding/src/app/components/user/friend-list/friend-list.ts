@@ -3,6 +3,7 @@ import { firstValueFrom } from 'rxjs';
 import { FriendRequestService } from '../../../services/request/user/friend-request';
 import { FriendRequestDto, ServiceResult, UserPreview } from '../../../models/user/friend.model';
 import {ToastService} from '../../../services/toaster/toast.service';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { RevealDirective } from '../../../directives/reveal.directive';
 import { ValidationService } from '../../../services/utils/validation.service';
 import { RouterLink } from '@angular/router';
@@ -12,7 +13,7 @@ import { SupporterBadgeComponent } from '../../shared/supporter-badge/supporter-
 @Component({
   selector: 'app-friend-list',
   standalone: true,
-  imports: [RevealDirective, RouterLink, SupporterBadgeComponent],
+  imports: [RevealDirective, RouterLink, SupporterBadgeComponent, TranslateModule],
   templateUrl: './friend-list.html',
   styleUrl: './friend-list.css',
 })
@@ -22,6 +23,7 @@ export class FriendList implements OnInit {
   private cdr = inject(ChangeDetectorRef);
   private toaster = inject(ToastService);
   private validation = inject(ValidationService);
+  private readonly translate = inject(TranslateService);
 
   public friends = signal<UserPreview[]>([]);
   public receivedRequests = signal<FriendRequestDto[]>([]);
@@ -51,7 +53,7 @@ export class FriendList implements OnInit {
       this.sentRequests.set(sent);
     } catch (error: any) {
       console.error(error);
-      this.toaster.error(error?.error?.message ?? 'Impossible de charger les relations.');
+      this.toaster.error(error?.error?.message ?? this.translate.instant('social.friends.errorLoad'));
     } finally {
       this.loading.set(false);
       this.cdr.markForCheck();
@@ -67,12 +69,12 @@ export class FriendList implements OnInit {
     const slug = this.friendSlug().trim().toLowerCase();
 
     if (!slug) {
-      this.toaster.error('Veuillez renseigner un slug.');
+      this.toaster.error(this.translate.instant('social.friends.errorSlugRequired'));
       return;
     }
 
     if (!this.validation.validSlug(slug)) {
-      this.toaster.error('Slug invalide (3-30 caractères, a-z, 0-9, tirets).');
+      this.toaster.error(this.translate.instant('social.friends.errorSlugInvalid'));
       return;
     }
 
@@ -88,7 +90,7 @@ export class FriendList implements OnInit {
       await this.loadAll();
     } catch (error: any) {
       console.error(error);
-      this.toaster.error(error?.error?.message ?? 'Impossible d’envoyer la demande.');
+      this.toaster.error(error?.error?.message ?? this.translate.instant('social.friends.errorSendRequest'));
     } finally {
       this.sendingRequest.set(false);
       this.cdr.markForCheck();
@@ -118,7 +120,7 @@ export class FriendList implements OnInit {
       await this.loadAll();
     } catch (error: any) {
       console.error(error);
-      this.toaster.error(error?.error?.message ?? 'Une erreur est survenue.');
+      this.toaster.error(error?.error?.message ?? this.translate.instant('social.friends.errorGeneric'));
     }
   }
 
@@ -131,7 +133,7 @@ export class FriendList implements OnInit {
   }
 
   public getDisplayName(user?: UserPreview): string {
-    if (!user) return 'Utilisateur inconnu';
+    if (!user) return this.translate.instant('social.friends.unknownUser');
     return user.username?.trim() || user.slug;
   }
 

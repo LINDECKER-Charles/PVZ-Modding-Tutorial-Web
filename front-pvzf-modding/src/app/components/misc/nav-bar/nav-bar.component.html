@@ -14,21 +14,27 @@
           [routerLinkActiveOptions]="{ exact: true }"
           class="nav-link"
         >
-          Home
+          {{ 'nav.home' | translate }}
         </a>
       </li>
 
       <li>
         <a routerLink="/forum" routerLinkActive="nav-link-active" class="nav-link">
-          Forum
+          {{ 'nav.forum' | translate }}
+        </a>
+      </li>
+
+      <li>
+        <a routerLink="/tutorial" routerLinkActive="nav-link-active" class="nav-link">
+          {{ 'nav.tutorial' | translate }}
         </a>
       </li>
 
       @if (auth.isAdminSignal()) {
         <li>
-          <app-nav-menu label="Admin" align="end">
+          <app-nav-menu [label]="'nav.admin' | translate" align="end">
             <a class="nav-menu-item" routerLink="/admin/users" routerLinkActive="is-active">
-              Users
+              {{ 'nav.users' | translate }}
             </a>
           </app-nav-menu>
         </li>
@@ -36,32 +42,34 @@
 
       @if (auth.isLoggedSignal()) {
         <li>
-          <app-nav-menu label="Account" align="end">
-            <a class="nav-menu-item" routerLink="/profil" routerLinkActive="is-active">Profile</a>
-            <a class="nav-menu-item" routerLink="/friend" routerLinkActive="is-active">Friends</a>
+          <app-nav-menu [label]="'nav.account' | translate" align="end">
+            <a class="nav-menu-item" routerLink="/profil" routerLinkActive="is-active">{{ 'nav.profile' | translate }}</a>
+            <a class="nav-menu-item" routerLink="/friend" routerLinkActive="is-active">{{ 'nav.friends' | translate }}</a>
             <hr class="nav-menu-separator" />
             <button type="button" class="nav-menu-item is-danger" (click)="logout()">
-              Log out
+              {{ 'nav.logout' | translate }}
             </button>
           </app-nav-menu>
         </li>
       } @else {
         <li>
-          <a routerLink="/login" routerLinkActive="nav-link-active" class="nav-link">Log in</a>
+          <a routerLink="/login" routerLinkActive="nav-link-active" class="nav-link">{{ 'nav.login' | translate }}</a>
         </li>
         <li>
-          <a routerLink="/register" routerLinkActive="nav-link-active" class="nav-link">Sign up</a>
+          <a routerLink="/register" routerLinkActive="nav-link-active" class="nav-link">{{ 'nav.register' | translate }}</a>
         </li>
       }
     </ul>
   </nav>
 
   <div class="nav-controls">
+    <app-language-switcher />
+
     <a
       routerLink="/donation"
       class="donate-icon-btn"
-      aria-label="Soutenir le projet"
-      title="Soutenir"
+      [attr.aria-label]="'nav.donate' | translate"
+      [attr.title]="'nav.support' | translate"
     >
       <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
         <path d="M12 21s-7.5-4.5-9.5-9.2C1.2 8 3.5 4.5 7 4.5c2 0 3.5 1 5 2.5 1.5-1.5 3-2.5 5-2.5 3.5 0 5.8 3.5 4.5 7.3C19.5 16.5 12 21 12 21Z" />
@@ -72,7 +80,7 @@
       type="button"
       class="theme-toggle"
       (click)="theme.updateThemeMode()"
-      [attr.aria-label]="theme.isDark() ? 'Activer le thème clair' : 'Activer le thème sombre'"
+      [attr.aria-label]="(theme.isDark() ? 'nav.themeLight' : 'nav.themeDark') | translate"
       [attr.aria-pressed]="theme.isDark()"
     >
       <svg
@@ -110,7 +118,7 @@
       type="button"
       class="nav-burger"
       (click)="toggleDrawer()"
-      [attr.aria-label]="drawerOpen() ? 'Fermer la navigation' : 'Ouvrir la navigation'"
+      [attr.aria-label]="(drawerOpen() ? 'nav.closeMenu' : 'nav.openMenu') | translate"
       [attr.aria-expanded]="drawerOpen()"
       aria-controls="nav-drawer"
     >
@@ -136,7 +144,7 @@
   id="nav-drawer"
   class="nav-drawer"
   [class.is-open]="drawerOpen()"
-  aria-label="Menu mobile"
+  [attr.aria-label]="'nav.mobileMenu' | translate"
 >
   <header class="drawer-header">
     <span class="drawer-brand">
@@ -148,7 +156,7 @@
       type="button"
       class="drawer-close"
       (click)="closeDrawer()"
-      aria-label="Fermer le menu"
+      [attr.aria-label]="'nav.closeMenu' | translate"
     >
       <svg viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
         <path
@@ -167,7 +175,7 @@
       class="drawer-link"
       (click)="closeDrawer()"
     >
-      Home
+      {{ 'nav.home' | translate }}
     </a>
     <a
       routerLink="/forum"
@@ -175,7 +183,7 @@
       class="drawer-link"
       (click)="closeDrawer()"
     >
-      Forum
+      {{ 'nav.forum' | translate }}
     </a>
     <a
       routerLink="/donation"
@@ -183,18 +191,18 @@
       class="drawer-link drawer-link-donate"
       (click)="closeDrawer()"
     >
-      Support
+      {{ 'nav.support' | translate }}
     </a>
 
     @if (auth.isAdminSignal()) {
-      <p class="drawer-section">Administration</p>
+      <p class="drawer-section">{{ 'nav.administration' | translate }}</p>
       <a
         routerLink="/admin/general"
         routerLinkActive="is-active"
         class="drawer-link"
         (click)="closeDrawer()"
       >
-        Overview
+        {{ 'nav.overview' | translate }}
       </a>
       <a
         routerLink="/admin/users"
@@ -202,19 +210,19 @@
         class="drawer-link"
         (click)="closeDrawer()"
       >
-        Users
+        {{ 'nav.users' | translate }}
       </a>
     }
 
     @if (auth.isLoggedSignal()) {
-      <p class="drawer-section">Account</p>
+      <p class="drawer-section">{{ 'nav.account' | translate }}</p>
       <a
         routerLink="/profil"
         routerLinkActive="is-active"
         class="drawer-link"
         (click)="closeDrawer()"
       >
-        Profile
+        {{ 'nav.profile' | translate }}
       </a>
       <a
         routerLink="/friend"
@@ -222,20 +230,20 @@
         class="drawer-link"
         (click)="closeDrawer()"
       >
-        Friends
+        {{ 'nav.friends' | translate }}
       </a>
       <button type="button" class="drawer-link is-danger" (click)="logout()">
-        Log out
+        {{ 'nav.logout' | translate }}
       </button>
     } @else {
-      <p class="drawer-section">Authentication</p>
+      <p class="drawer-section">{{ 'nav.authentication' | translate }}</p>
       <a
         routerLink="/login"
         routerLinkActive="is-active"
         class="drawer-link"
         (click)="closeDrawer()"
       >
-        Log in
+        {{ 'nav.login' | translate }}
       </a>
       <a
         routerLink="/register"
@@ -243,7 +251,7 @@
         class="drawer-link"
         (click)="closeDrawer()"
       >
-        Sign up
+        {{ 'nav.register' | translate }}
       </a>
     }
   </nav>

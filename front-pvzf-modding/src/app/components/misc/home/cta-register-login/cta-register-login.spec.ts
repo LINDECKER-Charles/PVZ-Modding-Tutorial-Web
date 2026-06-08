@@ -1,6 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { CtaRegisterLogin } from './cta-register-login';
+import { commonTestProviders } from '../../../../../testing/test-setup';
 
 describe('CtaRegisterLogin', () => {
   let component: CtaRegisterLogin;
@@ -8,7 +9,8 @@ describe('CtaRegisterLogin', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [CtaRegisterLogin]
+      imports: [CtaRegisterLogin],
+      providers: [...commonTestProviders()]
     })
     .compileComponents();
 

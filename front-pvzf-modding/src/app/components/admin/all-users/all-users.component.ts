@@ -2,6 +2,7 @@ import { CommonModule, isPlatformBrowser } from '@angular/common';
 import { Component, inject, OnInit, PLATFORM_ID } from '@angular/core';
 import { ReactiveFormsModule, FormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
+import { TranslateModule } from '@ngx-translate/core';
 import { UserModel } from '../../../models/user/user.model';
 import { AdminRequest } from '../../../services/request/admin/admin-request';
 
@@ -9,7 +10,7 @@ import { AdminRequest } from '../../../services/request/admin/admin-request';
 @Component({
   selector: 'app-all-users',
   standalone: true,
-  imports: [CommonModule, RouterModule, ReactiveFormsModule, CommonModule, RouterModule, FormsModule, RouterModule],
+  imports: [CommonModule, RouterModule, ReactiveFormsModule, FormsModule, TranslateModule],
   templateUrl: './all-users.component.html',
   styleUrl: './all-users.component.css'
 })

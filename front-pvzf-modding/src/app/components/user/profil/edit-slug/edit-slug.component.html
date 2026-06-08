@@ -1,15 +1,14 @@
 <main class="action-shell" appReveal="stagger">
   <a routerLink="/profil" class="action-back">
     <span aria-hidden="true">←</span>
-    Retour au profil
+    {{ 'profile.editSlug.backToProfile' | translate }}
   </a>
 
   <header class="action-hero">
-    <p class="eyebrow">Identité publique</p>
-    <h1 id="edit-slug-title">Changer de slug</h1>
+    <p class="eyebrow">{{ 'profile.editSlug.eyebrow' | translate }}</p>
+    <h1 id="edit-slug-title">{{ 'profile.editSlug.title' | translate }}</h1>
     <p class="action-lead">
-      Votre slug est votre identifiant public unique. Vos amis l'utilisent pour
-      vous envoyer une demande d'ami.
+      {{ 'profile.editSlug.lead' | translate }}
     </p>
   </header>
 
@@ -26,23 +25,23 @@
 
     @if (nextAllowedAt && !isAdmin) {
       <div class="action-alert action-alert-warning" role="status">
-        Prochain changement possible le {{ nextAllowedAt | date:'dd/MM/yyyy HH:mm' }}.
+        {{ 'profile.editSlug.nextChangeAt' | translate:{ date: (nextAllowedAt | date:'dd/MM/yyyy HH:mm') } }}
       </div>
     }
 
     @if (isAdmin) {
       <div class="action-alert action-alert-success" role="status">
-        Mode administrateur : aucun délai de modification.
+        {{ 'profile.editSlug.adminNoDelay' | translate }}
       </div>
     }
 
     <p class="action-current">
-      Slug actuel : <strong>#{{ currentSlug }}</strong>
+      {{ 'profile.editSlug.currentSlug' | translate }} <strong>#{{ currentSlug }}</strong>
     </p>
 
     <form (ngSubmit)="updateSlug()" #slugForm="ngForm" class="action-form">
       <div class="action-field">
-        <label for="newSlug">Nouveau slug</label>
+        <label for="newSlug">{{ 'profile.editSlug.labelNewSlug' | translate }}</label>
         <input
           type="text"
           id="newSlug"
@@ -52,25 +51,24 @@
           required
           minlength="3"
           maxlength="30"
-          placeholder="ex. charles-lindecker"
+          [placeholder]="'profile.editSlug.placeholder' | translate"
           class="input-field"
           autocomplete="off"
           spellcheck="false"
         />
         <small class="action-field-hint">
-          3 à 30 caractères : lettres minuscules (a-z), chiffres (0-9) et tirets.
-          Pas de tirets consécutifs ni en début/fin.
+          {{ 'profile.editSlug.hint' | translate }}
         </small>
       </div>
 
       <div class="action-buttons">
-        <a routerLink="/profil" class="btn-secondary">Annuler</a>
+        <a routerLink="/profil" class="btn-secondary">{{ 'common.cancel' | translate }}</a>
         <button
           type="submit"
           [disabled]="slugForm.invalid || isLoading || (!!nextAllowedAt && !isAdmin)"
           class="btn-primary"
         >
-          Mettre à jour
+          {{ 'profile.editSlug.submitBtn' | translate }}
           @if (isLoading) {
             <span class="action-spinner" aria-hidden="true"></span>
           }

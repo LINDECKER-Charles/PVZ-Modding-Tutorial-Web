@@ -1,20 +1,20 @@
 <section class="daily-card my-12">
   <div class="daily-content">
     <h2 class="daily-title">
-      Prêt à relever un nouveau défi ?
+      {{ 'home.ctaRegister.title' | translate }}
     </h2>
 
     <p class="daily-subtitle">
-      Connecte-toi pour enregistrer tes scores et suivre ta progression.
+      {{ 'home.ctaRegister.subtitle' | translate }}
     </p>
 
     <div class="daily-actions">
       <a routerLink="/register" class="btn-primary">
-        Créer un compte
+        {{ 'home.cta.createAccount' | translate }}
       </a>
 
       <a routerLink="/login" class="btn-secondary">
-        Se connecter
+        {{ 'home.cta.login' | translate }}
       </a>
     </div>
   </div>

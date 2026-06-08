@@ -3,6 +3,7 @@ import { Component, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
 import { finalize } from 'rxjs/operators';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
 
 import { AuthService } from '../../../services/request/auth.service';
 import { PasswordRequirement, ValidationService } from '../../../services/utils/validation.service';
@@ -12,7 +13,7 @@ import { PasswordInputComponent } from '../../shared/password-input/password-inp
 @Component({
   selector: 'app-register',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterModule, RevealDirective, PasswordInputComponent],
+  imports: [CommonModule, FormsModule, RouterModule, RevealDirective, PasswordInputComponent, TranslateModule],
   templateUrl: './register.component.html',
   styleUrl: './register.component.css'
 })
@@ -26,6 +27,7 @@ export class RegisterComponent {
 
   private readonly authService = inject(AuthService);
   private readonly validate = inject(ValidationService);
+  private readonly translate = inject(TranslateService);
 
   public get passwordRequirements(): PasswordRequirement[] {
     return this.validate.passwordRequirements(this.password);
@@ -41,7 +43,7 @@ export class RegisterComponent {
 
   public onSubmit(): void {
     if (!this.validate.validPassword(this.password)) {
-      this.errorMessage = 'Mot de passe trop faible.';
+      this.errorMessage = this.translate.instant('auth.register.errorWeakPassword');
       return;
     }
 
@@ -54,7 +56,7 @@ export class RegisterComponent {
         next: () => {},
         error: (err) => {
           console.error('Erreur lors de l\'inscription :', err);
-          this.errorMessage = 'Email deja pris ou une erreur s\'est produite. Reessayez plus tard.';
+          this.errorMessage = this.translate.instant('auth.register.errorEmailTaken');
         }
       });
   }

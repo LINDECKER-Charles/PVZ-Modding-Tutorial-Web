@@ -3,6 +3,7 @@ import { Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
 
 import { DonationService } from '../../../services/request/payment/donation.service';
 import { AuthService } from '../../../services/request/auth.service';
@@ -18,7 +19,7 @@ interface Preset {
 @Component({
   selector: 'app-donation',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterModule, RevealDirective],
+  imports: [CommonModule, FormsModule, RouterModule, RevealDirective, TranslateModule],
   templateUrl: './donation.component.html',
   styleUrl: './donation.component.css',
 })
@@ -31,6 +32,7 @@ export class DonationComponent {
   private donationService = inject(DonationService);
   private authService = inject(AuthService);
   private toaster = inject(ToastService);
+  private readonly translate = inject(TranslateService);
 
   public readonly isLogged = this.authService.isLoggedSignal;
 
@@ -81,8 +83,8 @@ export class DonationComponent {
 
   public get label(): string {
     switch (this.type()) {
-      case 'subscription_monthly': return 'par mois';
-      case 'subscription_yearly': return 'par an';
+      case 'subscription_monthly': return this.translate.instant('payment.donation.perMonth');
+      case 'subscription_yearly': return this.translate.instant('payment.donation.perYear');
       default: return '';
     }
   }
@@ -91,7 +93,7 @@ export class DonationComponent {
     const amountCents = Math.round(this.amount() * 100);
 
     if (amountCents < 100 || amountCents > 50000) {
-      this.toaster.error('Le montant doit être entre 1€ et 500€.');
+      this.toaster.error(this.translate.instant('payment.donation.amountOutOfRange'));
       return;
     }
 
@@ -114,7 +116,7 @@ export class DonationComponent {
       window.location.href = response.url;
     } catch (err: any) {
       this.isLoading.set(false);
-      this.toaster.error(err?.error?.message ?? 'Impossible de lancer le paiement.');
+      this.toaster.error(err?.error?.message ?? this.translate.instant('payment.donation.checkoutError'));
     }
   }
 }

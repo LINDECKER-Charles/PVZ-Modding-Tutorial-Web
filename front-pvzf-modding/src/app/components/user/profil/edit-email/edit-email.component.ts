@@ -8,11 +8,12 @@ import { ValidationService } from '../../../../services/utils/validation.service
 import { UserModel } from '../../../../models/user/user.model';
 import { SecurityRequestService } from '../../../../services/request/user/security-request.service';
 import { RevealDirective } from '../../../../directives/reveal.directive';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
 
 @Component({
   selector: 'app-edit-email',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterModule, RevealDirective],
+  imports: [CommonModule, FormsModule, RouterModule, RevealDirective, TranslateModule],
   templateUrl: './edit-email.component.html',
   styleUrl: './edit-email.component.css'
 })
@@ -35,6 +36,7 @@ export class EditEmailComponent {
   private auth: AuthService = inject(AuthService);
   private validate: ValidationService = inject(ValidationService);
   private securityRequest: SecurityRequestService = inject(SecurityRequestService);
+  private readonly translate: TranslateService = inject(TranslateService);
 
   public checkEmailAvailability(): void {
     this.checking = true;
@@ -46,7 +48,7 @@ export class EditEmailComponent {
 
     this.checkTimeout = setTimeout(() => {
       if(!this.validate.validEmail(this.newEmail)){
-        this.error = "Email invalide";
+        this.error = this.translate.instant('profile.editEmail.invalidEmail');
         this.checking = false;
         return;
       }
@@ -57,7 +59,7 @@ export class EditEmailComponent {
         },
         error: (err) => {
           console.log(err);
-          this.error = 'Erreur lors de la vérification de l\'email.';
+          this.error = this.translate.instant('profile.editEmail.checkError');
           this.checking = false;
         }
       });
@@ -72,13 +74,13 @@ export class EditEmailComponent {
         this.auth.refresh().subscribe({
           next: () => {
             console.log('dernier step : ' + this.isLoading);
-            this.success = "Changement d'email réussi";
+            this.success = this.translate.instant('profile.editEmail.success');
             this.isLoading = false;
             console.log('dernier step : ' + this.isLoading);
           },
           error: (err) => {
             console.log(err);
-            this.error = "Une erreur s'est produite";
+            this.error = this.translate.instant('profile.editEmail.error');
             this.isLoading = false;
           },
           complete: () => {
@@ -88,7 +90,7 @@ export class EditEmailComponent {
       },
       error: (error) => {
         console.log(error);
-        this.error = "Une erreur s'est produite";
+        this.error = this.translate.instant('profile.editEmail.error');
         this.isLoading = false;
       }
     });

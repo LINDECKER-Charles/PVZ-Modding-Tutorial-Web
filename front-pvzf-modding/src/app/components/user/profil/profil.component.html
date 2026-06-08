@@ -1,14 +1,14 @@
 <main class="profil-shell" appReveal="stagger">
   <header class="profil-hero">
     <div class="hero-copy">
-      <p class="eyebrow">Mon compte</p>
+      <p class="eyebrow">{{ 'profile.main.eyebrow' | translate }}</p>
       @if (!loading && user) {
-        <h1 id="profile-title" class="hero-title">Bonjour {{ user.username }}</h1>
+        <h1 id="profile-title" class="hero-title">{{ 'profile.main.greeting' | translate:{ username: user.username } }}</h1>
       } @else if (loading) {
         <div class="skeleton skeleton-title" aria-hidden="true"></div>
       }
       <p class="hero-lead">
-        Paramètres personnels, sécurité du compte et accès rapide à votre contenu.
+        {{ 'profile.main.lead' | translate }}
       </p>
     </div>
 
@@ -28,7 +28,7 @@
               <circle cx="12" cy="7" r="4" />
             }
           </svg>
-          {{ user.role }}
+          {{ 'profile.main.role.' + user.role | translate }}
         </span>
         <span
           class="pill pill-icon"
@@ -45,7 +45,7 @@
               <line x1="12" y1="16" x2="12.01" y2="16" />
             }
           </svg>
-          {{ user.isVerified ? 'E-mail vérifié' : 'E-mail non vérifié' }}
+          {{ (user.isVerified ? 'profile.main.emailVerified' : 'profile.main.emailNotVerified') | translate }}
         </span>
         @if (user.supporterSince) {
           <app-supporter-badge [since]="user.supporterSince" size="md"></app-supporter-badge>
@@ -77,7 +77,7 @@
 
       <p class="loading-label">
         <span class="spinner" aria-hidden="true"></span>
-        Chargement du profil...
+        {{ 'profile.main.loadingProfile' | translate }}
       </p>
     </div>
   }
@@ -85,20 +85,26 @@
   @if (!loading && user) {
     <section class="profil-grid">
       <aside class="identity-card">
-        <figure class="avatar-wrap" (click)="fileInput.click()" tabindex="0" role="button" aria-label="Changer la photo de profil">
+        <figure
+          class="avatar-wrap"
+          (click)="fileInput.click()"
+          tabindex="0"
+          role="button"
+          [attr.aria-label]="'profile.main.changeAvatar' | translate"
+        >
           <img
             class="avatar-img"
-            [src]="userImage ? userImage : 'https://placehold.co/600x600'"
-            [alt]="userImage ? user.username + ' profil image' : 'Image par défaut'"
+            [src]="userImage ? userImage : '/assets/default-avatar.svg'"
+            [alt]="userImage ? user.username + ' profil image' : ('profile.main.defaultAvatar' | translate)"
           >
           <div class="avatar-overlay">
             <svg class="w-10 h-10 animate-spin" fill="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-              <title>Modifier</title>
+              <title>{{ 'profile.main.editAvatar' | translate }}</title>
               <g fill="currentColor">
                 <path d="M6.8762659,15.1237341 C7.93014755,16.8486822 9.83062143,18 12,18 C14.6124377,18 16.8349158,16.3303847 17.6585886,14 L19.747965,14 C18.8598794,17.4504544 15.7276789,20 12,20 C9.28005374,20 6.87714422,18.6426044 5.43172915,16.5682708 L3,19 L3,13 L9,13 L6.8762659,15.1237341 Z M17.1245693,8.87543068 C16.0703077,7.15094618 14.1695981,6 12,6 C9.3868762,6 7.16381436,7.66961525 6.33992521,10 L4.25,10 C5.13831884,6.54954557 8.27134208,4 12,4 C14.7202162,4 17.123416,5.35695218 18.5692874,7.43071264 L21,5 L21,11 L15,11 L17.1245693,8.87543068 Z"></path>
               </g>
             </svg>
-            <span class="avatar-overlay-label">Changer la photo</span>
+            <span class="avatar-overlay-label">{{ 'profile.main.changePhoto' | translate }}</span>
           </div>
           <input #fileInput type="file" accept="image/*" class="hidden" (change)="onFileSelected($event)">
         </figure>
@@ -115,8 +121,8 @@
           class="identity-slug"
           [class.identity-slug-copied]="slugCopied"
           (click)="copySlug()"
-          [attr.aria-label]="'Copier le slug ' + user.slug"
-          title="Cliquer pour copier"
+          [attr.aria-label]="'profile.main.copySlug' | translate:{ slug: user.slug }"
+          [attr.title]="'profile.main.clickToCopy' | translate"
         >
           <span class="identity-slug-text">#{{ user.slug }}</span>
           <span class="identity-slug-icon" aria-hidden="true">
@@ -151,14 +157,9 @@
               </svg>
             </div>
             <div class="status-body">
-              <span class="status-label">Rôle</span>
+              <span class="status-label">{{ 'profile.main.roleLabel' | translate }}</span>
               <strong class="status-value">
-                @switch (user.role) {
-                  @case ('SUPER_ADMIN') { Super administrateur }
-                  @case ('ADMIN') { Administrateur }
-                  @case ('BANNED') { Compte banni }
-                  @default { Utilisateur }
-                }
+                {{ 'profile.main.role.' + user.role | translate }}
               </strong>
             </div>
           </article>
@@ -181,12 +182,12 @@
               </svg>
             </div>
             <div class="status-body">
-              <span class="status-label">Vérification e-mail</span>
+              <span class="status-label">{{ 'profile.main.emailVerificationLabel' | translate }}</span>
               <strong class="status-value">
-                {{ user.isVerified ? 'Validée' : 'En attente' }}
+                {{ (user.isVerified ? 'profile.main.emailValidated' : 'profile.main.emailPending') | translate }}
               </strong>
               @if (!user.isVerified) {
-                <a routerLink="/check-email" class="status-action">Finaliser maintenant →</a>
+                <a routerLink="/check-email" class="status-action">{{ 'profile.main.finalizeNow' | translate }}</a>
               }
             </div>
           </article>
@@ -197,8 +198,8 @@
         <section class="action-panel">
           <header class="panel-header">
             <div>
-              <h2>Compte</h2>
-              <p>Paramètres personnels et sécurité.</p>
+              <h2>{{ 'profile.main.accountSection' | translate }}</h2>
+              <p>{{ 'profile.main.accountSectionLead' | translate }}</p>
             </div>
           </header>
           <div class="action-tiles">
@@ -206,16 +207,16 @@
               <a routerLink="/profil/name-change" class="action-tile">
                 <span class="tile-icon" aria-hidden="true">✎</span>
                 <span class="tile-text">
-                  <strong>Changer de nom</strong>
-                  <small>Modifier votre identifiant public</small>
+                  <strong>{{ 'profile.main.tileChangeName' | translate }}</strong>
+                  <small>{{ 'profile.main.tileChangeNameHint' | translate }}</small>
                 </span>
                 <span class="tile-chevron" aria-hidden="true">›</span>
               </a>
               <a routerLink="/profil/password-change" class="action-tile">
                 <span class="tile-icon" aria-hidden="true">◈</span>
                 <span class="tile-text">
-                  <strong>Mot de passe</strong>
-                  <small>Actualiser vos identifiants</small>
+                  <strong>{{ 'profile.main.tilePassword' | translate }}</strong>
+                  <small>{{ 'profile.main.tilePasswordHint' | translate }}</small>
                 </span>
                 <span class="tile-chevron" aria-hidden="true">›</span>
               </a>
@@ -223,15 +224,15 @@
             <a routerLink="/profil/email-change" class="action-tile">
               <span class="tile-icon" aria-hidden="true">@</span>
               <span class="tile-text">
-                <strong>Adresse e-mail</strong>
-                <small>Modifier l'e-mail associé</small>
+                <strong>{{ 'profile.main.tileEmail' | translate }}</strong>
+                <small>{{ 'profile.main.tileEmailHint' | translate }}</small>
               </span>
               <span class="tile-chevron" aria-hidden="true">›</span>
             </a>
             <a routerLink="/profil/slug-change" class="action-tile">
               <span class="tile-icon" aria-hidden="true">#</span>
               <span class="tile-text">
-                <strong>Slug public</strong>
+                <strong>{{ 'profile.main.tileSlug' | translate }}</strong>
                 <small>#{{ user.slug }}</small>
               </span>
               <span class="tile-chevron" aria-hidden="true">›</span>
@@ -239,8 +240,8 @@
             <a routerLink="/profil/visibility" class="action-tile">
               <span class="tile-icon" aria-hidden="true">{{ user.isPublic ? '◉' : '◎' }}</span>
               <span class="tile-text">
-                <strong>Visibilité du profil</strong>
-                <small>{{ user.isPublic ? 'Public' : 'Privé' }}</small>
+                <strong>{{ 'profile.main.tileVisibility' | translate }}</strong>
+                <small>{{ (user.isPublic ? 'profile.main.visibilityPublic' : 'profile.main.visibilityPrivate') | translate }}</small>
               </span>
               <span class="tile-chevron" aria-hidden="true">›</span>
             </a>
@@ -248,8 +249,8 @@
               <a routerLink="/check-email" class="action-tile action-tile-highlight">
                 <span class="tile-icon" aria-hidden="true">✓</span>
                 <span class="tile-text">
-                  <strong>Vérifier l'e-mail</strong>
-                  <small>Finalisez la création du compte</small>
+                  <strong>{{ 'profile.main.tileVerifyEmail' | translate }}</strong>
+                  <small>{{ 'profile.main.tileVerifyEmailHint' | translate }}</small>
                 </span>
                 <span class="tile-chevron" aria-hidden="true">›</span>
               </a>
@@ -261,15 +262,15 @@
           <header class="panel-header">
             <div class="supporter-panel-header">
               <div>
-                <h2>Soutenir le projet</h2>
+                <h2>{{ 'profile.main.supportSection' | translate }}</h2>
                 <p>
                   @if (user.supporterSince) {
-                    Merci de votre soutien depuis le {{ user.supporterSince | date:'dd/MM/yyyy' }}.
+                    {{ 'profile.main.supporterSince' | translate:{ date: (user.supporterSince | date:'dd/MM/yyyy') } }}
                     @if (subscriptionLabel) {
                       <span class="supporter-sub-tag">· {{ subscriptionLabel }}</span>
                     }
                   } @else {
-                    Un petit geste, un grand impact. Contribuez à faire vivre le projet.
+                    {{ 'profile.main.supportLead' | translate }}
                   }
                 </p>
               </div>
@@ -280,11 +281,11 @@
           </header>
           <div class="supporter-actions">
             <a routerLink="/donation" class="btn-primary">
-              @if (user.supporterSince) { Faire un nouveau don } @else { Faire un don }
+              {{ (user.supporterSince ? 'profile.main.donateAgain' : 'profile.main.donate') | translate }}
             </a>
             @if (user.supporterSince) {
               <a routerLink="/donation/history" class="btn-secondary">
-                Mes dons &amp; abonnements
+                {{ 'profile.main.myDonations' | translate }}
               </a>
             }
           </div>
@@ -293,16 +294,16 @@
         <section class="action-panel danger-panel">
           <header class="panel-header">
             <div>
-              <h2>Zone sensible</h2>
-              <p>Actions qui modifient ou suppriment le compte.</p>
+              <h2>{{ 'profile.main.dangerSection' | translate }}</h2>
+              <p>{{ 'profile.main.dangerSectionLead' | translate }}</p>
             </div>
           </header>
           <div class="danger-actions">
             <a routerLink="/profil/delete-account" class="btn-danger">
-              Supprimer le compte
+              {{ 'profile.main.deleteAccount' | translate }}
             </a>
             <button type="button" class="btn-primary" (click)="logout()">
-              Déconnexion
+              {{ 'profile.main.logout' | translate }}
             </button>
           </div>
         </section>

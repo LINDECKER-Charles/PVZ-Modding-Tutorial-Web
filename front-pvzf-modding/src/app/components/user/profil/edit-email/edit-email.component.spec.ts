@@ -1,6 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { EditEmailComponent } from './edit-email.component';
+import { commonTestProviders } from '../../../../../testing/test-setup';
 
 describe('EditEmailComponent', () => {
   let component: EditEmailComponent;
@@ -8,7 +9,8 @@ describe('EditEmailComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [EditEmailComponent]
+      imports: [EditEmailComponent],
+      providers: [...commonTestProviders()]
     })
     .compileComponents();
     

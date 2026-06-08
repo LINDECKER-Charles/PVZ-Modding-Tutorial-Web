@@ -5,15 +5,11 @@
         <polyline points="20 6 9 17 4 12" />
       </svg>
     </span>
-    <h2>Merci pour votre soutien !</h2>
-    <p>
-      Votre paiement a été traité. Vous recevrez un reçu par e-mail dans les
-      prochaines minutes. Si vous êtes connecté, votre badge supporter est
-      désormais actif sur votre profil.
-    </p>
+    <h2>{{ 'payment.success.title' | translate }}</h2>
+    <p>{{ 'payment.success.message' | translate }}</p>
     <div class="action-buttons">
-      <a routerLink="/profil" class="btn-primary">Retour au profil</a>
-      <a routerLink="/" class="btn-secondary">Accueil</a>
+      <a routerLink="/profil" class="btn-primary">{{ 'payment.success.backToProfile' | translate }}</a>
+      <a routerLink="/" class="btn-secondary">{{ 'payment.success.home' | translate }}</a>
     </div>
   </section>
 </main>

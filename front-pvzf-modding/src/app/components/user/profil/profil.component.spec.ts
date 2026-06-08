@@ -1,6 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { ProfilComponent } from './profil.component';
+import { commonTestProviders } from '../../../../testing/test-setup';
 
 describe('ProfilComponent', () => {
   let component: ProfilComponent;
@@ -8,7 +9,8 @@ describe('ProfilComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [ProfilComponent]
+      imports: [ProfilComponent],
+      providers: [...commonTestProviders()]
     })
     .compileComponents();
     

@@ -1,51 +1,48 @@
-<main class="dashboard-page" aria-labelledby="admin-dashboard-title" appReveal="stagger">
+<main class="dashboard-page" [attr.aria-labelledby]="'admin-dashboard-title'" appReveal="stagger">
   <section class="hero">
     <div class="hero-copy">
-      <p class="eyebrow">Vue de contrôle</p>
-      <h1 id="admin-dashboard-title">Dashboard administrateur</h1>
-      <p class="hero-lead">
-        Interface repensée pour un usage desktop/mobile avec des actions rapides,
-        des indicateurs lisibles et un accès direct à la gestion des utilisateurs.
-      </p>
+      <p class="eyebrow">{{ 'admin.dashboard.eyebrow' | translate }}</p>
+      <h1 id="admin-dashboard-title">{{ 'admin.dashboard.title' | translate }}</h1>
+      <p class="hero-lead">{{ 'admin.dashboard.lead' | translate }}</p>
     </div>
 
     <div class="hero-actions">
-      <a routerLink="/admin/users" class="btn-primary">Gérer les utilisateurs</a>
-      <a routerLink="/admin/users" class="btn-secondary btn-on-dark">Rechercher un compte</a>
+      <a routerLink="/admin/users" class="btn-primary">{{ 'admin.dashboard.manageUsers' | translate }}</a>
+      <a routerLink="/admin/users" class="btn-secondary btn-on-dark">{{ 'admin.dashboard.searchAccount' | translate }}</a>
     </div>
   </section>
 
   @if (loading) {
     <section class="loading-state" aria-live="polite">
       <div class="spinner" aria-hidden="true"></div>
-      <p>Chargement des indicateurs admin...</p>
+      <p>{{ 'admin.dashboard.loadingKpis' | translate }}</p>
     </section>
   } @else {
     <section class="kpi-grid" appReveal="stagger" [revealStagger]="0.06">
       <app-admin-kpi-card
-        title="Utilisateurs chargés"
+        [title]="'admin.dashboard.kpi.usersLoaded' | translate"
         [value]="users.length.toString()"
-        hint="Échantillon actif pour ce dashboard"
+        [hint]="'admin.dashboard.kpi.usersLoadedHint' | translate"
         icon="users"
       ></app-admin-kpi-card>
       <app-admin-kpi-card
-        title="Comptes vérifiés"
+        [title]="'admin.dashboard.kpi.verifiedAccounts' | translate"
         [value]="verifiedCount + ' (' + verificationRate + '%)'"
-        hint="Niveau de confiance global"
+        [hint]="'admin.dashboard.kpi.verifiedAccountsHint' | translate"
         icon="verified"
         accent="emerald"
       ></app-admin-kpi-card>
       <app-admin-kpi-card
-        title="Comptes bannis"
+        [title]="'admin.dashboard.kpi.bannedAccounts' | translate"
         [value]="bannedCount + ' (' + banRate + '%)'"
-        hint="Signal de modération"
+        [hint]="'admin.dashboard.kpi.bannedAccountsHint' | translate"
         icon="banned"
         accent="rose"
       ></app-admin-kpi-card>
       <app-admin-kpi-card
-        title="Administrateurs"
+        [title]="'admin.dashboard.kpi.admins' | translate"
         [value]="adminCount.toString()"
-        hint="Équipe de supervision"
+        [hint]="'admin.dashboard.kpi.adminsHint' | translate"
         icon="admin"
         accent="amber"
       ></app-admin-kpi-card>
@@ -53,18 +50,18 @@
 
     <section class="dashboard-grid">
       <app-admin-panel
-        title="Santé de la plateforme"
-        subtitle="Suivi rapide des ratios clés."
+        [title]="'admin.dashboard.platformHealth.title' | translate"
+        [subtitle]="'admin.dashboard.platformHealth.subtitle' | translate"
       >
         <div class="metric-stack">
           <div class="metric-row">
-            <span>Taux de vérification</span>
+            <span>{{ 'admin.dashboard.platformHealth.verificationRate' | translate }}</span>
             <strong>{{ verificationRate }}%</strong>
           </div>
           <div class="meter"><span [style.width.%]="verificationRate"></span></div>
 
           <div class="metric-row">
-            <span>Taux de bannissement</span>
+            <span>{{ 'admin.dashboard.platformHealth.banRate' | translate }}</span>
             <strong>{{ banRate }}%</strong>
           </div>
           <div class="meter danger"><span [style.width.%]="banRate"></span></div>
@@ -72,8 +69,8 @@
       </app-admin-panel>
 
       <app-admin-panel
-        title="Derniers comptes visibles"
-        subtitle="Accès direct aux profils récents."
+        [title]="'admin.dashboard.recentAccounts.title' | translate"
+        [subtitle]="'admin.dashboard.recentAccounts.subtitle' | translate"
       >
         <div class="users-list">
           @for (user of newestUsers; track user.email) {
@@ -86,13 +83,13 @@
                 class="status"
                 [class.status-off]="!user.isVerified"
               >
-                {{ user.isVerified ? 'Vérifié' : 'Non vérifié' }}
+                {{ (user.isVerified ? 'admin.dashboard.verified' : 'admin.dashboard.unverified') | translate }}
               </span>
               <span class="user-row-chevron" aria-hidden="true">›</span>
             </a>
           }
           @if (!newestUsers.length) {
-            <p class="users-empty">Aucun compte à afficher pour le moment.</p>
+            <p class="users-empty">{{ 'admin.dashboard.recentAccounts.empty' | translate }}</p>
           }
         </div>
       </app-admin-panel>

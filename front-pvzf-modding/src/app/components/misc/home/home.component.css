@@ -132,7 +132,7 @@
   font-family: var(--font-head);
   font-weight: 600;
   font-size: 0.82rem;
-  color: var(--ink-strong);
+  color: var(--ink-base);
 }
 
 .meta-chip img {
@@ -295,7 +295,7 @@
   position: relative;
   display: flex;
   flex-direction: column;
-  background: var(--cream);
+  background: var(--surface-card);
   border: 5px solid var(--wood);
   border-radius: var(--radius-md);
   box-shadow: var(--shadow-card);
@@ -383,8 +383,8 @@
   font-size: 0.85em;
   padding: 0.05rem 0.35rem;
   border-radius: var(--radius-xs);
-  background: var(--parchment-deep);
-  color: var(--wood-dark);
+  background: var(--surface-sunk);
+  color: var(--ink-strong);
 }
 
 .seed-cost {
@@ -392,12 +392,12 @@
   align-items: center;
   justify-content: space-between;
   padding: 0.6rem 1.1rem;
-  background: var(--parchment-deep);
+  background: var(--surface-sunk);
   border-top: 3px solid var(--wood-tan);
   font-family: var(--font-head);
   font-weight: 700;
   font-size: 0.85rem;
-  color: var(--wood-dark);
+  color: var(--ink-strong);
 }
 
 /* =====================================================
@@ -481,7 +481,7 @@
 .callout-text code {
   font-family: var(--font-mono);
   font-size: 0.85em;
-  color: var(--wood-dark);
+  color: var(--ink-strong);
 }
 
 /* Code block */

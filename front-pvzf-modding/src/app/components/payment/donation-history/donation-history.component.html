@@ -1,30 +1,30 @@
 <main class="action-shell action-shell-wide" appReveal="stagger">
   <a routerLink="/profil" class="action-back">
     <span aria-hidden="true">←</span>
-    Retour au profil
+    {{ 'payment.history.backToProfile' | translate }}
   </a>
 
   <header class="action-hero">
-    <p class="eyebrow">Mes soutiens</p>
-    <h1>Historique des dons</h1>
+    <p class="eyebrow">{{ 'payment.history.eyebrow' | translate }}</p>
+    <h1>{{ 'payment.history.title' | translate }}</h1>
     <p class="action-lead">
-      Retrouvez l'ensemble de vos dons et gérez vos abonnements actifs.
+      {{ 'payment.history.lead' | translate }}
     </p>
   </header>
 
   @if (!loading() && donations().length > 0) {
     <section class="history-stats">
       <article class="stat-tile">
-        <small>Total versé</small>
+        <small>{{ 'payment.history.totalPaid' | translate }}</small>
         <strong>{{ (totalContributedCents() / 100) | number:'1.2-2' }} €</strong>
       </article>
       <article class="stat-tile">
-        <small>Dons effectués</small>
+        <small>{{ 'payment.history.donationsCount' | translate }}</small>
         <strong>{{ completedCount() }}</strong>
       </article>
       <article class="stat-tile" [class.stat-tile-active]="hasActiveSubscription()">
-        <small>Abonnement actif</small>
-        <strong>{{ hasActiveSubscription() ? 'Oui' : 'Non' }}</strong>
+        <small>{{ 'payment.history.activeSubscription' | translate }}</small>
+        <strong>{{ (hasActiveSubscription() ? 'payment.history.yes' : 'payment.history.no') | translate }}</strong>
       </article>
     </section>
   }
@@ -32,11 +32,8 @@
   @if (hasActiveSubscription() && !loading()) {
     <section class="action-card">
       <header class="action-card-header">
-        <h2>Gérer mes abonnements</h2>
-        <p>
-          Modifier votre moyen de paiement, télécharger vos factures ou annuler
-          un abonnement récurrent via le portail sécurisé Stripe.
-        </p>
+        <h2>{{ 'payment.history.manageSubscriptions' | translate }}</h2>
+        <p>{{ 'payment.history.manageSubscriptionsHint' | translate }}</p>
       </header>
       <button
         type="button"
@@ -46,9 +43,9 @@
       >
         @if (portalLoading()) {
           <span class="action-spinner" aria-hidden="true"></span>
-          Ouverture...
+          {{ 'payment.history.portalOpening' | translate }}
         } @else {
-          Ouvrir le portail Stripe
+          {{ 'payment.history.openPortal' | translate }}
         }
       </button>
     </section>
@@ -56,21 +53,21 @@
 
   <section class="action-card">
     <header class="action-card-header">
-      <h2>Mes dons</h2>
-      <p>Liste de vos transactions enregistrées.</p>
+      <h2>{{ 'payment.history.myDonations' | translate }}</h2>
+      <p>{{ 'payment.history.myDonationsHint' | translate }}</p>
     </header>
 
     @if (loading()) {
       <div class="history-loading" aria-busy="true">
         <span class="spinner" aria-hidden="true"></span>
-        Chargement...
+        {{ 'common.loading' | translate }}
       </div>
     } @else if (error()) {
       <div class="action-alert action-alert-danger" role="alert">{{ error() }}</div>
     } @else if (donations().length === 0) {
       <div class="history-empty">
-        <p>Vous n'avez pas encore fait de don.</p>
-        <a routerLink="/donation" class="btn-primary">Faire un premier don</a>
+        <p>{{ 'payment.history.noDonations' | translate }}</p>
+        <a routerLink="/donation" class="btn-primary">{{ 'payment.history.makeFirstDonation' | translate }}</a>
       </div>
     } @else {
       <ul class="history-list">
@@ -83,7 +80,7 @@
                 </strong>
                 <span class="history-type">{{ typeLabel(donation.type) }}</span>
                 @if (donation.hasActiveSubscription) {
-                  <span class="history-chip history-chip-active">Actif</span>
+                  <span class="history-chip history-chip-active">{{ 'payment.history.active' | translate }}</span>
                 }
               </div>
               <small class="history-date">

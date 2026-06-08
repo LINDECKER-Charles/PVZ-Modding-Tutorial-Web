@@ -2,22 +2,22 @@
 
   <header class="friend-hero">
     <div class="hero-copy">
-      <p class="eyebrow">Social</p>
-      <h1 class="hero-title">Relations</h1>
+      <p class="eyebrow">{{ 'social.friends.eyebrow' | translate }}</p>
+      <h1 class="hero-title">{{ 'social.friends.title' | translate }}</h1>
       <p class="hero-lead">
-        Gérez vos amis, vos demandes entrantes et sortantes.
+        {{ 'social.friends.lead' | translate }}
       </p>
       @if (loading()) {
         <p class="hero-loading" aria-live="polite">
           <span class="spinner" aria-hidden="true"></span>
-          Chargement des relations...
+          {{ 'social.friends.loadingRelations' | translate }}
         </p>
       }
     </div>
 
     <div class="hero-stats">
       <article class="stat-card">
-        <small>Amis</small>
+        <small>{{ 'social.friends.statFriends' | translate }}</small>
         @if (!loading()) {
           <strong>{{ friends().length }}</strong>
         } @else {
@@ -25,7 +25,7 @@
         }
       </article>
       <article class="stat-card stat-card-accent">
-        <small>Demandes reçues</small>
+        <small>{{ 'social.friends.statReceived' | translate }}</small>
         @if (!loading()) {
           <strong>{{ pendingReceivedCount() }}</strong>
         } @else {
@@ -33,7 +33,7 @@
         }
       </article>
       <article class="stat-card">
-        <small>Demandes envoyées</small>
+        <small>{{ 'social.friends.statSent' | translate }}</small>
         @if (!loading()) {
           <strong>{{ pendingSentCount() }}</strong>
         } @else {
@@ -45,8 +45,8 @@
 
   <section class="add-friend-bar">
     <div class="add-friend-copy">
-      <h2>Ajouter un ami</h2>
-      <p>Envoyez une demande à partir du slug public de votre contact.</p>
+      <h2>{{ 'social.friends.addFriendTitle' | translate }}</h2>
+      <p>{{ 'social.friends.addFriendDesc' | translate }}</p>
     </div>
     <div class="add-friend-form">
       <label class="search-field">
@@ -54,7 +54,7 @@
         <input
           type="text"
           class="friend-input"
-          placeholder="slug-de-votre-ami"
+          [placeholder]="'social.friends.slugPlaceholder' | translate"
           autocomplete="off"
           spellcheck="false"
           [value]="friendSlug()"
@@ -71,9 +71,9 @@
       >
         @if (sendingRequest()) {
           <span class="spinner" aria-hidden="true"></span>
-          Envoi...
+          {{ 'social.friends.sending' | translate }}
         } @else {
-          Envoyer la demande
+          {{ 'social.friends.sendRequestBtn' | translate }}
         }
       </button>
     </div>
@@ -85,8 +85,8 @@
       <section class="friend-panel friend-main-panel">
         <div class="panel-header">
           <div class="panel-title">
-            <h2>Liste d'amis</h2>
-            <p class="panel-sub">Vos relations acceptées.</p>
+            <h2>{{ 'social.friends.friendListTitle' | translate }}</h2>
+            <p class="panel-sub">{{ 'social.friends.friendListSub' | translate }}</p>
           </div>
           @if (!loading()) {
             <span class="panel-count">{{ friends().length }}</span>
@@ -104,8 +104,8 @@
           </div>
         } @else if (friends().length === 0) {
           <div class="empty-state">
-            <p class="empty-title">Aucun ami pour le moment</p>
-            <p class="empty-hint">Ajoutez vos premiers amis en utilisant le formulaire ci-dessus.</p>
+            <p class="empty-title">{{ 'social.friends.emptyFriendsTitle' | translate }}</p>
+            <p class="empty-hint">{{ 'social.friends.emptyFriendsHint' | translate }}</p>
           </div>
         } @else {
           <div class="friend-list-main">
@@ -128,7 +128,7 @@
                     class="danger-btn compact-btn"
                     (click)="removeFriend(friend.slug)"
                   >
-                    Supprimer
+                    {{ 'social.friends.removeBtn' | translate }}
                   </button>
                 </div>
               </article>
@@ -143,8 +143,8 @@
       <section class="friend-panel">
         <div class="panel-header">
           <div class="panel-title">
-            <h2>Demandes reçues</h2>
-            <p class="panel-sub">En attente de votre réponse.</p>
+            <h2>{{ 'social.friends.receivedTitle' | translate }}</h2>
+            <p class="panel-sub">{{ 'social.friends.receivedSub' | translate }}</p>
           </div>
           @if (!loading()) {
             <span
@@ -164,7 +164,7 @@
             <div class="skeleton skeleton-item" aria-hidden="true"></div>
           </div>
         } @else if (pendingReceivedCount() === 0) {
-          <p class="empty">Aucune demande reçue.</p>
+          <p class="empty">{{ 'social.friends.emptyReceived' | translate }}</p>
         } @else {
           <div class="panel-list">
             @for (request of receivedRequests(); track request.requestSenderId + '-' + request.requestGetterId) {
@@ -187,14 +187,14 @@
                       class="primary-btn compact-btn"
                       (click)="acceptRequest(getSenderSlug(request))"
                     >
-                      Accepter
+                      {{ 'social.friends.acceptBtn' | translate }}
                     </button>
                     <button
                       type="button"
                       class="danger-btn compact-btn"
                       (click)="rejectRequest(getSenderSlug(request))"
                     >
-                      Refuser
+                      {{ 'social.friends.rejectBtn' | translate }}
                     </button>
                   </div>
                 </article>
@@ -207,8 +207,8 @@
       <section class="friend-panel">
         <div class="panel-header">
           <div class="panel-title">
-            <h2>Demandes envoyées</h2>
-            <p class="panel-sub">En attente chez vos contacts.</p>
+            <h2>{{ 'social.friends.sentTitle' | translate }}</h2>
+            <p class="panel-sub">{{ 'social.friends.sentSub' | translate }}</p>
           </div>
           @if (!loading()) {
             <span class="panel-count">{{ pendingSentCount() }}</span>
@@ -223,7 +223,7 @@
             <div class="skeleton skeleton-item" aria-hidden="true"></div>
           </div>
         } @else if (pendingSentCount() === 0) {
-          <p class="empty">Aucune demande envoyée.</p>
+          <p class="empty">{{ 'social.friends.emptySent' | translate }}</p>
         } @else {
           <div class="panel-list">
             @for (request of sentRequests(); track request.requestSenderId + '-' + request.requestGetterId) {
@@ -247,18 +247,18 @@
                         class="danger-btn compact-btn"
                         (click)="cancelRequest(getGetterSlug(request))"
                       >
-                        Annuler
+                        {{ 'common.cancel' | translate }}
                       </button>
                     }
 
                     @if (request.isAccepted === false) {
-                      <span class="status refused">Refusée</span>
+                      <span class="status refused">{{ 'social.friends.statusRefused' | translate }}</span>
                       <button
                         type="button"
                         class="danger-btn compact-btn"
                         (click)="cancelRequest(getGetterSlug(request))"
                       >
-                        Supprimer
+                        {{ 'social.friends.removeBtn' | translate }}
                       </button>
                     }
                   </div>

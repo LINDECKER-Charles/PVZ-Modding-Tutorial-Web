@@ -9,14 +9,14 @@ describe('NoAuthGuard', () => {
   const executeGuard: CanActivateFn = (...guardParameters) =>
     TestBed.runInInjectionContext(() => NoAuthGuard(...guardParameters));
 
-  let authService: jasmine.SpyObj<Pick<AuthService, 'isLogged' | 'init'>>;
+  let authService: jasmine.SpyObj<Pick<AuthService, 'isLogged' | 'ensureSession'>>;
   let router: Pick<Router, 'createUrlTree'>;
   let redirectTree: UrlTree;
 
   beforeEach(() => {
-    authService = jasmine.createSpyObj<Pick<AuthService, 'isLogged' | 'init'>>('AuthService', [
+    authService = jasmine.createSpyObj<Pick<AuthService, 'isLogged' | 'ensureSession'>>('AuthService', [
       'isLogged',
-      'init'
+      'ensureSession'
     ]);
     redirectTree = {} as UrlTree;
     router = {
@@ -36,27 +36,27 @@ describe('NoAuthGuard', () => {
 
     const result = executeGuard({} as never, {} as never) as UrlTree;
 
-    expect(authService.init).not.toHaveBeenCalled();
+    expect(authService.ensureSession).not.toHaveBeenCalled();
     expect(router.createUrlTree).toHaveBeenCalledWith(['/profil']);
     expect(result).toBe(redirectTree);
   });
 
   it('redirects after restoring the session on a guest-only page', async () => {
     authService.isLogged.and.returnValue(false);
-    authService.init.and.returnValue(of({ email: 'test@example.com', role: 'USER' }));
+    authService.ensureSession.and.returnValue(of({ email: 'test@example.com', role: 'USER' }) as any);
 
     const result = await firstValueFrom(
       executeGuard({} as never, {} as never) as Observable<boolean | UrlTree>
     );
 
-    expect(authService.init).toHaveBeenCalled();
+    expect(authService.ensureSession).toHaveBeenCalled();
     expect(router.createUrlTree).toHaveBeenCalledWith(['/profil']);
     expect(result).toBe(redirectTree);
   });
 
   it('allows access when no session can be restored', async () => {
     authService.isLogged.and.returnValue(false);
-    authService.init.and.returnValue(of(false));
+    authService.ensureSession.and.returnValue(of(false) as any);
 
     const result = await firstValueFrom(
       executeGuard({} as never, {} as never) as Observable<boolean | UrlTree>
