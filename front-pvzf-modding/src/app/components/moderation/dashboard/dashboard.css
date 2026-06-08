@@ -1,0 +1,148 @@
+.mod-shell {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: clamp(1rem, 4vw, 2.5rem) clamp(0.75rem, 3vw, 2rem) 4rem;
+}
+
+.mod-head {
+  margin-bottom: 1.75rem;
+}
+
+.mod-title {
+  margin: 0;
+  font-family: var(--font-head);
+  font-size: var(--fs-h1);
+  color: var(--ink-strong);
+}
+
+.mod-sub {
+  margin: 0.35rem 0 0;
+  color: var(--ink-muted);
+}
+
+.mod-state {
+  padding: 2rem 0;
+  text-align: center;
+  color: var(--ink-muted);
+}
+
+.mod-error {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+  color: var(--danger);
+}
+
+.mod-sections {
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+}
+
+.mod-section {
+  padding: 1.25rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface-card);
+}
+
+.mod-section-head {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin-bottom: 1rem;
+}
+
+.mod-section-title {
+  margin: 0;
+  font-family: var(--font-head);
+  font-size: var(--fs-h3);
+  color: var(--ink-strong);
+}
+
+.mod-section-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 28px;
+  height: 24px;
+  padding: 0 0.5rem;
+  border-radius: var(--radius-pill);
+  background: var(--accent);
+  color: var(--ink-inverse);
+  font-size: var(--fs-small);
+  font-weight: 800;
+}
+
+.mod-section-empty {
+  margin: 0;
+  color: var(--ink-muted);
+  font-style: italic;
+}
+
+.mod-group-title {
+  margin: 1rem 0 0.5rem;
+  font-size: var(--fs-small);
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--ink-muted);
+}
+
+.mod-lesson-list,
+.mod-topic-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mod-lesson-row {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface-sunk);
+}
+
+.mod-lesson-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 32px;
+  color: var(--ink-strong);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.mod-lesson-link:hover .mod-lesson-title,
+.mod-lesson-link:focus-visible .mod-lesson-title {
+  text-decoration: underline;
+}
+
+.mod-lesson-summary {
+  margin: 0;
+  color: var(--ink-muted);
+  font-size: var(--fs-small);
+}
+
+.mod-lesson-edit {
+  align-self: flex-start;
+  min-height: 32px;
+  display: inline-flex;
+  align-items: center;
+  font-size: var(--fs-small);
+  font-weight: 700;
+  color: var(--accent);
+  text-decoration: none;
+}
+
+.mod-lesson-edit:hover,
+.mod-lesson-edit:focus-visible {
+  text-decoration: underline;
+}
