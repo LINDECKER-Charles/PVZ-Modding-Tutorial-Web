@@ -2,6 +2,11 @@ node_modules/
 scripts/__pycache__/
 .dotnet-home
 
+# Artefacts de coverage (test.cmd)
+.coverage/
+**/TestResults/
+front-pvzf-modding/coverage/
+
 # Configs devops spécifiques à ce déploiement (générées localement)
 # Les dossiers restent présents (vides dans le boilerplate) pour être peuplés
 # lors de la génération d'un nouveau projet.

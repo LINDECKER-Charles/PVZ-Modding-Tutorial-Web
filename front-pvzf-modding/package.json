@@ -7,6 +7,8 @@
     "build": "ng build",
     "watch": "ng build --watch --configuration development",
     "test": "ng test",
+    "lint": "npm run lint:quotes",
+    "lint:quotes": "node scripts/check-no-smart-quotes.mjs",
     "serve:ssr": "node dist/pvzf-modding/server/server.mjs",
     "screenshot:cloud": "node ../scripts/cloud-screenshot.mjs"
   },
