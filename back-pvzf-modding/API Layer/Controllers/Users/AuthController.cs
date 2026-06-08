@@ -4,6 +4,7 @@ using BoilerplateJWT.API_Layer.Middleware;
 using BoilerplateJWT.Domain.Entities.Users;
 using BoilerplateJWT.Domain.Factories;
 using BoilerplateJWT.Infrastructure.Data;
+using BoilerplateJWT.Infrastructure.Services.Application.I18n;
 using BoilerplateJWT.Infrastructure.Services.Application.Users;
 using BoilerplateJWT.Infrastructure.Services.External.Logger;
 using BoilerplateJWT.Infrastructure.Services.Security.Auth;
@@ -27,8 +28,9 @@ namespace BoilerplateJWT.API_Layer.Controllers.Users
         private readonly IRefreshService _refreshService;
         private readonly IWebHostEnvironment _env;
         private readonly ISlugService _slugService;
+        private readonly ILanguageResolver _languageResolver;
 
-        public AuthController(AppDbContext context, JwtService jwtService, IAsyncAuditLogger asyncAuditLogger, IRefreshService refreshService, IWebHostEnvironment env, ISlugService slugService)
+        public AuthController(AppDbContext context, JwtService jwtService, IAsyncAuditLogger asyncAuditLogger, IRefreshService refreshService, IWebHostEnvironment env, ISlugService slugService, ILanguageResolver languageResolver)
         {
             _context = context;
             _jwtService = jwtService;
@@ -36,6 +38,7 @@ namespace BoilerplateJWT.API_Layer.Controllers.Users
             _refreshService = refreshService;
             _env = env;
             _slugService = slugService;
+            _languageResolver = languageResolver;
         }
 
         [RateLimit(200, 1)]
@@ -211,11 +214,17 @@ namespace BoilerplateJWT.API_Layer.Controllers.Users
                 return BadRequest(new { message = "Un compte avec cet email existe déjà." });
 
             // Crée l'utilisateur
+            // Détection robuste de la langue depuis Accept-Language (cf. spec i18n §5.1).
+            // Fixée uniquement à l'inscription ; ensuite seul le switcher la modifie.
+            string detectedLanguage = _languageResolver.FromAcceptLanguage(
+                Request.Headers.AcceptLanguage.ToString());
+
             RegisterRequest normalized = request with { Email = normalizedEmail };
             User user;
             try
             {
                 user = await UserFactory.CreateNewUserAsync(normalized, _slugService);
+                user.PreferredLanguage = detectedLanguage;
 
                 _context.Users.Add(user);
                 await _context.SaveChangesAsync();
@@ -249,7 +258,7 @@ namespace BoilerplateJWT.API_Layer.Controllers.Users
             });
 
             HttpContext.Items[AuditLogMiddleware.AuditUserIdKey] = user.Id;
-            _asyncAuditLogger.Log("REGISTER", user.Id, $"User: {user.Email} registered and logged in");
+            _asyncAuditLogger.Log("REGISTER", user.Id, $"User: {user.Email} registered and logged in (lang={user.PreferredLanguage})");
 
             return Ok(new { role = user.Role });
         }

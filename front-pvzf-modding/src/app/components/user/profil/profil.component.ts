@@ -10,11 +10,12 @@ import { SupporterBadgeComponent } from '../../shared/supporter-badge/supporter-
 import { DonationService } from '../../../services/request/payment/donation.service';
 import { DonationType } from '../../../models/payment/donation.model';
 import { finalize } from 'rxjs/operators';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
 
 @Component({
   selector: 'app-profil',
   standalone: true,
-  imports: [CommonModule, RouterModule, RevealDirective, SupporterBadgeComponent],
+  imports: [CommonModule, RouterModule, RevealDirective, SupporterBadgeComponent, TranslateModule],
   templateUrl: './profil.component.html',
   styleUrl: './profil.component.css'
 })
@@ -33,6 +34,7 @@ export class ProfilComponent implements OnInit {
   private authService: AuthService = inject(AuthService);
   private toaster: ToastService = inject(ToastService);
   private donationService: DonationService = inject(DonationService);
+  private translate: TranslateService = inject(TranslateService);
   private copyResetTimer: ReturnType<typeof setTimeout> | null = null;
 
   public ngOnInit(): void {
@@ -45,7 +47,7 @@ export class ProfilComponent implements OnInit {
             if (response.supporterSince) this.loadActiveSubscription();
           },
           error: (err) => {
-            this.error = "Erreur lors du chargement du profil utilisateur.";
+            this.error = this.translate.instant('profile.main.errorLoad');
             console.error(err);
           }
         });
@@ -67,8 +69,8 @@ export class ProfilComponent implements OnInit {
 
   public get subscriptionLabel(): string | null {
     switch (this.activeSubscriptionType) {
-      case 'subscription_monthly': return 'Mécène mensuel';
-      case 'subscription_yearly': return 'Mécène annuel';
+      case 'subscription_monthly': return this.translate.instant('profile.main.subscriptionMonthly');
+      case 'subscription_yearly': return this.translate.instant('profile.main.subscriptionYearly');
       default: return null;
     }
   }
@@ -85,10 +87,10 @@ export class ProfilComponent implements OnInit {
     this.userImage = URL.createObjectURL(file);
 
     this.userRequest.patchUserPdp(file).subscribe({
-      next: () => this.toaster.success('Photo de profil mise à jour.'),
+      next: () => this.toaster.success(this.translate.instant('profile.main.avatarUpdated')),
       error: (err) => {
         this.userImage = previousImage;
-        this.toaster.error(err?.error?.message ?? "Impossible de mettre à jour la photo de profil.");
+        this.toaster.error(err?.error?.message ?? this.translate.instant('profile.main.avatarError'));
       }
     });
   }
@@ -117,12 +119,12 @@ export class ProfilComponent implements OnInit {
       }
 
       this.slugCopied = true;
-      this.toaster.success('Slug copié dans le presse-papier.');
+      this.toaster.success(this.translate.instant('profile.main.slugCopied'));
 
       if (this.copyResetTimer) clearTimeout(this.copyResetTimer);
       this.copyResetTimer = setTimeout(() => { this.slugCopied = false; }, 2000);
     } catch {
-      this.toaster.error('Impossible de copier le slug.');
+      this.toaster.error(this.translate.instant('profile.main.slugCopyError'));
     }
   }
 }

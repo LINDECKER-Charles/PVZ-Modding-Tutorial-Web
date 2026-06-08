@@ -1,6 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { FriendList } from './friend-list';
+import { commonTestProviders } from '../../../../testing/test-setup';
 
 describe('FriendList', () => {
   let component: FriendList;
@@ -8,7 +9,8 @@ describe('FriendList', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [FriendList]
+      imports: [FriendList],
+      providers: [...commonTestProviders()]
     })
     .compileComponents();
 

@@ -1,11 +1,12 @@
 import {Component, inject} from '@angular/core';
 import {CommonModule} from '@angular/common';
 import {Router} from '@angular/router';
+import {TranslateModule} from '@ngx-translate/core';
 import { siteConfig } from '../../../site.config';
 
 @Component({
   selector: 'app-admin-nav',
-  imports: [CommonModule],
+  imports: [CommonModule, TranslateModule],
   templateUrl: './admin-nav.html',
   styleUrl: './admin-nav.css',
 })

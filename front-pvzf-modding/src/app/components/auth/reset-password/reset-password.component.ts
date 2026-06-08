@@ -2,6 +2,7 @@ import { CommonModule } from '@angular/common';
 import {Component, inject, OnInit} from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, RouterModule } from '@angular/router';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { SecurityRequestService } from '../../../services/request/user/security-request.service';
 import { RevealDirective } from '../../../directives/reveal.directive';
 import { PasswordInputComponent } from '../../shared/password-input/password-input.component';
@@ -9,7 +10,7 @@ import { PasswordInputComponent } from '../../shared/password-input/password-inp
 @Component({
   selector: 'app-reset-password',
   standalone: true,
-  imports: [CommonModule, RouterModule, FormsModule, RevealDirective, PasswordInputComponent],
+  imports: [CommonModule, RouterModule, FormsModule, RevealDirective, PasswordInputComponent, TranslateModule],
   templateUrl: './reset-password.component.html',
   styleUrl: './reset-password.component.css'
 })
@@ -23,6 +24,7 @@ export class ResetPasswordComponent implements OnInit{
 
   private securityService: SecurityRequestService = inject(SecurityRequestService);
   private route: ActivatedRoute = inject(ActivatedRoute);
+  private readonly translate = inject(TranslateService);
 
   ngOnInit(): void {
     const token = this.route.snapshot.queryParamMap.get('token');
@@ -34,7 +36,7 @@ export class ResetPasswordComponent implements OnInit{
   onSumbit(){
     const token: string | null = this.route.snapshot.queryParamMap.get('token');
     if (!token) {
-      this.errorMessage = "Aucun token fourni.";
+      this.errorMessage = this.translate.instant('auth.resetPassword.errorNoToken');
       return;
     }
     if(this.password !== this.confirmPassword){
@@ -45,10 +47,10 @@ export class ResetPasswordComponent implements OnInit{
     }
     this.securityService.changePassword(token, this.password).subscribe({
       next: () => {
-        this.successMessage = "Changement de mot de passe réussi";
+        this.successMessage = this.translate.instant('auth.resetPassword.successMessage');
       },
       error: () => {
-        this.errorMessage = "Session invalade, faite une nouvelle demande";
+        this.errorMessage = this.translate.instant('auth.resetPassword.errorInvalidSession');
       },
     })
   }

@@ -1,0 +1,226 @@
+@import "tailwindcss";
+
+@layer components {
+  .md-editor {
+    display: flex;
+    flex-direction: column;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg, 0.75rem);
+    background: var(--surface-1);
+    overflow: hidden;
+  }
+
+  /* --- Onglets (mobile) --- */
+  .md-tabs {
+    display: flex;
+    gap: 0.25rem;
+    padding: 0.35rem;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface-2);
+  }
+
+  .md-tab {
+    flex: 1 1 0;
+    min-height: 44px;
+    padding: 0.4rem 0.75rem;
+    border: 1px solid transparent;
+    border-radius: var(--radius-md, 0.5rem);
+    background: transparent;
+    color: var(--ink-muted, var(--ink));
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .md-tab.is-active {
+    background: var(--surface-1);
+    border-color: var(--border);
+    color: var(--ink);
+  }
+
+  .md-tab:focus-visible,
+  .md-tool:focus-visible,
+  .md-template-btn:focus-visible {
+    outline: 3px solid var(--sun-deep);
+    outline-offset: 2px;
+  }
+
+  /* --- Disposition --- */
+  .md-split {
+    display: block;
+  }
+
+  .md-panel {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  .md-panel[hidden] {
+    display: none;
+  }
+
+  /* --- Barre d'outils --- */
+  .md-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.2rem;
+    padding: 0.4rem;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface-2);
+  }
+
+  .md-tool {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 0.5rem;
+    border: 1px solid transparent;
+    border-radius: var(--radius-md, 0.5rem);
+    background: transparent;
+    color: var(--ink);
+    font-family: var(--font-mono);
+    font-size: 0.9rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background-color var(--duration-base, 0.15s) var(--ease-out, ease);
+  }
+
+  .md-tool:hover {
+    background: var(--surface-1);
+    border-color: var(--border);
+  }
+
+  /* --- Textarea --- */
+  .md-textarea {
+    width: 100%;
+    border: 0;
+    padding: 0.85rem;
+    background: var(--surface-1);
+    color: var(--ink);
+    font-family: var(--font-mono);
+    font-size: 0.92rem;
+    line-height: 1.6;
+    resize: vertical;
+  }
+
+  .md-textarea:focus-visible {
+    outline: 3px solid var(--sun-deep);
+    outline-offset: -3px;
+  }
+
+  /* --- Pied : aide + compteur --- */
+  .md-foot {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.5rem 0.75rem;
+    border-top: 1px solid var(--border);
+    background: var(--surface-2);
+  }
+
+  .md-help summary {
+    cursor: pointer;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--accent-strong);
+  }
+
+  .md-cheatsheet {
+    margin: 0.5rem 0 0;
+    padding-left: 1.1rem;
+    display: grid;
+    gap: 0.2rem;
+    font-size: 0.82rem;
+    color: var(--ink-muted, var(--ink));
+  }
+
+  .md-cheatsheet code {
+    font-family: var(--font-mono);
+  }
+
+  .md-templates {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin-top: 0.6rem;
+  }
+
+  .md-template-btn {
+    min-height: 36px;
+    padding: 0.3rem 0.7rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-pill);
+    background: var(--surface-1);
+    color: var(--ink);
+    font-size: 0.82rem;
+    cursor: pointer;
+  }
+
+  .md-template-btn:hover {
+    border-color: var(--accent-strong);
+  }
+
+  .md-count {
+    flex: 0 0 auto;
+    font-size: 0.8rem;
+    color: var(--ink-muted, var(--ink));
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  /* --- Aperçu --- */
+  .md-panel-preview {
+    padding: 0.75rem;
+    border-top: 1px solid var(--border);
+  }
+
+  .md-panel-label {
+    display: block;
+    margin-bottom: 0.4rem;
+    font-size: 0.78rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--ink-muted, var(--ink));
+  }
+
+  .md-preview {
+    min-height: 6rem;
+  }
+
+  .md-preview-empty {
+    color: var(--ink-muted, var(--ink));
+    font-style: italic;
+  }
+
+  /* --- Côte-à-côte ≥ 48rem --- */
+  @media (min-width: 48rem) {
+    .md-tabs {
+      display: none;
+    }
+
+    .md-split {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+    }
+
+    /* On force l'affichage des deux panneaux quel que soit le `mode()`. */
+    .md-panel[hidden] {
+      display: flex;
+    }
+
+    .md-panel-preview {
+      border-top: 0;
+      border-left: 1px solid var(--border);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .md-tool {
+      transition: none;
+    }
+  }
+}

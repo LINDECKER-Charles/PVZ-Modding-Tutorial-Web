@@ -3,7 +3,7 @@
   [class.is-hidden]="isOpen"
   type="button"
   (click)="toggleMenu()"
-  [attr.aria-label]="isOpen ? 'Fermer le menu admin' : 'Ouvrir le menu admin'"
+  [attr.aria-label]="(isOpen ? 'admin.nav.closeMenu' : 'admin.nav.openMenu') | translate"
   [attr.aria-expanded]="isOpen"
 >
   <span aria-hidden="true">☰</span>
@@ -15,7 +15,7 @@
     class="admin-overlay lg:hidden"
     type="button"
     (click)="closeMenu()"
-    aria-label="Fermer le menu"
+    [attr.aria-label]="'admin.nav.closeMenu' | translate"
   ></button>
 }
 
@@ -23,21 +23,21 @@
   <div class="sidebar-brand">
     <span class="brand-mark" aria-hidden="true">A</span>
     <div class="brand-text">
-      <p class="brand-eyebrow">Back-office</p>
+      <p class="brand-eyebrow">{{ 'admin.nav.backOffice' | translate }}</p>
       <p class="brand-title">{{ appName }}</p>
     </div>
     <button
       class="sidebar-close lg:hidden"
       type="button"
       (click)="closeMenu()"
-      aria-label="Fermer le menu"
+      [attr.aria-label]="'admin.nav.closeMenu' | translate"
     >
       ✕
     </button>
   </div>
 
-  <nav class="sidebar-nav" aria-label="Navigation admin">
-    <p class="nav-section">Navigation</p>
+  <nav class="sidebar-nav" [attr.aria-label]="'admin.nav.ariaLabel' | translate">
+    <p class="nav-section">{{ 'admin.nav.navigationSection' | translate }}</p>
 
     <button
       type="button"
@@ -46,7 +46,7 @@
       (click)="navigateTo('/admin/general')"
     >
       <span class="nav-icon" aria-hidden="true">▦</span>
-      <span class="nav-label">Vue générale</span>
+      <span class="nav-label">{{ 'admin.nav.generalView' | translate }}</span>
     </button>
 
     <button
@@ -56,7 +56,7 @@
       (click)="navigateTo('/admin/users')"
     >
       <span class="nav-icon" aria-hidden="true">◉</span>
-      <span class="nav-label">Gestion utilisateurs</span>
+      <span class="nav-label">{{ 'admin.nav.userManagement' | translate }}</span>
     </button>
 
     <button
@@ -66,12 +66,22 @@
       (click)="navigateTo('/admin/audit-logs')"
     >
       <span class="nav-icon" aria-hidden="true">◎</span>
-      <span class="nav-label">Journal d'audit</span>
+      <span class="nav-label">{{ 'admin.nav.auditLog' | translate }}</span>
+    </button>
+
+    <button
+      type="button"
+      class="nav-item"
+      [class.is-active]="isActive('/admin/dev-test')"
+      (click)="navigateTo('/admin/dev-test')"
+    >
+      <span class="nav-icon" aria-hidden="true">◆</span>
+      <span class="nav-label">{{ 'admin.nav.devTest' | translate }}</span>
     </button>
   </nav>
 
   <div class="sidebar-footer">
-    <p class="sidebar-footer-label">Session active</p>
+    <p class="sidebar-footer-label">{{ 'admin.nav.activeSession' | translate }}</p>
     <p class="sidebar-footer-value">{{ appName }} staff</p>
   </div>
 </aside>

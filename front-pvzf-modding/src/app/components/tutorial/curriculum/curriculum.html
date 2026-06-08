@@ -1,0 +1,106 @@
+<section class="curriculum">
+  <header class="curriculum-head">
+    <div>
+      <h1 class="curriculum-title">{{ 'tutorial.curriculum.title' | translate }}</h1>
+      <p class="curriculum-sub">{{ 'tutorial.curriculum.subtitle' | translate }}</p>
+    </div>
+
+    @if (isModder()) {
+      <a class="btn btn-primary" routerLink="/tutorial/module/new">{{ 'tutorial.curriculum.newModule' | translate }}</a>
+    }
+  </header>
+
+  <div class="curriculum-toolbar">
+    <label class="field">
+      <span>{{ 'tutorial.curriculum.languageLabel' | translate }}</span>
+      <select [value]="language()" (change)="onLanguageChange($event)" [disabled]="allLanguages()">
+        @for (lang of languages; track lang.value) {
+          <option [value]="lang.value">{{ lang.label }}</option>
+        }
+      </select>
+    </label>
+
+    <label class="check">
+      <input type="checkbox" [checked]="allLanguages()" (change)="toggleAllLanguages()" />
+      <span>{{ 'forum.allLanguages' | translate }}</span>
+    </label>
+
+    @if (isModder()) {
+      <label class="check">
+        <input type="checkbox" [checked]="includeDrafts()" (change)="toggleDrafts()" />
+        <span>{{ 'tutorial.curriculum.showDrafts' | translate }}</span>
+      </label>
+
+      <button type="button" class="btn btn-ghost reorder-toggle" (click)="toggleReorder()">
+        {{ (reorderMode() ? 'tutorial.curriculum.reorderDone' : 'tutorial.curriculum.reorderStart') | translate }}
+      </button>
+    }
+  </div>
+
+  @if (loading()) {
+    <p class="curriculum-state">{{ 'tutorial.curriculum.loading' | translate }}</p>
+  } @else if (hasError()) {
+    <p class="curriculum-state curriculum-error">{{ 'tutorial.curriculum.error' | translate }}</p>
+  } @else if (isEmpty()) {
+    <p class="curriculum-state">{{ 'tutorial.curriculum.empty' | translate }}</p>
+  } @else {
+    <ol class="module-list" cdkDropList (cdkDropListDropped)="dropModule($event)">
+      @for (module of modules(); track module.slug; let i = $index) {
+        <li class="module-card" cdkDrag [cdkDragDisabled]="!reorderMode()">
+          <div class="module-head">
+            <div class="module-heading">
+              @if (reorderMode()) {
+                <button type="button" class="drag-handle" cdkDragHandle [attr.aria-label]="'tutorial.curriculum.moveModule' | translate">⠿</button>
+              }
+              <span class="module-index">{{ i + 1 }}</span>
+              <div>
+                <h2 class="module-name">
+                  {{ module.title }}
+                  @if (module.status !== 'published') {
+                    <span class="badge badge-draft">{{ (module.status === 'draft' ? 'tutorial.curriculum.statusDraft' : 'tutorial.curriculum.statusArchived') | translate }}</span>
+                  }
+                </h2>
+                @if (module.summary) {
+                  <p class="module-summary">{{ module.summary }}</p>
+                }
+              </div>
+            </div>
+
+            @if (isModder()) {
+              <div class="module-actions">
+                <a class="btn btn-ghost" [routerLink]="['/tutorial/module', module.slug, 'edit']">{{ 'tutorial.curriculum.edit' | translate }}</a>
+                <a class="btn btn-ghost" [routerLink]="['/tutorial/module', module.id, 'lecon', 'new']">{{ 'tutorial.curriculum.newLesson' | translate }}</a>
+              </div>
+            }
+          </div>
+
+          @if (module.lessons.length > 0) {
+            <ol class="lesson-list" cdkDropList (cdkDropListDropped)="dropLesson($event, module.id)">
+              @for (lesson of module.lessons; track lesson.slug; let j = $index) {
+                <li class="lesson-row" cdkDrag [cdkDragDisabled]="!reorderMode()">
+                  @if (reorderMode()) {
+                    <button type="button" class="drag-handle" cdkDragHandle [attr.aria-label]="'tutorial.curriculum.moveLesson' | translate">⠿</button>
+                  }
+                  <a class="lesson-link" [routerLink]="['/tutorial/lecon', lesson.slug]">
+                    <span class="lesson-num">{{ i + 1 }}.{{ j + 1 }}</span>
+                    <span class="lesson-title">{{ lesson.title }}</span>
+                  </a>
+                  <span class="lesson-meta">
+                    @if (lesson.status !== 'published') {
+                      <span class="badge badge-draft">{{ 'tutorial.curriculum.statusDraft' | translate }}</span>
+                    }
+                    @if (lesson.readingMinutes) {
+                      <span class="lesson-time">{{ 'tutorial.curriculum.readingMinutes' | translate:{ count: lesson.readingMinutes } }}</span>
+                    }
+                  </span>
+                </li>
+              }
+            </ol>
+          } @else {
+            <p class="lesson-empty">{{ 'tutorial.curriculum.noLessons' | translate }}</p>
+          }
+        </li>
+      }
+    </ol>
+  }
+</section>

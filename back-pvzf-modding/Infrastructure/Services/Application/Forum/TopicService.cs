@@ -4,9 +4,11 @@ using BoilerplateJWT.API_Layer.Dtos.Users;
 using BoilerplateJWT.Domain.Authorization;
 using BoilerplateJWT.Domain.Entities.Forum;
 using BoilerplateJWT.Infrastructure.Data;
+using BoilerplateJWT.Infrastructure.Services.Application.I18n;
 using BoilerplateJWT.Infrastructure.Services.Application.Users;
 using BoilerplateJWT.Infrastructure.Services.External.Logger;
 using BoilerplateJWT.Infrastructure.Services.External.Notification;
+using BoilerplateJWT.Infrastructure.Services.Security.Auth;
 using Microsoft.EntityFrameworkCore;
 
 namespace BoilerplateJWT.Infrastructure.Services.Application.Forum
@@ -33,17 +35,35 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Forum
         private readonly ISlugService _slugService;
         private readonly INotificationService _notificationService;
         private readonly IAuditLogger _auditLogger;
+        private readonly ILanguageResolver _languageResolver;
+        private readonly IHttpContextAccessor _httpContextAccessor;
 
         public TopicService(
             AppDbContext context,
             ISlugService slugService,
             INotificationService notificationService,
-            IAuditLogger auditLogger)
+            IAuditLogger auditLogger,
+            ILanguageResolver languageResolver,
+            IHttpContextAccessor httpContextAccessor)
         {
             _context = context;
             _slugService = slugService;
             _notificationService = notificationService;
             _auditLogger = auditLogger;
+            _languageResolver = languageResolver;
+            _httpContextAccessor = httpContextAccessor;
+        }
+
+        /// <summary>
+        /// Langue de l'appelant : claim <c>lang</c> si authentifié, sinon Accept-Language
+        /// résolu, sinon repli. Sert de filtre par défaut sur la liste des topics.
+        /// </summary>
+        private string CallerLanguage()
+        {
+            HttpContext? ctx = _httpContextAccessor.HttpContext;
+            string? langClaim = ctx?.User?.FindFirst(JwtService.LangClaim)?.Value;
+            string acceptLanguage = ctx?.Request.Headers.AcceptLanguage.ToString() ?? string.Empty;
+            return _languageResolver.Resolve(null, langClaim, acceptLanguage);
         }
 
         public async Task<ServiceResult<string>> Create(int actorId, string? actorRole, CreateTopicRequest req)
@@ -67,6 +87,11 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Forum
 
             string slug = await _slugService.GenerateUniqueTopicSlugAsync(title);
 
+            // Langue du contenu : valeur fournie si supportée, sinon préférence de l'auteur,
+            // sinon repli. Jamais null. Toujours validée contre la whitelist (cf. spec §5.4).
+            string language = SupportedLanguages.Canonical(req.Language)
+                ?? await ResolveAuthorLanguage(actorId);
+
             Topic topic = new()
             {
                 Slug = slug,
@@ -75,6 +100,7 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Forum
                 Status = req.Publish ? TopicStatus.Published : TopicStatus.Draft,
                 BodyMarkdown = body,
                 Excerpt = excerpt,
+                Language = language,
                 AuthorId = actorId,
                 CategoryId = req.CategoryId,
                 CreatedAt = DateTime.UtcNow
@@ -128,6 +154,8 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Forum
             topic.Excerpt = normalizedExcerpt;
             if (req.CategoryId.HasValue)
                 topic.CategoryId = req.CategoryId;
+            if (SupportedLanguages.Canonical(req.Language) is { } updatedLanguage)
+                topic.Language = updatedLanguage;
 
             if (req.Snippets != null)
             {
@@ -172,7 +200,7 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Forum
             return ServiceResult.Ok("Topic supprimé.");
         }
 
-        public async Task<TopicDetail?> GetBySlug(string slug, int? currentUserId)
+        public async Task<TopicDetail?> GetBySlug(string slug, int? currentUserId, string? currentRole)
         {
             if (string.IsNullOrWhiteSpace(slug))
                 return null;
@@ -186,7 +214,16 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Forum
                 .Include(t => t.Reactions)
                 .FirstOrDefaultAsync(t => t.Slug == slug);
 
-            if (topic == null || topic.Status != TopicStatus.Published)
+            if (topic == null)
+                return null;
+
+            // Brouillon / archivé : visible uniquement par l'auteur ou un modérateur ADMIN+.
+            bool canSeeUnpublished =
+                currentUserId.HasValue &&
+                (topic.AuthorId == currentUserId.Value ||
+                 Roles.Rank(currentRole) >= Roles.Rank(Roles.Admin));
+
+            if (topic.Status != TopicStatus.Published && !canSeeUnpublished)
                 return null;
 
             return new TopicDetail(
@@ -209,14 +246,26 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Forum
                 topic.IsLocked,
                 topic.AcceptedAnswerId,
                 topic.CreatedAt,
-                topic.UpdatedAt);
+                topic.UpdatedAt,
+                topic.Language);
         }
 
         public async Task<PagedResult<TopicListItem>> List(TopicQuery query, int? currentUserId)
         {
-            IQueryable<Topic> q = _context.Topics
-                .AsNoTracking()
-                .Where(t => t.Status == TopicStatus.Published);
+            IQueryable<Topic> q = _context.Topics.AsNoTracking();
+
+            // « Mes sujets » : l'auteur authentifié peut lister ses brouillons/archivés.
+            // Sinon (anonyme ou Mine=false), comportement public inchangé : Published only.
+            if (query.Mine && currentUserId.HasValue)
+            {
+                q = q.Where(t => t.AuthorId == currentUserId.Value);
+                if (query.Status.HasValue)
+                    q = q.Where(t => t.Status == query.Status.Value);
+            }
+            else
+            {
+                q = q.Where(t => t.Status == TopicStatus.Published);
+            }
 
             if (query.Type.HasValue)
                 q = q.Where(t => t.Type == query.Type.Value);
@@ -229,6 +278,15 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Forum
 
             if (!string.IsNullOrWhiteSpace(query.Author))
                 q = q.Where(t => t.Author.Slug == query.Author);
+
+            // Filtre par langue : AllLanguages=true le désactive. Sinon, langue explicite
+            // (si supportée) ou, à défaut, langue de l'appelant (claim/Accept-Language).
+            // Une langue explicite non supportée retombe sur la langue de l'appelant.
+            if (!query.AllLanguages)
+            {
+                string filterLang = SupportedLanguages.Canonical(query.Language) ?? CallerLanguage();
+                q = q.Where(t => t.Language == filterLang);
+            }
 
             if (!string.IsNullOrWhiteSpace(query.Search))
             {
@@ -268,7 +326,8 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Forum
                     t.IsPinned,
                     t.IsLocked,
                     t.AcceptedAnswerId != null,
-                    t.CreatedAt))
+                    t.CreatedAt,
+                    t.Language))
                 .ToListAsync();
 
             return new PagedResult<TopicListItem>(items, total, limit, offset);
@@ -376,6 +435,16 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Forum
 
         private static bool CanMutate(int authorId, int actorId, string? actorRole) =>
             authorId == actorId || Roles.Rank(actorRole) >= Roles.Rank(Roles.Admin);
+
+        /// <summary>Préférence de langue de l'auteur, repli sur Default si absente/invalide.</summary>
+        private async Task<string> ResolveAuthorLanguage(int authorId)
+        {
+            string? pref = await _context.Users
+                .Where(u => u.Id == authorId)
+                .Select(u => u.PreferredLanguage)
+                .FirstOrDefaultAsync();
+            return SupportedLanguages.Canonical(pref) ?? SupportedLanguages.Default;
+        }
 
         private static string? ValidateContent(
             string title,

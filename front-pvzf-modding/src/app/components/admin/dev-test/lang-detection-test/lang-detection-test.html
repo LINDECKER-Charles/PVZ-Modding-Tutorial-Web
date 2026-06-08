@@ -1,0 +1,95 @@
+<div class="ldt">
+
+  <!-- Langue d'interface effective -->
+  <div class="ldt-row ldt-row-highlight">
+    <span class="ldt-label">{{ 'admin.devTest.langModule.currentUi' | translate }}</span>
+    <span class="ldt-value">
+      <strong>{{ current() }}</strong>
+      <span class="ldt-native">{{ nativeName(current()) }}</span>
+    </span>
+  </div>
+
+  <!-- Résolution serveur -->
+  <div class="ldt-row">
+    <span class="ldt-label">{{ 'admin.devTest.langModule.serverDetected' | translate }}</span>
+    <span class="ldt-value">
+      @if (serverLoading()) {
+        <span class="ldt-muted">{{ 'common.loading' | translate }}</span>
+      } @else if (serverError()) {
+        <span class="ldt-error">{{ 'admin.devTest.langModule.serverError' | translate }}</span>
+      } @else {
+        <strong>{{ serverDetected() }}</strong>
+        <button type="button" class="ldt-btn-mini" (click)="refreshServer()">
+          {{ 'common.retry' | translate }}
+        </button>
+      }
+    </span>
+  </div>
+  <p class="ldt-hint">{{ 'admin.devTest.langModule.serverHint' | translate }}</p>
+
+  <!-- Navigateur -->
+  <div class="ldt-row">
+    <span class="ldt-label">navigator.languages</span>
+    <span class="ldt-value ldt-mono">{{ navigatorLanguages().join(', ') || '—' }}</span>
+  </div>
+  <div class="ldt-row">
+    <span class="ldt-label">{{ 'admin.devTest.langModule.navigatorMatch' | translate }}</span>
+    <span class="ldt-value"><strong>{{ navigatorMatch() }}</strong></span>
+  </div>
+
+  <!-- Stockage local -->
+  <div class="ldt-row">
+    <span class="ldt-label">localStorage.lang</span>
+    <span class="ldt-value ldt-mono">{{ storedLang() ?? '—' }}</span>
+  </div>
+  <div class="ldt-row">
+    <span class="ldt-label">{{ 'admin.devTest.langModule.explicitChoice' | translate }}</span>
+    <span class="ldt-value">{{ (explicitChoice() ? 'admin.devTest.langModule.yes' : 'admin.devTest.langModule.no') | translate }}</span>
+  </div>
+
+  <!-- Simulateur navigator.languages -->
+  <div class="ldt-sim">
+    <label class="ldt-sim-label" for="ldt-sim-input">
+      {{ 'admin.devTest.langModule.simulatorLabel' | translate }}
+    </label>
+    <input
+      id="ldt-sim-input"
+      type="text"
+      class="ldt-input"
+      [value]="customInput()"
+      (input)="onCustomInput($event)"
+      spellcheck="false"
+      autocomplete="off"
+    />
+    <p class="ldt-sim-result">
+      {{ 'admin.devTest.langModule.simulatorResult' | translate }}
+      <strong>{{ customResult() }}</strong>
+    </p>
+    <p class="ldt-hint">{{ 'admin.devTest.langModule.simulatorHint' | translate }}</p>
+  </div>
+
+  <!-- Bascule rapide -->
+  <div class="ldt-switch">
+    <p class="ldt-sim-label">{{ 'admin.devTest.langModule.switchLabel' | translate }}</p>
+    <div class="ldt-switch-grid">
+      @for (code of supported; track code) {
+        <button
+          type="button"
+          class="ldt-lang-btn"
+          [class.is-active]="current() === code"
+          (click)="switchTo(code)"
+        >
+          <span class="ldt-lang-code">{{ code }}</span>
+          <span class="ldt-lang-native">{{ nativeName(code) }}</span>
+        </button>
+      }
+    </div>
+  </div>
+
+  <!-- Langues exposées par l'API -->
+  <div class="ldt-row">
+    <span class="ldt-label">{{ 'admin.devTest.langModule.apiLanguages' | translate }}</span>
+    <span class="ldt-value ldt-mono">{{ apiLanguages().length }} — {{ apiLanguages().length ? '/api/i18n/languages' : '—' }}</span>
+  </div>
+
+</div>

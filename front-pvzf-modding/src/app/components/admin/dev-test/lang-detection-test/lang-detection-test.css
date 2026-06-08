@@ -1,0 +1,129 @@
+@import "tailwindcss";
+
+:host {
+  display: block;
+}
+
+.ldt {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.ldt-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.5rem 0.65rem;
+  border: 1px solid var(--border, rgba(0, 0, 0, 0.1));
+  border-radius: var(--radius-md, 8px);
+  background: var(--surface-1, transparent);
+}
+
+.ldt-row-highlight {
+  background: var(--accent-soft, rgba(0, 0, 0, 0.04));
+  border-color: var(--accent, currentColor);
+}
+
+.ldt-label {
+  color: var(--ink-muted, currentColor);
+  font-size: 0.85rem;
+}
+
+.ldt-value {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  text-align: right;
+  color: var(--ink-strong, currentColor);
+}
+
+.ldt-native {
+  color: var(--ink-muted, currentColor);
+  font-size: 0.85rem;
+}
+
+.ldt-mono {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.82rem;
+}
+
+.ldt-muted { color: var(--ink-muted, currentColor); }
+.ldt-error { color: #d4453b; }
+
+.ldt-hint {
+  margin: -0.2rem 0 0.2rem;
+  font-size: 0.78rem;
+  color: var(--ink-muted, currentColor);
+}
+
+.ldt-btn-mini {
+  font-size: 0.75rem;
+  padding: 0.15rem 0.5rem;
+  border: 1px solid var(--border, rgba(0, 0, 0, 0.15));
+  border-radius: 999px;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+.ldt-btn-mini:hover { border-color: var(--accent, currentColor); }
+
+.ldt-sim, .ldt-switch {
+  margin-top: 0.4rem;
+  padding-top: 0.7rem;
+  border-top: 1px dashed var(--divider, rgba(0, 0, 0, 0.12));
+}
+
+.ldt-sim-label {
+  display: block;
+  font-size: 0.85rem;
+  font-weight: 600;
+  margin-bottom: 0.4rem;
+  color: var(--ink-strong, currentColor);
+}
+
+.ldt-input {
+  width: 100%;
+  padding: 0.45rem 0.6rem;
+  border: 1px solid var(--border, rgba(0, 0, 0, 0.15));
+  border-radius: var(--radius-md, 8px);
+  background: var(--surface-1, transparent);
+  color: inherit;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.85rem;
+}
+.ldt-input:focus-visible { outline: 2px solid var(--accent, currentColor); outline-offset: 1px; }
+
+.ldt-sim-result {
+  margin: 0.5rem 0 0;
+  font-size: 0.9rem;
+}
+
+.ldt-switch-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr));
+  gap: 0.5rem;
+}
+
+.ldt-lang-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.1rem;
+  padding: 0.45rem 0.6rem;
+  border: 1px solid var(--border, rgba(0, 0, 0, 0.15));
+  border-radius: var(--radius-md, 8px);
+  background: var(--surface-1, transparent);
+  color: inherit;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+.ldt-lang-btn:hover { border-color: var(--accent, currentColor); }
+.ldt-lang-btn.is-active {
+  border-color: var(--accent, currentColor);
+  background: var(--accent-soft, rgba(0, 0, 0, 0.05));
+}
+
+.ldt-lang-code { font-weight: 600; font-size: 0.85rem; }
+.ldt-lang-native { font-size: 0.78rem; color: var(--ink-muted, currentColor); }

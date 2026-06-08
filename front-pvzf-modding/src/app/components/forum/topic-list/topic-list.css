@@ -323,10 +323,14 @@
     gap: 0.75rem;
   }
 
+  /*
+   * Rechargement : on neutralise les interactions sans estomper la liste.
+   * Un opacity bas laissait transparaître le fond clair (parchment) en thème
+   * light, produisant un « flash blanc » à chaque changement de filtre. Le
+   * feedback de chargement est déjà porté par le spinner de la meta-bar.
+   */
   .topic-list.is-refreshing {
-    opacity: 0.5;
     pointer-events: none;
-    transition: opacity var(--duration-base) var(--ease-out);
   }
 
   .topic-row {

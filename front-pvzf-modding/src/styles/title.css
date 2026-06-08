@@ -53,6 +53,8 @@
   .eyebrow {
     display: inline-flex;
     align-items: center;
+    align-self: flex-start;
+    width: fit-content;
     gap: 0.5ch;
     font-family: var(--font-head);
     font-size: 0.78rem;

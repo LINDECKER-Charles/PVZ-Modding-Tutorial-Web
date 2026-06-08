@@ -90,7 +90,10 @@ namespace BoilerplateJWT.API_Layer.Controllers.Admin
             return Ok(new { message = "Profil mis à jour avec succès." });
         }
 
-        [Authorize(Roles = Roles.SuperAdmin)]
+        // Assoupli depuis SuperAdmin -> AdminPolicy pour permettre à un ADMIN
+        // d'attribuer/retirer MODDER (cf. docs/tutorial-system.md §2.1). L'escalade
+        // est verrouillée par les gardes de rang ci-dessous.
+        [Authorize(Roles = Roles.AdminPolicy)]
         [HttpPatch("{userEmail}/role")]
         public async Task<IActionResult> PatchUserRole([FromBody] UpdateUserRoleRequest request, string userEmail)
         {
@@ -113,6 +116,15 @@ namespace BoilerplateJWT.API_Layer.Controllers.Admin
 
             if (IsSelf(user))
                 return BadRequest(new { message = "Impossible de modifier son propre rôle." });
+
+            // Anti-escalade : on ne peut attribuer qu'un rôle strictement inférieur
+            // à son propre rang, ni agir sur une cible qu'on ne surclasse pas.
+            // Concrètement un ADMIN peut donner/retirer MODDER et USER, mais pas ADMIN.
+            string? actorRole = CurrentRole();
+            if (Roles.Rank(request.Role) >= Roles.Rank(actorRole))
+                return Forbid();
+            if (!Roles.CanActOn(actorRole, user.Role))
+                return Forbid();
 
             string previousRole = user.Role;
             user.Role = request.Role;

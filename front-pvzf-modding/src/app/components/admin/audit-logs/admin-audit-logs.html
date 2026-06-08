@@ -1,17 +1,17 @@
-<main class="logs-page" aria-labelledby="logs-title" appReveal="stagger">
+<main class="logs-page" [attr.aria-labelledby]="'logs-title'" appReveal="stagger">
   <section class="logs-hero">
     <div class="logs-hero-copy">
-      <p class="eyebrow">Audit</p>
-      <h1 id="logs-title">Journal des actions</h1>
+      <p class="eyebrow">{{ 'admin.auditLogs.eyebrow' | translate }}</p>
+      <h1 id="logs-title">{{ 'admin.auditLogs.title' | translate }}</h1>
       <p class="hero-lead">
-        {{ entries.length }} entrée(s) chargée(s){{ hasMore ? ' — plus disponibles' : '' }}.
+        {{ 'admin.auditLogs.entriesLoaded' | translate:{ count: entries.length } }}{{ hasMore ? (' — ' + ('admin.auditLogs.moreAvailable' | translate)) : '' }}
       </p>
     </div>
     <div class="logs-hero-meta">
       @if (userIdFilter != null) {
         <span class="meta-chip">
           <strong>user #{{ userIdFilter }}</strong>
-          <small>filtré</small>
+          <small>{{ 'admin.auditLogs.filtered' | translate }}</small>
         </span>
       }
     </div>
@@ -20,17 +20,17 @@
   <section class="logs-panel">
     <div class="filters">
       <label class="field">
-        <span class="field-label">User ID</span>
+        <span class="field-label">{{ 'admin.auditLogs.filterUserId' | translate }}</span>
         <input
           class="input-admin"
           type="number"
           min="1"
-          placeholder="Tous"
+          [placeholder]="'admin.auditLogs.filterUserIdPlaceholder' | translate"
           [(ngModel)]="userIdFilter"
         >
       </label>
       <label class="field">
-        <span class="field-label">Action</span>
+        <span class="field-label">{{ 'admin.auditLogs.filterAction' | translate }}</span>
         <input
           class="input-admin"
           type="text"
@@ -39,8 +39,8 @@
         >
       </label>
       <div class="field field-wide">
-        <span class="field-label">Méthodes</span>
-        <div class="method-chips" role="group" aria-label="Filtrer par méthode HTTP">
+        <span class="field-label">{{ 'admin.auditLogs.filterMethods' | translate }}</span>
+        <div class="method-chips" role="group" [attr.aria-label]="'admin.auditLogs.filterMethodsAriaLabel' | translate">
           @for (m of availableMethods; track m) {
             <button
               type="button"
@@ -56,7 +56,7 @@
         </div>
       </div>
       <label class="field">
-        <span class="field-label">Chemin</span>
+        <span class="field-label">{{ 'admin.auditLogs.filterPath' | translate }}</span>
         <input
           class="input-admin"
           type="text"
@@ -65,7 +65,7 @@
         >
       </label>
       <label class="field">
-        <span class="field-label">IP</span>
+        <span class="field-label">{{ 'admin.auditLogs.filterIp' | translate }}</span>
         <input
           class="input-admin"
           type="text"
@@ -74,7 +74,7 @@
         >
       </label>
       <label class="field">
-        <span class="field-label">Statut</span>
+        <span class="field-label">{{ 'admin.auditLogs.filterStatus' | translate }}</span>
         <input
           class="input-admin"
           type="number"
@@ -85,7 +85,7 @@
         >
       </label>
       <label class="field">
-        <span class="field-label">Depuis</span>
+        <span class="field-label">{{ 'admin.auditLogs.filterFrom' | translate }}</span>
         <input
           class="input-admin"
           type="datetime-local"
@@ -93,7 +93,7 @@
         >
       </label>
       <label class="field">
-        <span class="field-label">Jusqu'à</span>
+        <span class="field-label">{{ 'admin.auditLogs.filterTo' | translate }}</span>
         <input
           class="input-admin"
           type="datetime-local"
@@ -101,8 +101,8 @@
         >
       </label>
       <div class="filters-actions">
-        <button class="btn-primary btn-compact" type="button" (click)="search()">Rechercher</button>
-        <button class="btn-secondary btn-compact" type="button" (click)="resetFilters()">Réinitialiser</button>
+        <button class="btn-primary btn-compact" type="button" (click)="search()">{{ 'common.search' | translate }}</button>
+        <button class="btn-secondary btn-compact" type="button" (click)="resetFilters()">{{ 'admin.auditLogs.reset' | translate }}</button>
       </div>
     </div>
 
@@ -113,20 +113,20 @@
     @if (loading) {
       <div class="state-alert" aria-live="polite">
         <span class="spinner" aria-hidden="true"></span>
-        Chargement des journaux...
+        {{ 'admin.auditLogs.loading' | translate }}
       </div>
     }
 
     @if (!loading && entries.length) {
-      <div class="desktop-table" role="table" aria-label="Liste des actions">
+      <div class="desktop-table" role="table" [attr.aria-label]="'admin.auditLogs.tableAriaLabel' | translate">
         <article class="row row-head" role="row">
-          <span role="columnheader">Horodatage (UTC)</span>
-          <span role="columnheader">Action</span>
-          <span role="columnheader">User</span>
-          <span role="columnheader">Méthode</span>
-          <span role="columnheader">Chemin</span>
-          <span role="columnheader">Statut</span>
-          <span role="columnheader">IP</span>
+          <span role="columnheader">{{ 'admin.auditLogs.colTimestamp' | translate }}</span>
+          <span role="columnheader">{{ 'admin.auditLogs.colAction' | translate }}</span>
+          <span role="columnheader">{{ 'admin.auditLogs.colUser' | translate }}</span>
+          <span role="columnheader">{{ 'admin.auditLogs.colMethod' | translate }}</span>
+          <span role="columnheader">{{ 'admin.auditLogs.colPath' | translate }}</span>
+          <span role="columnheader">{{ 'admin.auditLogs.colStatus' | translate }}</span>
+          <span role="columnheader">{{ 'admin.auditLogs.colIp' | translate }}</span>
         </article>
         @for (e of entries; track $index) {
           <article class="row" role="row">
@@ -136,7 +136,7 @@
               @if (e.userId != null) {
                 #{{ e.userId }}
               } @else {
-                <em class="muted">anon</em>
+                <em class="muted">{{ 'admin.auditLogs.anon' | translate }}</em>
               }
             </span>
             <span class="method-badge" [attr.data-method]="e.method" role="cell">{{ e.method || '—' }}</span>
@@ -163,7 +163,7 @@
             <p class="log-card-footer">
               <span>{{ e.ts | date:'yyyy-MM-dd HH:mm:ss' : 'UTC' }}</span>
               <span>
-                @if (e.userId != null) { #{{ e.userId }} } @else { anon }
+                @if (e.userId != null) { #{{ e.userId }} } @else { {{ 'admin.auditLogs.anon' | translate }} }
                 · {{ e.ip || '—' }}
               </span>
             </p>
@@ -179,7 +179,7 @@
     @if (!loading && (entries.length || pageIndex > 0)) {
       <div class="pagination">
         <label class="page-size">
-          <span class="field-label">Par page</span>
+          <span class="field-label">{{ 'admin.auditLogs.perPage' | translate }}</span>
           <select
             class="input-admin select-admin"
             [(ngModel)]="pageSize"
@@ -198,16 +198,16 @@
             [disabled]="pageIndex === 0 || loading"
             (click)="previousPage()"
           >
-            ← Précédent
+            ← {{ 'admin.auditLogs.previous' | translate }}
           </button>
-          <span class="page-indicator">Page {{ pageIndex + 1 }}</span>
+          <span class="page-indicator">{{ 'admin.auditLogs.pageIndicator' | translate:{ page: pageIndex + 1 } }}</span>
           <button
             class="btn-secondary btn-compact"
             type="button"
             [disabled]="!hasMore || loading"
             (click)="nextPage()"
           >
-            Suivant →
+            {{ 'admin.auditLogs.next' | translate }} →
           </button>
         </div>
       </div>
@@ -215,8 +215,8 @@
 
     @if (!loading && !entries.length && pageIndex === 0) {
       <div class="empty-state">
-        <p class="empty-title">Aucune action trouvée</p>
-        <p class="empty-hint">Ajustez les filtres ou élargissez la plage de dates.</p>
+        <p class="empty-title">{{ 'admin.auditLogs.emptyTitle' | translate }}</p>
+        <p class="empty-hint">{{ 'admin.auditLogs.emptyHint' | translate }}</p>
       </div>
     }
   </section>

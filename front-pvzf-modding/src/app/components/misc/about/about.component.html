@@ -3,29 +3,29 @@
 
     <header>
       <h1 id="about-title" class="title-big">
-        À propos de <span>{{ appName }}</span>
+        {{ 'about.title' | translate:{ appName: appName } }}
       </h1>
     </header>
 
     <div class="divider"></div>
 
     <address aria-labelledby="contact-title" class="about-contact">
-      <h2 id="contact-title" class="contact-title">Contact</h2>
+      <h2 id="contact-title" class="contact-title">{{ 'about.contact.title' | translate }}</h2>
 
       <p>
-        <span>Développeur :</span>
+        <span>{{ 'about.contact.developerLabel' | translate }}</span>
         Charles Lindecker
       </p>
 
       <p>
-        <span>Email :</span>
+        <span>{{ 'about.contact.emailLabel' | translate }}</span>
         <a href="mailto:charles.lindecker@outlook.fr">
           charles.lindecker&#64;outlook.fr
         </a>
       </p>
 
       <p>
-        <span>GitHub :</span>
+        <span>{{ 'about.contact.githubLabel' | translate }}</span>
         <a
           href="https://github.com/LINDECKER-Charles"
           target="_blank"
@@ -38,7 +38,7 @@
 
     <footer class="about-footer">
       <a routerLink="/" class="btn-primary">
-        Retour à l’accueil
+        {{ 'about.backHome' | translate }}
       </a>
     </footer>
 

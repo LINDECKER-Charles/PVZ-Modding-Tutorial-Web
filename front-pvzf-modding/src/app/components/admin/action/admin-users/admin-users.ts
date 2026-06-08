@@ -5,6 +5,7 @@ import {FormsModule} from '@angular/forms';
 import {Subject, Subscription} from 'rxjs';
 import {debounceTime, distinctUntilChanged} from 'rxjs/operators';
 import {finalize} from 'rxjs/operators';
+import {TranslateModule, TranslateService} from '@ngx-translate/core';
 
 import {UserModel} from '../../../../models/user/user.model';
 import {AdminRequest} from '../../../../services/request/admin/admin-request';
@@ -15,7 +16,7 @@ type VerificationFilter = 'ALL' | 'VERIFIED' | 'UNVERIFIED';
 
 @Component({
   selector: 'app-admin-users',
-  imports: [CommonModule, RouterModule, FormsModule, RevealDirective],
+  imports: [CommonModule, RouterModule, FormsModule, TranslateModule, RevealDirective],
   templateUrl: './admin-users.html',
   styleUrl: './admin-users.css',
 })
@@ -36,6 +37,7 @@ export class AdminUsers implements OnInit, OnDestroy {
 
   private readonly platformId = inject(PLATFORM_ID);
   private readonly adminRequest = inject(AdminRequest);
+  private readonly translate = inject(TranslateService);
 
   private readonly searchInput$ = new Subject<string>();
   private searchSub?: Subscription;
@@ -128,7 +130,7 @@ export class AdminUsers implements OnInit, OnDestroy {
           }
         },
         error: () => {
-          this.error = 'Erreur lors du chargement des utilisateurs.';
+          this.error = this.translate.instant('admin.users.loadError');
         },
       });
   }

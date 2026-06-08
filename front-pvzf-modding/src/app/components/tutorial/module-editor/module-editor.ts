@@ -1,0 +1,169 @@
+import {
+  ChangeDetectionStrategy,
+  ChangeDetectorRef,
+  Component,
+  OnInit,
+  inject,
+  signal,
+} from '@angular/core';
+import {
+  FormBuilder,
+  FormControl,
+  FormGroup,
+  ReactiveFormsModule,
+  Validators,
+} from '@angular/forms';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { firstValueFrom } from 'rxjs';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
+
+import { ModuleService } from '../../../services/request/tutorial/module.service';
+import { AuthService } from '../../../services/request/auth.service';
+import { ToastService } from '../../../services/toaster/toast.service';
+import {
+  ContentStatus,
+  CreateModuleRequest,
+  ModuleDetail,
+  TUTORIAL_LANGUAGES,
+  UpdateModuleRequest,
+} from '../../../models/tutorial/tutorial.model';
+
+const TITLE_MIN = 3;
+const TITLE_MAX = 150;
+const SUMMARY_MAX = 500;
+
+@Component({
+  selector: 'app-tutorial-module-editor',
+  standalone: true,
+  imports: [ReactiveFormsModule, RouterLink, TranslateModule],
+  templateUrl: './module-editor.html',
+  styleUrl: './module-editor.css',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class ModuleEditorComponent implements OnInit {
+
+  private readonly fb = inject(FormBuilder);
+  private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
+  private readonly moduleService = inject(ModuleService);
+  protected readonly auth = inject(AuthService);
+  private readonly toaster = inject(ToastService);
+  private readonly cdr = inject(ChangeDetectorRef);
+  private readonly translate = inject(TranslateService);
+
+  public readonly TITLE_MIN = TITLE_MIN;
+  public readonly TITLE_MAX = TITLE_MAX;
+  public readonly SUMMARY_MAX = SUMMARY_MAX;
+  protected readonly languages = TUTORIAL_LANGUAGES;
+  protected readonly statuses: readonly { value: ContentStatus; labelKey: string }[] = [
+    { value: 'draft', labelKey: 'tutorial.moduleEditor.statusDraft' },
+    { value: 'published', labelKey: 'tutorial.moduleEditor.statusPublished' },
+    { value: 'archived', labelKey: 'tutorial.moduleEditor.statusArchived' },
+  ];
+
+  protected readonly loading = signal<boolean>(false);
+  protected readonly submitting = signal<boolean>(false);
+  protected readonly isEdit = signal<boolean>(false);
+
+  private editId: number | null = null;
+
+  protected readonly form: FormGroup = this.fb.group({
+    title: this.fb.control('', {
+      nonNullable: true,
+      validators: [Validators.required, Validators.minLength(TITLE_MIN), Validators.maxLength(TITLE_MAX)],
+    }),
+    summary: this.fb.control('', { nonNullable: true, validators: [Validators.maxLength(SUMMARY_MAX)] }),
+    language: this.fb.control('fr', { nonNullable: true }),
+    publish: this.fb.control(false, { nonNullable: true }),
+    status: this.fb.control<ContentStatus>('draft', { nonNullable: true }),
+  });
+
+  public get titleCtrl(): FormControl<string> {
+    return this.form.get('title') as FormControl<string>;
+  }
+
+  async ngOnInit(): Promise<void> {
+    const slug = this.route.snapshot.paramMap.get('slug');
+    if (!slug) return; // mode création
+
+    this.isEdit.set(true);
+    this.loading.set(true);
+    try {
+      const module = await firstValueFrom(this.moduleService.getBySlug(slug, true));
+      this.fillForm(module);
+    } catch (error: any) {
+      console.error(error);
+      this.toaster.error(error?.error?.message ?? this.translate.instant('tutorial.moduleEditor.errorNotFound'));
+      await this.router.navigate(['/tutorial']);
+    } finally {
+      this.loading.set(false);
+      this.cdr.markForCheck();
+    }
+  }
+
+  private fillForm(module: ModuleDetail): void {
+    this.editId = module.id;
+    this.form.patchValue({
+      title: module.title,
+      summary: module.summary ?? '',
+      language: module.language,
+      status: module.status,
+    });
+    this.form.get('language')?.disable(); // langue figée après création
+  }
+
+  protected async submit(): Promise<void> {
+    if (this.form.invalid || this.submitting()) {
+      this.form.markAllAsTouched();
+      return;
+    }
+
+    this.submitting.set(true);
+    const raw = this.form.getRawValue();
+
+    try {
+      if (this.isEdit() && this.editId != null) {
+        const req: UpdateModuleRequest = {
+          title: raw.title.trim(),
+          summary: raw.summary.trim() || undefined,
+          status: raw.status,
+        };
+        await firstValueFrom(this.moduleService.update(this.editId, req));
+        this.toaster.success(this.translate.instant('tutorial.moduleEditor.updated'));
+        await this.router.navigate(['/tutorial']);
+      } else {
+        const req: CreateModuleRequest = {
+          title: raw.title.trim(),
+          summary: raw.summary.trim() || undefined,
+          language: raw.language,
+          publish: raw.publish,
+        };
+        await firstValueFrom(this.moduleService.create(req));
+        this.toaster.success(this.translate.instant('tutorial.moduleEditor.created'));
+        await this.router.navigate(['/tutorial']);
+      }
+    } catch (error: any) {
+      console.error(error);
+      this.toaster.error(error?.error?.message ?? this.translate.instant('tutorial.moduleEditor.errorGeneric'));
+    } finally {
+      this.submitting.set(false);
+      this.cdr.markForCheck();
+    }
+  }
+
+  protected async remove(): Promise<void> {
+    if (this.editId == null || !this.auth.isAdminSignal()) return;
+    this.submitting.set(true);
+    try {
+      await firstValueFrom(this.moduleService.delete(this.editId));
+      this.toaster.success(this.translate.instant('tutorial.moduleEditor.deleted'));
+      await this.router.navigate(['/tutorial']);
+    } catch (error: any) {
+      console.error(error);
+      this.toaster.error(error?.error?.message ?? this.translate.instant('tutorial.moduleEditor.errorDelete'));
+    } finally {
+      this.submitting.set(false);
+      this.cdr.markForCheck();
+    }
+  }
+}

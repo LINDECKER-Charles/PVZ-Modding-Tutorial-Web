@@ -2,13 +2,14 @@ import { CommonModule } from '@angular/common';
 import {Component, inject, signal} from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { SecurityRequestService } from '../../../services/request/user/security-request.service';
 import { RevealDirective } from '../../../directives/reveal.directive';
 
 @Component({
   selector: 'app-forgot-password',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterModule, RevealDirective],
+  imports: [CommonModule, FormsModule, RouterModule, RevealDirective, TranslateModule],
   templateUrl: './forgot-password.component.html',
   styleUrl: './forgot-password.component.css'
 })
@@ -22,6 +23,7 @@ export class ForgotPasswordComponent {
   public isLoading: boolean = false;
 
   private securityService: SecurityRequestService = inject(SecurityRequestService);
+  private readonly translate = inject(TranslateService);
 
   public onSubmit(): void {
     this.isLoading = true;
@@ -31,12 +33,12 @@ export class ForgotPasswordComponent {
         console.log(response);
         this.cooldown.set(90);
         this.cooldownTick();
-        this.successMessage = "Le mail de réinitialisation a été envoyé !";
+        this.successMessage = this.translate.instant('auth.forgotPassword.successMessage');
         this.isLoading = false;
       },
       error: (error) => {
         console.error(error);
-        this.errorMessage = "Trop de tentative ! Ressayer plus tard.";
+        this.errorMessage = this.translate.instant('auth.forgotPassword.errorTooManyAttempts');
         this.cooldown.set(30);
         this.cooldownTick();
         this.isLoading = false;

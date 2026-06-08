@@ -1,0 +1,65 @@
+<section class="editor">
+  <nav class="editor-breadcrumb">
+    <a routerLink="/tutorial">{{ 'tutorial.lessonEditor.backToCurriculum' | translate }}</a>
+  </nav>
+
+  <h1 class="editor-title">{{ (isEdit() ? 'tutorial.lessonEditor.titleEdit' : 'tutorial.lessonEditor.titleNew') | translate }}</h1>
+
+  @if (loading()) {
+    <p class="editor-state">{{ 'common.loading' | translate }}</p>
+  } @else {
+    <form class="editor-form" [formGroup]="form" (ngSubmit)="submit()">
+      <label class="field">
+        <span>{{ 'tutorial.lessonEditor.fieldTitle' | translate }} <em>*</em></span>
+        <input type="text" formControlName="title" [maxlength]="TITLE_MAX" [placeholder]="'tutorial.lessonEditor.titlePlaceholder' | translate" />
+        @if (titleCtrl.touched && titleCtrl.invalid) {
+          <small class="field-error">{{ 'tutorial.lessonEditor.titleError' | translate:{ min: TITLE_MIN, max: TITLE_MAX } }}</small>
+        }
+      </label>
+
+      <label class="field">
+        <span>{{ 'tutorial.lessonEditor.fieldSummary' | translate }}</span>
+        <textarea formControlName="summary" rows="2" [maxlength]="SUMMARY_MAX"
+                  [placeholder]="'tutorial.lessonEditor.summaryPlaceholder' | translate"></textarea>
+      </label>
+
+      <div class="field">
+        <span>{{ 'tutorial.lessonEditor.fieldBody' | translate }} <em>*</em></span>
+        <app-markdown-editor [control]="bodyCtrl" [maxLength]="BODY_MAX" [rows]="18"
+                             [placeholder]="'tutorial.lessonEditor.bodyPlaceholder' | translate"></app-markdown-editor>
+        @if (bodyCtrl.touched && bodyCtrl.invalid) {
+          <small class="field-error">{{ 'tutorial.lessonEditor.bodyError' | translate:{ max: BODY_MAX } }}</small>
+        }
+      </div>
+
+      @if (!isEdit()) {
+        <label class="check">
+          <input type="checkbox" formControlName="publish" />
+          <span>{{ 'tutorial.lessonEditor.publishNow' | translate }}</span>
+        </label>
+      } @else {
+        <label class="field">
+          <span>{{ 'tutorial.lessonEditor.fieldStatus' | translate }}</span>
+          <select formControlName="status">
+            @for (s of statuses; track s.value) {
+              <option [value]="s.value">{{ s.labelKey | translate }}</option>
+            }
+          </select>
+        </label>
+      }
+
+      <div class="editor-actions">
+        <button class="btn btn-primary" type="submit" [disabled]="submitting()">
+          {{ (isEdit() ? 'common.save' : 'tutorial.lessonEditor.create') | translate }}
+        </button>
+        <a class="btn btn-ghost" routerLink="/tutorial">{{ 'common.cancel' | translate }}</a>
+
+        @if (isEdit() && auth.isAdminSignal()) {
+          <button class="btn btn-danger" type="button" [disabled]="submitting()" (click)="remove()">
+            {{ 'tutorial.lessonEditor.delete' | translate }}
+          </button>
+        }
+      </div>
+    </form>
+  }
+</section>

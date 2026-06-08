@@ -1,384 +1,265 @@
-# Section Tutoriel (cursus structuré) + rôle MODDER — Spécification d'implémentation
+# Système Tutoriel — Spécification complète (cursus, blocs préconçus, i18n)
 
-> Cible : backend `back-pvzf-modding` (ASP.NET Core, .NET 10, EF Core + PostgreSQL) + front Angular.
-> Complète : [`docs/forum-system.md`](./forum-system.md) (rôle MODDER, `CodeSnippet`, slugs) et [`docs/i18n-system.md`](./i18n-system.md) (langue du contenu).
-> Statut : conception (MVP). Dernière maj : 2026-06-08.
-
----
-
-## 1. Objectif et périmètre
-
-Deux espaces **distincts et complémentaires** cohabitent sur le site :
-
-| | **Forum** | **Tutoriel** (cette doc) |
-|---|---|---|
-| Nature | Discussions, questions, tutos « informels » | **Cursus officiel structuré** |
-| Structure | Topics à plat (type `question` / `tutorial`) | Cursus unique → **Modules** → **Mini-cours** |
-| Qui écrit | Tous (questions) / MODDER+ (topic type tuto) | **MODDER+ uniquement** |
-| Interaction | Commentaires + réactions | Lecture (discussion renvoyée au forum) |
-
-> **Décision actée** : on **garde** le type `tutorial` du forum (tutos communautaires rapides, postés comme topics) **en plus** de cette section structurée. Le forum sert l'informel et le social ; la section Tutoriel sert le **contenu pédagogique de référence**, organisé et ordonné. Les deux s'appuient sur le même rôle MODDER.
-
-**Hiérarchie retenue** : un **cursus global unique** (pas d'entité « cursus » : les modules de premier niveau **sont** le cursus) →
-
-```
-Cursus (implicite, global)
-└── Module  (ordonné)            ex: « 1. Prise en main », « 2. Scripting Lua »
-    └── Lesson / Mini-cours (ordonné)   ex: « 1.1 Installer l'environnement »
-        └── corps Markdown + extraits de code
-```
-
-**MVP** : contenu en **Markdown** (avec blocs de code ```), mêmes règles de rendu/sécurité que le forum. Les extras (extraits `CodeSnippet` structurés, suivi de progression, quiz…) sont listés en §10 comme évolutions.
+> Cible : `back-pvzf-modding` (ASP.NET Core, EF Core + PostgreSQL) + `front-pvzf-modding` (Angular 20, signals, `@angular/cdk`, `@ngx-translate`).
+> Source de vérité du **module Tutoriel**. Remplace la note conceptuelle initiale et consolide : [`forum-tutorial-fixes-v2.md`](./forum-tutorial-fixes-v2.md) (blocs), [`i18n-system.md`](./i18n-system.md) (langue), [`charte-graphique.md`](./charte-graphique.md) (DA), [`assets-a-generer.md`](./assets-a-generer.md) (assets).
+> Statut : conception (MVP → cible). Dernière maj : 2026-06-08.
 
 ---
 
-## 2. Rôle MODDER et son attribution
+## 1. Objectif & facteur différenciant
 
-Le rôle `MODDER` est défini dans [`forum-system.md` §2.1](./forum-system.md) (rang 2, entre `USER` et `ADMIN`, policies `ModderPolicy` / `AdminPolicy`). Rappel du rang :
+La section **Tutoriel** est le **cœur pédagogique** du site : un cursus officiel, structuré, écrit par les modeurs. Ce qui doit la rendre **unique**, ce n'est pas « du Markdown de plus », c'est une **bibliothèque de blocs préconçus** que l'auteur assemble et réutilise **à foison** — blocs astuce, danger, idée, objectifs, étapes, code, vidéo… chacun habillé de la DA *PvZ Fusion* (mascotte, icônes, couleurs). L'auteur **compose** un mini-cours comme on empile des sachets de graines, plutôt que de mettre en page à la main.
 
-```
-BANNED(0) < USER(1) < MODDER(2) < ADMIN(3) < SUPER_ADMIN(4)
-```
+Trois principes :
 
-### 2.1 « Seuls les administrateurs donnent le rôle MODDER »
+1. **Composition par blocs** — un mini-cours = une **suite ordonnée de blocs** réarrangeables en drag-and-drop.
+2. **Blocs préconçus réutilisables** — une **palette** de blocs sémantiques prêts à l'emploi (cf. §5), tout en gardant **le Markdown classique** comme corps de chaque bloc.
+3. **DA cohérente** — chaque type de bloc porte une **mascotte/icône** et une couleur de la charte ; le rendu est immédiatement reconnaissable et lisible.
 
-L'endpoint actuel `PATCH /api/admin/{userEmail}/role` (`AdminController.PatchUserRole`) est restreint à **`[Authorize(Roles = Roles.SuperAdmin)]`**. Pour permettre à un **ADMIN** d'attribuer `MODDER`, on **assouplit** cet endpoint sans ouvrir d'escalade :
+---
 
-- passer l'attribut à **`[Authorize(Roles = Roles.AdminPolicy)]`** (ADMIN + SUPER_ADMIN) ;
-- ajouter un garde **`CanActOn`** : un acteur ne peut attribuer/retirer qu'un rôle **strictement inférieur** à son propre rang, **et** ne peut agir que sur une cible qu'il surclasse. Concrètement un ADMIN peut donner/retirer `MODDER` et `USER`, mais **pas** `ADMIN` ni `SUPER_ADMIN` ;
-- conserver les protections existantes : `SUPER_ADMIN` non assignable via l'API, cible `SUPER_ADMIN` intouchable, interdiction de modifier son propre rôle.
+## 2. Navigation
 
-```csharp
-[Authorize(Roles = Roles.AdminPolicy)]   // était SuperAdmin
-[HttpPatch("{userEmail}/role")]
-public async Task<IActionResult> PatchUserRole([FromBody] UpdateUserRoleRequest request, string userEmail)
-{
-    if (!Roles.IsValid(request.Role))
-        return BadRequest(new { message = "Rôle invalide." });
+**Décision : « Tutoriel » passe AVANT « Forum »** dans la barre de navigation (le tutoriel est la vitrine du site ; le forum est l'espace communautaire secondaire).
 
-    if (request.Role == Roles.SuperAdmin)
-        return BadRequest(new { message = "Le rôle SUPER_ADMIN ne peut être assigné via l'API." });
+À corriger dans `front-pvzf-modding/src/app/components/misc/nav-bar/nav-bar.component.html` :
 
-    string normalized = EmailNormalizer.Normalize(userEmail) ?? string.Empty;
-    User? user = await _context.Users.FirstOrDefaultAsync(u => u.Email == normalized);
-    if (user == null) return NotFound(new { message = "Utilisateur introuvable" });
+- **Desktop** (`nav-desktop > ul.nav-menu`) : aujourd'hui l'ordre est `Accueil · Forum · Tutoriel` → le passer à **`Accueil · Tutoriel · Forum`** (inverser les deux `<li>`).
+- **Mobile (drawer)** : le lien **Tutoriel est actuellement absent** du `drawer-nav` → **l'ajouter**, et avant le lien Forum, pour rester cohérent.
+- Clés i18n déjà présentes (`nav.tutorial`, `nav.forum`).
+- Routes : préfixées par la langue pour le SEO (cf. §9) → `…/tutorial`, `…/forum`.
 
-    if (user.Role == Roles.SuperAdmin) return Forbid();
-    if (IsSelf(user)) return BadRequest(new { message = "Impossible de modifier son propre rôle." });
+---
 
-    // NOUVEAU : pas d'attribution d'un rôle >= à son propre rang, ni d'action sur une cible non surclassée.
-    string? actor = CurrentRole();
-    if (Roles.Rank(request.Role) >= Roles.Rank(actor)) return Forbid();
-    if (!Roles.CanActOn(actor, user.Role)) return Forbid();
+## 3. Rôle MODDER (rappel)
 
-    string previousRole = user.Role;
-    user.Role = request.Role;
-    await _context.SaveChangesAsync();
+Écriture/contribution réservées à **MODDER+**, rôle attribué **par un administrateur** (`PATCH /api/admin/{email}/role` assoupli en `AdminPolicy` + garde `CanActOn`, cf. la version détaillée plus bas dans l'historique de cette doc et `forum-system.md §2`). Rang : `BANNED(0) < USER(1) < MODDER(2) < ADMIN(3) < SUPER_ADMIN(4)`.
 
-    await _auditLogger.LogAsync("ADMIN_ROLE_CHANGED", CurrentUserId(),
-        $"Role of {user.Email} changed from {previousRole} to {user.Role}");
-    return Ok(new { message = "Rôle mis à jour.", role = user.Role });
-}
-```
-
-> Attribuer le rôle = `PATCH /api/admin/{email}/role` avec `{ "role": "MODDER" }`. Le retrait = repasser `USER`. Côté front : action « Promouvoir modeur » dans le panneau admin de gestion des utilisateurs.
-
-### 2.2 Matrice d'autorisation de la section Tutoriel
-
-| Action | USER | MODDER | ADMIN+ |
+| Action Tutoriel | USER | MODDER | ADMIN+ |
 |---|:--:|:--:|:--:|
-| Lire modules / mini-cours **publiés** | ✅ (public) | ✅ | ✅ |
-| Voir les brouillons (`Draft`) | ❌ | ✅ (les siens + tous) | ✅ |
-| Créer / éditer un module | ❌ | ✅ | ✅ |
-| Créer / éditer un mini-cours | ❌ | ✅ | ✅ |
-| Réordonner modules / mini-cours | ❌ | ✅ | ✅ |
-| Publier / dépublier | ❌ | ✅ | ✅ |
+| Lire modules / mini-cours **publiés** | ✅ public | ✅ | ✅ |
+| Voir les brouillons | ❌ | ✅ | ✅ |
+| Créer/éditer module & mini-cours, **gérer les blocs**, réordonner, publier | ❌ | ✅ | ✅ |
 | **Supprimer** un module / mini-cours | ❌ | ❌ | ✅ |
 
-Justification : MODDER **contribue** (création, édition, organisation, publication) ; la **suppression** (destructive, perte de contenu communautaire) est réservée à ADMIN+. Lecture publique limitée au statut `Published`.
+---
+
+## 4. Hiérarchie
+
+```
+Cursus global (implicite, par langue)
+└── Module (ordonné)                 « 1. Prise en main », « 2. Scripting Lua »
+    └── Lesson / Mini-cours (ordonné) « 1.1 Installer l'environnement »
+        └── ContentBlock[] (ordonnés) ← blocs Markdown / Code / Vidéo / préconçus
+```
+
+`Module` et `Lesson` existent déjà (entités, services, contrôleurs, composants `curriculum` / `lesson-detail` / `lesson-editor` / `module-editor`). **L'évolution majeure** de cette doc : remplacer le champ unique `Lesson.BodyMarkdown` par une **collection de `ContentBlock`**.
 
 ---
 
-## 3. Modèle de données
+## 5. Contenu en blocs — le système préconçu
 
-Nouveau dossier `Domain/Entities/Tutorial/`. Conventions identiques à l'existant (`[Key] int Id`, `[MaxLength]`, `CreatedAt = UtcNow`, enums `snake_case` via `SnakeCaseLowerEnumConverter`, slugs uniques indexés, langue de contenu façon i18n).
+### 5.1 Types de blocs
 
-### 3.1 Vue d'ensemble
+Trois **types techniques** ; les blocs « préconçus » sont des blocs **Markdown** porteurs d'une **variante** (callout) qui choisit l'habillage. Le corps reste du **Markdown classique** dans tous les cas.
 
-```
-Module 1───* Lesson
-  │            │
-  └─ Author (User)   └─ Author (User)
-  └─ Language        └─ (langue héritée du module)
-  └─ TranslationGroupId? (lie les versions traduites d'un module)
-```
+| Type | Rôle | Champs |
+|---|---|---|
+| `markdown` | Prose libre **ou** bloc préconçu (callout) selon `Variant` | `Markdown`, `Variant?`, `Heading?` |
+| `code` | Extrait de code structuré (réutilise le rendu du forum) | `Language`, `FileName?`, `Code` |
+| `video` | Vidéo intégrée (provider sûr) | `VideoUrl`, `VideoProvider`, `VideoTitle?` |
 
-### 3.2 Enums
+### 5.2 Catalogue des blocs préconçus (la palette de l'auteur)
+
+Chaque variante = une mascotte/icône PvZ + une couleur de la charte + un gabarit de départ. ✅ = asset déjà présent dans `public/assets/pvzf/` ; 🆕 = à générer (cf. `assets-a-generer.md`).
+
+| `Variant` | Nom UI | Mascotte / icône | Couleur (token charte) | Usage |
+|---|---|---|---|---|
+| *(aucune)* | Texte | — | `--ink` / `--parchment` | Prose Markdown normale |
+| `objective` | Objectifs | `panneau.png` ✅ | `--leaf` | « Ce que tu vas apprendre » (début de cours) |
+| `prerequisites` | Prérequis | `silver-lock.png` ✅ | `--leaf-deep` | À avoir avant de commencer |
+| `steps` | Étapes | `arrow.png` ✅ | `--sun` | Marche à suivre numérotée |
+| `tip` | Astuce / Pro-tip | `mascotte-protips.png` ✅ | `--gold-fusion` sur `--sun-glow` | Conseil de pro, raccourci |
+| `idea` | Idée | `mascotte-thinking.png` ✅ | `--sun` | Piste, alternative à explorer |
+| `note` | Note / Info | `book.png` ✅ | `--parchment-deep` | Info de référence, aparté |
+| `warning` | Attention | `mascotte-warning.png` ✅ | `--sun-deep` | Point de vigilance |
+| `danger` | Piège / Erreur | `goodzombies.png` ✅ (ou mascotte « error » 🆕) | `--danger` | Erreur fréquente — « don't let the zombies eat your brains » |
+| `example` | Exemple | `bubble.png` ✅ | `--cream` | Cas concret illustré |
+| `lore` | Almanach / Anecdote | `parchemin.png` ✅ (police `Caveat`) | `--parchment` | Anecdote lore PvZ, citation |
+| `success` | Récap / Bravo | `gold-badge.png` ✅ (+ mascotte « cheer » 🆕) | `--leaf-bright` | Récapitulatif, « Fused! On to the next one. » |
+
+> **Assets à générer (🆕)** : variantes de mascotte « réussite/cheer » et « erreur/inquiète » (déjà prévues en `assets-a-generer.md` #7, expressions). En attendant, replis sur `gold-badge.png` et `goodzombies.png`.
+
+> **Extensibilité** : `Variant` est stocké en **chaîne** validée contre un **catalogue** (`CalloutVariants`) côté back, **miroir** côté front (palette + mapping icône). Ajouter une variante = enrichir le catalogue (front+back), **sans migration**.
+
+### 5.3 Rendu d'un bloc préconçu
+
+Un callout = encart contouré (charte §7.1) : pastille ronde avec la mascotte/icône à gauche, `Heading` optionnel en titre, corps Markdown sanitizé en dessous, liseré + fond à la couleur de la variante. Le `success`/`tip` peuvent afficher la **mascotte pleine** (≈64–96px) plutôt qu'une simple icône, pour le côté vivant.
+
+---
+
+## 6. Modèle de données
+
+Nouveau `Domain/Entities/Tutorial/ContentBlock.cs`.
 
 ```csharp
-// Domain/Entities/Tutorial/TutorialEnums.cs
-public enum ContentStatus { Draft, Published, Archived }
-```
+public enum BlockType { Markdown, Code, Video }
 
-(`Archived` = retiré de l'affichage public sans suppression.)
-
-### 3.3 `Module`
-
-Élément de premier niveau du cursus (le cursus global = la liste ordonnée des modules publiés).
-
-```csharp
-public class Module
+public class ContentBlock
 {
     [Key] public int Id { get; set; }
 
-    [Required, MaxLength(80)]  public required string Slug { get; set; }   // unique
-    [Required, MaxLength(150)] public required string Title { get; set; }
-    [MaxLength(500)]           public string? Summary { get; set; }        // description courte (markdown léger)
+    public int    LessonId { get; set; }
+    public Lesson Lesson   { get; set; } = null!;
 
-    [Required] public int Order { get; set; } = 0;                          // ordre dans le cursus
-    [Required] public ContentStatus Status { get; set; } = ContentStatus.Draft;
+    [Required] public int Order { get; set; }
+    [Required] public BlockType Type { get; set; }
 
-    // i18n : langue du module (cf. i18n-system.md). Les mini-cours en héritent.
-    [Required, MaxLength(10)] public required string Language { get; set; }
-    public Guid? TranslationGroupId { get; set; }   // partagé entre versions traduites d'un même module
+    // markdown / callout
+    public string?  Markdown { get; set; }
+    [MaxLength(24)]  public string? Variant { get; set; }   // null = prose ; sinon catalogue callout
+    [MaxLength(160)] public string? Heading { get; set; }
 
-    public int  AuthorId { get; set; }
-    public User Author   { get; set; } = null!;
+    // code
+    [MaxLength(30)]  public string? Language { get; set; }
+    [MaxLength(120)] public string? FileName { get; set; }
+    public string?  Code { get; set; }
 
-    [Required] public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
-    public DateTime? UpdatedAt { get; set; }
-
-    public ICollection<Lesson> Lessons { get; set; } = new List<Lesson>();
+    // video
+    [MaxLength(500)] public string? VideoUrl      { get; set; }
+    [MaxLength(20)]  public string? VideoProvider { get; set; }  // "youtube" | "vimeo"
+    [MaxLength(160)] public string? VideoTitle    { get; set; }
 }
 ```
 
-### 3.4 `Lesson` (mini-cours)
+**EF (`AppDbContext`)** : `DbSet<ContentBlock>` ; FK `LessonId` **cascade** ; `Type` en `snake_case` (`SnakeCaseLowerEnumConverter<BlockType>`) ; index `(LessonId, Order)`.
 
-L'unité pédagogique = un article. Corps Markdown (MVP), enrichissable.
+**Migration `AddLessonContentBlocks`** :
+1. créer la table ;
+2. **transférer** l'existant : pour chaque `Lesson` avec `BodyMarkdown` non vide → un `ContentBlock { Type=markdown, Order=0, Markdown=BodyMarkdown }` ;
+3. `Lesson.BodyMarkdown` devient **déprécié** (gardé en lecture pour compat, retiré dans une 2ᵉ migration une fois la donnée transférée et le front basculé).
+
+`Lesson.ReadingMinutes` se recalcule à partir de la concaténation des blocs `markdown`/`code`.
+
+---
+
+## 7. DTOs (`API Layer/Dtos/Tutorial/`)
 
 ```csharp
-public class Lesson
-{
-    [Key] public int Id { get; set; }
+public record ContentBlockDto(
+    int Id, int Order, BlockType Type,
+    string? Markdown, string? Variant, string? Heading,
+    string? Language, string? FileName, string? Code,
+    string? VideoUrl, string? VideoProvider, string? VideoTitle);
 
-    public int    ModuleId { get; set; }
-    public Module Module   { get; set; } = null!;
+public record ContentBlockInput(
+    int Order, BlockType Type,
+    string? Markdown, string? Variant, string? Heading,
+    string? Language, string? FileName, string? Code,
+    string? VideoUrl, string? VideoTitle);   // provider dérivé/validé serveur
 
-    [Required, MaxLength(90)]  public required string Slug { get; set; }    // unique
-    [Required, MaxLength(160)] public required string Title { get; set; }
-    [MaxLength(300)]           public string? Summary { get; set; }
-
-    [Required] public required string BodyMarkdown { get; set; }            // colonne text
-    [Required] public int Order { get; set; } = 0;                          // ordre dans le module
-    [Required] public ContentStatus Status { get; set; } = ContentStatus.Draft;
-
-    // Durée de lecture estimée (min), calculée à l'enregistrement (optionnel, utile UX).
-    public int? ReadingMinutes { get; set; }
-
-    public int  AuthorId { get; set; }
-    public User Author   { get; set; } = null!;
-
-    [Required] public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
-    public DateTime? UpdatedAt { get; set; }
-}
+// LessonDetail gagne : IReadOnlyList<ContentBlockDto> Blocks (remplace BodyMarkdown)
+// UpdateLessonRequest / CreateLessonRequest gagnent : IReadOnlyList<ContentBlockInput> Blocks
 ```
 
-> **Langue** : la `Lesson` hérite de `Module.Language` (pas de champ propre) — un module FR ne contient que des mini-cours FR. La traduction d'un module entier passe par un autre `Module` lié via `TranslationGroupId`.
-
-> **Extraits de code structurés** : pour le MVP, le code vit dans le `BodyMarkdown` (blocs ``` avec langage). Si on veut plus tard la même entité `CodeSnippet` que le forum, la rendre **polymorphe** (`TopicId?` / `LessonId?` + check constraint, façon `Reaction`) plutôt que de dupliquer la table. Voir §10.
-
-### 3.5 Configuration EF (`AppDbContext.OnModelCreating`)
-
-```csharp
-public DbSet<Module> Modules { get; set; }
-public DbSet<Lesson> Lessons { get; set; }
-```
-
-```csharp
-// Slugs uniques
-modelBuilder.Entity<Module>().HasIndex(m => m.Slug).IsUnique();
-modelBuilder.Entity<Lesson>().HasIndex(l => l.Slug).IsUnique();
-
-// Enum snake_case
-modelBuilder.Entity<Module>().Property(m => m.Status)
-    .HasConversion(new SnakeCaseLowerEnumConverter<ContentStatus>()).HasMaxLength(20);
-modelBuilder.Entity<Lesson>().Property(l => l.Status)
-    .HasConversion(new SnakeCaseLowerEnumConverter<ContentStatus>()).HasMaxLength(20);
-
-// Module -> auteur
-modelBuilder.Entity<Module>()
-    .HasOne(m => m.Author).WithMany()
-    .HasForeignKey(m => m.AuthorId)
-    .OnDelete(DeleteBehavior.Restrict);   // on ne perd pas le cursus si un auteur part
-
-// Lesson -> module (cascade) + auteur (restrict)
-modelBuilder.Entity<Lesson>()
-    .HasOne(l => l.Module).WithMany(m => m.Lessons)
-    .HasForeignKey(l => l.ModuleId)
-    .OnDelete(DeleteBehavior.Cascade);
-modelBuilder.Entity<Lesson>()
-    .HasOne(l => l.Author).WithMany()
-    .HasForeignKey(l => l.AuthorId)
-    .OnDelete(DeleteBehavior.Restrict);
-
-// Index de listing (cursus par langue, ordonné, publié)
-modelBuilder.Entity<Module>().HasIndex(m => new { m.Language, m.Status, m.Order });
-modelBuilder.Entity<Lesson>().HasIndex(l => new { l.ModuleId, l.Status, l.Order });
-```
-
-> `OnDelete(Restrict)` sur les auteurs : aujourd'hui un compte est supprimé en cascade (cf. `AppDbContext` actuel). Pour le contenu de référence, on **préfère bloquer/anonymiser** la suppression d'un compte auteur plutôt que d'effacer des mini-cours. Voir le point ouvert « suppression de compte » de `forum-system.md §11` — à harmoniser (rendre `AuthorId` nullable + `SetNull` est l'option recommandée).
-
-### 3.6 Migration
-
-```bash
-dotnet ef migrations add AddTutorialSystem
-dotnet ef database update
-```
+Front (`tutorial.model.ts`) : ajouter `ContentBlock` (+ `blocks` sur `LessonDetail`, `CreateLessonRequest`, `UpdateLessonRequest`), et une constante **`CALLOUT_VARIANTS`** (variante → libellé i18n + chemin d'icône) miroir du catalogue back.
 
 ---
 
-## 4. DTOs (records) — `API Layer/Dtos/Tutorial/`
+## 8. Services & endpoints
 
-```csharp
-// Entrées
-public record CreateModuleRequest(string Title, string? Summary, string? Language, bool Publish);
-public record UpdateModuleRequest(string? Title, string? Summary, ContentStatus? Status);
+`LessonService` / `LessonController` existants, étendus :
 
-public record CreateLessonRequest(string Title, string? Summary, string BodyMarkdown, bool Publish);
-public record UpdateLessonRequest(string? Title, string? Summary, string? BodyMarkdown, ContentStatus? Status);
+- **Sauvegarde atomique des blocs** (calque le pattern des snippets de `TopicService`) : `Create`/`Update` reçoivent la **liste ordonnée complète** de `Blocks` ; le service `RemoveRange` les anciens et reconstruit dans une transaction. Le drag-and-drop n'a qu'à renvoyer le nouvel ordre au `save`.
+- **Validation par bloc** :
+  - `markdown` : corps non vide (≤ ~50 000 car.) ; `Variant` ∈ `CalloutVariants` (ou null) ;
+  - `code` : `Language` ∈ whitelist (alignée sur `TopicService.AllowedLanguages` **et** les grammaires Prism importées par `MarkdownService`) ; code non vide ;
+  - `video` : `VideoUrl` parsable et **provider en allowlist** (YouTube/Vimeo) → `VideoProvider` + ID extraits côté serveur ;
+  - nb de blocs raisonnable (ex. ≤ 100).
+- **Réordonnancement** : couvert par la sauvegarde atomique ; endpoint granulaire `POST /api/tutorial/lessons/{id}/blocks/reorder` optionnel.
 
-public record ReorderRequest(IReadOnlyList<int> OrderedIds);   // modules ou lessons d'un module
+Endpoints inchangés par ailleurs (cf. tableau ci-dessous), lecture publique limitée à `Published` (sauf MODDER+ avec `?includeDrafts=true`), filtrage par langue (cf. §9).
 
-// Sorties
-public record ModuleListItem(
-    int Id, string Slug, string Title, string? Summary, int Order,
-    string Language, int LessonCount, ContentStatus Status);
+| Méthode | Route | Rôle |
+|---|---|---|
+| GET | `/{lang}/api?…` → `api/tutorial/modules` (liste, cursus publié) | public |
+| GET | `api/tutorial/modules/{slug}` (module + mini-cours) | public |
+| GET | `api/tutorial/lessons/{slug}` (mini-cours + **blocks** + prev/next) | public |
+| POST/PATCH | `api/tutorial/modules[/{id}]`, `api/tutorial/modules/{id}/lessons`, `api/tutorial/lessons/{id}` | MODDER+ |
+| POST | `…/reorder` (modules, lessons, blocks) | MODDER+ |
+| DELETE | `api/tutorial/modules/{id}`, `api/tutorial/lessons/{id}` | ADMIN+ |
 
-public record ModuleDetail(
-    int Id, string Slug, string Title, string? Summary, int Order, string Language,
-    ContentStatus Status, UserPreview Author, DateTime CreatedAt, DateTime? UpdatedAt,
-    IReadOnlyList<LessonListItem> Lessons);
-
-public record LessonListItem(
-    int Id, string Slug, string Title, string? Summary, int Order,
-    int? ReadingMinutes, ContentStatus Status);
-
-public record LessonDetail(
-    int Id, string Slug, int ModuleId, string ModuleSlug, string Title, string? Summary,
-    string BodyMarkdown, int Order, int? ReadingMinutes, ContentStatus Status,
-    string Language, UserPreview Author, DateTime CreatedAt, DateTime? UpdatedAt,
-    LessonNav? Previous, LessonNav? Next);     // navigation cours précédent/suivant
-
-public record LessonNav(string Slug, string Title);
-
-public record TutorialQuery(string? Language = null, bool AllLanguages = false, bool IncludeDrafts = false);
-```
-
-`UserPreview` réutilisé depuis `Dtos/Users`. Style de réponse identique au boilerplate (`Ok(new { message, data })`).
+> Les routes **API** restent sous `/api/...` ; c'est le **routage front (URLs visibles)** qui est préfixé par la langue (§9).
 
 ---
 
-## 5. Services — `Infrastructure/Services/Application/Tutorial/`
+## 9. i18n & langue dans l'URL (SEO) — décision
 
-Renvoient `ServiceResult` (commandes) ou DTO/`PagedResult<T>` (requêtes), cf. convention `forum-system.md §5.1` (ajout recommandé d'un `ServiceResult<T>` pour renvoyer l'objet créé).
+**Décision (était un point ouvert) : les URLs publiques sont préfixées par la langue**, car le contenu doit être **indexé** par langue.
 
-- **`IModuleService`** : `Create`, `Update`, `Delete` (ADMIN+), `Reorder`, `Publish/Unpublish`, `GetBySlug`, `ListCurriculum(lang)`.
-- **`ILessonService`** : `Create(moduleId, …)`, `Update`, `Delete` (ADMIN+), `Reorder(moduleId, …)`, `Publish/Unpublish`, `GetBySlug` (+ calcul prev/next dans le module), `ReadingMinutes`.
+- Schéma : `/{lang}/tutorial/...`, `/{lang}/tutorial/lecon/{slug}`, `/{lang}/forum/...` avec `lang ∈ {zh-Hans,en,es,fr,vi,ja,ko,uk}`.
+- **Routage Angular** : segment `:lang` en tête (route parent qui valide la langue et configure `@ngx-translate` + filtre de contenu), ou `LocalizeRouter`. La langue de l'URL devient la **priorité n°1** de la chaîne de résolution (`i18n-system.md §3.1`), avant le cookie/compte/`Accept-Language`.
+- **SEO** :
+  - balises **`<link rel="alternate" hreflang="…">`** pour chaque langue d'une même page (+ `x-default`), et **`<link rel="canonical">`** par URL localisée ;
+  - **`<html lang="…">`** mis à jour dynamiquement ;
+  - **sitemap.xml par langue** (le `sitemap.service.ts` existant doit émettre une entrée par couple page×langue, avec les `hreflang`) ;
+  - SSR déjà en place → le HTML localisé est servi au crawler.
+- **Contenu** : la langue de l'URL pilote le **filtre des modules/mini-cours** (un `/fr/tutorial` ne liste que le cursus FR). `Module.Language` + `TranslationGroupId` (versions traduites) déjà prévus.
+- **Redirections** : `/` (sans langue) → redirige vers la langue résolue ; une URL dans une langue sans contenu → bandeau « pas encore traduit, voici la version EN » plutôt que page vide.
 
-Règles clés dans les services :
-- contrôle de rôle : création/édition/réordonnancement ⇒ rang ≥ `MODDER` ; suppression ⇒ rang ≥ `ADMIN` ;
-- slug : réutiliser `SlugService.Normalize` + génération unique (généraliser `ISlugService` pour les tables `Modules`/`Lessons`, cf. `forum-system.md §5.2`) ;
-- langue : `Module.Language` = valeur fournie si supportée (`SupportedLanguages.IsSupported`), sinon `PreferredLanguage` de l'auteur ; `Lesson` hérite ;
-- `Order` : à la création, `max(Order)+1` dans le scope (cursus pour module, module pour lesson) ; `Reorder` réécrit les positions en une transaction ;
-- `ReadingMinutes` : estimation simple (`nbMots / 200`) calculée à l'enregistrement.
-
-```csharp
-// Garde de rôle réutilisable (ex.)
-if (Roles.Rank(actorRole) < Roles.Rank(Roles.Modder))
-    return ServiceResult.Fail("Réservé aux modeurs.");
-```
+> À répercuter dans `i18n-system.md` (chaîne de résolution + section SEO) — fait dans la mise à jour associée.
 
 ---
 
-## 6. Controllers & endpoints — `API Layer/Controllers/Tutorial/`
+## 10. Éditeur de mini-cours (palette + drag-and-drop)
 
-Attributs habituels : `[ApiController]`, `[Route("api/[controller]")]`, `[RateLimit(n, minutes)]`, `[Authorize(...)]`. `userId`/`role`/`slug` lus dans les claims comme `UserController`.
+`lesson-editor`, refondu autour des blocs :
 
-**`ModuleController`** — `api/tutorial/modules`
+- **Palette de blocs** (le différenciateur) : barre/menu listant **tous les blocs préconçus** (§5.2) avec leur mascotte/icône ; un clic insère le bloc pré-rempli (gabarit + variante). Regroupée par familles (Structure : objectifs/prérequis/étapes · Pédagogie : astuce/idée/note/exemple · Alerte : attention/danger · Média : code/vidéo · Lore).
+- **Liste de blocs réordonnable** : `@angular/cdk/drag-drop` (déjà installé) — `cdkDropList` + `cdkDrag`, poignée `cdkDragHandle` (icône `cursor`/`arrow`). En plus du glisser-déposer, **boutons Monter/Descendre** par bloc (`aria-label`) et région `aria-live` annonçant « Bloc déplacé en position N » (le DnD souris seul n'est pas accessible).
+- **Édition par bloc** selon le type :
+  - markdown/callout → réutiliser le composant partagé **`markdown-editor`** (barre d'outils + Écrire/Aperçu) + sélecteur de **variante** + champ `Heading` ;
+  - code → mêmes champs que les snippets du forum ;
+  - vidéo → champ URL + aperçu de l'embed.
+- **Aperçu live** du mini-cours complet (rendu réel des callouts).
+- Actions : brouillon/publier, durée de lecture auto, langue (héritée du module).
 
-| Méthode | Route | Auth | RateLimit | Rôle |
-|---|---|---|---|---|
-| GET | `/api/tutorial/modules` | public | `120, 1` | — (cursus publié, filtré langue) |
-| GET | `/api/tutorial/modules/{slug}` | public | `120, 1` | — (module + ses mini-cours) |
-| POST | `/api/tutorial/modules` | `[Authorize(Roles = ModderPolicy)]` | `20, 1` | MODDER+ |
-| PATCH | `/api/tutorial/modules/{id}` | `[Authorize(Roles = ModderPolicy)]` | `30, 1` | MODDER+ |
-| POST | `/api/tutorial/modules/reorder` | `[Authorize(Roles = ModderPolicy)]` | `20, 1` | MODDER+ |
-| DELETE | `/api/tutorial/modules/{id}` | `[Authorize(Roles = AdminPolicy)]` | `10, 1` | ADMIN+ |
-
-**`LessonController`** — `api/tutorial/lessons` (+ création nichée sous le module)
-
-| Méthode | Route | Auth | RateLimit | Rôle |
-|---|---|---|---|---|
-| GET | `/api/tutorial/lessons/{slug}` | public | `120, 1` | — (mini-cours publié + prev/next) |
-| POST | `/api/tutorial/modules/{moduleId}/lessons` | `[Authorize(Roles = ModderPolicy)]` | `20, 1` | MODDER+ |
-| PATCH | `/api/tutorial/lessons/{id}` | `[Authorize(Roles = ModderPolicy)]` | `30, 1` | MODDER+ |
-| POST | `/api/tutorial/modules/{moduleId}/lessons/reorder` | `[Authorize(Roles = ModderPolicy)]` | `20, 1` | MODDER+ |
-| DELETE | `/api/tutorial/lessons/{id}` | `[Authorize(Roles = AdminPolicy)]` | `10, 1` | ADMIN+ |
-
-Notes :
-- les routes GET publiques ne renvoient que le statut `Published`, **sauf** si l'appelant est MODDER+ et passe `?includeDrafts=true` (prévisualisation) ;
-- la langue de filtrage du cursus suit la même logique que le forum (cf. `i18n-system.md §5.4`) : défaut = langue de l'appelant, `?allLanguages=true` pour tout voir ;
-- `[Authorize(Roles = ModderPolicy)]` suffit comme première barrière ; le service revalide le rang (le claim peut avoir ≤ 5 min de retard).
+> Le **même DnD** s'applique aux extraits de code (le forum a déjà `CodeSnippet.Order`). Le composant de liste réordonnable peut être mutualisé.
 
 ---
 
-## 7. i18n
+## 11. Rendu & sécurité
 
-- `Module.Language` filtre le cursus par langue (un FR voit le cursus FR). Réutilise `SupportedLanguages` et le `LanguageResolver` de `i18n-system.md`.
-- `TranslationGroupId` relie les versions traduites d'un module → le front propose « ce module en : FR · EN · ES ».
-- Si aucun module publié dans la langue de l'utilisateur : afficher un bandeau + repli sur `en` plutôt qu'une page vide (cf. points ouverts i18n).
-- Les libellés d'**interface** de la section (« Module », « Mini-cours », « Précédent/Suivant »…) passent par les clés JSON front (`tutorial.*`), pas en dur.
-
----
-
-## 8. Sécurité & rendu (Markdown)
-
-Identique au forum (cf. `forum-system.md §6`) : on **stocke le Markdown brut**, le rendu + la sanitization (DOMPurify) + la coloration syntaxique se font **côté Angular** ; l'API reste « Markdown in / Markdown out ». Validations serveur : `Title` 3–160, `Summary` ≤ 300/500, `BodyMarkdown` ≤ ~80 000 car. (un mini-cours peut être long), rejet si vide après `Trim`. Le code de langue n'est jamais utilisé pour construire un chemin sans `SupportedLanguages.IsSupported`.
+- **Markdown** : `MarkdownService` (markdown-it `html:false` + DOMPurify + Prism) — **réutilisé** pour le corps de chaque bloc markdown/callout. Contrat « Markdown in / HTML sûr out ». ⚠️ Dépend du correctif build en cours (`forum-tutorial-fixes-v2.md §1` — guillemets typographiques).
+- **Callouts** : la **variante** ne vient jamais du contenu utilisateur libre → validée contre `CalloutVariants`. L'icône est choisie par la variante (pas d'URL d'image arbitraire).
+- **Vidéo** : **allowlist** stricte de providers ; construire l'URL d'embed canonique (`youtube-nocookie.com/embed/{id}`, `player.vimeo.com/video/{id}`) ; `<iframe>` `title` obligatoire, `loading="lazy"`, `allowfullscreen`, sandbox. Aucun iframe arbitraire.
+- **Code** : code brut échappé/colorisé par Prism, jamais interprété.
 
 ---
 
-## 9. Audit
+## 12. Accessibilité
 
-Via `IAuditLogger.LogAsync` : `MODULE_CREATED`, `MODULE_UPDATED`, `MODULE_PUBLISHED`, `MODULE_REORDERED`, `MODULE_DELETED`, `LESSON_CREATED`, `LESSON_UPDATED`, `LESSON_PUBLISHED`, `LESSON_REORDERED`, `LESSON_DELETED`. L'attribution du rôle réutilise `ADMIN_ROLE_CHANGED` (existant).
-
----
-
-## 10. Plan d'implémentation par phases (MVP d'abord)
-
-**Phase 0 — Rôle MODDER attribuable par les admins**
-Appliquer la mise à jour de `Roles.cs` (cf. forum-system §2.1) **et** l'assouplissement de `PatchUserRole` (§2.1 ci-dessus : `AdminPolicy` + gardes `CanActOn`/rang). Action front « Promouvoir modeur ». Aucune migration.
-
-**Phase 1 — MVP cursus (lecture + écriture Markdown)**
-Entités `Module` + `Lesson` ; migration `AddTutorialSystem` ; `ModuleService` + `LessonService` (CRUD, slugs, ordre, publish, contrôle de rôle) ; `ModuleController` + `LessonController` ; DTOs ; intégration `SupportedLanguages` pour la langue. Front : page « Tutoriel » (sommaire des modules → mini-cours), lecteur Markdown sécurisé (réutilise le composant du forum), éditeur réservé MODDER+.
-
-**Phase 2 — Organisation & confort**
-Réordonnancement drag-and-drop (endpoints `reorder`), brouillons + prévisualisation (`includeDrafts`), navigation précédent/suivant, durée de lecture, fil d'Ariane.
-
-**Phase 3 — i18n du cursus**
-`TranslationGroupId` + sélecteur de langue par module, repli si langue absente, clés `tutorial.*` dans les JSON.
-
-**Phase 4 — Enrichissements (post-MVP)**
-- `CodeSnippet` **polymorphe** partagé avec le forum (`TopicId?`/`LessonId?` + check constraint) pour des blocs de code structurés (langage, fichier, copier-coller).
-- Bouton « Discuter de ce mini-cours » → crée/lie un topic forum (type `question`) rattaché à la `Lesson`.
-- **Suivi de progression** : table `LessonProgress(UserId, LessonId, CompletedAt)` + barre d'avancement du cursus.
-- Pièces jointes / images via `IFileUploadService` (déjà présent).
-- Quiz de fin de module, prérequis entre modules, badges « cursus terminé ».
+- Callouts : le **sens** ne repose pas sur la seule couleur → mascotte/icône **+ libellé** de variante (ex. « Attention », « Piège »). `role` adapté (`note`/`complementary`), icône `alt=""` décorative.
+- Éditeur : palette navigable au clavier, DnD doublé de boutons Monter/Descendre, focus visible, annonces `aria-live`.
+- Lecture : structure de titres cohérente, fil d'Ariane, navigation Précédent/Suivant, colonne ≤ 760px (charte §8.2).
+- Vidéo : `title` d'iframe, contrôles natifs. Respect `prefers-reduced-motion` (mascottes animées discrètes).
+- Contraste AA sur chaque couleur de callout (texte `--ink` sur fonds clairs ; jamais texte clair sur clair).
 
 ---
 
-## 11. Points ouverts
+## 13. Plan d'implémentation par phases
 
-- **Suppression de compte d'un auteur** : harmoniser avec le forum — recommandé d'anonymiser (`AuthorId` nullable + `OnDelete(SetNull)` partout) pour ne jamais perdre de contenu de référence ; sinon `Restrict` bloque la suppression tant que l'auteur a du contenu.
-- **Un seul cursus vs plusieurs** : on démarre avec un cursus global (modules à plat). Si le besoin de plusieurs cursus thématiques apparaît, ajouter une entité `Track`/`Course` au-dessus des modules sans casser le modèle (les modules gagnent un `TrackId?`).
-- **Visibilité des brouillons entre modeurs** : tous les MODDER voient tous les brouillons (collaboration) — confirmé par défaut ; sinon restreindre à l'auteur.
-```
+**Phase 0** — Nav : Tutoriel avant Forum (desktop) + ajout du lien Tutoriel au drawer mobile.
+**Phase 1 (MVP blocs)** — `ContentBlock` (modèle + migration + transfert `BodyMarkdown`) ; `LessonService`/DTO avec `Blocks` ; rendu des blocs en lecture (`lesson-detail`) ; éditeur avec types markdown/code/vidéo + DnD.
+**Phase 2 (blocs préconçus)** — catalogue `CalloutVariants` (back+front), palette dans l'éditeur, rendu habillé (mascottes/icônes/couleurs), gabarits de départ.
+**Phase 3 (i18n URL/SEO)** — routes `/{lang}/…`, priorité URL dans la résolution, `hreflang`/`canonical`/`<html lang>`, sitemap par langue, redirections.
+**Phase 4 (enrichissements)** — `TranslationGroupId` UI (versions traduites), suivi de progression (Argent→Or), « Discuter de ce cours » → topic forum, médias (images via `IFileUploadService`), assets mascotte 🆕.
+
+---
+
+## 14. Points ouverts
+
+- **Variantes en dur vs configurables** : on démarre avec le catalogue figé §5.2 (front+back) ; une table `CalloutCatalog` n'est utile que si on veut des variantes éditables sans déploiement — repoussé.
+- **Un seul cursus vs plusieurs** : cursus global pour l'instant ; ajouter `Track` au-dessus des modules si besoin (les modules gagnent `TrackId?`).
+- **Suppression de compte auteur** : harmoniser avec le forum — recommandé d'anonymiser (`AuthorId` nullable + `SetNull`) pour ne jamais perdre de contenu de référence.
+- **Blocs côté forum** : pour l'instant le système de blocs est réservé aux mini-cours ; le forum garde Markdown + snippets (à rediscuter si on veut unifier).

@@ -2,13 +2,14 @@ import { CommonModule } from '@angular/common';
 import { Component, OnInit, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { UserRequestService } from '../../../../services/request/user/user-request.service';
 import { RevealDirective } from '../../../../directives/reveal.directive';
 
 @Component({
   selector: 'app-toggle-visibility',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterModule, RevealDirective],
+  imports: [CommonModule, FormsModule, RouterModule, RevealDirective, TranslateModule],
   templateUrl: './toggle-visibility.component.html',
   styleUrl: './toggle-visibility.component.css'
 })
@@ -22,6 +23,7 @@ export class ToggleVisibilityComponent implements OnInit {
   public isInitialLoading: boolean = true;
 
   private userService = inject(UserRequestService);
+  private readonly translate = inject(TranslateService);
 
   public ngOnInit(): void {
     this.userService.getUser().subscribe({
@@ -31,7 +33,7 @@ export class ToggleVisibilityComponent implements OnInit {
         this.isInitialLoading = false;
       },
       error: () => {
-        this.error = "Impossible de charger les paramètres de visibilité.";
+        this.error = this.translate.instant('profile.visibility.errorLoad');
         this.isInitialLoading = false;
       }
     });
@@ -45,12 +47,12 @@ export class ToggleVisibilityComponent implements OnInit {
       next: (response) => {
         this.isPublic = response.isPublic;
         this.success = response.isPublic
-          ? "Votre profil est désormais public."
-          : "Votre profil est désormais privé.";
+          ? this.translate.instant('profile.visibility.successPublic')
+          : this.translate.instant('profile.visibility.successPrivate');
         this.isLoading = false;
       },
       error: (err) => {
-        this.error = err?.error?.message ?? "Impossible de mettre à jour la visibilité.";
+        this.error = err?.error?.message ?? this.translate.instant('profile.visibility.errorUpdate');
         this.isLoading = false;
       }
     });

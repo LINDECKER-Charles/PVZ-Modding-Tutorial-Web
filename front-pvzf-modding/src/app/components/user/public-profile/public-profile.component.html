@@ -8,18 +8,15 @@
     </div>
   } @else if (notFound || !profile) {
     <section class="public-empty">
-      <h1>Profil privé ou inexistant</h1>
-      <p>
-        Ce profil n'existe pas ou est privé. Seuls les profils publics sont
-        consultables sans être ami.
-      </p>
-      <a routerLink="/" class="btn-primary">Retour à l'accueil</a>
+      <h1>{{ 'profile.publicProfile.notFoundTitle' | translate }}</h1>
+      <p>{{ 'profile.publicProfile.notFoundDesc' | translate }}</p>
+      <a routerLink="/" class="btn-primary">{{ 'profile.publicProfile.backHome' | translate }}</a>
     </section>
   } @else {
     <header class="public-hero">
       <figure class="public-avatar">
         @if (pdpUrl) {
-          <img [src]="pdpUrl" [alt]="(profile.username ?? profile.slug) + ' — profil public'" />
+          <img [src]="pdpUrl" [alt]="'profile.publicProfile.avatarAlt' | translate:{ name: (profile.username ?? profile.slug) }" />
         } @else {
           <span class="avatar-initial">
             {{ (profile.username || profile.slug).charAt(0).toUpperCase() }}
@@ -28,14 +25,14 @@
       </figure>
 
       <div class="public-hero-copy">
-        <p class="eyebrow">Profil public</p>
+        <p class="eyebrow">{{ 'profile.publicProfile.eyebrow' | translate }}</p>
         <div class="public-name-row">
           <h1>{{ profile.username || profile.slug }}</h1>
           <app-supporter-badge [since]="profile.supporterSince" size="md"></app-supporter-badge>
         </div>
         <p class="public-slug">#{{ profile.slug }}</p>
         <p class="public-meta">
-          Membre depuis le {{ profile.createdAt | date:'dd/MM/yyyy' }}
+          {{ 'profile.publicProfile.memberSince' | translate:{ date: (profile.createdAt | date:'dd/MM/yyyy') } }}
         </p>
       </div>
     </header>

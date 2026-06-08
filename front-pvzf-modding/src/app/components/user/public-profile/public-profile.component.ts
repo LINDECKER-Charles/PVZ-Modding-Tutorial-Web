@@ -1,6 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { Component, OnDestroy, OnInit, inject } from '@angular/core';
 import { ActivatedRoute, RouterModule } from '@angular/router';
+import { TranslateModule } from '@ngx-translate/core';
 import { UserRequestService } from '../../../services/request/user/user-request.service';
 import { PublicProfileModel } from '../../../models/user/user.model';
 import { RevealDirective } from '../../../directives/reveal.directive';
@@ -9,7 +10,7 @@ import { SupporterBadgeComponent } from '../../shared/supporter-badge/supporter-
 @Component({
   selector: 'app-public-profile',
   standalone: true,
-  imports: [CommonModule, RouterModule, RevealDirective, SupporterBadgeComponent],
+  imports: [CommonModule, RouterModule, RevealDirective, SupporterBadgeComponent, TranslateModule],
   templateUrl: './public-profile.component.html',
   styleUrl: './public-profile.component.css'
 })

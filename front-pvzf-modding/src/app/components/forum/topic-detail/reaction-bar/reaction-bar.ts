@@ -10,6 +10,7 @@ import {
   signal,
 } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import {
   ReactionSummary,
   ReactionTarget,
@@ -21,25 +22,29 @@ import { ToastService } from '../../../../services/toaster/toast.service';
 
 interface ReactionView {
   type: ReactionType;
-  emoji: string;
+  icon: string;
   label: string;
+  labelKey: string;
   count: number;
   reactedByMe: boolean;
 }
 
-const REACTION_DEFS: ReadonlyArray<{ type: ReactionType; emoji: string; label: string }> = [
-  { type: 'thumbs_up', emoji: '👍', label: 'Pouce levé' },
-  { type: 'heart', emoji: '❤️', label: 'Coup de cœur' },
-  { type: 'tada', emoji: '🎉', label: 'Bravo' },
-  { type: 'rocket', emoji: '🚀', label: 'Décollage' },
-  { type: 'eyes', emoji: '👀', label: 'Intéressé' },
-  { type: 'bug', emoji: '🐛', label: 'Bug' },
+// Mapping purement front : les clés (`thumbs_up`…`bug`) restent celles stockées en
+// base (enum ReactionType côté back) ; seule la représentation visuelle change, donc
+// aucune migration. Icônes issues du pack PvZ Fusion (public/assets/pvzf/).
+const REACTION_DEFS: ReadonlyArray<{ type: ReactionType; icon: string; labelKey: string }> = [
+  { type: 'thumbs_up', icon: 'assets/pvzf/sun.png', labelKey: 'forum.reactions.thumbsUp' },
+  { type: 'heart', icon: 'assets/pvzf/fusion-logo.png', labelKey: 'forum.reactions.heart' },
+  { type: 'tada', icon: 'assets/pvzf/golden-bean.png', labelKey: 'forum.reactions.tada' },
+  { type: 'rocket', icon: 'assets/pvzf/arrow.png', labelKey: 'forum.reactions.rocket' },
+  { type: 'eyes', icon: 'assets/pvzf/book.png', labelKey: 'forum.reactions.eyes' },
+  { type: 'bug', icon: 'assets/pvzf/warning.png', labelKey: 'forum.reactions.bug' },
 ];
 
 @Component({
   selector: 'app-reaction-bar',
   standalone: true,
-  imports: [],
+  imports: [TranslateModule],
   templateUrl: './reaction-bar.html',
   styleUrl: './reaction-bar.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -49,6 +54,7 @@ export class ReactionBarComponent {
   private readonly auth = inject(AuthService);
   private readonly toaster = inject(ToastService);
   private readonly cdr = inject(ChangeDetectorRef);
+  private readonly translate = inject(TranslateService);
 
   @Input({ required: true }) target!: ReactionTarget;
   @Input({ required: true }) targetId!: number;
@@ -69,8 +75,9 @@ export class ReactionBarComponent {
       const match = summaries.find((s) => s.type === def.type);
       return {
         type: def.type,
-        emoji: def.emoji,
-        label: def.label,
+        icon: def.icon,
+        label: this.translate.instant(def.labelKey),
+        labelKey: def.labelKey,
         count: match?.count ?? 0,
         reactedByMe: match?.reactedByMe ?? false,
       };
@@ -79,7 +86,7 @@ export class ReactionBarComponent {
 
   protected async toggle(type: ReactionType): Promise<void> {
     if (!this.auth.isLogged()) {
-      this.toaster.warning('Connectez-vous pour réagir.');
+      this.toaster.warning(this.translate.instant('forum.reactions.loginToReact'));
       return;
     }
 
@@ -100,7 +107,7 @@ export class ReactionBarComponent {
       this.changed.emit();
     } catch (error: any) {
       console.error(error);
-      this.toaster.error(error?.error?.message ?? 'Impossible d’enregistrer la réaction.');
+      this.toaster.error(error?.error?.message ?? this.translate.instant('forum.reactions.toggleError'));
     } finally {
       this.pending.set(null);
       this.cdr.markForCheck();

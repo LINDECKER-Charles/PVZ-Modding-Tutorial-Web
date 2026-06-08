@@ -1,6 +1,7 @@
 using BoilerplateJWT.Domain.Entities.AuthTokens;
 using BoilerplateJWT.Domain.Entities.Forum;
 using BoilerplateJWT.Domain.Entities.Payments;
+using BoilerplateJWT.Domain.Entities.Tutorial;
 using BoilerplateJWT.Domain.Entities.Users;
 using BoilerplateJWT.Infrastructure.Data.Converters;
 using Microsoft.EntityFrameworkCore;
@@ -28,6 +29,9 @@ namespace BoilerplateJWT.Infrastructure.Data
         public DbSet<Category> Categories { get; set; }
         public DbSet<Tag> Tags { get; set; }
         public DbSet<TopicTag> TopicTags { get; set; }
+
+        public DbSet<Module> Modules { get; set; }
+        public DbSet<Lesson> Lessons { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -191,9 +195,42 @@ namespace BoilerplateJWT.Infrastructure.Data
                 .HasOne(tt => tt.Tag).WithMany(t => t.TopicTags)
                 .HasForeignKey(tt => tt.TagId).OnDelete(DeleteBehavior.Cascade);
 
-            // Index de listing fréquents
-            modelBuilder.Entity<Topic>().HasIndex(t => new { t.Status, t.Type, t.CreatedAt });
+            // Index de listing fréquents. Language en tête : le filtrage par langue est
+            // appliqué par défaut sur la liste des topics (cf. spec i18n §4.2).
+            modelBuilder.Entity<Topic>().HasIndex(t => new { t.Language, t.Status, t.Type, t.CreatedAt });
             modelBuilder.Entity<Comment>().HasIndex(c => new { c.TopicId, c.CreatedAt });
+
+            // ========================= Tutoriel =========================
+
+            // --- Slugs uniques ---
+            modelBuilder.Entity<Module>().HasIndex(m => m.Slug).IsUnique();
+            modelBuilder.Entity<Lesson>().HasIndex(l => l.Slug).IsUnique();
+
+            // --- Enums en snake_case ---
+            modelBuilder.Entity<Module>().Property(m => m.Status)
+                .HasConversion(new SnakeCaseLowerEnumConverter<ContentStatus>()).HasMaxLength(20);
+            modelBuilder.Entity<Lesson>().Property(l => l.Status)
+                .HasConversion(new SnakeCaseLowerEnumConverter<ContentStatus>()).HasMaxLength(20);
+
+            // --- Module : auteur (restrict = on ne perd pas le cursus si l'auteur part) ---
+            modelBuilder.Entity<Module>()
+                .HasOne(m => m.Author).WithMany()
+                .HasForeignKey(m => m.AuthorId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            // --- Lesson : module (cascade) + auteur (restrict) ---
+            modelBuilder.Entity<Lesson>()
+                .HasOne(l => l.Module).WithMany(m => m.Lessons)
+                .HasForeignKey(l => l.ModuleId)
+                .OnDelete(DeleteBehavior.Cascade);
+            modelBuilder.Entity<Lesson>()
+                .HasOne(l => l.Author).WithMany()
+                .HasForeignKey(l => l.AuthorId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            // --- Index de listing (cursus par langue ordonné/publié ; lessons d'un module) ---
+            modelBuilder.Entity<Module>().HasIndex(m => new { m.Language, m.Status, m.Order });
+            modelBuilder.Entity<Lesson>().HasIndex(l => new { l.ModuleId, l.Status, l.Order });
 
             // --- Seed des catégories de base du forum ---
             modelBuilder.Entity<Category>().HasData(

@@ -8,15 +8,15 @@
         <span class="footer-logo-name">Fusion</span>
         <span class="footer-logo-accent">Docs</span>
       </a>
-      <p class="footer-tagline">{{ describe }}</p>
-      <p class="footer-mantra">Sunny lawn + golden fusion energy</p>
+      <p class="footer-tagline">{{ 'footer.tagline' | translate }}</p>
+      <p class="footer-mantra">{{ 'footer.mantra' | translate }}</p>
     </section>
 
-    <nav class="footer-col" aria-label="Resources">
-      <h2 class="footer-title">Resources</h2>
+    <nav class="footer-col" [attr.aria-label]="'footer.nav.ariaLabel' | translate">
+      <h2 class="footer-title">{{ 'footer.nav.title' | translate }}</h2>
       <ul>
-        <li><a class="footer-link" routerLink="/">Home</a></li>
-        <li><a class="footer-link" routerLink="/register">Get started</a></li>
+        <li><a class="footer-link" routerLink="/">{{ 'footer.nav.home' | translate }}</a></li>
+        <li><a class="footer-link" routerLink="/register">{{ 'footer.nav.getStarted' | translate }}</a></li>
         <li>
           <a
             class="footer-link"
@@ -24,7 +24,7 @@
             target="_blank"
             rel="noopener"
           >
-            Discord community
+            {{ 'footer.nav.discord' | translate }}
           </a>
         </li>
         <li>
@@ -40,15 +40,15 @@
       </ul>
     </nav>
 
-    <section class="footer-col" aria-label="Contact">
-      <h2 class="footer-title">Contact</h2>
+    <section class="footer-col" [attr.aria-label]="'footer.contact.ariaLabel' | translate">
+      <h2 class="footer-title">{{ 'footer.contact.title' | translate }}</h2>
       <ul>
         <li>
-          <span class="footer-label">Maintainer</span>
+          <span class="footer-label">{{ 'footer.contact.maintainerLabel' | translate }}</span>
           <span>Charles Lindecker</span>
         </li>
         <li>
-          <span class="footer-label">Email</span>
+          <span class="footer-label">{{ 'footer.contact.emailLabel' | translate }}</span>
           <a class="footer-link" href="mailto:charles.lindecker@outlook.fr">
             charles.lindecker&#64;outlook.fr
           </a>
@@ -59,8 +59,7 @@
 
   <div class="footer-bottom">
     <small>
-      © {{ currentYear }} Fusion Docs — a fan project, not affiliated with PopCap Games or
-      Electronic Arts. Plants vs. Zombies™ belongs to its respective owners.
+      {{ 'footer.copyright' | translate:{ year: currentYear } }}
     </small>
   </div>
 

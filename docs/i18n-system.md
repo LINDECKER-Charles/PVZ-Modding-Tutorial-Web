@@ -76,10 +76,11 @@ public static class SupportedLanguages
 
 À chaque requête, la langue effective est résolue dans cet ordre, le premier qui matche gagne :
 
-1. **Choix explicite** de l'utilisateur — cookie `lang` (ou `?lang=` en query, utile pour les liens partagés).
-2. **Préférence du compte** — `User.PreferredLanguage` si l'utilisateur est authentifié (claim JWT, cf. §5).
-3. **En-tête `Accept-Language`** de la requête (cas de l'anonyme / première visite).
-4. **Repli** — `SupportedLanguages.Default` (`en`).
+1. **Préfixe de langue dans l'URL** — `/{lang}/…` (priorité absolue : l'URL est canonique pour le SEO, cf. §10).
+2. **Choix explicite** de l'utilisateur — cookie `lang` (ou `?lang=` en query, utile pour les liens partagés).
+3. **Préférence du compte** — `User.PreferredLanguage` si l'utilisateur est authentifié (claim JWT, cf. §5).
+4. **En-tête `Accept-Language`** de la requête (cas de l'anonyme / première visite, pour décider la **redirection** vers `/{lang}/…`).
+5. **Repli** — `SupportedLanguages.Default` (`en`).
 
 ### 3.2 Algorithme de matching de `Accept-Language`
 
@@ -417,5 +418,22 @@ Traduction des noms de catégories (clés `categories.*`). Pluriels (messageform
 - **Chinois traditionnel** (`zh-TW`/`zh-HK`) : repli sur `zh-Hans` (proposé) ou sur `en` ? Affecte la table d'alias.
 - **Login** : doit-on écraser `PreferredLanguage` avec l'`Accept-Language` à chaque connexion, ou ne le fixer qu'à l'inscription et laisser l'utilisateur maître ensuite ? Recommandé : **fixer à l'inscription uniquement**, puis seul le switcher modifie.
 - **Topics sans correspondance dans la langue de l'utilisateur** : afficher un bandeau « aucun sujet en {langue}, voici ceux en anglais » plutôt qu'une liste vide.
-- **SEO / URLs** : préfixer les routes publiques par la langue (`/fr/topics/...`) ? Utile pour le référencement multilingue, à décider avec la stratégie front.
+- ~~**SEO / URLs** : préfixer les routes publiques par la langue ?~~ → **Tranché : oui** (cf. §10).
+
+---
+
+## 10. Langue dans l'URL (SEO) — décision
+
+**Les URLs publiques sont préfixées par la langue**, car le contenu (topics, tutoriels) **doit être indexé par langue** par les moteurs de recherche.
+
+- **Schéma** : `/{lang}/forum/…`, `/{lang}/tutorial/…`, avec `lang ∈ {zh-Hans, en, es, fr, vi, ja, ko, uk}`. Les routes **API** restent sous `/api/…` (non préfixées) ; seules les **URLs front visibles** portent la langue.
+- **Routage Angular** : une route parent `:lang` valide la langue (sinon redirection vers la langue résolue), configure `@ngx-translate` (`use(lang)`) et le **filtre de contenu** par langue. Option clé-en-main : `@gilsdav/ngx-translate-router` (LocalizeRouter). Le préfixe URL devient la **priorité n°1** de la chaîne de résolution (§3.1).
+- **Balises SEO** (rendues en SSR, déjà en place) :
+  - `<link rel="alternate" hreflang="{lang}" href="…">` pour **chaque** langue d'une même page + `hreflang="x-default"` ;
+  - `<link rel="canonical">` pointant l'URL localisée courante ;
+  - `<html lang="{lang}">` mis à jour dynamiquement ;
+  - **`sitemap.xml` par langue** : le `sitemap.service.ts` existant émet une entrée par couple page × langue, avec les `hreflang` associés.
+- **Redirections** : `/` (sans préfixe) → `/{langRésolue}/…` (résolution §3.1, étapes 2→5) ; une URL dans une langue **sans contenu** → afficher un bandeau « pas encore traduit, voici la version EN » plutôt qu'une page vide (et ne pas émettre de `hreflang` vers une page inexistante).
+- **Contenu** : le préfixe pilote le filtre `Language` des listes (un `/fr/forum` ne montre que les sujets FR ; idem cursus tutoriel). `Topic.Language` / `Module.Language` + `TranslationGroupId` (versions traduites) déjà prévus.
+- **Cohérence préférence ↔ URL** : changer de langue via le switcher **navigue** vers l'URL équivalente dans la nouvelle langue (et persiste la préférence), plutôt que de muter l'UI sans changer l'URL — sinon l'URL et la langue affichée divergent (mauvais pour le SEO et le partage).
 ```

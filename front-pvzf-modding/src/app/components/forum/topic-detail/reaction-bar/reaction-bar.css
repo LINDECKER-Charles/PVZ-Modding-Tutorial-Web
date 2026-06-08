@@ -11,9 +11,12 @@
   .reaction-chip {
     display: inline-flex;
     align-items: center;
-    gap: 0.35rem;
-    min-height: 32px;
-    padding: 0.3rem 0.6rem;
+    justify-content: center;
+    gap: 0.4rem;
+    /* Cible tactile ≥ 44×44px (charte §12). */
+    min-height: 44px;
+    min-width: 44px;
+    padding: 0.4rem 0.7rem;
     border-radius: var(--radius-pill);
     border: 1px solid var(--border);
     background: var(--surface-1);
@@ -36,7 +39,7 @@
   }
 
   .reaction-chip:focus-visible {
-    outline: 2px solid var(--accent-strong);
+    outline: 3px solid var(--sun-deep);
     outline-offset: 2px;
   }
 
@@ -53,19 +56,45 @@
     opacity: 1;
   }
 
+  /* État actif : ne repose pas sur la seule couleur -> contour épais + halo
+     (en plus de aria-pressed pour les lecteurs d'écran). */
   .reaction-chip-active {
-    border-color: var(--accent-strong);
-    background: var(--accent-soft);
-    color: var(--accent-strong);
+    border-color: var(--sun-deep);
+    border-width: 2px;
+    background: var(--sun-glow);
+    color: var(--ink);
+    box-shadow: 0 0 0 1px var(--sun-deep) inset;
+    font-weight: 700;
   }
 
-  .reaction-emoji {
-    font-size: 1rem;
+  .reaction-chip-active:hover:not(:disabled) {
+    border-color: var(--sun-deep);
+    background: var(--sun-glow);
+  }
+
+  .reaction-icon {
+    width: 24px;
+    height: 24px;
+    object-fit: contain;
+    /* Évite le layout shift le temps du chargement (dimensions fixes). */
+    flex: 0 0 auto;
+  }
+
+  .reaction-chip-active .reaction-icon {
+    filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.25));
   }
 
   .reaction-count {
     font-size: 0.82rem;
     font-weight: 700;
     font-variant-numeric: tabular-nums;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .reaction-chip,
+    .reaction-chip:hover:not(:disabled) {
+      transition: none;
+      transform: none;
+    }
   }
 }

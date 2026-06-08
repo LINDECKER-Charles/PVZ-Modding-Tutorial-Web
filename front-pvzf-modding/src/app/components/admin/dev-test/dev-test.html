@@ -1,0 +1,18 @@
+<main class="dashboard-page" appReveal="stagger">
+  <section class="hero">
+    <div class="hero-copy">
+      <p class="eyebrow">{{ 'admin.devTest.eyebrow' | translate }}</p>
+      <h1>{{ 'admin.devTest.title' | translate }}</h1>
+      <p class="hero-lead">{{ 'admin.devTest.lead' | translate }}</p>
+    </div>
+  </section>
+
+  <section class="modules-grid">
+    <app-admin-panel
+      [title]="'admin.devTest.langModule.title' | translate"
+      [subtitle]="'admin.devTest.langModule.subtitle' | translate"
+    >
+      <app-lang-detection-test />
+    </app-admin-panel>
+  </section>
+</main>

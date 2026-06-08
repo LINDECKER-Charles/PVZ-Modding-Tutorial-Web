@@ -3,6 +3,7 @@ import { RouterModule } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { finalize } from 'rxjs/operators';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
 
 import { AuthService } from '../../../services/request/auth.service';
 import { RevealDirective } from '../../../directives/reveal.directive';
@@ -11,7 +12,7 @@ import { PasswordInputComponent } from '../../shared/password-input/password-inp
 @Component({
   selector: 'app-login',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterModule, RevealDirective, PasswordInputComponent],
+  imports: [CommonModule, FormsModule, RouterModule, RevealDirective, PasswordInputComponent, TranslateModule],
   templateUrl: './login.component.html',
   styleUrl: './login.component.css',
 })
@@ -22,6 +23,7 @@ export class LoginComponent {
   public isLoading = false;
 
   private readonly authService = inject(AuthService);
+  private readonly translate = inject(TranslateService);
 
   public onSubmit(): void {
     this.isLoading = true;
@@ -33,7 +35,7 @@ export class LoginComponent {
         next: () => {},
         error: (err) => {
           console.error('Erreur de connexion :', err);
-          this.errorMessage = 'Impossible de vous connecter. Verifiez vos identifiants et reessayez.';
+          this.errorMessage = this.translate.instant('auth.login.errorInvalid');
         }
       });
   }

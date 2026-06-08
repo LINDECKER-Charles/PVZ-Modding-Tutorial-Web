@@ -1,20 +1,20 @@
-<main class="users-page" aria-labelledby="users-title" appReveal="stagger">
+<main class="users-page" [attr.aria-labelledby]="'users-title'" appReveal="stagger">
   <section class="users-hero">
     <div class="users-hero-copy">
-      <p class="eyebrow">Modération</p>
-      <h1 id="users-title">Gestion des utilisateurs</h1>
+      <p class="eyebrow">{{ 'admin.users.eyebrow' | translate }}</p>
+      <h1 id="users-title">{{ 'admin.users.title' | translate }}</h1>
       <p class="hero-lead">
         @if (total > 0) {
-          {{ rangeFrom }}–{{ rangeTo }} sur {{ total }} utilisateur(s).
+          {{ 'admin.users.rangeInfo' | translate:{ from: rangeFrom, to: rangeTo, total: total } }}
         } @else {
-          Aucun utilisateur à afficher.
+          {{ 'admin.users.noUsers' | translate }}
         }
       </p>
     </div>
     <div class="users-hero-meta">
       <span class="meta-chip">
         <strong>{{ total }}</strong>
-        <small>total</small>
+        <small>{{ 'admin.users.totalLabel' | translate }}</small>
       </span>
     </div>
   </section>
@@ -26,7 +26,7 @@
         <input
           class="input-admin has-icon"
           type="text"
-          placeholder="Rechercher par nom ou email"
+          [placeholder]="'admin.users.searchPlaceholder' | translate"
           [(ngModel)]="search"
           (ngModelChange)="onSearchChange()"
         >
@@ -36,7 +36,7 @@
         [(ngModel)]="roleFilter"
         (ngModelChange)="onFilterChange()"
       >
-        <option value="ALL">Tous les rôles</option>
+        <option value="ALL">{{ 'admin.users.allRoles' | translate }}</option>
         <option value="USER">USER</option>
         <option value="ADMIN">ADMIN</option>
         <option value="SUPER_ADMIN">SUPER_ADMIN</option>
@@ -47,12 +47,12 @@
         [(ngModel)]="verificationFilter"
         (ngModelChange)="onFilterChange()"
       >
-        <option value="ALL">Tous les statuts</option>
-        <option value="VERIFIED">Vérifiés</option>
-        <option value="UNVERIFIED">Non vérifiés</option>
+        <option value="ALL">{{ 'admin.users.allStatuses' | translate }}</option>
+        <option value="VERIFIED">{{ 'admin.users.verified' | translate }}</option>
+        <option value="UNVERIFIED">{{ 'admin.users.unverified' | translate }}</option>
       </select>
       <label class="field page-size-field">
-        <span class="page-size-label">Par page</span>
+        <span class="page-size-label">{{ 'admin.users.perPage' | translate }}</span>
         <select
           class="input-admin select-admin"
           [(ngModel)]="pageSize"
@@ -72,17 +72,17 @@
     @if (loading) {
       <div class="state-alert" aria-live="polite">
         <span class="spinner" aria-hidden="true"></span>
-        Chargement des utilisateurs...
+        {{ 'admin.users.loading' | translate }}
       </div>
     }
 
     @if (!loading && users.length) {
-      <div class="desktop-table" role="table" aria-label="Liste des utilisateurs">
+      <div class="desktop-table" role="table" [attr.aria-label]="'admin.users.tableAriaLabel' | translate">
         <article class="row row-head" role="row">
-          <span role="columnheader">Utilisateur</span>
-          <span role="columnheader">Email</span>
-          <span role="columnheader">Rôle</span>
-          <span role="columnheader">Statut</span>
+          <span role="columnheader">{{ 'admin.users.colUser' | translate }}</span>
+          <span role="columnheader">{{ 'admin.users.colEmail' | translate }}</span>
+          <span role="columnheader">{{ 'admin.users.colRole' | translate }}</span>
+          <span role="columnheader">{{ 'admin.users.colStatus' | translate }}</span>
           <span role="columnheader"></span>
         </article>
         @for (u of users; track u.email) {
@@ -95,14 +95,14 @@
               [class.status-pill-off]="!u.isVerified"
               role="cell"
             >
-              {{ u.isVerified ? 'Vérifié' : 'Non vérifié' }}
+              {{ (u.isVerified ? 'admin.users.verified' : 'admin.users.unverified') | translate }}
             </span>
             <a
               class="btn-secondary btn-compact"
               routerLink="/admin/user/{{ u.email }}"
               role="cell"
             >
-              Gérer
+              {{ 'admin.users.manage' | translate }}
             </a>
           </article>
         }
@@ -121,28 +121,28 @@
                 class="status-pill"
                 [class.status-pill-off]="!u.isVerified"
               >
-                {{ u.isVerified ? 'Vérifié' : 'Non vérifié' }}
+                {{ (u.isVerified ? 'admin.users.verified' : 'admin.users.unverified') | translate }}
               </span>
-              <a class="btn-secondary btn-compact" routerLink="/admin/user/{{ u.email }}">Gérer</a>
+              <a class="btn-secondary btn-compact" routerLink="/admin/user/{{ u.email }}">{{ 'admin.users.manage' | translate }}</a>
             </div>
           </article>
         }
       </div>
 
-      <nav class="pagination" aria-label="Pagination utilisateurs">
+      <nav class="pagination" [attr.aria-label]="'admin.users.paginationAriaLabel' | translate">
         <button
           type="button"
           class="btn-secondary btn-compact"
           [disabled]="page === 1 || loading"
           (click)="first()"
-          aria-label="Première page"
+          [attr.aria-label]="'admin.users.firstPage' | translate"
         >«</button>
         <button
           type="button"
           class="btn-secondary btn-compact"
           [disabled]="page === 1 || loading"
           (click)="previous()"
-          aria-label="Page précédente"
+          [attr.aria-label]="'admin.users.previousPage' | translate"
         >‹</button>
 
         @for (p of pageNumbers; track p) {
@@ -161,24 +161,24 @@
           class="btn-secondary btn-compact"
           [disabled]="page === totalPages || loading"
           (click)="next()"
-          aria-label="Page suivante"
+          [attr.aria-label]="'admin.users.nextPage' | translate"
         >›</button>
         <button
           type="button"
           class="btn-secondary btn-compact"
           [disabled]="page === totalPages || loading"
           (click)="last()"
-          aria-label="Dernière page"
+          [attr.aria-label]="'admin.users.lastPage' | translate"
         >»</button>
 
-        <span class="pagination-info">Page {{ page }} / {{ totalPages }}</span>
+        <span class="pagination-info">{{ 'admin.users.pageInfo' | translate:{ page: page, total: totalPages } }}</span>
       </nav>
     }
 
     @if (!loading && users.length === 0) {
       <div class="empty-state">
-        <p class="empty-title">Aucun utilisateur trouvé</p>
-        <p class="empty-hint">Essayez d'ajuster la recherche ou les filtres.</p>
+        <p class="empty-title">{{ 'admin.users.emptyTitle' | translate }}</p>
+        <p class="empty-hint">{{ 'admin.users.emptyHint' | translate }}</p>
       </div>
     }
   </section>

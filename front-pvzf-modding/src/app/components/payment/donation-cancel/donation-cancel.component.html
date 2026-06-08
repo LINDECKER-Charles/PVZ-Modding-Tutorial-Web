@@ -6,14 +6,11 @@
         <line x1="6" y1="6" x2="18" y2="18" />
       </svg>
     </span>
-    <h2>Paiement annulé</h2>
-    <p>
-      Vous avez annulé l'opération avant son aboutissement. Aucun débit n'a
-      été effectué. Vous pouvez réessayer quand vous le souhaitez.
-    </p>
+    <h2>{{ 'payment.cancel.title' | translate }}</h2>
+    <p>{{ 'payment.cancel.message' | translate }}</p>
     <div class="action-buttons">
-      <a routerLink="/donation" class="btn-primary">Réessayer</a>
-      <a routerLink="/" class="btn-secondary">Accueil</a>
+      <a routerLink="/donation" class="btn-primary">{{ 'payment.cancel.retry' | translate }}</a>
+      <a routerLink="/" class="btn-secondary">{{ 'payment.cancel.home' | translate }}</a>
     </div>
   </section>
 </main>

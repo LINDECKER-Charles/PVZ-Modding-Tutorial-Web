@@ -2,6 +2,7 @@ import { CommonModule } from '@angular/common';
 import { Component, OnInit, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { UserRequestService } from '../../../../services/request/user/user-request.service';
 import { RevealDirective } from '../../../../directives/reveal.directive';
 import { ValidationService } from '../../../../services/utils/validation.service';
@@ -9,7 +10,7 @@ import { ValidationService } from '../../../../services/utils/validation.service
 @Component({
   selector: 'app-edit-slug',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterModule, RevealDirective],
+  imports: [CommonModule, FormsModule, RouterModule, RevealDirective, TranslateModule],
   templateUrl: './edit-slug.component.html',
   styleUrl: './edit-slug.component.css'
 })
@@ -25,6 +26,7 @@ export class EditSlugComponent implements OnInit {
 
   private userService = inject(UserRequestService);
   private validation = inject(ValidationService);
+  private readonly translate = inject(TranslateService);
 
   public ngOnInit(): void {
     this.userService.getUser().subscribe({
@@ -54,20 +56,20 @@ export class EditSlugComponent implements OnInit {
     const normalized = this.newSlug.trim().toLowerCase();
 
     if (!this.validation.validSlug(normalized)) {
-      this.error = "Slug invalide : 3-30 caractères, a-z, 0-9 ou tirets, sans tirets consécutifs ni en début/fin.";
+      this.error = this.translate.instant('profile.editSlug.errorInvalidSlug');
       this.isLoading = false;
       return;
     }
 
     if (normalized === this.currentSlug) {
-      this.error = "Ce slug est déjà le vôtre.";
+      this.error = this.translate.instant('profile.editSlug.errorSameSlug');
       this.isLoading = false;
       return;
     }
 
     this.userService.patchUserSlug(normalized).subscribe({
       next: (response) => {
-        this.success = "Slug mis à jour avec succès.";
+        this.success = this.translate.instant('profile.editSlug.successUpdated');
         this.error = null;
         this.currentSlug = response.slug;
         this.newSlug = response.slug;
@@ -77,7 +79,7 @@ export class EditSlugComponent implements OnInit {
         this.isLoading = false;
       },
       error: (err) => {
-        this.error = err?.error?.message ?? "Impossible de mettre à jour le slug.";
+        this.error = err?.error?.message ?? this.translate.instant('profile.editSlug.errorUpdateFailed');
         this.success = null;
         this.isLoading = false;
       }

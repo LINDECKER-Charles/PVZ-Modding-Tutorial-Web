@@ -1,39 +1,35 @@
 <main class="action-shell" appReveal="stagger">
   <a routerLink="/profil" class="action-back">
     <span aria-hidden="true">←</span>
-    Retour au profil
+    {{ 'profile.deleteAccount.backToProfile' | translate }}
   </a>
 
   <header class="action-hero action-hero-danger">
-    <p class="eyebrow">Zone sensible</p>
-    <h1 id="delete-title">Supprimer mon compte</h1>
+    <p class="eyebrow">{{ 'profile.deleteAccount.eyebrow' | translate }}</p>
+    <h1 id="delete-title">{{ 'profile.deleteAccount.title' | translate }}</h1>
     <p class="action-lead">
-      Cette action est irréversible. Toutes vos données seront définitivement supprimées
-      et ne pourront pas être restaurées.
+      {{ 'profile.deleteAccount.lead' | translate }}
     </p>
   </header>
 
-  <!-- Étape 1 : confirmation textuelle -->
+  <!-- Step 1: textual confirmation -->
   @if (!showPasswordModal) {
     <section class="action-card action-card-danger" aria-labelledby="delete-title">
       <header class="action-card-header">
-        <h2>Étape 1 — Confirmation</h2>
-        <p>
-          Pour confirmer que vous comprenez, tapez exactement
-          <strong>I want delete</strong> dans le champ ci-dessous.
-        </p>
+        <h2>{{ 'profile.deleteAccount.step1Title' | translate }}</h2>
+        <p [innerHTML]="'profile.deleteAccount.step1Instruction' | translate"></p>
       </header>
 
       <form (ngSubmit)="openPasswordModal()" #deleteForm="ngForm" class="action-form">
         <div class="action-field">
-          <label for="confirmationText">Texte de confirmation</label>
+          <label for="confirmationText">{{ 'profile.deleteAccount.confirmationLabel' | translate }}</label>
           <input
             type="text"
             id="confirmationText"
             name="confirmationText"
             [(ngModel)]="confirmationText"
             required
-            placeholder='Tapez "I want delete"'
+            [placeholder]="'profile.deleteAccount.confirmationPlaceholder' | translate"
             class="input-field"
             autocomplete="off"
             spellcheck="false"
@@ -41,40 +37,37 @@
           @if (confirmationText && confirmationText !== 'I want delete') {
             <span class="field-status field-status-danger">
               <span class="dot" aria-hidden="true"></span>
-              Le texte doit être exactement "I want delete".
+              {{ 'profile.deleteAccount.confirmationMismatch' | translate }}
             </span>
           }
           @if (confirmationText === 'I want delete') {
             <span class="field-status field-status-success">
               <span class="dot" aria-hidden="true"></span>
-              Texte confirmé. Vous pouvez continuer.
+              {{ 'profile.deleteAccount.confirmationMatch' | translate }}
             </span>
           }
         </div>
 
         <div class="action-buttons">
-          <a routerLink="/profil" class="btn-secondary">Annuler</a>
+          <a routerLink="/profil" class="btn-secondary">{{ 'common.cancel' | translate }}</a>
           <button
             type="submit"
             [disabled]="confirmationText !== 'I want delete'"
             class="btn-danger"
           >
-            Continuer
+            {{ 'profile.deleteAccount.continueBtn' | translate }}
           </button>
         </div>
       </form>
     </section>
   }
 
-  <!-- Étape 2 : ré-authentification -->
+  <!-- Step 2: re-authentication -->
   @if (showPasswordModal) {
     <section class="action-card action-card-danger">
       <header class="action-card-header">
-        <h2>Étape 2 — Authentification</h2>
-        <p>
-          Pour finaliser la suppression, confirmez votre identité avec votre e-mail et
-          votre mot de passe.
-        </p>
+        <h2>{{ 'profile.deleteAccount.step2Title' | translate }}</h2>
+        <p>{{ 'profile.deleteAccount.step2Instruction' | translate }}</p>
       </header>
 
       @if (error) {
@@ -83,7 +76,7 @@
 
       <form (ngSubmit)="confirmDeletion()" class="action-form">
         <div class="action-field">
-          <label for="delete-email">E-mail</label>
+          <label for="delete-email">{{ 'profile.deleteAccount.emailLabel' | translate }}</label>
           <input
             type="email"
             id="delete-email"
@@ -96,7 +89,7 @@
         </div>
 
         <div class="action-field">
-          <label for="delete-password">Mot de passe</label>
+          <label for="delete-password">{{ 'profile.deleteAccount.passwordLabel' | translate }}</label>
           <app-password-input
             id="delete-password"
             name="password"
@@ -112,7 +105,7 @@
             class="btn-secondary"
             (click)="closePasswordModal()"
           >
-            Retour
+            {{ 'profile.deleteAccount.backBtn' | translate }}
           </button>
           <button
             type="button"
@@ -120,7 +113,7 @@
             [disabled]="!password || !email"
             (click)="confirmDeletion()"
           >
-            Supprimer définitivement
+            {{ 'profile.deleteAccount.deleteBtn' | translate }}
           </button>
         </div>
       </form>

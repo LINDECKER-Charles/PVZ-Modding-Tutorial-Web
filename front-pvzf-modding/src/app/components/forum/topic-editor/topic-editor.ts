@@ -17,13 +17,16 @@ import {
 } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
+import { TranslateModule } from '@ngx-translate/core';
 
 import { TopicService } from '../../../services/request/forum/topic.service';
 import { ForumCategoryService } from '../../../services/request/forum/forum-category.service';
 import { AuthService } from '../../../services/request/auth.service';
+import { LanguageService } from '../../../services/core/language';
 import { ToastService } from '../../../services/toaster/toast.service';
 import { MarkdownService } from '../../../services/forum/markdown.service';
 import { RevealDirective } from '../../../directives/reveal.directive';
+import { MarkdownEditorComponent } from '../../shared/markdown-editor/markdown-editor';
 import {
   CategoryDto,
   CodeSnippetInput,
@@ -32,6 +35,12 @@ import {
   TopicType,
   UpdateTopicRequest,
 } from '../../../models/forum/forum.model';
+import {
+  DEFAULT_LANGUAGE,
+  LanguageDto,
+  NATIVE_NAMES,
+  SUPPORTED_LANGUAGES,
+} from '../../../models/i18n/i18n.model';
 
 interface LanguageOption {
   value: string;
@@ -47,7 +56,7 @@ const MAX_SNIPPETS = 20;
 @Component({
   selector: 'app-topic-editor',
   standalone: true,
-  imports: [ReactiveFormsModule, FormsModule, RouterLink, RevealDirective],
+  imports: [ReactiveFormsModule, FormsModule, RouterLink, RevealDirective, MarkdownEditorComponent, TranslateModule],
   templateUrl: './topic-editor.html',
   styleUrl: './topic-editor.css',
 })
@@ -59,6 +68,7 @@ export class TopicEditorComponent implements OnInit {
   private readonly topicService = inject(TopicService);
   private readonly categoryService = inject(ForumCategoryService);
   private readonly auth = inject(AuthService);
+  private readonly language = inject(LanguageService);
   private readonly toaster = inject(ToastService);
   private readonly markdown = inject(MarkdownService);
   private readonly cdr = inject(ChangeDetectorRef);
@@ -95,6 +105,17 @@ export class TopicEditorComponent implements OnInit {
   // En création seulement : le type est éditable et soumis au gating modder.
   public readonly isModder = computed(() => this.auth.isModderSignal());
 
+  /** Langues de contenu proposées (backend si dispo, sinon repli statique). */
+  public readonly contentLanguageOptions = computed<LanguageDto[]>(() => {
+    const fromApi = this.language.languages();
+    if (fromApi.length > 0) return fromApi;
+    return SUPPORTED_LANGUAGES.map((code) => ({
+      code,
+      nativeName: NATIVE_NAMES[code] ?? code,
+      englishName: code,
+    }));
+  });
+
   private editTopicId: number | null = null;
   private editSlug: string | null = null;
   // Le type courant, source de vérité côté composant (radio géré hors form pour
@@ -116,6 +137,10 @@ export class TopicEditorComponent implements OnInit {
       validators: [Validators.required, Validators.maxLength(BODY_MAX)],
     }),
     publish: this.fb.control(false, { nonNullable: true }),
+    contentLanguage: this.fb.control(DEFAULT_LANGUAGE, {
+      nonNullable: true,
+      validators: [Validators.required],
+    }),
     snippets: this.fb.array<FormGroup>([]),
   });
 
@@ -131,6 +156,10 @@ export class TopicEditorComponent implements OnInit {
 
   public get bodyCtrl(): FormControl<string> {
     return this.form.get('bodyMarkdown') as FormControl<string>;
+  }
+
+  public get contentLanguageCtrl(): FormControl<string> {
+    return this.form.get('contentLanguage') as FormControl<string>;
   }
 
   async ngOnInit(): Promise<void> {
@@ -151,6 +180,8 @@ export class TopicEditorComponent implements OnInit {
       } else {
         // Création : type par défaut question ; tutorial réservé aux modders.
         this.type.set('question');
+        // Langue de contenu pré-remplie avec la langue de l'utilisateur (spec §6.5).
+        this.contentLanguageCtrl.setValue(this.language.current() || DEFAULT_LANGUAGE);
       }
 
       this.bodyPreview.set(this.markdown.render(this.bodyCtrl.value));
@@ -191,6 +222,7 @@ export class TopicEditorComponent implements OnInit {
       title: topic.title,
       categoryId: this.resolveCategoryId(topic.categoryName),
       bodyMarkdown: topic.bodyMarkdown,
+      contentLanguage: topic.language,
     });
 
     this.tags.set([...topic.tags]);
@@ -337,6 +369,7 @@ export class TopicEditorComponent implements OnInit {
       tags: this.tags().length > 0 ? this.tags() : undefined,
       snippets: this.collectSnippets(),
       publish: this.form.value.publish === true,
+      language: this.contentLanguageCtrl.value,
     };
 
     const result = await firstValueFrom(this.topicService.create(req));
@@ -344,11 +377,14 @@ export class TopicEditorComponent implements OnInit {
 
     this.toaster.success(result?.message ?? 'Sujet créé.');
 
-    if (slug) {
-      await this.router.navigate(['/forum', slug]);
-    } else {
+    if (!slug) {
       await this.router.navigate(['/forum']);
+      return;
     }
+
+    // Brouillon : rester dans l'éditeur pour continuer à travailler.
+    // Publication : aller à la page publique du sujet.
+    await this.router.navigate(req.publish ? ['/forum', slug] : ['/forum', slug, 'edit']);
   }
 
   private async submitUpdate(): Promise<void> {
@@ -360,6 +396,7 @@ export class TopicEditorComponent implements OnInit {
       categoryId: this.form.value.categoryId ?? undefined,
       tags: this.tags(),
       snippets: this.collectSnippets(),
+      language: this.contentLanguageCtrl.value,
     };
 
     const result = await firstValueFrom(this.topicService.update(this.editTopicId, req));

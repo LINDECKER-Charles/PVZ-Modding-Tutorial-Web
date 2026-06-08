@@ -5,15 +5,18 @@ import { filter } from 'rxjs';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { signal } from '@angular/core';
 
+import { TranslateModule } from '@ngx-translate/core';
+
 import { AuthService } from '../../../services/request/auth.service';
 import { Theme } from '../../../services/core/theme';
 import { siteConfig } from '../../../site.config';
 import { NavMenuComponent } from '../nav-menu/nav-menu.component';
+import { LanguageSwitcherComponent } from '../language-switcher/language-switcher.component';
 
 @Component({
   selector: 'app-nav-bar',
   standalone: true,
-  imports: [CommonModule, RouterModule, NavMenuComponent],
+  imports: [CommonModule, RouterModule, NavMenuComponent, LanguageSwitcherComponent, TranslateModule],
   templateUrl: './nav-bar.component.html',
   styleUrl: './nav-bar.component.css',
 })

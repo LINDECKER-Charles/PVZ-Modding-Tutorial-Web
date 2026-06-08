@@ -271,6 +271,7 @@
 
   .snippet-lang {
     flex-shrink: 0;
+    margin-left: auto;
     padding: 0.15rem 0.55rem;
     border-radius: var(--radius-sm);
     background: var(--muted);
@@ -281,6 +282,46 @@
     letter-spacing: 0.05em;
   }
 
+  .copy-btn {
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    min-height: 36px;
+    padding: 0.35rem 0.7rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-pill);
+    background: var(--surface-2);
+    color: var(--ink);
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: border-color var(--duration-base) var(--ease-out),
+      background-color var(--duration-base) var(--ease-out);
+  }
+
+  .copy-btn:hover {
+    border-color: var(--sun-deep);
+    background: var(--surface-1);
+  }
+
+  .copy-btn:focus-visible {
+    outline: 3px solid var(--sun-deep);
+    outline-offset: 2px;
+  }
+
+  .copy-btn.is-copied {
+    border-color: var(--sun-deep);
+    background: var(--sun-glow);
+    color: var(--ink-strong);
+  }
+
+  .copy-btn img {
+    width: 16px;
+    height: 16px;
+    object-fit: contain;
+  }
+
   .snippet-pre {
     margin: 0;
     padding: 1rem;
@@ -288,6 +329,18 @@
     font-family: var(--font-mono);
     font-size: 0.85rem;
     line-height: 1.55;
+  }
+
+  /* Focus clavier sur la zone scrollable (défilement d'un bloc large). */
+  .snippet-pre:focus-visible {
+    outline: 3px solid var(--sun-deep);
+    outline-offset: -3px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .copy-btn {
+      transition: none;
+    }
   }
 
   /* ---- Reactions ---- */

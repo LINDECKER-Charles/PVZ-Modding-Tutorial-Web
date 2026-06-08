@@ -6,11 +6,12 @@ import { UserRequestService } from '../../../../services/request/user/user-reque
 import { PasswordRequirement, ValidationService } from '../../../../services/utils/validation.service';
 import { RevealDirective } from '../../../../directives/reveal.directive';
 import { PasswordInputComponent } from '../../../shared/password-input/password-input.component';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
 
 @Component({
   selector: 'app-edit-password',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterModule, RevealDirective, PasswordInputComponent],
+  imports: [CommonModule, FormsModule, RouterModule, RevealDirective, PasswordInputComponent, TranslateModule],
   templateUrl: './edit-password.component.html',
   styleUrl: './edit-password.component.css'
 })
@@ -24,11 +25,13 @@ export class EditPasswordComponent {
 
   private userRequest: UserRequestService = inject(UserRequestService);
   private validate: ValidationService = inject(ValidationService);
+  private readonly translate: TranslateService = inject(TranslateService);
 
   public isLoading: boolean = false;
 
   public get passwordRequirements(): PasswordRequirement[] {
-    return this.validate.passwordRequirements(this.password);
+    const raw = this.validate.passwordRequirements(this.password);
+    return raw.map(r => ({ ...r, label: this.translate.instant(`profile.editPassword.req.${r.key}`) }));
   }
 
   public get isPasswordValid(): boolean {
@@ -41,22 +44,22 @@ export class EditPasswordComponent {
 
   public onSubmit(): void {
     if(!this.validate.validPassword(this.password)){
-      this.error = "Mot de passe trop faible.";
+      this.error = this.translate.instant('profile.editPassword.errorWeak');
       return;
     }else if(this.password != this.confirmPassword){
-      this.error = "Les mots de passe ne correspond pas";
+      this.error = this.translate.instant('profile.editPassword.errorMismatch');
       return;
     }
     this.loading();
     this.userRequest.patchUserPassword(this.password).subscribe({
       next: () => {
-        this.success = "Changement du mot de passe réussi";
+        this.success = this.translate.instant('profile.editPassword.success');
         this.isLoading = false;
         this.password = "";
         this.confirmPassword = "";
       },
       error: () => {
-        this.error = "Une erreur c'est produite, réessayer plus tard!";
+        this.error = this.translate.instant('profile.editPassword.error');
         this.isLoading = false;
       }
     });

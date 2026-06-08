@@ -7,26 +7,22 @@
 
     <div class="hero-inner">
       <div class="hero-copy">
-        <p class="eyebrow" data-anim-item>☀ Mod PvZ: Fusion</p>
+        <p class="eyebrow" data-anim-item>{{ 'home.hero.eyebrow' | translate }}</p>
 
         <h1 class="hero-title" data-anim-item>
-          <span class="title-pvz hero-display">Grow your first mod</span>
-          <span class="hero-title-text">Plants vs. Zombies: Fusion — modding docs</span>
+          <span class="title-pvz hero-display">{{ 'home.hero.titleLine1' | translate }}</span>
+          <span class="hero-title-text">{{ 'home.hero.titleLine2' | translate }}</span>
         </h1>
 
-        <p class="hero-lead" data-anim-item>
-          Sunny lawn defense meets golden fusion energy. Learn to build your own
-          <strong>Plants vs. Zombies: Fusion</strong> mods with BepInEx, CustomizeLib
-          and C# — one clear step at a time.
-        </p>
+        <p class="hero-lead" data-anim-item [innerHTML]="'home.hero.lead' | translate"></p>
 
         <div class="hero-cta" data-anim-item>
           @if (auth.isLoggedSignal()) {
-            <a routerLink="/profil" class="btn-primary">Back to my workshop</a>
-            <a href="#learn" class="btn-leaf">Browse the path</a>
+            <a routerLink="/profil" class="btn-primary">{{ 'home.hero.ctaWorkshop' | translate }}</a>
+            <a href="#learn" class="btn-leaf">{{ 'home.hero.ctaBrowse' | translate }}</a>
           } @else {
-            <a routerLink="/register" class="btn-primary">Plant your first mod</a>
-            <a href="#learn" class="btn-leaf">Browse the path</a>
+            <a routerLink="/register" class="btn-primary">{{ 'home.hero.ctaRegister' | translate }}</a>
+            <a href="#learn" class="btn-leaf">{{ 'home.hero.ctaBrowse' | translate }}</a>
           }
         </div>
 
@@ -47,63 +43,60 @@
 
   <!-- ===================== MANTRA RIBBON ===================== -->
   <div class="mantra-ribbon" data-anim="ribbon">
-    <span>Sunny lawn + golden fusion energy</span>
+    <span>{{ 'home.mantra' | translate }}</span>
   </div>
 
   <!-- ========================= LEARNING PATH ========================= -->
   <section id="learn" class="path" aria-labelledby="path-title">
     <header class="section-head">
-      <p class="eyebrow">🌱 The growing path</p>
-      <h2 id="path-title" class="section-title">From seed to fusion in three steps</h2>
-      <p class="section-intro">
-        Each tutorial is a plant to grow. Start in silver, finish in gold — exactly like
-        the game's Silver → Gold progression.
-      </p>
+      <p class="eyebrow">{{ 'home.path.eyebrow' | translate }}</p>
+      <h2 id="path-title" class="section-title">{{ 'home.path.title' | translate }}</h2>
+      <p class="section-intro">{{ 'home.path.intro' | translate }}</p>
     </header>
 
     <div class="seed-grid">
       <article class="seed-card" data-anim-feature>
         <div class="seed-vig">
           <img src="assets/pvzf/book.png" alt="" />
-          <span class="seed-badge badge-silver" title="Start here">1</span>
+          <span class="seed-badge badge-silver" [title]="'home.path.step1.badge' | translate">1</span>
         </div>
         <div class="seed-body">
-          <h3>Set up your lawn</h3>
-          <p>Install BepInEx, drop in CustomizeLib and wire up your first project skeleton.</p>
+          <h3>{{ 'home.path.step1.title' | translate }}</h3>
+          <p>{{ 'home.path.step1.desc' | translate }}</p>
         </div>
         <div class="seed-cost">
-          <span class="diff">☀ Beginner</span>
-          <span class="dur">~15 min</span>
+          <span class="diff">{{ 'home.path.step1.diff' | translate }}</span>
+          <span class="dur">{{ 'home.path.step1.dur' | translate }}</span>
         </div>
       </article>
 
       <article class="seed-card" data-anim-feature>
         <div class="seed-vig">
           <img src="assets/pvzf/plant.png" alt="" />
-          <span class="seed-badge badge-grow" title="Grow it">2</span>
+          <span class="seed-badge badge-grow" [title]="'home.path.step2.badge' | translate">2</span>
         </div>
         <div class="seed-body">
-          <h3>Plant your first plugin</h3>
-          <p>Write a C# <code>Plugin</code>, hook <code>Awake()</code> and watch the game load your code.</p>
+          <h3>{{ 'home.path.step2.title' | translate }}</h3>
+          <p [innerHTML]="'home.path.step2.desc' | translate"></p>
         </div>
         <div class="seed-cost">
-          <span class="diff">☀☀ Intermediate</span>
-          <span class="dur">~25 min</span>
+          <span class="diff">{{ 'home.path.step2.diff' | translate }}</span>
+          <span class="dur">{{ 'home.path.step2.dur' | translate }}</span>
         </div>
       </article>
 
       <article class="seed-card" data-anim-feature>
         <div class="seed-vig">
           <img src="assets/pvzf/golden-bean.png" alt="" />
-          <span class="seed-badge badge-gold" title="Fused!">☯</span>
+          <span class="seed-badge badge-gold" [title]="'home.path.step3.badge' | translate">☯</span>
         </div>
         <div class="seed-body">
-          <h3>Forge a custom fusion</h3>
-          <p>Combine two plants into a brand-new hybrid with its own stats, sprites and behaviour.</p>
+          <h3>{{ 'home.path.step3.title' | translate }}</h3>
+          <p>{{ 'home.path.step3.desc' | translate }}</p>
         </div>
         <div class="seed-cost">
-          <span class="diff">☀☀☀ Advanced</span>
-          <span class="dur">~45 min</span>
+          <span class="diff">{{ 'home.path.step3.diff' | translate }}</span>
+          <span class="dur">{{ 'home.path.step3.dur' | translate }}</span>
         </div>
       </article>
     </div>
@@ -112,28 +105,25 @@
   <!-- ========================= CODE TEASER ========================= -->
   <section class="teaser" aria-labelledby="teaser-title">
     <div class="teaser-copy">
-      <p class="eyebrow">📜 Real code, from line one</p>
-      <h2 id="teaser-title" class="section-title">Your first plugin is ten lines away</h2>
-      <p class="section-intro">
-        No fluff — every tutorial ships copy-paste-ready C#. Here's the entry point you'll
-        write in the very first lesson.
-      </p>
+      <p class="eyebrow">{{ 'home.teaser.eyebrow' | translate }}</p>
+      <h2 id="teaser-title" class="section-title">{{ 'home.teaser.title' | translate }}</h2>
+      <p class="section-intro">{{ 'home.teaser.intro' | translate }}</p>
 
       <div class="callout co-tip">
         <span class="callout-icon"><img src="assets/pvzf/mascotte-protips.png" alt="" /></span>
         <div class="callout-text">
-          <strong>Pro-tip from Cinder</strong>
-          <p>Keep the BepInEx console open — it prints your <code>Log.LogInfo</code> in real time.</p>
+          <strong>{{ 'home.teaser.protipLabel' | translate }}</strong>
+          <p [innerHTML]="'home.teaser.protip' | translate"></p>
         </div>
       </div>
     </div>
 
-    <figure class="code-block" aria-label="Example BepInEx plugin in C#">
+    <figure class="code-block" [attr.aria-label]="'home.teaser.codeAriaLabel' | translate">
       <figcaption class="code-bar">
         <span class="code-file">Plugin.cs</span>
         <span class="code-tag">BepInEx</span>
       </figcaption>
-      <pre><code><span class="tok-com">// Your mod's entry point</span>
+      <pre><code><span class="tok-com">// {{ 'home.teaser.codeComment' | translate }}</span>
 <span class="tok-key">using</span> BepInEx;
 
 [<span class="tok-type">BepInPlugin</span>(<span class="tok-str">"com.you.firstmod"</span>, <span class="tok-str">"First Mod"</span>, <span class="tok-str">"1.0.0"</span>)]
@@ -152,22 +142,22 @@
     <img class="cta-mascot" src="assets/pvzf/mascotte-idle.png" alt="" aria-hidden="true" />
     <div class="cta-copy">
       @if (auth.isLoggedSignal()) {
-        <p class="eyebrow">Welcome back, modder</p>
-        <h2 id="cta-title">Pick up where you left off and keep growing.</h2>
-        <p class="cta-lead">Your workshop, friends and saved progress are one click away.</p>
+        <p class="eyebrow">{{ 'home.cta.loggedEyebrow' | translate }}</p>
+        <h2 id="cta-title">{{ 'home.cta.loggedTitle' | translate }}</h2>
+        <p class="cta-lead">{{ 'home.cta.loggedLead' | translate }}</p>
       } @else {
-        <p class="eyebrow">Ready to dig in?</p>
-        <h2 id="cta-title">Grow your first mod today — no zombie will stop you.</h2>
-        <p class="cta-lead">Create a free account to track your progress through every tutorial.</p>
+        <p class="eyebrow">{{ 'home.cta.guestEyebrow' | translate }}</p>
+        <h2 id="cta-title">{{ 'home.cta.guestTitle' | translate }}</h2>
+        <p class="cta-lead">{{ 'home.cta.guestLead' | translate }}</p>
       }
     </div>
     <div class="cta-actions">
       @if (auth.isLoggedSignal()) {
-        <a routerLink="/profil" class="btn-primary">My workshop</a>
-        <a routerLink="/friend" class="btn-secondary">My friends</a>
+        <a routerLink="/profil" class="btn-primary">{{ 'home.cta.workshop' | translate }}</a>
+        <a routerLink="/friend" class="btn-secondary">{{ 'home.cta.friends' | translate }}</a>
       } @else {
-        <a routerLink="/register" class="btn-primary">Create my account</a>
-        <a routerLink="/login" class="btn-secondary">Log in</a>
+        <a routerLink="/register" class="btn-primary">{{ 'home.cta.createAccount' | translate }}</a>
+        <a routerLink="/login" class="btn-secondary">{{ 'home.cta.login' | translate }}</a>
       }
     </div>
   </section>

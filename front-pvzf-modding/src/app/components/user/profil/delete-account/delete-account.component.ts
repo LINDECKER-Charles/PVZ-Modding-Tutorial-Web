@@ -2,6 +2,7 @@ import { CommonModule } from '@angular/common';
 import {ChangeDetectorRef, Component, inject} from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { AuthService } from '../../../../services/request/auth.service';
 import { UserRequestService } from '../../../../services/request/user/user-request.service';
 import { RevealDirective } from '../../../../directives/reveal.directive';
@@ -10,7 +11,7 @@ import { PasswordInputComponent } from '../../../shared/password-input/password-
 @Component({
   selector: 'app-delete-account',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterModule, RevealDirective, PasswordInputComponent],
+  imports: [CommonModule, FormsModule, RouterModule, RevealDirective, PasswordInputComponent, TranslateModule],
   templateUrl: './delete-account.component.html',
   styleUrl: './delete-account.component.css'
 })
@@ -27,6 +28,7 @@ export class DeleteAccountComponent {
   private cd: ChangeDetectorRef = inject(ChangeDetectorRef);
   private userRequest: UserRequestService = inject(UserRequestService);
   private auth: AuthService = inject(AuthService);
+  private readonly translate = inject(TranslateService);
 
   public openPasswordModal() {
     this.showPasswordModal = true;
@@ -48,7 +50,7 @@ export class DeleteAccountComponent {
             this.auth.logout();
           },
           error: () => {
-            this.error = "Une erreur c'est produite";
+            this.error = this.translate.instant('profile.deleteAccount.errorDeletion');
           },
           complete: () => {
             this.cd.markForCheck();
@@ -56,7 +58,7 @@ export class DeleteAccountComponent {
         })
       },
       error: () => {
-        this.error = "Acces refusé";
+        this.error = this.translate.instant('profile.deleteAccount.errorAccessDenied');
       }
     })
 

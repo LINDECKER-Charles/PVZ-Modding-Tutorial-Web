@@ -1,17 +1,14 @@
 <main class="action-shell" appReveal="stagger">
   <a routerLink="/profil" class="action-back">
     <span aria-hidden="true">←</span>
-    Retour au profil
+    {{ 'profile.visibility.backToProfile' | translate }}
   </a>
 
   <header class="action-hero">
-    <p class="eyebrow">Vie privée</p>
-    <h1 id="visibility-title">Visibilité du profil</h1>
+    <p class="eyebrow">{{ 'profile.visibility.eyebrow' | translate }}</p>
+    <h1 id="visibility-title">{{ 'profile.visibility.title' | translate }}</h1>
     <p class="action-lead">
-      Un profil public peut être consulté par n'importe qui via l'URL
-      <code>/profil/#{{ slug }}</code>. Un profil privé reste invisible aux
-      non-amis, mais n'importe qui peut toujours vous envoyer une demande
-      d'ami via votre slug.
+      {{ 'profile.visibility.lead' | translate:{ slug: slug } }}
     </p>
   </header>
 
@@ -29,18 +26,16 @@
     @if (isInitialLoading) {
       <p class="action-loading">
         <span class="action-spinner" aria-hidden="true"></span>
-        Chargement...
+        {{ 'common.loading' | translate }}
       </p>
     } @else {
       <div class="action-form">
         <div class="action-field">
           <label class="visibility-toggle">
             <span>
-              <strong>{{ isPublic ? 'Profil public' : 'Profil privé' }}</strong>
+              <strong>{{ (isPublic ? 'profile.visibility.statusPublic' : 'profile.visibility.statusPrivate') | translate }}</strong>
               <small>
-                {{ isPublic
-                  ? 'Votre profil apparaît en consultation publique.'
-                  : 'Seuls vos amis accèdent à votre profil.' }}
+                {{ (isPublic ? 'profile.visibility.descPublic' : 'profile.visibility.descPrivate') | translate }}
               </small>
             </span>
             <input

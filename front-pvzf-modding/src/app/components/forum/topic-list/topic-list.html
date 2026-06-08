@@ -2,22 +2,22 @@
 
   <header class="topic-hero">
     <div class="hero-copy">
-      <p class="eyebrow">Forum</p>
-      <h1 class="hero-title">Sujets</h1>
+      <p class="eyebrow">{{ 'forum.eyebrow' | translate }}</p>
+      <h1 class="hero-title">{{ 'forum.title' | translate }}</h1>
       <p class="hero-lead">
-        Questions de la communauté et tutoriels de modding PvZ Fusion.
+        {{ 'forum.subtitle' | translate }}
       </p>
     </div>
 
     @if (isLogged()) {
       <a class="primary-btn new-topic-btn" [routerLink]="['/forum', 'new']">
-        Nouveau sujet
+        {{ 'forum.newTopic' | translate }}
       </a>
     }
   </header>
 
   <section class="topic-toolbar">
-    <div class="type-tabs" role="tablist" aria-label="Filtrer par type">
+    <div class="type-tabs" role="tablist" [attr.aria-label]="'forum.filterByType' | translate">
       <button
         type="button"
         role="tab"
@@ -26,7 +26,7 @@
         [attr.aria-selected]="type() === undefined"
         (click)="setType(undefined)"
       >
-        Tous
+        {{ 'forum.types.all' | translate }}
       </button>
       <button
         type="button"
@@ -36,7 +36,7 @@
         [attr.aria-selected]="type() === 'question'"
         (click)="setType('question')"
       >
-        Questions
+        {{ 'forum.types.questions' | translate }}
       </button>
       <button
         type="button"
@@ -46,8 +46,20 @@
         [attr.aria-selected]="type() === 'tutorial'"
         (click)="setType('tutorial')"
       >
-        Tutoriels
+        {{ 'forum.types.tutorials' | translate }}
       </button>
+
+      @if (isLogged()) {
+        <button
+          type="button"
+          class="type-tab drafts-tab"
+          [class.is-active]="myDraftsOnly()"
+          [attr.aria-pressed]="myDraftsOnly()"
+          (click)="toggleMyDrafts()"
+        >
+          {{ 'forum.myDrafts' | translate }}
+        </button>
+      }
     </div>
 
     <div class="toolbar-controls">
@@ -56,7 +68,7 @@
         <input
           type="search"
           class="topic-input"
-          placeholder="Rechercher un sujet…"
+          [placeholder]="'forum.searchPlaceholder' | translate"
           autocomplete="off"
           spellcheck="false"
           [value]="search()"
@@ -65,9 +77,9 @@
       </label>
 
       <label class="select-field">
-        <span class="select-label">Catégorie</span>
+        <span class="select-label">{{ 'forum.category' | translate }}</span>
         <select class="topic-select" (change)="onCategoryChange($event)">
-          <option value="" [selected]="!category()">Toutes</option>
+          <option value="" [selected]="!category()">{{ 'forum.allCategories' | translate }}</option>
           @for (cat of categories(); track cat.id) {
             <option [value]="cat.slug" [selected]="category() === cat.slug">
               {{ cat.name }}
@@ -77,11 +89,25 @@
       </label>
 
       <label class="select-field">
-        <span class="select-label">Tri</span>
+        <span class="select-label">{{ 'forum.language' | translate }}</span>
+        <select class="topic-select" (change)="onLanguageFilterChange($event)">
+          <option [value]="ALL_LANGUAGES" [selected]="languageFilter() === ALL_LANGUAGES">
+            {{ 'forum.allLanguages' | translate }}
+          </option>
+          @for (lang of languageOptions(); track lang.code) {
+            <option [value]="lang.code" [selected]="languageFilter() === lang.code">
+              {{ lang.nativeName }}
+            </option>
+          }
+        </select>
+      </label>
+
+      <label class="select-field">
+        <span class="select-label">{{ 'forum.sort.label' | translate }}</span>
         <select class="topic-select" (change)="onSortChange($event)">
           @for (option of sortOptions; track option.value) {
             <option [value]="option.value" [selected]="sort() === option.value">
-              {{ option.label }}
+              {{ option.labelKey | translate }}
             </option>
           }
         </select>
@@ -91,7 +117,7 @@
 
   @if (tag()) {
     <div class="active-tag-bar">
-      <span class="active-tag-label">Tag actif :</span>
+      <span class="active-tag-label">{{ 'forum.activeTag' | translate }}</span>
       <button type="button" class="active-tag-chip" (click)="clearTag()">
         #{{ tag() }}
         <span class="active-tag-remove" aria-hidden="true">×</span>
@@ -102,7 +128,7 @@
   <div class="topic-meta-bar">
     @if (!loading() && !hasError()) {
       <span class="result-count">
-        {{ total() }} sujet{{ total() > 1 ? 's' : '' }}
+        {{ (total() === 1 ? 'forum.resultsOne' : 'forum.resultsOther') | translate:{ count: total() } }}
         @if (total() > 0) {
           <span class="result-range">
             · {{ rangeStart() }}–{{ rangeEnd() }}
@@ -112,7 +138,7 @@
     } @else if (loading()) {
       <span class="result-count result-count-loading">
         <span class="spinner" aria-hidden="true"></span>
-        Chargement…
+        {{ 'common.loading' | translate }}
       </span>
     }
   </div>
@@ -126,14 +152,14 @@
       </div>
     } @else if (hasError()) {
       <div class="empty-state">
-        <p class="empty-title">Une erreur est survenue</p>
-        <p class="empty-hint">Impossible de charger les sujets pour le moment.</p>
-        <button type="button" class="primary-btn" (click)="loadTopics()">Réessayer</button>
+        <p class="empty-title">{{ 'forum.error.title' | translate }}</p>
+        <p class="empty-hint">{{ 'forum.error.hint' | translate }}</p>
+        <button type="button" class="primary-btn" (click)="loadTopics()">{{ 'common.retry' | translate }}</button>
       </div>
     } @else if (topics().length === 0) {
       <div class="empty-state">
-        <p class="empty-title">Aucun sujet</p>
-        <p class="empty-hint">Aucun sujet ne correspond à vos filtres.</p>
+        <p class="empty-title">{{ 'forum.empty.title' | translate }}</p>
+        <p class="empty-hint">{{ 'forum.empty.hint' | translate }}</p>
       </div>
     } @else {
       @for (topic of topics(); track trackBySlug($index, topic)) {
@@ -141,17 +167,17 @@
           <div class="topic-row-main">
             <div class="topic-row-heading">
               @if (topic.isPinned) {
-                <span class="status-icon status-pinned" title="Épinglé" aria-label="Épinglé">📌</span>
+                <span class="status-icon status-pinned" [title]="'forum.pinned' | translate" [attr.aria-label]="'forum.pinned' | translate">📌</span>
               }
               @if (topic.isResolved) {
-                <span class="status-icon status-resolved" title="Résolu" aria-label="Résolu">✓</span>
+                <span class="status-icon status-resolved" [title]="'forum.resolved' | translate" [attr.aria-label]="'forum.resolved' | translate">✓</span>
               }
               <span
                 class="type-badge"
                 [class.type-badge-question]="topic.type === 'question'"
                 [class.type-badge-tutorial]="topic.type === 'tutorial'"
               >
-                {{ typeLabel(topic.type) }}
+                {{ 'forum.types.' + topic.type | translate }}
               </span>
               <a class="topic-title" [routerLink]="['/forum', topic.slug]">{{ topic.title }}</a>
             </div>
@@ -182,13 +208,13 @@
           </div>
 
           <div class="topic-row-stats">
-            <span class="stat" title="Commentaires">
+            <span class="stat" [title]="'forum.types.question' | translate">
               <span class="stat-value">{{ topic.commentCount }}</span>
-              <span class="stat-label">comm.</span>
+              <span class="stat-label">{{ 'forum.stats.comments' | translate }}</span>
             </span>
-            <span class="stat" title="Réactions">
+            <span class="stat">
               <span class="stat-value">{{ topic.reactionCount }}</span>
-              <span class="stat-label">réact.</span>
+              <span class="stat-label">{{ 'forum.stats.reactions' | translate }}</span>
             </span>
           </div>
         </article>
@@ -197,18 +223,18 @@
   </section>
 
   @if (!loading() && !hasError() && total() > limit()) {
-    <nav class="topic-pagination" aria-label="Pagination">
+    <nav class="topic-pagination" [attr.aria-label]="'forum.title' | translate">
       <button
         type="button"
         class="page-btn"
         [disabled]="!canPrev()"
         (click)="prevPage()"
       >
-        ← Précédent
+        ← {{ 'forum.pagination.prev' | translate }}
       </button>
 
       <span class="page-status">
-        Page {{ currentPage() }} / {{ pageCount() }}
+        {{ 'forum.pagination.page' | translate:{ current: currentPage(), total: pageCount() } }}
       </span>
 
       <button
@@ -217,7 +243,7 @@
         [disabled]="!canNext()"
         (click)="nextPage()"
       >
-        Suivant →
+        {{ 'forum.pagination.next' | translate }} →
       </button>
     </nav>
   }

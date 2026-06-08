@@ -2,6 +2,7 @@ import { CommonModule } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
 import { RouterModule } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
 
 import { DonationService } from '../../../services/request/payment/donation.service';
 import { ToastService } from '../../../services/toaster/toast.service';
@@ -11,7 +12,7 @@ import { DonationStatus, DonationSummary, DonationType } from '../../../models/p
 @Component({
   selector: 'app-donation-history',
   standalone: true,
-  imports: [CommonModule, RouterModule, RevealDirective],
+  imports: [CommonModule, RouterModule, RevealDirective, TranslateModule],
   templateUrl: './donation-history.component.html',
   styleUrl: './donation-history.component.css',
 })
@@ -23,6 +24,7 @@ export class DonationHistoryComponent {
 
   private donationService = inject(DonationService);
   private toaster = inject(ToastService);
+  private readonly translate = inject(TranslateService);
 
   public readonly hasActiveSubscription = computed(() =>
     this.donations().some(d => d.hasActiveSubscription)
@@ -49,7 +51,7 @@ export class DonationHistoryComponent {
       const donations = await firstValueFrom(this.donationService.getMyDonations());
       this.donations.set(donations);
     } catch {
-      this.error.set('Impossible de charger vos dons.');
+      this.error.set(this.translate.instant('payment.history.loadError'));
     } finally {
       this.loading.set(false);
     }
@@ -62,25 +64,25 @@ export class DonationHistoryComponent {
       window.location.href = response.url;
     } catch (err: any) {
       this.portalLoading.set(false);
-      this.toaster.error(err?.error?.message ?? 'Impossible d\'ouvrir le portail Stripe.');
+      this.toaster.error(err?.error?.message ?? this.translate.instant('payment.history.portalError'));
     }
   }
 
   public typeLabel(type: DonationType): string {
     switch (type) {
-      case 'subscription_monthly': return 'Mensuel';
-      case 'subscription_yearly': return 'Annuel';
-      default: return 'Don unique';
+      case 'subscription_monthly': return this.translate.instant('payment.donation.typeMonthly');
+      case 'subscription_yearly': return this.translate.instant('payment.donation.typeYearly');
+      default: return this.translate.instant('payment.donation.typeOneshot');
     }
   }
 
   public statusLabel(status: DonationStatus): string {
     switch (status) {
-      case 'completed': return 'Payé';
-      case 'pending': return 'En attente';
-      case 'failed': return 'Échoué';
-      case 'refunded': return 'Remboursé';
-      case 'cancelled': return 'Annulé';
+      case 'completed': return this.translate.instant('payment.history.statusCompleted');
+      case 'pending': return this.translate.instant('payment.history.statusPending');
+      case 'failed': return this.translate.instant('payment.history.statusFailed');
+      case 'refunded': return this.translate.instant('payment.history.statusRefunded');
+      case 'cancelled': return this.translate.instant('payment.history.statusCancelled');
       default: return status;
     }
   }

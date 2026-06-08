@@ -12,6 +12,8 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Users
         private const int MinLength = 3;
         private const int MaxLength = 30;
         private const int TopicMaxLength = 80;
+        private const int ModuleMaxLength = 80;
+        private const int LessonMaxLength = 90;
         private const int RandomSuffixLength = 4;
         private const int MaxCollisionRetries = 10;
         private const string SuffixAlphabet = "abcdefghijklmnopqrstuvwxyz0123456789";
@@ -88,34 +90,55 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Users
             return fallback.Length > MaxLength ? fallback.Substring(0, MaxLength) : fallback;
         }
 
-        public async Task<string> GenerateUniqueTopicSlugAsync(string title, CancellationToken ct = default)
+        public Task<string> GenerateUniqueTopicSlugAsync(string title, CancellationToken ct = default) =>
+            GenerateUniqueAsync(title, TopicMaxLength,
+                (slug, token) => _context.Topics.AnyAsync(t => t.Slug == slug, token), ct);
+
+        public Task<string> GenerateUniqueModuleSlugAsync(string title, CancellationToken ct = default) =>
+            GenerateUniqueAsync(title, ModuleMaxLength,
+                (slug, token) => _context.Modules.AnyAsync(m => m.Slug == slug, token), ct);
+
+        public Task<string> GenerateUniqueLessonSlugAsync(string title, CancellationToken ct = default) =>
+            GenerateUniqueAsync(title, LessonMaxLength,
+                (slug, token) => _context.Lessons.AnyAsync(l => l.Slug == slug, token), ct);
+
+        /// <summary>
+        /// Génère un slug unique pour une entité quelconque : normalisation, padding
+        /// du minimum, troncature au plafond, puis suffixe aléatoire en cas de collision.
+        /// Le test d'existence est délégué via <paramref name="exists"/> (table cible).
+        /// </summary>
+        private async Task<string> GenerateUniqueAsync(
+            string baseName,
+            int maxLength,
+            Func<string, CancellationToken, Task<bool>> exists,
+            CancellationToken ct)
         {
-            string normalized = Normalize(title, TopicMaxLength);
+            string normalized = Normalize(baseName, maxLength);
 
             if (normalized.Length < MinLength)
                 normalized = PadBase(normalized);
 
-            if (normalized.Length > TopicMaxLength)
-                normalized = normalized.Substring(0, TopicMaxLength).TrimEnd('-');
+            if (normalized.Length > maxLength)
+                normalized = normalized.Substring(0, maxLength).TrimEnd('-');
 
-            string truncatedBase = normalized.Length > TopicMaxLength - RandomSuffixLength - 1
-                ? normalized.Substring(0, TopicMaxLength - RandomSuffixLength - 1).TrimEnd('-')
+            string truncatedBase = normalized.Length > maxLength - RandomSuffixLength - 1
+                ? normalized.Substring(0, maxLength - RandomSuffixLength - 1).TrimEnd('-')
                 : normalized;
 
-            if (!await _context.Topics.AnyAsync(t => t.Slug == normalized, ct))
+            if (!await exists(normalized, ct))
                 return normalized;
 
             for (int i = 0; i < MaxCollisionRetries; i++)
             {
                 string candidate = $"{truncatedBase}-{RandomSuffix(RandomSuffixLength)}";
 
-                if (!await _context.Topics.AnyAsync(t => t.Slug == candidate, ct))
+                if (!await exists(candidate, ct))
                     return candidate;
             }
 
             // Ultime repli : suffixe long pour virtuellement garantir l'unicité.
             string fallback = $"{truncatedBase}-{RandomSuffix(RandomSuffixLength * 2)}";
-            return fallback.Length > TopicMaxLength ? fallback.Substring(0, TopicMaxLength) : fallback;
+            return fallback.Length > maxLength ? fallback.Substring(0, maxLength) : fallback;
         }
 
         public bool IsValidUserProvidedSlug(string slug)

@@ -5,6 +5,7 @@ using BoilerplateJWT.Domain.Entities.AuthTokens;
 using BoilerplateJWT.Domain.Entities.Users;
 using BoilerplateJWT.Domain.Factories;
 using BoilerplateJWT.Infrastructure.Data;
+using BoilerplateJWT.Infrastructure.Services.Application.I18n;
 using BoilerplateJWT.Infrastructure.Services.Application.Users;
 using BoilerplateJWT.Infrastructure.Services.External.Email;
 using BoilerplateJWT.Infrastructure.Services.External.Logger;
@@ -74,7 +75,8 @@ namespace BoilerplateJWT.API_Layer.Controllers.Users
                 user.IsVerified,
                 user.CreatedAt,
                 user.SlugChangedAt,
-                user.SupporterSince
+                user.SupporterSince,
+                user.PreferredLanguage
             });
         }
 
@@ -207,6 +209,29 @@ namespace BoilerplateJWT.API_Layer.Controllers.Users
 
             await _auditLogger.LogAsync("USER_VISIBILITY_UPDATED", user.Id, $"User: {user.Email} set IsPublic={user.IsPublic}");
             return Ok(new { message = "Visibilité mise à jour.", isPublic = user.IsPublic });
+        }
+
+        [RateLimit(30, 1)]
+        [Authorize]
+        [HttpPatch("language")]
+        public async Task<IActionResult> PatchLanguage([FromBody] UpdateLanguageRequest request)
+        {
+            // On valide systématiquement contre la whitelist : ne jamais faire confiance
+            // au code envoyé par le client (cf. spec i18n §7). Canonical normalise la casse.
+            string? code = SupportedLanguages.Canonical(request.Language?.Trim());
+            if (code == null)
+                return BadRequest(new { message = "Langue non supportée." });
+
+            string? slug = User.FindFirst(JwtService.SlugClaim)?.Value;
+            User? user = await _context.Users.FirstOrDefaultAsync(u => u.Slug == slug);
+            if (user == null)
+                return NotFound(new { message = "Utilisateur introuvable" });
+
+            user.PreferredLanguage = code;
+            await _context.SaveChangesAsync();
+
+            await _auditLogger.LogAsync("USER_LANGUAGE_UPDATED", user.Id, $"User: {user.Email} -> {code}");
+            return Ok(new { message = "Langue mise à jour.", language = code });
         }
 
         [RateLimit(60, 1)]

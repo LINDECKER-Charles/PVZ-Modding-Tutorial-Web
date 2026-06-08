@@ -2,6 +2,7 @@ import {
   ChangeDetectionStrategy,
   ChangeDetectorRef,
   Component,
+  OnDestroy,
   OnInit,
   computed,
   inject,
@@ -10,6 +11,7 @@ import {
 import { DatePipe } from '@angular/common';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { TopicDetail, UserPreview } from '../../../models/forum/forum.model';
 import { TopicService } from '../../../services/request/forum/topic.service';
 import { UserRequestService } from '../../../services/request/user/user-request.service';
@@ -22,12 +24,12 @@ import { CommentThreadComponent } from './comment-thread/comment-thread';
 @Component({
   selector: 'app-topic-detail',
   standalone: true,
-  imports: [RouterLink, DatePipe, ReactionBarComponent, CommentThreadComponent],
+  imports: [RouterLink, DatePipe, ReactionBarComponent, CommentThreadComponent, TranslateModule],
   templateUrl: './topic-detail.html',
   styleUrl: './topic-detail.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class TopicDetailComponent implements OnInit {
+export class TopicDetailComponent implements OnInit, OnDestroy {
   protected readonly md = inject(MarkdownService);
   protected readonly auth = inject(AuthService);
   private readonly route = inject(ActivatedRoute);
@@ -36,11 +38,18 @@ export class TopicDetailComponent implements OnInit {
   private readonly userRequest = inject(UserRequestService);
   private readonly toaster = inject(ToastService);
   private readonly cdr = inject(ChangeDetectorRef);
+  private readonly translate = inject(TranslateService);
 
   protected readonly topic = signal<TopicDetail | null>(null);
   protected readonly loading = signal<boolean>(true);
   protected readonly notFound = signal<boolean>(false);
   protected readonly mutating = signal<boolean>(false);
+  /** Id de l'extrait dont le code vient d'être copié (feedback « Copié »). */
+  protected readonly copiedId = signal<number | null>(null);
+  /** Message annoncé via `aria-live` après une copie. */
+  protected readonly copyStatus = signal<string>('');
+
+  private copyResetTimer: ReturnType<typeof setTimeout> | null = null;
 
   private readonly slug = signal<string>('');
   private readonly currentUserSlug = signal<string | null>(null);
@@ -88,6 +97,10 @@ export class TopicDetailComponent implements OnInit {
     await this.loadTopic();
   }
 
+  ngOnDestroy(): void {
+    if (this.copyResetTimer) clearTimeout(this.copyResetTimer);
+  }
+
   public async reloadTopic(): Promise<void> {
     await this.loadTopic(false);
   }
@@ -106,7 +119,7 @@ export class TopicDetailComponent implements OnInit {
       if (error?.status === 404) {
         this.notFound.set(true);
       } else {
-        this.toaster.error(error?.error?.message ?? 'Impossible de charger le sujet.');
+        this.toaster.error(error?.error?.message ?? this.translate.instant('forum.topicDetail.loadError'));
       }
     } finally {
       this.loading.set(false);
@@ -115,8 +128,38 @@ export class TopicDetailComponent implements OnInit {
   }
 
   protected displayName(author?: UserPreview | null): string {
-    if (!author) return 'Utilisateur inconnu';
+    if (!author) return this.translate.instant('forum.topicDetail.unknownUser');
     return author.username?.trim() || author.slug;
+  }
+
+  /** Copie le code d'un extrait dans le presse-papiers (feedback `aria-live`). */
+  protected async copySnippet(code: string, id: number, fileName?: string | null): Promise<void> {
+    if (!navigator?.clipboard) {
+      this.toaster.error(this.translate.instant('forum.topicDetail.copyUnsupported'));
+      return;
+    }
+
+    try {
+      await navigator.clipboard.writeText(code);
+      this.copiedId.set(id);
+      this.copyStatus.set(
+        this.translate.instant('forum.topicDetail.copiedStatus', { name: fileName ?? '' })
+          .replace(/\s+/g, ' ')
+          .trim()
+      );
+
+      if (this.copyResetTimer) clearTimeout(this.copyResetTimer);
+      this.copyResetTimer = setTimeout(() => {
+        this.copiedId.set(null);
+        this.copyStatus.set('');
+        this.cdr.markForCheck();
+      }, 2000);
+    } catch (error) {
+      console.error(error);
+      this.toaster.error(this.translate.instant('forum.topicDetail.copyFailed'));
+    } finally {
+      this.cdr.markForCheck();
+    }
   }
 
   // --- Actions --------------------------------------------------------------
@@ -126,7 +169,7 @@ export class TopicDetailComponent implements OnInit {
     if (!t) return;
     await this.run(
       () => this.topicService.publish(t.id),
-      'Sujet publié.',
+      this.translate.instant('forum.topicDetail.published'),
       () => this.loadTopic(false)
     );
   }
@@ -136,7 +179,7 @@ export class TopicDetailComponent implements OnInit {
     if (!t) return;
     await this.run(
       () => this.topicService.delete(t.id),
-      'Sujet supprimé.',
+      this.translate.instant('forum.topicDetail.deleted'),
       async () => {
         await this.router.navigate(['/forum']);
       }
@@ -148,7 +191,9 @@ export class TopicDetailComponent implements OnInit {
     if (!t) return;
     await this.run(
       () => this.topicService.pin(t.id, !t.isPinned),
-      t.isPinned ? 'Sujet désépinglé.' : 'Sujet épinglé.',
+      t.isPinned
+        ? this.translate.instant('forum.topicDetail.unpinned')
+        : this.translate.instant('forum.topicDetail.pinnedSuccess'),
       () => this.loadTopic(false)
     );
   }
@@ -158,7 +203,9 @@ export class TopicDetailComponent implements OnInit {
     if (!t) return;
     await this.run(
       () => this.topicService.lock(t.id, !t.isLocked),
-      t.isLocked ? 'Sujet déverrouillé.' : 'Sujet verrouillé.',
+      t.isLocked
+        ? this.translate.instant('forum.topicDetail.unlocked')
+        : this.translate.instant('forum.topicDetail.lockedSuccess'),
       () => this.loadTopic(false)
     );
   }
@@ -175,7 +222,7 @@ export class TopicDetailComponent implements OnInit {
       await onSuccess();
     } catch (error: any) {
       console.error(error);
-      this.toaster.error(error?.error?.message ?? 'Une erreur est survenue.');
+      this.toaster.error(error?.error?.message ?? this.translate.instant('forum.topicDetail.errorGeneric'));
     } finally {
       this.mutating.set(false);
       this.cdr.markForCheck();

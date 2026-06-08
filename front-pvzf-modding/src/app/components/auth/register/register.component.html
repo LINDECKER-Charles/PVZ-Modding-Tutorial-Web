@@ -1,9 +1,9 @@
 <main id="main-content" class="action-shell" appReveal="stagger">
   <header class="action-hero">
-    <p class="eyebrow">Authentification</p>
-    <h1 id="register-title">Créer un compte</h1>
+    <p class="eyebrow">{{ 'auth.register.eyebrow' | translate }}</p>
+    <h1 id="register-title">{{ 'auth.register.title' | translate }}</h1>
     <p class="action-lead">
-      Renseignez vos informations pour accéder à l'application.
+      {{ 'auth.register.lead' | translate }}
     </p>
   </header>
 
@@ -20,7 +20,7 @@
       class="action-form"
     >
       <div class="action-field">
-        <label for="username">Nom d'utilisateur</label>
+        <label for="username">{{ 'auth.register.usernameLabel' | translate }}</label>
         <input
           type="text"
           id="username"
@@ -29,13 +29,13 @@
           [disabled]="isLoading"
           [(ngModel)]="username"
           required
-          placeholder="ex. pseudo123"
+          [placeholder]="'auth.register.usernamePlaceholder' | translate"
           autocomplete="username"
         />
       </div>
 
       <div class="action-field">
-        <label for="email">Adresse e-mail</label>
+        <label for="email">{{ 'auth.register.emailLabel' | translate }}</label>
         <input
           type="email"
           id="email"
@@ -44,13 +44,13 @@
           [disabled]="isLoading"
           [(ngModel)]="email"
           required
-          placeholder="your.email@exemple.com"
+          [placeholder]="'auth.register.emailPlaceholder' | translate"
           autocomplete="email"
         />
       </div>
 
       <div class="action-field">
-        <label for="password">Mot de passe</label>
+        <label for="password">{{ 'auth.register.passwordLabel' | translate }}</label>
         <app-password-input
           id="password"
           name="password"
@@ -60,7 +60,7 @@
           autocomplete="new-password"
         ></app-password-input>
 
-        <ul class="password-checklist" aria-label="Critères du mot de passe">
+        <ul class="password-checklist" [attr.aria-label]="'auth.register.passwordChecklistAriaLabel' | translate">
           @for (requirement of passwordRequirements; track requirement.key) {
             <li
               class="field-status"
@@ -68,14 +68,14 @@
               [class.field-status-muted]="!requirement.met"
             >
               <span class="check-icon" aria-hidden="true">{{ requirement.met ? '✓' : '○' }}</span>
-              <span>{{ requirement.label }}</span>
+              <span>{{ 'auth.register.passwordReq.' + requirement.key | translate }}</span>
             </li>
           }
         </ul>
       </div>
 
       <div class="action-field">
-        <label for="passwordConfirm">Confirmer le mot de passe</label>
+        <label for="passwordConfirm">{{ 'auth.register.passwordConfirmLabel' | translate }}</label>
         <app-password-input
           id="passwordConfirm"
           name="passwordConfirm"
@@ -89,12 +89,12 @@
           @if (password === passwordConfirm) {
             <span class="field-status field-status-success">
               <span class="dot" aria-hidden="true"></span>
-              Les mots de passe correspondent.
+              {{ 'auth.register.passwordsMatch' | translate }}
             </span>
           } @else {
             <span class="field-status field-status-danger">
               <span class="dot" aria-hidden="true"></span>
-              Les mots de passe ne correspondent pas.
+              {{ 'auth.register.passwordsMismatch' | translate }}
             </span>
           }
         }
@@ -105,15 +105,15 @@
         type="submit"
         [disabled]="registerForm.invalid || isLoading || !isPasswordValid || !passwordsMatch"
       >
-        Créer un compte
+        {{ 'auth.register.submit' | translate }}
         @if (isLoading) {
           <span class="action-spinner" aria-hidden="true"></span>
         }
       </button>
     </form>
 
-    <nav class="action-footer-links" aria-label="Liens d'authentification">
-      <a routerLink="/login">Déjà inscrit ? Se connecter</a>
+    <nav class="action-footer-links" [attr.aria-label]="'auth.register.secondaryLinksAriaLabel' | translate">
+      <a routerLink="/login">{{ 'auth.register.linkLogin' | translate }}</a>
     </nav>
   </section>
 </main>

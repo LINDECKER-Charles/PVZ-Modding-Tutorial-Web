@@ -46,6 +46,8 @@ export interface TopicListItem {
   isLocked: boolean;
   isResolved: boolean;
   createdAt: string;
+  /** Code BCP-47 de la langue du contenu. */
+  language: string;
 }
 
 export interface TopicDetail {
@@ -66,6 +68,8 @@ export interface TopicDetail {
   acceptedAnswerId?: number | null;
   createdAt: string;
   updatedAt?: string | null;
+  /** Code BCP-47 de la langue du contenu. */
+  language: string;
 }
 
 export interface CommentDto {
@@ -113,6 +117,8 @@ export interface CreateTopicRequest {
   tags?: string[];
   snippets?: CodeSnippetInput[];
   publish: boolean;
+  /** Langue du contenu (BCP-47). Si absent, le back retient la préférence de l'auteur. */
+  language?: string;
 }
 
 export interface UpdateTopicRequest {
@@ -122,6 +128,7 @@ export interface UpdateTopicRequest {
   categoryId?: number;
   tags?: string[];
   snippets?: CodeSnippetInput[];
+  language?: string;
 }
 
 export interface CreateCommentRequest {
@@ -148,6 +155,14 @@ export interface TopicQuery {
   search?: string;
   author?: string;
   sort?: TopicSort;
+  /** Restreint la liste aux sujets de l'utilisateur courant (brouillons inclus). */
+  mine?: boolean;
+  /** Filtre par statut, uniquement pris en compte côté back quand `mine` est vrai. */
+  status?: TopicStatus;
+  /** Filtre par langue de contenu (BCP-47). Absent => langue de l'appelant côté back. */
+  language?: string;
+  /** Désactive le filtre par langue (vue « toutes langues »). */
+  allLanguages?: boolean;
 }
 
 export interface CreateCategoryRequest {

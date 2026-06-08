@@ -3,6 +3,7 @@ import {CommonModule, isPlatformBrowser} from '@angular/common';
 import {ActivatedRoute, RouterModule} from '@angular/router';
 import {FormsModule} from '@angular/forms';
 import {HttpErrorResponse} from '@angular/common/http';
+import {TranslateModule, TranslateService} from '@ngx-translate/core';
 import {AdminRequest} from '../../../services/request/admin/admin-request';
 import {AuditLogEntry, AuditLogQuery} from '../../../models/audit/audit-log.model';
 import {RevealDirective} from '../../../directives/reveal.directive';
@@ -13,7 +14,7 @@ type HttpMethod = 'POST' | 'PUT' | 'PATCH' | 'DELETE';
 @Component({
   selector: 'app-admin-audit-logs',
   standalone: true,
-  imports: [CommonModule, RouterModule, FormsModule, RevealDirective],
+  imports: [CommonModule, RouterModule, FormsModule, TranslateModule, RevealDirective],
   templateUrl: './admin-audit-logs.html',
   styleUrl: './admin-audit-logs.css',
 })
@@ -41,6 +42,7 @@ export class AdminAuditLogs implements OnInit {
   private readonly platformId = inject(PLATFORM_ID);
   private readonly adminRequest = inject(AdminRequest);
   private readonly route = inject(ActivatedRoute);
+  private readonly translate = inject(TranslateService);
 
   public ngOnInit(): void {
     if (!isPlatformBrowser(this.platformId)) return;
@@ -131,7 +133,7 @@ export class AdminAuditLogs implements OnInit {
         },
         error: (err: HttpErrorResponse) => {
           const payload = err.error as { message?: string } | null;
-          this.error = payload?.message ?? 'Erreur lors du chargement des logs.';
+          this.error = payload?.message ?? this.translate.instant('admin.auditLogs.loadError');
           this.entries = [];
           this.hasMore = false;
         }

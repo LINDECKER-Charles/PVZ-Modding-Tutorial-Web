@@ -1,6 +1,7 @@
 import {Component, OnInit, inject} from '@angular/core';
 import {CommonModule} from '@angular/common';
 import {RouterModule} from '@angular/router';
+import {TranslateModule} from '@ngx-translate/core';
 import {AdminRequest} from '../../../services/request/admin/admin-request';
 import {UserModel} from '../../../models/user/user.model';
 import {AdminKpiCard} from './components/admin-kpi-card/admin-kpi-card';
@@ -9,7 +10,7 @@ import {RevealDirective} from '../../../directives/reveal.directive';
 
 @Component({
   selector: 'app-admin-dashboard',
-  imports: [CommonModule, RouterModule, AdminKpiCard, AdminPanel, RevealDirective],
+  imports: [CommonModule, RouterModule, TranslateModule, AdminKpiCard, AdminPanel, RevealDirective],
   templateUrl: './admin-dashboard.html',
   styleUrl: './admin-dashboard.css',
 })

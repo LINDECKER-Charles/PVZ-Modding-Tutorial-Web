@@ -1,15 +1,14 @@
 <main class="action-shell" appReveal="stagger">
   <a routerLink="/profil" class="action-back">
     <span aria-hidden="true">←</span>
-    Retour au profil
+    {{ 'profile.editName.backToProfile' | translate }}
   </a>
 
   <header class="action-hero">
-    <p class="eyebrow">Compte</p>
-    <h1 id="edit-name-title">Changer de nom d'utilisateur</h1>
+    <p class="eyebrow">{{ 'profile.editName.eyebrow' | translate }}</p>
+    <h1 id="edit-name-title">{{ 'profile.editName.title' | translate }}</h1>
     <p class="action-lead">
-      Votre identifiant public est visible par les autres utilisateurs. Choisissez un nom
-      distinctif et facile à retenir.
+      {{ 'profile.editName.lead' | translate }}
     </p>
   </header>
 
@@ -20,36 +19,36 @@
 
     @if (success) {
       <div class="action-alert action-alert-success" role="status">
-        Nom mis à jour avec succès !
+        {{ success }}
       </div>
     }
 
     <form (ngSubmit)="updateName()" #nameForm="ngForm" class="action-form">
       <div class="action-field">
-        <label for="newName">Nouveau nom</label>
+        <label for="newName">{{ 'profile.editName.fieldLabel' | translate }}</label>
         <input
           type="text"
           id="newName"
           name="newName"
           [(ngModel)]="newName"
           required
-          placeholder="ex. jean.dupont"
+          [placeholder]="'profile.editName.fieldPlaceholder' | translate"
           class="input-field"
           autocomplete="username"
         />
         <small class="action-field-hint">
-          2 caractères minimum. Évitez les espaces et caractères spéciaux.
+          {{ 'profile.editName.fieldHint' | translate }}
         </small>
       </div>
 
       <div class="action-buttons">
-        <a routerLink="/profil" class="btn-secondary">Annuler</a>
+        <a routerLink="/profil" class="btn-secondary">{{ 'common.cancel' | translate }}</a>
         <button
           type="submit"
           [disabled]="nameForm.invalid || isLoading"
           class="btn-primary"
         >
-          Mettre à jour
+          {{ 'profile.editName.submit' | translate }}
           @if (isLoading) {
             <span class="action-spinner" aria-hidden="true"></span>
           }

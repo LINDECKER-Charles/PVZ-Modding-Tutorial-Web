@@ -4,16 +4,20 @@ import {
   OnDestroy,
   OnInit,
   computed,
+  effect,
   inject,
   signal,
+  untracked,
 } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { firstValueFrom } from 'rxjs';
 import { RouterLink } from '@angular/router';
+import { TranslateModule } from '@ngx-translate/core';
 
 import { TopicService } from '../../../services/request/forum/topic.service';
 import { ForumCategoryService } from '../../../services/request/forum/forum-category.service';
 import { AuthService } from '../../../services/request/auth.service';
+import { LanguageService } from '../../../services/core/language';
 import { ToastService } from '../../../services/toaster/toast.service';
 import {
   CategoryDto,
@@ -23,18 +27,21 @@ import {
   TopicType,
   UserPreview,
 } from '../../../models/forum/forum.model';
+import { LanguageDto, NATIVE_NAMES, SUPPORTED_LANGUAGES } from '../../../models/i18n/i18n.model';
 
 type TypeFilter = TopicType | undefined;
+/** Valeur du filtre langue : un code BCP-47, ou 'all' pour « toutes les langues ». */
+type LanguageFilter = string;
 
 interface SortOption {
   value: TopicSort;
-  label: string;
+  labelKey: string;
 }
 
 @Component({
   selector: 'app-topic-list',
   standalone: true,
-  imports: [RouterLink, DatePipe],
+  imports: [RouterLink, DatePipe, TranslateModule],
   templateUrl: './topic-list.html',
   styleUrl: './topic-list.css',
 })
@@ -43,16 +50,31 @@ export class TopicListComponent implements OnInit, OnDestroy {
   private readonly topicService = inject(TopicService);
   private readonly categoryService = inject(ForumCategoryService);
   private readonly auth = inject(AuthService);
+  private readonly language = inject(LanguageService);
   private readonly toaster = inject(ToastService);
   private readonly cdr = inject(ChangeDetectorRef);
 
   private static readonly SEARCH_DEBOUNCE_MS = 300;
+  private static readonly LANG_FILTER_KEY = 'topic-lang-filter';
+  /** Sentinelle « toutes langues » du sélecteur de langue de contenu. */
+  public static readonly ALL_LANGUAGES = 'all';
 
   public readonly sortOptions: readonly SortOption[] = [
-    { value: 'Recent', label: 'Récent' },
-    { value: 'Popular', label: 'Populaire' },
-    { value: 'MostCommented', label: 'Plus commentés' },
+    { value: 'Recent', labelKey: 'forum.sort.recent' },
+    { value: 'Popular', labelKey: 'forum.sort.popular' },
+    { value: 'MostCommented', labelKey: 'forum.sort.mostCommented' },
   ];
+
+  /** Langues proposées au filtre (backend si dispo, sinon repli statique). */
+  public readonly languageOptions = computed<LanguageDto[]>(() => {
+    const fromApi = this.language.languages();
+    if (fromApi.length > 0) return fromApi;
+    return SUPPORTED_LANGUAGES.map((code) => ({
+      code,
+      nativeName: NATIVE_NAMES[code] ?? code,
+      englishName: code,
+    }));
+  });
 
   public readonly topics = signal<TopicListItem[]>([]);
   public readonly categories = signal<CategoryDto[]>([]);
@@ -69,6 +91,12 @@ export class TopicListComponent implements OnInit, OnDestroy {
   public readonly sort = signal<TopicSort>('Recent');
   public readonly limit = signal<number>(20);
   public readonly offset = signal<number>(0);
+  /** Bascule « Mes brouillons » : n'affiche que les brouillons de l'utilisateur courant. */
+  public readonly myDraftsOnly = signal<boolean>(false);
+  /** Filtre par langue du contenu : code BCP-47 ou ALL_LANGUAGES. */
+  public readonly languageFilter = signal<LanguageFilter>(TopicListComponent.ALL_LANGUAGES);
+
+  public readonly ALL_LANGUAGES = TopicListComponent.ALL_LANGUAGES;
 
   public readonly isLogged = computed(() => this.auth.isLoggedSignal());
 
@@ -96,9 +124,53 @@ export class TopicListComponent implements OnInit, OnDestroy {
   );
 
   private searchDebounce: ReturnType<typeof setTimeout> | null = null;
+  /** Suivi de la langue d'UI pour ne réagir qu'aux vrais changements (pas au run initial). */
+  private trackedLanguage: string | null = null;
+
+  constructor() {
+    // Changer la langue d'UI (nav bar) aligne le filtre de contenu, sauf si l'utilisateur
+    // a explicitement choisi « toutes langues » (échappatoire volontaire à préserver).
+    effect(() => {
+      const lang = this.language.current();
+      untracked(() => {
+        if (this.trackedLanguage === null) {
+          this.trackedLanguage = lang; // run initial : ngOnInit gère déjà le filtre de départ
+          return;
+        }
+        if (this.trackedLanguage === lang) return;
+        this.trackedLanguage = lang;
+
+        const filter = this.languageFilter();
+        if (filter === TopicListComponent.ALL_LANGUAGES || filter === lang) return;
+
+        this.languageFilter.set(lang);
+        this.persistLanguageFilter(lang);
+        void this.reloadFromStart();
+      });
+    });
+  }
 
   async ngOnInit(): Promise<void> {
+    this.languageFilter.set(this.initialLanguageFilter());
     await Promise.all([this.loadCategories(), this.loadTopics()]);
+  }
+
+  /**
+   * Filtre langue initial : dernier choix persisté, sinon langue de l'utilisateur
+   * (pré-réglage demandé par la spec §6.5). Fallback : « toutes langues ».
+   */
+  private initialLanguageFilter(): LanguageFilter {
+    const stored = this.readStoredLanguageFilter();
+    if (stored) return stored;
+    return this.language.current() || TopicListComponent.ALL_LANGUAGES;
+  }
+
+  private readStoredLanguageFilter(): LanguageFilter | null {
+    try {
+      return localStorage.getItem(TopicListComponent.LANG_FILTER_KEY);
+    } catch {
+      return null;
+    }
   }
 
   ngOnDestroy(): void {
@@ -121,6 +193,8 @@ export class TopicListComponent implements OnInit, OnDestroy {
     this.loading.set(true);
     this.hasError.set(false);
 
+    const mine = this.myDraftsOnly() && this.isLogged();
+    const allLanguages = this.languageFilter() === TopicListComponent.ALL_LANGUAGES;
     const query: TopicQuery = {
       limit: this.limit(),
       offset: this.offset(),
@@ -129,6 +203,10 @@ export class TopicListComponent implements OnInit, OnDestroy {
       tag: this.tag(),
       search: this.search().trim() || undefined,
       sort: this.sort(),
+      mine: mine || undefined,
+      status: mine ? 'draft' : undefined,
+      allLanguages: allLanguages || undefined,
+      language: allLanguages ? undefined : this.languageFilter(),
     };
 
     try {
@@ -165,6 +243,21 @@ export class TopicListComponent implements OnInit, OnDestroy {
     void this.reloadFromStart();
   }
 
+  public onLanguageFilterChange(event: Event): void {
+    const value = (event.target as HTMLSelectElement).value;
+    this.languageFilter.set(value);
+    this.persistLanguageFilter(value);
+    void this.reloadFromStart();
+  }
+
+  private persistLanguageFilter(value: string): void {
+    try {
+      localStorage.setItem(TopicListComponent.LANG_FILTER_KEY, value);
+    } catch {
+      /* stockage indisponible : on ignore */
+    }
+  }
+
   public onSearchInput(event: Event): void {
     const value = (event.target as HTMLInputElement).value;
     this.search.set(value);
@@ -184,6 +277,12 @@ export class TopicListComponent implements OnInit, OnDestroy {
     if (this.tag() === tag) return;
     this.tag.set(tag);
     void this.reloadFromStart();
+  }
+
+  public async toggleMyDrafts(): Promise<void> {
+    if (!this.isLogged()) return;
+    this.myDraftsOnly.update((v) => !v);
+    await this.reloadFromStart();
   }
 
   // --- Pagination ---

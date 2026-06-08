@@ -14,6 +14,7 @@ import { DatePipe, NgTemplateOutlet } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import {
   CommentDto,
   CreateCommentRequest,
@@ -31,7 +32,7 @@ import { ReactionBarComponent } from '../reaction-bar/reaction-bar';
 @Component({
   selector: 'app-comment-thread',
   standalone: true,
-  imports: [FormsModule, RouterLink, ReactionBarComponent, NgTemplateOutlet, DatePipe],
+  imports: [FormsModule, RouterLink, ReactionBarComponent, NgTemplateOutlet, DatePipe, TranslateModule],
   templateUrl: './comment-thread.html',
   styleUrl: './comment-thread.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -44,6 +45,7 @@ export class CommentThreadComponent implements OnInit {
   private readonly userRequest = inject(UserRequestService);
   private readonly toaster = inject(ToastService);
   private readonly cdr = inject(ChangeDetectorRef);
+  private readonly translate = inject(TranslateService);
 
   @Input({ required: true }) topic!: TopicDetail;
   @Output() changed = new EventEmitter<void>();
@@ -87,7 +89,7 @@ export class CommentThreadComponent implements OnInit {
       this.comments.set(tree);
     } catch (error: any) {
       console.error(error);
-      this.toaster.error(error?.error?.message ?? 'Impossible de charger les commentaires.');
+      this.toaster.error(error?.error?.message ?? this.translate.instant('forum.comments.loadError'));
     } finally {
       this.loading.set(false);
       this.cdr.markForCheck();
@@ -97,7 +99,7 @@ export class CommentThreadComponent implements OnInit {
   // --- Helpers d'affichage --------------------------------------------------
 
   protected displayName(author?: UserPreview | null): string {
-    if (!author) return 'Utilisateur inconnu';
+    if (!author) return this.translate.instant('forum.topicDetail.unknownUser');
     return author.username?.trim() || author.slug;
   }
 
@@ -181,7 +183,7 @@ export class CommentThreadComponent implements OnInit {
 
   private async create(req: CreateCommentRequest, onSuccess: () => void): Promise<void> {
     if (!this.auth.isLogged()) {
-      this.toaster.warning('Connectez-vous pour commenter.');
+      this.toaster.warning(this.translate.instant('forum.comments.loginToComment'));
       return;
     }
 
@@ -194,7 +196,7 @@ export class CommentThreadComponent implements OnInit {
       this.changed.emit();
     } catch (error: any) {
       console.error(error);
-      this.toaster.error(error?.error?.message ?? 'Impossible de publier le commentaire.');
+      this.toaster.error(error?.error?.message ?? this.translate.instant('forum.comments.submitError'));
     } finally {
       this.submitting.set(false);
       this.cdr.markForCheck();
@@ -224,7 +226,7 @@ export class CommentThreadComponent implements OnInit {
       this.changed.emit();
     } catch (error: any) {
       console.error(error);
-      this.toaster.error(error?.error?.message ?? 'Impossible de modifier le commentaire.');
+      this.toaster.error(error?.error?.message ?? this.translate.instant('forum.comments.editError'));
     } finally {
       this.submitting.set(false);
       this.cdr.markForCheck();
@@ -234,30 +236,30 @@ export class CommentThreadComponent implements OnInit {
   protected async deleteComment(comment: CommentDto): Promise<void> {
     try {
       await firstValueFrom(this.commentService.delete(comment.id));
-      this.toaster.success('Commentaire supprimé.');
+      this.toaster.success(this.translate.instant('forum.comments.deleteSuccess'));
       await this.reload();
       this.changed.emit();
     } catch (error: any) {
       console.error(error);
-      this.toaster.error(error?.error?.message ?? 'Impossible de supprimer le commentaire.');
+      this.toaster.error(error?.error?.message ?? this.translate.instant('forum.comments.deleteError'));
     }
   }
 
   protected async acceptAnswer(comment: CommentDto): Promise<void> {
     try {
       await firstValueFrom(this.topicService.acceptAnswer(this.topic.id, comment.id));
-      this.toaster.success('Réponse marquée comme solution.');
+      this.toaster.success(this.translate.instant('forum.comments.acceptAnswerSuccess'));
       await this.reload();
       this.changed.emit();
     } catch (error: any) {
       console.error(error);
-      this.toaster.error(error?.error?.message ?? 'Impossible de marquer la solution.');
+      this.toaster.error(error?.error?.message ?? this.translate.instant('forum.comments.acceptAnswerError'));
     }
   }
 
   private assertBody(body: string): boolean {
     if (!body) {
-      this.toaster.error('Le commentaire ne peut pas être vide.');
+      this.toaster.error(this.translate.instant('forum.comments.emptyBody'));
       return false;
     }
     return true;

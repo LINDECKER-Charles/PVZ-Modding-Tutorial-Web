@@ -4,6 +4,7 @@ import {ActivatedRoute, Router, RouterModule} from '@angular/router';
 import {HttpErrorResponse} from '@angular/common/http';
 import {catchError, of} from 'rxjs';
 import {finalize} from 'rxjs/operators';
+import {TranslateModule, TranslateService} from '@ngx-translate/core';
 import {AdminRequest} from '../../../../services/request/admin/admin-request';
 import {AuthService} from '../../../../services/request/auth.service';
 import {UserModel} from '../../../../models/user/user.model';
@@ -14,7 +15,7 @@ import {RevealDirective} from '../../../../directives/reveal.directive';
 @Component({
   selector: 'app-admin-user-detail',
   standalone: true,
-  imports: [CommonModule, RouterModule, RevealDirective],
+  imports: [CommonModule, RouterModule, TranslateModule, RevealDirective],
   templateUrl: './admin-user-detail.html',
   styleUrl: './admin-user-detail.css'
 })
@@ -35,13 +36,14 @@ export class AdminUserDetail implements OnInit {
   private readonly authService = inject(AuthService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
+  private readonly translate = inject(TranslateService);
 
   public readonly isSuperAdmin = computed(() => this.authService.isSuperAdminSignal());
 
   public ngOnInit(): void {
     const email = this.route.snapshot.paramMap.get('email');
     if (!email) {
-      this.error = 'Email utilisateur introuvable.';
+      this.error = this.translate.instant('admin.userDetail.errorEmailNotFound');
       this.loading = false;
       return;
     }
@@ -54,7 +56,7 @@ export class AdminUserDetail implements OnInit {
           if (user.id != null) this.loadRecentActions(user.id);
         },
         error: (err: HttpErrorResponse) => {
-          this.error = this.extractError(err, 'Impossible de charger le profil administrateur.');
+          this.error = this.extractError(err, this.translate.instant('admin.userDetail.errorLoadProfile'));
         }
       });
 
@@ -78,7 +80,7 @@ export class AdminUserDetail implements OnInit {
           this.recentActions = page.entries;
         },
         error: () => {
-          this.logsError = 'Impossible de charger les actions récentes.';
+          this.logsError = this.translate.instant('admin.userDetail.errorLoadLogs');
         }
       });
   }
@@ -113,7 +115,7 @@ export class AdminUserDetail implements OnInit {
         }
       },
       error: (err: HttpErrorResponse) => {
-        this.error = this.extractError(err, 'Erreur lors du changement de statut.');
+        this.error = this.extractError(err, this.translate.instant('admin.userDetail.errorBanStatus'));
       }
     });
   }
@@ -122,7 +124,7 @@ export class AdminUserDetail implements OnInit {
     if (!this.user || !this.isSuperAdmin()) return;
     if (role === Roles.SuperAdmin) return;
 
-    const confirmed = confirm(`Assigner le rôle ${role} à ${this.user.email} ?`);
+    const confirmed = confirm(this.translate.instant('admin.userDetail.confirmChangeRole', { role, email: this.user.email }));
     if (!confirmed) return;
 
     this.adminRequest.updateUserRole(this.user.email, role).subscribe({
@@ -130,7 +132,7 @@ export class AdminUserDetail implements OnInit {
         if (this.user) this.user.role = res.role;
       },
       error: (err: HttpErrorResponse) => {
-        this.error = this.extractError(err, 'Erreur lors du changement de rôle.');
+        this.error = this.extractError(err, this.translate.instant('admin.userDetail.errorChangeRole'));
       }
     });
   }
@@ -138,13 +140,13 @@ export class AdminUserDetail implements OnInit {
   public delete(): void {
     if (!this.user || !this.canModerate) return;
 
-    const confirmed = confirm(`Supprimer l'utilisateur ${this.user.email} ?`);
+    const confirmed = confirm(this.translate.instant('admin.userDetail.confirmDelete', { email: this.user.email }));
     if (!confirmed) return;
 
     this.adminRequest.deleteUser(this.user.email).subscribe({
       next: () => this.router.navigate(['/admin/users']),
       error: (err: HttpErrorResponse) => {
-        this.error = this.extractError(err, 'Erreur lors de la suppression.');
+        this.error = this.extractError(err, this.translate.instant('admin.userDetail.errorDelete'));
       }
     });
   }
