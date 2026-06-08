@@ -1,6 +1,8 @@
 using Microsoft.EntityFrameworkCore;
+using System.Globalization;
 using System.Net;
 using System.Text;
+using Microsoft.AspNetCore.Localization;
 using Serilog;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.HttpOverrides;
@@ -14,7 +16,9 @@ using BoilerplateJWT.Infrastructure.Data;
 using BoilerplateJWT.Infrastructure.Repositories.Users;
 using BoilerplateJWT.Infrastructure.Services.Application.Forum;
 using BoilerplateJWT.Infrastructure.Services.Application.Friends;
+using BoilerplateJWT.Infrastructure.Services.Application.I18n;
 using BoilerplateJWT.Infrastructure.Services.Application.Payments;
+using BoilerplateJWT.Infrastructure.Services.Application.Tutorial;
 using BoilerplateJWT.Infrastructure.Services.Application.Users;
 using BoilerplateJWT.Infrastructure.Services.External.Email;
 using BoilerplateJWT.Infrastructure.Services.External.Logger;
@@ -150,6 +154,12 @@ builder.Services.AddScoped<ICommentService, CommentService>();
 builder.Services.AddScoped<IReactionService, ReactionService>();
 builder.Services.AddScoped<ICategoryService, CategoryService>();
 
+builder.Services.AddScoped<IModuleService, ModuleService>();
+builder.Services.AddScoped<ILessonService, LessonService>();
+
+// i18n : résolveur sans état (cf. spec i18n-system §3) + RequestLocalization.
+builder.Services.AddSingleton<ILanguageResolver, LanguageResolver>();
+
 
 builder.Logging.ClearProviders();
 builder.Logging.AddConsole();
@@ -179,6 +189,20 @@ app.MapHub<NotificationHub>("/api/hubs/notification");
 // Ces deux middlewares doivent venir avant MapControllers()
 app.UseAuthentication();
 app.UseAuthorization();
+
+// Après l'authentification : le claim `lang` est disponible pour le provider i18n.
+var supportedCultures = SupportedLanguages.All.Keys
+    .Select(c => new CultureInfo(c))
+    .ToList();
+var localizationOptions = new RequestLocalizationOptions
+{
+    DefaultRequestCulture = new RequestCulture(SupportedLanguages.Default),
+    SupportedCultures = supportedCultures,
+    SupportedUICultures = supportedCultures,
+};
+localizationOptions.RequestCultureProviders.Insert(
+    0, new ResolvedLanguageCultureProvider(app.Services.GetRequiredService<ILanguageResolver>()));
+app.UseRequestLocalization(localizationOptions);
 
 app.UseMiddleware<AuditLogMiddleware>();
 
