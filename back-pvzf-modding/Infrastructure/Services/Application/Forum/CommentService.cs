@@ -63,16 +63,18 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Forum
                 parentCommentId = parent.ParentCommentId ?? parent.Id;
             }
 
+            DateTime now = DateTime.UtcNow;
             Comment comment = new Comment
             {
                 TopicId = topicId,
                 AuthorId = actorId,
                 ParentCommentId = parentCommentId,
                 BodyMarkdown = body,
-                CreatedAt = DateTime.UtcNow
+                CreatedAt = now
             };
 
             _context.Comments.Add(comment);
+            topic.LastActivityAt = now;   // remonte le topic dans les tris « Recent »/« Hot »
             await _context.SaveChangesAsync();
 
             await _auditLogger.LogAsync(
@@ -231,6 +233,7 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Forum
                 comment.Author.Slug,
                 comment.Author.Username,
                 comment.Author.PdpPath,
+                comment.Author.Role,
                 comment.Author.SupporterSince);
 
             return new CommentDto(

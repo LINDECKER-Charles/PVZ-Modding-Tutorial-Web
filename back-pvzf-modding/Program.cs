@@ -18,6 +18,7 @@ using BoilerplateJWT.Infrastructure.Services.Application.Forum;
 using BoilerplateJWT.Infrastructure.Services.Application.Friends;
 using BoilerplateJWT.Infrastructure.Services.Application.I18n;
 using BoilerplateJWT.Infrastructure.Services.Application.Payments;
+using BoilerplateJWT.Infrastructure.Services.Application.Search;
 using BoilerplateJWT.Infrastructure.Services.Application.Tutorial;
 using BoilerplateJWT.Infrastructure.Services.Application.Users;
 using BoilerplateJWT.Infrastructure.Services.External.Email;
@@ -142,6 +143,7 @@ builder.Services.AddScoped<IMailSender, EmailSender>();
 builder.Services.AddScoped<IRefreshService, RefreshService>();
 builder.Services.AddScoped<IFileUploadService, FileUploadService>();
 builder.Services.AddScoped<IUserUploadService, UserUploadService>();
+builder.Services.AddScoped<ITutorialMediaUploadService, TutorialMediaUploadService>();
 
 builder.Services.AddScoped<IUserRepository, UserRepository>();
 
@@ -156,6 +158,10 @@ builder.Services.AddScoped<ICategoryService, CategoryService>();
 
 builder.Services.AddScoped<IModuleService, ModuleService>();
 builder.Services.AddScoped<ILessonService, LessonService>();
+builder.Services.AddScoped<IProgressService, ProgressService>();
+builder.Services.AddScoped<IModerationService, ModerationService>();
+
+builder.Services.AddScoped<ISearchService, SearchService>();
 
 // i18n : résolveur sans état (cf. spec i18n-system §3) + RequestLocalization.
 builder.Services.AddSingleton<ILanguageResolver, LanguageResolver>();

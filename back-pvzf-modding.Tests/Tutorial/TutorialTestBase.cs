@@ -1,6 +1,10 @@
+using BoilerplateJWT.API_Layer.Dtos;
+using BoilerplateJWT.API_Layer.Dtos.Forum;
 using BoilerplateJWT.Domain.Authorization;
+using BoilerplateJWT.Domain.Entities.Forum;
 using BoilerplateJWT.Domain.Entities.Users;
 using BoilerplateJWT.Infrastructure.Data;
+using BoilerplateJWT.Infrastructure.Services.Application.Forum;
 using BoilerplateJWT.Infrastructure.Services.Application.Tutorial;
 using BoilerplateJWT.Infrastructure.Services.Application.Users;
 using BoilerplateJWT.Infrastructure.Services.External.Logger;
@@ -21,6 +25,7 @@ namespace BoilerplateJWT.Tests.Tutorial
         protected readonly AppDbContext Db;
         protected readonly ModuleService Modules;
         protected readonly LessonService Lessons;
+        protected readonly ProgressService Progress;
 
         protected TutorialTestBase()
         {
@@ -35,7 +40,8 @@ namespace BoilerplateJWT.Tests.Tutorial
             IAuditLogger audit = new NoOpAuditLogger();
 
             Modules = new ModuleService(Db, slugService, audit);
-            Lessons = new LessonService(Db, slugService, audit);
+            Lessons = new LessonService(Db, slugService, audit, new FakeTopicService(Db, slugService));
+            Progress = new ProgressService(Db);
         }
 
         private void SeedUsers()
@@ -67,6 +73,55 @@ namespace BoilerplateJWT.Tests.Tutorial
         {
             public Task LogAsync(string action, int? userId, string message) => Task.CompletedTask;
             public Task LogAsync(AuditLogEntry entry) => Task.CompletedTask;
+        }
+
+        /// <summary>
+        /// Implémentation minimale d'<see cref="ITopicService"/> pour les tests Tutoriel :
+        /// seul <c>Create</c> est exercé (rattachement d'une discussion). Persiste un topic
+        /// réel avec un slug unique pour rester cohérent avec le reste du contexte.
+        /// </summary>
+        private sealed class FakeTopicService : ITopicService
+        {
+            private readonly AppDbContext _db;
+            private readonly ISlugService _slug;
+
+            public FakeTopicService(AppDbContext db, ISlugService slug)
+            {
+                _db = db;
+                _slug = slug;
+            }
+
+            public async Task<ServiceResult<string>> Create(int actorId, string? actorRole, CreateTopicRequest req)
+            {
+                string slug = await _slug.GenerateUniqueTopicSlugAsync(req.Title);
+                DateTime now = DateTime.UtcNow;
+                Domain.Entities.Forum.Topic topic = new()
+                {
+                    Slug = slug,
+                    Title = req.Title,
+                    Type = req.Type,
+                    Status = req.Publish ? TopicStatus.Published : TopicStatus.Draft,
+                    BodyMarkdown = req.BodyMarkdown,
+                    Language = req.Language ?? "en",
+                    AuthorId = actorId,
+                    CreatedAt = now,
+                    LastActivityAt = now
+                };
+                _db.Topics.Add(topic);
+                await _db.SaveChangesAsync();
+                return ServiceResult<string>.Ok("Topic créé.", slug);
+            }
+
+            public Task<ServiceResult> Update(int actorId, string? actorRole, int topicId, UpdateTopicRequest req) => throw new NotSupportedException();
+            public Task<ServiceResult> Delete(int actorId, string? actorRole, int topicId) => throw new NotSupportedException();
+            public Task<TopicDetail?> GetBySlug(string slug, int? currentUserId, string? currentRole) => throw new NotSupportedException();
+            public Task<PagedResult<TopicListItem>> List(TopicQuery query, int? currentUserId) => throw new NotSupportedException();
+            public Task<ServiceResult> Publish(int actorId, int topicId) => throw new NotSupportedException();
+            public Task<ServiceResult> Pin(int topicId, bool pinned) => throw new NotSupportedException();
+            public Task<ServiceResult> Lock(int topicId, bool locked) => throw new NotSupportedException();
+            public Task<ServiceResult> AcceptAnswer(int actorId, string? actorRole, int topicId, int commentId) => throw new NotSupportedException();
+            public Task IncrementView(string slug) => throw new NotSupportedException();
+            public Task<ServiceResult> LinkTranslation(int actorId, string? actorRole, int topicId, string targetSlug) => throw new NotSupportedException();
         }
     }
 }

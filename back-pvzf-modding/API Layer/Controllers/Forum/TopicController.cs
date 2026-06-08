@@ -107,6 +107,14 @@ namespace BoilerplateJWT.API_Layer.Controllers.Forum
             return result.Success ? Ok(result) : BadRequest(result);
         }
 
+        [HttpPost("{id}/translations/link")]
+        [RateLimit(20, 1)]
+        public async Task<IActionResult> LinkTranslation(int id, [FromBody] LinkTopicTranslationRequest req)
+        {
+            var result = await _topicService.LinkTranslation(GetUserId(), Roles.RoleOf(User), id, req.TargetSlug);
+            return result.Success ? Ok(result) : BadRequest(result);
+        }
+
         private int GetUserId()
         {
             int? userId = TryGetUserId();

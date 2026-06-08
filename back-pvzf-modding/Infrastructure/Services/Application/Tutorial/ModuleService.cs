@@ -165,12 +165,15 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Tutorial
                 .Where(l => canSeeDrafts || l.Status == ContentStatus.Published)
                 .OrderBy(l => l.Order)
                 .Select(l => new LessonListItem(
-                    l.Id, l.Slug, l.Title, l.Summary, l.Order, l.ReadingMinutes, l.Status))
+                    l.Id, l.Slug, l.Title, l.Summary, l.Order, l.ReadingMinutes, l.Difficulty, l.Status))
                 .ToList();
+
+            IReadOnlyList<TranslationLink> translations = await GetModuleTranslations(module.TranslationGroupId, module.Id);
 
             return new ModuleDetail(
                 module.Id, module.Slug, module.Title, module.Summary, module.Order, module.Language,
-                module.Status, ToPreview(module.Author), module.CreatedAt, module.UpdatedAt, lessons);
+                module.Status, ToPreview(module.Author), module.CreatedAt, module.UpdatedAt, lessons,
+                module.TranslationGroupId, translations);
         }
 
         public async Task<IReadOnlyList<ModuleListItem>> ListCurriculum(TutorialQuery query, string? actorRole)
@@ -197,6 +200,57 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Tutorial
                 .ToListAsync();
         }
 
+        public async Task<ServiceResult> LinkTranslation(int actorId, string? actorRole, int moduleId, LinkTranslationRequest req)
+        {
+            Module? module = await _context.Modules.FirstOrDefaultAsync(m => m.Id == moduleId);
+            if (module == null)
+                return ServiceResult.Fail("Module introuvable.");
+
+            if (!TutorialContent.CanContribute(actorRole) && module.AuthorId != actorId)
+                return ServiceResult.Fail("Action non autorisée.");
+
+            string? targetSlug = req.TargetSlug?.Trim();
+            if (string.IsNullOrEmpty(targetSlug))
+                return ServiceResult.Fail("Slug cible requis.");
+
+            Module? target = await _context.Modules.FirstOrDefaultAsync(m => m.Slug == targetSlug);
+            if (target == null)
+                return ServiceResult.Fail("Module cible introuvable.");
+
+            if (target.Id == module.Id)
+                return ServiceResult.Fail("Un module ne peut pas être lié à lui-même.");
+
+            if (string.Equals(module.Language, target.Language, StringComparison.OrdinalIgnoreCase))
+                return ServiceResult.Fail("Impossible de lier deux modules de la même langue.");
+
+            Guid group = target.TranslationGroupId ?? module.TranslationGroupId ?? Guid.NewGuid();
+            module.TranslationGroupId = group;
+            target.TranslationGroupId = group;
+            await _context.SaveChangesAsync();
+
+            await _auditLogger.LogAsync("MODULE_TRANSLATION_LINKED", actorId,
+                $"Module #{module.Id} '{module.Slug}' lié à #{target.Id} '{target.Slug}' (groupe {group}).");
+
+            return ServiceResult.Ok("Traduction liée.");
+        }
+
+        /// <summary>
+        /// Autres modules PUBLIÉS partageant le même groupe de traduction non-null, soi-même exclu.
+        /// Groupe null -> liste vide.
+        /// </summary>
+        private async Task<IReadOnlyList<TranslationLink>> GetModuleTranslations(Guid? groupId, int selfId)
+        {
+            if (groupId is not { } group)
+                return Array.Empty<TranslationLink>();
+
+            return await _context.Modules
+                .AsNoTracking()
+                .Where(m => m.TranslationGroupId == group && m.Id != selfId &&
+                            m.Status == ContentStatus.Published)
+                .Select(m => new TranslationLink(m.Language, m.Slug, m.Title))
+                .ToListAsync();
+        }
+
         // --- Helpers ---
 
         private static string? ValidateModule(string title, string? rawSummary, out string? summary)
@@ -213,6 +267,6 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Tutorial
         }
 
         private static UserPreview ToPreview(Domain.Entities.Users.User user) =>
-            new(user.Id, user.Slug, user.Username, user.PdpPath, user.SupporterSince);
+            new(user.Id, user.Slug, user.Username, user.PdpPath, user.Role, user.SupporterSince);
     }
 }

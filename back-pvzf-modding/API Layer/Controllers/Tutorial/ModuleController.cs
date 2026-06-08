@@ -77,6 +77,15 @@ namespace BoilerplateJWT.API_Layer.Controllers.Tutorial
             return result.Success ? Ok(result) : BadRequest(result);
         }
 
+        [HttpPost("{id}/translations/link")]
+        [Authorize(Roles = Roles.ModderPolicy)]
+        [RateLimit(20, 1)]
+        public async Task<IActionResult> LinkTranslation(int id, [FromBody] LinkTranslationRequest req)
+        {
+            var result = await _moduleService.LinkTranslation(GetUserId(), Roles.RoleOf(User), id, req);
+            return result.Success ? Ok(result) : BadRequest(result);
+        }
+
         private int GetUserId()
         {
             string? raw = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;

@@ -157,7 +157,7 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Friends
                 .Select(fr => fr.RequestSenderId == currentUserId
                     ? fr.RequestGetter
                     : fr.RequestSender)
-                .Select(u => new UserPreview(u.Id, u.Slug, u.Username, u.PdpPath, u.SupporterSince))
+                .Select(u => new UserPreview(u.Id, u.Slug, u.Username, u.PdpPath, u.Role, u.SupporterSince))
                 .ToListAsync();
         }
 
@@ -176,6 +176,7 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Friends
                         fr.RequestSender.Slug,
                         fr.RequestSender.Username,
                         fr.RequestSender.PdpPath,
+                        fr.RequestSender.Role,
                         fr.RequestSender.SupporterSince),
                     null
                 ))
@@ -198,6 +199,7 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Friends
                         fr.RequestGetter.Slug,
                         fr.RequestGetter.Username,
                         fr.RequestGetter.PdpPath,
+                        fr.RequestGetter.Role,
                         fr.RequestGetter.SupporterSince)
                 ))
                 .ToListAsync();

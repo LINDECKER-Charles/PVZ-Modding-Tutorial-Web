@@ -26,6 +26,9 @@ namespace BoilerplateJWT.Domain.Entities.Forum
         [Required, MaxLength(10)]
         public required string Language { get; set; }
 
+        // Partagé entre les versions traduites d'un même topic (groupe de traduction).
+        public Guid? TranslationGroupId { get; set; }
+
         // Corps en Markdown brut. Pas de MaxLength EF -> colonne text. Limite applicative (cf. §6).
         [Required]
         public required string BodyMarkdown { get; set; }
@@ -55,6 +58,11 @@ namespace BoilerplateJWT.Domain.Entities.Forum
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 
         public DateTime? UpdatedAt { get; set; }
+
+        // Horodatage UTC de la dernière activité (création, commentaire, réaction). Base de
+        // temps du tri « Recent » et du score « Hot ». Initialisé à CreatedAt à l'insertion.
+        [Required]
+        public DateTime LastActivityAt { get; set; }
 
         public ICollection<CodeSnippet> CodeSnippets { get; set; } = new List<CodeSnippet>();
 

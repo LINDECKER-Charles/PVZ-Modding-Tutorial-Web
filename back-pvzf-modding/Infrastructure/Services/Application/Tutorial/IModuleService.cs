@@ -21,5 +21,11 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Tutorial
 
         /// <summary>Cursus = modules ordonnés, filtrés par langue/statut.</summary>
         Task<IReadOnlyList<ModuleListItem>> ListCurriculum(TutorialQuery query, string? actorRole);
+
+        /// <summary>
+        /// Rattache le module <paramref name="moduleId"/> au groupe de traduction du module cible
+        /// (créé si besoin). Refuse deux modules de même langue. MODDER+ ou auteur.
+        /// </summary>
+        Task<ServiceResult> LinkTranslation(int actorId, string? actorRole, int moduleId, LinkTranslationRequest req);
     }
 }

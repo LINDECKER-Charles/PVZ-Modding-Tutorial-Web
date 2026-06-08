@@ -15,6 +15,89 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Tutorial
         public const int BodyMaxLength = 80_000;
         public const int WordsPerMinute = 200;
 
+        /// <summary>Bornes de difficulté d'un mini-cours (1 = débutant, 3 = avancé).</summary>
+        public const int MinDifficulty = 1;
+        public const int MaxDifficulty = 3;
+
+        /// <summary>Nombre maximal de blocs de contenu par mini-cours.</summary>
+        public const int MaxBlocksPerLesson = 100;
+
+        /// <summary>Nombre maximal d'images dans un bloc <c>gallery</c>.</summary>
+        public const int MaxGalleryImages = 12;
+
+        /// <summary>Longueur max d'une légende / d'un texte alternatif d'image.</summary>
+        public const int MediaCaptionMaxLength = 300;
+        public const int MediaAltMaxLength = 300;
+        public const int CompareLabelMaxLength = 120;
+
+        /// <summary>
+        /// Préfixe (chemin relatif au site) des médias servis par l'upload de tutoriel.
+        /// Une URL de média est acceptée si elle commence par ce préfixe (média auto-hébergé)
+        /// ou si c'est une URL https dont l'hôte est dans <see cref="AllowedMediaHosts"/>.
+        /// </summary>
+        public const string MediaUploadPathPrefix = "uploads/lesson-media/";
+
+        /// <summary>
+        /// Hôtes externes autorisés pour les URLs d'images (https obligatoire). Comparaison
+        /// insensible à la casse, sous-domaines exclus (correspondance exacte de l'hôte).
+        /// </summary>
+        public static readonly IReadOnlySet<string> AllowedMediaHosts =
+            new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+            {
+                "raw.githubusercontent.com",
+                "user-images.githubusercontent.com",
+                "i.imgur.com",
+                "cdn.discordapp.com",
+                "media.discordapp.net"
+            };
+
+        /// <summary>
+        /// Valide une URL de média : soit un chemin relatif d'upload auto-hébergé
+        /// (<see cref="MediaUploadPathPrefix"/>), soit une URL absolue https dont l'hôte
+        /// est explicitement autorisé. Toute autre forme est rejetée.
+        /// </summary>
+        public static bool IsAllowedMediaUrl(string? url)
+        {
+            if (string.IsNullOrWhiteSpace(url))
+                return false;
+
+            string trimmed = url.Trim();
+
+            if (trimmed.StartsWith(MediaUploadPathPrefix, StringComparison.Ordinal) ||
+                trimmed.StartsWith("/" + MediaUploadPathPrefix, StringComparison.Ordinal))
+                return true;
+
+            if (!Uri.TryCreate(trimmed, UriKind.Absolute, out Uri? uri))
+                return false;
+
+            return uri.Scheme == Uri.UriSchemeHttps && AllowedMediaHosts.Contains(uri.Host);
+        }
+
+        /// <summary>Langage Prism par défaut quand le bloc code n'en précise aucun.</summary>
+        public const string DefaultCodeLanguage = "plaintext";
+
+        /// <summary>
+        /// Langages autorisés pour un bloc code, alignés sur le set Prism du front.
+        /// Comparaison insensible à la casse.
+        /// </summary>
+        public static readonly IReadOnlySet<string> AllowedCodeLanguages =
+            new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+            {
+                "csharp", "cpp", "c", "lua", "python", "javascript", "typescript",
+                "json", "markup", "xml", "bash", "glsl", "hlsl", "plaintext"
+            };
+
+        /// <summary>
+        /// Variantes autorisées pour un bloc callout, alignées sur le set du front.
+        /// Comparaison insensible à la casse.
+        /// </summary>
+        public static readonly IReadOnlySet<string> AllowedCalloutVariants =
+            new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+            {
+                "objectives", "prereq", "steps", "tip", "idea", "note",
+                "example", "warning", "danger", "lore", "recap"
+            };
+
         /// <summary>Création / édition / réordonnancement / publication : rang ≥ MODDER.</summary>
         public static bool CanContribute(string? role) =>
             Roles.Rank(role) >= Roles.Rank(Roles.Modder);

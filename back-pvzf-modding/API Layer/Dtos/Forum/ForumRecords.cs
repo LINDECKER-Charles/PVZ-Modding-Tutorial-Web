@@ -37,7 +37,7 @@ namespace BoilerplateJWT.API_Layer.Dtos.Forum
         TopicSort Sort = TopicSort.Recent,
         bool Mine = false, TopicStatus? Status = null,
         string? Language = null, bool AllLanguages = false);
-    public enum TopicSort { Recent, Popular, MostCommented }
+    public enum TopicSort { Recent, Popular, MostCommented, Hot }
 
     // --- Sorties ---
 
@@ -53,7 +53,11 @@ namespace BoilerplateJWT.API_Layer.Dtos.Forum
         IReadOnlyList<string> Tags, IReadOnlyList<CodeSnippetDto> Snippets,
         IReadOnlyList<ReactionSummary> Reactions, int ViewCount,
         bool IsPinned, bool IsLocked, int? AcceptedAnswerId,
-        DateTime CreatedAt, DateTime? UpdatedAt, string Language);
+        DateTime CreatedAt, DateTime? UpdatedAt, string Language,
+        Guid? TranslationGroupId, IReadOnlyList<TopicTranslationLink> Translations);
+
+    /// <summary>Autre version publiée d'un même groupe de traduction de topic (hors soi-même).</summary>
+    public record TopicTranslationLink(string Language, string Slug, string Title);
 
     public record CodeSnippetDto(int Id, string? Title, string? FileName, string Language, string Code, int Order);
 

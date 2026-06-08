@@ -34,7 +34,8 @@ namespace BoilerplateJWT.API_Layer.Dtos.Users
         string? Username,
         string? PdpPath,
         DateTime CreatedAt,
-        DateTime? SupporterSince
+        DateTime? SupporterSince,
+        int Reputation
     );
 
     public record UserPreview(
@@ -42,6 +43,7 @@ namespace BoilerplateJWT.API_Layer.Dtos.Users
         string Slug,
         string? Username,
         string? PdpPath,
+        string Role,
         DateTime? SupporterSince
     );
 

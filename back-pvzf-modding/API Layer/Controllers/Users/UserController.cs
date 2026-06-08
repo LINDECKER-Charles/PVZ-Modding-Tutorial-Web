@@ -249,12 +249,20 @@ namespace BoilerplateJWT.API_Layer.Controllers.Users
             if (user == null)
                 return NotFound(new { message = "Profil introuvable ou privé." });
 
+            // Réputation = réactions reçues sur les topics et commentaires de l'utilisateur.
+            // Deux comptes paramétrés (pas de N+1), agrégés côté base.
+            int topicReactions = await _context.Reactions
+                .CountAsync(r => r.Topic != null && r.Topic.AuthorId == user.Id);
+            int commentReactions = await _context.Reactions
+                .CountAsync(r => r.Comment != null && r.Comment.AuthorId == user.Id);
+
             return Ok(new PublicProfileResponse(
                 user.Slug,
                 user.Username,
                 user.PdpPath,
                 user.CreatedAt,
-                user.SupporterSince
+                user.SupporterSince,
+                topicReactions + commentReactions
             ));
         }
 
