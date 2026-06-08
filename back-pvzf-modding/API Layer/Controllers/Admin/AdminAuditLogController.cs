@@ -1,10 +1,9 @@
 using BoilerplateJWT.Domain.Authorization;
-using BoilerplateJWT.Infrastructure.Data;
+using BoilerplateJWT.Infrastructure.Services.Application.Admin;
 using BoilerplateJWT.Infrastructure.Services.External.Logger;
 using BoilerplateJWT.Infrastructure.Services.Security.RateLimiting;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
 
 namespace BoilerplateJWT.API_Layer.Controllers.Admin
 {
@@ -15,12 +14,12 @@ namespace BoilerplateJWT.API_Layer.Controllers.Admin
     public class AdminAuditLogController : ControllerBase
     {
         private readonly IAuditLogReader _reader;
-        private readonly AppDbContext _context;
+        private readonly IAdminUserService _adminUserService;
 
-        public AdminAuditLogController(IAuditLogReader reader, AppDbContext context)
+        public AdminAuditLogController(IAuditLogReader reader, IAdminUserService adminUserService)
         {
             _reader = reader;
-            _context = context;
+            _adminUserService = adminUserService;
         }
 
         [HttpGet]
@@ -44,10 +43,7 @@ namespace BoilerplateJWT.API_Layer.Controllers.Admin
             if (!isSuperAdmin)
             {
                 // A non-super-admin is never allowed to read a super-admin's trail.
-                List<int> superAdminIds = await _context.Users
-                    .Where(u => u.Role == Roles.SuperAdmin)
-                    .Select(u => u.Id)
-                    .ToListAsync(ct);
+                List<int> superAdminIds = await _adminUserService.GetSuperAdminIdsAsync(ct);
 
                 if (userId.HasValue && superAdminIds.Contains(userId.Value))
                     return Forbid();

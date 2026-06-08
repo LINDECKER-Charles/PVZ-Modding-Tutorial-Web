@@ -1,11 +1,10 @@
-using System.Security.Claims;
+using BoilerplateJWT.Domain.Authorization;
 using BoilerplateJWT.Domain.Entities.Users;
-using BoilerplateJWT.Infrastructure.Data;
+using BoilerplateJWT.Infrastructure.Repositories.Users;
 using BoilerplateJWT.Infrastructure.Services.Application.Friends;
 using BoilerplateJWT.Infrastructure.Services.Security.RateLimiting;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
 
 namespace BoilerplateJWT.API_Layer.Controllers.Users
 {
@@ -16,22 +15,22 @@ namespace BoilerplateJWT.API_Layer.Controllers.Users
     public class FriendController : ControllerBase
     {
         private readonly IFriendRequestService _friendRequestService;
-        private readonly AppDbContext _context;
+        private readonly IUserRepository _userRepository;
 
         public FriendController(
             IFriendRequestService friendRequestService,
-            AppDbContext context)
+            IUserRepository userRepository)
         {
             _friendRequestService = friendRequestService;
-            _context = context;
+            _userRepository = userRepository;
         }
 
         [HttpPost("request")]
         public async Task<IActionResult> SendRequest([FromBody] SlugDto dto)
         {
-            int currentUserId = GetCurrentUserId();
+            int currentUserId = User.GetUserId();
 
-            User? targetUser = await GetUserBySlug(dto.Slug);
+            User? targetUser = await _userRepository.FindBySlugAsync(dto.Slug);
             if (targetUser == null)
                 return NotFound("Utilisateur introuvable.");
 
@@ -46,9 +45,9 @@ namespace BoilerplateJWT.API_Layer.Controllers.Users
         [HttpPost("accept")]
         public async Task<IActionResult> AcceptRequest([FromBody] SlugDto dto)
         {
-            int currentUserId = GetCurrentUserId();
+            int currentUserId = User.GetUserId();
 
-            User? senderUser = await GetUserBySlug(dto.Slug);
+            User? senderUser = await _userRepository.FindBySlugAsync(dto.Slug);
             if (senderUser == null)
                 return NotFound("Utilisateur introuvable.");
 
@@ -63,9 +62,9 @@ namespace BoilerplateJWT.API_Layer.Controllers.Users
         [HttpPost("reject")]
         public async Task<IActionResult> RejectRequest([FromBody] SlugDto dto)
         {
-            int currentUserId = GetCurrentUserId();
+            int currentUserId = User.GetUserId();
 
-            User? senderUser = await GetUserBySlug(dto.Slug);
+            User? senderUser = await _userRepository.FindBySlugAsync(dto.Slug);
             if (senderUser == null)
                 return NotFound("Utilisateur introuvable.");
 
@@ -80,9 +79,9 @@ namespace BoilerplateJWT.API_Layer.Controllers.Users
         [HttpDelete("request")]
         public async Task<IActionResult> CancelRequest([FromBody] SlugDto dto)
         {
-            int currentUserId = GetCurrentUserId();
+            int currentUserId = User.GetUserId();
 
-            User? targetUser = await GetUserBySlug(dto.Slug);
+            User? targetUser = await _userRepository.FindBySlugAsync(dto.Slug);
             if (targetUser == null)
                 return NotFound("Utilisateur introuvable.");
 
@@ -97,7 +96,7 @@ namespace BoilerplateJWT.API_Layer.Controllers.Users
         [HttpGet("list")]
         public async Task<IActionResult> GetFriends()
         {
-            int currentUserId = GetCurrentUserId();
+            int currentUserId = User.GetUserId();
             var friends = await _friendRequestService.GetFriends(currentUserId);
             return Ok(friends);
         }
@@ -105,7 +104,7 @@ namespace BoilerplateJWT.API_Layer.Controllers.Users
         [HttpGet("requests/received")]
         public async Task<IActionResult> GetReceivedRequests()
         {
-            int currentUserId = GetCurrentUserId();
+            int currentUserId = User.GetUserId();
             var requests = await _friendRequestService.GetReceivedRequests(currentUserId);
             return Ok(requests);
         }
@@ -113,7 +112,7 @@ namespace BoilerplateJWT.API_Layer.Controllers.Users
         [HttpGet("requests/sent")]
         public async Task<IActionResult> GetSentRequests()
         {
-            int currentUserId = GetCurrentUserId();
+            int currentUserId = User.GetUserId();
             var requests = await _friendRequestService.GetSentRequests(currentUserId);
             return Ok(requests);
         }
@@ -121,9 +120,9 @@ namespace BoilerplateJWT.API_Layer.Controllers.Users
         [HttpDelete("friend")]
         public async Task<IActionResult> RemoveFriend([FromBody] SlugDto dto)
         {
-            int currentUserId = GetCurrentUserId();
+            int currentUserId = User.GetUserId();
 
-            User? targetUser = await GetUserBySlug(dto.Slug);
+            User? targetUser = await _userRepository.FindBySlugAsync(dto.Slug);
             if (targetUser == null)
                 return NotFound("Utilisateur introuvable.");
 
@@ -133,27 +132,6 @@ namespace BoilerplateJWT.API_Layer.Controllers.Users
                 return BadRequest(result);
 
             return Ok(result);
-        }
-
-        private async Task<User?> GetUserBySlug(string slug)
-        {
-            if (string.IsNullOrWhiteSpace(slug))
-                return null;
-
-            string normalized = slug.Trim().ToLowerInvariant();
-
-            return await _context.Users
-                .FirstOrDefaultAsync(u => u.Slug == normalized);
-        }
-
-        private int GetCurrentUserId()
-        {
-            string? userId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
-
-            if (string.IsNullOrWhiteSpace(userId))
-                throw new UnauthorizedAccessException("Utilisateur non authentifié.");
-
-            return int.Parse(userId);
         }
     }
 

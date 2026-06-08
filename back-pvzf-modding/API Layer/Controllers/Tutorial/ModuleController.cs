@@ -1,4 +1,3 @@
-using System.Security.Claims;
 using BoilerplateJWT.API_Layer.Dtos.Tutorial;
 using BoilerplateJWT.Domain.Authorization;
 using BoilerplateJWT.Infrastructure.Services.Application.Tutorial;
@@ -46,7 +45,7 @@ namespace BoilerplateJWT.API_Layer.Controllers.Tutorial
         [RateLimit(20, 1)]
         public async Task<IActionResult> Create([FromBody] CreateModuleRequest req)
         {
-            var result = await _moduleService.Create(GetUserId(), Roles.RoleOf(User), req);
+            var result = await _moduleService.Create(User.GetUserId(), Roles.RoleOf(User), req);
             return result.Success ? Ok(result) : BadRequest(result);
         }
 
@@ -55,7 +54,7 @@ namespace BoilerplateJWT.API_Layer.Controllers.Tutorial
         [RateLimit(30, 1)]
         public async Task<IActionResult> Update(int id, [FromBody] UpdateModuleRequest req)
         {
-            var result = await _moduleService.Update(GetUserId(), Roles.RoleOf(User), id, req);
+            var result = await _moduleService.Update(User.GetUserId(), Roles.RoleOf(User), id, req);
             return result.Success ? Ok(result) : BadRequest(result);
         }
 
@@ -64,7 +63,7 @@ namespace BoilerplateJWT.API_Layer.Controllers.Tutorial
         [RateLimit(20, 1)]
         public async Task<IActionResult> Reorder([FromBody] ReorderRequest req)
         {
-            var result = await _moduleService.Reorder(GetUserId(), Roles.RoleOf(User), req);
+            var result = await _moduleService.Reorder(User.GetUserId(), Roles.RoleOf(User), req);
             return result.Success ? Ok(result) : BadRequest(result);
         }
 
@@ -73,7 +72,7 @@ namespace BoilerplateJWT.API_Layer.Controllers.Tutorial
         [RateLimit(10, 1)]
         public async Task<IActionResult> Delete(int id)
         {
-            var result = await _moduleService.Delete(GetUserId(), Roles.RoleOf(User), id);
+            var result = await _moduleService.Delete(User.GetUserId(), Roles.RoleOf(User), id);
             return result.Success ? Ok(result) : BadRequest(result);
         }
 
@@ -82,16 +81,8 @@ namespace BoilerplateJWT.API_Layer.Controllers.Tutorial
         [RateLimit(20, 1)]
         public async Task<IActionResult> LinkTranslation(int id, [FromBody] LinkTranslationRequest req)
         {
-            var result = await _moduleService.LinkTranslation(GetUserId(), Roles.RoleOf(User), id, req);
+            var result = await _moduleService.LinkTranslation(User.GetUserId(), Roles.RoleOf(User), id, req);
             return result.Success ? Ok(result) : BadRequest(result);
-        }
-
-        private int GetUserId()
-        {
-            string? raw = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
-            if (!int.TryParse(raw, out int id))
-                throw new UnauthorizedAccessException("Utilisateur non authentifié.");
-            return id;
         }
     }
 }

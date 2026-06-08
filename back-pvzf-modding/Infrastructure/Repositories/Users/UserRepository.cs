@@ -83,6 +83,17 @@ namespace BoilerplateJWT.Infrastructure.Repositories.Users
             return _context.Users
                 .SingleOrDefaultAsync(user => user.Email == normalized);
         }
+
+        public Task<UserEntity?> FindBySlugAsync(string slug, CancellationToken ct = default)
+        {
+            if (string.IsNullOrWhiteSpace(slug))
+                return Task.FromResult<UserEntity?>(null);
+
+            string normalized = slug.Trim().ToLowerInvariant();
+            return _context.Users
+                .AsNoTracking()
+                .FirstOrDefaultAsync(u => u.Slug == normalized, ct);
+        }
     }
 
 }

@@ -44,7 +44,7 @@ namespace BoilerplateJWT.API_Layer.Dtos.Forum
         bool Mine = false, TopicStatus? Status = null,
         string? Language = null, bool AllLanguages = false,
         bool HideResolved = false);
-    public enum TopicSort { Recent, Popular, MostCommented, Hot, Top }
+    public enum TopicSort { Recent, Popular, MostCommented, Hot, Top, Unanswered }
 
     // --- Sorties ---
 

@@ -1,4 +1,3 @@
-using System.Security.Claims;
 using BoilerplateJWT.API_Layer.Dtos.Forum;
 using BoilerplateJWT.Domain.Authorization;
 using BoilerplateJWT.Domain.Entities.Forum;
@@ -28,7 +27,7 @@ namespace BoilerplateJWT.API_Layer.Controllers.Forum
         [RateLimit(120, 1)]
         public async Task<IActionResult> List([FromQuery] TopicQuery query)
         {
-            var page = await _topicService.List(query, TryGetUserId());
+            var page = await _topicService.List(query, User.GetUserIdOrNull());
             return Ok(page);
         }
 
@@ -37,7 +36,7 @@ namespace BoilerplateJWT.API_Layer.Controllers.Forum
         [RateLimit(120, 1)]
         public async Task<IActionResult> GetBySlug(string slug)
         {
-            int? currentUserId = TryGetUserId();
+            int? currentUserId = User.GetUserIdOrNull();
             string? role = Roles.RoleOf(User);
 
             TopicDetail? topic = await _topicService.GetBySlug(slug, currentUserId, role);
@@ -55,7 +54,7 @@ namespace BoilerplateJWT.API_Layer.Controllers.Forum
         [RateLimit(10, 1)]
         public async Task<IActionResult> Create([FromBody] CreateTopicRequest req)
         {
-            var result = await _topicService.Create(GetUserId(), Roles.RoleOf(User), req);
+            var result = await _topicService.Create(User.GetUserId(), Roles.RoleOf(User), req);
             return result.Success ? Ok(result) : BadRequest(result);
         }
 
@@ -63,7 +62,7 @@ namespace BoilerplateJWT.API_Layer.Controllers.Forum
         [RateLimit(20, 1)]
         public async Task<IActionResult> Update(int id, [FromBody] UpdateTopicRequest req)
         {
-            var result = await _topicService.Update(GetUserId(), Roles.RoleOf(User), id, req);
+            var result = await _topicService.Update(User.GetUserId(), Roles.RoleOf(User), id, req);
             return result.Success ? Ok(result) : BadRequest(result);
         }
 
@@ -71,7 +70,7 @@ namespace BoilerplateJWT.API_Layer.Controllers.Forum
         [RateLimit(10, 1)]
         public async Task<IActionResult> Delete(int id)
         {
-            var result = await _topicService.Delete(GetUserId(), Roles.RoleOf(User), id);
+            var result = await _topicService.Delete(User.GetUserId(), Roles.RoleOf(User), id);
             return result.Success ? Ok(result) : BadRequest(result);
         }
 
@@ -79,7 +78,7 @@ namespace BoilerplateJWT.API_Layer.Controllers.Forum
         [RateLimit(10, 1)]
         public async Task<IActionResult> Publish(int id)
         {
-            var result = await _topicService.Publish(GetUserId(), id);
+            var result = await _topicService.Publish(User.GetUserId(), id);
             return result.Success ? Ok(result) : BadRequest(result);
         }
 
@@ -105,7 +104,7 @@ namespace BoilerplateJWT.API_Layer.Controllers.Forum
         [RateLimit(60, 1)]
         public async Task<IActionResult> Vote(int id, [FromBody] CastVoteRequest req)
         {
-            var result = await _voteService.Cast(GetUserId(), Roles.RoleOf(User), id, req.Value);
+            var result = await _voteService.Cast(User.GetUserId(), Roles.RoleOf(User), id, req.Value);
             return result.Success ? Ok(result) : BadRequest(result);
         }
 
@@ -113,7 +112,7 @@ namespace BoilerplateJWT.API_Layer.Controllers.Forum
         [RateLimit(20, 1)]
         public async Task<IActionResult> AcceptAnswer(int id, [FromBody] AcceptAnswerRequest req)
         {
-            var result = await _topicService.AcceptAnswer(GetUserId(), Roles.RoleOf(User), id, req.CommentId);
+            var result = await _topicService.AcceptAnswer(User.GetUserId(), Roles.RoleOf(User), id, req.CommentId);
             return result.Success ? Ok(result) : BadRequest(result);
         }
 
@@ -121,22 +120,8 @@ namespace BoilerplateJWT.API_Layer.Controllers.Forum
         [RateLimit(20, 1)]
         public async Task<IActionResult> LinkTranslation(int id, [FromBody] LinkTopicTranslationRequest req)
         {
-            var result = await _topicService.LinkTranslation(GetUserId(), Roles.RoleOf(User), id, req.TargetSlug);
+            var result = await _topicService.LinkTranslation(User.GetUserId(), Roles.RoleOf(User), id, req.TargetSlug);
             return result.Success ? Ok(result) : BadRequest(result);
-        }
-
-        private int GetUserId()
-        {
-            int? userId = TryGetUserId();
-            if (userId == null)
-                throw new UnauthorizedAccessException("Utilisateur non authentifié.");
-            return userId.Value;
-        }
-
-        private int? TryGetUserId()
-        {
-            string? raw = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
-            return int.TryParse(raw, out int id) ? id : null;
         }
     }
 }

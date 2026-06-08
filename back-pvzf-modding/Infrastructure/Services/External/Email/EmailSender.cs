@@ -1,4 +1,5 @@
 using MailKit.Net.Smtp;
+using MailKit.Security;
 using MimeKit;
 
 namespace BoilerplateJWT.Infrastructure.Services.External.Email
@@ -34,7 +35,13 @@ namespace BoilerplateJWT.Infrastructure.Services.External.Email
 
                 using var client = new SmtpClient();
 
-                await client.ConnectAsync(host, port, useSsl);
+                // useSsl=true → chiffrement requis : SSL implicite sur 465, STARTTLS ailleurs (587).
+                // useSsl=false → STARTTLS opportuniste (jamais d'identifiants en clair si le serveur le propose).
+                var secureOption = useSsl
+                    ? (port == 465 ? SecureSocketOptions.SslOnConnect : SecureSocketOptions.StartTls)
+                    : SecureSocketOptions.StartTlsWhenAvailable;
+
+                await client.ConnectAsync(host, port, secureOption);
                 await client.AuthenticateAsync(username, password);
                 await client.SendAsync(message);
                 await client.DisconnectAsync(true);

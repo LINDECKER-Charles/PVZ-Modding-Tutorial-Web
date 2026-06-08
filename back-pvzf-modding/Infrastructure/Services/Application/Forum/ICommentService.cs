@@ -11,6 +11,6 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Forum
 
         Task<ServiceResult> Delete(int actorId, string? actorRole, int commentId);
 
-        Task<List<CommentDto>> ListForTopic(int topicId, int? currentUserId);
+        Task<PagedResult<CommentDto>> ListForTopic(int topicId, int? currentUserId, int limit, int offset);
     }
 }

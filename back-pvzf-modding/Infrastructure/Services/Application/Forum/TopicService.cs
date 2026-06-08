@@ -333,6 +333,14 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Forum
             if (query.Sort == TopicSort.Hot)
                 return await ListHot(q, total, limit, offset);
 
+            // « Aucune réponse » : restreint aux topics sans commentaire actif (non
+            // supprimé) avant pagination, d'où un recalcul du total post-filtre.
+            if (query.Sort == TopicSort.Unanswered)
+            {
+                q = q.Where(t => !t.Comments.Any(c => !c.IsDeleted));
+                total = await q.CountAsync();
+            }
+
             IOrderedQueryable<Topic> ordered = q.OrderByDescending(t => t.IsPinned);
             q = query.Sort switch
             {

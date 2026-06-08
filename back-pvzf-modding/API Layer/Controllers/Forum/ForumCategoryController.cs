@@ -1,4 +1,3 @@
-using System.Security.Claims;
 using BoilerplateJWT.API_Layer.Dtos.Forum;
 using BoilerplateJWT.Domain.Authorization;
 using BoilerplateJWT.Infrastructure.Services.Application.Forum;
@@ -33,7 +32,7 @@ namespace BoilerplateJWT.API_Layer.Controllers.Forum
         [RateLimit(20, 1)]
         public async Task<IActionResult> Create([FromBody] CreateCategoryRequest req)
         {
-            var result = await _categoryService.Create(GetCurrentUserId(), req);
+            var result = await _categoryService.Create(User.GetUserId(), req);
             return result.Success ? Ok(result) : BadRequest(result);
         }
 
@@ -42,7 +41,7 @@ namespace BoilerplateJWT.API_Layer.Controllers.Forum
         [RateLimit(20, 1)]
         public async Task<IActionResult> Update(int id, [FromBody] UpdateCategoryRequest req)
         {
-            var result = await _categoryService.Update(GetCurrentUserId(), id, req);
+            var result = await _categoryService.Update(User.GetUserId(), id, req);
             return result.Success ? Ok(result) : BadRequest(result);
         }
 
@@ -51,7 +50,7 @@ namespace BoilerplateJWT.API_Layer.Controllers.Forum
         [RateLimit(20, 1)]
         public async Task<IActionResult> Delete(int id)
         {
-            var result = await _categoryService.Delete(GetCurrentUserId(), id);
+            var result = await _categoryService.Delete(User.GetUserId(), id);
             return result.Success ? Ok(result) : BadRequest(result);
         }
 
@@ -69,7 +68,7 @@ namespace BoilerplateJWT.API_Layer.Controllers.Forum
         [RateLimit(20, 1)]
         public async Task<IActionResult> CreateTag([FromBody] CreateTagRequest req)
         {
-            var result = await _categoryService.CreateTag(GetCurrentUserId(), req);
+            var result = await _categoryService.CreateTag(User.GetUserId(), req);
             return result.Success ? Ok(result) : BadRequest(result);
         }
 
@@ -78,18 +77,8 @@ namespace BoilerplateJWT.API_Layer.Controllers.Forum
         [RateLimit(20, 1)]
         public async Task<IActionResult> DeleteTag(int id)
         {
-            var result = await _categoryService.DeleteTag(GetCurrentUserId(), id);
+            var result = await _categoryService.DeleteTag(User.GetUserId(), id);
             return result.Success ? Ok(result) : BadRequest(result);
-        }
-
-        private int GetCurrentUserId()
-        {
-            string? userId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
-
-            if (string.IsNullOrWhiteSpace(userId))
-                throw new UnauthorizedAccessException("Utilisateur non authentifié.");
-
-            return int.Parse(userId);
         }
     }
 }
