@@ -118,24 +118,28 @@
         }
       </div>
 
-      <form class="composer" (submit)="$event.preventDefault(); send()">
-        <textarea
-          class="composer-input"
-          rows="1"
-          [value]="draft()"
-          [placeholder]="'messaging.inputPlaceholder' | translate"
-          (input)="onDraftInput($event)"
-          (keydown)="onKeydown($event)"
-        ></textarea>
-        <button
-          type="submit"
-          class="composer-send"
-          [disabled]="!canSend()"
-          [attr.aria-label]="'messaging.send' | translate"
-        >
-          {{ 'messaging.send' | translate }}
-        </button>
-      </form>
+      @if (isFrozen()) {
+        <p class="composer-frozen" role="note">{{ 'moderation.frozenComposerNotice' | translate }}</p>
+      } @else {
+        <form class="composer" (submit)="$event.preventDefault(); send()">
+          <textarea
+            class="composer-input"
+            rows="1"
+            [value]="draft()"
+            [placeholder]="'messaging.inputPlaceholder' | translate"
+            (input)="onDraftInput($event)"
+            (keydown)="onKeydown($event)"
+          ></textarea>
+          <button
+            type="submit"
+            class="composer-send"
+            [disabled]="!canSend()"
+            [attr.aria-label]="'messaging.send' | translate"
+          >
+            {{ 'messaging.send' | translate }}
+          </button>
+        </form>
+      }
     }
   </main>
 

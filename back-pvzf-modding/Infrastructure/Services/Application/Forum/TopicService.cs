@@ -70,6 +70,15 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Forum
             return _languageResolver.Resolve(null, langClaim, acceptLanguage);
         }
 
+        /// <summary>Rôle de l'appelant (claim), pour décider l'exposition du contenu masqué en liste.</summary>
+        private bool CallerIsStaff()
+        {
+            string? role = _httpContextAccessor.HttpContext?.User is { } principal
+                ? Roles.RoleOf(principal)
+                : null;
+            return Roles.Rank(role) >= Roles.Rank(Roles.Modder);
+        }
+
         public async Task<ServiceResult<string>> Create(int actorId, string? actorRole, CreateTopicRequest req)
         {
             if (actorRole == Roles.Banned)
@@ -261,6 +270,12 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Forum
             if (topic.IsDeleted && !isAdmin)
                 return null;
 
+            // Topic masqué (modération) : reste visible (≠ soft-delete) mais son corps n'est
+            // exposé qu'au staff (MODDER+). Les non-staff voient IsHidden + le motif (transparence).
+            bool isStaff = Roles.Rank(currentRole) >= Roles.Rank(Roles.Modder);
+            bool isHidden = topic.HiddenAt != null;
+            string body = isHidden && !isStaff ? string.Empty : topic.BodyMarkdown;
+
             IReadOnlyList<TopicTranslationLink> translations = await GetTopicTranslations(topic.TranslationGroupId, topic.Id);
 
             int? myVote = null;
@@ -276,7 +291,7 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Forum
                 topic.Title,
                 topic.Type,
                 topic.Status,
-                topic.BodyMarkdown,
+                body,
                 ToPreview(topic.Author),
                 topic.Category?.Name,
                 topic.TopicTags.Select(tt => tt.Tag.Name).ToList(),
@@ -295,7 +310,9 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Forum
                 topic.TranslationGroupId,
                 translations,
                 topic.Score,
-                myVote);
+                myVote,
+                isHidden,
+                topic.HiddenReason);
         }
 
         public async Task<PagedResult<TopicListItem>> List(TopicQuery query, int? currentUserId)
@@ -355,8 +372,10 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Forum
             int limit = query.Limit <= 0 ? 20 : query.Limit;
             int offset = query.Offset < 0 ? 0 : query.Offset;
 
+            bool isStaff = CallerIsStaff();
+
             if (query.Sort == TopicSort.Hot)
-                return await ListHot(q, total, limit, offset);
+                return await ListHot(q, total, limit, offset, isStaff);
 
             // « Aucune réponse » : restreint aux topics sans commentaire actif (non
             // supprimé) avant pagination, d'où un recalcul du total post-filtre.
@@ -378,7 +397,7 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Forum
             List<TopicListItem> items = await q
                 .Skip(offset)
                 .Take(limit)
-                .Select(ToListItem)
+                .Select(ListItemProjection(isStaff))
                 .ToListAsync();
 
             return new PagedResult<TopicListItem>(items, total, limit, offset);
@@ -539,14 +558,15 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Forum
 
         // --- Helpers ---
 
-        // Projection partagée Topic -> TopicListItem (traduisible côté base).
-        private static readonly System.Linq.Expressions.Expression<Func<Topic, TopicListItem>> ToListItem =
+        // Projection partagée Topic -> TopicListItem (traduisible côté base). Le résumé d'un
+        // topic masqué n'est exposé qu'au staff ; les non-staff voient IsHidden + le motif.
+        private static System.Linq.Expressions.Expression<Func<Topic, TopicListItem>> ListItemProjection(bool isStaff) =>
             t => new TopicListItem(
                 t.Id,
                 t.Slug,
                 t.Title,
                 t.Type,
-                t.Excerpt,
+                t.HiddenAt != null && !isStaff ? null : t.Excerpt,
                 new UserPreview(t.Author.Id, t.Author.Slug, t.Author.Username, t.Author.PdpPath, t.Author.Role, t.Author.SupporterSince),
                 t.Category != null ? t.Category.Name : null,
                 t.TopicTags.Select(tt => tt.Tag.Name).ToList(),
@@ -557,7 +577,9 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Forum
                 t.AcceptedAnswerId != null,
                 t.CreatedAt,
                 t.Language,
-                t.Score);
+                t.Score,
+                t.HiddenAt != null,
+                t.HiddenReason);
 
         // Tri « Hot » : score amorti (reactions*2 + comments*3) / (heures_depuis_activité + 2)^1.5,
         // épinglés toujours en tête. Le score (power, diff de dates) n'est pas fiablement traduisible
@@ -567,7 +589,7 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Forum
         private const int HotCandidateCap = 500;
 
         private async Task<PagedResult<TopicListItem>> ListHot(
-            IQueryable<Topic> q, int total, int limit, int offset)
+            IQueryable<Topic> q, int total, int limit, int offset, bool isStaff)
         {
             int window = Math.Min(offset + limit, HotCandidateCap);
 
@@ -581,7 +603,7 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Forum
                         t.Slug,
                         t.Title,
                         t.Type,
-                        t.Excerpt,
+                        t.HiddenAt != null && !isStaff ? null : t.Excerpt,
                         new UserPreview(t.Author.Id, t.Author.Slug, t.Author.Username, t.Author.PdpPath, t.Author.Role, t.Author.SupporterSince),
                         t.Category != null ? t.Category.Name : null,
                         t.TopicTags.Select(tt => tt.Tag.Name).ToList(),
@@ -592,7 +614,9 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Forum
                         t.AcceptedAnswerId != null,
                         t.CreatedAt,
                         t.Language,
-                        t.Score),
+                        t.Score,
+                        t.HiddenAt != null,
+                        t.HiddenReason),
                     t.IsPinned,
                     t.LastActivityAt,
                     t.Reactions.Count,

@@ -1,6 +1,23 @@
 @import "tailwindcss";
 
 @layer components {
+  .frozen-banner {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    padding: 0.55rem 1rem;
+    background: var(--danger);
+    color: var(--ink-inverse);
+    font-weight: 700;
+    text-align: center;
+  }
+
+  .frozen-banner-icon {
+    font-size: 1.1rem;
+    line-height: 1;
+  }
+
   .donate-icon-btn {
     display: inline-flex;
     align-items: center;

@@ -1387,7 +1387,35 @@
     },
     "actions": {
       "edit": "Éditer"
-    }
+    },
+    "hide": "Masquer",
+    "unhide": "Réafficher",
+    "freeze": "Geler le compte",
+    "unfreeze": "Dégeler le compte",
+    "confirm": "Confirmer",
+    "cancel": "Annuler",
+    "reasonLabel": "Motif",
+    "reasonPlaceholder": "Expliquez la raison de cette action…",
+    "reasonRequired": "Un motif est obligatoire.",
+    "hiddenByMod": "Contenu masqué par la modération",
+    "hiddenReason": "Motif : {{reason}}",
+    "hiddenBadge": "Masqué",
+    "hideTopicTitle": "Masquer ce sujet",
+    "hideTopicMessage": "Le sujet sera masqué pour les utilisateurs. L'équipe le verra toujours.",
+    "hideCommentTitle": "Masquer ce commentaire",
+    "hideCommentMessage": "Le commentaire sera masqué pour les utilisateurs. L'équipe le verra toujours.",
+    "topicHidden": "Sujet masqué.",
+    "topicUnhidden": "Sujet réaffiché.",
+    "commentHidden": "Commentaire masqué.",
+    "commentUnhidden": "Commentaire réaffiché.",
+    "freezeTitle": "Geler ce compte",
+    "freezeMessage": "L'utilisateur ne pourra plus publier, voter ni envoyer de messages jusqu'au dégel.",
+    "frozenReasonLabel": "Motif du gel",
+    "frozenAtLabel": "Gelé le",
+    "frozenBanner": "Votre compte est gelé : {{reason}}",
+    "frozenBannerNoReason": "Votre compte est gelé. Vous ne pouvez plus publier jusqu'à son dégel.",
+    "frozenComposerNotice": "Votre compte est gelé. Vous ne pouvez pas écrire ici.",
+    "actionError": "L'action de modération a échoué."
   },
   "notifications": {
     "title": "Notifications",
@@ -1404,7 +1432,10 @@
       "topic_vote": "Votre sujet « {{topicTitle}} » a reçu un nouveau vote",
       "friend_request": "{{actorName}} vous a envoyé une demande d ami",
       "friend_accept": "{{actorName}} a accepté votre demande d ami",
-      "new_message": "{{actorName}} vous a envoyé un message"
+      "new_message": "{{actorName}} vous a envoyé un message",
+      "content_hidden": "Votre contenu a été masqué par la modération : {{reason}}",
+      "account_frozen": "Votre compte a été gelé : {{reason}}",
+      "account_unfrozen": "Votre compte a été dégelé"
     }
   },
   "messaging": {

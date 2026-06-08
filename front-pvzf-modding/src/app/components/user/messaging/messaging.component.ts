@@ -16,6 +16,7 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 
 import { MessagingStoreService } from '../../../services/user/messaging-store.service';
+import { AuthService } from '../../../services/request/auth.service';
 import { LanguageService } from '../../../services/core/language';
 import { ToastService } from '../../../services/toaster/toast.service';
 import { ConversationDto, MessageDto } from '../../../models/user/message.model';
@@ -38,6 +39,7 @@ import { LocLinkPipe } from '../../../pipes/loc-link.pipe';
 export class MessagingComponent implements OnInit {
 
   private readonly store = inject(MessagingStoreService);
+  private readonly auth = inject(AuthService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly language = inject(LanguageService);
@@ -58,8 +60,11 @@ export class MessagingComponent implements OnInit {
   public readonly draft = signal<string>('');
   public readonly sending = signal<boolean>(false);
 
+  /** Compte gelé : on masque le composer (le back refuse l'envoi). */
+  public readonly isFrozen = computed(() => this.auth.isFrozenSignal());
+
   public readonly canSend = computed(
-    () => this.activeId() != null && this.draft().trim().length > 0 && !this.sending(),
+    () => !this.isFrozen() && this.activeId() != null && this.draft().trim().length > 0 && !this.sending(),
   );
 
   constructor() {

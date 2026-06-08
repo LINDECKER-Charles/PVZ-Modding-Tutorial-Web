@@ -7,6 +7,7 @@ import {catchError, of} from 'rxjs';
 import {finalize} from 'rxjs/operators';
 import {TranslateModule, TranslateService} from '@ngx-translate/core';
 import {AdminRequest} from '../../../../services/request/admin/admin-request';
+import {ModerationService} from '../../../../services/request/moderation/moderation.service';
 import {AuthService} from '../../../../services/request/auth.service';
 import {UserModel} from '../../../../models/user/user.model';
 import {AuditLogEntry} from '../../../../models/audit/audit-log.model';
@@ -15,11 +16,12 @@ import {RevealDirective} from '../../../../directives/reveal.directive';
 import {UserContentItem} from '../../../../models/admin/admin-user-content.model';
 import {LanguageService} from '../../../../services/core/language';
 import { LocLinkPipe } from '../../../../pipes/loc-link.pipe';
+import { ModerationModalComponent } from '../../../shared/moderation-modal/moderation-modal';
 
 @Component({
   selector: 'app-admin-user-detail',
   standalone: true,
-  imports: [CommonModule, RouterModule, TranslateModule, RevealDirective,  LocLinkPipe],
+  imports: [CommonModule, RouterModule, TranslateModule, RevealDirective, ModerationModalComponent,  LocLinkPipe],
   templateUrl: './admin-user-detail.html',
   styleUrl: './admin-user-detail.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -53,8 +55,14 @@ export class AdminUserDetail implements OnInit {
   /** Clé `${type}:${id}` de l'item en cours de suppression (requête en vol). */
   public readonly deletingKey = signal<string | null>(null);
 
+  /** Modale de gel : true pendant la saisie du motif. */
+  public readonly freezeModalOpen = signal(false);
+  /** Action de gel/dégel en vol. */
+  public readonly freezing = signal(false);
+
   private readonly platformId = inject(PLATFORM_ID);
   private readonly adminRequest = inject(AdminRequest);
+  private readonly moderation = inject(ModerationService);
   private readonly authService = inject(AuthService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
@@ -71,6 +79,10 @@ export class AdminUserDetail implements OnInit {
   public readonly isTargetAdmin = computed(() => this.user()?.role === Roles.Admin);
   public readonly isTargetUser = computed(() => this.user()?.role === Roles.User);
   public readonly isTargetModder = computed(() => this.user()?.role === Roles.Modder);
+  /** Cible gelée (rôle BANNED). */
+  public readonly isTargetFrozen = computed(() => this.user()?.role === Roles.Banned);
+  /** Acteur MODDER+ pour câbler les actions de gel. */
+  public readonly canModerateContent = computed(() => this.authService.isModderSignal());
 
   public readonly contentTotalPages = computed(() =>
     Math.max(1, Math.ceil(this.contentTotal() / this.contentPageSize))
@@ -199,6 +211,68 @@ export class AdminUserDetail implements OnInit {
         next: () => this.router.navigate(['/', this.language.current(), 'admin', 'users']),
         error: (err: HttpErrorResponse) => {
           this.error.set(this.extractError(err, this.translate.instant('admin.userDetail.errorDelete')));
+        }
+      });
+  }
+
+  // ===== Gel de compte (MODDER+) =====
+
+  /** Ouvre la modale motif pour geler la cible (si l'acteur la surclasse). */
+  public openFreezeModal(): void {
+    if (!this.canModerate()) return;
+    this.freezeModalOpen.set(true);
+  }
+
+  public cancelFreeze(): void {
+    this.freezeModalOpen.set(false);
+  }
+
+  public confirmFreeze(reason: string): void {
+    const target = this.user();
+    if (!target || target.id == null || !this.canModerate()) return;
+
+    this.freezing.set(true);
+    this.moderation.freezeUser(target.id, reason)
+      .pipe(finalize(() => {
+        this.freezing.set(false);
+        this.freezeModalOpen.set(false);
+      }), takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: () => {
+          this.user.update((u) => u ? {
+            ...u,
+            previousRole: u.role,
+            role: Roles.Banned,
+            frozenReason: reason,
+            frozenAt: new Date().toISOString(),
+          } : u);
+        },
+        error: (err: HttpErrorResponse) => {
+          this.error.set(this.extractError(err, this.translate.instant('moderation.actionError')));
+        }
+      });
+  }
+
+  /** Dégèle la cible : le back restaure le rôle précédent. */
+  public unfreeze(): void {
+    const target = this.user();
+    if (!target || target.id == null || !this.isTargetFrozen()) return;
+
+    this.freezing.set(true);
+    this.moderation.unfreezeUser(target.id)
+      .pipe(finalize(() => this.freezing.set(false)), takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: () => {
+          this.user.update((u) => u ? {
+            ...u,
+            role: u.previousRole || Roles.User,
+            frozenReason: null,
+            frozenAt: null,
+            previousRole: null,
+          } : u);
+        },
+        error: (err: HttpErrorResponse) => {
+          this.error.set(this.extractError(err, this.translate.instant('moderation.actionError')));
         }
       });
   }

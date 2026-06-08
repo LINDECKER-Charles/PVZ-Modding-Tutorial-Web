@@ -1,3 +1,16 @@
+@if (auth.isFrozenSignal()) {
+  <div class="frozen-banner" role="alert">
+    <span class="frozen-banner-icon" aria-hidden="true">⚠</span>
+    <span class="frozen-banner-text">
+      @if (auth.frozenReasonSignal()) {
+        {{ 'moderation.frozenBanner' | translate:{ reason: auth.frozenReasonSignal() } }}
+      } @else {
+        {{ 'moderation.frozenBannerNoReason' | translate }}
+      }
+    </span>
+  </div>
+}
+
 <div class="nav-container">
   <a [routerLink]="'/' | locLink" class="nav-brand">
     <img class="nav-brand-logo" src="assets/pvzf/fusion-logo.png" alt="" aria-hidden="true" />

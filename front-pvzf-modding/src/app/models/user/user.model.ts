@@ -9,7 +9,13 @@ export interface UserModel {
   cardDust: number,
   cardFragment: number,
   slugChangedAt?: string | null,
-  supporterSince?: string | null
+  supporterSince?: string | null,
+  /** Motif de gel (renseigné lorsque le compte est gelé / rôle BANNED). */
+  frozenReason?: string | null,
+  /** Date de gel ISO (si disponible). */
+  frozenAt?: string | null,
+  /** Rôle restauré au dégel (si disponible). */
+  previousRole?: string | null
 }
 
 export interface PublicProfileModel {

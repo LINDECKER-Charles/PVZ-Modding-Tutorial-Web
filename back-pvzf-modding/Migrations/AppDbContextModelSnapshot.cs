@@ -245,6 +245,16 @@ namespace backboilerauth.Migrations
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<DateTime?>("HiddenAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int?>("HiddenByUserId")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("HiddenReason")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("boolean");
 
@@ -260,6 +270,8 @@ namespace backboilerauth.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("AuthorId");
+
+                    b.HasIndex("HiddenByUserId");
 
                     b.HasIndex("ParentCommentId");
 
@@ -367,6 +379,16 @@ namespace backboilerauth.Migrations
                         .HasMaxLength(280)
                         .HasColumnType("character varying(280)");
 
+                    b.Property<DateTime?>("HiddenAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int?>("HiddenByUserId")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("HiddenReason")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("boolean");
 
@@ -421,6 +443,8 @@ namespace backboilerauth.Migrations
                     b.HasIndex("AuthorId");
 
                     b.HasIndex("CategoryId");
+
+                    b.HasIndex("HiddenByUserId");
 
                     b.HasIndex("Slug")
                         .IsUnique();
@@ -1038,6 +1062,13 @@ namespace backboilerauth.Migrations
                         .HasMaxLength(254)
                         .HasColumnType("character varying(254)");
 
+                    b.Property<DateTime?>("FrozenAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("FrozenReason")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
                     b.Property<bool>("IsPublic")
                         .HasColumnType("boolean");
 
@@ -1063,6 +1094,10 @@ namespace backboilerauth.Migrations
                         .IsRequired()
                         .HasMaxLength(10)
                         .HasColumnType("character varying(10)");
+
+                    b.Property<string>("PreviousRole")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
 
                     b.Property<string>("Role")
                         .IsRequired()
@@ -1151,6 +1186,11 @@ namespace backboilerauth.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
+                    b.HasOne("BoilerplateJWT.Domain.Entities.Users.User", "HiddenByUser")
+                        .WithMany()
+                        .HasForeignKey("HiddenByUserId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
                     b.HasOne("BoilerplateJWT.Domain.Entities.Forum.Comment", "ParentComment")
                         .WithMany("Replies")
                         .HasForeignKey("ParentCommentId")
@@ -1163,6 +1203,8 @@ namespace backboilerauth.Migrations
                         .IsRequired();
 
                     b.Navigation("Author");
+
+                    b.Navigation("HiddenByUser");
 
                     b.Navigation("ParentComment");
 
@@ -1207,9 +1249,16 @@ namespace backboilerauth.Migrations
                         .HasForeignKey("CategoryId")
                         .OnDelete(DeleteBehavior.SetNull);
 
+                    b.HasOne("BoilerplateJWT.Domain.Entities.Users.User", "HiddenByUser")
+                        .WithMany()
+                        .HasForeignKey("HiddenByUserId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
                     b.Navigation("Author");
 
                     b.Navigation("Category");
+
+                    b.Navigation("HiddenByUser");
                 });
 
             modelBuilder.Entity("BoilerplateJWT.Domain.Entities.Forum.TopicTag", b =>

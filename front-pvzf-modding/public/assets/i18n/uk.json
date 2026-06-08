@@ -1387,7 +1387,35 @@
     },
     "actions": {
       "edit": "Edit"
-    }
+    },
+    "hide": "Hide",
+    "unhide": "Unhide",
+    "freeze": "Freeze account",
+    "unfreeze": "Unfreeze account",
+    "confirm": "Confirm",
+    "cancel": "Cancel",
+    "reasonLabel": "Reason",
+    "reasonPlaceholder": "Explain why this action is taken…",
+    "reasonRequired": "A reason is required.",
+    "hiddenByMod": "Content hidden by moderation",
+    "hiddenReason": "Reason: {{reason}}",
+    "hiddenBadge": "Hidden",
+    "hideTopicTitle": "Hide this topic",
+    "hideTopicMessage": "The topic will be hidden from regular users. Staff can still see it.",
+    "hideCommentTitle": "Hide this comment",
+    "hideCommentMessage": "The comment will be hidden from regular users. Staff can still see it.",
+    "topicHidden": "Topic hidden.",
+    "topicUnhidden": "Topic restored.",
+    "commentHidden": "Comment hidden.",
+    "commentUnhidden": "Comment restored.",
+    "freezeTitle": "Freeze this account",
+    "freezeMessage": "The user will no longer be able to post, vote or send messages until unfrozen.",
+    "frozenReasonLabel": "Freeze reason",
+    "frozenAtLabel": "Frozen at",
+    "frozenBanner": "Your account is frozen: {{reason}}",
+    "frozenBannerNoReason": "Your account is frozen. You cannot post until it is unfrozen.",
+    "frozenComposerNotice": "Your account is frozen. You cannot write here.",
+    "actionError": "The moderation action failed."
   },
   "notifications": {
     "title": "Notifications",
@@ -1404,7 +1432,10 @@
       "topic_vote": "Your topic « {{topicTitle}} » received a new vote",
       "friend_request": "{{actorName}} sent you a friend request",
       "friend_accept": "{{actorName}} accepted your friend request",
-      "new_message": "{{actorName}} sent you a message"
+      "new_message": "{{actorName}} sent you a message",
+      "content_hidden": "Your content was hidden by moderation: {{reason}}",
+      "account_frozen": "Your account has been frozen: {{reason}}",
+      "account_unfrozen": "Your account has been unfrozen"
     }
   },
   "messaging": {

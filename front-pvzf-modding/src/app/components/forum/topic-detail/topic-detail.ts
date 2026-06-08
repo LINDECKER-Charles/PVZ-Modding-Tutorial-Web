@@ -14,6 +14,7 @@ import { firstValueFrom } from 'rxjs';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { TopicDetail, UserPreview, VoteValue } from '../../../models/forum/forum.model';
 import { TopicService } from '../../../services/request/forum/topic.service';
+import { ModerationService } from '../../../services/request/moderation/moderation.service';
 import { UserRequestService } from '../../../services/request/user/user-request.service';
 import { AuthService } from '../../../services/request/auth.service';
 import { ToastService } from '../../../services/toaster/toast.service';
@@ -21,13 +22,14 @@ import { MarkdownService } from '../../../services/forum/markdown.service';
 import { ReactionBarComponent } from './reaction-bar/reaction-bar';
 import { CommentThreadComponent } from './comment-thread/comment-thread';
 import { TranslationSwitcherComponent } from '../../shared/translation-switcher/translation-switcher';
+import { ModerationModalComponent } from '../../shared/moderation-modal/moderation-modal';
 import { LocLinkPipe } from '../../../pipes/loc-link.pipe';
 import { LanguageService } from '../../../services/core/language';
 
 @Component({
   selector: 'app-topic-detail',
   standalone: true,
-  imports: [RouterLink, DatePipe, ReactionBarComponent, CommentThreadComponent, TranslateModule, TranslationSwitcherComponent,  LocLinkPipe],
+  imports: [RouterLink, DatePipe, ReactionBarComponent, CommentThreadComponent, TranslateModule, TranslationSwitcherComponent, ModerationModalComponent,  LocLinkPipe],
   templateUrl: './topic-detail.html',
   styleUrl: './topic-detail.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -38,6 +40,7 @@ export class TopicDetailComponent implements OnInit, OnDestroy {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly topicService = inject(TopicService);
+  private readonly moderation = inject(ModerationService);
   private readonly userRequest = inject(UserRequestService);
   private readonly toaster = inject(ToastService);
   private readonly cdr = inject(ChangeDetectorRef);
@@ -96,7 +99,15 @@ export class TopicDetailComponent implements OnInit, OnDestroy {
   // --- Gating des actions ---------------------------------------------------
   protected readonly canManage = computed(() => this.isOwner() || this.auth.isAdmin());
   protected readonly canPublish = computed(() => this.topic()?.status === 'draft' && this.isOwner());
-  protected readonly canModerate = computed(() => this.auth.isAdmin());
+  /** Pin/lock/masquage : MODDER+ (et plus seulement ADMIN). */
+  protected readonly canModerate = computed(() => this.auth.isModderSignal());
+
+  /** Le contenu réel masqué reste visible pour le staff (le back l'envoie). */
+  protected readonly isStaff = computed(() => this.auth.isModderSignal());
+  protected readonly isHidden = computed(() => !!this.topic()?.isHidden);
+
+  // --- Modale de masquage ---------------------------------------------------
+  protected readonly hideModalOpen = signal<boolean>(false);
 
   async ngOnInit(): Promise<void> {
     if (this.auth.isLogged()) {
@@ -277,6 +288,44 @@ export class TopicDetailComponent implements OnInit, OnDestroy {
       t.isLocked
         ? this.translate.instant('forum.topicDetail.unlocked')
         : this.translate.instant('forum.topicDetail.lockedSuccess'),
+      () => this.loadTopic(false)
+    );
+  }
+
+  // --- Masquage modération --------------------------------------------------
+
+  /** Bouton « Masquer »/« Réafficher » selon `isHidden`. */
+  protected toggleHide(): void {
+    const t = this.topic();
+    if (!t) return;
+    if (t.isHidden) {
+      void this.unhide();
+    } else {
+      this.hideModalOpen.set(true);
+    }
+  }
+
+  protected cancelHide(): void {
+    this.hideModalOpen.set(false);
+  }
+
+  protected async confirmHide(reason: string): Promise<void> {
+    const t = this.topic();
+    if (!t) return;
+    await this.run(
+      () => this.moderation.hideTopic(t.id, reason),
+      this.translate.instant('moderation.topicHidden'),
+      () => this.loadTopic(false)
+    );
+    this.hideModalOpen.set(false);
+  }
+
+  private async unhide(): Promise<void> {
+    const t = this.topic();
+    if (!t) return;
+    await this.run(
+      () => this.moderation.unhideTopic(t.id),
+      this.translate.instant('moderation.topicUnhidden'),
       () => this.loadTopic(false)
     );
   }

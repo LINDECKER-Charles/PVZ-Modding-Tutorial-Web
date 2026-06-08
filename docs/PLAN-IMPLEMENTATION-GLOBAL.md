@@ -31,7 +31,7 @@ Refacto terminé
 | 02 | Sharp + formats alternatifs + description SEO | Feature | 01 | [fiche](./feature/02-sharp-formats-alternatifs-seo.md) | ☑ |
 | 04 | Système de notifications | Feature | Refacto | [fiche](./feature/04-notifications.md) | ☑ |
 | 03 | Messagerie entre utilisateurs | Feature | 04 | [fiche](./feature/03-messagerie.md) | ☑ |
-| 05 | Rôle modérateur | Feature | 04 | [fiche](./feature/05-role-moderateur.md) | ☐ |
+| 05 | Rôle modérateur | Feature | 04 | [fiche](./feature/05-role-moderateur.md) | ☑ |
 | 06 | Tutoriels multilingues | Feature | Refacto | [fiche](./feature/06-tutoriels-multilingues.md) | ☐ |
 | 14 | Export / Import Module JSON | Feature | 01, 06 | [fiche](./feature/14-export-import-module-json.md) | ☐ |
 | 07 | Page mentions légales | Pré-prod | — | [fiche](./feature/07-preprod-mentions-legales.md) | ☐ |

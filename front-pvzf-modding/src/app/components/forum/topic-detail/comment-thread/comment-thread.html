@@ -83,7 +83,9 @@
 
   <!-- Nouveau commentaire racine -->
   <div class="root-composer">
-    @if (topic.isLocked) {
+    @if (isFrozen()) {
+      <p class="locked-notice">{{ 'moderation.frozenComposerNotice' | translate }}</p>
+    } @else if (topic.isLocked) {
       <p class="locked-notice"><img class="locked-icon" src="assets/pvzf/silver-lock.png" alt="" aria-hidden="true" width="16" height="16" /> {{ 'forum.comments.lockedNotice' | translate }}</p>
     } @else {
       <form class="comment-form" (ngSubmit)="submitRoot()">
@@ -117,6 +119,19 @@
   </div>
 </section>
 
+<!-- Modale de masquage de commentaire (MODDER+) -->
+<app-moderation-modal
+  [open]="hideTargetId() !== null"
+  [title]="'moderation.hideCommentTitle' | translate"
+  [message]="'moderation.hideCommentMessage' | translate"
+  [requireReason]="true"
+  [danger]="true"
+  [pending]="hiding()"
+  [confirmLabel]="'moderation.hide' | translate"
+  (confirm)="confirmHide($event)"
+  (cancel)="cancelHide()"
+></app-moderation-modal>
+
 <!-- ====================================================================== -->
 <!-- Template d'un commentaire (racine ou réponse)                          -->
 <!-- ====================================================================== -->
@@ -140,8 +155,19 @@
       }
     </div>
 
-    @if (isHidden(comment)) {
+    @if (comment.isDeleted) {
       <p class="comment-deleted"><em>{{ 'forum.comments.deleted' | translate }}</em></p>
+    } @else if (isModHidden(comment)) {
+      <div class="mod-hidden-notice is-compact" role="note">
+        <p class="mod-hidden-title">{{ 'moderation.hiddenByMod' | translate }}</p>
+        @if (comment.hiddenReason) {
+          <p class="mod-hidden-reason">{{ 'moderation.hiddenReason' | translate:{ reason: comment.hiddenReason } }}</p>
+        }
+      </div>
+      @if (canShowBody(comment)) {
+        <span class="mod-hidden-badge">{{ 'moderation.hiddenBadge' | translate }}</span>
+        <div class="comment-body markdown-body" [innerHTML]="renderBody(comment)"></div>
+      }
     } @else if (editingId() === comment.id) {
       <form class="comment-form edit-form" (ngSubmit)="submitEdit(comment)">
         <textarea
@@ -162,7 +188,7 @@
       <div class="comment-body markdown-body" [innerHTML]="renderBody(comment)"></div>
     }
 
-    @if (!isHidden(comment)) {
+    @if (!comment.isDeleted && !isModHidden(comment)) {
       <div class="comment-footer">
         <app-reaction-bar
           [target]="'comment'"
@@ -172,7 +198,7 @@
         ></app-reaction-bar>
 
         <div class="comment-actions">
-          @if (root && !topic.isLocked) {
+          @if (root && !topic.isLocked && !isFrozen()) {
             <button type="button" class="ghost-btn compact-btn" (click)="toggleReply(comment.id)">
               {{ 'forum.comments.reply' | translate }}
             </button>
@@ -192,7 +218,18 @@
               {{ 'forum.comments.delete' | translate }}
             </button>
           }
+          @if (canModerateComment(comment)) {
+            <button type="button" class="danger-btn compact-btn" (click)="toggleHide(comment)">
+              {{ 'moderation.hide' | translate }}
+            </button>
+          }
         </div>
+      </div>
+    } @else if (isModHidden(comment) && canModerateComment(comment)) {
+      <div class="comment-actions">
+        <button type="button" class="ghost-btn compact-btn" (click)="toggleHide(comment)">
+          {{ 'moderation.unhide' | translate }}
+        </button>
       </div>
     }
   </article>

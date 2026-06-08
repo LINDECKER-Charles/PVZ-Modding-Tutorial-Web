@@ -1,0 +1,39 @@
+/* Encart « contenu masqué par la modération » + badge staff, partagés par
+   topic-detail et comment-thread. */
+
+.mod-hidden-notice {
+  margin: 1rem 0;
+  padding: 0.85rem 1rem;
+  border: 1px dashed var(--danger-border, var(--border-strong));
+  border-radius: var(--radius-md);
+  background: var(--danger-bg, var(--surface-sunk));
+}
+
+.mod-hidden-title {
+  margin: 0;
+  font-weight: 700;
+  color: var(--danger);
+}
+
+.mod-hidden-reason {
+  margin: 0.35rem 0 0;
+  color: var(--ink-muted);
+  font-size: var(--fs-small);
+}
+
+.mod-hidden-badge {
+  display: inline-block;
+  margin-bottom: 0.5rem;
+  padding: 0.15rem 0.6rem;
+  border-radius: var(--radius-pill);
+  background: var(--danger);
+  color: var(--ink-inverse);
+  font-size: var(--fs-small);
+  font-weight: 800;
+}
+
+/* Variante compacte pour un commentaire masqué. */
+.mod-hidden-notice.is-compact {
+  margin: 0.5rem 0;
+  padding: 0.6rem 0.75rem;
+}

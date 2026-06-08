@@ -203,6 +203,13 @@ namespace BoilerplateJWT.Infrastructure.Data
                 .HasForeignKey(t => t.CategoryId)
                 .OnDelete(DeleteBehavior.SetNull);
 
+            // Masquage modération : on conserve l'audit du masquage si le modérateur part
+            // (SetNull plutôt que cascade, l'auteur du masquage est purement informatif).
+            modelBuilder.Entity<Topic>()
+                .HasOne(t => t.HiddenByUser).WithMany()
+                .HasForeignKey(t => t.HiddenByUserId)
+                .OnDelete(DeleteBehavior.SetNull);
+
             // --- CodeSnippet ---
             modelBuilder.Entity<CodeSnippet>()
                 .HasOne(s => s.Topic).WithMany(t => t.CodeSnippets)
@@ -222,6 +229,11 @@ namespace BoilerplateJWT.Infrastructure.Data
                 .HasOne(c => c.ParentComment).WithMany(c => c.Replies)
                 .HasForeignKey(c => c.ParentCommentId)
                 .OnDelete(DeleteBehavior.Restrict);
+            // Masquage modération : SetNull si le modérateur part (audit informatif).
+            modelBuilder.Entity<Comment>()
+                .HasOne(c => c.HiddenByUser).WithMany()
+                .HasForeignKey(c => c.HiddenByUserId)
+                .OnDelete(DeleteBehavior.SetNull);
 
             // --- Reaction : table unique polymorphe ---
             modelBuilder.Entity<Reaction>()

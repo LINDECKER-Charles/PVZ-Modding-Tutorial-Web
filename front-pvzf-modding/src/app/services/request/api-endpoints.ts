@@ -121,10 +121,16 @@ export const API = {
     base: '/tutorial/progress',
   },
 
-  /** Modération MODDER+ (tableau de bord). */
+  /** Modération MODDER+ (tableau de bord + actions de gel/masquage). */
   moderation: {
     base: '/moderation',
     dashboard: '/moderation/dashboard',
+    freezeUser: (userId: number) => `/moderation/users/${userId}/freeze`,
+    unfreezeUser: (userId: number) => `/moderation/users/${userId}/unfreeze`,
+    hideTopic: (id: number) => `/moderation/topics/${id}/hide`,
+    unhideTopic: (id: number) => `/moderation/topics/${id}/unhide`,
+    hideComment: (id: number) => `/moderation/comments/${id}/hide`,
+    unhideComment: (id: number) => `/moderation/comments/${id}/unhide`,
   },
 
   /** Back-office ADMIN. */

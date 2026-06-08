@@ -176,6 +176,8 @@ builder.Services.AddScoped<IModuleService, ModuleService>();
 builder.Services.AddScoped<ILessonService, LessonService>();
 builder.Services.AddScoped<IProgressService, ProgressService>();
 builder.Services.AddScoped<IAdminContentService, AdminContentService>();
+builder.Services.AddScoped<BoilerplateJWT.Infrastructure.Services.Application.Moderation.IModerationService,
+    BoilerplateJWT.Infrastructure.Services.Application.Moderation.ModerationService>();
 
 builder.Services.AddScoped<ISearchService, SearchService>();
 

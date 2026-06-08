@@ -8,13 +8,15 @@ import { catchError, map, switchMap, tap } from 'rxjs/operators';
 
 import { environment } from '../../../environments/environment';
 import type { NotificationSignalRService } from '../user/notification-signalr.service';
-import { isAdminRole, isModderRole, isSuperAdmin } from '../../models/user/roles';
+import { isAdminRole, isModderRole, isSuperAdmin, Roles } from '../../models/user/roles';
 import { LanguageService } from '../core/language';
 import { API } from './api-endpoints';
 
 export interface AuthUser {
   email: string;
   role: string;
+  /** Motif de gel, renvoyé par l'endpoint `/auth` quand le compte est gelé (rôle BANNED). */
+  frozenReason?: string | null;
 }
 
 type AuthStatus = 'unknown' | 'loading' | 'authenticated' | 'anonymous';
@@ -58,6 +60,10 @@ export class AuthService {
   public readonly isAdminSignal = computed(() => isAdminRole(this.userState()?.role));
   public readonly isModderSignal = computed(() => isModderRole(this.userState()?.role));
   public readonly isSuperAdminSignal = computed(() => isSuperAdmin(this.userState()?.role));
+  /** Compte gelé : rôle BANNED. Désactive les actions d'écriture côté front. */
+  public readonly isFrozenSignal = computed(() => this.userState()?.role === Roles.Banned);
+  /** Motif de gel (null si non gelé ou non renvoyé par le back). */
+  public readonly frozenReasonSignal = computed(() => this.userState()?.frozenReason ?? null);
   public readonly isReadySignal = computed(() => {
     const status = this.statusState();
     return status === 'authenticated' || status === 'anonymous';

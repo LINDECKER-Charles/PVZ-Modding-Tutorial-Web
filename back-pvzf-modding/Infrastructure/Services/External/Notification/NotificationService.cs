@@ -75,6 +75,9 @@ namespace BoilerplateJWT.Infrastructure.Services.External.Notification
             NotificationTypes.FriendRequest => "You received a friend request",
             NotificationTypes.FriendAccept => "Your friend request was accepted",
             NotificationTypes.NewMessage => "You have a new message",
+            NotificationTypes.ContentHidden => "Your content was hidden by a moderator",
+            NotificationTypes.AccountFrozen => "Your account has been frozen",
+            NotificationTypes.AccountUnfrozen => "Your account has been unfrozen",
             _ => "You have a new notification"
         };
 

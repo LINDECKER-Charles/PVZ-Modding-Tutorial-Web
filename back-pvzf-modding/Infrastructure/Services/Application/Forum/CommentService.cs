@@ -127,8 +127,11 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Forum
             return ServiceResult.Ok("Commentaire publié.");
         }
 
-        public async Task<ServiceResult> Update(int actorId, int commentId, UpdateCommentRequest req)
+        public async Task<ServiceResult> Update(int actorId, string? actorRole, int commentId, UpdateCommentRequest req)
         {
+            if (actorRole == Roles.Banned)
+                return ServiceResult.Fail("Action non autorisée.");
+
             Comment? comment = await _context.Comments
                 .FirstOrDefaultAsync(c => c.Id == commentId);
 
@@ -220,10 +223,13 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Forum
         /// reflète le nombre total de racines, et chaque racine de la page est
         /// retournée avec l'intégralité de ses réponses.
         /// </summary>
-        public async Task<PagedResult<CommentDto>> ListForTopic(int topicId, int? currentUserId, int limit, int offset)
+        public async Task<PagedResult<CommentDto>> ListForTopic(int topicId, int? currentUserId, string? viewerRole, int limit, int offset)
         {
             limit = limit <= 0 ? 20 : limit;
             offset = offset < 0 ? 0 : offset;
+
+            // Staff (MODDER+) : voit le corps des commentaires masqués. Non-staff : corps caché.
+            bool isStaff = Roles.Rank(viewerRole) >= Roles.Rank(Roles.Modder);
 
             int? acceptedAnswerId = await _context.Topics
                 .AsNoTracking()
@@ -264,8 +270,11 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Forum
                         c.Author.PdpPath,
                         c.Author.Role,
                         c.Author.SupporterSince),
-                    c.IsDeleted ? null : c.BodyMarkdown,
+                    // Corps masqué si soft-delete, ou masquage modération vu par un non-staff.
+                    c.IsDeleted || (c.HiddenAt != null && !isStaff) ? null : c.BodyMarkdown,
                     c.IsDeleted,
+                    c.HiddenAt != null,
+                    c.HiddenReason,
                     c.CreatedAt,
                     c.UpdatedAt,
                     c.Reactions
@@ -294,7 +303,8 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Forum
         // Forme plate matérialisée depuis la base (projection EF, AsNoTracking).
         private sealed record CommentRow(
             int Id, int? ParentCommentId, UserPreview Author, string? BodyMarkdown,
-            bool IsDeleted, DateTime CreatedAt, DateTime? UpdatedAt,
+            bool IsDeleted, bool IsHidden, string? HiddenReason,
+            DateTime CreatedAt, DateTime? UpdatedAt,
             List<ReactionRow> Reactions);
 
         private sealed record ReactionRow(ReactionType Type, int UserId);
@@ -319,7 +329,9 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Forum
                 reactions,
                 row.CreatedAt,
                 row.UpdatedAt,
-                new List<CommentDto>());
+                new List<CommentDto>(),
+                row.IsHidden,
+                row.HiddenReason);
         }
 
         private static string? ValidateBody(string? bodyMarkdown)

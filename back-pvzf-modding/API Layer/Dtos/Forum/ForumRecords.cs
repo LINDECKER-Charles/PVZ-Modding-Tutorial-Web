@@ -52,7 +52,8 @@ namespace BoilerplateJWT.API_Layer.Dtos.Forum
         int Id, string Slug, string Title, TopicType Type, string? Excerpt,
         UserPreview Author, string? CategoryName, IReadOnlyList<string> Tags,
         int CommentCount, int ReactionCount, bool IsPinned, bool IsLocked,
-        bool IsResolved, DateTime CreatedAt, string Language, int Score);
+        bool IsResolved, DateTime CreatedAt, string Language, int Score,
+        bool IsHidden = false, string? HiddenReason = null);
 
     public record TopicDetail(
         int Id, string Slug, string Title, TopicType Type, TopicStatus Status,
@@ -62,7 +63,8 @@ namespace BoilerplateJWT.API_Layer.Dtos.Forum
         bool IsPinned, bool IsLocked, int? AcceptedAnswerId,
         DateTime CreatedAt, DateTime? UpdatedAt, string Language,
         Guid? TranslationGroupId, IReadOnlyList<TopicTranslationLink> Translations,
-        int Score, int? MyVote);
+        int Score, int? MyVote,
+        bool IsHidden = false, string? HiddenReason = null);
 
     /// <summary>Autre version publiée d'un même groupe de traduction de topic (hors soi-même).</summary>
     public record TopicTranslationLink(string Language, string Slug, string Title);
@@ -73,7 +75,8 @@ namespace BoilerplateJWT.API_Layer.Dtos.Forum
         int Id, int? ParentCommentId, UserPreview Author, string? BodyMarkdown,
         bool IsDeleted, bool IsAcceptedAnswer,
         IReadOnlyList<ReactionSummary> Reactions,
-        DateTime CreatedAt, DateTime? UpdatedAt, IReadOnlyList<CommentDto> Replies);
+        DateTime CreatedAt, DateTime? UpdatedAt, IReadOnlyList<CommentDto> Replies,
+        bool IsHidden = false, string? HiddenReason = null);
 
     // Compteur agrégé + ce que l'utilisateur courant a posé.
     public record ReactionSummary(ReactionType Type, int Count, bool ReactedByMe);
