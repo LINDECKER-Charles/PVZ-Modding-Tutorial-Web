@@ -23,6 +23,7 @@ import { DonationCancelComponent } from './components/payment/donation-cancel/do
 import { DonationHistoryComponent } from './components/payment/donation-history/donation-history.component';
 import { authGuard } from './guards/auth.guard';
 import { isAdminGuard } from './guards/is-admin.guard';
+import { isModderGuard } from './guards/is-modder.guard';
 import { NoAuthGuard } from './guards/no-auth.guard';
 import { buildSiteUrl, siteConfig } from './site.config';
 
@@ -230,6 +231,61 @@ export const routes: Routes = [
     loadComponent: () =>
       import('./components/forum/topic-detail/topic-detail').then((m) => m.TopicDetailComponent),
     ...seo(`${siteConfig.name} - Forum`, 'Sujet du forum PVZ Fusion.', '/forum', {
+      indexable: false,
+    }),
+  },
+  {
+    path: 'tutorial',
+    loadComponent: () =>
+      import('./components/tutorial/curriculum/curriculum').then((m) => m.CurriculumComponent),
+    ...seo(
+      `${siteConfig.name} - Tutoriel`,
+      'Le cursus officiel pour apprendre à modder Plants vs. Zombies Fusion.',
+      '/tutorial',
+      { changeFrequency: 'weekly', priority: 0.9 },
+    ),
+  },
+  {
+    path: 'tutorial/module/new',
+    loadComponent: () =>
+      import('./components/tutorial/module-editor/module-editor').then((m) => m.ModuleEditorComponent),
+    canActivate: [isModderGuard],
+    ...seo(`${siteConfig.name} - Nouveau module`, 'Créer un module du cursus.', '/tutorial', {
+      indexable: false,
+    }),
+  },
+  {
+    path: 'tutorial/module/:slug/edit',
+    loadComponent: () =>
+      import('./components/tutorial/module-editor/module-editor').then((m) => m.ModuleEditorComponent),
+    canActivate: [isModderGuard],
+    ...seo(`${siteConfig.name} - Éditer le module`, 'Modifier un module du cursus.', '/tutorial', {
+      indexable: false,
+    }),
+  },
+  {
+    path: 'tutorial/module/:moduleId/lecon/new',
+    loadComponent: () =>
+      import('./components/tutorial/lesson-editor/lesson-editor').then((m) => m.LessonEditorComponent),
+    canActivate: [isModderGuard],
+    ...seo(`${siteConfig.name} - Nouveau mini-cours`, 'Créer un mini-cours.', '/tutorial', {
+      indexable: false,
+    }),
+  },
+  {
+    path: 'tutorial/lecon/:slug/edit',
+    loadComponent: () =>
+      import('./components/tutorial/lesson-editor/lesson-editor').then((m) => m.LessonEditorComponent),
+    canActivate: [isModderGuard],
+    ...seo(`${siteConfig.name} - Éditer le mini-cours`, 'Modifier un mini-cours.', '/tutorial', {
+      indexable: false,
+    }),
+  },
+  {
+    path: 'tutorial/lecon/:slug',
+    loadComponent: () =>
+      import('./components/tutorial/lesson-detail/lesson-detail').then((m) => m.LessonDetailComponent),
+    ...seo(`${siteConfig.name} - Mini-cours`, 'Mini-cours du cursus PVZ Fusion.', '/tutorial', {
       indexable: false,
     }),
   },

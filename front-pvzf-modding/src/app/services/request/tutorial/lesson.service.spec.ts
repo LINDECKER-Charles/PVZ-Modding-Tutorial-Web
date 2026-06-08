@@ -1,0 +1,80 @@
+import { TestBed } from '@angular/core/testing';
+import { provideHttpClient } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { provideRouter } from '@angular/router';
+
+import { LessonService } from './lesson.service';
+import { AuthService } from '../auth.service';
+
+describe('LessonService', () => {
+  let service: LessonService;
+  let httpMock: HttpTestingController;
+
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        provideRouter([]),
+        { provide: AuthService, useValue: {} },
+      ],
+    });
+
+    service = TestBed.inject(LessonService);
+    httpMock = TestBed.inject(HttpTestingController);
+  });
+
+  afterEach(() => httpMock.verify());
+
+  it('getBySlug sans drafts ne pousse pas includeDrafts', () => {
+    service.getBySlug('installer-env').subscribe();
+
+    const req = httpMock.expectOne((r) => r.url.includes('/tutorial/lessons/'));
+    expect(req.request.method).toBe('GET');
+    expect(req.request.urlWithParams).not.toContain('includeDrafts');
+    req.flush({});
+  });
+
+  it('getBySlug avec drafts ajoute includeDrafts', () => {
+    service.getBySlug('installer-env', true).subscribe();
+
+    const req = httpMock.expectOne((r) => r.url.includes('/tutorial/lessons/'));
+    expect(req.request.urlWithParams).toContain('includeDrafts=true');
+    req.flush({});
+  });
+
+  it('create POST niché sous le module', () => {
+    service.create(5, { title: 'Cours', bodyMarkdown: 'x', publish: false }).subscribe();
+
+    const req = httpMock.expectOne((r) => r.url.endsWith('/tutorial/modules/5/lessons'));
+    expect(req.request.method).toBe('POST');
+    expect(req.request.body).toEqual({ title: 'Cours', bodyMarkdown: 'x', publish: false });
+    req.flush({ success: true, message: 'ok', data: 'cours' });
+  });
+
+  it('update PATCH sur lessons/:id', () => {
+    service.update(8, { status: 'published' }).subscribe();
+
+    const req = httpMock.expectOne((r) => r.url.endsWith('/tutorial/lessons/8'));
+    expect(req.request.method).toBe('PATCH');
+    expect(req.request.body).toEqual({ status: 'published' });
+    req.flush({ success: true, message: 'ok' });
+  });
+
+  it('reorder POST niché sous le module', () => {
+    service.reorder(5, [2, 1]).subscribe();
+
+    const req = httpMock.expectOne((r) => r.url.endsWith('/tutorial/modules/5/lessons/reorder'));
+    expect(req.request.method).toBe('POST');
+    expect(req.request.body).toEqual({ orderedIds: [2, 1] });
+    req.flush({ success: true, message: 'ok' });
+  });
+
+  it('delete DELETE sur lessons/:id', () => {
+    service.delete(8).subscribe();
+
+    const req = httpMock.expectOne((r) => r.url.endsWith('/tutorial/lessons/8'));
+    expect(req.request.method).toBe('DELETE');
+    req.flush({ success: true, message: 'ok' });
+  });
+});
