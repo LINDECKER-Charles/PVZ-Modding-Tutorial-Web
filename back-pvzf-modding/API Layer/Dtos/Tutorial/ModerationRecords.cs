@@ -2,18 +2,17 @@ using BoilerplateJWT.API_Layer.Dtos.Forum;
 
 namespace BoilerplateJWT.API_Layer.Dtos.Tutorial
 {
-    /// <summary>Buckets de contenus (mini-cours + topics) d'une section du dashboard MODDER.</summary>
+    /// <summary>Buckets de contenus (mini-cours + topics) d'une section de la modération admin.</summary>
     public record ModerationBucket(
         IReadOnlyList<LessonListItem> Lessons,
         IReadOnlyList<TopicListItem> Topics);
 
     /// <summary>
-    /// Tableau de bord MODDER+. <c>MyDrafts</c> = brouillons de l'appelant ;
-    /// <c>NeedsReview</c> = brouillons d'autrui (ADMIN+ uniquement, vide sinon) ;
-    /// <c>RecentlyUpdated</c> = contenus publiés mis à jour dans les 30 derniers jours.
+    /// File de modération ADMIN. <c>NeedsReview</c> = brouillons rédigés par d'autres que
+    /// l'admin appelant (à relire) ; <c>TeamDrafts</c> = tous les brouillons en attente
+    /// (vue d'ensemble de l'équipe), mini-cours et topics confondus.
     /// </summary>
-    public record ModerationDashboard(
-        ModerationBucket MyDrafts,
+    public record AdminModerationDashboard(
         ModerationBucket NeedsReview,
-        ModerationBucket RecentlyUpdated);
+        ModerationBucket TeamDrafts);
 }

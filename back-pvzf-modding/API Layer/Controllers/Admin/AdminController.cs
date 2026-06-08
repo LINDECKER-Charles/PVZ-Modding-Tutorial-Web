@@ -1,10 +1,12 @@
 using System.Security.Claims;
 using BoilerplateJWT.API_Layer.Dtos;
+using BoilerplateJWT.API_Layer.Dtos.Admin;
 using BoilerplateJWT.API_Layer.Dtos.Users;
 using BoilerplateJWT.Domain.Authorization;
 using BoilerplateJWT.Domain.Entities.Users;
 using BoilerplateJWT.Infrastructure.Data;
 using BoilerplateJWT.Infrastructure.Repositories.Users;
+using BoilerplateJWT.Infrastructure.Services.Application.Admin;
 using BoilerplateJWT.Infrastructure.Services.External.Logger;
 using BoilerplateJWT.Infrastructure.Services.Security.Email;
 using BoilerplateJWT.Infrastructure.Services.Security.Password;
@@ -26,17 +28,20 @@ namespace BoilerplateJWT.API_Layer.Controllers.Admin
         private readonly IUserRepository _userRepository;
         private readonly IWebHostEnvironment _env;
         private readonly IAuditLogger _auditLogger;
+        private readonly IAdminContentService _adminContentService;
 
         public AdminController(
             AppDbContext context,
             IUserRepository userRepository,
             IWebHostEnvironment env,
-            IAuditLogger auditLogger)
+            IAuditLogger auditLogger,
+            IAdminContentService adminContentService)
         {
             _context = context;
             _userRepository = userRepository;
             _env = env;
             _auditLogger = auditLogger;
+            _adminContentService = adminContentService;
         }
 
         [HttpGet]
@@ -180,6 +185,54 @@ namespace BoilerplateJWT.API_Layer.Controllers.Admin
                 $"User {user.Email} (role={user.Role}) deleted by admin");
 
             return Ok(new { message = "Compte utilisateur supprimé avec succès." });
+        }
+
+        // --- Modération du contenu ---
+
+        // Flux chronologique fusionné (topics + commentaires) d'un utilisateur, vue modération.
+        [HttpGet("users/{userId:int}/content")]
+        public async Task<IActionResult> GetUserContent(
+            int userId,
+            [FromQuery] int page = 1,
+            [FromQuery] int pageSize = 20)
+        {
+            if (!await _context.Users.AnyAsync(u => u.Id == userId))
+                return NotFound(new { message = "Utilisateur introuvable" });
+
+            PagedResult<AdminUserContentItem> result =
+                await _adminContentService.GetUserContent(userId, page, pageSize);
+
+            return Ok(result);
+        }
+
+        // Soft-delete d'un topic ou d'un commentaire (type ∈ {topic, comment}).
+        [HttpDelete("content/{type}/{id:int}")]
+        public async Task<IActionResult> SoftDeleteContent(string type, int id)
+        {
+            if (!Enum.TryParse(type, ignoreCase: true, out AdminContentType contentType))
+                return BadRequest(new { message = "Type de contenu invalide." });
+
+            bool ok = await _adminContentService.SoftDelete(contentType, id);
+            if (!ok)
+                return NotFound(new { message = "Contenu introuvable." });
+
+            string action = contentType == AdminContentType.Topic
+                ? "ADMIN_TOPIC_SOFT_DELETED"
+                : "ADMIN_COMMENT_SOFT_DELETED";
+            await _auditLogger.LogAsync(action, CurrentUserId(),
+                $"{contentType} #{id} soft-deleted by admin.");
+
+            return Ok(new { message = "Contenu masqué." });
+        }
+
+        // File de modération : brouillons à relire + brouillons d'équipe (mini-cours + topics).
+        [HttpGet("moderation")]
+        [RateLimit(60, 1)]
+        public async Task<IActionResult> Moderation()
+        {
+            int actorId = CurrentUserId() ?? 0;
+            var dashboard = await _adminContentService.GetModerationDashboard(actorId);
+            return Ok(dashboard);
         }
 
         private string? CurrentRole() => Roles.RoleOf(User);

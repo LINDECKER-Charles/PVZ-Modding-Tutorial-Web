@@ -1,0 +1,156 @@
+using BoilerplateJWT.API_Layer.Dtos;
+using BoilerplateJWT.API_Layer.Dtos.Admin;
+using BoilerplateJWT.API_Layer.Dtos.Forum;
+using BoilerplateJWT.API_Layer.Dtos.Tutorial;
+using BoilerplateJWT.API_Layer.Dtos.Users;
+using BoilerplateJWT.Domain.Entities.Forum;
+using BoilerplateJWT.Domain.Entities.Tutorial;
+using BoilerplateJWT.Infrastructure.Data;
+using Microsoft.EntityFrameworkCore;
+
+namespace BoilerplateJWT.Infrastructure.Services.Application.Admin
+{
+    /// <summary>
+    /// Opérations de modération ADMIN sur le contenu : flux d'un utilisateur, soft-delete,
+    /// file de modération des brouillons. Réutilise les projections de liste Forum/Tutoriel (DRY).
+    /// </summary>
+    public class AdminContentService : IAdminContentService
+    {
+        private const int ExcerptLength = 280;
+        private const int DefaultPageSize = 20;
+        private const int MaxPageSize = 100;
+
+        private readonly AppDbContext _context;
+
+        public AdminContentService(AppDbContext context)
+        {
+            _context = context;
+        }
+
+        public async Task<PagedResult<AdminUserContentItem>> GetUserContent(int userId, int page, int pageSize)
+        {
+            page = page < 1 ? 1 : page;
+            pageSize = pageSize <= 0 ? DefaultPageSize : Math.Min(pageSize, MaxPageSize);
+
+            // Flux fusionné côté base : projection commune {createdAt, ...} pour topics et
+            // commentaires, union, tri global puis pagination. Excerpt borné en SQL.
+            IQueryable<AdminUserContentItem> topics = _context.Topics
+                .AsNoTracking()
+                .Where(t => t.AuthorId == userId)
+                .Select(t => new AdminUserContentItem(
+                    "topic",
+                    t.Id,
+                    t.Title,
+                    t.Excerpt != null
+                        ? t.Excerpt
+                        : (t.BodyMarkdown.Length > ExcerptLength
+                            ? t.BodyMarkdown.Substring(0, ExcerptLength)
+                            : t.BodyMarkdown),
+                    t.CreatedAt,
+                    t.IsDeleted,
+                    t.Slug));
+
+            IQueryable<AdminUserContentItem> comments = _context.Comments
+                .AsNoTracking()
+                .Where(c => c.AuthorId == userId)
+                .Select(c => new AdminUserContentItem(
+                    "comment",
+                    c.Id,
+                    null,
+                    c.BodyMarkdown.Length > ExcerptLength
+                        ? c.BodyMarkdown.Substring(0, ExcerptLength)
+                        : c.BodyMarkdown,
+                    c.CreatedAt,
+                    c.IsDeleted,
+                    c.Topic.Slug));
+
+            IQueryable<AdminUserContentItem> merged = topics.Concat(comments);
+
+            int total = await merged.CountAsync();
+
+            List<AdminUserContentItem> items = await merged
+                .OrderByDescending(i => i.CreatedAt)
+                .Skip((page - 1) * pageSize)
+                .Take(pageSize)
+                .ToListAsync();
+
+            return new PagedResult<AdminUserContentItem>(items, total, pageSize, (page - 1) * pageSize);
+        }
+
+        public async Task<bool> SoftDelete(AdminContentType type, int id)
+        {
+            switch (type)
+            {
+                case AdminContentType.Topic:
+                {
+                    Topic? topic = await _context.Topics.FirstOrDefaultAsync(t => t.Id == id);
+                    if (topic == null)
+                        return false;
+                    if (!topic.IsDeleted)
+                    {
+                        topic.IsDeleted = true;
+                        await _context.SaveChangesAsync();
+                    }
+                    return true;
+                }
+                case AdminContentType.Comment:
+                {
+                    Comment? comment = await _context.Comments.FirstOrDefaultAsync(c => c.Id == id);
+                    if (comment == null)
+                        return false;
+                    if (!comment.IsDeleted)
+                    {
+                        comment.IsDeleted = true;
+                        await _context.SaveChangesAsync();
+                    }
+                    return true;
+                }
+                default:
+                    return false;
+            }
+        }
+
+        public async Task<AdminModerationDashboard> GetModerationDashboard(int actorId)
+        {
+            // teamDrafts : tous les brouillons en attente (mini-cours + topics non supprimés).
+            // On garde l'AuthorId joint au DTO en mémoire pour scinder needsReview sans
+            // l'exposer dans les records de liste publics.
+            List<DraftLesson> teamLessons = await _context.Lessons.AsNoTracking()
+                .Where(l => l.Status == ContentStatus.Draft)
+                .OrderByDescending(l => l.UpdatedAt ?? l.CreatedAt)
+                .Select(l => new DraftLesson(
+                    new LessonListItem(
+                        l.Id, l.Slug, l.Title, l.Summary, l.Order, l.ReadingMinutes, l.Difficulty, l.Status),
+                    l.AuthorId))
+                .ToListAsync();
+
+            List<DraftTopic> teamTopics = await _context.Topics.AsNoTracking()
+                .Where(t => t.Status == TopicStatus.Draft && !t.IsDeleted)
+                .OrderByDescending(t => t.UpdatedAt ?? t.CreatedAt)
+                .Select(t => new DraftTopic(
+                    new TopicListItem(
+                        t.Id, t.Slug, t.Title, t.Type, t.Excerpt,
+                        new UserPreview(t.Author.Id, t.Author.Slug, t.Author.Username, t.Author.PdpPath, t.Author.Role, t.Author.SupporterSince),
+                        t.Category != null ? t.Category.Name : null,
+                        t.TopicTags.Select(tt => tt.Tag.Name).ToList(),
+                        t.Comments.Count, t.Reactions.Count, t.IsPinned, t.IsLocked,
+                        t.AcceptedAnswerId != null, t.CreatedAt, t.Language, t.Score),
+                    t.AuthorId))
+                .ToListAsync();
+
+            // needsReview : sous-ensemble rédigé par d'autres que l'admin appelant.
+            ModerationBucket needsReview = new(
+                teamLessons.Where(l => l.AuthorId != actorId).Select(l => l.Item).ToList(),
+                teamTopics.Where(t => t.AuthorId != actorId).Select(t => t.Item).ToList());
+
+            ModerationBucket teamDrafts = new(
+                teamLessons.Select(l => l.Item).ToList(),
+                teamTopics.Select(t => t.Item).ToList());
+
+            return new AdminModerationDashboard(needsReview, teamDrafts);
+        }
+
+        private sealed record DraftLesson(LessonListItem Item, int AuthorId);
+        private sealed record DraftTopic(TopicListItem Item, int AuthorId);
+    }
+}

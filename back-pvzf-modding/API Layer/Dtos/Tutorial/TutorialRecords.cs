@@ -9,7 +9,8 @@ namespace BoilerplateJWT.API_Layer.Dtos.Tutorial
     public record UpdateModuleRequest(string? Title, string? Summary, ContentStatus? Status);
 
     public record CreateLessonRequest(
-        string Title, string? Summary, string BodyMarkdown, bool Publish,
+        string Title, string? Summary, bool Publish,
+        string? BodyMarkdown = null,
         List<ContentBlockInput>? Blocks = null, int? Difficulty = null);
 
     public record UpdateLessonRequest(
