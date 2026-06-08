@@ -1,0 +1,26 @@
+@if (hasSrcset()) {
+  <picture>
+    <source type="image/webp" [srcset]="srcset()!" [attr.sizes]="sizes()" />
+    <img
+      [class]="imgClass()"
+      [src]="src()"
+      [srcset]="srcset()!"
+      [attr.sizes]="sizes()"
+      [alt]="alt()"
+      loading="lazy"
+      decoding="async"
+      [attr.width]="width()"
+      [attr.height]="height()"
+    />
+  </picture>
+} @else {
+  <img
+    [class]="imgClass()"
+    [src]="src()"
+    [alt]="alt()"
+    loading="lazy"
+    decoding="async"
+    [attr.width]="width()"
+    [attr.height]="height()"
+  />
+}

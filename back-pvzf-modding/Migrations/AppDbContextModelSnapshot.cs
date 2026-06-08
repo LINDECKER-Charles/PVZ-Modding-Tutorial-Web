@@ -597,6 +597,10 @@ namespace backboilerauth.Migrations
                     b.Property<string>("Code")
                         .HasColumnType("text");
 
+                    b.Property<string>("CompareAfterAlt")
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)");
+
                     b.Property<string>("CompareAfterLabel")
                         .HasMaxLength(120)
                         .HasColumnType("character varying(120)");
@@ -604,6 +608,10 @@ namespace backboilerauth.Migrations
                     b.Property<string>("CompareAfterUrl")
                         .HasMaxLength(500)
                         .HasColumnType("character varying(500)");
+
+                    b.Property<string>("CompareBeforeAlt")
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)");
 
                     b.Property<string>("CompareBeforeLabel")
                         .HasMaxLength(120)

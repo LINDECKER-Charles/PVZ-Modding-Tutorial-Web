@@ -144,6 +144,7 @@ builder.Services.AddScoped<IMailSender, EmailSender>();
 
 builder.Services.AddScoped<IRefreshService, RefreshService>();
 builder.Services.AddScoped<IFileUploadService, FileUploadService>();
+builder.Services.AddScoped<IImageProcessingService, ImageProcessingService>();
 builder.Services.AddScoped<IUserUploadService, UserUploadService>();
 builder.Services.AddScoped<ITutorialMediaUploadService, TutorialMediaUploadService>();
 builder.Services.AddScoped<IForumMediaUploadService, ForumMediaUploadService>();

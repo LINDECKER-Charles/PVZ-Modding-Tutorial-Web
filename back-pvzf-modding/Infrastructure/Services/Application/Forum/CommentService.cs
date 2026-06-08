@@ -198,8 +198,9 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Forum
         /// </summary>
         private async Task CleanupUploadedMediaAsync(string? markdown)
         {
+            // Supprime l'original ET ses dérivés WebP (feature 02) générés dans le même dossier.
             foreach (string path in UploadReferenceScanner.Scan(markdown))
-                await _fileUploadService.DeleteAsync(path);
+                await _fileUploadService.DeleteWithDerivativesAsync(path);
         }
 
         /// <summary>

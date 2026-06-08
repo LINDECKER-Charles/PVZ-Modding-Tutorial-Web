@@ -7,10 +7,16 @@ import { AbstractRequestService } from '../abstract-request.service';
 import { API } from '../api-endpoints';
 import { environment } from '../../../../environments/environment';
 
-/** Réponse JSON figée du endpoint d'upload forum. */
+/**
+ * Réponse JSON figée du endpoint d'upload forum.
+ * `url` = WebP pleine taille ; `srcset`/`width`/`height` = variantes Sharp (optionnels).
+ */
 export interface UploadedImage {
   url: string;
   alt?: string;
+  srcset?: string;
+  width?: number;
+  height?: number;
 }
 
 /** Événement de progression d'upload exposé au composant. */

@@ -23,9 +23,15 @@ export type VideoProvider = 'youtube' | 'vimeo';
 
 /** Image média (bloc image/gallery). `url` validé côté back (upload ou allowlist https). */
 export interface MediaImage {
+  /** WebP pleine taille (servi en fallback `<img src>`). */
   url: string;
   caption?: string;
   alt?: string;
+  /** srcset des variantes WebP générées par Sharp (`url 480w, ...`). Rétrocompatible (optionnel). */
+  srcset?: string;
+  /** Dimensions intrinsèques du WebP pleine taille (anti-CLS). */
+  width?: number;
+  height?: number;
 }
 
 /** Paire avant/après (bloc compare). */

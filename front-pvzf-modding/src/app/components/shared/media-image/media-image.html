@@ -1,7 +1,14 @@
 @if (src()) {
   <figure class="media-figure">
     <div class="media-frame">
-      <img class="media-img" [src]="src()" [alt]="alt()" loading="lazy" decoding="async" />
+      <app-responsive-image
+        imgClass="media-img"
+        [src]="src()"
+        [srcset]="srcset()"
+        [width]="width()"
+        [height]="height()"
+        [alt]="alt()"
+      ></app-responsive-image>
     </div>
     @if (caption()) {
       <figcaption class="media-caption">{{ caption() }}</figcaption>

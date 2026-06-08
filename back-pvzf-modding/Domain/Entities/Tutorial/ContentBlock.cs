@@ -78,5 +78,13 @@ namespace BoilerplateJWT.Domain.Entities.Tutorial
 
         [MaxLength(120)]
         public string? CompareAfterLabel { get; set; }
+
+        /// <summary>Texte alternatif (a11y/SEO) de l'image « avant ». Obligatoire à la publication d'un bloc compare.</summary>
+        [MaxLength(300)]
+        public string? CompareBeforeAlt { get; set; }
+
+        /// <summary>Texte alternatif (a11y/SEO) de l'image « après ». Obligatoire à la publication d'un bloc compare.</summary>
+        [MaxLength(300)]
+        public string? CompareAfterAlt { get; set; }
     }
 }

@@ -28,7 +28,7 @@ Refacto terminé
 | # | Élément | Phase | Dépend de | Fiche | État |
 |---|---------|-------|-----------|-------|------|
 | 01 | Upload images (Forum + Tuto) | Feature | Refacto | [fiche](./feature/01-upload-images-forum-tuto.md) | ☑ |
-| 02 | Sharp + formats alternatifs + description SEO | Feature | 01 | [fiche](./feature/02-sharp-formats-alternatifs-seo.md) | ☐ |
+| 02 | Sharp + formats alternatifs + description SEO | Feature | 01 | [fiche](./feature/02-sharp-formats-alternatifs-seo.md) | ☑ |
 | 04 | Système de notifications | Feature | Refacto | [fiche](./feature/04-notifications.md) | ☐ |
 | 03 | Messagerie entre utilisateurs | Feature | 04 | [fiche](./feature/03-messagerie.md) | ☐ |
 | 05 | Rôle modérateur | Feature | 04 | [fiche](./feature/05-role-moderateur.md) | ☐ |

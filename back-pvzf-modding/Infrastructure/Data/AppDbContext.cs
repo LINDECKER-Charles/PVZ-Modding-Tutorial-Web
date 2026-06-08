@@ -291,6 +291,8 @@ namespace BoilerplateJWT.Infrastructure.Data
             modelBuilder.Entity<ContentBlock>().Property(b => b.CompareAfterUrl).HasMaxLength(500);
             modelBuilder.Entity<ContentBlock>().Property(b => b.CompareBeforeLabel).HasMaxLength(120);
             modelBuilder.Entity<ContentBlock>().Property(b => b.CompareAfterLabel).HasMaxLength(120);
+            modelBuilder.Entity<ContentBlock>().Property(b => b.CompareBeforeAlt).HasMaxLength(300);
+            modelBuilder.Entity<ContentBlock>().Property(b => b.CompareAfterAlt).HasMaxLength(300);
 
             modelBuilder.Entity<ContentBlock>()
                 .HasOne(b => b.Lesson).WithMany(l => l.ContentBlocks)

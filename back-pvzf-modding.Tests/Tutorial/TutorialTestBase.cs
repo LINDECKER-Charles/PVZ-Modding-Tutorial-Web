@@ -83,6 +83,8 @@ namespace BoilerplateJWT.Tests.Tutorial
                 => Task.FromResult(string.Empty);
 
             public Task DeleteAsync(string relativePath) => Task.CompletedTask;
+
+            public Task DeleteWithDerivativesAsync(string relativePath) => Task.CompletedTask;
         }
 
         /// <summary>

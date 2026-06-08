@@ -1,0 +1,39 @@
+namespace BoilerplateJWT.Infrastructure.Services.External.Upload
+{
+    /// <summary>
+    /// Résultat de la génération des dérivés d'une image uploadée.
+    /// <para>
+    /// <see cref="PrimaryUrl"/> est le chemin relatif (servi statiquement) du WebP pleine taille,
+    /// destiné à devenir l'URL principale renvoyée au client. <see cref="Srcset"/> est la valeur
+    /// prête à l'emploi pour l'attribut <c>srcset</c> (variantes de largeur + pleine taille).
+    /// <see cref="Width"/>/<see cref="Height"/> sont les dimensions de l'ORIGINAL (avant downscale),
+    /// utiles pour réserver l'espace de rendu (CLS) côté front.
+    /// </para>
+    /// </summary>
+    public sealed record ImageDerivativesResult(
+        string PrimaryUrl,
+        string Srcset,
+        int Width,
+        int Height);
+
+    /// <summary>
+    /// Génère des formats alternatifs optimisés (WebP) à partir d'une image déjà écrite sous
+    /// <c>wwwroot</c>. Encodage WebP uniquement (ImageSharp n'encode pas l'AVIF nativement et on
+    /// refuse d'ajouter une dépendance native). Produit toujours le WebP pleine taille plus des
+    /// variantes de largeur (downscale, jamais d'upscale) pour le <c>srcset</c>.
+    /// </summary>
+    public interface IImageProcessingService
+    {
+        /// <summary>
+        /// À partir du chemin RELATIF de l'original déjà écrit (ex. <c>uploads/forum-media/&lt;guid&gt;.png</c>),
+        /// lit le fichier sous <c>wwwroot</c> et génère le WebP pleine taille + les variantes downscale.
+        /// <para>
+        /// Idempotent : un dérivé déjà présent n'est pas régénéré. Résilient : en cas d'échec
+        /// (format illisible, I/O…), logge et retombe sur l'original — l'appelant reçoit alors un
+        /// résultat pointant vers l'original (pas de WebP, srcset vide), l'upload ne doit jamais
+        /// échouer à cause du traitement d'image.
+        /// </para>
+        /// </summary>
+        Task<ImageDerivativesResult> GenerateDerivativesAsync(string relativeOriginalPath);
+    }
+}

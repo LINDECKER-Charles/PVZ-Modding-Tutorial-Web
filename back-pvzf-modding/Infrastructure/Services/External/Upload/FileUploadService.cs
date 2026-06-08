@@ -131,6 +131,67 @@ namespace BoilerplateJWT.Infrastructure.Services.External.Upload
             return Task.CompletedTask;
         }
 
+        public Task DeleteWithDerivativesAsync(string relativePath)
+        {
+            if (string.IsNullOrWhiteSpace(relativePath))
+                return Task.CompletedTask;
+
+            string normalized = relativePath.Replace('/', Path.DirectorySeparatorChar)
+                                             .Replace('\\', Path.DirectorySeparatorChar)
+                                             .TrimStart(Path.DirectorySeparatorChar);
+
+            string uploadsRoot = Path.GetFullPath(Path.Combine(_env.WebRootPath, "uploads"));
+            string fullPath = Path.GetFullPath(Path.Combine(_env.WebRootPath, normalized));
+
+            // Même garde-fou anti path-traversal que DeleteAsync : tout doit rester sous wwwroot/uploads.
+            string rootWithSep = uploadsRoot.EndsWith(Path.DirectorySeparatorChar)
+                ? uploadsRoot
+                : uploadsRoot + Path.DirectorySeparatorChar;
+            if (!fullPath.StartsWith(rootWithSep, StringComparison.OrdinalIgnoreCase))
+                return Task.CompletedTask;
+
+            // 1) Original.
+            if (File.Exists(fullPath))
+                File.Delete(fullPath);
+
+            // 2) Dérivés WebP du même <guid> : "<guid>.webp" et "<guid>.<w>.webp" dans le même dossier.
+            // Le nommage déterministe (cf. ImageProcessingService) permet de tout retrouver via un glob
+            // "<guid>.*.webp" + "<guid>.webp", borné au répertoire du fichier (pas de récursion).
+            string? directory = Path.GetDirectoryName(fullPath);
+            if (directory != null && Directory.Exists(directory))
+            {
+                string guid = Path.GetFileNameWithoutExtension(fullPath);
+                foreach (string derivative in Directory.EnumerateFiles(directory, $"{guid}*.webp"))
+                {
+                    // Filtre strict : n'accepte que "<guid>.webp" ou "<guid>.<digits>.webp" pour éviter
+                    // qu'un autre fichier dont le nom commence par <guid> soit supprimé par erreur.
+                    if (IsDerivativeOf(guid, Path.GetFileName(derivative)))
+                        File.Delete(derivative);
+                }
+            }
+
+            return Task.CompletedTask;
+        }
+
+        /// <summary>Vrai si <paramref name="fileName"/> est un dérivé WebP de <paramref name="guid"/> :
+        /// soit <c>&lt;guid&gt;.webp</c>, soit <c>&lt;guid&gt;.&lt;digits&gt;.webp</c>.</summary>
+        private static bool IsDerivativeOf(string guid, string fileName)
+        {
+            if (string.Equals(fileName, $"{guid}.webp", StringComparison.OrdinalIgnoreCase))
+                return true;
+
+            string prefix = guid + ".";
+            const string suffix = ".webp";
+            if (fileName.Length <= prefix.Length + suffix.Length)
+                return false;
+            if (!fileName.StartsWith(prefix, StringComparison.OrdinalIgnoreCase) ||
+                !fileName.EndsWith(suffix, StringComparison.OrdinalIgnoreCase))
+                return false;
+
+            string middle = fileName.Substring(prefix.Length, fileName.Length - prefix.Length - suffix.Length);
+            return middle.Length > 0 && middle.All(char.IsDigit);
+        }
+
         private static async Task ValidateContentAsync(IFormFile file, string extension)
         {
             if (!Signatures.TryGetValue(extension, out var alternatives))

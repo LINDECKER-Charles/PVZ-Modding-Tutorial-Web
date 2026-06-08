@@ -181,7 +181,13 @@ export class ImageUploadComponent {
   private onSuccess(result: UploadedImage, alt: string): void {
     this.uploading.set(false);
     this.progress.set(100);
-    this.uploaded.emit({ url: result.url, alt: result.alt ?? alt });
+    this.uploaded.emit({
+      url: result.url,
+      alt: result.alt ?? alt,
+      srcset: result.srcset,
+      width: result.width,
+      height: result.height,
+    });
     if (this.resetAfterUpload()) this.clear();
   }
 
@@ -194,7 +200,8 @@ export class ImageUploadComponent {
       // Le endpoint tuto ne rapporte pas la progression : on synthétise un `done`.
       return new Observable<UploadEvent>((subscriber) => {
         const sub = this.lessonService.uploadMedia(file).subscribe({
-          next: ({ url }) => subscriber.next({ kind: 'done', result: { url, alt } }),
+          next: ({ url, srcset, width, height }) =>
+            subscriber.next({ kind: 'done', result: { url, alt, srcset, width, height } }),
           error: (err) => subscriber.error(err),
           complete: () => subscriber.complete(),
         });

@@ -13,6 +13,17 @@ import {
   UpdateLessonRequest,
 } from '../../../models/tutorial/tutorial.model';
 
+/**
+ * Réponse figée de `POST /api/tutorial/media`.
+ * `url` = WebP pleine taille ; `srcset`/`width`/`height` = variantes Sharp (optionnels).
+ */
+export interface UploadedMedia {
+  url: string;
+  srcset?: string;
+  width?: number;
+  height?: number;
+}
+
 @Injectable({
   providedIn: 'root',
 })
@@ -51,10 +62,10 @@ export class LessonService extends AbstractRequestService {
    * Upload d'un média de leçon (MODDER+). Renvoie l'URL servable à stocker dans
    * un bloc image/gallery/compare. multipart, champ `file`.
    */
-  public uploadMedia(file: File): Observable<{ url: string }> {
+  public uploadMedia(file: File): Observable<UploadedMedia> {
     const form = new FormData();
     form.append('file', file);
-    return this.httpPost<{ url: string }>(API.tutorialLessons.media, form);
+    return this.httpPost<UploadedMedia>(API.tutorialLessons.media, form);
   }
 
   /** Rattache cette leçon au groupe de traductions de la leçon cible (MODDER+/auteur). */

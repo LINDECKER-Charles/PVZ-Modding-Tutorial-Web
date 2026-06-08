@@ -24,6 +24,11 @@ namespace BoilerplateJWT.API_Layer.Controllers.Forum
         /// validé (extension + signature binaire + MIME) par <see cref="IFileUploadService"/>.
         /// Renvoie le chemin relatif servi statiquement et l'écho de l'alt fourni.
         /// </summary>
+        // Choix de conception (feature 02) : côté FORUM, l'alt est imposé par le client à l'upload
+        // (modale bloquante) et injecté dans le markdown ![alt](url). On NE fait PAS d'enforcement
+        // serveur sur le markdown : parser/valider chaque image d'un corps markdown libre serait
+        // coûteux et fragile, et le contenu forum n'a pas les mêmes exigences SEO que les tutos
+        // (dont les blocs structurés, eux, imposent l'alt côté serveur — cf. LessonService).
         [HttpPost("media")]
         [RateLimit(30, 1)]
         public async Task<IActionResult> UploadMedia([FromForm] IFormFile file, [FromForm] string? alt)
@@ -32,8 +37,8 @@ namespace BoilerplateJWT.API_Layer.Controllers.Forum
             if (Roles.RoleOf(User) == Roles.Banned)
                 return Forbid();
 
-            string url = await _mediaUploadService.UploadAsync(file);
-            return Ok(new ForumMediaUploadResponse(url, alt));
+            ForumMediaUploadResult result = await _mediaUploadService.UploadAsync(file);
+            return Ok(new ForumMediaUploadResponse(result.Url, alt, result.Srcset, result.Width, result.Height));
         }
     }
 }

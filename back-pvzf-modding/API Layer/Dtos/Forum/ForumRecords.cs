@@ -79,9 +79,11 @@ namespace BoilerplateJWT.API_Layer.Dtos.Forum
     public record ReactionSummary(ReactionType Type, int Count, bool ReactedByMe);
 
     /// <summary>
-    /// Réponse de l'upload d'une image de forum (POST /api/forum/media). <c>Url</c> = chemin
-    /// relatif servi statiquement ; <c>Alt</c> = écho du texte alternatif fourni (a11y, le front
-    /// l'injecte dans le markdown). Couplage feature 02 (Sharp/SEO) : l'alt est porté ici.
+    /// Réponse de l'upload d'une image de forum (POST /api/forum/media). <c>Url</c> = chemin relatif
+    /// du WebP pleine taille (servi statiquement ; repli sur l'original si la génération a échoué) ;
+    /// <c>Alt</c> = écho du texte alternatif fourni (a11y, le front l'injecte dans le markdown).
+    /// Feature 02 (Sharp/SEO) : <c>Srcset</c> (vide si repli) + <c>Width</c>/<c>Height</c> de l'original
+    /// permettent un rendu &lt;img srcset&gt; responsive et la réservation d'espace (CLS).
     /// </summary>
-    public record ForumMediaUploadResponse(string Url, string? Alt);
+    public record ForumMediaUploadResponse(string Url, string? Alt, string Srcset, int Width, int Height);
 }

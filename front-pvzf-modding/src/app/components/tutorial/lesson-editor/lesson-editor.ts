@@ -135,7 +135,7 @@ function calloutFamilyToPalette(family: CalloutFamily): PaletteFamily {
   return family === 'Pedagogy' ? 'Pedagogy' : family === 'Alert' ? 'Alert' : family === 'Lore' ? 'Lore' : 'Structure';
 }
 
-/** Ligne d'image éditable (bloc image/gallery) : url + caption + alt. */
+/** Ligne d'image éditable (bloc image/gallery) : url + caption + alt + variantes Sharp. */
 interface EditableImage {
   uid: number;
   url: FormControl<string>;
@@ -143,6 +143,15 @@ interface EditableImage {
   alt: FormControl<string>;
   /** Upload en cours pour cette ligne. */
   uploading: WritableSignal<boolean>;
+  /** Variantes responsive (srcset/width/height) capturées à l'upload, non éditables. */
+  variants: WritableSignal<ImageVariants>;
+}
+
+/** Champs responsive optionnels d'une image (issus de l'upload Sharp). */
+interface ImageVariants {
+  srcset?: string;
+  width?: number;
+  height?: number;
 }
 
 /** Bloc éditable (état interne) : un FormControl par champ saisissable. */
@@ -487,6 +496,11 @@ export class LessonEditorComponent implements OnInit {
         validators: [Validators.maxLength(ALT_MAX)],
       }),
       uploading: signal(false),
+      variants: signal<ImageVariants>({
+        srcset: seed?.srcset,
+        width: seed?.width,
+        height: seed?.height,
+      }),
     };
   }
 
@@ -555,6 +569,10 @@ export class LessonEditorComponent implements OnInit {
         const alt = row.alt.value.trim();
         if (caption) img.caption = caption;
         if (alt) img.alt = alt;
+        const { srcset, width, height } = row.variants();
+        if (srcset) img.srcset = srcset;
+        if (width) img.width = width;
+        if (height) img.height = height;
         return img;
       })
       .filter((img): img is MediaImage => img !== null);
@@ -903,6 +921,7 @@ export class LessonEditorComponent implements OnInit {
     if (!row.alt.value.trim() && image.alt?.trim()) {
       row.alt.setValue(image.alt.trim().slice(0, ALT_MAX));
     }
+    row.variants.set({ srcset: image.srcset, width: image.width, height: image.height });
     this.cdr.markForCheck();
   }
 
@@ -940,10 +959,14 @@ export class LessonEditorComponent implements OnInit {
 
   /** Apercu live d'une seule image (bloc image). */
   protected imagePreview(row: EditableImage): MediaImage {
+    const { srcset, width, height } = row.variants();
     return {
       url: row.url.value.trim(),
       caption: row.caption.value.trim() || undefined,
       alt: row.alt.value.trim() || undefined,
+      srcset: srcset || undefined,
+      width: width || undefined,
+      height: height || undefined,
     };
   }
 

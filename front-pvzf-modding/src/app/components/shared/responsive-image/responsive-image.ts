@@ -1,0 +1,40 @@
+import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+
+/** Valeur `sizes` par défaut : pleine largeur du conteneur, plafonnée au contenu. */
+const DEFAULT_SIZES = '(min-width: 1024px) 960px, 100vw';
+
+/**
+ * `<img>` / `<picture>` responsive réutilisable, signal-first / OnPush.
+ *
+ * - `src` est le WebP pleine taille (toujours rendu sur `<img>` comme fallback).
+ * - Si `srcset` est fourni, on émet un `<picture>` avec une `<source type="image/webp">`
+ *   + `sizes` pour laisser le navigateur choisir la variante. Sinon, simple `<img>`.
+ * - `width`/`height` (dimensions intrinsèques) réservent le ratio et évitent le CLS.
+ * - Pas d'AVIF : non généré côté back.
+ *
+ * Composant de présentation pur : pas de logique de résolution d'alt ici, l'appelant
+ * passe un `alt` déjà résolu (requis pour l'a11y/SEO, peut être vide si décoratif).
+ */
+@Component({
+  selector: 'app-responsive-image',
+  standalone: true,
+  templateUrl: './responsive-image.html',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class ResponsiveImageComponent {
+  /** WebP pleine taille (fallback `<img src>`). */
+  readonly src = input.required<string>();
+  /** srcset des variantes WebP (`url 480w, url 960w, ...`). Optionnel. */
+  readonly srcset = input<string | null>(null);
+  /** Dimensions intrinsèques pour réserver le ratio (anti-CLS). */
+  readonly width = input<number | null>(null);
+  readonly height = input<number | null>(null);
+  /** Texte alternatif déjà résolu par l'appelant (requis). */
+  readonly alt = input.required<string>();
+  /** Attribut `sizes` ; défaut raisonnable pleine largeur de contenu. */
+  readonly sizes = input<string>(DEFAULT_SIZES);
+  /** Classe appliquée à l'`<img>` (le conteneur reste celui de l'appelant). */
+  readonly imgClass = input<string>('');
+
+  protected readonly hasSrcset = computed(() => !!this.srcset()?.trim());
+}

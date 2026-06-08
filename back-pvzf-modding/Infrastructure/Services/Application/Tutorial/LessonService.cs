@@ -173,8 +173,9 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Tutorial
             _context.Lessons.Remove(lesson);
             await _context.SaveChangesAsync();
 
+            // Supprime l'original ET ses dérivés WebP (feature 02) générés dans le même dossier.
             foreach (string path in UploadReferenceScanner.Scan(blockMediaSources))
-                await _fileUploadService.DeleteAsync(path);
+                await _fileUploadService.DeleteWithDerivativesAsync(path);
 
             await _auditLogger.LogAsync("LESSON_DELETED", actorId, $"Lesson #{lessonId} '{slug}' supprimée.");
 
@@ -552,7 +553,9 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Tutorial
             CompareBeforeUrl = b.Compare?.BeforeUrl,
             CompareAfterUrl = b.Compare?.AfterUrl,
             CompareBeforeLabel = b.Compare?.BeforeLabel,
-            CompareAfterLabel = b.Compare?.AfterLabel
+            CompareAfterLabel = b.Compare?.AfterLabel,
+            CompareBeforeAlt = b.Compare?.BeforeAlt,
+            CompareAfterAlt = b.Compare?.AfterAlt
         };
 
         /// <summary>Texte cumulé (markdown/code) d'une liste de blocs, pour durée de lecture et colonne dépréciée.</summary>
@@ -725,10 +728,22 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Tutorial
                         if (!TutorialContent.IsAllowedMediaUrl(compare.AfterUrl))
                             return $"Bloc #{i + 1} : 'afterUrl' invalide (https + hôte autorisé ou média auto-hébergé requis).";
 
+                        // a11y/SEO (feature 02) : un texte alternatif explicite est requis pour chaque
+                        // côté du compare. Pas de repli sur le label (sémantiquement distinct : overlay
+                        // visuel ≠ description de l'image).
+                        string? beforeAlt = TrimToNull(compare.BeforeAlt, TutorialContent.MediaAltMaxLength);
+                        if (beforeAlt == null)
+                            return $"Bloc #{i + 1} : un texte alternatif (beforeAlt) est requis pour l'image « avant » (accessibilité).";
+                        string? afterAlt = TrimToNull(compare.AfterAlt, TutorialContent.MediaAltMaxLength);
+                        if (afterAlt == null)
+                            return $"Bloc #{i + 1} : un texte alternatif (afterAlt) est requis pour l'image « après » (accessibilité).";
+
                         block.CompareBeforeUrl = compare.BeforeUrl.Trim();
                         block.CompareAfterUrl = compare.AfterUrl.Trim();
                         block.CompareBeforeLabel = TrimToNull(compare.BeforeLabel, TutorialContent.CompareLabelMaxLength);
                         block.CompareAfterLabel = TrimToNull(compare.AfterLabel, TutorialContent.CompareLabelMaxLength);
+                        block.CompareBeforeAlt = beforeAlt;
+                        block.CompareAfterAlt = afterAlt;
                         break;
                     }
                     default:
@@ -772,12 +787,18 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Tutorial
                     return $"Bloc #{i + 1}, image #{j + 1} : URL invalide (https + hôte autorisé ou média auto-hébergé requis).";
 
                 string? caption = TrimToNull(image.Caption, TutorialContent.MediaCaptionMaxLength);
-                // a11y : alt obligatoire, repli sur la légende si absent.
-                string? alt = TrimToNull(image.Alt, TutorialContent.MediaAltMaxLength) ?? caption;
+                // a11y/SEO (feature 02) : alt explicite OBLIGATOIRE (refusé si vide/blanc). Pas de repli
+                // sur la légende : caption (visible) et alt (description a11y) sont sémantiquement distincts.
+                string? alt = TrimToNull(image.Alt, TutorialContent.MediaAltMaxLength);
                 if (alt == null)
                     return $"Bloc #{i + 1}, image #{j + 1} : un texte alternatif (alt) est requis (accessibilité).";
 
-                normalized.Add(new MediaImage(image.Url.Trim(), caption, alt));
+                // Conserve srcset/dimensions fournis par l'upload (dérivés WebP), s'ils sont présents.
+                normalized.Add(new MediaImage(
+                    image.Url.Trim(), caption, alt,
+                    TrimToNull(image.Srcset, int.MaxValue),
+                    image.Width is > 0 ? image.Width : null,
+                    image.Height is > 0 ? image.Height : null));
             }
 
             block.ImagesJson = LessonContentSerializer.SerializeImages(normalized);
@@ -799,7 +820,8 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Tutorial
                 : null;
 
             CompareMedia? compare = b.Type == ContentBlockType.Compare && b.CompareBeforeUrl != null && b.CompareAfterUrl != null
-                ? new CompareMedia(b.CompareBeforeUrl, b.CompareAfterUrl, b.CompareBeforeLabel, b.CompareAfterLabel)
+                ? new CompareMedia(b.CompareBeforeUrl, b.CompareAfterUrl, b.CompareBeforeLabel, b.CompareAfterLabel,
+                    b.CompareBeforeAlt, b.CompareAfterAlt)
                 : null;
 
             return new ContentBlockDto(

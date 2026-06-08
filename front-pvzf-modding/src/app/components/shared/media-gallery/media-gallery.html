@@ -9,7 +9,15 @@
           [attr.aria-label]="'shared.media.openImage' | translate:{ index: i + 1, total: items().length }"
         >
           <figure class="gallery-figure">
-            <img class="gallery-img" [src]="img.url" [alt]="altFor(img)" loading="lazy" decoding="async" />
+            <app-responsive-image
+              imgClass="gallery-img"
+              [src]="img.url"
+              [srcset]="img.srcset ?? null"
+              [width]="img.width ?? null"
+              [height]="img.height ?? null"
+              [alt]="altFor(img)"
+              sizes="(min-width: 768px) 320px, 50vw"
+            ></app-responsive-image>
             @if (img.caption?.trim()) {
               <figcaption class="gallery-caption">{{ img.caption }}</figcaption>
             }
