@@ -1,0 +1,137 @@
+/*
+ * PvZ-themed checkbox / switch.
+ * Box: chunky outlined sticker tile, sun-gradient when checked, white check glyph.
+ * Switch: pill track with sun-gradient on + cream thumb (mirrors toggle-visibility DA).
+ * Theme-aware via semantic tokens; checked state carries a glyph, not color alone.
+ */
+
+.pvz-checkbox {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  /* >= 44px hit target regardless of glyph size */
+  min-height: 44px;
+  padding: 0.25rem 0;
+  cursor: pointer;
+  font-family: var(--font-head);
+  color: var(--ink-strong);
+  user-select: none;
+}
+
+.pvz-checkbox--disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+/* Visually-hidden native control drives state + keyboard + focus. */
+.pvz-checkbox__native {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.pvz-checkbox__label {
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+/* ===================== Box variant ===================== */
+.pvz-checkbox__box {
+  position: relative;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border: 3px solid var(--outline);
+  border-radius: var(--radius-xs);
+  background: var(--surface-card);
+  box-shadow: var(--shadow-sticker);
+  transition:
+    background-color var(--duration-base) var(--ease-out),
+    transform var(--duration-fast) var(--ease-bounce);
+}
+
+.pvz-checkbox__check {
+  width: 1.2rem;
+  height: 1.2rem;
+  color: var(--outline);
+  opacity: 0;
+  transform: scale(0.4);
+  transition:
+    opacity var(--duration-fast) var(--ease-out),
+    transform var(--duration-base) var(--ease-bounce);
+}
+
+.pvz-checkbox__native:checked + .pvz-checkbox__box {
+  background: var(--grad-sun);
+}
+
+.pvz-checkbox__native:checked + .pvz-checkbox__box .pvz-checkbox__check {
+  opacity: 1;
+  transform: scale(1);
+}
+
+/* ===================== Switch variant ===================== */
+.pvz-checkbox__switch {
+  position: relative;
+  flex-shrink: 0;
+  display: inline-block;
+  width: 3.25rem;
+  height: 1.75rem;
+  border: 3px solid var(--outline);
+  border-radius: var(--radius-pill);
+  background: var(--silver);
+  box-shadow: var(--shadow-sticker);
+  transition: background-color var(--duration-base) var(--ease-out);
+}
+
+.pvz-checkbox__thumb {
+  position: absolute;
+  top: 50%;
+  left: 0.15rem;
+  width: 1.1rem;
+  height: 1.1rem;
+  transform: translateY(-50%);
+  border: 2px solid var(--outline);
+  border-radius: 50%;
+  background: var(--cream);
+  transition: left var(--duration-base) var(--ease-bounce);
+}
+
+.pvz-checkbox__native:checked + .pvz-checkbox__switch {
+  background: var(--grad-sun);
+}
+
+.pvz-checkbox__native:checked + .pvz-checkbox__switch .pvz-checkbox__thumb {
+  left: calc(100% - 1.25rem);
+}
+
+/* ===================== Interaction states ===================== */
+.pvz-checkbox:not(.pvz-checkbox--disabled):hover .pvz-checkbox__box {
+  transform: translateY(-1px);
+}
+
+.pvz-checkbox__native:focus-visible + .pvz-checkbox__box,
+.pvz-checkbox__native:focus-visible + .pvz-checkbox__switch {
+  outline: none;
+  box-shadow: var(--glow-fusion);
+}
+
+/* ===================== Reduced motion ===================== */
+@media (prefers-reduced-motion: reduce) {
+  .pvz-checkbox__box,
+  .pvz-checkbox__check,
+  .pvz-checkbox__switch,
+  .pvz-checkbox__thumb {
+    transition: none;
+  }
+}
