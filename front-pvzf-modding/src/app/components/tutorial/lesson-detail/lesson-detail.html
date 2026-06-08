@@ -6,66 +6,179 @@
     <a class="btn btn-ghost" routerLink="/tutorial">{{ 'tutorial.lesson.backToCurriculum' | translate }}</a>
   </div>
 } @else if (lesson(); as l) {
-  <article class="lesson">
-    <nav class="lesson-breadcrumb">
-      <a routerLink="/tutorial">{{ 'tutorial.lesson.breadcrumbRoot' | translate }}</a>
-      <span aria-hidden="true">/</span>
-      <span class="crumb-current">{{ l.title }}</span>
-    </nav>
+  <div class="lesson-shell">
+    <article class="lesson">
+      <nav class="lesson-breadcrumb">
+        <a routerLink="/tutorial">{{ 'tutorial.lesson.breadcrumbRoot' | translate }}</a>
+        <span aria-hidden="true">/</span>
+        <span class="crumb-current">{{ l.title }}</span>
+      </nav>
 
-    <header class="lesson-header">
-      <h1 class="lesson-title">
-        {{ l.title }}
-        @if (l.status !== 'published') {
-          <span class="badge badge-draft">{{ (l.status === 'draft' ? 'tutorial.lesson.statusDraft' : 'tutorial.lesson.statusArchived') | translate }}</span>
+      <header class="lesson-header">
+        <h1 class="lesson-title">
+          {{ l.title }}
+          @if (l.status !== 'published') {
+            <span class="badge badge-draft">{{ (l.status === 'draft' ? 'tutorial.lesson.statusDraft' : 'tutorial.lesson.statusArchived') | translate }}</span>
+          }
+          @if (isDone()) {
+            <span class="badge badge-done">
+              <img src="/assets/pvzf/check.png" alt="" width="14" height="14" />
+              {{ 'tutorial.progress.stateDone' | translate }}
+            </span>
+          }
+        </h1>
+
+        @if (l.summary) {
+          <p class="lesson-summary">{{ l.summary }}</p>
         }
-      </h1>
 
-      @if (l.summary) {
-        <p class="lesson-summary">{{ l.summary }}</p>
-      }
+        <app-translation-switcher
+          contentType="lesson"
+          [contentLanguage]="l.language"
+          [contentSlug]="l.slug"
+          [translations]="l.translations ?? []"
+        ></app-translation-switcher>
 
-      <div class="lesson-byline">
-        <span>{{ 'tutorial.lesson.by' | translate:{ author: displayName(l.author) } }}</span>
-        <span aria-hidden="true">·</span>
-        <time [attr.datetime]="l.createdAt">{{ l.createdAt | date: 'mediumDate' }}</time>
-        @if (l.readingMinutes) {
-          <span aria-hidden="true">·</span>
-          <span>{{ 'tutorial.lesson.readingMinutes' | translate:{ count: l.readingMinutes } }}</span>
+        <!-- Barre méta : auteur (avatar + badge), temps de lecture, mise à jour -->
+        <div class="lesson-meta-bar">
+          <span class="meta-author">
+            @if (l.author.pdpPath) {
+              <img class="meta-avatar" [src]="l.author.pdpPath" alt="" width="28" height="28" />
+            } @else {
+              <img class="meta-avatar" src="/assets/pvzf/mascotte-idle.png" alt="" width="28" height="28" />
+            }
+            <span class="meta-author-name">{{ displayName(l.author) }}</span>
+            <app-role-badge [role]="l.author.role"></app-role-badge>
+            @if (l.author.supporterSince) {
+              <span class="meta-role" [attr.title]="'tutorial.reading.supporter' | translate">★</span>
+            }
+          </span>
+
+          @if (difficulty(); as diff) {
+            <span aria-hidden="true" class="meta-sep">·</span>
+            <span
+              class="meta-difficulty"
+              [attr.aria-label]="'tutorial.reading.difficultyLabel' | translate:{ value: diff, max: 3 }"
+            >
+              @for (step of difficultyScale; track step) {
+                <img
+                  class="difficulty-sun"
+                  [class.is-off]="step > diff"
+                  src="/assets/pvzf/sun.png"
+                  alt=""
+                  width="16"
+                  height="16"
+                />
+              }
+            </span>
+          }
+
+          @if (l.readingMinutes) {
+            <span aria-hidden="true" class="meta-sep">·</span>
+            <span class="meta-item">{{ 'tutorial.lesson.readingMinutes' | translate:{ count: l.readingMinutes } }}</span>
+          }
+
+          @if (l.updatedAt) {
+            <span aria-hidden="true" class="meta-sep">·</span>
+            <span class="meta-item">
+              {{ 'tutorial.reading.updated' | translate }}
+              <time [attr.datetime]="l.updatedAt">{{ l.updatedAt | date: 'mediumDate' }}</time>
+            </span>
+          }
+        </div>
+
+        @if (isModder()) {
+          <div class="lesson-admin">
+            <a class="btn btn-ghost" [routerLink]="['/tutorial/lecon', l.slug, 'edit']">{{ 'tutorial.lesson.edit' | translate }}</a>
+            @if (canPublish()) {
+              <button class="btn btn-primary" type="button" [disabled]="mutating()" (click)="publish()">{{ 'tutorial.lesson.publish' | translate }}</button>
+            }
+            @if (isAdmin()) {
+              <button class="btn btn-danger" type="button" [disabled]="mutating()" (click)="remove()">{{ 'tutorial.lesson.delete' | translate }}</button>
+            }
+          </div>
+        }
+      </header>
+
+      <app-block-renderer #lessonBody class="lesson-body" [blocks]="blocks()"></app-block-renderer>
+
+      <!-- Actions de bas de page : terminer + discuter -->
+      <div class="lesson-cta-row">
+        @if (isLogged()) {
+          <button
+            type="button"
+            class="btn btn-complete"
+            [class.is-done]="isDone()"
+            [disabled]="mutating() || isDone()"
+            (click)="markComplete()"
+          >
+            <img src="/assets/pvzf/check.png" alt="" width="16" height="16" />
+            {{ (isDone() ? 'tutorial.progress.completed' : 'tutorial.progress.markComplete') | translate }}
+          </button>
+        } @else {
+          <a class="btn btn-ghost" routerLink="/login">{{ 'tutorial.progress.signInToTrack' | translate }}</a>
+        }
+
+        @if (isLogged()) {
+          <button
+            type="button"
+            class="btn btn-ghost btn-discuss"
+            [disabled]="discussing()"
+            (click)="discuss()"
+          >
+            💬
+            @if (l.discussionTopicSlug) {
+              {{ 'tutorial.reading.discussJoin' | translate }}
+            } @else {
+              {{ 'tutorial.reading.discussStart' | translate }}
+            }
+          </button>
+        } @else {
+          <a class="btn btn-ghost btn-discuss" routerLink="/login">
+            💬 {{ 'tutorial.reading.discussSignIn' | translate }}
+          </a>
+        }
+
+        @if (modderCount() > 0) {
+          <span class="discuss-count">
+            {{ 'tutorial.reading.modderCount' | translate:{ count: modderCount() } }}
+          </span>
         }
       </div>
 
-      @if (isModder()) {
-        <div class="lesson-admin">
-          <a class="btn btn-ghost" [routerLink]="['/tutorial/lecon', l.slug, 'edit']">{{ 'tutorial.lesson.edit' | translate }}</a>
-          @if (canPublish()) {
-            <button class="btn btn-primary" type="button" [disabled]="mutating()" (click)="publish()">{{ 'tutorial.lesson.publish' | translate }}</button>
-          }
-          @if (isAdmin()) {
-            <button class="btn btn-danger" type="button" [disabled]="mutating()" (click)="remove()">{{ 'tutorial.lesson.delete' | translate }}</button>
-          }
-        </div>
-      }
-    </header>
+      <nav class="lesson-nav">
+        @if (l.previous; as prev) {
+          <a class="nav-card nav-prev" [routerLink]="['/tutorial/lecon', prev.slug]">
+            <span class="nav-dir">{{ 'tutorial.lesson.previous' | translate }}</span>
+            <span class="nav-name">{{ prev.title }}</span>
+          </a>
+        } @else {
+          <span></span>
+        }
 
-    <div class="lesson-body markdown-body" [innerHTML]="bodyHtml()"></div>
+        @if (l.next; as next) {
+          <a class="nav-card nav-next" [routerLink]="['/tutorial/lecon', next.slug]">
+            <span class="nav-dir">{{ 'tutorial.lesson.next' | translate }}</span>
+            <span class="nav-name">{{ next.title }}</span>
+          </a>
+        }
+      </nav>
+    </article>
 
-    <nav class="lesson-nav">
-      @if (l.previous; as prev) {
-        <a class="nav-card nav-prev" [routerLink]="['/tutorial/lecon', prev.slug]">
-          <span class="nav-dir">{{ 'tutorial.lesson.previous' | translate }}</span>
-          <span class="nav-name">{{ prev.title }}</span>
-        </a>
-      } @else {
-        <span></span>
-      }
-
-      @if (l.next; as next) {
-        <a class="nav-card nav-next" [routerLink]="['/tutorial/lecon', next.slug]">
-          <span class="nav-dir">{{ 'tutorial.lesson.next' | translate }}</span>
-          <span class="nav-name">{{ next.title }}</span>
-        </a>
-      }
-    </nav>
-  </article>
+    <!-- Sommaire « Sur cette page » construit depuis les h2 rendus -->
+    @if (toc().length > 0) {
+      <aside class="lesson-onpage-toc">
+        <nav [attr.aria-label]="'tutorial.reading.onThisPage' | translate">
+          <p class="onpage-title">{{ 'tutorial.reading.onThisPage' | translate }}</p>
+          <ul class="onpage-list">
+            @for (entry of toc(); track entry.id) {
+              <li>
+                <a [href]="'#' + entry.id" (click)="scrollTo($event, entry.id)">{{ entry.text }}</a>
+              </li>
+            }
+          </ul>
+        </nav>
+      </aside>
+    }
+  </div>
 }

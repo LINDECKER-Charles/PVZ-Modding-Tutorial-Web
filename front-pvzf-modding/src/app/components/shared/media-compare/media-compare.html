@@ -1,0 +1,29 @@
+@if (data(); as cmp) {
+  <figure class="compare-figure">
+    <div class="compare-stage" [style.--pos.%]="position()">
+      <img class="compare-img compare-before" [src]="cmp.beforeUrl" [alt]="beforeLabel()" loading="lazy" decoding="async" />
+      <div class="compare-after-clip" aria-hidden="true">
+        <img class="compare-img compare-after" [src]="cmp.afterUrl" [alt]="afterLabel()" loading="lazy" decoding="async" />
+      </div>
+
+      <span class="compare-chip compare-chip-before" aria-hidden="true">{{ beforeLabel() }}</span>
+      <span class="compare-chip compare-chip-after" aria-hidden="true">{{ afterLabel() }}</span>
+
+      <div class="compare-divider" aria-hidden="true">
+        <span class="compare-knob"></span>
+      </div>
+    </div>
+
+    <input
+      class="compare-range"
+      type="range"
+      min="0"
+      max="100"
+      step="1"
+      [value]="position()"
+      (input)="onInput($event)"
+      [attr.aria-label]="'shared.media.compareSlider' | translate"
+      [attr.aria-valuetext]="valueText()"
+    />
+  </figure>
+}

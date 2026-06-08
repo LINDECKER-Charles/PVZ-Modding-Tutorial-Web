@@ -1,0 +1,113 @@
+:host {
+  display: block;
+}
+
+.compare-figure {
+  margin: 0;
+}
+
+.compare-stage {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border);
+  background: var(--surface-sunk);
+  box-shadow: var(--shadow-xs);
+  line-height: 0;
+}
+
+.compare-img {
+  display: block;
+  width: 100%;
+  height: auto;
+  object-fit: contain;
+}
+
+/* La couche « après » est clippée selon --pos (piloté par le range). */
+.compare-after-clip {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  clip-path: inset(0 0 0 var(--pos, 50%));
+  transition: clip-path var(--duration-fast, 150ms) linear;
+}
+
+.compare-after-clip .compare-after {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.compare-divider {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: var(--pos, 50%);
+  width: 2px;
+  margin-left: -1px;
+  background: var(--cream);
+  box-shadow: 0 0 0 1px var(--outline);
+  transition: left var(--duration-fast, 150ms) linear;
+  pointer-events: none;
+}
+
+.compare-knob {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 28px;
+  height: 28px;
+  border-radius: var(--radius-pill);
+  background: var(--cream);
+  border: 2px solid var(--outline);
+  box-shadow: var(--shadow-sm);
+}
+
+.compare-chip {
+  position: absolute;
+  top: 0.6rem;
+  z-index: 2;
+  padding: 0.2rem 0.6rem;
+  font-size: var(--fs-small, 0.75rem);
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--ink-strong);
+  background: var(--surface-translucent);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-pill);
+  box-shadow: var(--shadow-xs);
+}
+
+.compare-chip-before {
+  left: 0.6rem;
+}
+
+.compare-chip-after {
+  right: 0.6rem;
+}
+
+/* Range : visible, focusable, large zone tactile. */
+.compare-range {
+  display: block;
+  width: 100%;
+  margin-top: 0.6rem;
+  min-height: 44px;
+  cursor: ew-resize;
+  accent-color: var(--sun-deep);
+}
+
+.compare-range:focus-visible {
+  outline: 3px solid var(--sun-deep);
+  outline-offset: 3px;
+  border-radius: var(--radius-sm);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .compare-after-clip,
+  .compare-divider {
+    transition: none;
+  }
+}

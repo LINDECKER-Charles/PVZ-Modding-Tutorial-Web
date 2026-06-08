@@ -62,6 +62,7 @@
   --outline: #2b2117;
   --paper-white: #ffffff;
   --silver: #c7cdd4;
+  --silver-deep: #8a929c;
 
   /* Signature gradients */
   --grad-sky: linear-gradient(180deg, var(--sky-top), var(--sky-bottom));
@@ -148,6 +149,49 @@
   --info: var(--secondary);
   --info-bg: rgba(127, 203, 238, 0.18);
   --info-border: rgba(44, 110, 145, 0.35);
+
+  /* ===================================================================
+     Callout palette (Lot C — 11 variantes, une couleur charte chacune).
+     Triplet accent / bg / border par variante, consommé via le catalogue
+     (callout-catalog.ts). Theme-aware : surchargé en `.dark`.
+  =================================================================== */
+  /* Structure */
+  --co-objectives-accent: var(--leaf-deep);
+  --co-objectives-bg: rgba(126, 217, 87, 0.16);
+  --co-objectives-border: var(--leaf-deep);
+  --co-prereq-accent: var(--silver-deep);
+  --co-prereq-bg: rgba(199, 205, 212, 0.28);
+  --co-prereq-border: var(--silver-deep);
+  --co-steps-accent: var(--info);
+  --co-steps-bg: rgba(62, 124, 177, 0.12);
+  --co-steps-border: var(--info);
+  /* Pedagogy */
+  --co-tip-accent: var(--gold-fusion);
+  --co-tip-bg: rgba(255, 232, 154, 0.45);
+  --co-tip-border: var(--gold-fusion);
+  --co-idea-accent: var(--brain);
+  --co-idea-bg: rgba(217, 138, 168, 0.16);
+  --co-idea-border: var(--brain);
+  --co-note-accent: var(--wood);
+  --co-note-bg: var(--parchment-deep);
+  --co-note-border: var(--wood);
+  --co-example-accent: var(--leaf);
+  --co-example-bg: rgba(74, 139, 44, 0.1);
+  --co-example-border: var(--leaf);
+  /* Alert */
+  --co-warning-accent: var(--sun-deep);
+  --co-warning-bg: var(--cream);
+  --co-warning-border: var(--sun-deep);
+  --co-danger-accent: var(--danger-bright);
+  --co-danger-bg: rgba(215, 53, 43, 0.1);
+  --co-danger-border: var(--danger-bright);
+  /* Lore */
+  --co-lore-accent: var(--wood-tan);
+  --co-lore-bg: rgba(201, 160, 107, 0.16);
+  --co-lore-border: var(--wood);
+  --co-recap-accent: var(--cream);
+  --co-recap-bg: var(--grad-fusion);
+  --co-recap-border: var(--outline);
 
   /* Radius — chunky cartoon corners */
   --radius-xs: 8px;
@@ -265,4 +309,37 @@
   --input: rgba(255, 247, 239, 0.06);
   --muted: rgba(255, 247, 239, 0.05);
   --gold-dark: var(--sun-deep);
+
+  /* ===== Callout palette (night) =====
+     Accents brightened for contrast on dark; backgrounds become subtle tints
+     of the night panel so body text keeps an AA ratio. */
+  --co-objectives-accent: var(--leaf-bright);
+  --co-objectives-bg: rgba(126, 217, 87, 0.12);
+  --co-prereq-accent: var(--silver);
+  --co-prereq-bg: rgba(199, 205, 212, 0.1);
+  --co-prereq-border: var(--silver);
+  --co-steps-accent: #8fd0f1;
+  --co-steps-bg: rgba(143, 208, 241, 0.12);
+  --co-steps-border: #8fd0f1;
+  --co-tip-accent: var(--sun);
+  --co-tip-bg: rgba(253, 184, 39, 0.14);
+  --co-tip-border: var(--sun);
+  --co-idea-accent: #e7a9c1;
+  --co-idea-bg: rgba(217, 138, 168, 0.14);
+  --co-idea-border: #e7a9c1;
+  --co-note-accent: var(--wood-tan);
+  --co-note-bg: rgba(201, 160, 107, 0.12);
+  --co-note-border: var(--wood-tan);
+  --co-example-accent: var(--leaf-bright);
+  --co-example-bg: rgba(126, 217, 87, 0.1);
+  --co-example-border: var(--leaf-bright);
+  --co-warning-accent: var(--sun);
+  --co-warning-bg: rgba(245, 158, 27, 0.14);
+  --co-warning-border: var(--sun);
+  --co-danger-accent: #ef8a7a;
+  --co-danger-bg: rgba(239, 138, 122, 0.14);
+  --co-danger-border: #ef8a7a;
+  --co-lore-accent: var(--wood-tan);
+  --co-lore-bg: rgba(201, 160, 107, 0.12);
+  --co-lore-border: var(--wood-tan);
 }

@@ -1,0 +1,109 @@
+/*
+ * Bloc de code charte PvZ. Le fond bois sombre (#241B12) vient de styles/code.css
+ * (cible .code-block-pre via le sélecteur pre[class*="language-"]). Le chrome (en-tête,
+ * bouton copier) reste theme-aware via les tokens de surface.
+ */
+.code-block {
+  margin: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface-2);
+  overflow: hidden;
+  box-shadow: var(--shadow-xs);
+}
+
+.code-block-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.6rem 0.9rem;
+  border-bottom: 1px solid var(--divider);
+  background: var(--surface-1);
+}
+
+.code-block-titles {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-width: 0;
+  flex-wrap: wrap;
+}
+
+.code-block-file {
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  color: var(--ink-muted);
+}
+
+.code-block-lang {
+  flex-shrink: 0;
+  padding: 0.15rem 0.55rem;
+  border-radius: var(--radius-sm);
+  background: var(--muted);
+  color: var(--ink-muted);
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.copy-btn {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-height: 44px;
+  padding: 0.35rem 0.7rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  background: var(--surface-2);
+  color: var(--ink);
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color var(--duration-base) var(--ease-out),
+    background-color var(--duration-base) var(--ease-out);
+}
+
+.copy-btn:hover {
+  border-color: var(--sun-deep);
+  background: var(--surface-1);
+}
+
+.copy-btn:focus-visible {
+  outline: 3px solid var(--sun-deep);
+  outline-offset: 2px;
+}
+
+.copy-btn.is-copied {
+  border-color: var(--sun-deep);
+  background: var(--sun-glow);
+  color: var(--ink-strong);
+}
+
+.copy-btn img {
+  width: 16px;
+  height: 16px;
+  object-fit: contain;
+}
+
+.code-block-pre {
+  margin: 0;
+  padding: 1rem;
+  overflow-x: auto;
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  line-height: 1.55;
+}
+
+.code-block-pre:focus-visible {
+  outline: 3px solid var(--sun-deep);
+  outline-offset: -3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .copy-btn {
+    transition: none;
+  }
+}

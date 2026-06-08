@@ -1,0 +1,134 @@
+<button type="button" class="btn btn-ghost lvh-trigger" (click)="openDialog($event)">
+  <span aria-hidden="true">🕘</span>
+  {{ 'tutorial.versions.openHistory' | translate }}
+</button>
+
+@if (open()) {
+  <div
+    class="lvh-backdrop"
+    (click)="onBackdrop($event)"
+    (keydown)="onKeydown($event)"
+  >
+    <div
+      #dialog
+      class="lvh-dialog"
+      role="dialog"
+      aria-modal="true"
+      [attr.aria-label]="'tutorial.versions.dialogTitle' | translate"
+      tabindex="-1"
+    >
+      <header class="lvh-header">
+        <h2 class="lvh-title">{{ 'tutorial.versions.dialogTitle' | translate }}</h2>
+        <button
+          type="button"
+          class="lvh-close"
+          (click)="close()"
+          [attr.aria-label]="'common.close' | translate"
+        >×</button>
+      </header>
+
+      <div class="lvh-body">
+        @if (selected(); as snapshot) {
+          <!-- Vue lecture seule d'un instantané -->
+          <div class="lvh-snapshot">
+            <button type="button" class="btn btn-ghost lvh-back" (click)="backToList()">
+              ← {{ 'tutorial.versions.backToList' | translate }}
+            </button>
+
+            <div class="lvh-snapshot-head">
+              <span class="lvh-version-chip">
+                {{ 'tutorial.versions.versionLabel' | translate:{ version: snapshot.versionNumber } }}
+              </span>
+              <span class="lvh-snapshot-author">
+                {{ editorName(snapshot.editor) }}
+                <app-role-badge [role]="snapshot.editor?.role"></app-role-badge>
+              </span>
+              <time class="lvh-snapshot-date" [attr.datetime]="snapshot.createdAt">
+                {{ snapshot.createdAt | date:'medium' }}
+              </time>
+            </div>
+
+            <h3 class="lvh-snapshot-title">{{ snapshot.title }}</h3>
+            @if (snapshot.summary) {
+              <p class="lvh-snapshot-summary">{{ snapshot.summary }}</p>
+            }
+            @if (difficultyOf(snapshot.difficulty); as diff) {
+              <span
+                class="lvh-difficulty"
+                [attr.aria-label]="'tutorial.reading.difficultyLabel' | translate:{ value: diff, max: 3 }"
+              >
+                @for (step of difficultyScale; track step) {
+                  <img
+                    class="difficulty-sun"
+                    [class.is-off]="step > diff"
+                    src="/assets/pvzf/sun.png"
+                    alt=""
+                    width="14"
+                    height="14"
+                  />
+                }
+              </span>
+            }
+
+            <app-block-renderer class="lvh-render" [blocks]="snapshot.blocks"></app-block-renderer>
+
+            <div class="lvh-snapshot-actions">
+              <button
+                type="button"
+                class="btn btn-primary"
+                [disabled]="restoring()"
+                (click)="restore(snapshot.versionNumber)"
+              >
+                {{ 'tutorial.versions.restore' | translate }}
+              </button>
+            </div>
+          </div>
+        } @else {
+          <!-- Liste des versions -->
+          @if (loading()) {
+            <p class="lvh-state" aria-live="polite">{{ 'common.loading' | translate }}</p>
+          } @else if (!hasVersions()) {
+            <p class="lvh-state">{{ 'tutorial.versions.empty' | translate }}</p>
+          } @else {
+            <ul class="lvh-list">
+              @for (version of versions(); track version.versionNumber) {
+                <li class="lvh-row">
+                  <div class="lvh-row-main">
+                    <span class="lvh-version-chip">
+                      {{ 'tutorial.versions.versionLabel' | translate:{ version: version.versionNumber } }}
+                    </span>
+                    <span class="lvh-row-author">
+                      {{ editorName(version.editor) }}
+                      <app-role-badge [role]="version.editor?.role"></app-role-badge>
+                    </span>
+                    <time class="lvh-row-date" [attr.datetime]="version.createdAt">
+                      {{ version.createdAt | date:'medium' }}
+                    </time>
+                  </div>
+                  <div class="lvh-row-actions">
+                    <button
+                      type="button"
+                      class="btn btn-ghost compact"
+                      [disabled]="viewLoading()"
+                      (click)="view(version.versionNumber)"
+                    >
+                      {{ 'tutorial.versions.view' | translate }}
+                    </button>
+                    <button
+                      type="button"
+                      class="btn btn-ghost compact"
+                      [disabled]="restoring()"
+                      (click)="restore(version.versionNumber)"
+                    >
+                      {{ 'tutorial.versions.restore' | translate }}
+                    </button>
+                  </div>
+                </li>
+              }
+            </ul>
+          }
+        }
+      </div>
+    </div>
+  </div>
+}

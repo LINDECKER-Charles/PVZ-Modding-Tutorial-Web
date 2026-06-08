@@ -1,0 +1,10 @@
+@if (src()) {
+  <figure class="media-figure">
+    <div class="media-frame">
+      <img class="media-img" [src]="src()" [alt]="alt()" loading="lazy" decoding="async" />
+    </div>
+    @if (caption()) {
+      <figcaption class="media-caption">{{ caption() }}</figcaption>
+    }
+  </figure>
+}

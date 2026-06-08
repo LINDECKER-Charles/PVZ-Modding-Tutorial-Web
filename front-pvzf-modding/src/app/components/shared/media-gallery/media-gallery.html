@@ -1,0 +1,79 @@
+@if (items().length) {
+  <ul class="gallery-grid">
+    @for (img of items(); track $index; let i = $index) {
+      <li class="gallery-cell">
+        <button
+          type="button"
+          class="gallery-thumb"
+          (click)="open(i)"
+          [attr.aria-label]="'shared.media.openImage' | translate:{ index: i + 1, total: items().length }"
+        >
+          <figure class="gallery-figure">
+            <img class="gallery-img" [src]="img.url" [alt]="altFor(img)" loading="lazy" decoding="async" />
+            @if (img.caption?.trim()) {
+              <figcaption class="gallery-caption">{{ img.caption }}</figcaption>
+            }
+          </figure>
+        </button>
+      </li>
+    }
+  </ul>
+
+  @if (openIndex() !== null) {
+    <div
+      class="lightbox-backdrop"
+      cdkTrapFocus
+      [cdkTrapFocusAutoCapture]="true"
+      role="dialog"
+      aria-modal="true"
+      [attr.aria-label]="'shared.media.lightboxLabel' | translate"
+      (click)="close()"
+    >
+      <div class="lightbox-panel" (click)="$event.stopPropagation()">
+        <button
+          type="button"
+          class="lightbox-btn lightbox-close"
+          (click)="close()"
+          [attr.aria-label]="'shared.media.lightboxClose' | translate"
+        >
+          <span aria-hidden="true">&#10005;</span>
+        </button>
+
+        @if (hasMultiple()) {
+          <button
+            type="button"
+            class="lightbox-btn lightbox-prev"
+            (click)="prev()"
+            [attr.aria-label]="'shared.media.lightboxPrev' | translate"
+          >
+            <span aria-hidden="true">&#8592;</span>
+          </button>
+        }
+
+        <figure class="lightbox-figure">
+          @if (current(); as img) {
+            <img class="lightbox-img" [src]="img.url" [alt]="altFor(img)" decoding="async" />
+            @if (img.caption?.trim()) {
+              <figcaption class="lightbox-caption">{{ img.caption }}</figcaption>
+            }
+          }
+        </figure>
+
+        @if (hasMultiple()) {
+          <button
+            type="button"
+            class="lightbox-btn lightbox-next"
+            (click)="next()"
+            [attr.aria-label]="'shared.media.lightboxNext' | translate"
+          >
+            <span aria-hidden="true">&#8594;</span>
+          </button>
+
+          <p class="lightbox-counter" aria-live="polite">
+            {{ 'shared.media.lightboxCounter' | translate:{ index: (openIndex() ?? 0) + 1, total: items().length } }}
+          </p>
+        }
+      </div>
+    </div>
+  }
+}

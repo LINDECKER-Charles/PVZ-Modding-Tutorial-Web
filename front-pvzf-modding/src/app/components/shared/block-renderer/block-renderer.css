@@ -1,0 +1,13 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.block-markdown :first-child {
+  margin-top: 0;
+}
+
+.block-markdown :last-child {
+  margin-bottom: 0;
+}

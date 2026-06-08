@@ -1,0 +1,35 @@
+@if (entry(); as e) {
+  <div
+    class="co-card"
+    [class.co-rich]="showMascot()"
+    [class.co-compact]="compact()"
+    [class.co-light]="e.light"
+    [style]="styleVars()"
+  >
+    @if (showMascot()) {
+      <div class="co-mascot">
+        <img [src]="mascotSrc()" alt="" aria-hidden="true" loading="lazy" />
+      </div>
+    } @else {
+      <div class="co-pastille">
+        <img [src]="e.icon" alt="" aria-hidden="true" loading="lazy" />
+      </div>
+    }
+
+    <div class="co-content">
+      <div class="co-tonebar">
+        <span class="co-name">{{ e.nameKey | translate }}</span>
+        <span class="co-tone">{{ e.toneKey | translate }}</span>
+      </div>
+
+      @if (!compact()) {
+        <h4 class="co-heading">
+          {{ headingOverride() ?? (e.headingKey | translate) }}
+        </h4>
+        @if (bodyHtml()) {
+          <div class="co-body markdown-body" [innerHTML]="bodyHtml()"></div>
+        }
+      }
+    </div>
+  </div>
+}

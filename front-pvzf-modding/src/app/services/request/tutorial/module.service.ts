@@ -53,4 +53,13 @@ export class ModuleService extends AbstractRequestService {
   public delete(id: number): Observable<ServiceResult> {
     return this.request<ServiceResult>('DELETE', `${this.modulesUrl}/${id}`);
   }
+
+  /** Rattache ce module au groupe de traductions du module cible (MODDER+/auteur). */
+  public linkTranslation(moduleId: number, targetSlug: string): Observable<ServiceResult> {
+    return this.request<ServiceResult>(
+      'POST',
+      `${this.modulesUrl}/${moduleId}/translations/link`,
+      { targetSlug },
+    );
+  }
 }

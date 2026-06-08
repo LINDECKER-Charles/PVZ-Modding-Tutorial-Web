@@ -246,6 +246,17 @@ export const routes: Routes = [
     ),
   },
   {
+    path: 'tutorial/blocks',
+    loadComponent: () =>
+      import('./components/tutorial/block-library/block-library').then((m) => m.BlockLibraryComponent),
+    ...seo(
+      `${siteConfig.name} - Bibliothèque de blocs`,
+      'Catalogue des callouts et blocs pédagogiques pour les mini-cours PVZ Fusion.',
+      '/tutorial/blocks',
+      { changeFrequency: 'monthly', priority: 0.7 },
+    ),
+  },
+  {
     path: 'tutorial/module/new',
     loadComponent: () =>
       import('./components/tutorial/module-editor/module-editor').then((m) => m.ModuleEditorComponent),
@@ -288,6 +299,29 @@ export const routes: Routes = [
     ...seo(`${siteConfig.name} - Mini-cours`, 'Mini-cours du cursus PVZ Fusion.', '/tutorial', {
       indexable: false,
     }),
+  },
+  {
+    path: 'moderation',
+    loadComponent: () =>
+      import('./components/moderation/dashboard/dashboard').then((m) => m.ModerationDashboardComponent),
+    canActivate: [isModderGuard],
+    ...seo(
+      `${siteConfig.name} - Moderation`,
+      'Tableau de bord de moderation : brouillons, relectures et mises a jour recentes.',
+      '/moderation',
+      { indexable: false },
+    ),
+  },
+  {
+    path: 'search',
+    loadComponent: () =>
+      import('./components/search/discovery/discovery').then((m) => m.DiscoveryComponent),
+    ...seo(
+      `${siteConfig.name} - Recherche`,
+      'Recherche unifiée des mini-cours, sujets du forum et tags populaires.',
+      '/search',
+      { changeFrequency: 'weekly', priority: 0.6 },
+    ),
   },
   {
     path: 'donation',

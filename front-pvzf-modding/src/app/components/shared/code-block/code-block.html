@@ -1,0 +1,29 @@
+<figure class="code-block">
+  <figcaption class="code-block-head">
+    <div class="code-block-titles">
+      @if (fileName) {
+        <code class="code-block-file">{{ fileName }}</code>
+      }
+      <span class="code-block-lang">{{ lang() }}</span>
+    </div>
+
+    <button
+      type="button"
+      class="copy-btn"
+      [class.is-copied]="copied()"
+      [attr.aria-label]="'shared.codeBlock.copyAriaLabel' | translate:{ name: fileName || lang() }"
+      (click)="copy()"
+    >
+      <img src="assets/pvzf/check.png" alt="" aria-hidden="true" width="16" height="16" />
+      <span>{{ (copied() ? 'shared.codeBlock.copied' : 'shared.codeBlock.copy') | translate }}</span>
+    </button>
+  </figcaption>
+
+  <span class="sr-only" role="status" aria-live="polite">{{ copyStatus() }}</span>
+
+  <pre
+    class="code-block-pre language-{{ lang() }}"
+    tabindex="0"
+    [attr.aria-label]="'shared.codeBlock.codeAriaLabel' | translate:{ lang: lang() }"
+  ><code [innerHTML]="highlighted()"></code></pre>
+</figure>
