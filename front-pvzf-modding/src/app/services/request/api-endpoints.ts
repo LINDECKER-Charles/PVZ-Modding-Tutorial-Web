@@ -87,6 +87,9 @@ export const API = {
     base: '/reactions',
   },
 
+  /** Forum — upload de médias (images de question/commentaire). */
+  forumMedia: '/forum/media',
+
   /** Tutoriel — modules. */
   tutorialModules: {
     base: '/tutorial/modules',

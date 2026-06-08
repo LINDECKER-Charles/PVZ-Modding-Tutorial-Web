@@ -9,6 +9,7 @@ using BoilerplateJWT.Infrastructure.Data;
 using BoilerplateJWT.Infrastructure.Services.Application.Forum;
 using BoilerplateJWT.Infrastructure.Services.Application.Users;
 using BoilerplateJWT.Infrastructure.Services.External.Logger;
+using BoilerplateJWT.Infrastructure.Services.External.Upload;
 using Microsoft.EntityFrameworkCore;
 
 namespace BoilerplateJWT.Infrastructure.Services.Application.Tutorial
@@ -19,13 +20,15 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Tutorial
         private readonly ISlugService _slugService;
         private readonly IAuditLogger _auditLogger;
         private readonly ITopicService _topicService;
+        private readonly IFileUploadService _fileUploadService;
 
-        public LessonService(AppDbContext context, ISlugService slugService, IAuditLogger auditLogger, ITopicService topicService)
+        public LessonService(AppDbContext context, ISlugService slugService, IAuditLogger auditLogger, ITopicService topicService, IFileUploadService fileUploadService)
         {
             _context = context;
             _slugService = slugService;
             _auditLogger = auditLogger;
             _topicService = topicService;
+            _fileUploadService = fileUploadService;
         }
 
         public async Task<ServiceResult<string>> Create(int actorId, string? actorRole, int moduleId, CreateLessonRequest req)
@@ -153,13 +156,25 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Tutorial
             if (!TutorialContent.CanDelete(actorRole))
                 return ServiceResult.Fail("Suppression réservée aux administrateurs.");
 
-            Lesson? lesson = await _context.Lessons.FirstOrDefaultAsync(l => l.Id == lessonId);
+            Lesson? lesson = await _context.Lessons
+                .Include(l => l.ContentBlocks)
+                .FirstOrDefaultAsync(l => l.Id == lessonId);
             if (lesson == null)
                 return ServiceResult.Fail("Mini-cours introuvable.");
+
+            // Hard-delete : collecte les médias uploadés (lesson-media) embarqués dans les blocs
+            // avant suppression, pour les libérer une fois la suppression DB confirmée. Les URLs
+            // de blocs vidéo sont des embeds externes ; le scanner ne retient que uploads/...
+            List<string?> blockMediaSources = lesson.ContentBlocks
+                .SelectMany(b => new[] { b.ImagesJson, b.CompareBeforeUrl, b.CompareAfterUrl, b.VideoUrl })
+                .ToList();
 
             string slug = lesson.Slug;
             _context.Lessons.Remove(lesson);
             await _context.SaveChangesAsync();
+
+            foreach (string path in UploadReferenceScanner.Scan(blockMediaSources))
+                await _fileUploadService.DeleteAsync(path);
 
             await _auditLogger.LogAsync("LESSON_DELETED", actorId, $"Lesson #{lessonId} '{slug}' supprimée.");
 

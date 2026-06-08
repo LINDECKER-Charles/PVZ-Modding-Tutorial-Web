@@ -34,6 +34,8 @@ import { LessonVersionHistoryComponent } from '../lesson-version-history/lesson-
 import { VideoEmbedComponent } from '../../shared/video-embed/video-embed';
 import { MediaImageComponent } from '../../shared/media-image/media-image';
 import { MediaCompareComponent } from '../../shared/media-compare/media-compare';
+import { ImageUploadComponent } from '../../shared/image-upload/image-upload';
+import { UploadedImage } from '../../../services/request/forum/forum-media.service';
 import { parseVideoUrl } from '../../shared/video-embed/video-url';
 import {
   CompareMedia,
@@ -191,6 +193,7 @@ let nextImageUid = 0;
     CalloutComponent,
     MediaImageComponent,
     MediaCompareComponent,
+    ImageUploadComponent,
     CheckboxComponent,
     TranslateModule, LocLinkPipe],
   templateUrl: './lesson-editor.html',
@@ -892,6 +895,21 @@ export class LessonEditorComponent implements OnInit {
       row.uploading.set(false);
       this.cdr.markForCheck();
     }
+  }
+
+  /** Succès du composant d'upload partagé pour une ligne image/gallery. */
+  protected onImageUploaded(row: EditableImage, image: UploadedImage): void {
+    row.url.setValue(image.url);
+    if (!row.alt.value.trim() && image.alt?.trim()) {
+      row.alt.setValue(image.alt.trim().slice(0, ALT_MAX));
+    }
+    this.cdr.markForCheck();
+  }
+
+  /** Succès du composant d'upload partagé pour un côté du bloc compare. */
+  protected onCompareUploaded(block: EditableBlock, side: 'before' | 'after', image: UploadedImage): void {
+    (side === 'before' ? block.beforeUrl : block.afterUrl).setValue(image.url);
+    this.cdr.markForCheck();
   }
 
   /** Upload pour un cote (before/after) du bloc compare. */

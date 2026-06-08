@@ -64,7 +64,22 @@
               <h2>Contenu</h2>
               <p class="panel-sub">Markdown supporté. Barre d'outils et aperçu intégrés.</p>
             </div>
+            <button
+              type="button"
+              class="ghost-btn compact-btn"
+              [attr.aria-expanded]="imagePanelOpen()"
+              (click)="toggleImagePanel()"
+            >
+              {{ 'shared.imageUpload.insertButton' | translate }}
+            </button>
           </div>
+
+          @if (imagePanelOpen()) {
+            <app-image-upload
+              mode="forum"
+              (uploaded)="onImageUploaded($event)"
+            ></app-image-upload>
+          }
 
           <div class="field">
             <span class="field-label">

@@ -47,7 +47,13 @@
                 [disabled]="submitting()"
                 (input)="onReplyInput(comment.id, $event)"
               ></textarea>
+              @if (imagePanelFor() === comment.id) {
+                <app-image-upload mode="forum" (uploaded)="onImageUploaded(comment.id, $event)"></app-image-upload>
+              }
               <div class="form-actions">
+                <button type="button" class="ghost-btn compact-btn" (click)="toggleImagePanel(comment.id)">
+                  {{ 'shared.imageUpload.insertButton' | translate }}
+                </button>
                 <button type="button" class="ghost-btn compact-btn" (click)="toggleReply(comment.id)">
                   {{ 'common.cancel' | translate }}
                 </button>
@@ -90,7 +96,13 @@
           [disabled]="submitting()"
           (input)="onRootInput($event)"
         ></textarea>
+        @if (imagePanelFor() === 'root') {
+          <app-image-upload mode="forum" (uploaded)="onImageUploaded('root', $event)"></app-image-upload>
+        }
         <div class="form-actions">
+          <button type="button" class="ghost-btn compact-btn" (click)="toggleImagePanel('root')">
+            {{ 'shared.imageUpload.insertButton' | translate }}
+          </button>
           <button type="submit" class="primary-btn" [disabled]="submitting()">
             @if (submitting()) {
               <span class="spinner" aria-hidden="true"></span>

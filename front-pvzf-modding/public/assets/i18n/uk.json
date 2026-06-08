@@ -1004,6 +1004,20 @@
       "compareAfter": "After",
       "compareSlider": "Before / after comparison slider",
       "compareValueText": "{{after}}% {{afterLabel}}, {{before}}% {{beforeLabel}}"
+    },
+    "imageUpload": {
+      "insertButton": "Insert image",
+      "dropzone": "Drag & drop an image here, or click to select",
+      "constraints": "PNG, JPG, WEBP or GIF — max {{max}} MB",
+      "alt": "Alternative text",
+      "altPlaceholder": "Describe the image for screen readers",
+      "altRequired": "Alternative text is required.",
+      "upload": "Upload",
+      "uploading": "Uploading",
+      "clear": "Remove selected image",
+      "errorType": "Unsupported file type. Allowed: PNG, JPG, WEBP, GIF.",
+      "errorSize": "Image is too large (max {{max}} MB).",
+      "errorUpload": "Upload failed. Please try again."
     }
   },
   "tutorial": {

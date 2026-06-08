@@ -8,6 +8,7 @@ using BoilerplateJWT.Infrastructure.Services.Application.I18n;
 using BoilerplateJWT.Infrastructure.Services.Application.Users;
 using BoilerplateJWT.Infrastructure.Services.External.Logger;
 using BoilerplateJWT.Infrastructure.Services.External.Notification;
+using BoilerplateJWT.Infrastructure.Services.External.Upload;
 using BoilerplateJWT.Infrastructure.Services.Security.Auth;
 using Microsoft.EntityFrameworkCore;
 
@@ -37,6 +38,7 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Forum
         private readonly IAuditLogger _auditLogger;
         private readonly ILanguageResolver _languageResolver;
         private readonly IHttpContextAccessor _httpContextAccessor;
+        private readonly IFileUploadService _fileUploadService;
 
         public TopicService(
             AppDbContext context,
@@ -44,7 +46,8 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Forum
             INotificationService notificationService,
             IAuditLogger auditLogger,
             ILanguageResolver languageResolver,
-            IHttpContextAccessor httpContextAccessor)
+            IHttpContextAccessor httpContextAccessor,
+            IFileUploadService fileUploadService)
         {
             _context = context;
             _slugService = slugService;
@@ -52,6 +55,7 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Forum
             _auditLogger = auditLogger;
             _languageResolver = languageResolver;
             _httpContextAccessor = httpContextAccessor;
+            _fileUploadService = fileUploadService;
         }
 
         /// <summary>
@@ -192,14 +196,34 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Forum
             if (!CanMutate(topic.AuthorId, actorId, actorRole))
                 return ServiceResult.Fail("Action non autorisée.");
 
+            // Hard-delete : récupère les corps des commentaires pour nettoyer les images
+            // embarquées (topic + commentaires) une fois la suppression DB confirmée.
+            List<string> commentBodies = await _context.Comments
+                .Where(c => c.TopicId == topicId)
+                .Select(c => c.BodyMarkdown)
+                .ToListAsync();
+
             string slug = topic.Slug;
             _context.Topics.Remove(topic);
             await _context.SaveChangesAsync();
+
+            await CleanupUploadedMediaAsync(commentBodies.Append(topic.BodyMarkdown));
 
             string suffix = topic.AuthorId != actorId ? $" (auteur cible #{topic.AuthorId})" : string.Empty;
             await _auditLogger.LogAsync("TOPIC_DELETED", actorId, $"Topic #{topicId} '{slug}' supprimé.{suffix}");
 
             return ServiceResult.Ok("Topic supprimé.");
+        }
+
+        /// <summary>
+        /// Supprime physiquement les images de forum (<c>uploads/forum-media/</c>) référencées
+        /// dans les markdowns fournis. Best-effort : exécuté après la suppression DB (hard-delete),
+        /// les échecs ne doivent pas masquer le succès métier.
+        /// </summary>
+        private async Task CleanupUploadedMediaAsync(IEnumerable<string?> markdownSources)
+        {
+            foreach (string path in UploadReferenceScanner.Scan(markdownSources))
+                await _fileUploadService.DeleteAsync(path);
         }
 
         public async Task<TopicDetail?> GetBySlug(string slug, int? currentUserId, string? currentRole)

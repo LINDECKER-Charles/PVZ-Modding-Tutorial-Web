@@ -327,6 +327,7 @@
                           <input type="url" class="media-url" [formControl]="block.beforeUrl"
                                  [placeholder]="'tutorial.lessonEditor.media.urlPlaceholder' | translate" />
                         </div>
+                        <app-image-upload mode="tutorial" (uploaded)="onCompareUploaded(block, 'before', $event)"></app-image-upload>
                         <label class="field">
                           <span>{{ 'tutorial.lessonEditor.media.label' | translate }}</span>
                           <input type="text" [formControl]="block.beforeLabel" [maxlength]="LABEL_MAX"
@@ -346,6 +347,7 @@
                           <input type="url" class="media-url" [formControl]="block.afterUrl"
                                  [placeholder]="'tutorial.lessonEditor.media.urlPlaceholder' | translate" />
                         </div>
+                        <app-image-upload mode="tutorial" (uploaded)="onCompareUploaded(block, 'after', $event)"></app-image-upload>
                         <label class="field">
                           <span>{{ 'tutorial.lessonEditor.media.label' | translate }}</span>
                           <input type="text" [formControl]="block.afterLabel" [maxlength]="LABEL_MAX"
@@ -422,6 +424,8 @@
       </label>
       <input type="url" class="media-url" [formControl]="row.url"
              [placeholder]="'tutorial.lessonEditor.media.urlPlaceholder' | translate" />
+
+      <app-image-upload mode="tutorial" (uploaded)="onImageUploaded(row, $event)"></app-image-upload>
 
       @if (!single) {
         <div class="media-row-controls">

@@ -104,6 +104,33 @@ namespace BoilerplateJWT.Infrastructure.Services.External.Upload
             return Path.Combine(targetFolder, fileName).Replace("\\", "/");
         }
 
+        public Task DeleteAsync(string relativePath)
+        {
+            if (string.IsNullOrWhiteSpace(relativePath))
+                return Task.CompletedTask;
+
+            // Normalise les séparateurs et retire un éventuel slash de tête pour rester relatif.
+            string normalized = relativePath.Replace('/', Path.DirectorySeparatorChar)
+                                             .Replace('\\', Path.DirectorySeparatorChar)
+                                             .TrimStart(Path.DirectorySeparatorChar);
+
+            string uploadsRoot = Path.GetFullPath(Path.Combine(_env.WebRootPath, "uploads"));
+            string fullPath = Path.GetFullPath(Path.Combine(_env.WebRootPath, normalized));
+
+            // Garde-fou anti path-traversal : le chemin résolu DOIT rester sous wwwroot/uploads.
+            string rootWithSep = uploadsRoot.EndsWith(Path.DirectorySeparatorChar)
+                ? uploadsRoot
+                : uploadsRoot + Path.DirectorySeparatorChar;
+            if (!fullPath.StartsWith(rootWithSep, StringComparison.OrdinalIgnoreCase))
+                return Task.CompletedTask;
+
+            // Pas d'exception si le fichier est absent (idempotent).
+            if (File.Exists(fullPath))
+                File.Delete(fullPath);
+
+            return Task.CompletedTask;
+        }
+
         private static async Task ValidateContentAsync(IFormFile file, string extension)
         {
             if (!Signatures.TryGetValue(extension, out var alternatives))

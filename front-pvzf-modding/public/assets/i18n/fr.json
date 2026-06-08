@@ -1012,6 +1012,20 @@
       "compareAfter": "Apres",
       "compareSlider": "Curseur de comparaison avant / apres",
       "compareValueText": "{{after}}% {{afterLabel}}, {{before}}% {{beforeLabel}}"
+    },
+    "imageUpload": {
+      "insertButton": "Insérer une image",
+      "dropzone": "Glissez-déposez une image ici, ou cliquez pour sélectionner",
+      "constraints": "PNG, JPG, WEBP ou GIF — max {{max}} Mo",
+      "alt": "Texte alternatif",
+      "altPlaceholder": "Décrivez l'image pour les lecteurs d'écran",
+      "altRequired": "Le texte alternatif est obligatoire.",
+      "upload": "Téléverser",
+      "uploading": "Téléversement",
+      "clear": "Retirer l'image sélectionnée",
+      "errorType": "Type de fichier non supporté. Autorisés : PNG, JPG, WEBP, GIF.",
+      "errorSize": "Image trop volumineuse (max {{max}} Mo).",
+      "errorUpload": "Échec du téléversement. Réessayez."
     }
   },
   "tutorial": {

@@ -77,4 +77,11 @@ namespace BoilerplateJWT.API_Layer.Dtos.Forum
 
     // Compteur agrégé + ce que l'utilisateur courant a posé.
     public record ReactionSummary(ReactionType Type, int Count, bool ReactedByMe);
+
+    /// <summary>
+    /// Réponse de l'upload d'une image de forum (POST /api/forum/media). <c>Url</c> = chemin
+    /// relatif servi statiquement ; <c>Alt</c> = écho du texte alternatif fourni (a11y, le front
+    /// l'injecte dans le markdown). Couplage feature 02 (Sharp/SEO) : l'alt est porté ici.
+    /// </summary>
+    public record ForumMediaUploadResponse(string Url, string? Alt);
 }

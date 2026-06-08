@@ -28,12 +28,14 @@ import { AuthService } from '../../../../services/request/auth.service';
 import { ToastService } from '../../../../services/toaster/toast.service';
 import { MarkdownService } from '../../../../services/forum/markdown.service';
 import { ReactionBarComponent } from '../reaction-bar/reaction-bar';
+import { ImageUploadComponent } from '../../../shared/image-upload/image-upload';
+import { UploadedImage } from '../../../../services/request/forum/forum-media.service';
 import { LocLinkPipe } from '../../../../pipes/loc-link.pipe';
 
 @Component({
   selector: 'app-comment-thread',
   standalone: true,
-  imports: [FormsModule, RouterLink, ReactionBarComponent, NgTemplateOutlet, DatePipe, TranslateModule,  LocLinkPipe],
+  imports: [FormsModule, RouterLink, ReactionBarComponent, ImageUploadComponent, NgTemplateOutlet, DatePipe, TranslateModule,  LocLinkPipe],
   templateUrl: './comment-thread.html',
   styleUrl: './comment-thread.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -80,6 +82,9 @@ export class CommentThreadComponent implements OnInit {
   protected readonly editDraft = signal<string>('');
 
   protected readonly rootDraft = signal<string>('');
+
+  /** Panneau d'upload d'image ouvert : 'root' | id du commentaire (réponse) | null. */
+  protected readonly imagePanelFor = signal<'root' | number | null>(null);
 
   protected readonly isQuestion = computed(() => this.topic.type === 'question');
 
@@ -201,6 +206,31 @@ export class CommentThreadComponent implements OnInit {
 
   protected onEditInput(event: Event): void {
     this.editDraft.set((event.target as HTMLTextAreaElement).value);
+  }
+
+  // --- Insertion d'image (markdown) -----------------------------------------
+
+  protected toggleImagePanel(target: 'root' | number): void {
+    this.imagePanelFor.update((current) => (current === target ? null : target));
+  }
+
+  /** Insère `![alt](url)` dans le brouillon racine ou de réponse ciblé. */
+  protected onImageUploaded(target: 'root' | number, image: UploadedImage): void {
+    const alt = (image.alt ?? '').replace(/[\[\]]/g, '').trim();
+    const snippet = `![${alt}](${image.url})`;
+    if (target === 'root') {
+      this.rootDraft.update((d) => this.appendSnippet(d, snippet));
+    } else {
+      this.replyDrafts.update((drafts) => ({
+        ...drafts,
+        [target]: this.appendSnippet(drafts[target] ?? '', snippet),
+      }));
+    }
+    this.imagePanelFor.set(null);
+  }
+
+  private appendSnippet(current: string, snippet: string): string {
+    return current.trim().length === 0 ? snippet : `${current.replace(/\s*$/, '')}\n\n${snippet}\n`;
   }
 
   protected async submitRoot(): Promise<void> {

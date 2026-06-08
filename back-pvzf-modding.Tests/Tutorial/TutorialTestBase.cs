@@ -8,6 +8,7 @@ using BoilerplateJWT.Infrastructure.Services.Application.Forum;
 using BoilerplateJWT.Infrastructure.Services.Application.Tutorial;
 using BoilerplateJWT.Infrastructure.Services.Application.Users;
 using BoilerplateJWT.Infrastructure.Services.External.Logger;
+using BoilerplateJWT.Infrastructure.Services.External.Upload;
 using Microsoft.EntityFrameworkCore;
 
 namespace BoilerplateJWT.Tests.Tutorial
@@ -40,7 +41,7 @@ namespace BoilerplateJWT.Tests.Tutorial
             IAuditLogger audit = new NoOpAuditLogger();
 
             Modules = new ModuleService(Db, slugService, audit);
-            Lessons = new LessonService(Db, slugService, audit, new FakeTopicService(Db, slugService));
+            Lessons = new LessonService(Db, slugService, audit, new FakeTopicService(Db, slugService), new NoOpFileUploadService());
             Progress = new ProgressService(Db);
         }
 
@@ -73,6 +74,15 @@ namespace BoilerplateJWT.Tests.Tutorial
         {
             public Task LogAsync(string action, int? userId, string message) => Task.CompletedTask;
             public Task LogAsync(AuditLogEntry entry) => Task.CompletedTask;
+        }
+
+        /// <summary>Upload no-op : les tests Tutoriel n'exercent pas le stockage physique des médias.</summary>
+        private sealed class NoOpFileUploadService : IFileUploadService
+        {
+            public Task<string> UploadAsync(Microsoft.AspNetCore.Http.IFormFile file, string targetFolder, string[] allowedExtensions, long maxSizeBytes, string? fileName = null)
+                => Task.FromResult(string.Empty);
+
+            public Task DeleteAsync(string relativePath) => Task.CompletedTask;
         }
 
         /// <summary>
