@@ -1,0 +1,119 @@
+<div class="md-editor">
+
+  <!-- Tabs: Write / Preview (mobile; side-by-side ≥ 48rem via CSS) -->
+  <div class="md-tabs" role="tablist" [attr.aria-label]="'shared.markdownEditor.tablistLabel' | translate">
+    <button
+      type="button"
+      role="tab"
+      class="md-tab"
+      [id]="writeTabId"
+      [class.is-active]="mode() === 'write'"
+      [attr.aria-selected]="mode() === 'write'"
+      [attr.tabindex]="mode() === 'write' ? 0 : -1"
+      [attr.aria-controls]="writePanelId"
+      (click)="setMode('write')"
+    >
+      {{ 'shared.markdownEditor.tabWrite' | translate }}
+    </button>
+    <button
+      type="button"
+      role="tab"
+      class="md-tab"
+      [id]="previewTabId"
+      [class.is-active]="mode() === 'preview'"
+      [attr.aria-selected]="mode() === 'preview'"
+      [attr.tabindex]="mode() === 'preview' ? 0 : -1"
+      [attr.aria-controls]="previewPanelId"
+      (click)="setMode('preview')"
+    >
+      {{ 'shared.markdownEditor.tabPreview' | translate }}
+    </button>
+  </div>
+
+  <div class="md-split">
+
+    <!-- Write panel -->
+    <div
+      class="md-panel md-panel-write"
+      role="tabpanel"
+      [id]="writePanelId"
+      [attr.aria-labelledby]="writeTabId"
+      [hidden]="mode() !== 'write'"
+    >
+      <!-- Toolbar -->
+      <div class="md-toolbar" role="toolbar" [attr.aria-label]="'shared.markdownEditor.toolbarLabel' | translate" (keydown)="onToolbarKeydown($event)">
+        @for (action of actions; track action.key; let i = $index) {
+          <button
+            #tbBtn
+            type="button"
+            class="md-tool"
+            [attr.aria-label]="action.label + (action.shortcut ? ' (' + action.shortcut + ')' : '')"
+            [title]="action.label + (action.shortcut ? ' — ' + action.shortcut : '')"
+            [attr.tabindex]="i === toolbarIndex() ? 0 : -1"
+            (focus)="toolbarIndex.set(i)"
+            (click)="action.run()"
+          >
+            <span aria-hidden="true">{{ action.glyph }}</span>
+          </button>
+        }
+      </div>
+
+      <textarea
+        #textarea
+        class="md-textarea"
+        [formControl]="control"
+        [attr.maxlength]="maxLength"
+        [attr.placeholder]="placeholder || ('shared.markdownEditor.placeholder' | translate)"
+        [rows]="rows"
+        [attr.aria-describedby]="helpId + ' ' + countId"
+        (keydown)="onTextareaKeydown($event)"
+      ></textarea>
+
+      <div class="md-foot">
+        <details class="md-help">
+          <summary>{{ 'shared.markdownEditor.helpLabel' | translate }}</summary>
+          <ul class="md-cheatsheet">
+            <li><code>**{{ 'shared.markdownEditor.cheatBold' | translate }}**</code>, <code>*{{ 'shared.markdownEditor.cheatItalic' | translate }}*</code></li>
+            <li><code>## {{ 'shared.markdownEditor.cheatHeading' | translate }}</code></li>
+            <li><code>&gt; {{ 'shared.markdownEditor.cheatQuote' | translate }}</code></li>
+            <li><code>- {{ 'shared.markdownEditor.cheatList' | translate }}</code> · <code>1. {{ 'shared.markdownEditor.cheatOrderedList' | translate }}</code></li>
+            <li><code>`code`</code> · <code>```{{ 'shared.markdownEditor.cheatCodeBlock' | translate }}```</code></li>
+            <li><code>[{{ 'shared.markdownEditor.cheatLinkText' | translate }}](url)</code> · <code>![alt](url)</code></li>
+          </ul>
+          <div class="md-templates">
+            @for (template of templates; track template.key) {
+              <button type="button" class="md-template-btn" (click)="applyTemplate(template)">
+                {{ template.label }}
+              </button>
+            }
+          </div>
+        </details>
+
+        @if (maxLength) {
+          <span class="md-count" [id]="countId">{{ charCount() }}/{{ maxLength }}</span>
+        } @else {
+          <span class="md-count" [id]="countId">{{ charCount() }} {{ 'shared.markdownEditor.chars' | translate }}</span>
+        }
+      </div>
+    </div>
+
+    <!-- Preview panel -->
+    <div
+      class="md-panel md-panel-preview"
+      role="tabpanel"
+      [id]="previewPanelId"
+      [attr.aria-labelledby]="previewTabId"
+      [hidden]="mode() !== 'preview'"
+    >
+      <span class="md-panel-label">{{ 'shared.markdownEditor.tabPreview' | translate }}</span>
+      <div class="md-preview markdown-body" aria-live="polite">
+        @if (previewHtml()) {
+          <div [innerHTML]="previewHtml()"></div>
+        } @else {
+          <p class="md-preview-empty">{{ 'shared.markdownEditor.previewEmpty' | translate }}</p>
+        }
+      </div>
+    </div>
+
+  </div>
+</div>

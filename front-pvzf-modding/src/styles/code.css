@@ -1,0 +1,81 @@
+/*
+ * Thème de coloration syntaxique aux tokens de la charte (§9.6).
+ *
+ * Surcharge prism-tomorrow (chargé avant styles.css dans angular.json) pour viser
+ * un contraste AA (≥ 4.5:1) sur le fond bois sombre des blocs de code. Ce fond est
+ * un « chrome scénique » fixe (non theme-aware) : un bloc de code reste sombre en
+ * thème clair comme sombre. Cible à la fois les snippets structurés (.snippet-pre)
+ * et les blocs ``` du Markdown rendu (pre[class*="language-"]).
+ */
+
+.snippet-pre,
+pre[class*="language-"],
+code[class*="language-"] {
+  color: #f3e9d2;
+  background: #241b12;
+  text-shadow: none;
+}
+
+.snippet-pre,
+pre[class*="language-"] {
+  background: #241b12;
+}
+
+/* Tokens — couleurs éclaircies pour AA sur #241B12. */
+.snippet-pre .token.comment,
+.snippet-pre .token.prolog,
+.snippet-pre .token.doctype,
+.snippet-pre .token.cdata,
+pre[class*="language-"] .token.comment,
+pre[class*="language-"] .token.prolog,
+pre[class*="language-"] .token.doctype,
+pre[class*="language-"] .token.cdata {
+  color: #b8a98f; /* ink-soft éclairci */
+}
+
+.snippet-pre .token.punctuation,
+pre[class*="language-"] .token.punctuation {
+  color: #d8c9ad;
+}
+
+.snippet-pre .token.keyword,
+.snippet-pre .token.selector,
+.snippet-pre .token.important,
+.snippet-pre .token.atrule,
+pre[class*="language-"] .token.keyword,
+pre[class*="language-"] .token.selector,
+pre[class*="language-"] .token.important,
+pre[class*="language-"] .token.atrule {
+  color: var(--sun);
+}
+
+.snippet-pre .token.string,
+.snippet-pre .token.char,
+.snippet-pre .token.attr-value,
+.snippet-pre .token.number,
+.snippet-pre .token.boolean,
+pre[class*="language-"] .token.string,
+pre[class*="language-"] .token.char,
+pre[class*="language-"] .token.attr-value,
+pre[class*="language-"] .token.number,
+pre[class*="language-"] .token.boolean {
+  color: var(--leaf-bright);
+}
+
+.snippet-pre .token.class-name,
+.snippet-pre .token.builtin,
+.snippet-pre .token.tag,
+.snippet-pre .token.attr-name,
+pre[class*="language-"] .token.class-name,
+pre[class*="language-"] .token.builtin,
+pre[class*="language-"] .token.tag,
+pre[class*="language-"] .token.attr-name {
+  color: var(--brain);
+}
+
+.snippet-pre .token.function,
+.snippet-pre .token.operator,
+pre[class*="language-"] .token.function,
+pre[class*="language-"] .token.operator {
+  color: var(--sun-glow);
+}
