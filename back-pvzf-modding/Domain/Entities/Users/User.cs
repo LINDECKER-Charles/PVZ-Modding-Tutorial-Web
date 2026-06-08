@@ -32,6 +32,11 @@ namespace BoilerplateJWT.Domain.Entities.Users
         [Required, MaxLength(50)]
         public string Role { get; set; } = "USER";
 
+        // Langue par défaut du profil (code BCP-47 validé via SupportedLanguages),
+        // détectée à l'inscription depuis Accept-Language puis modifiable.
+        [Required, MaxLength(10)]
+        public string PreferredLanguage { get; set; } = "en";
+
         [Required]
         public bool IsVerified { get; set; } = false;
 

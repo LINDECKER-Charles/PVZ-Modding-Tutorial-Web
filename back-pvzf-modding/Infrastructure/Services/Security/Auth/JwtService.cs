@@ -27,6 +27,7 @@ namespace BoilerplateJWT.Infrastructure.Services.Security.Auth
         }
 
         public const string SlugClaim = "slug";
+        public const string LangClaim = "lang";
 
         public string GenerateToken(User user)
         {
@@ -39,7 +40,8 @@ namespace BoilerplateJWT.Infrastructure.Services.Security.Auth
                     new Claim(ClaimTypes.NameIdentifier, user.Id.ToString()),
                     new Claim(ClaimTypes.Email, user.Email),
                     new Claim(ClaimTypes.Role, user.Role),
-                    new Claim(SlugClaim, user.Slug)
+                    new Claim(SlugClaim, user.Slug),
+                    new Claim(LangClaim, user.PreferredLanguage)
                 }),
                 Issuer = _issuer,
                 Audience = _audience,

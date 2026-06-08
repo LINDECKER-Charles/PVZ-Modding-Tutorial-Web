@@ -27,6 +27,7 @@ namespace BoilerplateJWT.API_Layer.Dtos.Users
 
     public record UpdateSlugRequest(string Slug);
     public record UpdateVisibilityRequest(bool IsPublic);
+    public record UpdateLanguageRequest(string Language);
 
     public record PublicProfileResponse(
         string Slug,
