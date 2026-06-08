@@ -12,7 +12,7 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Forum
 
         Task<ServiceResult> Delete(int actorId, string? actorRole, int topicId);
 
-        Task<TopicDetail?> GetBySlug(string slug, int? currentUserId);
+        Task<TopicDetail?> GetBySlug(string slug, int? currentUserId, string? currentRole);
 
         Task<PagedResult<TopicListItem>> List(TopicQuery query, int? currentUserId);
 

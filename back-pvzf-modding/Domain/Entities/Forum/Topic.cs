@@ -21,6 +21,11 @@ namespace BoilerplateJWT.Domain.Entities.Forum
         [Required]
         public TopicStatus Status { get; set; } = TopicStatus.Published;
 
+        // Langue du contenu (code BCP-47 validé via SupportedLanguages). Requise à la
+        // création ; par défaut = PreferredLanguage de l'auteur. Sert au filtrage par langue.
+        [Required, MaxLength(10)]
+        public required string Language { get; set; }
+
         // Corps en Markdown brut. Pas de MaxLength EF -> colonne text. Limite applicative (cf. §6).
         [Required]
         public required string BodyMarkdown { get; set; }

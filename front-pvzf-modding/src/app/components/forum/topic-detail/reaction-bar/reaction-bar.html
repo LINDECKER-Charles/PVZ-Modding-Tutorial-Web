@@ -1,4 +1,4 @@
-<div class="reaction-bar" role="group" aria-label="Réactions">
+<div class="reaction-bar" role="group" [attr.aria-label]="'forum.reactions.groupLabel' | translate">
   @for (reaction of views(); track reaction.type) {
     <button
       type="button"
@@ -7,11 +7,20 @@
       [class.reaction-chip-empty]="reaction.count === 0"
       [disabled]="pending() === reaction.type"
       [attr.aria-pressed]="reaction.reactedByMe"
-      [attr.aria-label]="reaction.label + ' (' + reaction.count + ')'"
-      [title]="reaction.label"
+      [attr.aria-label]="(reaction.labelKey | translate) + ' (' + reaction.count + ')'"
+      [title]="reaction.labelKey | translate"
       (click)="toggle(reaction.type)"
     >
-      <span class="reaction-emoji" aria-hidden="true">{{ reaction.emoji }}</span>
+      <img
+        class="reaction-icon"
+        [src]="reaction.icon"
+        alt=""
+        aria-hidden="true"
+        width="24"
+        height="24"
+        loading="lazy"
+        decoding="async"
+      />
       @if (reaction.count > 0) {
         <span class="reaction-count">{{ reaction.count }}</span>
       }

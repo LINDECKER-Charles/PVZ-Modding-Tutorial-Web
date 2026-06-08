@@ -1,6 +1,7 @@
 using System.Security.Claims;
 using BoilerplateJWT.API_Layer.Dtos.Forum;
 using BoilerplateJWT.Domain.Authorization;
+using BoilerplateJWT.Domain.Entities.Forum;
 using BoilerplateJWT.Infrastructure.Services.Application.Forum;
 using BoilerplateJWT.Infrastructure.Services.Security.RateLimiting;
 using Microsoft.AspNetCore.Authorization;
@@ -35,12 +36,15 @@ namespace BoilerplateJWT.API_Layer.Controllers.Forum
         public async Task<IActionResult> GetBySlug(string slug)
         {
             int? currentUserId = TryGetUserId();
+            string? role = Roles.RoleOf(User);
 
-            TopicDetail? topic = await _topicService.GetBySlug(slug, currentUserId);
+            TopicDetail? topic = await _topicService.GetBySlug(slug, currentUserId, role);
             if (topic == null)
                 return NotFound(new { message = "Topic introuvable." });
 
-            await _topicService.IncrementView(slug);
+            // Ne pas gonfler les vues d'un brouillon/archivé (vu seulement par l'auteur/admin).
+            if (topic.Status == TopicStatus.Published)
+                await _topicService.IncrementView(slug);
 
             return Ok(topic);
         }

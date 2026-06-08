@@ -37,11 +37,20 @@ export class TopicService extends AbstractRequestService {
     append('search', query.search);
     append('author', query.author);
     append('sort', query.sort);
+    if (query.mine) append('mine', true);
+    append('status', query.status);
+    if (query.allLanguages) append('allLanguages', true);
+    else append('language', query.language);
 
     const qs = params.toString();
     const url = qs.length > 0 ? `${this.topicsUrl}?${qs}` : this.topicsUrl;
 
     return this.request<PagedResult<TopicListItem>>('GET', url);
+  }
+
+  /** Brouillons de l'utilisateur courant (réservé à un appelant authentifié). */
+  public listMyDrafts(limit = 20, offset = 0): Observable<PagedResult<TopicListItem>> {
+    return this.list({ mine: true, status: 'draft', limit, offset });
   }
 
   public getBySlug(slug: string): Observable<TopicDetail> {

@@ -1,6 +1,6 @@
 <section class="comment-thread">
   <header class="thread-header">
-    <h2 class="thread-title">Commentaires</h2>
+    <h2 class="thread-title">{{ 'forum.comments.title' | translate }}</h2>
     @if (!loading() || comments().length > 0) {
       <span class="thread-count">{{ comments().length }}</span>
     }
@@ -9,10 +9,10 @@
   @if (loading() && comments().length === 0) {
     <div class="thread-loading" aria-busy="true">
       <span class="spinner" aria-hidden="true"></span>
-      Chargement des commentaires...
+      {{ 'forum.comments.loading' | translate }}
     </div>
   } @else if (comments().length === 0) {
-    <p class="thread-empty">Aucun commentaire pour le moment. Soyez le premier à participer.</p>
+    <p class="thread-empty">{{ 'forum.comments.empty' | translate }}</p>
   } @else {
     <ul class="comment-list" [class.is-refreshing]="loading()">
       @for (comment of comments(); track comment.id) {
@@ -42,17 +42,17 @@
               <textarea
                 class="comment-textarea"
                 rows="3"
-                placeholder="Votre réponse (Markdown supporté)..."
+                [placeholder]="'forum.comments.replyPlaceholder' | translate"
                 [value]="replyValue(comment.id)"
                 [disabled]="submitting()"
                 (input)="onReplyInput(comment.id, $event)"
               ></textarea>
               <div class="form-actions">
                 <button type="button" class="ghost-btn compact-btn" (click)="toggleReply(comment.id)">
-                  Annuler
+                  {{ 'common.cancel' | translate }}
                 </button>
                 <button type="submit" class="primary-btn compact-btn" [disabled]="submitting()">
-                  Répondre
+                  {{ 'forum.comments.reply' | translate }}
                 </button>
               </div>
             </form>
@@ -65,14 +65,14 @@
   <!-- Nouveau commentaire racine -->
   <div class="root-composer">
     @if (topic.isLocked) {
-      <p class="locked-notice">🔒 Sujet verrouillé. Les nouveaux commentaires sont désactivés.</p>
+      <p class="locked-notice">🔒 {{ 'forum.comments.lockedNotice' | translate }}</p>
     } @else {
       <form class="comment-form" (ngSubmit)="submitRoot()">
-        <h3 class="composer-title">Ajouter un commentaire</h3>
+        <h3 class="composer-title">{{ 'forum.comments.addComment' | translate }}</h3>
         <textarea
           class="comment-textarea"
           rows="4"
-          placeholder="Partagez votre retour (Markdown supporté)..."
+          [placeholder]="'forum.comments.rootPlaceholder' | translate"
           [value]="rootDraft()"
           [disabled]="submitting()"
           (input)="onRootInput($event)"
@@ -81,9 +81,9 @@
           <button type="submit" class="primary-btn" [disabled]="submitting()">
             @if (submitting()) {
               <span class="spinner" aria-hidden="true"></span>
-              Publication...
+              {{ 'forum.comments.publishing' | translate }}
             } @else {
-              Publier
+              {{ 'forum.comments.publish' | translate }}
             }
           </button>
         </div>
@@ -111,12 +111,12 @@
       </div>
 
       @if (comment.isAcceptedAnswer) {
-        <span class="solution-badge">✓ Solution</span>
+        <span class="solution-badge">✓ {{ 'forum.comments.solution' | translate }}</span>
       }
     </div>
 
     @if (isHidden(comment)) {
-      <p class="comment-deleted"><em>Commentaire supprimé</em></p>
+      <p class="comment-deleted"><em>{{ 'forum.comments.deleted' | translate }}</em></p>
     } @else if (editingId() === comment.id) {
       <form class="comment-form edit-form" (ngSubmit)="submitEdit(comment)">
         <textarea
@@ -127,9 +127,9 @@
           (input)="onEditInput($event)"
         ></textarea>
         <div class="form-actions">
-          <button type="button" class="ghost-btn compact-btn" (click)="cancelEdit()">Annuler</button>
+          <button type="button" class="ghost-btn compact-btn" (click)="cancelEdit()">{{ 'common.cancel' | translate }}</button>
           <button type="submit" class="primary-btn compact-btn" [disabled]="submitting()">
-            Enregistrer
+            {{ 'common.save' | translate }}
           </button>
         </div>
       </form>
@@ -149,22 +149,22 @@
         <div class="comment-actions">
           @if (root && !topic.isLocked) {
             <button type="button" class="ghost-btn compact-btn" (click)="toggleReply(comment.id)">
-              Répondre
+              {{ 'forum.comments.reply' | translate }}
             </button>
           }
           @if (canAcceptAnswer(comment)) {
             <button type="button" class="solution-btn compact-btn" (click)="acceptAnswer(comment)">
-              Marquer comme solution
+              {{ 'forum.comments.markAsSolution' | translate }}
             </button>
           }
           @if (canEdit(comment)) {
             <button type="button" class="ghost-btn compact-btn" (click)="startEdit(comment)">
-              Éditer
+              {{ 'forum.comments.edit' | translate }}
             </button>
           }
           @if (canDelete(comment)) {
             <button type="button" class="danger-btn compact-btn" (click)="deleteComment(comment)">
-              Supprimer
+              {{ 'forum.comments.delete' | translate }}
             </button>
           }
         </div>

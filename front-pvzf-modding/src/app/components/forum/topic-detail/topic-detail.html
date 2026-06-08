@@ -3,29 +3,29 @@
   @if (loading()) {
     <div class="topic-loading" aria-live="polite">
       <span class="spinner" aria-hidden="true"></span>
-      Chargement du sujet...
+      {{ 'forum.topicDetail.loading' | translate }}
     </div>
   } @else if (notFound()) {
     <div class="topic-error">
-      <p class="error-title">Sujet introuvable</p>
-      <p class="error-hint">Ce sujet n'existe pas ou a été supprimé.</p>
-      <a class="primary-btn" [routerLink]="['/forum']">Retour au forum</a>
+      <p class="error-title">{{ 'forum.topicDetail.notFound' | translate }}</p>
+      <p class="error-hint">{{ 'forum.topicDetail.notFoundHint' | translate }}</p>
+      <a class="primary-btn" [routerLink]="['/forum']">{{ 'forum.topicDetail.backToForum' | translate }}</a>
     </div>
   } @else if (topic(); as t) {
 
-    <a class="back-link" [routerLink]="['/forum']">← Retour au forum</a>
+    <a class="back-link" [routerLink]="['/forum']">← {{ 'forum.topicDetail.backToForum' | translate }}</a>
 
     <!-- ============ Header ============ -->
     <header class="topic-header">
       <div class="header-badges">
         <span class="type-badge" [class.type-question]="t.type === 'question'">
-          {{ t.type === 'question' ? 'Question' : 'Tutoriel' }}
+          {{ (t.type === 'question' ? 'forum.types.question' : 'forum.types.tutorial') | translate }}
         </span>
-        @if (t.isPinned) { <span class="flag-badge flag-pin">📌 Épinglé</span> }
-        @if (t.isLocked) { <span class="flag-badge flag-lock">🔒 Verrouillé</span> }
-        @if (isResolved()) { <span class="flag-badge flag-resolved">✓ Résolu</span> }
-        @if (t.status === 'draft') { <span class="flag-badge flag-draft">Brouillon</span> }
-        @if (t.status === 'archived') { <span class="flag-badge flag-draft">Archivé</span> }
+        @if (t.isPinned) { <span class="flag-badge flag-pin">📌 {{ 'forum.pinned' | translate }}</span> }
+        @if (t.isLocked) { <span class="flag-badge flag-lock">🔒 {{ 'forum.topicDetail.locked' | translate }}</span> }
+        @if (isResolved()) { <span class="flag-badge flag-resolved">✓ {{ 'forum.resolved' | translate }}</span> }
+        @if (t.status === 'draft') { <span class="flag-badge flag-draft">{{ 'forum.topicDetail.draft' | translate }}</span> }
+        @if (t.status === 'archived') { <span class="flag-badge flag-draft">{{ 'forum.topicDetail.archived' | translate }}</span> }
       </div>
 
       <h1 class="topic-title">{{ t.title }}</h1>
@@ -43,7 +43,7 @@
         <span class="meta-dot">•</span>
         <time class="meta-text">{{ t.createdAt | date:'medium' }}</time>
         <span class="meta-dot">•</span>
-        <span class="meta-text">{{ t.viewCount }} vue{{ t.viewCount > 1 ? 's' : '' }}</span>
+        <span class="meta-text">{{ 'forum.topicDetail.views' | translate:{ count: t.viewCount } }}</span>
       </div>
 
       @if (t.tags.length > 0) {
@@ -59,21 +59,21 @@
         <div class="topic-actions">
           @if (canPublish()) {
             <button type="button" class="primary-btn compact-btn" [disabled]="mutating()" (click)="publish()">
-              Publier
+              {{ 'forum.topicDetail.publish' | translate }}
             </button>
           }
           @if (canManage()) {
-            <a class="ghost-btn compact-btn" [routerLink]="['/forum', t.slug, 'edit']">Éditer</a>
+            <a class="ghost-btn compact-btn" [routerLink]="['/forum', t.slug, 'edit']">{{ 'forum.topicDetail.edit' | translate }}</a>
             <button type="button" class="danger-btn compact-btn" [disabled]="mutating()" (click)="remove()">
-              Supprimer
+              {{ 'forum.topicDetail.delete' | translate }}
             </button>
           }
           @if (canModerate()) {
             <button type="button" class="ghost-btn compact-btn" [disabled]="mutating()" (click)="togglePin()">
-              {{ t.isPinned ? 'Désépingler' : 'Épingler' }}
+              {{ (t.isPinned ? 'forum.topicDetail.unpin' : 'forum.topicDetail.pin') | translate }}
             </button>
             <button type="button" class="ghost-btn compact-btn" [disabled]="mutating()" (click)="toggleLock()">
-              {{ t.isLocked ? 'Déverrouiller' : 'Verrouiller' }}
+              {{ (t.isLocked ? 'forum.topicDetail.unlock' : 'forum.topicDetail.lock') | translate }}
             </button>
           }
         </div>
@@ -86,7 +86,8 @@
     <!-- ============ Snippets ============ -->
     @if (sortedSnippets().length > 0) {
       <section class="snippet-section">
-        <h2 class="section-title">Extraits de code</h2>
+        <h2 class="section-title">{{ 'forum.topicDetail.snippetsTitle' | translate }}</h2>
+        <span class="sr-only" role="status" aria-live="polite">{{ copyStatus() }}</span>
         @for (snippet of sortedSnippets(); track snippet.id) {
           <figure class="snippet-card">
             <figcaption class="snippet-head">
@@ -95,9 +96,22 @@
                 @if (snippet.fileName) { <code class="snippet-file">{{ snippet.fileName }}</code> }
               </div>
               <span class="snippet-lang">{{ snippet.language }}</span>
+              <button
+                type="button"
+                class="copy-btn"
+                [class.is-copied]="copiedId() === snippet.id"
+                [attr.aria-label]="('forum.topicDetail.copyAriaLabel' | translate:{ name: snippet.fileName || snippet.title || snippet.language })"
+                (click)="copySnippet(snippet.code, snippet.id, snippet.fileName)"
+              >
+                <img src="assets/pvzf/check.png" alt="" aria-hidden="true" width="16" height="16" />
+                <span>{{ (copiedId() === snippet.id ? 'forum.topicDetail.copied' : 'forum.topicDetail.copy') | translate }}</span>
+              </button>
             </figcaption>
-            <pre class="snippet-pre language-{{ snippet.language }}"><code
-              [innerHTML]="md.highlightCode(snippet.code, snippet.language)"></code></pre>
+            <pre
+              class="snippet-pre language-{{ snippet.language }}"
+              tabindex="0"
+              [attr.aria-label]="('forum.topicDetail.snippetAriaLabel' | translate:{ lang: snippet.language })"
+            ><code [innerHTML]="md.highlightCode(snippet.code, snippet.language)"></code></pre>
           </figure>
         }
       </section>

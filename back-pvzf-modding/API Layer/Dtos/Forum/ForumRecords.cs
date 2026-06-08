@@ -13,12 +13,14 @@ namespace BoilerplateJWT.API_Layer.Dtos.Forum
         int? CategoryId,
         IReadOnlyList<string>? Tags,
         IReadOnlyList<CodeSnippetInput>? Snippets,
-        bool Publish);          // false => brouillon (Draft)
+        bool Publish,           // false => brouillon (Draft)
+        string? Language = null); // null => PreferredLanguage de l'auteur
 
     public record UpdateTopicRequest(
         string? Title, string? BodyMarkdown, string? Excerpt,
         int? CategoryId, IReadOnlyList<string>? Tags,
-        IReadOnlyList<CodeSnippetInput>? Snippets);
+        IReadOnlyList<CodeSnippetInput>? Snippets,
+        string? Language = null);
 
     public record CodeSnippetInput(string? Title, string? FileName, string Language, string Code, int Order);
 
@@ -32,7 +34,9 @@ namespace BoilerplateJWT.API_Layer.Dtos.Forum
         int Limit = 20, int Offset = 0,
         TopicType? Type = null, string? Category = null, string? Tag = null,
         string? Search = null, string? Author = null,
-        TopicSort Sort = TopicSort.Recent);
+        TopicSort Sort = TopicSort.Recent,
+        bool Mine = false, TopicStatus? Status = null,
+        string? Language = null, bool AllLanguages = false);
     public enum TopicSort { Recent, Popular, MostCommented }
 
     // --- Sorties ---
@@ -41,7 +45,7 @@ namespace BoilerplateJWT.API_Layer.Dtos.Forum
         int Id, string Slug, string Title, TopicType Type, string? Excerpt,
         UserPreview Author, string? CategoryName, IReadOnlyList<string> Tags,
         int CommentCount, int ReactionCount, bool IsPinned, bool IsLocked,
-        bool IsResolved, DateTime CreatedAt);
+        bool IsResolved, DateTime CreatedAt, string Language);
 
     public record TopicDetail(
         int Id, string Slug, string Title, TopicType Type, TopicStatus Status,
@@ -49,7 +53,7 @@ namespace BoilerplateJWT.API_Layer.Dtos.Forum
         IReadOnlyList<string> Tags, IReadOnlyList<CodeSnippetDto> Snippets,
         IReadOnlyList<ReactionSummary> Reactions, int ViewCount,
         bool IsPinned, bool IsLocked, int? AcceptedAnswerId,
-        DateTime CreatedAt, DateTime? UpdatedAt);
+        DateTime CreatedAt, DateTime? UpdatedAt, string Language);
 
     public record CodeSnippetDto(int Id, string? Title, string? FileName, string Language, string Code, int Order);
 

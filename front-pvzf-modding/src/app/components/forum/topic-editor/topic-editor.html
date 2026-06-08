@@ -62,41 +62,24 @@
           <div class="panel-header">
             <div class="panel-title">
               <h2>Contenu</h2>
-              <p class="panel-sub">Markdown supporté. Prévisualisation à droite.</p>
+              <p class="panel-sub">Markdown supporté. Barre d'outils et aperçu intégrés.</p>
             </div>
           </div>
 
-          <div class="markdown-grid">
-            <label class="field markdown-input">
-              <span class="field-label">
-                Corps
-                <span class="req" aria-hidden="true">*</span>
-              </span>
-              <textarea
-                class="text-area body-area"
-                formControlName="bodyMarkdown"
-                [maxlength]="BODY_MAX"
-                rows="16"
-                placeholder="Décrivez votre sujet en Markdown..."
-              ></textarea>
-              <div class="field-foot">
-                @if (bodyCtrl.touched && bodyCtrl.invalid) {
-                  <span class="field-error">Le contenu est requis (≤ {{ BODY_MAX }} caractères).</span>
-                } @else {
-                  <span></span>
-                }
-                <span class="field-count">{{ bodyCtrl.value.length }}/{{ BODY_MAX }}</span>
-              </div>
-            </label>
-
-            <div class="markdown-preview">
-              <span class="field-label">Prévisualisation</span>
-              @if (bodyPreview()) {
-                <div class="preview-body markdown-body" [innerHTML]="bodyPreview()"></div>
-              } @else {
-                <div class="preview-empty">Rien à prévisualiser pour le moment.</div>
-              }
-            </div>
+          <div class="field">
+            <span class="field-label">
+              Corps
+              <span class="req" aria-hidden="true">*</span>
+            </span>
+            <app-markdown-editor
+              [control]="bodyCtrl"
+              [maxLength]="BODY_MAX"
+              [rows]="16"
+              placeholder="Décrivez votre sujet en Markdown..."
+            ></app-markdown-editor>
+            @if (bodyCtrl.touched && bodyCtrl.invalid) {
+              <span class="field-error">Le contenu est requis (≤ {{ BODY_MAX }} caractères).</span>
+            }
           </div>
         </section>
 
@@ -236,6 +219,19 @@
                 <option [ngValue]="category.id">{{ category.name }}</option>
               }
             </select>
+          </label>
+        </section>
+
+        <!-- Langue du contenu -->
+        <section class="panel">
+          <label class="field">
+            <span class="field-label">{{ 'forum.contentLanguage' | translate }}</span>
+            <select class="text-input" formControlName="contentLanguage">
+              @for (lang of contentLanguageOptions(); track lang.code) {
+                <option [value]="lang.code">{{ lang.nativeName }}</option>
+              }
+            </select>
+            <span class="field-hint">{{ 'forum.editor.contentLanguageHint' | translate }}</span>
           </label>
         </section>
 
