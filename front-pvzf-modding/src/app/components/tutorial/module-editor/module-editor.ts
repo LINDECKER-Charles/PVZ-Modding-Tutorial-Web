@@ -19,6 +19,7 @@ import { firstValueFrom } from 'rxjs';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 
 import { ModuleService } from '../../../services/request/tutorial/module.service';
+import { ModuleTransferService } from '../../../services/request/tutorial/module-transfer.service';
 import { AuthService } from '../../../services/request/auth.service';
 import { ToastService } from '../../../services/toaster/toast.service';
 import {
@@ -53,6 +54,7 @@ export class ModuleEditorComponent implements OnInit {
   private readonly router = inject(Router);
   private readonly language = inject(LanguageService);
   private readonly moduleService = inject(ModuleService);
+  private readonly transferService = inject(ModuleTransferService);
   protected readonly auth = inject(AuthService);
   private readonly toaster = inject(ToastService);
   private readonly cdr = inject(ChangeDetectorRef);
@@ -76,6 +78,10 @@ export class ModuleEditorComponent implements OnInit {
   protected readonly translations = signal<ContentTranslation[]>([]);
   protected readonly creatingTranslation = signal<boolean>(false);
   protected readonly linking = signal<boolean>(false);
+
+  /** Export du module : état de téléchargement + inclusion des traductions. */
+  protected readonly exporting = signal<boolean>(false);
+  protected readonly exportWithTranslations = signal<boolean>(false);
   /** Langue cible sélectionnée pour amorcer une nouvelle traduction. */
   protected readonly newTranslationLang = signal<string>('');
 
@@ -193,6 +199,24 @@ export class ModuleEditorComponent implements OnInit {
       this.toaster.error(error?.error?.message ?? this.translate.instant('tutorial.translations.linkError'));
     } finally {
       this.linking.set(false);
+      this.cdr.markForCheck();
+    }
+  }
+
+  /** Télécharge l'archive zip du module (MODDER+), traductions incluses si coché. */
+  protected async exportModule(): Promise<void> {
+    if (this.editId == null || !this.auth.isModderSignal() || this.exporting()) return;
+
+    this.exporting.set(true);
+    try {
+      await firstValueFrom(
+        this.transferService.exportModule(this.editId, this.exportWithTranslations()),
+      );
+    } catch (error: any) {
+      console.error(error);
+      this.toaster.error(error?.error?.message ?? this.translate.instant('tutorial.transfer.errorGeneric'));
+    } finally {
+      this.exporting.set(false);
       this.cdr.markForCheck();
     }
   }

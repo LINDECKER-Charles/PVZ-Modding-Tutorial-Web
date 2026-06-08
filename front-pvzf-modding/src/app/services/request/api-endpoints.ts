@@ -103,6 +103,12 @@ export const API = {
     translations: (slug: string) => `/tutorial/modules/${slug}/translations`,
     lessons: (moduleId: number) => `/tutorial/modules/${moduleId}/lessons`,
     lessonsReorder: (moduleId: number) => `/tutorial/modules/${moduleId}/lessons/reorder`,
+    /** GET (blob zip) : export du module (option `withTranslations`). */
+    export: (id: number) => `/tutorial/modules/${id}/export`,
+    /** POST (multipart) : inspection d'une archive sans écriture. */
+    importPreview: '/tutorial/modules/import/preview',
+    /** POST (multipart) : import transactionnel d'une archive. */
+    import: '/tutorial/modules/import',
   },
 
   /** Tutoriel — leçons, médias, versions. */

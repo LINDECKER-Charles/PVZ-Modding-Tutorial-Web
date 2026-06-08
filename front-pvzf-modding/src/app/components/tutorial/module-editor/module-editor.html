@@ -59,6 +59,20 @@
       </div>
     </form>
 
+    @if (isEdit() && auth.isModderSignal()) {
+      <section class="editor-transfer">
+        <h2>{{ 'tutorial.transfer.export' | translate }}</h2>
+        <pvz-checkbox
+          [checked]="exportWithTranslations()"
+          (checkedChange)="exportWithTranslations.set($event)"
+          [label]="'tutorial.transfer.includeTranslations' | translate"
+        ></pvz-checkbox>
+        <button class="btn btn-secondary" type="button" [disabled]="exporting()" (click)="exportModule()">
+          {{ (exporting() ? 'common.loading' : 'tutorial.transfer.export') | translate }}
+        </button>
+      </section>
+    }
+
     @if (isEdit()) {
       <section class="editor-translations">
         <h2>{{ 'tutorial.translations.panelTitle' | translate }}</h2>

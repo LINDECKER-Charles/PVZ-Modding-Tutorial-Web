@@ -1,0 +1,145 @@
+<section class="import">
+  <nav class="import-breadcrumb">
+    <a [routerLink]="'/tutorial' | locLink">{{ 'tutorial.transfer.backToCurriculum' | translate }}</a>
+  </nav>
+
+  <h1 class="import-title">{{ 'tutorial.transfer.importTitle' | translate }}</h1>
+
+  @if (!isModder()) {
+    <p class="import-state import-error">{{ 'tutorial.transfer.forbidden' | translate }}</p>
+  } @else {
+    <!-- 1. Sélection du fichier -->
+    <div
+      class="import-drop"
+      [class.is-dragging]="dragging()"
+      (dragover)="onDragOver($event)"
+      (dragleave)="onDragLeave($event)"
+      (drop)="onDrop($event)"
+    >
+      <p class="import-drop-hint">{{ 'tutorial.transfer.dropHint' | translate }}</p>
+      <label class="btn btn-secondary import-file-btn">
+        {{ 'tutorial.transfer.selectFile' | translate }}
+        <input type="file" [accept]="accept" (change)="onFileInput($event)" hidden />
+      </label>
+      @if (file(); as f) {
+        <p class="import-file-name">{{ f.name }}</p>
+      }
+    </div>
+
+    <!-- 2. Prévisualisation -->
+    @if (previewState.loading()) {
+      <p class="import-state">{{ 'common.loading' | translate }}</p>
+    } @else if (previewState.error(); as err) {
+      <p class="import-state import-error">{{ err }}</p>
+    } @else if (preview(); as p) {
+      <section class="import-preview">
+        <h2>{{ 'tutorial.transfer.preview' | translate }}</h2>
+
+        <dl class="import-meta">
+          <div>
+            <dt>{{ 'tutorial.transfer.schemaVersion' | translate }}</dt>
+            <dd>{{ p.schemaVersion }}</dd>
+          </div>
+          <div>
+            <dt>{{ 'tutorial.transfer.mediaDetected' | translate }}</dt>
+            <dd>{{ p.mediaCount }}</dd>
+          </div>
+        </dl>
+
+        @if (!p.compatible) {
+          <p class="import-state import-error">{{ 'tutorial.transfer.incompatible' | translate }}</p>
+        }
+
+        <ul class="import-module-list">
+          @for (m of p.modules; track m.slug) {
+            <li class="import-module">
+              <strong>{{ m.title }}</strong>
+              <span class="import-module-meta">
+                {{ nativeName(m.language) }} ·
+                {{ 'tutorial.transfer.lessonCount' | translate:{ count: m.lessonCount } }}
+              </span>
+            </li>
+          }
+        </ul>
+
+        <!-- 3. Mode + confirmation (seulement si compatible) -->
+        @if (p.compatible) {
+          <fieldset class="import-mode">
+            <legend>{{ 'tutorial.transfer.mode' | translate }}</legend>
+            <label class="import-radio">
+              <input type="radio" name="mode" value="upsert"
+                     [checked]="mode() === 'upsert'" (change)="mode.set('upsert')" />
+              <span>{{ 'tutorial.transfer.modeUpsert' | translate }}</span>
+            </label>
+            <label class="import-radio">
+              <input type="radio" name="mode" value="create"
+                     [checked]="mode() === 'create'" (change)="mode.set('create')" />
+              <span>{{ 'tutorial.transfer.modeCreate' | translate }}</span>
+            </label>
+          </fieldset>
+
+          @if (importState.error(); as err) {
+            <p class="import-state import-error">{{ err }}</p>
+          }
+
+          @if (!report()) {
+            <div class="import-actions">
+              <button class="btn btn-primary" type="button"
+                      [disabled]="!canImport()" (click)="confirmImport()">
+                {{ (importState.loading() ? 'common.loading' : 'tutorial.transfer.confirmImport') | translate }}
+              </button>
+              <button class="btn btn-ghost" type="button" (click)="reset()">
+                {{ 'common.cancel' | translate }}
+              </button>
+            </div>
+          }
+        }
+      </section>
+    }
+
+    <!-- 4. Rapport d'import -->
+    @if (report(); as r) {
+      <section class="import-report">
+        <h2>{{ 'tutorial.transfer.reportTitle' | translate }}</h2>
+
+        <ul class="import-module-list">
+          @for (m of r.modules; track m.slug) {
+            <li class="import-module">
+              <span class="import-badge import-badge-{{ m.action }}">
+                {{ ('tutorial.transfer.' + m.action) | translate }}
+              </span>
+              <strong>{{ m.slug }}</strong>
+              <span class="import-module-meta">
+                {{ 'tutorial.transfer.lessonsBlocks' | translate:{ lessons: m.lessons, blocks: m.blocks } }}
+              </span>
+            </li>
+          }
+        </ul>
+
+        <p class="import-report-media">
+          {{ 'tutorial.transfer.mediaImported' | translate:{ count: r.mediaImported } }}
+        </p>
+
+        @if (r.warnings.length) {
+          <div class="import-warnings">
+            <h3>{{ 'tutorial.transfer.warnings' | translate }}</h3>
+            <ul>
+              @for (w of r.warnings; track w) {
+                <li>{{ w }}</li>
+              }
+            </ul>
+          </div>
+        }
+
+        <div class="import-actions">
+          <a class="btn btn-primary" [routerLink]="'/tutorial' | locLink">
+            {{ 'tutorial.transfer.backToCurriculum' | translate }}
+          </a>
+          <button class="btn btn-ghost" type="button" (click)="reset()">
+            {{ 'tutorial.transfer.importAnother' | translate }}
+          </button>
+        </div>
+      </section>
+    }
+  }
+</section>

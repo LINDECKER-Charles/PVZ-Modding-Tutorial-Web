@@ -33,7 +33,7 @@ Refacto terminé
 | 03 | Messagerie entre utilisateurs | Feature | 04 | [fiche](./feature/03-messagerie.md) | ☑ |
 | 05 | Rôle modérateur | Feature | 04 | [fiche](./feature/05-role-moderateur.md) | ☑ |
 | 06 | Tutoriels multilingues | Feature | Refacto | [fiche](./feature/06-tutoriels-multilingues.md) | ☑ |
-| 14 | Export / Import Module JSON | Feature | 01, 06 | [fiche](./feature/14-export-import-module-json.md) | ☐ |
+| 14 | Export / Import Module JSON | Feature | 01, 06 | [fiche](./feature/14-export-import-module-json.md) | ☑ |
 | 07 | Page mentions légales | Pré-prod | — | [fiche](./feature/07-preprod-mentions-legales.md) | ☐ |
 | 08 | Sharp assets statiques | Pré-prod | 02 | [fiche](./feature/08-preprod-sharp-assets-statiques.md) | ☐ |
 | 09 | Mise en place SEO | Pré-prod | 01,02,06,07 | [fiche](./feature/09-preprod-seo.md) | ☐ |

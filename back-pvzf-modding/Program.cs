@@ -173,6 +173,7 @@ builder.Services.AddScoped<IVoteService, VoteService>();
 builder.Services.AddScoped<ICategoryService, CategoryService>();
 
 builder.Services.AddScoped<IModuleService, ModuleService>();
+builder.Services.AddScoped<IModuleTransferService, ModuleTransferService>();
 builder.Services.AddScoped<ILessonService, LessonService>();
 builder.Services.AddScoped<IProgressService, ProgressService>();
 builder.Services.AddScoped<IAdminContentService, AdminContentService>();

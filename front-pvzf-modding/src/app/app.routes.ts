@@ -296,6 +296,15 @@ const localizedRoutes: Routes = [
     ),
   },
   {
+    path: 'tutorial/import',
+    loadComponent: () =>
+      import('./components/tutorial/module-import/module-import').then((m) => m.ModuleImportComponent),
+    canActivate: [isModderGuard],
+    ...seo(`${siteConfig.name} - Importer un module`, 'Importer un module du cursus.', '/tutorial', {
+      indexable: false,
+    }),
+  },
+  {
     path: 'tutorial/module/new',
     loadComponent: () =>
       import('./components/tutorial/module-editor/module-editor').then((m) => m.ModuleEditorComponent),

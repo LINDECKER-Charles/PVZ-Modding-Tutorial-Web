@@ -1,0 +1,242 @@
+.import {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 2rem 1.25rem 4rem;
+}
+
+.import-breadcrumb {
+  margin-bottom: 1rem;
+  font-size: 0.85rem;
+}
+
+.import-breadcrumb a {
+  color: var(--accent, #16a34a);
+  text-decoration: none;
+}
+
+.import-breadcrumb a:hover {
+  text-decoration: underline;
+}
+
+.import-title {
+  margin: 0 0 1.5rem;
+  font-size: clamp(1.5rem, 3vw, 2rem);
+  font-weight: 800;
+}
+
+.import-state {
+  color: var(--text-muted, #6b7280);
+}
+
+.import-error {
+  color: var(--danger, #dc2626);
+  font-weight: 600;
+}
+
+/* --- Zone de dépôt --- */
+.import-drop {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.85rem;
+  padding: 2rem 1.25rem;
+  border: 2px dashed var(--border, #d1d5db);
+  border-radius: 0.75rem;
+  background: var(--surface-sunk, rgba(0, 0, 0, 0.03));
+  text-align: center;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.import-drop.is-dragging {
+  border-color: var(--accent, #16a34a);
+  background: var(--surface-card, #fff);
+}
+
+.import-drop-hint {
+  margin: 0;
+  color: var(--text-muted, #6b7280);
+}
+
+.import-file-btn {
+  position: relative;
+  overflow: hidden;
+}
+
+.import-file-name {
+  margin: 0;
+  font-size: 0.9rem;
+  font-weight: 600;
+  word-break: break-all;
+}
+
+/* --- Prévisualisation & rapport --- */
+.import-preview,
+.import-report {
+  margin-top: 2rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--border, #d1d5db);
+}
+
+.import-preview h2,
+.import-report h2 {
+  margin: 0 0 1rem;
+  font-size: 1.2rem;
+  font-weight: 700;
+}
+
+.import-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.5rem;
+  margin: 0 0 1rem;
+}
+
+.import-meta dt {
+  font-size: 0.8rem;
+  color: var(--text-muted, #6b7280);
+}
+
+.import-meta dd {
+  margin: 0;
+  font-weight: 700;
+}
+
+.import-module-list {
+  list-style: none;
+  margin: 0 0 1rem;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.import-module {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.65rem 0.85rem;
+  border: 1px solid var(--border, #d1d5db);
+  border-radius: 0.55rem;
+  background: var(--surface-card, #fff);
+}
+
+.import-module-meta {
+  font-size: 0.85rem;
+  color: var(--text-muted, #6b7280);
+}
+
+.import-badge {
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  padding: 0.15rem 0.5rem;
+  border-radius: 0.35rem;
+  color: #fff;
+}
+
+.import-badge-created {
+  background: var(--accent, #16a34a);
+}
+
+.import-badge-updated {
+  background: var(--info, #2563eb);
+}
+
+/* --- Mode --- */
+.import-mode {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.25rem;
+  margin: 0 0 1.25rem;
+  padding: 0.85rem 1rem;
+  border: 1px solid var(--border, #d1d5db);
+  border-radius: 0.55rem;
+}
+
+.import-mode legend {
+  font-size: 0.85rem;
+  font-weight: 700;
+  padding: 0 0.4rem;
+}
+
+.import-radio {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  cursor: pointer;
+}
+
+/* --- Warnings --- */
+.import-warnings {
+  margin: 1rem 0;
+  padding: 0.85rem 1rem;
+  border-left: 3px solid var(--warning, #d97706);
+  background: var(--surface-sunk, rgba(217, 119, 6, 0.08));
+  border-radius: 0.35rem;
+}
+
+.import-warnings h3 {
+  margin: 0 0 0.5rem;
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.import-warnings ul {
+  margin: 0;
+  padding-left: 1.2rem;
+  font-size: 0.85rem;
+}
+
+.import-report-media {
+  margin: 0 0 1rem;
+  font-weight: 600;
+}
+
+/* --- Actions / boutons --- */
+.import-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-top: 1rem;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.55rem 1rem;
+  border-radius: 0.55rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  border: 1px solid transparent;
+}
+
+.btn-primary {
+  background: var(--accent, #16a34a);
+  color: #fff;
+}
+
+.btn-secondary {
+  background: var(--surface-card, #fff);
+  border-color: var(--border, #d1d5db);
+  color: inherit;
+}
+
+.btn-ghost {
+  background: transparent;
+  border-color: var(--border, #d1d5db);
+  color: inherit;
+}
+
+.btn-ghost:hover {
+  background: var(--surface-sunk, rgba(0, 0, 0, 0.05));
+}
+
+.btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}

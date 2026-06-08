@@ -242,6 +242,46 @@ export interface TutorialLanguageOption {
   label: string;
 }
 
+// --- Transfert (export / import de module) ---
+
+/** Mode d'import : `upsert` (màj par slug) ou `create` (toujours nouveau). */
+export type ImportMode = 'upsert' | 'create';
+
+/** Entrée de prévisualisation : un module détecté dans l'archive importée. */
+export interface ImportPreviewModule {
+  slug: string;
+  title: string;
+  language: string;
+  lessonCount: number;
+}
+
+/** Résultat de `POST .../import/preview` : inspection sans écriture. */
+export interface ImportPreview {
+  schemaVersion: string;
+  compatible: boolean;
+  modules: ImportPreviewModule[];
+  mediaCount: number;
+}
+
+/** Action appliquée à un module lors de l'import. */
+export type ImportModuleAction = 'created' | 'updated';
+
+/** Ligne du rapport d'import : ce qui a été fait pour un module. */
+export interface ImportReportModule {
+  slug: string;
+  action: ImportModuleAction;
+  lessons: number;
+  blocks: number;
+}
+
+/** Résultat de `POST .../import` : rapport transactionnel de l'import. */
+export interface ImportReport {
+  schemaVersion: string;
+  modules: ImportReportModule[];
+  mediaImported: number;
+  warnings: string[];
+}
+
 export const TUTORIAL_LANGUAGES: readonly TutorialLanguageOption[] = [
   { value: 'fr', label: 'Français' },
   { value: 'en', label: 'English' },
