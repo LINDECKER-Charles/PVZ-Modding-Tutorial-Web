@@ -4,8 +4,8 @@
       <p class="eyebrow">{{ 'admin.users.eyebrow' | translate }}</p>
       <h1 id="users-title">{{ 'admin.users.title' | translate }}</h1>
       <p class="hero-lead">
-        @if (total > 0) {
-          {{ 'admin.users.rangeInfo' | translate:{ from: rangeFrom, to: rangeTo, total: total } }}
+        @if (total() > 0) {
+          {{ 'admin.users.rangeInfo' | translate:{ from: rangeFrom(), to: rangeTo(), total: total() } }}
         } @else {
           {{ 'admin.users.noUsers' | translate }}
         }
@@ -13,7 +13,7 @@
     </div>
     <div class="users-hero-meta">
       <span class="meta-chip">
-        <strong>{{ total }}</strong>
+        <strong>{{ total() }}</strong>
         <small>{{ 'admin.users.totalLabel' | translate }}</small>
       </span>
     </div>
@@ -62,8 +62,8 @@
         <span class="page-size-label">{{ 'admin.users.perPage' | translate }}</span>
         <select
           class="input-admin select-admin"
-          [(ngModel)]="pageSize"
-          (ngModelChange)="onPageSizeChange()"
+          [ngModel]="pageSize()"
+          (ngModelChange)="pageSize.set($event); onPageSizeChange()"
         >
           @for (size of pageSizeOptions; track size) {
             <option [ngValue]="size">{{ size }}</option>
@@ -72,18 +72,18 @@
       </label>
     </div>
 
-    @if (error) {
-      <div class="state-alert state-alert-danger" role="alert">{{ error }}</div>
+    @if (error()) {
+      <div class="state-alert state-alert-danger" role="alert">{{ error() }}</div>
     }
 
-    @if (loading) {
+    @if (loading()) {
       <div class="state-alert" aria-live="polite">
         <span class="spinner" aria-hidden="true"></span>
         {{ 'admin.users.loading' | translate }}
       </div>
     }
 
-    @if (!loading && users.length) {
+    @if (!loading() && users().length) {
       <div class="desktop-table" role="table" [attr.aria-label]="'admin.users.tableAriaLabel' | translate">
         <article class="row row-head" role="row">
           <span role="columnheader">{{ 'admin.users.colUser' | translate }}</span>
@@ -92,7 +92,7 @@
           <span role="columnheader">{{ 'admin.users.colStatus' | translate }}</span>
           <span role="columnheader"></span>
         </article>
-        @for (u of users; track u.email) {
+        @for (u of users(); track u.email) {
           <article class="row" role="row">
             <span class="row-name" role="cell">{{ u.username }}</span>
             <span class="row-email break-all" role="cell">{{ u.email }}</span>
@@ -116,7 +116,7 @@
       </div>
 
       <div class="mobile-cards">
-        @for (u of users; track u.email) {
+        @for (u of users(); track u.email) {
           <article class="user-card">
             <div class="user-card-head">
               <p class="user-card-name">{{ u.username }}</p>
@@ -140,25 +140,25 @@
         <button
           type="button"
           class="btn-secondary btn-compact"
-          [disabled]="page === 1 || loading"
+          [disabled]="page() === 1 || loading()"
           (click)="first()"
           [attr.aria-label]="'admin.users.firstPage' | translate"
         >«</button>
         <button
           type="button"
           class="btn-secondary btn-compact"
-          [disabled]="page === 1 || loading"
+          [disabled]="page() === 1 || loading()"
           (click)="previous()"
           [attr.aria-label]="'admin.users.previousPage' | translate"
         >‹</button>
 
-        @for (p of pageNumbers; track p) {
+        @for (p of pageNumbers(); track p) {
           <button
             type="button"
             class="btn-secondary btn-compact page-number"
-            [class.is-active]="p === page"
-            [attr.aria-current]="p === page ? 'page' : null"
-            [disabled]="loading"
+            [class.is-active]="p === page()"
+            [attr.aria-current]="p === page() ? 'page' : null"
+            [disabled]="loading()"
             (click)="goToPage(p)"
           >{{ p }}</button>
         }
@@ -166,23 +166,23 @@
         <button
           type="button"
           class="btn-secondary btn-compact"
-          [disabled]="page === totalPages || loading"
+          [disabled]="page() === totalPages() || loading()"
           (click)="next()"
           [attr.aria-label]="'admin.users.nextPage' | translate"
         >›</button>
         <button
           type="button"
           class="btn-secondary btn-compact"
-          [disabled]="page === totalPages || loading"
+          [disabled]="page() === totalPages() || loading()"
           (click)="last()"
           [attr.aria-label]="'admin.users.lastPage' | translate"
         >»</button>
 
-        <span class="pagination-info">{{ 'admin.users.pageInfo' | translate:{ page: page, total: totalPages } }}</span>
+        <span class="pagination-info">{{ 'admin.users.pageInfo' | translate:{ page: page(), total: totalPages() } }}</span>
       </nav>
     }
 
-    @if (!loading && users.length === 0) {
+    @if (!loading() && users().length === 0) {
       <div class="empty-state">
         <p class="empty-title">{{ 'admin.users.emptyTitle' | translate }}</p>
         <p class="empty-hint">{{ 'admin.users.emptyHint' | translate }}</p>

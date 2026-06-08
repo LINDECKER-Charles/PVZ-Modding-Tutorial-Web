@@ -1,4 +1,4 @@
-import { Component, computed, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { TranslateModule } from '@ngx-translate/core';
 
 import { LanguageService } from '../../../services/core/language';
@@ -10,6 +10,7 @@ import { LanguageDto, NATIVE_NAMES, SUPPORTED_LANGUAGES } from '../../../models/
   imports: [TranslateModule],
   templateUrl: './language-switcher.component.html',
   styleUrl: './language-switcher.component.css',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class LanguageSwitcherComponent {
 

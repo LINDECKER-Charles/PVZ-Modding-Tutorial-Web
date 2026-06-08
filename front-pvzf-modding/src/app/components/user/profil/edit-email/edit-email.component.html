@@ -1,74 +1,60 @@
-<main class="action-shell" appReveal="stagger">
-  <a [routerLink]="'/profil' | locLink" class="action-back">
-    <span aria-hidden="true">←</span>
-    {{ 'profile.editEmail.backToProfile' | translate }}
-  </a>
+<app-form-action
+  backLink="/profil"
+  backLabelKey="profile.editEmail.backToProfile"
+  eyebrowKey="profile.editEmail.eyebrow"
+  titleKey="profile.editEmail.title"
+  leadKey="profile.editEmail.lead"
+  titleId="email-change-title"
+  [error]="state.error()"
+  [success]="state.success()"
+>
+  <form (ngSubmit)="submit()" #emailForm="ngForm" class="action-form">
+    <div class="action-field">
+      <label for="email">{{ 'profile.editEmail.fieldLabel' | translate }}</label>
+      <input
+        type="email"
+        id="email"
+        name="email"
+        [(ngModel)]="newEmail"
+        (ngModelChange)="checkEmailAvailability()"
+        required
+        [placeholder]="'profile.editEmail.fieldPlaceholder' | translate"
+        class="input-field"
+        autocomplete="email"
+      />
 
-  <header class="action-hero">
-    <p class="eyebrow">{{ 'profile.editEmail.eyebrow' | translate }}</p>
-    <h1 id="email-change-title">{{ 'profile.editEmail.title' | translate }}</h1>
-    <p class="action-lead">
-      {{ 'profile.editEmail.lead' | translate }}
-    </p>
-  </header>
-
-  <section class="action-card" aria-labelledby="email-change-title">
-    @if (error) {
-      <div class="action-alert action-alert-danger" role="alert">{{ error }}</div>
-    }
-
-    @if (success) {
-      <div class="action-alert action-alert-success" role="status">{{ success }}</div>
-    }
-
-    <form (ngSubmit)="submit()" #emailForm="ngForm" class="action-form">
-      <div class="action-field">
-        <label for="email">{{ 'profile.editEmail.fieldLabel' | translate }}</label>
-        <input
-          type="email"
-          id="email"
-          name="email"
-          [(ngModel)]="newEmail"
-          (ngModelChange)="checkEmailAvailability()"
-          required
-          [placeholder]="'profile.editEmail.fieldPlaceholder' | translate"
-          class="input-field"
-          autocomplete="email"
-        />
-
-        @if (newEmail && !error && !submitted) {
-          @if (checking) {
-            <span class="field-status field-status-muted">
-              <span class="dot" aria-hidden="true"></span>
-              {{ 'profile.editEmail.checking' | translate }}
-            </span>
-          } @else if (emailTaken) {
-            <span class="field-status field-status-danger">
-              <span class="dot" aria-hidden="true"></span>
-              {{ 'profile.editEmail.emailTaken' | translate }}
-            </span>
-          } @else {
-            <span class="field-status field-status-success">
-              <span class="dot" aria-hidden="true"></span>
-              {{ 'profile.editEmail.emailAvailable' | translate }}
-            </span>
-          }
+      @if (newEmail && !state.error() && !submitted()) {
+        @if (checking()) {
+          <span class="field-status field-status-muted">
+            <span class="dot" aria-hidden="true"></span>
+            {{ 'profile.editEmail.checking' | translate }}
+          </span>
+        } @else if (emailTaken()) {
+          <span class="field-status field-status-danger">
+            <span class="dot" aria-hidden="true"></span>
+            {{ 'profile.editEmail.emailTaken' | translate }}
+          </span>
+        } @else {
+          <span class="field-status field-status-success">
+            <span class="dot" aria-hidden="true"></span>
+            {{ 'profile.editEmail.emailAvailable' | translate }}
+          </span>
         }
-      </div>
+      }
+    </div>
 
-      <div class="action-buttons">
-        <a [routerLink]="'/profil' | locLink" class="btn-secondary">{{ 'common.cancel' | translate }}</a>
-        <button
-          type="submit"
-          [disabled]="emailForm.invalid || emailTaken || checking || isLoading || submitted"
-          class="btn-primary"
-        >
-          {{ 'profile.editEmail.submit' | translate }}
-          @if (isLoading) {
-            <span class="action-spinner" aria-hidden="true"></span>
-          }
-        </button>
-      </div>
-    </form>
-  </section>
-</main>
+    <div class="action-buttons">
+      <a [routerLink]="'/profil' | locLink" class="btn-secondary">{{ 'common.cancel' | translate }}</a>
+      <button
+        type="submit"
+        [disabled]="emailForm.invalid || emailTaken() || checking() || state.loading() || submitted()"
+        class="btn-primary"
+      >
+        {{ 'profile.editEmail.submit' | translate }}
+        @if (state.loading()) {
+          <span class="action-spinner" aria-hidden="true"></span>
+        }
+      </button>
+    </div>
+  </form>
+</app-form-action>

@@ -4,7 +4,7 @@
       <p class="eyebrow">{{ 'admin.auditLogs.eyebrow' | translate }}</p>
       <h1 id="logs-title">{{ 'admin.auditLogs.title' | translate }}</h1>
       <p class="hero-lead">
-        {{ 'admin.auditLogs.entriesLoaded' | translate:{ count: entries.length } }}{{ hasMore ? (' — ' + ('admin.auditLogs.moreAvailable' | translate)) : '' }}
+        {{ 'admin.auditLogs.entriesLoaded' | translate:{ count: entries().length } }}{{ hasMore() ? (' — ' + ('admin.auditLogs.moreAvailable' | translate)) : '' }}
       </p>
     </div>
     <div class="logs-hero-meta">
@@ -106,18 +106,18 @@
       </div>
     </div>
 
-    @if (error) {
-      <div class="state-alert state-alert-danger" role="alert">{{ error }}</div>
+    @if (error()) {
+      <div class="state-alert state-alert-danger" role="alert">{{ error() }}</div>
     }
 
-    @if (loading) {
+    @if (loading()) {
       <div class="state-alert" aria-live="polite">
         <span class="spinner" aria-hidden="true"></span>
         {{ 'admin.auditLogs.loading' | translate }}
       </div>
     }
 
-    @if (!loading && entries.length) {
+    @if (!loading() && entries().length) {
       <div class="desktop-table" role="table" [attr.aria-label]="'admin.auditLogs.tableAriaLabel' | translate">
         <article class="row row-head" role="row">
           <span role="columnheader">{{ 'admin.auditLogs.colTimestamp' | translate }}</span>
@@ -128,7 +128,7 @@
           <span role="columnheader">{{ 'admin.auditLogs.colStatus' | translate }}</span>
           <span role="columnheader">{{ 'admin.auditLogs.colIp' | translate }}</span>
         </article>
-        @for (e of entries; track $index) {
+        @for (e of entries(); track $index) {
           <article class="row" role="row">
             <span class="row-ts" role="cell">{{ e.ts | date:'yyyy-MM-dd HH:mm:ss' : 'UTC' }}</span>
             <span class="row-action" role="cell">{{ e.action }}</span>
@@ -150,7 +150,7 @@
       </div>
 
       <div class="mobile-cards">
-        @for (e of entries; track $index) {
+        @for (e of entries(); track $index) {
           <article class="log-card">
             <div class="log-card-head">
               <span class="row-action">{{ e.action }}</span>
@@ -176,7 +176,7 @@
 
     }
 
-    @if (!loading && (entries.length || pageIndex > 0)) {
+    @if (!loading() && (entries().length || pageIndex > 0)) {
       <div class="pagination">
         <label class="page-size">
           <span class="field-label">{{ 'admin.auditLogs.perPage' | translate }}</span>
@@ -195,7 +195,7 @@
           <button
             class="btn-secondary btn-compact"
             type="button"
-            [disabled]="pageIndex === 0 || loading"
+            [disabled]="pageIndex === 0 || loading()"
             (click)="previousPage()"
           >
             ← {{ 'admin.auditLogs.previous' | translate }}
@@ -204,7 +204,7 @@
           <button
             class="btn-secondary btn-compact"
             type="button"
-            [disabled]="!hasMore || loading"
+            [disabled]="!hasMore() || loading()"
             (click)="nextPage()"
           >
             {{ 'admin.auditLogs.next' | translate }} →
@@ -213,7 +213,7 @@
       </div>
     }
 
-    @if (!loading && !entries.length && pageIndex === 0) {
+    @if (!loading() && !entries().length && pageIndex === 0) {
       <div class="empty-state">
         <p class="empty-title">{{ 'admin.auditLogs.emptyTitle' | translate }}</p>
         <p class="empty-hint">{{ 'admin.auditLogs.emptyHint' | translate }}</p>

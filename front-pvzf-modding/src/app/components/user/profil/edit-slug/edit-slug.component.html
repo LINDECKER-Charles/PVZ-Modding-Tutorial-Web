@@ -1,79 +1,63 @@
-<main class="action-shell" appReveal="stagger">
-  <a [routerLink]="'/profil' | locLink" class="action-back">
-    <span aria-hidden="true">←</span>
-    {{ 'profile.editSlug.backToProfile' | translate }}
-  </a>
+<app-form-action
+  backLink="/profil"
+  backLabelKey="profile.editSlug.backToProfile"
+  eyebrowKey="profile.editSlug.eyebrow"
+  titleKey="profile.editSlug.title"
+  leadKey="profile.editSlug.lead"
+  titleId="edit-slug-title"
+  [error]="state.error()"
+  [success]="state.success()"
+>
+  @if (nextAllowedAt() && !isAdmin()) {
+    <div class="action-alert action-alert-warning" role="status">
+      {{ 'profile.editSlug.nextChangeAt' | translate:{ date: (nextAllowedAt() | date:'dd/MM/yyyy HH:mm') } }}
+    </div>
+  }
 
-  <header class="action-hero">
-    <p class="eyebrow">{{ 'profile.editSlug.eyebrow' | translate }}</p>
-    <h1 id="edit-slug-title">{{ 'profile.editSlug.title' | translate }}</h1>
-    <p class="action-lead">
-      {{ 'profile.editSlug.lead' | translate }}
-    </p>
-  </header>
+  @if (isAdmin()) {
+    <div class="action-alert action-alert-success" role="status">
+      {{ 'profile.editSlug.adminNoDelay' | translate }}
+    </div>
+  }
 
-  <section class="action-card" aria-labelledby="edit-slug-title">
-    @if (error) {
-      <div class="action-alert action-alert-danger" role="alert">{{ error }}</div>
-    }
+  <p class="action-current">
+    {{ 'profile.editSlug.currentSlug' | translate }} <strong>#{{ currentSlug() }}</strong>
+  </p>
 
-    @if (success) {
-      <div class="action-alert action-alert-success" role="status">
-        {{ success }}
-      </div>
-    }
+  <form (ngSubmit)="updateSlug()" #slugForm="ngForm" class="action-form">
+    <div class="action-field">
+      <label for="newSlug">{{ 'profile.editSlug.labelNewSlug' | translate }}</label>
+      <input
+        type="text"
+        id="newSlug"
+        name="newSlug"
+        [ngModel]="newSlug"
+        (ngModelChange)="onSlugInput($event)"
+        required
+        minlength="3"
+        maxlength="30"
+        [placeholder]="'profile.editSlug.placeholder' | translate"
+        class="input-field"
+        autocomplete="off"
+        spellcheck="false"
+      />
+      <small class="action-field-hint">
+        {{ 'profile.editSlug.hint' | translate }}
+      </small>
+    </div>
 
-    @if (nextAllowedAt && !isAdmin) {
-      <div class="action-alert action-alert-warning" role="status">
-        {{ 'profile.editSlug.nextChangeAt' | translate:{ date: (nextAllowedAt | date:'dd/MM/yyyy HH:mm') } }}
-      </div>
-    }
-
-    @if (isAdmin) {
-      <div class="action-alert action-alert-success" role="status">
-        {{ 'profile.editSlug.adminNoDelay' | translate }}
-      </div>
-    }
-
-    <p class="action-current">
-      {{ 'profile.editSlug.currentSlug' | translate }} <strong>#{{ currentSlug }}</strong>
-    </p>
-
-    <form (ngSubmit)="updateSlug()" #slugForm="ngForm" class="action-form">
-      <div class="action-field">
-        <label for="newSlug">{{ 'profile.editSlug.labelNewSlug' | translate }}</label>
-        <input
-          type="text"
-          id="newSlug"
-          name="newSlug"
-          [ngModel]="newSlug"
-          (ngModelChange)="onSlugInput($event)"
-          required
-          minlength="3"
-          maxlength="30"
-          [placeholder]="'profile.editSlug.placeholder' | translate"
-          class="input-field"
-          autocomplete="off"
-          spellcheck="false"
-        />
-        <small class="action-field-hint">
-          {{ 'profile.editSlug.hint' | translate }}
-        </small>
-      </div>
-
-      <div class="action-buttons">
-        <a [routerLink]="'/profil' | locLink" class="btn-secondary">{{ 'common.cancel' | translate }}</a>
-        <button
-          type="submit"
-          [disabled]="slugForm.invalid || isLoading || (!!nextAllowedAt && !isAdmin)"
-          class="btn-primary"
-        >
-          {{ 'profile.editSlug.submitBtn' | translate }}
-          @if (isLoading) {
-            <span class="action-spinner" aria-hidden="true"></span>
-          }
-        </button>
-      </div>
-    </form>
-  </section>
-</main>
+    <div class="action-buttons">
+      <a [routerLink]="'/profil' | locLink" class="btn-secondary">{{ 'common.cancel' | translate }}</a>
+      <button
+        type="submit"
+        [disabled]="slugForm.invalid || state.loading() || (!!nextAllowedAt() && !isAdmin())"
+        class="btn-primary"
+      >
+        {{ 'profile.editSlug.submitBtn' | translate }}
+        @if (state.loading()) {
+          <span class="action-spinner" aria-hidden="true"></span>
+        }
+      </button>
+    </div>
+  </form>
+</app-form-action>

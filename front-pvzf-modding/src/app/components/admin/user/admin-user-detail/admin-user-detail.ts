@@ -1,5 +1,6 @@
-import {Component, OnInit, inject} from '@angular/core';
-import {CommonModule} from '@angular/common';
+import {ChangeDetectionStrategy, Component, DestroyRef, OnInit, PLATFORM_ID, computed, inject, signal} from '@angular/core';
+import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
+import {CommonModule, isPlatformBrowser} from '@angular/common';
 import {ActivatedRoute, Router, RouterModule} from '@angular/router';
 import {HttpErrorResponse} from '@angular/common/http';
 import {catchError, of} from 'rxjs';
@@ -20,85 +21,116 @@ import { LocLinkPipe } from '../../../../pipes/loc-link.pipe';
   standalone: true,
   imports: [CommonModule, RouterModule, TranslateModule, RevealDirective,  LocLinkPipe],
   templateUrl: './admin-user-detail.html',
-  styleUrl: './admin-user-detail.css'
+  styleUrl: './admin-user-detail.css',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AdminUserDetail implements OnInit {
-  public loading = true;
-  public error = '';
+  public readonly loading = signal(true);
+  public readonly error = signal('');
 
-  public user: UserModel | null = null;
-  public userImage: string | null = null;
+  public readonly user = signal<UserModel | null>(null);
+  public readonly userImage = signal<string | null>(null);
 
-  public recentActions: AuditLogEntry[] = [];
-  public logsLoading = false;
-  public logsError: string | null = null;
+  public readonly recentActions = signal<AuditLogEntry[]>([]);
+  public readonly logsLoading = signal(false);
+  public readonly logsError = signal<string | null>(null);
 
   private readonly recentActionsLimit = 20;
 
   // ===== Onglet "Messages" (contenu utilisateur) =====
-  public activeTab: 'details' | 'content' = 'details';
+  public readonly activeTab = signal<'details' | 'content'>('details');
 
-  public content: UserContentItem[] = [];
-  public contentTotal = 0;
-  public contentPage = 1;
+  public readonly content = signal<UserContentItem[]>([]);
+  public readonly contentTotal = signal(0);
+  public readonly contentPage = signal(1);
   public readonly contentPageSize = 20;
-  public contentLoading = false;
-  public contentError: string | null = null;
-  public contentLoaded = false;
+  public readonly contentLoading = signal(false);
+  public readonly contentError = signal<string | null>(null);
+  public readonly contentLoaded = signal(false);
 
   /** Clé `${type}:${id}` de l'item en attente de confirmation de suppression. */
-  public pendingDeleteKey: string | null = null;
+  public readonly pendingDeleteKey = signal<string | null>(null);
   /** Clé `${type}:${id}` de l'item en cours de suppression (requête en vol). */
-  public deletingKey: string | null = null;
+  public readonly deletingKey = signal<string | null>(null);
 
+  private readonly platformId = inject(PLATFORM_ID);
   private readonly adminRequest = inject(AdminRequest);
   private readonly authService = inject(AuthService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly language = inject(LanguageService);
   private readonly translate = inject(TranslateService);
+  private readonly destroyRef = inject(DestroyRef);
+
+  /** True when the current admin outranks the displayed user. */
+  public readonly canModerate = computed(() => {
+    const target = this.user();
+    return !!target && canActOn(this.authService.getUser()?.role, target.role);
+  });
+
+  public readonly isTargetAdmin = computed(() => this.user()?.role === Roles.Admin);
+  public readonly isTargetUser = computed(() => this.user()?.role === Roles.User);
+  public readonly isTargetModder = computed(() => this.user()?.role === Roles.Modder);
+
+  public readonly contentTotalPages = computed(() =>
+    Math.max(1, Math.ceil(this.contentTotal() / this.contentPageSize))
+  );
+
+  public readonly contentRangeFrom = computed(() =>
+    this.contentTotal() === 0 ? 0 : (this.contentPage() - 1) * this.contentPageSize + 1
+  );
+
+  public readonly contentRangeTo = computed(() =>
+    Math.min(this.contentPage() * this.contentPageSize, this.contentTotal())
+  );
 
   public ngOnInit(): void {
+    // Aligné sur admin-users / profil : aucune requête HTTP ni
+    // URL.createObjectURL (indisponible côté serveur) pendant le SSR.
+    if (!isPlatformBrowser(this.platformId)) return;
+
     const email = this.route.snapshot.paramMap.get('email');
     if (!email) {
-      this.error = this.translate.instant('admin.userDetail.errorEmailNotFound');
-      this.loading = false;
+      this.error.set(this.translate.instant('admin.userDetail.errorEmailNotFound'));
+      this.loading.set(false);
       return;
     }
 
     this.adminRequest.getUser(email)
-      .pipe(finalize(() => this.loading = false))
+      .pipe(finalize(() => this.loading.set(false)), takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (user) => {
-          this.user = user;
+          this.user.set(user);
           if (user.id != null) this.loadRecentActions(user.id);
         },
         error: (err: HttpErrorResponse) => {
-          this.error = this.extractError(err, this.translate.instant('admin.userDetail.errorLoadProfile'));
+          this.error.set(this.extractError(err, this.translate.instant('admin.userDetail.errorLoadProfile')));
         }
       });
 
-    this.adminRequest.getUserPdp(email).pipe(catchError(() => of(null))).subscribe({
-      next: (blob) => {
-        if (blob) {
-          this.userImage = URL.createObjectURL(blob);
+    this.adminRequest.getUserPdp(email)
+      .pipe(catchError(() => of(null)), takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (blob) => {
+          if (blob) {
+            this.userImage.set(URL.createObjectURL(blob));
+          }
         }
-      }
-    });
+      });
   }
 
   private loadRecentActions(userId: number): void {
-    this.logsLoading = true;
-    this.logsError = null;
+    this.logsLoading.set(true);
+    this.logsError.set(null);
 
     this.adminRequest.getAuditLogs({ userId, limit: this.recentActionsLimit })
-      .pipe(finalize(() => this.logsLoading = false))
+      .pipe(finalize(() => this.logsLoading.set(false)), takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (page) => {
-          this.recentActions = page.entries;
+          this.recentActions.set(page.entries);
         },
         error: () => {
-          this.logsError = this.translate.instant('admin.userDetail.errorLoadLogs');
+          this.logsError.set(this.translate.instant('admin.userDetail.errorLoadLogs'));
         }
       });
   }
@@ -110,97 +142,75 @@ export class AdminUserDetail implements OnInit {
     return '';
   }
 
-  /** True when the current admin outranks the displayed user. */
-  public get canModerate(): boolean {
-    return !!this.user && canActOn(this.authService.getUser()?.role, this.user.role);
-  }
-
-  public get isTargetAdmin(): boolean {
-    return this.user?.role === Roles.Admin;
-  }
-
-  public get isTargetUser(): boolean {
-    return this.user?.role === Roles.User;
-  }
-
-  public get isTargetModder(): boolean {
-    return this.user?.role === Roles.Modder;
-  }
-
   /**
    * Mirrors the back-end PatchUserRole guards: the actor must strictly outrank
    * both the target's current role (canModerate) and the role being granted.
    */
   public canGrantRole(role: Role): boolean {
-    return this.canModerate && rank(this.authService.getUser()?.role) > rank(role);
+    return this.canModerate() && rank(this.authService.getUser()?.role) > rank(role);
   }
 
   public banUnban(ban = true): void {
-    if (!this.user || !this.canModerate) return;
+    const target = this.user();
+    if (!target || !this.canModerate()) return;
 
-    this.adminRequest.banUser(this.user.email, ban).subscribe({
-      next: () => {
-        if (this.user) {
-          this.user.role = ban ? Roles.Banned : Roles.User;
+    this.adminRequest.banUser(target.email, ban)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: () => {
+          this.user.update((u) => u ? { ...u, role: ban ? Roles.Banned : Roles.User } : u);
+        },
+        error: (err: HttpErrorResponse) => {
+          this.error.set(this.extractError(err, this.translate.instant('admin.userDetail.errorBanStatus')));
         }
-      },
-      error: (err: HttpErrorResponse) => {
-        this.error = this.extractError(err, this.translate.instant('admin.userDetail.errorBanStatus'));
-      }
-    });
+      });
   }
 
   public changeRole(role: Role): void {
-    if (!this.user || role === Roles.SuperAdmin) return;
+    const target = this.user();
+    if (!target || role === Roles.SuperAdmin) return;
     if (!this.canGrantRole(role)) return;
 
-    const confirmed = confirm(this.translate.instant('admin.userDetail.confirmChangeRole', { role, email: this.user.email }));
+    const confirmed = confirm(this.translate.instant('admin.userDetail.confirmChangeRole', { role, email: target.email }));
     if (!confirmed) return;
 
-    this.adminRequest.updateUserRole(this.user.email, role).subscribe({
-      next: (res) => {
-        if (this.user) this.user.role = res.role;
-      },
-      error: (err: HttpErrorResponse) => {
-        this.error = this.extractError(err, this.translate.instant('admin.userDetail.errorChangeRole'));
-      }
-    });
+    this.adminRequest.updateUserRole(target.email, role)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (res) => {
+          this.user.update((u) => u ? { ...u, role: res.role } : u);
+        },
+        error: (err: HttpErrorResponse) => {
+          this.error.set(this.extractError(err, this.translate.instant('admin.userDetail.errorChangeRole')));
+        }
+      });
   }
 
   public delete(): void {
-    if (!this.user || !this.canModerate) return;
+    const target = this.user();
+    if (!target || !this.canModerate()) return;
 
-    const confirmed = confirm(this.translate.instant('admin.userDetail.confirmDelete', { email: this.user.email }));
+    const confirmed = confirm(this.translate.instant('admin.userDetail.confirmDelete', { email: target.email }));
     if (!confirmed) return;
 
-    this.adminRequest.deleteUser(this.user.email).subscribe({
-      next: () => this.router.navigate(['/', this.language.current(), 'admin', 'users']),
-      error: (err: HttpErrorResponse) => {
-        this.error = this.extractError(err, this.translate.instant('admin.userDetail.errorDelete'));
-      }
-    });
+    this.adminRequest.deleteUser(target.email)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: () => this.router.navigate(['/', this.language.current(), 'admin', 'users']),
+        error: (err: HttpErrorResponse) => {
+          this.error.set(this.extractError(err, this.translate.instant('admin.userDetail.errorDelete')));
+        }
+      });
   }
 
   // ===== Onglet Messages =====
 
   public selectTab(tab: 'details' | 'content'): void {
-    if (this.activeTab === tab) return;
-    this.activeTab = tab;
-    if (tab === 'content' && !this.contentLoaded && this.user?.id != null) {
+    if (this.activeTab() === tab) return;
+    this.activeTab.set(tab);
+    if (tab === 'content' && !this.contentLoaded() && this.user()?.id != null) {
       this.loadContent(1);
     }
-  }
-
-  public get contentTotalPages(): number {
-    return Math.max(1, Math.ceil(this.contentTotal / this.contentPageSize));
-  }
-
-  public get contentRangeFrom(): number {
-    return this.contentTotal === 0 ? 0 : (this.contentPage - 1) * this.contentPageSize + 1;
-  }
-
-  public get contentRangeTo(): number {
-    return Math.min(this.contentPage * this.contentPageSize, this.contentTotal);
   }
 
   public itemKey(item: UserContentItem): string {
@@ -216,60 +226,65 @@ export class AdminUserDetail implements OnInit {
   }
 
   public goToContentPage(target: number): void {
-    const bounded = Math.min(Math.max(1, target), this.contentTotalPages);
-    if (bounded === this.contentPage && this.contentLoaded) return;
+    const bounded = Math.min(Math.max(1, target), this.contentTotalPages());
+    if (bounded === this.contentPage() && this.contentLoaded()) return;
     this.loadContent(bounded);
   }
 
-  public previousContent(): void { this.goToContentPage(this.contentPage - 1); }
-  public nextContent(): void { this.goToContentPage(this.contentPage + 1); }
+  public previousContent(): void { this.goToContentPage(this.contentPage() - 1); }
+  public nextContent(): void { this.goToContentPage(this.contentPage() + 1); }
 
   public requestDelete(item: UserContentItem): void {
-    if (item.isDeleted || !this.canModerate) return;
-    this.pendingDeleteKey = this.itemKey(item);
+    if (item.isDeleted || !this.canModerate()) return;
+    this.pendingDeleteKey.set(this.itemKey(item));
   }
 
   public cancelDelete(): void {
-    this.pendingDeleteKey = null;
+    this.pendingDeleteKey.set(null);
   }
 
   public confirmDelete(item: UserContentItem): void {
-    if (item.isDeleted || !this.canModerate) return;
+    if (item.isDeleted || !this.canModerate()) return;
     const key = this.itemKey(item);
-    this.deletingKey = key;
-    this.contentError = null;
+    this.deletingKey.set(key);
+    this.contentError.set(null);
 
     this.adminRequest.deleteContent(item.type, item.id)
       .pipe(finalize(() => {
-        this.deletingKey = null;
-        this.pendingDeleteKey = null;
-      }))
+        this.deletingKey.set(null);
+        this.pendingDeleteKey.set(null);
+      }), takeUntilDestroyed(this.destroyRef))
       .subscribe({
-        next: () => { item.isDeleted = true; },
+        next: () => {
+          this.content.update((items) =>
+            items.map((i) => i === item ? { ...i, isDeleted: true } : i)
+          );
+        },
         error: (err: HttpErrorResponse) => {
-          this.contentError = this.extractError(err, this.translate.instant('admin.userContent.deleteError'));
+          this.contentError.set(this.extractError(err, this.translate.instant('admin.userContent.deleteError')));
         }
       });
   }
 
   private loadContent(page: number): void {
-    if (this.user?.id == null) return;
-    this.contentLoading = true;
-    this.contentError = null;
-    this.contentPage = page;
+    const userId = this.user()?.id;
+    if (userId == null) return;
+    this.contentLoading.set(true);
+    this.contentError.set(null);
+    this.contentPage.set(page);
 
-    this.adminRequest.getUserContent(this.user.id, page, this.contentPageSize)
+    this.adminRequest.getUserContent(userId, page, this.contentPageSize)
       .pipe(finalize(() => {
-        this.contentLoading = false;
-        this.contentLoaded = true;
-      }))
+        this.contentLoading.set(false);
+        this.contentLoaded.set(true);
+      }), takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (res) => {
-          this.content = res.items;
-          this.contentTotal = res.total;
+          this.content.set(res.items);
+          this.contentTotal.set(res.total);
         },
         error: () => {
-          this.contentError = this.translate.instant('admin.userContent.loadError');
+          this.contentError.set(this.translate.instant('admin.userContent.loadError'));
         }
       });
   }

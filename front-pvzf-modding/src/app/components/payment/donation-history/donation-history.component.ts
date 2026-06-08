@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { RouterModule } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
@@ -16,6 +16,7 @@ import { LocLinkPipe } from '../../../pipes/loc-link.pipe';
   imports: [CommonModule, RouterModule, RevealDirective, TranslateModule,  LocLinkPipe],
   templateUrl: './donation-history.component.html',
   styleUrl: './donation-history.component.css',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class DonationHistoryComponent {
   public donations = signal<DonationSummary[]>([]);
@@ -49,8 +50,8 @@ export class DonationHistoryComponent {
     this.loading.set(true);
     this.error.set(null);
     try {
-      const donations = await firstValueFrom(this.donationService.getMyDonations());
-      this.donations.set(donations);
+      const page = await firstValueFrom(this.donationService.getMyDonations());
+      this.donations.set(page.items);
     } catch {
       this.error.set(this.translate.instant('payment.history.loadError'));
     } finally {

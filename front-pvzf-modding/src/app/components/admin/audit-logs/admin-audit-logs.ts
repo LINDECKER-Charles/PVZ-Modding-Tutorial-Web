@@ -1,4 +1,5 @@
-import {Component, inject, OnInit, PLATFORM_ID} from '@angular/core';
+import {ChangeDetectionStrategy, Component, DestroyRef, inject, OnInit, PLATFORM_ID, signal} from '@angular/core';
+import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
 import {CommonModule, isPlatformBrowser} from '@angular/common';
 import {ActivatedRoute, RouterModule} from '@angular/router';
 import {FormsModule} from '@angular/forms';
@@ -17,15 +18,16 @@ type HttpMethod = 'POST' | 'PUT' | 'PATCH' | 'DELETE';
   imports: [CommonModule, RouterModule, FormsModule, TranslateModule, RevealDirective],
   templateUrl: './admin-audit-logs.html',
   styleUrl: './admin-audit-logs.css',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AdminAuditLogs implements OnInit {
   public readonly availableMethods: HttpMethod[] = ['POST', 'PUT', 'PATCH', 'DELETE'];
   public readonly pageSizeOptions: number[] = [25, 50, 100, 200];
 
-  public entries: AuditLogEntry[] = [];
-  public hasMore = false;
-  public loading = true;
-  public error: string | null = null;
+  public readonly entries = signal<AuditLogEntry[]>([]);
+  public readonly hasMore = signal(false);
+  public readonly loading = signal(true);
+  public readonly error = signal<string | null>(null);
 
   public userIdFilter: number | null = null;
   public actionFilter = '';
@@ -43,6 +45,7 @@ export class AdminAuditLogs implements OnInit {
   private readonly adminRequest = inject(AdminRequest);
   private readonly route = inject(ActivatedRoute);
   private readonly translate = inject(TranslateService);
+  private readonly destroyRef = inject(DestroyRef);
 
   public ngOnInit(): void {
     if (!isPlatformBrowser(this.platformId)) return;
@@ -89,13 +92,13 @@ export class AdminAuditLogs implements OnInit {
   }
 
   public previousPage(): void {
-    if (this.pageIndex <= 0 || this.loading) return;
+    if (this.pageIndex <= 0 || this.loading()) return;
     this.pageIndex--;
     this.fetch();
   }
 
   public nextPage(): void {
-    if (!this.hasMore || this.loading) return;
+    if (!this.hasMore() || this.loading()) return;
     this.pageIndex++;
     this.fetch();
   }
@@ -108,8 +111,8 @@ export class AdminAuditLogs implements OnInit {
   }
 
   private fetch(): void {
-    this.loading = true;
-    this.error = null;
+    this.loading.set(true);
+    this.error.set(null);
 
     const query: AuditLogQuery = {
       limit: this.pageSize,
@@ -125,17 +128,17 @@ export class AdminAuditLogs implements OnInit {
     if (this.toFilter) query.to = new Date(this.toFilter).toISOString();
 
     this.adminRequest.getAuditLogs(query)
-      .pipe(finalize(() => this.loading = false))
+      .pipe(finalize(() => this.loading.set(false)), takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (page) => {
-          this.entries = page.entries;
-          this.hasMore = page.hasMore;
+          this.entries.set(page.entries);
+          this.hasMore.set(page.hasMore);
         },
         error: (err: HttpErrorResponse) => {
           const payload = err.error as { message?: string } | null;
-          this.error = payload?.message ?? this.translate.instant('admin.auditLogs.loadError');
-          this.entries = [];
-          this.hasMore = false;
+          this.error.set(payload?.message ?? this.translate.instant('admin.auditLogs.loadError'));
+          this.entries.set([]);
+          this.hasMore.set(false);
         }
       });
   }

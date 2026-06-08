@@ -2,7 +2,7 @@
   <header class="thread-header">
     <h2 class="thread-title">{{ 'forum.comments.title' | translate }}</h2>
     @if (!loading() || comments().length > 0) {
-      <span class="thread-count">{{ comments().length }}</span>
+      <span class="thread-count">{{ total() }}</span>
     }
   </header>
 
@@ -60,6 +60,19 @@
         </li>
       }
     </ul>
+
+    @if (hasMore()) {
+      <div class="thread-load-more">
+        <button type="button" class="ghost-btn" [disabled]="loadingMore()" (click)="loadMore()">
+          @if (loadingMore()) {
+            <span class="spinner" aria-hidden="true"></span>
+            {{ 'forum.comments.loading' | translate }}
+          } @else {
+            {{ 'forum.comments.loadMore' | translate }}
+          }
+        </button>
+      </div>
+    }
   }
 
   <!-- Nouveau commentaire racine -->

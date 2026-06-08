@@ -1,16 +1,16 @@
 <button
   class="admin-menu-btn lg:hidden"
-  [class.is-hidden]="isOpen"
+  [class.is-hidden]="isOpen()"
   type="button"
   (click)="toggleMenu()"
-  [attr.aria-label]="(isOpen ? 'admin.nav.closeMenu' : 'admin.nav.openMenu') | translate"
-  [attr.aria-expanded]="isOpen"
+  [attr.aria-label]="(isOpen() ? 'admin.nav.closeMenu' : 'admin.nav.openMenu') | translate"
+  [attr.aria-expanded]="isOpen()"
 >
   <span aria-hidden="true">☰</span>
   <small>Admin</small>
 </button>
 
-@if (isOpen) {
+@if (isOpen()) {
   <button
     class="admin-overlay lg:hidden"
     type="button"
@@ -19,7 +19,7 @@
   ></button>
 }
 
-<aside class="admin-sidebar" [class.is-open]="isOpen">
+<aside class="admin-sidebar" [class.is-open]="isOpen()">
   <div class="sidebar-brand">
     <span class="brand-mark" aria-hidden="true">A</span>
     <div class="brand-text">

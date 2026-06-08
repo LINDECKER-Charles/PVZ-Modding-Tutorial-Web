@@ -1,129 +1,122 @@
-<main id="main-content" class="action-shell" appReveal="stagger">
-  <header class="action-hero">
-    <p class="eyebrow">{{ 'auth.register.eyebrow' | translate }}</p>
-    <h1 id="register-title">{{ 'auth.register.title' | translate }}</h1>
-    <p class="action-lead">
-      {{ 'auth.register.lead' | translate }}
-    </p>
-  </header>
+<app-form-action
+  eyebrowKey="auth.register.eyebrow"
+  titleKey="auth.register.title"
+  leadKey="auth.register.lead"
+  titleId="register-title"
+  [error]="state.error()"
+>
+  <form
+    name="registerForm"
+    aria-labelledby="register-title"
+    (ngSubmit)="onSubmit()"
+    #registerForm="ngForm"
+    class="action-form"
+  >
+    <div class="action-field">
+      <label for="username">{{ 'auth.register.usernameLabel' | translate }}</label>
+      <input
+        type="text"
+        id="username"
+        name="username"
+        class="input-field"
+        [disabled]="state.loading()"
+        [(ngModel)]="username"
+        required
+        [placeholder]="'auth.register.usernamePlaceholder' | translate"
+        autocomplete="username"
+      />
+    </div>
 
-  <section class="action-card" aria-labelledby="register-title">
-    @if (errorMessage) {
-      <div class="action-alert action-alert-danger" role="alert">{{ errorMessage }}</div>
-    }
+    <div class="action-field">
+      <label for="email">{{ 'auth.register.emailLabel' | translate }}</label>
+      <input
+        type="email"
+        id="email"
+        name="email"
+        class="input-field"
+        [disabled]="state.loading()"
+        [(ngModel)]="email"
+        required
+        [placeholder]="'auth.register.emailPlaceholder' | translate"
+        autocomplete="email"
+      />
+    </div>
 
-    <form
-      name="registerForm"
-      aria-labelledby="register-title"
-      (ngSubmit)="onSubmit()"
-      #registerForm="ngForm"
-      class="action-form"
+    <div class="action-field">
+      <label for="password">{{ 'auth.register.passwordLabel' | translate }}</label>
+      <app-password-input
+        id="password"
+        name="password"
+        appPasswordStrength
+        [(ngModel)]="password"
+        [disabled]="state.loading()"
+        [required]="true"
+        autocomplete="new-password"
+      ></app-password-input>
+
+      <ul class="password-checklist" [attr.aria-label]="'auth.register.passwordChecklistAriaLabel' | translate">
+        @for (requirement of passwordRequirements; track requirement.key) {
+          <li
+            class="field-status"
+            [class.field-status-success]="requirement.met"
+            [class.field-status-muted]="!requirement.met"
+          >
+            <span class="check-icon" aria-hidden="true">
+              @if (requirement.met) {
+                <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M3 8.5 6.5 12 13 4.5" />
+                </svg>
+              } @else {
+                <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
+                  <circle cx="8" cy="8" r="5.5" />
+                </svg>
+              }
+            </span>
+            <span>{{ 'auth.register.passwordReq.' + requirement.key | translate }}</span>
+          </li>
+        }
+      </ul>
+    </div>
+
+    <div class="action-field">
+      <label for="passwordConfirm">{{ 'auth.register.passwordConfirmLabel' | translate }}</label>
+      <app-password-input
+        id="passwordConfirm"
+        name="passwordConfirm"
+        [(ngModel)]="passwordConfirm"
+        [disabled]="state.loading()"
+        [required]="true"
+        autocomplete="new-password"
+      ></app-password-input>
+
+      @if (password && passwordConfirm) {
+        @if (passwordsMatch) {
+          <span class="field-status field-status-success">
+            <span class="dot" aria-hidden="true"></span>
+            {{ 'auth.register.passwordsMatch' | translate }}
+          </span>
+        } @else {
+          <span class="field-status field-status-danger">
+            <span class="dot" aria-hidden="true"></span>
+            {{ 'auth.register.passwordsMismatch' | translate }}
+          </span>
+        }
+      }
+    </div>
+
+    <button
+      class="btn-primary"
+      type="submit"
+      [disabled]="registerForm.invalid || state.loading() || !passwordsMatch"
     >
-      <div class="action-field">
-        <label for="username">{{ 'auth.register.usernameLabel' | translate }}</label>
-        <input
-          type="text"
-          id="username"
-          name="username"
-          class="input-field"
-          [disabled]="isLoading"
-          [(ngModel)]="username"
-          required
-          [placeholder]="'auth.register.usernamePlaceholder' | translate"
-          autocomplete="username"
-        />
-      </div>
+      {{ 'auth.register.submit' | translate }}
+      @if (state.loading()) {
+        <span class="action-spinner" aria-hidden="true"></span>
+      }
+    </button>
+  </form>
 
-      <div class="action-field">
-        <label for="email">{{ 'auth.register.emailLabel' | translate }}</label>
-        <input
-          type="email"
-          id="email"
-          name="email"
-          class="input-field"
-          [disabled]="isLoading"
-          [(ngModel)]="email"
-          required
-          [placeholder]="'auth.register.emailPlaceholder' | translate"
-          autocomplete="email"
-        />
-      </div>
-
-      <div class="action-field">
-        <label for="password">{{ 'auth.register.passwordLabel' | translate }}</label>
-        <app-password-input
-          id="password"
-          name="password"
-          [(ngModel)]="password"
-          [disabled]="isLoading"
-          [required]="true"
-          autocomplete="new-password"
-        ></app-password-input>
-
-        <ul class="password-checklist" [attr.aria-label]="'auth.register.passwordChecklistAriaLabel' | translate">
-          @for (requirement of passwordRequirements; track requirement.key) {
-            <li
-              class="field-status"
-              [class.field-status-success]="requirement.met"
-              [class.field-status-muted]="!requirement.met"
-            >
-              <span class="check-icon" aria-hidden="true">
-                @if (requirement.met) {
-                  <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M3 8.5 6.5 12 13 4.5" />
-                  </svg>
-                } @else {
-                  <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
-                    <circle cx="8" cy="8" r="5.5" />
-                  </svg>
-                }
-              </span>
-              <span>{{ 'auth.register.passwordReq.' + requirement.key | translate }}</span>
-            </li>
-          }
-        </ul>
-      </div>
-
-      <div class="action-field">
-        <label for="passwordConfirm">{{ 'auth.register.passwordConfirmLabel' | translate }}</label>
-        <app-password-input
-          id="passwordConfirm"
-          name="passwordConfirm"
-          [(ngModel)]="passwordConfirm"
-          [disabled]="isLoading"
-          [required]="true"
-          autocomplete="new-password"
-        ></app-password-input>
-
-        @if (password && passwordConfirm) {
-          @if (password === passwordConfirm) {
-            <span class="field-status field-status-success">
-              <span class="dot" aria-hidden="true"></span>
-              {{ 'auth.register.passwordsMatch' | translate }}
-            </span>
-          } @else {
-            <span class="field-status field-status-danger">
-              <span class="dot" aria-hidden="true"></span>
-              {{ 'auth.register.passwordsMismatch' | translate }}
-            </span>
-          }
-        }
-      </div>
-
-      <button
-        class="btn-primary"
-        type="submit"
-        [disabled]="registerForm.invalid || isLoading || !isPasswordValid || !passwordsMatch"
-      >
-        {{ 'auth.register.submit' | translate }}
-        @if (isLoading) {
-          <span class="action-spinner" aria-hidden="true"></span>
-        }
-      </button>
-    </form>
-
-    <nav class="action-footer-links" [attr.aria-label]="'auth.register.secondaryLinksAriaLabel' | translate">
-      <a [routerLink]="'/login' | locLink">{{ 'auth.register.linkLogin' | translate }}</a>
-    </nav>
-  </section>
-</main>
+  <nav class="action-footer-links" [attr.aria-label]="'auth.register.secondaryLinksAriaLabel' | translate">
+    <a [routerLink]="'/login' | locLink">{{ 'auth.register.linkLogin' | translate }}</a>
+  </nav>
+</app-form-action>

@@ -22,33 +22,12 @@
         type="button"
         role="tab"
         class="type-tab"
-        [class.is-active]="type() === undefined"
-        [attr.aria-selected]="type() === undefined"
-        (click)="setType(undefined)"
-      >
-        {{ 'forum.types.all' | translate }}
-      </button>
-      <button
-        type="button"
-        role="tab"
-        class="type-tab"
-        [class.is-active]="type() === 'question'"
-        [attr.aria-selected]="type() === 'question'"
-        (click)="setType('question')"
+        [class.is-active]="!myDraftsOnly()"
+        [attr.aria-selected]="!myDraftsOnly()"
+        (click)="showQuestions()"
       >
         <img class="tab-icon" src="assets/pvzf/brain.png" alt="" aria-hidden="true" width="18" height="18" />
         {{ 'forum.types.questions' | translate }}
-      </button>
-      <button
-        type="button"
-        role="tab"
-        class="type-tab"
-        [class.is-active]="type() === 'tutorial'"
-        [attr.aria-selected]="type() === 'tutorial'"
-        (click)="setType('tutorial')"
-      >
-        <img class="tab-icon" src="assets/pvzf/book.png" alt="" aria-hidden="true" width="18" height="18" />
-        {{ 'forum.types.tutorials' | translate }}
       </button>
 
       @if (isLogged()) {
@@ -123,9 +102,6 @@
               [attr.aria-checked]="sort() === option.value"
               (click)="setSort(option.value)"
             >
-              @if (option.value === 'Hot') {
-                <img class="tab-icon" src="assets/pvzf/sun.png" alt="" aria-hidden="true" width="16" height="16" />
-              }
               {{ option.labelKey | translate }}
             </button>
           }

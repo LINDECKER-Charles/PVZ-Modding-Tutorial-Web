@@ -1,4 +1,4 @@
-import {Component, Input} from '@angular/core';
+import {ChangeDetectionStrategy, Component, Input} from '@angular/core';
 import {CommonModule} from '@angular/common';
 
 export type AdminKpiIcon = 'users' | 'verified' | 'banned' | 'admin' | 'chart';
@@ -9,6 +9,7 @@ export type AdminKpiIcon = 'users' | 'verified' | 'banned' | 'admin' | 'chart';
   imports: [CommonModule],
   templateUrl: './admin-kpi-card.html',
   styleUrl: './admin-kpi-card.css',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AdminKpiCard {
   @Input({required: true}) public title = '';

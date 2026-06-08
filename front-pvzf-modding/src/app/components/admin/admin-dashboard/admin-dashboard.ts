@@ -1,4 +1,5 @@
-import {Component, OnInit, inject} from '@angular/core';
+import {ChangeDetectionStrategy, Component, DestroyRef, OnInit, computed, inject, signal} from '@angular/core';
+import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
 import {CommonModule} from '@angular/common';
 import {RouterModule} from '@angular/router';
 import {TranslateModule} from '@ngx-translate/core';
@@ -14,44 +15,44 @@ import { LocLinkPipe } from '../../../pipes/loc-link.pipe';
   imports: [CommonModule, RouterModule, TranslateModule, AdminKpiCard, AdminPanel, RevealDirective,  LocLinkPipe],
   templateUrl: './admin-dashboard.html',
   styleUrl: './admin-dashboard.css',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AdminDashboard implements OnInit {
-  public loading = true;
-  public users: UserModel[] = [];
+  public readonly loading = signal(true);
+  public readonly users = signal<UserModel[]>([]);
 
   private readonly adminRequest = inject(AdminRequest);
+  private readonly destroyRef = inject(DestroyRef);
+
+  public readonly bannedCount = computed(() =>
+    this.users().filter((u) => u.role === 'BANNED').length
+  );
+
+  public readonly adminCount = computed(() =>
+    this.users().filter((u) => u.role === 'ADMIN' || u.role === 'SUPER_ADMIN').length
+  );
+
+  public readonly verifiedCount = computed(() =>
+    this.users().filter((u) => u.isVerified).length
+  );
+
+  public readonly verificationRate = computed(() =>
+    this.users().length ? Math.round((this.verifiedCount() / this.users().length) * 100) : 0
+  );
+
+  public readonly banRate = computed(() =>
+    this.users().length ? Math.round((this.bannedCount() / this.users().length) * 100) : 0
+  );
+
+  public readonly newestUsers = computed(() => this.users().slice(0, 6));
 
   public ngOnInit(): void {
-    this.adminRequest.getUsers(80, 0).subscribe({
+    this.adminRequest.getUsers(80, 0).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: (res) => {
-        this.users = res.items;
-        this.loading = false;
+        this.users.set(res.items);
+        this.loading.set(false);
       },
-      error: () => this.loading = false,
+      error: () => this.loading.set(false),
     });
-  }
-
-  public get bannedCount(): number {
-    return this.users.filter((u) => u.role === 'BANNED').length;
-  }
-
-  public get adminCount(): number {
-    return this.users.filter((u) => u.role === 'ADMIN' || u.role === 'SUPER_ADMIN').length;
-  }
-
-  public get verifiedCount(): number {
-    return this.users.filter((u) => u.isVerified).length;
-  }
-
-  public get verificationRate(): number {
-    return this.users.length ? Math.round((this.verifiedCount / this.users.length) * 100) : 0;
-  }
-
-  public get banRate(): number {
-    return this.users.length ? Math.round((this.bannedCount / this.users.length) * 100) : 0;
-  }
-
-  public get newestUsers(): UserModel[] {
-    return this.users.slice(0, 6);
   }
 }

@@ -1,10 +1,11 @@
 import { CommonModule, isPlatformBrowser } from '@angular/common';
 import {
   AfterViewInit,
+  ChangeDetectionStrategy,
   Component,
+  DestroyRef,
   ElementRef,
   inject,
-  OnDestroy,
   PLATFORM_ID,
 } from '@angular/core';
 import { RouterModule } from '@angular/router';
@@ -19,15 +20,21 @@ import { LocLinkPipe } from '../../../pipes/loc-link.pipe';
   imports: [CommonModule, RouterModule, TranslateModule,  LocLinkPipe],
   templateUrl: './home.component.html',
   styleUrl: './home.component.css',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class HomeComponent implements AfterViewInit, OnDestroy {
+export class HomeComponent implements AfterViewInit {
   protected readonly appName = siteConfig.name;
   protected readonly auth = inject(AuthService);
 
   private readonly platformId = inject(PLATFORM_ID);
   private readonly host = inject(ElementRef<HTMLElement>);
+  private readonly destroyRef = inject(DestroyRef);
 
   private cleanup: (() => void) | null = null;
+
+  constructor() {
+    this.destroyRef.onDestroy(() => this.cleanup?.());
+  }
 
   public async ngAfterViewInit(): Promise<void> {
     if (!isPlatformBrowser(this.platformId)) return;
@@ -124,9 +131,5 @@ export class HomeComponent implements AfterViewInit, OnDestroy {
       ctx.revert();
       ScrollTrigger.getAll().forEach((st) => st.kill());
     };
-  }
-
-  public ngOnDestroy(): void {
-    this.cleanup?.();
   }
 }

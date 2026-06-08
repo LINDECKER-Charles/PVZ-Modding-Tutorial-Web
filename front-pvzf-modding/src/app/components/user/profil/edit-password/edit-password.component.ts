@@ -1,42 +1,42 @@
 import { CommonModule } from '@angular/common';
-import {Component, inject} from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, inject } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
+import { catchError, EMPTY } from 'rxjs';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
+
 import { UserRequestService } from '../../../../services/request/user/user-request.service';
 import { PasswordRequirement, ValidationService } from '../../../../services/utils/validation.service';
-import { RevealDirective } from '../../../../directives/reveal.directive';
 import { PasswordInputComponent } from '../../../shared/password-input/password-input.component';
-import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { PasswordStrengthDirective } from '../../../../directives/password-strength.directive';
 import { LocLinkPipe } from '../../../../pipes/loc-link.pipe';
+import { FormActionComponent } from '../../../shared/form-action/form-action.component';
+import { FormState } from '../../../../services/forms/form-state';
 
 @Component({
   selector: 'app-edit-password',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterModule, RevealDirective, PasswordInputComponent, TranslateModule,  LocLinkPipe],
+  imports: [CommonModule, FormsModule, RouterModule, PasswordInputComponent, PasswordStrengthDirective, TranslateModule, LocLinkPipe, FormActionComponent],
   templateUrl: './edit-password.component.html',
-  styleUrl: './edit-password.component.css'
+  styleUrl: './edit-password.component.css',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  providers: [FormState],
 })
 export class EditPasswordComponent {
+  public password = '';
+  public confirmPassword = '';
 
-  public password: string = '';
-  public confirmPassword: string = '';
-
-  public error: string | null = null;
-  public success: string | null = null;
-
-  private userRequest: UserRequestService = inject(UserRequestService);
-  private validate: ValidationService = inject(ValidationService);
-  private readonly translate: TranslateService = inject(TranslateService);
-
-  public isLoading: boolean = false;
+  protected readonly state = inject(FormState);
+  private readonly userRequest = inject(UserRequestService);
+  private readonly validate = inject(ValidationService);
+  private readonly translate = inject(TranslateService);
+  private readonly destroyRef = inject(DestroyRef);
 
   public get passwordRequirements(): PasswordRequirement[] {
-    const raw = this.validate.passwordRequirements(this.password);
-    return raw.map(r => ({ ...r, label: this.translate.instant(`profile.editPassword.req.${r.key}`) }));
-  }
-
-  public get isPasswordValid(): boolean {
-    return this.validate.validPassword(this.password);
+    return this.validate
+      .passwordRequirements(this.password)
+      .map((r) => ({ ...r, label: this.translate.instant(`profile.editPassword.req.${r.key}`) }));
   }
 
   public get passwordsMatch(): boolean {
@@ -44,31 +44,24 @@ export class EditPasswordComponent {
   }
 
   public onSubmit(): void {
-    if(!this.validate.validPassword(this.password)){
-      this.error = this.translate.instant('profile.editPassword.errorWeak');
-      return;
-    }else if(this.password != this.confirmPassword){
-      this.error = this.translate.instant('profile.editPassword.errorMismatch');
+    if (this.password !== this.confirmPassword) {
+      this.state.error.set(this.translate.instant('profile.editPassword.errorMismatch'));
       return;
     }
-    this.loading();
-    this.userRequest.patchUserPassword(this.password).subscribe({
-      next: () => {
-        this.success = this.translate.instant('profile.editPassword.success');
-        this.isLoading = false;
-        this.password = "";
-        this.confirmPassword = "";
-      },
-      error: () => {
-        this.error = this.translate.instant('profile.editPassword.error');
-        this.isLoading = false;
-      }
-    });
-  }
 
-  private loading(): void {
-    this.isLoading = true;
-    this.success = null;
-    this.error = null;
+    this.state
+      .run(this.userRequest.patchUserPassword(this.password), {
+        successMessage: this.translate.instant('profile.editPassword.success'),
+        errorMessage: this.translate.instant('profile.editPassword.error'),
+        onSuccess: () => {
+          this.password = '';
+          this.confirmPassword = '';
+        },
+      })
+      .pipe(
+        catchError(() => EMPTY),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe();
   }
 }

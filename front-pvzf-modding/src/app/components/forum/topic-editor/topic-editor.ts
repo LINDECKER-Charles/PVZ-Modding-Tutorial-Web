@@ -1,11 +1,14 @@
 import {
+  ChangeDetectionStrategy,
   ChangeDetectorRef,
   Component,
+  DestroyRef,
   OnInit,
   computed,
   inject,
   signal,
 } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import {
   FormArray,
   FormBuilder,
@@ -62,6 +65,7 @@ const MAX_SNIPPETS = 20;
   imports: [ReactiveFormsModule, FormsModule, RouterLink, RevealDirective, MarkdownEditorComponent, CheckboxComponent, TranslateModule,  LocLinkPipe],
   templateUrl: './topic-editor.html',
   styleUrl: './topic-editor.css',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class TopicEditorComponent implements OnInit {
 
@@ -76,6 +80,7 @@ export class TopicEditorComponent implements OnInit {
   private readonly markdown = inject(MarkdownService);
   private readonly cdr = inject(ChangeDetectorRef);
   private readonly translate = inject(TranslateService);
+  private readonly destroyRef = inject(DestroyRef);
 
   public readonly TITLE_MIN = TITLE_MIN;
   public readonly TITLE_MAX = TITLE_MAX;
@@ -177,9 +182,11 @@ export class TopicEditorComponent implements OnInit {
     this.loading.set(true);
 
     // La preview suit la valeur du textarea (gate navigateur géré par le service).
-    this.bodyCtrl.valueChanges.subscribe((value) => {
-      this.bodyPreview.set(this.markdown.render(value));
-    });
+    this.bodyCtrl.valueChanges
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((value) => {
+        this.bodyPreview.set(this.markdown.render(value));
+      });
 
     const slug = this.route.snapshot.paramMap.get('slug');
 

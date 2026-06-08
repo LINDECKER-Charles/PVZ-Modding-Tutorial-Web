@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component } from '@angular/core';
 import {RouterOutlet} from '@angular/router';
 import {AdminNav} from '../admin-nav/admin-nav';
 
@@ -10,6 +10,7 @@ import {AdminNav} from '../admin-nav/admin-nav';
   ],
   templateUrl: './admin-layout.html',
   styleUrl: './admin-layout.css',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AdminLayout {
 

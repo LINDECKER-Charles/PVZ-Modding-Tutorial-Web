@@ -1,4 +1,4 @@
-import {Component, inject} from '@angular/core';
+import {ChangeDetectionStrategy, Component, inject, signal} from '@angular/core';
 import {CommonModule} from '@angular/common';
 import {Router} from '@angular/router';
 import {TranslateModule} from '@ngx-translate/core';
@@ -11,20 +11,21 @@ import { localizeCommands } from '../../../pipes/loc-link.pipe';
   imports: [CommonModule, TranslateModule],
   templateUrl: './admin-nav.html',
   styleUrl: './admin-nav.css',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AdminNav {
-  public isOpen = false;
+  public readonly isOpen = signal(false);
   protected readonly appName = siteConfig.name;
 
   private readonly router = inject(Router);
   private readonly language = inject(LanguageService);
 
   public toggleMenu(): void {
-    this.isOpen = !this.isOpen;
+    this.isOpen.update((open) => !open);
   }
 
   public closeMenu(): void {
-    this.isOpen = false;
+    this.isOpen.set(false);
   }
 
   public navigateTo(path: string): void {

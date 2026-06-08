@@ -51,9 +51,22 @@ export class CommentThreadComponent implements OnInit {
   @Input({ required: true }) topic!: TopicDetail;
   @Output() changed = new EventEmitter<void>();
 
+  /** Taille de page pour le chargement des fils de commentaires racines. */
+  private static readonly PAGE_SIZE = 20;
+
   protected readonly comments = signal<CommentDto[]>([]);
   protected readonly loading = signal<boolean>(false);
+  protected readonly loadingMore = signal<boolean>(false);
   protected readonly submitting = signal<boolean>(false);
+
+  /** Nombre total de fils racines côté serveur (pour le « charger plus »). */
+  protected readonly total = signal<number>(0);
+
+  /** Offset de la prochaine page à charger. */
+  private offset = 0;
+
+  /** Reste-t-il des fils racines à charger ? */
+  protected readonly hasMore = computed(() => this.comments().length < this.total());
 
   /** Slug de l'utilisateur courant (null si anonyme), résolu via UserRequestService. */
   private readonly currentUserSlug = signal<string | null>(null);
@@ -82,17 +95,44 @@ export class CommentThreadComponent implements OnInit {
     await this.reload();
   }
 
+  /** Recharge depuis la première page (réinitialise la pagination). */
   public async reload(): Promise<void> {
     this.loading.set(true);
+    this.offset = 0;
 
     try {
-      const tree = await firstValueFrom(this.commentService.listForTopic(this.topic.id));
-      this.comments.set(tree);
+      const page = await firstValueFrom(
+        this.commentService.listForTopic(this.topic.id, CommentThreadComponent.PAGE_SIZE, 0),
+      );
+      this.comments.set(page.items);
+      this.total.set(page.total);
+      this.offset = page.items.length;
     } catch (error: any) {
       console.error(error);
       this.toaster.error(error?.error?.message ?? this.translate.instant('forum.comments.loadError'));
     } finally {
       this.loading.set(false);
+      this.cdr.markForCheck();
+    }
+  }
+
+  /** Charge la page suivante de fils racines et l'ajoute à la liste courante. */
+  protected async loadMore(): Promise<void> {
+    if (this.loadingMore() || !this.hasMore()) return;
+    this.loadingMore.set(true);
+
+    try {
+      const page = await firstValueFrom(
+        this.commentService.listForTopic(this.topic.id, CommentThreadComponent.PAGE_SIZE, this.offset),
+      );
+      this.comments.update((current) => [...current, ...page.items]);
+      this.total.set(page.total);
+      this.offset += page.items.length;
+    } catch (error: any) {
+      console.error(error);
+      this.toaster.error(error?.error?.message ?? this.translate.instant('forum.comments.loadError'));
+    } finally {
+      this.loadingMore.set(false);
       this.cdr.markForCheck();
     }
   }

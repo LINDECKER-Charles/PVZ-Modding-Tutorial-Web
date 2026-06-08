@@ -1,60 +1,72 @@
 import { CommonModule } from '@angular/common';
-import {Component, inject, signal} from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
+import { catchError, EMPTY } from 'rxjs';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
+
 import { SecurityRequestService } from '../../../services/request/user/security-request.service';
-import { RevealDirective } from '../../../directives/reveal.directive';
-import { LocLinkPipe } from '../../../pipes/loc-link.pipe';
+import { FormActionComponent } from '../../shared/form-action/form-action.component';
+import { FormState } from '../../../services/forms/form-state';
 
 @Component({
   selector: 'app-forgot-password',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterModule, RevealDirective, TranslateModule,  LocLinkPipe],
+  imports: [CommonModule, FormsModule, RouterModule, TranslateModule, FormActionComponent],
   templateUrl: './forgot-password.component.html',
-  styleUrl: './forgot-password.component.css'
+  styleUrl: './forgot-password.component.css',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  providers: [FormState],
 })
 export class ForgotPasswordComponent {
+  public email = '';
+  public readonly cooldown = signal(0);
 
-  public email: string = '';
-  public cooldown = signal(0);
-  public cooldownInterval: any = null;
-  public successMessage: string = '';
-  public errorMessage: string = '';
-  public isLoading: boolean = false;
-
-  private securityService: SecurityRequestService = inject(SecurityRequestService);
+  protected readonly state = inject(FormState);
+  private readonly securityService = inject(SecurityRequestService);
   private readonly translate = inject(TranslateService);
+  private readonly destroyRef = inject(DestroyRef);
 
-  public onSubmit(): void {
-    this.isLoading = true;
-    console.log(this.isLoading);
-    this.securityService.sendPasswordResetEmail(this.email).subscribe({
-      next: (response) => {
-        console.log(response);
-        this.cooldown.set(90);
-        this.cooldownTick();
-        this.successMessage = this.translate.instant('auth.forgotPassword.successMessage');
-        this.isLoading = false;
-      },
-      error: (error) => {
-        console.error(error);
-        this.errorMessage = this.translate.instant('auth.forgotPassword.errorTooManyAttempts');
-        this.cooldown.set(30);
-        this.cooldownTick();
-        this.isLoading = false;
-      }
-    })
+  private cooldownInterval: ReturnType<typeof setInterval> | null = null;
+
+  constructor() {
+    this.destroyRef.onDestroy(() => this.clearCooldown());
   }
 
-  private cooldownTick(): void {
-    this.cooldownInterval = setInterval(() => {
-      this.cooldown.update(v => v - 1);
+  public onSubmit(): void {
+    this.state
+      .run(this.securityService.sendPasswordResetEmail(this.email), {
+        successMessage: this.translate.instant('auth.forgotPassword.successMessage'),
+        errorMessage: this.translate.instant('auth.forgotPassword.errorTooManyAttempts'),
+        onSuccess: () => this.startCooldown(90),
+      })
+      .pipe(
+        catchError((err) => {
+          console.error(err);
+          this.startCooldown(30);
+          return EMPTY;
+        }),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe();
+  }
 
+  private startCooldown(seconds: number): void {
+    this.clearCooldown();
+    this.cooldown.set(seconds);
+    this.cooldownInterval = setInterval(() => {
+      this.cooldown.update((v) => v - 1);
       if (this.cooldown() <= 0) {
-        clearInterval(this.cooldownInterval);
-        this.cooldownInterval = null;
+        this.clearCooldown();
       }
     }, 1000);
+  }
+
+  private clearCooldown(): void {
+    if (this.cooldownInterval) {
+      clearInterval(this.cooldownInterval);
+      this.cooldownInterval = null;
+    }
   }
 }

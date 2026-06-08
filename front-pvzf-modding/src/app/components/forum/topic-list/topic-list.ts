@@ -1,4 +1,5 @@
 import {
+  ChangeDetectionStrategy,
   ChangeDetectorRef,
   Component,
   OnDestroy,
@@ -45,6 +46,7 @@ interface SortOption {
   imports: [RouterLink, TranslateModule, TopicCardComponent, CheckboxComponent, LocLinkPipe],
   templateUrl: './topic-list.html',
   styleUrl: './topic-list.css',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class TopicListComponent implements OnInit, OnDestroy {
 
@@ -62,17 +64,15 @@ export class TopicListComponent implements OnInit, OnDestroy {
   /** Sentinelle « toutes langues » du sélecteur de langue de contenu. */
   public static readonly ALL_LANGUAGES = 'all';
 
-  /** Segments primaires du tri (maquette : Récent / Populaire / Hot). */
+  /** Tris du forum : Récent / Plus aimé (score net) / Aucune réponse. */
   public readonly sortOptions: readonly SortOption[] = [
     { value: 'Recent', labelKey: 'forum.sort.recent' },
-    { value: 'Popular', labelKey: 'forum.sort.popular' },
-    { value: 'Hot', labelKey: 'forum.sort.hot' },
+    { value: 'Top', labelKey: 'forum.sort.top' },
+    { value: 'Unanswered', labelKey: 'forum.sort.unanswered' },
   ];
 
-  /** Tri secondaire conservé hors segments (accessible via le menu). */
-  public readonly extraSortOptions: readonly SortOption[] = [
-    { value: 'MostCommented', labelKey: 'forum.sort.mostCommented' },
-  ];
+  /** Aucun tri secondaire hors segments pour le forum. */
+  public readonly extraSortOptions: readonly SortOption[] = [];
 
   /** Langues proposées au filtre (backend si dispo, sinon repli statique). */
   public readonly languageOptions = computed<LanguageDto[]>(() => {
@@ -98,8 +98,8 @@ export class TopicListComponent implements OnInit, OnDestroy {
    */
   public readonly skeleton = signal<boolean>(false);
 
-  // Filtres
-  public readonly type = signal<TypeFilter>(undefined);
+  // Filtres — le forum ne liste que des questions (les tutoriels ont leur propre section).
+  public readonly type = signal<TypeFilter>('question');
   public readonly category = signal<string | undefined>(undefined);
   public readonly tag = signal<string | undefined>(undefined);
   public readonly search = signal<string>('');
@@ -315,10 +315,12 @@ export class TopicListComponent implements OnInit, OnDestroy {
 
   // --- Filtres (tout changement remet offset=0 et recharge) ---
 
-  public async setType(value: TypeFilter): Promise<void> {
-    if (this.type() === value) return;
-    this.type.set(value);
+  /** Revient à la liste des questions (quitte la vue « Mes brouillons » si active). */
+  public async showQuestions(): Promise<void> {
+    if (!this.myDraftsOnly()) return;
+    this.myDraftsOnly.set(false);
     await this.reloadFromStart();
+    await this.refreshDraftsCount();
   }
 
   public onCategoryChange(event: Event): void {

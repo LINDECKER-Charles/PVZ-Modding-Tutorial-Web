@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { TranslateModule } from '@ngx-translate/core';
 
 import { AdminPanel } from '../admin-dashboard/components/admin-panel/admin-panel';
@@ -15,5 +15,6 @@ import { LangDetectionTest } from './lang-detection-test/lang-detection-test';
   imports: [TranslateModule, AdminPanel, RevealDirective, LangDetectionTest],
   templateUrl: './dev-test.html',
   styleUrl: './dev-test.css',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class DevTest {}

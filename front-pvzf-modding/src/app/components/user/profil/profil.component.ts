@@ -1,5 +1,6 @@
 import { UserRequestService} from '../../../services/request/user/user-request.service';
-import { Component, OnInit, PLATFORM_ID, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, OnInit, PLATFORM_ID, computed, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { AuthService } from '../../../services/request/auth.service';
 import { UserModel } from '../../../models/user/user.model';
 import {RouterModule} from '@angular/router';
@@ -18,17 +19,18 @@ import { LocLinkPipe } from '../../../pipes/loc-link.pipe';
   standalone: true,
   imports: [CommonModule, RouterModule, RevealDirective, SupporterBadgeComponent, TranslateModule,  LocLinkPipe],
   templateUrl: './profil.component.html',
-  styleUrl: './profil.component.css'
+  styleUrl: './profil.component.css',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ProfilComponent implements OnInit {
 
-  public loading: boolean = true;
-  public error: string = "";
-  public slugCopied: boolean = false;
+  public readonly loading = signal<boolean>(true);
+  public readonly error = signal<string>('');
+  public readonly slugCopied = signal<boolean>(false);
 
-  public user: UserModel | null = null;
-  public userImage: string | null = null;
-  public activeSubscriptionType: DonationType | null = null;
+  public readonly user = signal<UserModel | null>(null);
+  public readonly userImage = signal<string | null>(null);
+  public readonly activeSubscriptionType = signal<DonationType | null>(null);
 
   private platformId = inject(PLATFORM_ID);
   private userRequest: UserRequestService = inject(UserRequestService);
@@ -36,45 +38,56 @@ export class ProfilComponent implements OnInit {
   private toaster: ToastService = inject(ToastService);
   private donationService: DonationService = inject(DonationService);
   private translate: TranslateService = inject(TranslateService);
+  private destroyRef = inject(DestroyRef);
   private copyResetTimer: ReturnType<typeof setTimeout> | null = null;
+
+  constructor() {
+    this.destroyRef.onDestroy(() => {
+      if (this.copyResetTimer) clearTimeout(this.copyResetTimer);
+    });
+  }
 
   public ngOnInit(): void {
     if (isPlatformBrowser(this.platformId)){
       this.userRequest.getUser()
-        .pipe(finalize(() => this.loading = false))
+        .pipe(finalize(() => this.loading.set(false)), takeUntilDestroyed(this.destroyRef))
         .subscribe({
           next: (response) => {
-            this.user = response;
+            this.user.set(response);
             if (response.supporterSince) this.loadActiveSubscription();
           },
           error: (err) => {
-            this.error = this.translate.instant('profile.main.errorLoad');
+            this.error.set(this.translate.instant('profile.main.errorLoad'));
             console.error(err);
           }
         });
-      this.userRequest.getUserPdp().subscribe(blob => {
-        this.userImage = URL.createObjectURL(blob);
-      });
+      this.userRequest.getUserPdp()
+        .pipe(takeUntilDestroyed(this.destroyRef))
+        .subscribe(blob => {
+          this.userImage.set(URL.createObjectURL(blob));
+        });
     }
   }
 
   private loadActiveSubscription(): void {
-    this.donationService.getMyDonations().subscribe({
-      next: (donations) => {
-        const active = donations.find(d => d.hasActiveSubscription);
-        this.activeSubscriptionType = active?.type ?? null;
-      },
-      error: () => {}
-    });
+    this.donationService.getMyDonations()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (page) => {
+          const active = page.items.find(d => d.hasActiveSubscription);
+          this.activeSubscriptionType.set(active?.type ?? null);
+        },
+        error: () => {}
+      });
   }
 
-  public get subscriptionLabel(): string | null {
-    switch (this.activeSubscriptionType) {
+  public readonly subscriptionLabel = computed<string | null>(() => {
+    switch (this.activeSubscriptionType()) {
       case 'subscription_monthly': return this.translate.instant('profile.main.subscriptionMonthly');
       case 'subscription_yearly': return this.translate.instant('profile.main.subscriptionYearly');
       default: return null;
     }
-  }
+  });
 
   public onFileSelected(event: Event): void {
     const input = event.target as HTMLInputElement;
@@ -84,16 +97,18 @@ export class ProfilComponent implements OnInit {
     }
 
     const file = input.files[0];
-    const previousImage = this.userImage;
-    this.userImage = URL.createObjectURL(file);
+    const previousImage = this.userImage();
+    this.userImage.set(URL.createObjectURL(file));
 
-    this.userRequest.patchUserPdp(file).subscribe({
-      next: () => this.toaster.success(this.translate.instant('profile.main.avatarUpdated')),
-      error: (err) => {
-        this.userImage = previousImage;
-        this.toaster.error(err?.error?.message ?? this.translate.instant('profile.main.avatarError'));
-      }
-    });
+    this.userRequest.patchUserPdp(file)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: () => this.toaster.success(this.translate.instant('profile.main.avatarUpdated')),
+        error: (err) => {
+          this.userImage.set(previousImage);
+          this.toaster.error(err?.error?.message ?? this.translate.instant('profile.main.avatarError'));
+        }
+      });
   }
 
   public logout(): void {
@@ -103,14 +118,15 @@ export class ProfilComponent implements OnInit {
   }
 
   public async copySlug(): Promise<void> {
-    if (!this.user?.slug || !isPlatformBrowser(this.platformId)) return;
+    const slug = this.user()?.slug;
+    if (!slug || !isPlatformBrowser(this.platformId)) return;
 
     try {
       if (navigator.clipboard?.writeText) {
-        await navigator.clipboard.writeText(this.user.slug);
+        await navigator.clipboard.writeText(slug);
       } else {
         const textarea = document.createElement('textarea');
-        textarea.value = this.user.slug;
+        textarea.value = slug;
         textarea.style.position = 'fixed';
         textarea.style.opacity = '0';
         document.body.appendChild(textarea);
@@ -119,11 +135,11 @@ export class ProfilComponent implements OnInit {
         document.body.removeChild(textarea);
       }
 
-      this.slugCopied = true;
+      this.slugCopied.set(true);
       this.toaster.success(this.translate.instant('profile.main.slugCopied'));
 
       if (this.copyResetTimer) clearTimeout(this.copyResetTimer);
-      this.copyResetTimer = setTimeout(() => { this.slugCopied = false; }, 2000);
+      this.copyResetTimer = setTimeout(() => { this.slugCopied.set(false); }, 2000);
     } catch {
       this.toaster.error(this.translate.instant('profile.main.slugCopyError'));
     }

@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
@@ -10,11 +10,12 @@ import { AuthService } from '../../../services/request/auth.service';
 import { ToastService } from '../../../services/toaster/toast.service';
 import { RevealDirective } from '../../../directives/reveal.directive';
 import { DonationType } from '../../../models/payment/donation.model';
-
-interface Preset {
-  amount: number;
-  highlight?: boolean;
-}
+import {
+  DonationPreset,
+  MONTHLY_PRESETS,
+  ONESHOT_PRESETS,
+  YEARLY_PRESETS,
+} from '../../../config/donation.config';
 
 @Component({
   selector: 'app-donation',
@@ -22,6 +23,7 @@ interface Preset {
   imports: [CommonModule, FormsModule, RouterModule, RevealDirective, TranslateModule],
   templateUrl: './donation.component.html',
   styleUrl: './donation.component.css',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class DonationComponent {
   public type = signal<DonationType>('oneshot');
@@ -36,39 +38,22 @@ export class DonationComponent {
 
   public readonly isLogged = this.authService.isLoggedSignal;
 
-  public readonly oneshotPresets: Preset[] = [
-    { amount: 3 },
-    { amount: 5, highlight: true },
-    { amount: 10 },
-    { amount: 20 },
-    { amount: 50 },
-  ];
+  public readonly oneshotPresets: readonly DonationPreset[] = ONESHOT_PRESETS;
+  public readonly monthlyPresets: readonly DonationPreset[] = MONTHLY_PRESETS;
+  public readonly yearlyPresets: readonly DonationPreset[] = YEARLY_PRESETS;
 
-  public readonly monthlyPresets: Preset[] = [
-    { amount: 2 },
-    { amount: 5, highlight: true },
-    { amount: 10 },
-    { amount: 20 },
-  ];
-
-  public readonly yearlyPresets: Preset[] = [
-    { amount: 20 },
-    { amount: 50, highlight: true },
-    { amount: 100 },
-    { amount: 200 },
-  ];
-
-  public get presets(): Preset[] {
+  public readonly presets = computed<readonly DonationPreset[]>(() => {
     switch (this.type()) {
       case 'subscription_monthly': return this.monthlyPresets;
       case 'subscription_yearly': return this.yearlyPresets;
       default: return this.oneshotPresets;
     }
-  }
+  });
 
   public setType(type: DonationType): void {
     this.type.set(type);
-    this.amount.set(this.presets.find(p => p.highlight)?.amount ?? this.presets[0].amount);
+    const presets = this.presets();
+    this.amount.set(presets.find(p => p.highlight)?.amount ?? presets[0].amount);
   }
 
   public setPreset(amount: number): void {
@@ -81,13 +66,13 @@ export class DonationComponent {
     if (Number.isFinite(num) && num >= 0) this.amount.set(num);
   }
 
-  public get label(): string {
+  public readonly label = computed<string>(() => {
     switch (this.type()) {
       case 'subscription_monthly': return this.translate.instant('payment.donation.perMonth');
       case 'subscription_yearly': return this.translate.instant('payment.donation.perYear');
       default: return '';
     }
-  }
+  });
 
   public async submit(): Promise<void> {
     const amountCents = Math.round(this.amount() * 100);
