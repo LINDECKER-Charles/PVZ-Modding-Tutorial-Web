@@ -104,6 +104,18 @@ namespace BoilerplateJWT.Infrastructure.Data
                 .HasForeignKey(n => n.UserId)
                 .OnDelete(DeleteBehavior.Cascade);
 
+            modelBuilder.Entity<Notification>()
+                .Property(n => n.MetadataJson)
+                .HasMaxLength(1000);
+
+            // Listing du centre de notifications : par utilisateur, trié récent d'abord.
+            modelBuilder.Entity<Notification>()
+                .HasIndex(n => new { n.UserId, n.CreatedAt })
+                .IsDescending(false, true);
+            // Compteur de non-lues : filtre couvrant (UserId, IsRead).
+            modelBuilder.Entity<Notification>()
+                .HasIndex(n => new { n.UserId, n.IsRead });
+
             modelBuilder.Entity<FriendRequest>(entity =>
             {
                 entity.HasKey(fr => new { fr.RequestSenderId, fr.RequestGetterId });

@@ -77,12 +77,17 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Friends
 
             _context.FriendRequests.Add(request);
             await _context.SaveChangesAsync();
+
+            string? senderName = await _context.Users
+                .Where(u => u.Id == senderId)
+                .Select(u => u.Username)
+                .FirstOrDefaultAsync();
+
             await _notificationService.CreateAsync(
                 targetId,
-                "friend_request",
-                "Vous avez reçu une demande d'ami",
-                "/friend"
-            );
+                NotificationTypes.FriendRequest,
+                "/friend",
+                new Dictionary<string, string?> { ["actorName"] = senderName });
 
             return ServiceResult.Ok("Demande d'ami envoyée.");
         }
@@ -103,12 +108,17 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Friends
             request.IsAccepted = true;
             await _context.SaveChangesAsync();
 
+            // L'acteur de la notif est celui qui accepte (currentUserId).
+            string? accepterName = await _context.Users
+                .Where(u => u.Id == currentUserId)
+                .Select(u => u.Username)
+                .FirstOrDefaultAsync();
+
             await _notificationService.CreateAsync(
                 senderId,
-                "friend_accept",
-                "Votre demande d'ami a été acceptée",
-                "/friend"
-            );
+                NotificationTypes.FriendAccept,
+                "/friend",
+                new Dictionary<string, string?> { ["actorName"] = accepterName });
 
             return ServiceResult.Ok("Demande d'ami acceptée.");
         }

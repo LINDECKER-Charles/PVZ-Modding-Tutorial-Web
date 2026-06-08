@@ -1387,5 +1387,22 @@
     "actions": {
       "edit": "Edit"
     }
+  },
+  "notifications": {
+    "title": "Notifications",
+    "empty": "No notifications yet.",
+    "markAllRead": "Mark all as read",
+    "seeAll": "See all notifications",
+    "loadError": "Unable to load notifications.",
+    "bell": {
+      "aria": "Notifications ({{count}} unread)"
+    },
+    "types": {
+      "topic_comment": "{{actorName}} commented on your topic « {{topicTitle}} »",
+      "comment_reply": "{{actorName}} replied to your comment",
+      "topic_vote": "Your topic « {{topicTitle}} » received a new vote",
+      "friend_request": "{{actorName}} sent you a friend request",
+      "friend_accept": "{{actorName}} accepted your friend request"
+    }
   }
 }

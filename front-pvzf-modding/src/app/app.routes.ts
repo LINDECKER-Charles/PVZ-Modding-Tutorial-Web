@@ -208,6 +208,17 @@ const localizedRoutes: Routes = [
     }),
   },
   {
+    path: 'notifications',
+    loadComponent: () =>
+      import('./components/user/notifications/notifications-list').then(
+        (m) => m.NotificationsListComponent,
+      ),
+    canActivate: [authGuard],
+    ...seo(`${siteConfig.name} - Notifications`, 'Centre de notifications.', '/notifications', {
+      indexable: false,
+    }),
+  },
+  {
     path: 'forum',
     loadComponent: () =>
       import('./components/forum/topic-list/topic-list').then((m) => m.TopicListComponent),

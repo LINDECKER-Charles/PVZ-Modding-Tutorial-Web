@@ -86,14 +86,24 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Forum
                 actorId,
                 $"Comment {comment.Id} created on topic {topicId}.");
 
+            // Nom d'affichage de l'acteur, chargé une fois pour les params d'interpolation i18n.
+            string? actorName = await _context.Users
+                .Where(u => u.Id == actorId)
+                .Select(u => u.Username)
+                .FirstOrDefaultAsync();
+
             // Notification à l'auteur du topic (jamais auto-notification).
             if (topic.AuthorId != actorId)
             {
                 await _notificationService.CreateAsync(
                     topic.AuthorId,
-                    "topic_comment",
-                    "Nouveau commentaire sur votre topic",
-                    $"/topics/{topic.Slug}");
+                    NotificationTypes.TopicComment,
+                    $"/topics/{topic.Slug}",
+                    new Dictionary<string, string?>
+                    {
+                        ["actorName"] = actorName,
+                        ["topicTitle"] = topic.Title
+                    });
             }
 
             // Notification à l'auteur du commentaire parent en cas de réponse.
@@ -108,9 +118,9 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Forum
                 {
                     await _notificationService.CreateAsync(
                         parentAuthorId,
-                        "comment_reply",
-                        "Quelqu'un a répondu à votre commentaire",
-                        $"/topics/{topic.Slug}#c{comment.Id}");
+                        NotificationTypes.CommentReply,
+                        $"/topics/{topic.Slug}#c{comment.Id}",
+                        new Dictionary<string, string?> { ["actorName"] = actorName });
                 }
             }
 

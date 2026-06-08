@@ -2,8 +2,14 @@ import { Injectable, inject, PLATFORM_ID } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
 import * as signalR from '@microsoft/signalr';
 import { environment } from '../../../environments/environment';
-import { Router } from '@angular/router';
+import { TranslateService } from '@ngx-translate/core';
 import { ToastService } from '../toaster/toast.service';
+import { NotificationStoreService } from './notification-store.service';
+import {
+  NotificationDto,
+  notificationTypeKey,
+  parseMetadata,
+} from '../../models/user/notification.model';
 
 @Injectable({
   providedIn: 'root'
@@ -14,9 +20,14 @@ export class NotificationSignalRService {
 
   private platformId = inject(PLATFORM_ID);
   private toast = inject(ToastService);
+  private store = inject(NotificationStoreService);
+  private translate = inject(TranslateService);
 
   public async startConnection(): Promise<void> {
     if (!isPlatformBrowser(this.platformId)) return;
+
+    // Amorce l'état (compteur + aperçu) dès la connexion, indépendamment du transport.
+    void this.store.load();
 
     if (
       this.connection &&
@@ -36,8 +47,6 @@ export class NotificationSignalRService {
 
     try {
       await this.connection.start();
-      console.log('SignalR connecté');
-      this.toast.info('Connexion réussie', 5000, null);
     } catch (err) {
       console.error('SignalR erreur', err);
     }
@@ -45,6 +54,7 @@ export class NotificationSignalRService {
 
   public async stopConnection(): Promise<void> {
     if (!isPlatformBrowser(this.platformId)) return;
+    this.store.reset();
     if (!this.connection) return;
 
     try {
@@ -53,8 +63,6 @@ export class NotificationSignalRService {
       ) {
         await this.connection.stop();
       }
-
-      console.log('SignalR déconnecté');
     } catch (err) {
       console.error('Erreur fermeture SignalR', err);
     } finally {
@@ -65,12 +73,26 @@ export class NotificationSignalRService {
   private registerEvents(): void {
     if (!this.connection) return;
 
-    this.connection.on('notification_received', (notif) => {
-      this.toast.info(
-        notif.message,
-        50000,
-        notif.link ?? null
-      );
+    this.connection.on('notification_received', (notif: NotificationDto) => {
+      // Source de vérité : le store (liste + compteur). Le toast reste un feedback immédiat.
+      this.store.pushIncoming(notif);
+      this.toast.info(this.resolveText(notif), 8000, notif.link ?? null);
     });
+
+    // Après une reconnexion, l'état a pu diverger (events ratés) : resynchronise.
+    this.connection.onreconnected(() => {
+      void this.store.load();
+    });
+  }
+
+  /**
+   * Texte traduit pour le toast : clé `notifications.types.<type>` interpolée avec
+   * les paramètres parsés. Repli sur le `message` backend si le type est inconnu
+   * (la clé manquante renvoie la clé elle-même via ngx-translate).
+   */
+  private resolveText(notif: NotificationDto): string {
+    const key = notificationTypeKey(notif.type);
+    const translated = this.translate.instant(key, parseMetadata(notif.metadataJson));
+    return translated === key ? notif.message : translated;
   }
 }

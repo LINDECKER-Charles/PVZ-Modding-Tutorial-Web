@@ -148,6 +148,14 @@ export const API = {
     portal: '/donation/portal',
   },
 
+  /** Centre de notifications. */
+  notifications: {
+    base: '/notifications',
+    unreadCount: '/notifications/unread-count',
+    read: (id: number) => `/notifications/${id}/read`,
+    readAll: '/notifications/read-all',
+  },
+
   /** Internationalisation. */
   i18n: {
     base: '/i18n',

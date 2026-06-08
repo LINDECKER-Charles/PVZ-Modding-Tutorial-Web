@@ -1387,5 +1387,22 @@
     "actions": {
       "edit": "Éditer"
     }
+  },
+  "notifications": {
+    "title": "Notifications",
+    "empty": "Aucune notification pour le moment.",
+    "markAllRead": "Tout marquer comme lu",
+    "seeAll": "Voir toutes les notifications",
+    "loadError": "Impossible de charger les notifications.",
+    "bell": {
+      "aria": "Notifications ({{count}} non lues)"
+    },
+    "types": {
+      "topic_comment": "{{actorName}} a commenté votre sujet « {{topicTitle}} »",
+      "comment_reply": "{{actorName}} a répondu à votre commentaire",
+      "topic_vote": "Votre sujet « {{topicTitle}} » a reçu un nouveau vote",
+      "friend_request": "{{actorName}} vous a envoyé une demande d ami",
+      "friend_accept": "{{actorName}} a accepté votre demande d ami"
+    }
   }
 }

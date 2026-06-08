@@ -14,11 +14,12 @@ import { siteConfig } from '../../../site.config';
 import { NavMenuComponent } from '../nav-menu/nav-menu.component';
 import { LanguageSwitcherComponent } from '../language-switcher/language-switcher.component';
 import { LocLinkPipe } from '../../../pipes/loc-link.pipe';
+import { NotificationBellComponent } from '../../user/notification-bell/notification-bell.component';
 
 @Component({
   selector: 'app-nav-bar',
   standalone: true,
-  imports: [CommonModule, RouterModule, NavMenuComponent, LanguageSwitcherComponent, TranslateModule, LocLinkPipe],
+  imports: [CommonModule, RouterModule, NavMenuComponent, LanguageSwitcherComponent, TranslateModule, LocLinkPipe, NotificationBellComponent],
   templateUrl: './nav-bar.component.html',
   styleUrl: './nav-bar.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

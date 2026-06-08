@@ -20,6 +20,12 @@ namespace BoilerplateJWT.Domain.Entities.Users
         [MaxLength(255)]
         public string? Link { get; set; }
 
+        // Paramètres d'interpolation i18n sérialisés en JSON (ex {"actorName":"Bob"}).
+        // La langue n'est jamais figée ici : le front traduit Type + ces params, Message
+        // restant un fallback EN neutre.
+        [MaxLength(1000)]
+        public string? MetadataJson { get; set; }
+
         [Required]
         public bool IsRead { get; set; } = false;
 

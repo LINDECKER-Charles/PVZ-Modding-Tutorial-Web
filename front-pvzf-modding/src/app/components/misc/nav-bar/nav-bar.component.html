@@ -83,6 +83,10 @@
   </nav>
 
   <div class="nav-controls">
+    @if (auth.isLoggedSignal()) {
+      <app-notification-bell />
+    }
+
     <app-language-switcher />
 
     <a
