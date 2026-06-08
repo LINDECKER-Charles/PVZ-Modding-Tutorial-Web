@@ -445,7 +445,7 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Forum
             HashSet<string> slugs = new();
             foreach (string raw in tags)
             {
-                string slug = _slugService.Normalize(raw);
+                string slug = _slugService.Normalize(raw, TagMaxLength);
                 if (slug.Length < TagMinLength || slug.Length > TagMaxLength)
                     continue;
                 slugs.Add(slug);

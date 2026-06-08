@@ -2,7 +2,7 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Users
 {
     public interface ISlugService
     {
-        string Normalize(string input);
+        string Normalize(string input, int? maxLength = null);
         Task<string> GenerateUniqueSlugAsync(string baseName, CancellationToken ct = default);
         Task<string> GenerateUniqueTopicSlugAsync(string title, CancellationToken ct = default);
         bool IsValidUserProvidedSlug(string slug);

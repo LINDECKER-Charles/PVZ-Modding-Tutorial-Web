@@ -29,10 +29,12 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Users
             _context = context;
         }
 
-        public string Normalize(string input)
+        public string Normalize(string input, int? maxLength = null)
         {
             if (string.IsNullOrWhiteSpace(input))
                 return string.Empty;
+
+            int cap = maxLength ?? MaxLength;
 
             string normalized = input.Normalize(NormalizationForm.FormD);
 
@@ -53,8 +55,8 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Users
 
             string result = ConsecutiveHyphens.Replace(sb.ToString(), "-").Trim('-');
 
-            if (result.Length > MaxLength)
-                result = result.Substring(0, MaxLength).TrimEnd('-');
+            if (result.Length > cap)
+                result = result.Substring(0, cap).TrimEnd('-');
 
             return result;
         }
@@ -88,7 +90,7 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Users
 
         public async Task<string> GenerateUniqueTopicSlugAsync(string title, CancellationToken ct = default)
         {
-            string normalized = Normalize(title);
+            string normalized = Normalize(title, TopicMaxLength);
 
             if (normalized.Length < MinLength)
                 normalized = PadBase(normalized);

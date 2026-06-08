@@ -9,7 +9,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace BoilerplateJWT.API_Layer.Controllers.Forum
 {
     [ApiController]
-    [Route("api/[controller]")]
+    [Route("api/reactions")]
     [Authorize]
     [RateLimit(60, 1)]
     public class ReactionController : ControllerBase

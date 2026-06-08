@@ -134,6 +134,56 @@ namespace backboilerauth.Migrations
                         .IsUnique();
 
                     b.ToTable("Categories");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            Description = "Nouvelles officielles et mises à jour du projet.",
+                            Name = "Annonces",
+                            Order = 0,
+                            Slug = "annonces"
+                        },
+                        new
+                        {
+                            Id = 2,
+                            Description = "Guides pas à pas pour modder Plants vs. Zombies Fusion.",
+                            Name = "Tutoriels",
+                            Order = 1,
+                            Slug = "tutoriels"
+                        },
+                        new
+                        {
+                            Id = 3,
+                            Description = "Questions, aide et résolution de problèmes.",
+                            Name = "Entraide",
+                            Order = 2,
+                            Slug = "entraide"
+                        },
+                        new
+                        {
+                            Id = 4,
+                            Description = "Présentez vos mods, plantes et créations.",
+                            Name = "Showcase",
+                            Order = 3,
+                            Slug = "showcase"
+                        },
+                        new
+                        {
+                            Id = 5,
+                            Description = "Outils, assets et ressources utiles au modding.",
+                            Name = "Outils & Ressources",
+                            Order = 4,
+                            Slug = "outils-ressources"
+                        },
+                        new
+                        {
+                            Id = 6,
+                            Description = "Discussions libres autour du modding et de la communauté.",
+                            Name = "Discussions générales",
+                            Order = 5,
+                            Slug = "discussions"
+                        });
                 });
 
             modelBuilder.Entity("BoilerplateJWT.Domain.Entities.Forum.CodeSnippet", b =>

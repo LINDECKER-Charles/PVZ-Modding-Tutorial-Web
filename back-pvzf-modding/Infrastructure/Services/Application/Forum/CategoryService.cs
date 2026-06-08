@@ -51,7 +51,7 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Forum
             if (description != null && description.Length > DescriptionMax)
                 return ServiceResult.Fail($"La description ne peut dépasser {DescriptionMax} caractères.");
 
-            string slug = _slugService.Normalize(name);
+            string slug = _slugService.Normalize(name, SlugMax);
             if (slug.Length == 0)
                 return ServiceResult.Fail("Nom de catégorie invalide.");
             if (slug.Length > SlugMax)
@@ -91,7 +91,7 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Forum
                 if (name.Length < NameMin || name.Length > CategoryNameMax)
                     return ServiceResult.Fail($"Le nom doit contenir entre {NameMin} et {CategoryNameMax} caractères.");
 
-                string slug = _slugService.Normalize(name);
+                string slug = _slugService.Normalize(name, SlugMax);
                 if (slug.Length == 0)
                     return ServiceResult.Fail("Nom de catégorie invalide.");
                 if (slug.Length > SlugMax)
@@ -157,7 +157,7 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Forum
             if (name.Length < NameMin || name.Length > TagNameMax)
                 return ServiceResult.Fail($"Le nom du tag doit contenir entre {NameMin} et {TagNameMax} caractères.");
 
-            string slug = _slugService.Normalize(name);
+            string slug = _slugService.Normalize(name, TagSlugMax);
             if (slug.Length == 0)
                 return ServiceResult.Fail("Nom de tag invalide.");
             if (slug.Length > TagSlugMax)

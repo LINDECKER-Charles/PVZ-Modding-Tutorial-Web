@@ -194,6 +194,16 @@ namespace BoilerplateJWT.Infrastructure.Data
             // Index de listing fréquents
             modelBuilder.Entity<Topic>().HasIndex(t => new { t.Status, t.Type, t.CreatedAt });
             modelBuilder.Entity<Comment>().HasIndex(c => new { c.TopicId, c.CreatedAt });
+
+            // --- Seed des catégories de base du forum ---
+            modelBuilder.Entity<Category>().HasData(
+                new Category { Id = 1, Slug = "annonces", Name = "Annonces", Description = "Nouvelles officielles et mises à jour du projet.", Order = 0 },
+                new Category { Id = 2, Slug = "tutoriels", Name = "Tutoriels", Description = "Guides pas à pas pour modder Plants vs. Zombies Fusion.", Order = 1 },
+                new Category { Id = 3, Slug = "entraide", Name = "Entraide", Description = "Questions, aide et résolution de problèmes.", Order = 2 },
+                new Category { Id = 4, Slug = "showcase", Name = "Showcase", Description = "Présentez vos mods, plantes et créations.", Order = 3 },
+                new Category { Id = 5, Slug = "outils-ressources", Name = "Outils & Ressources", Description = "Outils, assets et ressources utiles au modding.", Order = 4 },
+                new Category { Id = 6, Slug = "discussions", Name = "Discussions générales", Description = "Discussions libres autour du modding et de la communauté.", Order = 5 }
+            );
         }
     }
 }

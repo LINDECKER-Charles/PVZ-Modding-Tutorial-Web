@@ -4,6 +4,8 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 
 #nullable disable
 
+#pragma warning disable CA1814 // Prefer jagged arrays over multidimensional
+
 namespace backboilerauth.Migrations
 {
     /// <inheritdoc />
@@ -199,6 +201,19 @@ namespace backboilerauth.Migrations
                         principalTable: "Users",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Cascade);
+                });
+
+            migrationBuilder.InsertData(
+                table: "Categories",
+                columns: new[] { "Id", "Description", "Name", "Order", "Slug" },
+                values: new object[,]
+                {
+                    { 1, "Nouvelles officielles et mises à jour du projet.", "Annonces", 0, "annonces" },
+                    { 2, "Guides pas à pas pour modder Plants vs. Zombies Fusion.", "Tutoriels", 1, "tutoriels" },
+                    { 3, "Questions, aide et résolution de problèmes.", "Entraide", 2, "entraide" },
+                    { 4, "Présentez vos mods, plantes et créations.", "Showcase", 3, "showcase" },
+                    { 5, "Outils, assets et ressources utiles au modding.", "Outils & Ressources", 4, "outils-ressources" },
+                    { 6, "Discussions libres autour du modding et de la communauté.", "Discussions générales", 5, "discussions" }
                 });
 
             migrationBuilder.CreateIndex(

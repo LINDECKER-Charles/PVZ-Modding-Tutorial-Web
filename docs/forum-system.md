@@ -153,6 +153,9 @@ public class Topic
     [Required] public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
     public DateTime? UpdatedAt { get; set; }
 
+    // i18n : langue du contenu (filtrage par langue). Cf. docs/i18n-system.md §4.2.
+    [Required, MaxLength(10)] public required string Language { get; set; }
+
     public ICollection<CodeSnippet> CodeSnippets { get; set; } = new List<CodeSnippet>();
     [JsonIgnore] public ICollection<Comment>  Comments  { get; set; } = new List<Comment>();
     [JsonIgnore] public ICollection<Reaction> Reactions { get; set; } = new List<Reaction>();
