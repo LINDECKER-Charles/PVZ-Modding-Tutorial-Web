@@ -286,6 +286,14 @@
     text-align: center;
   }
 
+  .locked-icon {
+    display: inline-block;
+    width: 1em;
+    height: 1em;
+    object-fit: contain;
+    vertical-align: -0.15em;
+  }
+
   /* ---- Buttons ---- */
   .primary-btn,
   .danger-btn,

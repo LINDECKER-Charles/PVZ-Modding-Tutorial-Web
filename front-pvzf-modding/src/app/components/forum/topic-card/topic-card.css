@@ -50,6 +50,11 @@
   line-height: 1;
 }
 
+.status-icon img {
+  display: block;
+  object-fit: contain;
+}
+
 .status-resolved {
   width: 1.25rem;
   height: 1.25rem;

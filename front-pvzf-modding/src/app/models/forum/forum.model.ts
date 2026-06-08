@@ -49,6 +49,17 @@ export interface TopicListItem {
   createdAt: string;
   /** Code BCP-47 de la langue du contenu. */
   language: string;
+  /** Score net des votes (upvotes - downvotes). */
+  score: number;
+}
+
+/** Valeur d'un vote : +1 (up), -1 (down), ou null (aucun vote de l'utilisateur). */
+export type VoteValue = 1 | -1;
+
+/** Réponse de l'endpoint de vote : score net recalculé + vote courant de l'appelant. */
+export interface VoteResult {
+  score: number;
+  myVote: VoteValue | null;
 }
 
 export interface TopicDetail {
@@ -64,6 +75,10 @@ export interface TopicDetail {
   snippets: CodeSnippetDto[];
   reactions: ReactionSummary[];
   viewCount: number;
+  /** Score net des votes (upvotes - downvotes). */
+  score: number;
+  /** Vote de l'utilisateur courant : +1, -1, ou null s'il n'a pas voté. */
+  myVote: VoteValue | null;
   isPinned: boolean;
   isLocked: boolean;
   acceptedAnswerId?: number | null;
@@ -168,6 +183,8 @@ export interface TopicQuery {
   language?: string;
   /** Désactive le filtre par langue (vue « toutes langues »). */
   allLanguages?: boolean;
+  /** Masque les questions résolues (avec réponse acceptée). Sans effet sur les tutoriels. */
+  hideResolved?: boolean;
 }
 
 export interface CreateCategoryRequest {

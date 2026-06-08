@@ -27,6 +27,8 @@ import { ToastService } from '../../../services/toaster/toast.service';
 import { MarkdownService } from '../../../services/forum/markdown.service';
 import { RevealDirective } from '../../../directives/reveal.directive';
 import { MarkdownEditorComponent } from '../../shared/markdown-editor/markdown-editor';
+import { CheckboxComponent } from '../../shared/checkbox/checkbox.component';
+import { LocLinkPipe } from '../../../pipes/loc-link.pipe';
 import {
   CategoryDto,
   CodeSnippetInput,
@@ -57,7 +59,7 @@ const MAX_SNIPPETS = 20;
 @Component({
   selector: 'app-topic-editor',
   standalone: true,
-  imports: [ReactiveFormsModule, FormsModule, RouterLink, RevealDirective, MarkdownEditorComponent, TranslateModule],
+  imports: [ReactiveFormsModule, FormsModule, RouterLink, RevealDirective, MarkdownEditorComponent, CheckboxComponent, TranslateModule,  LocLinkPipe],
   templateUrl: './topic-editor.html',
   styleUrl: './topic-editor.css',
 })
@@ -223,7 +225,7 @@ export class TopicEditorComponent implements OnInit {
     } catch (error: any) {
       console.error(error);
       this.toaster.error(error?.error?.message ?? 'Sujet introuvable.');
-      await this.router.navigate(['/forum']);
+      await this.router.navigate(['/', this.language.current(), 'forum']);
     }
   }
 
@@ -428,14 +430,15 @@ export class TopicEditorComponent implements OnInit {
 
     this.toaster.success(result?.message ?? 'Sujet créé.');
 
+    const lang = this.language.current();
     if (!slug) {
-      await this.router.navigate(['/forum']);
+      await this.router.navigate(['/', lang, 'forum']);
       return;
     }
 
     // Brouillon : rester dans l'éditeur pour continuer à travailler.
     // Publication : aller à la page publique du sujet.
-    await this.router.navigate(req.publish ? ['/forum', slug] : ['/forum', slug, 'edit']);
+    await this.router.navigate(req.publish ? ['/', lang, 'forum', slug] : ['/', lang, 'forum', slug, 'edit']);
   }
 
   private async submitUpdate(): Promise<void> {
@@ -453,7 +456,7 @@ export class TopicEditorComponent implements OnInit {
     const result = await firstValueFrom(this.topicService.update(this.editTopicId, req));
     this.toaster.success(result?.message ?? 'Sujet mis à jour.');
 
-    await this.router.navigate(['/forum', this.editSlug]);
+    await this.router.navigate(['/', this.language.current(), 'forum', this.editSlug]);
   }
 
   private collectSnippets(): CodeSnippetInput[] | undefined {
@@ -485,10 +488,11 @@ export class TopicEditorComponent implements OnInit {
   }
 
   public cancel(): void {
+    const lang = this.language.current();
     if (this.isEdit() && this.editSlug) {
-      void this.router.navigate(['/forum', this.editSlug]);
+      void this.router.navigate(['/', lang, 'forum', this.editSlug]);
     } else {
-      void this.router.navigate(['/forum']);
+      void this.router.navigate(['/', lang, 'forum']);
     }
   }
 }

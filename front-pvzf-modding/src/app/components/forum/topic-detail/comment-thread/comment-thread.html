@@ -65,7 +65,7 @@
   <!-- Nouveau commentaire racine -->
   <div class="root-composer">
     @if (topic.isLocked) {
-      <p class="locked-notice">🔒 {{ 'forum.comments.lockedNotice' | translate }}</p>
+      <p class="locked-notice"><img class="locked-icon" src="assets/pvzf/silver-lock.png" alt="" aria-hidden="true" width="16" height="16" /> {{ 'forum.comments.lockedNotice' | translate }}</p>
     } @else {
       <form class="comment-form" (ngSubmit)="submitRoot()">
         <h3 class="composer-title">{{ 'forum.comments.addComment' | translate }}</h3>
@@ -103,7 +103,7 @@
           {{ displayName(comment.author).charAt(0).toUpperCase() }}
         </span>
         <div class="author-meta">
-          <a class="author-name" [routerLink]="['/profil', comment.author.slug]">
+          <a class="author-name" [routerLink]="(['/profil', comment.author.slug]) | locLink">
             {{ displayName(comment.author) }}
           </a>
           <time class="comment-date">{{ comment.createdAt | date:'short' }}</time>

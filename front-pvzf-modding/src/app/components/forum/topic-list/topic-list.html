@@ -10,7 +10,7 @@
     </div>
 
     @if (isLogged()) {
-      <a class="primary-btn new-topic-btn" [routerLink]="['/forum', 'new']">
+      <a class="primary-btn new-topic-btn" [routerLink]="(['/forum', 'new']) | locLink">
         {{ 'forum.newTopic' | translate }}
       </a>
     }
@@ -36,7 +36,7 @@
         [attr.aria-selected]="type() === 'question'"
         (click)="setType('question')"
       >
-        <span class="tab-emoji" aria-hidden="true">❓</span>
+        <img class="tab-icon" src="assets/pvzf/brain.png" alt="" aria-hidden="true" width="18" height="18" />
         {{ 'forum.types.questions' | translate }}
       </button>
       <button
@@ -47,7 +47,7 @@
         [attr.aria-selected]="type() === 'tutorial'"
         (click)="setType('tutorial')"
       >
-        <span class="tab-emoji" aria-hidden="true">📘</span>
+        <img class="tab-icon" src="assets/pvzf/book.png" alt="" aria-hidden="true" width="18" height="18" />
         {{ 'forum.types.tutorials' | translate }}
       </button>
 
@@ -70,7 +70,10 @@
 
     <div class="toolbar-controls">
       <label class="search-field">
-        <span class="field-icon" aria-hidden="true">⌕</span>
+        <svg class="field-icon" aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="11" cy="11" r="7"></circle>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+        </svg>
         <input
           type="search"
           class="topic-input"
@@ -121,7 +124,7 @@
               (click)="setSort(option.value)"
             >
               @if (option.value === 'Hot') {
-                <span class="tab-emoji" aria-hidden="true">🔥</span>
+                <img class="tab-icon" src="assets/pvzf/sun.png" alt="" aria-hidden="true" width="16" height="16" />
               }
               {{ option.labelKey | translate }}
             </button>
@@ -139,6 +142,15 @@
             </button>
           }
         </div>
+      </div>
+
+      <div class="toggle-field">
+        <pvz-checkbox
+          class="hide-resolved-check"
+          [checked]="hideResolved()"
+          (checkedChange)="setHideResolved($event)"
+          [label]="'forum.hideResolved' | translate"
+        ></pvz-checkbox>
       </div>
     </div>
   </section>
@@ -171,8 +183,13 @@
     }
   </div>
 
-  <section class="topic-list" aria-live="polite" [class.is-refreshing]="loading()">
-    @if (loading() && topics().length === 0) {
+  <section
+    class="topic-list"
+    aria-live="polite"
+    [class.is-refreshing]="loading() && topics().length > 0"
+    [attr.aria-busy]="loading() ? 'true' : null"
+  >
+    @if (skeleton() && topics().length === 0) {
       <div class="topic-skeleton-list" aria-busy="true">
         @for (i of [1, 2, 3, 4, 5]; track i) {
           <div class="skeleton skeleton-row" aria-hidden="true"></div>
@@ -185,7 +202,7 @@
         <p class="empty-hint">{{ 'forum.error.hint' | translate }}</p>
         <button type="button" class="primary-btn" (click)="loadTopics()">{{ 'common.retry' | translate }}</button>
       </div>
-    } @else if (topics().length === 0) {
+    } @else if (!loading() && topics().length === 0) {
       <div class="empty-state">
         <img class="empty-mascot" src="assets/pvzf/mascotte-thinking.png" alt="" aria-hidden="true" />
         <p class="empty-title">{{ 'forum.empty.title' | translate }}</p>

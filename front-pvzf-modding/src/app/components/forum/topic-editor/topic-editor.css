@@ -526,28 +526,12 @@
   ===================================================== */
   .checkbox-field {
     display: flex;
-    align-items: flex-start;
-    gap: 0.65rem;
-    cursor: pointer;
-  }
-
-  .checkbox-field input[type="checkbox"] {
-    margin-top: 0.15rem;
-    width: 1.15rem;
-    height: 1.15rem;
-    accent-color: var(--accent-strong);
-    cursor: pointer;
-  }
-
-  .checkbox-field span {
-    display: flex;
     flex-direction: column;
-    gap: 0.1rem;
+    gap: 0.3rem;
   }
 
-  .checkbox-field strong {
-    font-size: 0.95rem;
-    color: var(--ink-strong);
+  .checkbox-field .field-hint {
+    padding-left: calc(1.25rem + 0.6rem);
   }
 
   /* =====================================================

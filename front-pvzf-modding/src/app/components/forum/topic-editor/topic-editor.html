@@ -19,7 +19,7 @@
       }
     </div>
 
-    <a class="ghost-btn" routerLink="/forum">Retour au forum</a>
+    <a class="ghost-btn" [routerLink]="'/forum' | locLink">Retour au forum</a>
   </header>
 
   <form class="editor-form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
@@ -235,8 +235,8 @@
           </label>
         </section>
 
-        <!-- Traductions liées (MODDER+, édition) -->
-        @if (isEdit() && isModder()) {
+        <!-- Traductions liées (MODDER+, édition, tutoriels uniquement) -->
+        @if (isEdit() && isModder() && type() === 'tutorial') {
           <section class="panel">
             <div class="panel-title">
               <h2>{{ 'tutorial.translations.panelTitle' | translate }}</h2>
@@ -336,13 +336,13 @@
         <!-- Publication (création uniquement) -->
         @if (!isEdit()) {
           <section class="panel">
-            <label class="checkbox-field">
-              <input type="checkbox" formControlName="publish" />
-              <span>
-                <strong>Publier maintenant</strong>
-                <span class="field-hint">Décochez pour enregistrer en brouillon.</span>
-              </span>
-            </label>
+            <div class="checkbox-field">
+              <pvz-checkbox
+                formControlName="publish"
+                [label]="'forum.editor.publishNow' | translate"
+              ></pvz-checkbox>
+              <span class="field-hint">{{ 'forum.editor.publishHint' | translate }}</span>
+            </div>
           </section>
         }
 

@@ -4,6 +4,7 @@ import { RouterLink } from '@angular/router';
 import { TranslateModule } from '@ngx-translate/core';
 
 import { TopicListItem, UserPreview } from '../../../models/forum/forum.model';
+import { LocLinkPipe } from '../../../pipes/loc-link.pipe';
 
 /**
  * Carte de sujet réutilisable (forum + recherche unifiée).
@@ -13,7 +14,7 @@ import { TopicListItem, UserPreview } from '../../../models/forum/forum.model';
 @Component({
   selector: 'app-topic-card',
   standalone: true,
-  imports: [RouterLink, DatePipe, TranslateModule],
+  imports: [RouterLink, DatePipe, TranslateModule,  LocLinkPipe],
   templateUrl: './topic-card.html',
   styleUrl: './topic-card.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
