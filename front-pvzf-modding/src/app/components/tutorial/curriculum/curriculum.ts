@@ -4,8 +4,10 @@ import {
   Component,
   OnInit,
   computed,
+  effect,
   inject,
   signal,
+  untracked,
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import {
@@ -21,12 +23,19 @@ import { LessonService } from '../../../services/request/tutorial/lesson.service
 import { ProgressService } from '../../../services/request/tutorial/progress.service';
 import { AuthService } from '../../../services/request/auth.service';
 import { ToastService } from '../../../services/toaster/toast.service';
+import { LanguageService } from '../../../services/core/language';
 import {
   LessonListItem,
   ModuleDetail,
-  TUTORIAL_LANGUAGES,
 } from '../../../models/tutorial/tutorial.model';
+import {
+  LanguageDto,
+  NATIVE_NAMES,
+  SUPPORTED_LANGUAGES,
+} from '../../../models/i18n/i18n.model';
 import { TranslationSwitcherComponent } from '../../shared/translation-switcher/translation-switcher';
+import { CheckboxComponent } from '../../shared/checkbox/checkbox.component';
+import { LocLinkPipe } from '../../../pipes/loc-link.pipe';
 
 /** Stade Argent->Or (tiers de progression : Setup / Build / Ship). */
 type StepStage = { key: 'setup' | 'build' | 'ship'; reached: boolean };
@@ -44,12 +53,15 @@ type LessonState = 'done' | 'current' | 'locked' | 'available';
 @Component({
   selector: 'app-tutorial-curriculum',
   standalone: true,
-  imports: [RouterLink, DragDropModule, TranslateModule, TranslationSwitcherComponent],
+  imports: [RouterLink, DragDropModule, TranslateModule, TranslationSwitcherComponent, CheckboxComponent,  LocLinkPipe],
   templateUrl: './curriculum.html',
   styleUrl: './curriculum.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class CurriculumComponent implements OnInit {
+
+  /** Sentinelle « toutes langues » du sélecteur de langue de contenu (cf. forum). */
+  protected static readonly ALL_LANGUAGES = 'all';
 
   private readonly moduleService = inject(ModuleService);
   private readonly lessonService = inject(LessonService);
@@ -58,8 +70,21 @@ export class CurriculumComponent implements OnInit {
   private readonly toaster = inject(ToastService);
   private readonly cdr = inject(ChangeDetectorRef);
   private readonly translate = inject(TranslateService);
+  private readonly languageService = inject(LanguageService);
 
-  protected readonly languages = TUTORIAL_LANGUAGES;
+  protected readonly ALL_LANGUAGES = CurriculumComponent.ALL_LANGUAGES;
+
+  /** Langues proposées au filtre (backend si dispo, sinon repli statique). */
+  protected readonly languageOptions = computed<LanguageDto[]>(() => {
+    const fromApi = this.languageService.languages();
+    if (fromApi.length > 0) return fromApi;
+    return SUPPORTED_LANGUAGES.map((code) => ({
+      code,
+      nativeName: NATIVE_NAMES[code] ?? code,
+      englishName: code,
+    }));
+  });
+
   /** Mode réorganisation (drag-and-drop) — MODDER+ uniquement. */
   protected readonly reorderMode = signal<boolean>(false);
 
@@ -68,8 +93,13 @@ export class CurriculumComponent implements OnInit {
   protected readonly loading = signal<boolean>(true);
   protected readonly hasError = signal<boolean>(false);
 
-  protected readonly language = signal<string>('fr');
-  protected readonly allLanguages = signal<boolean>(false);
+  /**
+   * Filtre par langue du contenu : code BCP-47 ou ALL_LANGUAGES.
+   * Préréglé sur la langue d'interface courante (cf. forum).
+   */
+  protected readonly languageFilter = signal<string>(
+    this.languageService.current() || CurriculumComponent.ALL_LANGUAGES,
+  );
   /** Prévisualisation des brouillons (MODDER+ uniquement). */
   protected readonly includeDrafts = signal<boolean>(false);
 
@@ -143,21 +173,54 @@ export class CurriculumComponent implements OnInit {
     return unlocked;
   });
 
+  /** Suivi de la langue d'UI pour ne réagir qu'aux vrais changements (pas au run initial). */
+  private trackedLanguage: string | null = null;
+  /**
+   * Jeton de la dernière requête de cursus. Les chargements concurrents (changement
+   * de langue + bascule brouillons enchaînés) sont fréquents ; sans garde, la réponse
+   * la plus lente écrase la plus récente. Seul le jeton courant applique son résultat.
+   */
+  private loadToken = 0;
+
+  constructor() {
+    // Changer la langue d'UI (nav) réaligne le filtre de contenu du cursus, sauf si
+    // l'utilisateur a explicitement choisi « toutes langues » (cf. forum topic-list).
+    effect(() => {
+      const lang = this.languageService.current();
+      untracked(() => {
+        if (this.trackedLanguage === null) {
+          this.trackedLanguage = lang; // run initial : languageFilter est déjà préréglé
+          return;
+        }
+        if (this.trackedLanguage === lang) return;
+        this.trackedLanguage = lang;
+
+        if (this.languageFilter() === CurriculumComponent.ALL_LANGUAGES) return;
+        if (this.languageFilter() === lang) return;
+
+        this.languageFilter.set(lang);
+        void this.load();
+      });
+    });
+  }
+
   async ngOnInit(): Promise<void> {
     await this.load();
   }
 
   protected async load(): Promise<void> {
+    const token = ++this.loadToken;
     this.loading.set(true);
     this.hasError.set(false);
 
     const drafts = this.includeDrafts() && this.isModder();
+    const allLanguages = this.languageFilter() === CurriculumComponent.ALL_LANGUAGES;
 
     try {
       const list = await firstValueFrom(
         this.moduleService.listCurriculum({
-          language: this.allLanguages() ? undefined : this.language(),
-          allLanguages: this.allLanguages() || undefined,
+          language: allLanguages ? undefined : this.languageFilter(),
+          allLanguages: allLanguages || undefined,
           includeDrafts: drafts || undefined,
         }),
       );
@@ -166,6 +229,11 @@ export class CurriculumComponent implements OnInit {
       const details = await Promise.all(
         list.map((m) => firstValueFrom(this.moduleService.getBySlug(m.slug, drafts))),
       );
+
+      // Une charge plus récente a démarré pendant l'attente : on abandonne ce résultat
+      // pour ne pas écraser l'état le plus à jour.
+      if (token !== this.loadToken) return;
+
       this.modules.set(details.filter((d): d is ModuleDetail => d != null));
 
       // Progression chargée pour les connectés ; anonyme -> map vide (géré côté service).
@@ -175,12 +243,15 @@ export class CurriculumComponent implements OnInit {
         this.progressService.reset();
       }
     } catch (error: any) {
+      if (token !== this.loadToken) return;
       console.error(error);
       this.hasError.set(true);
       this.toaster.error(error?.error?.message ?? this.translate.instant('tutorial.curriculum.errorLoad'));
     } finally {
-      this.loading.set(false);
-      this.cdr.markForCheck();
+      if (token === this.loadToken) {
+        this.loading.set(false);
+        this.cdr.markForCheck();
+      }
     }
   }
 
@@ -203,18 +274,13 @@ export class CurriculumComponent implements OnInit {
   // --- Filtres / toolbar ---
 
   protected onLanguageChange(event: Event): void {
-    this.language.set((event.target as HTMLSelectElement).value);
+    this.languageFilter.set((event.target as HTMLSelectElement).value);
     void this.load();
   }
 
-  protected async toggleAllLanguages(): Promise<void> {
-    this.allLanguages.update((v) => !v);
-    await this.load();
-  }
-
-  protected async toggleDrafts(): Promise<void> {
+  protected async toggleDrafts(checked: boolean): Promise<void> {
     if (!this.isModder()) return;
-    this.includeDrafts.update((v) => !v);
+    this.includeDrafts.set(checked);
     await this.load();
   }
 

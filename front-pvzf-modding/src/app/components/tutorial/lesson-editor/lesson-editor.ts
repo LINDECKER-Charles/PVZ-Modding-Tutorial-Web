@@ -47,13 +47,15 @@ import {
   UpdateLessonRequest,
   VideoProvider,
 } from '../../../models/tutorial/tutorial.model';
-import { NATIVE_NAMES } from '../../../models/i18n/i18n.model';
+import { NATIVE_NAMES, SUPPORTED_LANGUAGES } from '../../../models/i18n/i18n.model';
 import { CalloutComponent } from '../../shared/callout/callout';
+import { CheckboxComponent } from '../../shared/checkbox/checkbox.component';
+import { LocLinkPipe } from '../../../pipes/loc-link.pipe';
+import { LanguageService } from '../../../services/core/language';
 import {
   CALLOUT_FAMILIES,
   CalloutFamily,
   CalloutVariant,
-  calloutFamilyKey,
   calloutsByFamily,
   getCalloutVariant,
 } from '../../../models/tutorial/callout-catalog';
@@ -73,6 +75,62 @@ const GALLERY_MAX = 12;
 interface LanguageOption {
   value: string;
   label: string;
+}
+
+/** Familles de la palette de création visuelle (#12). Regroupe les blocs de base
+ *  ET les variantes de callout sous une taxonomie unique. */
+type PaletteFamily = 'Structure' | 'Pedagogy' | 'Alert' | 'Media' | 'Lore';
+
+/**
+ * Item de palette : soit un type de bloc simple (`block`), soit une variante de
+ * callout pré-remplie (`callout`). Insérable au clic ou par drag-to-canvas.
+ */
+interface PaletteItem {
+  /** Identité stable pour le tracking @for et le payload de drag. */
+  id: string;
+  kind: 'block' | 'callout';
+  /** Type de bloc à créer (les callouts produisent un bloc 'callout'). */
+  blockType: ContentBlockType;
+  /** Variante de callout (kind === 'callout'). */
+  variant?: CalloutVariant;
+  /** Asset d'icône (sprite PvZ). */
+  icon: string;
+  /** Clé i18n du libellé court. */
+  nameKey: string;
+}
+
+interface PaletteGroup {
+  family: PaletteFamily;
+  labelKey: string;
+  items: PaletteItem[];
+}
+
+/** Ordre d'affichage des familles dans la palette. */
+const PALETTE_FAMILY_ORDER: readonly PaletteFamily[] = ['Structure', 'Pedagogy', 'Alert', 'Media', 'Lore'];
+
+/** Icônes des blocs de base (réutilisent les sprites de charte). */
+const BLOCK_ICONS: Readonly<Record<string, string>> = {
+  markdown: 'assets/pvzf/book.png',
+  code: 'assets/pvzf/panneau.png',
+  video: 'assets/pvzf/bubble.png',
+  image: 'assets/pvzf/parchemin.png',
+  gallery: 'assets/pvzf/parchemin.png',
+  compare: 'assets/pvzf/arrow.png',
+};
+
+/** Famille de palette d'accueil de chaque type de bloc de base. */
+const BLOCK_FAMILY: Readonly<Record<string, PaletteFamily>> = {
+  markdown: 'Structure',
+  code: 'Structure',
+  video: 'Media',
+  image: 'Media',
+  gallery: 'Media',
+  compare: 'Media',
+};
+
+/** Mappe une famille de callout (catalogue) vers une famille de palette. */
+function calloutFamilyToPalette(family: CalloutFamily): PaletteFamily {
+  return family === 'Pedagogy' ? 'Pedagogy' : family === 'Alert' ? 'Alert' : family === 'Lore' ? 'Lore' : 'Structure';
 }
 
 /** Ligne d'image éditable (bloc image/gallery) : url + caption + alt. */
@@ -133,8 +191,8 @@ let nextImageUid = 0;
     CalloutComponent,
     MediaImageComponent,
     MediaCompareComponent,
-    TranslateModule,
-  ],
+    CheckboxComponent,
+    TranslateModule, LocLinkPipe],
   templateUrl: './lesson-editor.html',
   styleUrl: './lesson-editor.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -144,6 +202,7 @@ export class LessonEditorComponent implements OnInit {
   private readonly fb = inject(FormBuilder);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
+  private readonly language = inject(LanguageService);
   private readonly lessonService = inject(LessonService);
   protected readonly auth = inject(AuthService);
   private readonly toaster = inject(ToastService);
@@ -162,15 +221,59 @@ export class LessonEditorComponent implements OnInit {
   public readonly LABEL_MAX = LABEL_MAX;
   public readonly GALLERY_MAX = GALLERY_MAX;
 
-  /** Palette de callouts groupée par famille (accordéon de l'éditeur). */
-  protected readonly calloutFamilies = CALLOUT_FAMILIES.map((family) => ({
-    family,
-    labelKey: calloutFamilyKey(family),
-    variants: calloutsByFamily(family),
-  }));
+  /**
+   * Palette de création visuelle (#12) : familles regroupant les blocs de base
+   * ET les variantes de callout. Source unique pour l'aside persistant + le drawer.
+   */
+  protected readonly paletteGroups: readonly PaletteGroup[] = this.buildPaletteGroups();
 
-  /** Famille de palette dépliée (une seule à la fois). */
-  protected readonly openFamily = signal<CalloutFamily | null>(null);
+  /** Familles dépliées dans l'accordéon de la palette (multi-ouverture). */
+  protected readonly openFamilies = signal<ReadonlySet<PaletteFamily>>(
+    new Set<PaletteFamily>(PALETTE_FAMILY_ORDER),
+  );
+
+  /** Drawer de palette ouvert (écrans étroits ; aside fixe sur desktop). */
+  protected readonly paletteDrawerOpen = signal<boolean>(false);
+
+  /** uids des blocs repliés (#13) : corps masqué, en-tête seul. */
+  protected readonly collapsedBlocks = signal<ReadonlySet<number>>(new Set<number>());
+
+  /** Construit les groupes de la palette à partir des blocs de base + du catalogue de callouts. */
+  private buildPaletteGroups(): PaletteGroup[] {
+    const baseBlocks: ContentBlockType[] = ['markdown', 'code', 'video', 'image', 'gallery', 'compare'];
+    const groups = new Map<PaletteFamily, PaletteItem[]>(
+      PALETTE_FAMILY_ORDER.map((f) => [f, [] as PaletteItem[]]),
+    );
+
+    for (const type of baseBlocks) {
+      groups.get(BLOCK_FAMILY[type])!.push({
+        id: `block:${type}`,
+        kind: 'block',
+        blockType: type,
+        icon: BLOCK_ICONS[type],
+        nameKey: `tutorial.lessonEditor.blockType.${type}`,
+      });
+    }
+
+    for (const family of CALLOUT_FAMILIES) {
+      for (const variant of calloutsByFamily(family)) {
+        groups.get(calloutFamilyToPalette(family))!.push({
+          id: `callout:${variant.id}`,
+          kind: 'callout',
+          blockType: 'callout',
+          variant,
+          icon: variant.icon,
+          nameKey: variant.nameKey,
+        });
+      }
+    }
+
+    return PALETTE_FAMILY_ORDER.map((family) => ({
+      family,
+      labelKey: `tutorial.lessonEditor.family.${family}`,
+      items: groups.get(family)!,
+    })).filter((g) => g.items.length > 0);
+  }
 
   /** Même liste de langages que les snippets du forum. */
   public readonly languages: readonly LanguageOption[] = [
@@ -192,7 +295,6 @@ export class LessonEditorComponent implements OnInit {
   protected readonly submitting = signal<boolean>(false);
   protected readonly isEdit = signal<boolean>(false);
   protected readonly showPreview = signal<boolean>(false);
-  protected readonly addMenuOpen = signal<boolean>(false);
   /** Annonce a11y pour les déplacements de blocs (aria-live). */
   protected readonly liveAnnounce = signal<string>('');
 
@@ -212,6 +314,15 @@ export class LessonEditorComponent implements OnInit {
   protected readonly linkTargetSlug = signal<string>('');
   protected readonly linking = signal<boolean>(false);
   protected readonly linkPanelOpen = signal<boolean>(false);
+
+  /**
+   * Langues du groupe encore sans variante (#14) : langues supportées moins la
+   * langue courante et celles déjà liées. Guide l'auteur sur les traductions à créer.
+   */
+  protected readonly missingLanguages = computed<string[]>(() => {
+    const covered = new Set<string>([this.contentLanguage(), ...this.translations().map((t) => t.language)]);
+    return SUPPORTED_LANGUAGES.filter((lang) => !covered.has(lang));
+  });
 
   protected readonly form: FormGroup = this.fb.group({
     title: this.fb.control('', {
@@ -263,7 +374,7 @@ export class LessonEditorComponent implements OnInit {
     this.moduleId = moduleIdParam ? Number(moduleIdParam) : null;
     if (this.moduleId == null || Number.isNaN(this.moduleId)) {
       this.toaster.error(this.translate.instant('tutorial.lessonEditor.errorNoModule'));
-      await this.router.navigate(['/tutorial']);
+      await this.router.navigate(['/', this.language.current(), 'tutorial']);
       return;
     }
     // Nouvelle leçon : démarre avec un bloc Markdown vide.
@@ -278,7 +389,7 @@ export class LessonEditorComponent implements OnInit {
     } catch (error: any) {
       console.error(error);
       this.toaster.error(error?.error?.message ?? this.translate.instant('tutorial.lessonEditor.errorNotFound'));
-      await this.router.navigate(['/tutorial']);
+      await this.router.navigate(['/', this.language.current(), 'tutorial']);
     } finally {
       this.loading.set(false);
       this.cdr.markForCheck();
@@ -499,36 +610,86 @@ export class LessonEditorComponent implements OnInit {
     }
   }
 
-  // --- Menu « + Ajouter un bloc » --------------------------------------------
+  // --- Palette de création visuelle (#12) ------------------------------------
 
-  protected toggleAddMenu(): void {
-    this.addMenuOpen.update((v) => !v);
+  protected isFamilyOpen(family: PaletteFamily): boolean {
+    return this.openFamilies().has(family);
   }
 
-  protected addBlock(type: ContentBlockType): void {
+  protected toggleFamily(family: PaletteFamily): void {
+    this.openFamilies.update((set) => {
+      const next = new Set(set);
+      if (next.has(family)) next.delete(family);
+      else next.add(family);
+      return next;
+    });
+  }
+
+  protected togglePaletteDrawer(): void {
+    this.paletteDrawerOpen.update((v) => !v);
+  }
+
+  /** Insère l'item de palette (clic ou drop) ; sur écran étroit, referme le drawer. */
+  protected insertPaletteItem(item: PaletteItem): void {
+    if (item.kind === 'callout' && item.variant) {
+      this.appendCalloutBlock(item.variant);
+    } else {
+      this.appendBlock(item.blockType);
+    }
+    this.paletteDrawerOpen.set(false);
+  }
+
+  /** Insère un item de palette à une position donnée (drag-to-canvas). */
+  private insertPaletteItemAt(item: PaletteItem, index: number): void {
+    const block =
+      item.kind === 'callout' && item.variant
+        ? this.makeBlock('callout', this.calloutSeed(item.variant))
+        : this.makeBlock(item.blockType);
+    this.blocks.update((list) => {
+      const next = [...list];
+      next.splice(Math.max(0, Math.min(index, next.length)), 0, block);
+      return next;
+    });
+    this.paletteDrawerOpen.set(false);
+  }
+
+  private appendBlock(type: ContentBlockType): void {
     this.blocks.update((list) => [...list, this.makeBlock(type)]);
-    this.addMenuOpen.set(false);
   }
 
-  // --- Palette de callouts ---------------------------------------------------
-
-  protected toggleFamily(family: CalloutFamily): void {
-    this.openFamily.update((current) => (current === family ? null : family));
+  private appendCalloutBlock(variant: CalloutVariant): void {
+    this.blocks.update((list) => [...list, this.makeBlock('callout', this.calloutSeed(variant))]);
   }
 
-  /**
-   * Insère un callout pré-rempli avec le heading + le corps d'exemple de la
-   * variante (résolus depuis i18n). Un clic = bloc prêt à éditer.
-   */
-  protected insertCallout(variant: CalloutVariant): void {
-    const seed: Partial<ContentBlock> = {
+  /** Seed d'un bloc callout : variante + heading/corps d'exemple résolus i18n. */
+  private calloutSeed(variant: CalloutVariant): Partial<ContentBlock> {
+    return {
       type: 'callout',
       calloutVariant: variant.id,
       heading: this.translate.instant(variant.headingKey),
       markdown: this.translate.instant(variant.sampleKey),
     };
-    this.blocks.update((list) => [...list, this.makeBlock('callout', seed)]);
-    this.addMenuOpen.set(false);
+  }
+
+  /** API publique conservée pour l'aperçu/tests : ajoute un bloc de base. */
+  protected addBlock(type: ContentBlockType): void {
+    this.appendBlock(type);
+  }
+
+
+  // --- Repli des blocs (#13) -------------------------------------------------
+
+  protected isCollapsed(uid: number): boolean {
+    return this.collapsedBlocks().has(uid);
+  }
+
+  protected toggleBlockCollapse(uid: number): void {
+    this.collapsedBlocks.update((set) => {
+      const next = new Set(set);
+      if (next.has(uid)) next.delete(uid);
+      else next.add(uid);
+      return next;
+    });
   }
 
   /** Aperçu rich d'un bloc callout dans le canvas de l'éditeur. */
@@ -538,12 +699,49 @@ export class LessonEditorComponent implements OnInit {
 
   protected removeBlock(uid: number): void {
     this.blocks.update((list) => list.filter((b) => b.uid !== uid));
+    this.collapsedBlocks.update((set) => {
+      if (!set.has(uid)) return set;
+      const next = new Set(set);
+      next.delete(uid);
+      return next;
+    });
     this.announce('tutorial.lessonEditor.blockDeleted');
+  }
+
+  /**
+   * Libellé secondaire affiché dans l'en-tête d'un bloc (replié ou non) : titre
+   * vidéo, heading de callout, nom de fichier code, ou vide. Aide au repérage
+   * lors du réordonnancement de longues leçons.
+   */
+  protected blockLabel(block: EditableBlock): string {
+    switch (block.type) {
+      case 'video':
+        return block.videoTitle.value.trim();
+      case 'callout': {
+        const heading = block.heading.value.trim();
+        if (heading) return heading;
+        const variant = getCalloutVariant(block.calloutVariant.value);
+        return variant ? this.translate.instant(variant.nameKey) : '';
+      }
+      case 'code':
+        return block.fileName.value.trim();
+      default:
+        return '';
+    }
   }
 
   // --- Réordonnancement : DnD + boutons a11y ---------------------------------
 
-  protected dropBlock(event: CdkDragDrop<EditableBlock[]>): void {
+  /**
+   * Drop sur le canvas : soit un réordonnancement interne, soit l'insertion d'un
+   * item venant de la palette (conteneur source différent).
+   */
+  protected onCanvasDrop(event: CdkDragDrop<EditableBlock[]>): void {
+    if (event.previousContainer !== event.container) {
+      const item = event.item.data as PaletteItem;
+      if (item?.kind) this.insertPaletteItemAt(item, event.currentIndex);
+      return;
+    }
     if (event.previousIndex === event.currentIndex) return;
     const reordered = [...this.blocks()];
     moveItemInArray(reordered, event.previousIndex, event.currentIndex);
@@ -776,7 +974,7 @@ export class LessonEditorComponent implements OnInit {
         };
         await firstValueFrom(this.lessonService.update(this.editId, req));
         this.toaster.success(this.translate.instant('tutorial.lessonEditor.updated'));
-        await this.router.navigate(['/tutorial/lecon', this.editSlug]);
+        await this.router.navigate(['/', this.language.current(), 'tutorial', 'lecon', this.editSlug]);
       } else if (this.moduleId != null) {
         const req: CreateLessonRequest = {
           title: raw.title.trim(),
@@ -787,7 +985,7 @@ export class LessonEditorComponent implements OnInit {
         };
         const res = await firstValueFrom(this.lessonService.create(this.moduleId, req));
         this.toaster.success(this.translate.instant('tutorial.lessonEditor.created'));
-        await this.router.navigate(res.data ? ['/tutorial/lecon', res.data] : ['/tutorial']);
+        await this.router.navigate(res.data ? ['/', this.language.current(), 'tutorial', 'lecon', res.data] : ['/', this.language.current(), 'tutorial']);
       }
     } catch (error: any) {
       console.error(error);
@@ -804,7 +1002,7 @@ export class LessonEditorComponent implements OnInit {
     try {
       await firstValueFrom(this.lessonService.delete(this.editId));
       this.toaster.success(this.translate.instant('tutorial.lessonEditor.deleted'));
-      await this.router.navigate(['/tutorial']);
+      await this.router.navigate(['/', this.language.current(), 'tutorial']);
     } catch (error: any) {
       console.error(error);
       this.toaster.error(error?.error?.message ?? this.translate.instant('tutorial.lessonEditor.errorDelete'));

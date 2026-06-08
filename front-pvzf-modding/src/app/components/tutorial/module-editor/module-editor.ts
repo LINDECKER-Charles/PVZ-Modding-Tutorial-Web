@@ -27,6 +27,9 @@ import {
   TUTORIAL_LANGUAGES,
   UpdateModuleRequest,
 } from '../../../models/tutorial/tutorial.model';
+import { CheckboxComponent } from '../../shared/checkbox/checkbox.component';
+import { LocLinkPipe } from '../../../pipes/loc-link.pipe';
+import { LanguageService } from '../../../services/core/language';
 
 const TITLE_MIN = 3;
 const TITLE_MAX = 150;
@@ -35,7 +38,7 @@ const SUMMARY_MAX = 500;
 @Component({
   selector: 'app-tutorial-module-editor',
   standalone: true,
-  imports: [ReactiveFormsModule, RouterLink, TranslateModule],
+  imports: [ReactiveFormsModule, RouterLink, TranslateModule, CheckboxComponent,  LocLinkPipe],
   templateUrl: './module-editor.html',
   styleUrl: './module-editor.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -45,6 +48,7 @@ export class ModuleEditorComponent implements OnInit {
   private readonly fb = inject(FormBuilder);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
+  private readonly language = inject(LanguageService);
   private readonly moduleService = inject(ModuleService);
   protected readonly auth = inject(AuthService);
   private readonly toaster = inject(ToastService);
@@ -94,7 +98,7 @@ export class ModuleEditorComponent implements OnInit {
     } catch (error: any) {
       console.error(error);
       this.toaster.error(error?.error?.message ?? this.translate.instant('tutorial.moduleEditor.errorNotFound'));
-      await this.router.navigate(['/tutorial']);
+      await this.router.navigate(['/', this.language.current(), 'tutorial']);
     } finally {
       this.loading.set(false);
       this.cdr.markForCheck();
@@ -130,7 +134,7 @@ export class ModuleEditorComponent implements OnInit {
         };
         await firstValueFrom(this.moduleService.update(this.editId, req));
         this.toaster.success(this.translate.instant('tutorial.moduleEditor.updated'));
-        await this.router.navigate(['/tutorial']);
+        await this.router.navigate(['/', this.language.current(), 'tutorial']);
       } else {
         const req: CreateModuleRequest = {
           title: raw.title.trim(),
@@ -140,7 +144,7 @@ export class ModuleEditorComponent implements OnInit {
         };
         await firstValueFrom(this.moduleService.create(req));
         this.toaster.success(this.translate.instant('tutorial.moduleEditor.created'));
-        await this.router.navigate(['/tutorial']);
+        await this.router.navigate(['/', this.language.current(), 'tutorial']);
       }
     } catch (error: any) {
       console.error(error);
@@ -157,7 +161,7 @@ export class ModuleEditorComponent implements OnInit {
     try {
       await firstValueFrom(this.moduleService.delete(this.editId));
       this.toaster.success(this.translate.instant('tutorial.moduleEditor.deleted'));
-      await this.router.navigate(['/tutorial']);
+      await this.router.navigate(['/', this.language.current(), 'tutorial']);
     } catch (error: any) {
       console.error(error);
       this.toaster.error(error?.error?.message ?? this.translate.instant('tutorial.moduleEditor.errorDelete'));

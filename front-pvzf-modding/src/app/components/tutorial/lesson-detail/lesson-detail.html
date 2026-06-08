@@ -3,13 +3,13 @@
 } @else if (notFound()) {
   <div class="lesson-state">
     <p>{{ 'tutorial.lesson.notFound' | translate }}</p>
-    <a class="btn btn-ghost" routerLink="/tutorial">{{ 'tutorial.lesson.backToCurriculum' | translate }}</a>
+    <a class="btn btn-ghost" [routerLink]="'/tutorial' | locLink">{{ 'tutorial.lesson.backToCurriculum' | translate }}</a>
   </div>
 } @else if (lesson(); as l) {
   <div class="lesson-shell">
     <article class="lesson">
       <nav class="lesson-breadcrumb">
-        <a routerLink="/tutorial">{{ 'tutorial.lesson.breadcrumbRoot' | translate }}</a>
+        <a [routerLink]="'/tutorial' | locLink">{{ 'tutorial.lesson.breadcrumbRoot' | translate }}</a>
         <span aria-hidden="true">/</span>
         <span class="crumb-current">{{ l.title }}</span>
       </nav>
@@ -89,7 +89,7 @@
 
         @if (isModder()) {
           <div class="lesson-admin">
-            <a class="btn btn-ghost" [routerLink]="['/tutorial/lecon', l.slug, 'edit']">{{ 'tutorial.lesson.edit' | translate }}</a>
+            <a class="btn btn-ghost" [routerLink]="(['/tutorial/lecon', l.slug, 'edit']) | locLink">{{ 'tutorial.lesson.edit' | translate }}</a>
             @if (canPublish()) {
               <button class="btn btn-primary" type="button" [disabled]="mutating()" (click)="publish()">{{ 'tutorial.lesson.publish' | translate }}</button>
             }
@@ -116,7 +116,7 @@
             {{ (isDone() ? 'tutorial.progress.completed' : 'tutorial.progress.markComplete') | translate }}
           </button>
         } @else {
-          <a class="btn btn-ghost" routerLink="/login">{{ 'tutorial.progress.signInToTrack' | translate }}</a>
+          <a class="btn btn-ghost" [routerLink]="'/login' | locLink">{{ 'tutorial.progress.signInToTrack' | translate }}</a>
         }
 
         @if (isLogged()) {
@@ -134,7 +134,7 @@
             }
           </button>
         } @else {
-          <a class="btn btn-ghost btn-discuss" routerLink="/login">
+          <a class="btn btn-ghost btn-discuss" [routerLink]="'/login' | locLink">
             💬 {{ 'tutorial.reading.discussSignIn' | translate }}
           </a>
         }
@@ -148,7 +148,7 @@
 
       <nav class="lesson-nav">
         @if (l.previous; as prev) {
-          <a class="nav-card nav-prev" [routerLink]="['/tutorial/lecon', prev.slug]">
+          <a class="nav-card nav-prev" [routerLink]="(['/tutorial/lecon', prev.slug]) | locLink">
             <span class="nav-dir">{{ 'tutorial.lesson.previous' | translate }}</span>
             <span class="nav-name">{{ prev.title }}</span>
           </a>
@@ -157,7 +157,7 @@
         }
 
         @if (l.next; as next) {
-          <a class="nav-card nav-next" [routerLink]="['/tutorial/lecon', next.slug]">
+          <a class="nav-card nav-next" [routerLink]="(['/tutorial/lecon', next.slug]) | locLink">
             <span class="nav-dir">{{ 'tutorial.lesson.next' | translate }}</span>
             <span class="nav-name">{{ next.title }}</span>
           </a>

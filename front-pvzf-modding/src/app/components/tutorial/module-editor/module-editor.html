@@ -1,6 +1,6 @@
 <section class="editor">
   <nav class="editor-breadcrumb">
-    <a routerLink="/tutorial">{{ 'tutorial.moduleEditor.backToCurriculum' | translate }}</a>
+    <a [routerLink]="'/tutorial' | locLink">{{ 'tutorial.moduleEditor.backToCurriculum' | translate }}</a>
   </nav>
 
   <h1 class="editor-title">{{ (isEdit() ? 'tutorial.moduleEditor.titleEdit' : 'tutorial.moduleEditor.titleNew') | translate }}</h1>
@@ -33,10 +33,7 @@
           </select>
         </label>
 
-        <label class="check">
-          <input type="checkbox" formControlName="publish" />
-          <span>{{ 'tutorial.moduleEditor.publishNow' | translate }}</span>
-        </label>
+        <pvz-checkbox formControlName="publish" [label]="'tutorial.moduleEditor.publishNow' | translate"></pvz-checkbox>
       } @else {
         <label class="field">
           <span>{{ 'tutorial.moduleEditor.fieldStatus' | translate }}</span>
@@ -52,7 +49,7 @@
         <button class="btn btn-primary" type="submit" [disabled]="submitting()">
           {{ (isEdit() ? 'common.save' : 'tutorial.moduleEditor.create') | translate }}
         </button>
-        <a class="btn btn-ghost" routerLink="/tutorial">{{ 'common.cancel' | translate }}</a>
+        <a class="btn btn-ghost" [routerLink]="'/tutorial' | locLink">{{ 'common.cancel' | translate }}</a>
 
         @if (isEdit() && auth.isAdminSignal()) {
           <button class="btn btn-danger" type="button" [disabled]="submitting()" (click)="remove()">

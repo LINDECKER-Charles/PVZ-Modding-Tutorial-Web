@@ -6,9 +6,9 @@
     </div>
 
     <div class="curriculum-head-actions">
-      <a class="btn btn-ghost" routerLink="/tutorial/blocks">{{ 'tutorial.curriculum.blockLibrary' | translate }}</a>
+      <a class="btn btn-ghost" [routerLink]="'/tutorial/blocks' | locLink">{{ 'tutorial.curriculum.blockLibrary' | translate }}</a>
       @if (isModder()) {
-        <a class="btn btn-primary" routerLink="/tutorial/module/new">{{ 'tutorial.curriculum.newModule' | translate }}</a>
+        <a class="btn btn-primary" [routerLink]="'/tutorial/module/new' | locLink">{{ 'tutorial.curriculum.newModule' | translate }}</a>
       }
     </div>
   </header>
@@ -58,7 +58,7 @@
         </p>
       } @else if (!isLogged()) {
         <p class="prog-anon-note">
-          <a routerLink="/login">{{ 'tutorial.progress.signInToTrack' | translate }}</a>
+          <a [routerLink]="'/login' | locLink">{{ 'tutorial.progress.signInToTrack' | translate }}</a>
         </p>
       }
     </div>
@@ -67,14 +67,17 @@
     @if (isLogged() && resumeLesson(); as resume) {
       <div class="resume-card">
         <div class="resume-text">
-          <span class="resume-kicker">🌱 {{ 'tutorial.progress.resumeKicker' | translate }}</span>
+          <span class="resume-kicker">
+            <img src="/assets/pvzf/plant.png" alt="" aria-hidden="true" width="16" height="16" />
+            {{ 'tutorial.progress.resumeKicker' | translate }}
+          </span>
           <span class="resume-title">{{ resume.title }}</span>
         </div>
         <div class="resume-actions">
-          <a class="btn btn-primary" [routerLink]="['/tutorial/lecon', resume.slug]">
+          <a class="btn btn-primary" [routerLink]="(['/tutorial/lecon', resume.slug]) | locLink">
             {{ 'tutorial.progress.resumeCta' | translate }}
           </a>
-          <a class="btn btn-ghost resume-skip" [routerLink]="['/tutorial/lecon', resume.slug]">
+          <a class="btn btn-ghost resume-skip" [routerLink]="(['/tutorial/lecon', resume.slug]) | locLink">
             {{ 'tutorial.progress.skip' | translate }}
           </a>
         </div>
@@ -85,23 +88,25 @@
   <div class="curriculum-toolbar">
     <label class="field">
       <span>{{ 'tutorial.curriculum.languageLabel' | translate }}</span>
-      <select [value]="language()" (change)="onLanguageChange($event)" [disabled]="allLanguages()">
-        @for (lang of languages; track lang.value) {
-          <option [value]="lang.value">{{ lang.label }}</option>
+      <select (change)="onLanguageChange($event)">
+        <option [value]="ALL_LANGUAGES" [selected]="languageFilter() === ALL_LANGUAGES">
+          {{ 'tutorial.curriculum.allLanguages' | translate }}
+        </option>
+        @for (lang of languageOptions(); track lang.code) {
+          <option [value]="lang.code" [selected]="languageFilter() === lang.code" lang="{{ lang.code }}">
+            {{ lang.nativeName }}
+          </option>
         }
       </select>
     </label>
 
-    <label class="check">
-      <input type="checkbox" [checked]="allLanguages()" (change)="toggleAllLanguages()" />
-      <span>{{ 'forum.allLanguages' | translate }}</span>
-    </label>
-
     @if (isModder()) {
-      <label class="check">
-        <input type="checkbox" [checked]="includeDrafts()" (change)="toggleDrafts()" />
-        <span>{{ 'tutorial.curriculum.showDrafts' | translate }}</span>
-      </label>
+      <pvz-checkbox
+        class="curriculum-drafts-check"
+        [checked]="includeDrafts()"
+        (checkedChange)="toggleDrafts($event)"
+        [label]="'tutorial.curriculum.showDrafts' | translate"
+      ></pvz-checkbox>
 
       <button type="button" class="btn btn-ghost reorder-toggle" (click)="toggleReorder()">
         {{ (reorderMode() ? 'tutorial.curriculum.reorderDone' : 'tutorial.curriculum.reorderStart') | translate }}
@@ -143,7 +148,7 @@
                   <ol class="toc-lessons">
                     @for (lesson of module.lessons; track lesson.slug) {
                       <li>
-                        <a [routerLink]="['/tutorial/lecon', lesson.slug]" class="toc-lesson-link toc-state-{{ lessonState(lesson) }}">
+                        <a [routerLink]="(['/tutorial/lecon', lesson.slug]) | locLink" class="toc-lesson-link toc-state-{{ lessonState(lesson) }}">
                           {{ lesson.title }}
                         </a>
                       </li>
@@ -202,8 +207,8 @@
 
                 @if (isModder()) {
                   <div class="module-actions">
-                    <a class="btn btn-ghost" [routerLink]="['/tutorial/module', module.slug, 'edit']">{{ 'tutorial.curriculum.edit' | translate }}</a>
-                    <a class="btn btn-ghost" [routerLink]="['/tutorial/module', module.id, 'lecon', 'new']">{{ 'tutorial.curriculum.newLesson' | translate }}</a>
+                    <a class="btn btn-ghost" [routerLink]="(['/tutorial/module', module.slug, 'edit']) | locLink">{{ 'tutorial.curriculum.edit' | translate }}</a>
+                    <a class="btn btn-ghost" [routerLink]="(['/tutorial/module', module.id, 'lecon', 'new']) | locLink">{{ 'tutorial.curriculum.newLesson' | translate }}</a>
                   </div>
                 }
               </div>
@@ -220,7 +225,7 @@
                     <span class="lesson-state-icon" aria-hidden="true">
                       @switch (lessonState(lesson)) {
                         @case ('done') { <img src="/assets/pvzf/check.png" alt="" width="18" height="18" /> }
-                        @case ('current') { <span class="lesson-current-mark">🌱</span> }
+                        @case ('current') { <img class="lesson-current-mark" src="/assets/pvzf/plant.png" alt="" aria-hidden="true" width="16" height="16" /> }
                         @case ('locked') { <img src="/assets/pvzf/silver-lock.png" alt="" width="16" height="16" /> }
                         @default { <span class="lesson-dot"></span> }
                       }
@@ -233,7 +238,7 @@
                         <span class="sr-only">{{ 'tutorial.progress.stateLocked' | translate }}</span>
                       </span>
                     } @else {
-                      <a class="lesson-link" [routerLink]="['/tutorial/lecon', lesson.slug]">
+                      <a class="lesson-link" [routerLink]="(['/tutorial/lecon', lesson.slug]) | locLink">
                         <span class="lesson-num">{{ i + 1 }}.{{ j + 1 }}</span>
                         <span class="lesson-title">{{ lesson.title }}</span>
                         @if (lessonState(lesson) === 'done') {

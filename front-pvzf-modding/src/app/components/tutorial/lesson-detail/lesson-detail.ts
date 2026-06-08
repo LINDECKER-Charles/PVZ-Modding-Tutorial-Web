@@ -24,6 +24,8 @@ import { ContentBlock, LessonDetail, UserPreview } from '../../../models/tutoria
 import { BlockRendererComponent } from '../../shared/block-renderer/block-renderer';
 import { RoleBadgeComponent } from '../../shared/role-badge/role-badge.component';
 import { TranslationSwitcherComponent } from '../../shared/translation-switcher/translation-switcher';
+import { LocLinkPipe } from '../../../pipes/loc-link.pipe';
+import { LanguageService } from '../../../services/core/language';
 
 interface TocEntry {
   id: string;
@@ -33,7 +35,7 @@ interface TocEntry {
 @Component({
   selector: 'app-tutorial-lesson-detail',
   standalone: true,
-  imports: [RouterLink, DatePipe, TranslateModule, BlockRendererComponent, RoleBadgeComponent, TranslationSwitcherComponent],
+  imports: [RouterLink, DatePipe, TranslateModule, BlockRendererComponent, RoleBadgeComponent, TranslationSwitcherComponent,  LocLinkPipe],
   templateUrl: './lesson-detail.html',
   styleUrl: './lesson-detail.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -44,6 +46,7 @@ export class LessonDetailComponent implements OnInit {
   protected readonly auth = inject(AuthService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
+  private readonly language = inject(LanguageService);
   private readonly lessonService = inject(LessonService);
   private readonly progressService = inject(ProgressService);
   private readonly toaster = inject(ToastService);
@@ -219,16 +222,17 @@ export class LessonDetailComponent implements OnInit {
     const l = this.lesson();
     if (!l || this.discussing()) return;
 
+    const lang = this.language.current();
     const existing = l.discussionTopicSlug?.trim();
     if (existing) {
-      await this.router.navigate(['/forum', existing]);
+      await this.router.navigate(['/', lang, 'forum', existing]);
       return;
     }
 
     this.discussing.set(true);
     try {
       const res = await firstValueFrom(this.lessonService.startDiscussion(l.id));
-      await this.router.navigate(['/forum', res.slug]);
+      await this.router.navigate(['/', lang, 'forum', res.slug]);
     } catch (error: any) {
       console.error(error);
       this.toaster.error(error?.error?.message ?? this.translate.instant('tutorial.lesson.errorGeneric'));
@@ -255,7 +259,7 @@ export class LessonDetailComponent implements OnInit {
       () => this.lessonService.delete(l.id),
       this.translate.instant('tutorial.lesson.deleted'),
       async () => {
-        await this.router.navigate(['/tutorial']);
+        await this.router.navigate(['/', this.language.current(), 'tutorial']);
       },
     );
   }

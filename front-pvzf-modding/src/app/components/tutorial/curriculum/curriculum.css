@@ -193,11 +193,20 @@
 }
 
 .resume-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
   font-size: 0.75rem;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.04em;
   color: var(--accent-strong, #4a8b2c);
+}
+
+.resume-kicker img {
+  display: block;
+  width: 16px;
+  height: 16px;
 }
 
 .resume-title {
@@ -309,7 +318,7 @@
   place-items: center;
 }
 
-.lesson-current-mark { font-size: 1rem; line-height: 1; }
+.lesson-current-mark { display: block; width: 16px; height: 16px; }
 
 .lesson-dot {
   width: 8px;
@@ -427,12 +436,8 @@
   color: inherit;
 }
 
-.check {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
+.curriculum-drafts-check {
   font-size: 0.9rem;
-  cursor: pointer;
 }
 
 .curriculum-state {
