@@ -4,6 +4,8 @@ import { AbstractRequestService } from '../abstract-request.service';
 import { API } from '../api-endpoints';
 import { ServiceResult } from '../../../models/user/friend.model';
 import {
+  ContentTranslation,
+  CreatedTranslation,
   CreateModuleRequest,
   ModuleDetail,
   ModuleListItem,
@@ -56,6 +58,28 @@ export class ModuleService extends AbstractRequestService {
     return this.httpPost<ServiceResult>(
       API.tutorialModules.linkTranslation(moduleId),
       { targetSlug },
+    );
+  }
+
+  /**
+   * Amorce un brouillon de traduction du module dans `language` (titre/résumé copiés
+   * du source, même TranslationGroupId, leçons non clonées). MODDER+/auteur.
+   * Le `data` renvoyé contient le slug du brouillon créé (cible de navigation).
+   */
+  public createTranslation(
+    moduleId: number,
+    language: string,
+  ): Observable<ServiceResultData<CreatedTranslation>> {
+    return this.httpPost<ServiceResultData<CreatedTranslation>>(
+      API.tutorialModules.createTranslation(moduleId),
+      { language },
+    );
+  }
+
+  /** Variantes du groupe de traductions du module (brouillons inclus si auteur/MODDER). */
+  public listTranslations(slug: string): Observable<ContentTranslation[]> {
+    return this.httpGet<ContentTranslation[]>(
+      API.tutorialModules.translations(encodeURIComponent(slug)),
     );
   }
 }

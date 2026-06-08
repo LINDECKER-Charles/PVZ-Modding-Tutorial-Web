@@ -30,6 +30,12 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Tutorial
         /// </summary>
         Task<ServiceResult> LinkTranslation(int actorId, string? actorRole, int lessonId, LinkTranslationRequest req);
 
+        /// <summary>
+        /// Langues disponibles d'un groupe de traduction (par slug de mini-cours). Inclut les
+        /// brouillons pour un appelant MODDER+/auteur, publiées seulement sinon. Null = introuvable.
+        /// </summary>
+        Task<IReadOnlyList<TranslationLink>?> ListTranslations(string slug, int? actorId, string? actorRole);
+
         /// <summary>Historique des versions (snapshots) du mini-cours, du plus récent au plus ancien. MODDER+.</summary>
         Task<ServiceResult<IReadOnlyList<LessonVersionListItem>>> GetVersions(string? actorRole, int lessonId);
 

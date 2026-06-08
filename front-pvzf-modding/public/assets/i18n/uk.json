@@ -1337,7 +1337,13 @@
       "linkError": "Could not link the translation.",
       "currentTag": "поточна мова",
       "missingHint": "Досі бракує перекладу для:",
-      "allCovered": "Усі підтримувані мови охоплено."
+      "allCovered": "Усі підтримувані мови охоплено.",
+      "none": "No translations linked yet.",
+      "addTranslation": "Add a translation",
+      "chooseLanguage": "Choose a language…",
+      "create": "Create draft",
+      "createSuccess": "Translation draft created.",
+      "createError": "Could not create the translation."
     },
     "versions": {
       "openHistory": "History",

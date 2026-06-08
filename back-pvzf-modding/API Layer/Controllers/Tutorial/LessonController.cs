@@ -96,6 +96,19 @@ namespace BoilerplateJWT.API_Layer.Controllers.Tutorial
             return result.Success ? Ok(result) : BadRequest(result);
         }
 
+        [HttpGet("lessons/{slug}/translations")]
+        [AllowAnonymous]
+        [RateLimit(120, 1)]
+        public async Task<IActionResult> ListTranslations(string slug)
+        {
+            IReadOnlyList<TranslationLink>? translations =
+                await _lessonService.ListTranslations(slug, User.GetUserIdOrNull(), Roles.RoleOf(User));
+            if (translations == null)
+                return NotFound(new { message = "Mini-cours introuvable." });
+
+            return Ok(translations);
+        }
+
         [HttpGet("lessons/{id}/versions")]
         [Authorize(Roles = Roles.ModderPolicy)]
         [RateLimit(60, 1)]

@@ -58,5 +58,56 @@
         }
       </div>
     </form>
+
+    @if (isEdit()) {
+      <section class="editor-translations">
+        <h2>{{ 'tutorial.translations.panelTitle' | translate }}</h2>
+
+        @if (translations().length) {
+          <ul class="translation-list">
+            @for (t of translations(); track t.slug) {
+              <li>
+                <a [routerLink]="['/tutorial', 'module', t.slug, 'edit'] | locLink">
+                  <strong>{{ nativeName(t.language) }}</strong> — {{ t.title }}
+                </a>
+              </li>
+            }
+          </ul>
+        } @else {
+          <p class="editor-state">{{ 'tutorial.translations.none' | translate }}</p>
+        }
+
+        @if (availableTranslationLanguages().length) {
+          <div class="translation-add">
+            <label class="field">
+              <span>{{ 'tutorial.translations.addTranslation' | translate }}</span>
+              <select [value]="newTranslationLang()" (change)="newTranslationLang.set($any($event.target).value)">
+                <option value="">{{ 'tutorial.translations.chooseLanguage' | translate }}</option>
+                @for (lang of availableTranslationLanguages(); track lang.code) {
+                  <option [value]="lang.code">{{ lang.name }}</option>
+                }
+              </select>
+            </label>
+            <button class="btn btn-secondary" type="button"
+                    [disabled]="!newTranslationLang() || creatingTranslation()"
+                    (click)="addTranslation()">
+              {{ 'tutorial.translations.create' | translate }}
+            </button>
+          </div>
+        }
+
+        <div class="translation-link">
+          <label class="field">
+            <span>{{ 'tutorial.translations.linkLabel' | translate }}</span>
+            <input #linkSlug type="text" [placeholder]="'tutorial.translations.linkPlaceholder' | translate" />
+          </label>
+          <button class="btn btn-ghost" type="button"
+                  [disabled]="linking()"
+                  (click)="linkTranslation(linkSlug.value); linkSlug.value=''">
+            {{ 'tutorial.translations.linkSubmit' | translate }}
+          </button>
+        </div>
+      </section>
+    }
   }
 </section>

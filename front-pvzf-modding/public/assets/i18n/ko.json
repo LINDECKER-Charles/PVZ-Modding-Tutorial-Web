@@ -1337,7 +1337,13 @@
       "linkError": "Could not link the translation.",
       "currentTag": "현재 언어",
       "missingHint": "아직 번역이 없는 언어:",
-      "allCovered": "지원되는 모든 언어가 번역되었습니다."
+      "allCovered": "지원되는 모든 언어가 번역되었습니다.",
+      "none": "No translations linked yet.",
+      "addTranslation": "Add a translation",
+      "chooseLanguage": "Choose a language…",
+      "create": "Create draft",
+      "createSuccess": "Translation draft created.",
+      "createError": "Could not create the translation."
     },
     "versions": {
       "openHistory": "History",

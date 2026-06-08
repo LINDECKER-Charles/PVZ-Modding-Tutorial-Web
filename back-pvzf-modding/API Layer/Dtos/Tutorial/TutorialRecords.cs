@@ -67,6 +67,17 @@ namespace BoilerplateJWT.API_Layer.Dtos.Tutorial
     public record LinkTranslationRequest(string TargetSlug);
 
     /// <summary>
+    /// Demande de création d'une version traduite (clone d'amorçage) dans <c>Language</c>
+    /// (code BCP-47 ∈ SupportedLanguages). Le contenu profond n'est pas dupliqué (cf. feature 14).
+    /// </summary>
+    public record CreateTranslationRequest(string Language);
+
+    /// <summary>
+    /// Version traduite fraîchement créée (brouillon), de quoi ouvrir l'édition côté front.
+    /// </summary>
+    public record CreatedTranslation(int Id, string Slug, string Language);
+
+    /// <summary>
     /// Réponse de l'upload de média de tutoriel (POST /api/tutorial/media). <c>Url</c> reste le champ
     /// principal (WebP pleine taille, repli sur l'original si la génération a échoué) pour compat ;
     /// feature 02 ajoute <c>Srcset</c> (vide si repli) + <c>Width</c>/<c>Height</c> de l'original.

@@ -3,6 +3,7 @@ import {
   ChangeDetectorRef,
   Component,
   OnInit,
+  computed,
   inject,
   signal,
 } from '@angular/core';
@@ -22,11 +23,13 @@ import { AuthService } from '../../../services/request/auth.service';
 import { ToastService } from '../../../services/toaster/toast.service';
 import {
   ContentStatus,
+  ContentTranslation,
   CreateModuleRequest,
   ModuleDetail,
   TUTORIAL_LANGUAGES,
   UpdateModuleRequest,
 } from '../../../models/tutorial/tutorial.model';
+import { NATIVE_NAMES, SUPPORTED_LANGUAGES } from '../../../models/i18n/i18n.model';
 import { CheckboxComponent } from '../../shared/checkbox/checkbox.component';
 import { LocLinkPipe } from '../../../pipes/loc-link.pipe';
 import { LanguageService } from '../../../services/core/language';
@@ -69,7 +72,31 @@ export class ModuleEditorComponent implements OnInit {
   protected readonly submitting = signal<boolean>(false);
   protected readonly isEdit = signal<boolean>(false);
 
+  /** Traductions du module en cours d'édition (vues frères du groupe). */
+  protected readonly translations = signal<ContentTranslation[]>([]);
+  protected readonly creatingTranslation = signal<boolean>(false);
+  protected readonly linking = signal<boolean>(false);
+  /** Langue cible sélectionnée pour amorcer une nouvelle traduction. */
+  protected readonly newTranslationLang = signal<string>('');
+
   private editId: number | null = null;
+  private moduleSlug: string | null = null;
+  private moduleLanguage: string | null = null;
+
+  /** Langues encore disponibles pour une traduction (supportées, hors langue courante et déjà présentes). */
+  protected readonly availableTranslationLanguages = computed<{ code: string; name: string }[]>(() => {
+    const taken = new Set<string>([
+      ...(this.moduleLanguage ? [this.moduleLanguage] : []),
+      ...this.translations().map((t) => t.language),
+    ]);
+    return SUPPORTED_LANGUAGES
+      .filter((code) => !taken.has(code))
+      .map((code) => ({ code, name: NATIVE_NAMES[code] ?? code }));
+  });
+
+  protected nativeName(code: string): string {
+    return NATIVE_NAMES[code] ?? code;
+  }
 
   protected readonly form: FormGroup = this.fb.group({
     title: this.fb.control('', {
@@ -107,6 +134,9 @@ export class ModuleEditorComponent implements OnInit {
 
   private fillForm(module: ModuleDetail): void {
     this.editId = module.id;
+    this.moduleSlug = module.slug;
+    this.moduleLanguage = module.language;
+    this.translations.set(module.translations ?? []);
     this.form.patchValue({
       title: module.title,
       summary: module.summary ?? '',
@@ -114,6 +144,57 @@ export class ModuleEditorComponent implements OnInit {
       status: module.status,
     });
     this.form.get('language')?.disable(); // langue figée après création
+  }
+
+  /**
+   * Amorce un brouillon de traduction dans la langue sélectionnée puis ouvre son éditeur.
+   * Le contenu profond (leçons) n'est pas cloné — il est rédigé/relié ensuite.
+   */
+  protected async addTranslation(): Promise<void> {
+    const lang = this.newTranslationLang();
+    if (this.editId == null || !lang || this.creatingTranslation()) return;
+
+    this.creatingTranslation.set(true);
+    try {
+      const res = await firstValueFrom(this.moduleService.createTranslation(this.editId, lang));
+      if (!res.success || !res.data) {
+        this.toaster.error(res.message || this.translate.instant('tutorial.translations.createError'));
+        return;
+      }
+      this.toaster.success(this.translate.instant('tutorial.translations.createSuccess'));
+      await this.router.navigate(['/', this.language.current(), 'tutorial', 'module', res.data.slug, 'edit']);
+    } catch (error: any) {
+      console.error(error);
+      this.toaster.error(error?.error?.message ?? this.translate.instant('tutorial.translations.createError'));
+    } finally {
+      this.creatingTranslation.set(false);
+      this.cdr.markForCheck();
+    }
+  }
+
+  /** Rattache une traduction existante (par slug) au groupe, puis recharge les frères. */
+  protected async linkTranslation(targetSlug: string): Promise<void> {
+    const slug = targetSlug.trim();
+    if (this.editId == null || !slug || this.linking()) return;
+
+    this.linking.set(true);
+    try {
+      const res = await firstValueFrom(this.moduleService.linkTranslation(this.editId, slug));
+      if (!res.success) {
+        this.toaster.error(res.message || this.translate.instant('tutorial.translations.linkError'));
+        return;
+      }
+      this.toaster.success(this.translate.instant('tutorial.translations.linkSuccess'));
+      if (this.moduleSlug) {
+        this.translations.set(await firstValueFrom(this.moduleService.listTranslations(this.moduleSlug)));
+      }
+    } catch (error: any) {
+      console.error(error);
+      this.toaster.error(error?.error?.message ?? this.translate.instant('tutorial.translations.linkError'));
+    } finally {
+      this.linking.set(false);
+      this.cdr.markForCheck();
+    }
   }
 
   protected async submit(): Promise<void> {

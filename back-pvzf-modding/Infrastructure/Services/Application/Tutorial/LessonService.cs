@@ -400,11 +400,36 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Tutorial
             return ServiceResult.Ok("Traduction liée.");
         }
 
+        public async Task<IReadOnlyList<TranslationLink>?> ListTranslations(string slug, int? actorId, string? actorRole)
+        {
+            if (string.IsNullOrWhiteSpace(slug))
+                return null;
+
+            var lesson = await _context.Lessons
+                .AsNoTracking()
+                .Where(l => l.Slug == slug)
+                .Select(l => new { l.Id, l.TranslationGroupId, l.Status, l.AuthorId, ModuleStatus = l.Module.Status })
+                .FirstOrDefaultAsync();
+
+            if (lesson == null)
+                return null;
+
+            // Visibilité : un appelant MODDER+ ou l'auteur du mini-cours voit aussi les brouillons.
+            bool includeDrafts = TutorialContent.CanContribute(actorRole) || (actorId is { } id && lesson.AuthorId == id);
+
+            if (!includeDrafts &&
+                (lesson.Status != ContentStatus.Published || lesson.ModuleStatus != ContentStatus.Published))
+                return null;
+
+            return await GetLessonTranslations(lesson.TranslationGroupId, lesson.Id, includeDrafts);
+        }
+
         /// <summary>
-        /// Autres mini-cours PUBLIÉS partageant le même groupe de traduction non-null, soi-même exclu.
-        /// La langue exposée est celle du module porteur. Groupe null -> liste vide.
+        /// Autres mini-cours partageant le même groupe de traduction non-null, soi-même exclu.
+        /// Par défaut seulement les versions PUBLIÉES ; <paramref name="includeDrafts"/> lève le filtre
+        /// (appelant MODDER+/auteur). La langue exposée est celle du module porteur. Groupe null -> liste vide.
         /// </summary>
-        private async Task<IReadOnlyList<TranslationLink>> GetLessonTranslations(Guid? groupId, int selfId)
+        private async Task<IReadOnlyList<TranslationLink>> GetLessonTranslations(Guid? groupId, int selfId, bool includeDrafts = false)
         {
             if (groupId is not { } group)
                 return Array.Empty<TranslationLink>();
@@ -412,7 +437,7 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Tutorial
             return await _context.Lessons
                 .AsNoTracking()
                 .Where(l => l.TranslationGroupId == group && l.Id != selfId &&
-                            l.Status == ContentStatus.Published)
+                            (includeDrafts || l.Status == ContentStatus.Published))
                 .Select(l => new TranslationLink(l.Module.Language, l.Slug, l.Title))
                 .ToListAsync();
         }

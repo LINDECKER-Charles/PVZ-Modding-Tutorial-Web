@@ -97,6 +97,10 @@ export const API = {
     bySlug: (slug: string) => `/tutorial/modules/${slug}`,
     byId: (id: number) => `/tutorial/modules/${id}`,
     linkTranslation: (id: number) => `/tutorial/modules/${id}/translations/link`,
+    /** POST : amorce une traduction du module dans une langue (même TranslationGroupId). */
+    createTranslation: (id: number) => `/tutorial/modules/${id}/translations`,
+    /** GET : variantes du groupe de traductions (brouillons inclus si auteur/MODDER). */
+    translations: (slug: string) => `/tutorial/modules/${slug}/translations`,
     lessons: (moduleId: number) => `/tutorial/modules/${moduleId}/lessons`,
     lessonsReorder: (moduleId: number) => `/tutorial/modules/${moduleId}/lessons/reorder`,
   },
@@ -106,6 +110,8 @@ export const API = {
     media: '/tutorial/media',
     bySlug: (slug: string) => `/tutorial/lessons/${slug}`,
     byId: (id: number) => `/tutorial/lessons/${id}`,
+    /** GET : variantes du groupe de traductions de la leçon. */
+    translations: (slug: string) => `/tutorial/lessons/${slug}/translations`,
     discussion: (id: number) => `/tutorial/lessons/${id}/discussion`,
     linkTranslation: (id: number) => `/tutorial/lessons/${id}/translations/link`,
     progress: (id: number) => `/tutorial/lessons/${id}/progress`,

@@ -234,11 +234,94 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Tutorial
             return ServiceResult.Ok("Traduction liée.");
         }
 
+        public async Task<ServiceResult<CreatedTranslation>> CreateTranslation(int actorId, string? actorRole, int sourceModuleId, string? targetLanguage)
+        {
+            // Garde alignée sur LinkTranslation : MODDER+ ou auteur du module source (BANNED exclu via Rank=0).
+            Module? source = await _context.Modules.FirstOrDefaultAsync(m => m.Id == sourceModuleId);
+            if (source == null)
+                return ServiceResult<CreatedTranslation>.Fail("Module introuvable.");
+
+            if (!TutorialContent.CanContribute(actorRole) && source.AuthorId != actorId)
+                return ServiceResult<CreatedTranslation>.Fail("Action non autorisée.");
+
+            string? language = SupportedLanguages.Canonical(targetLanguage);
+            if (language == null)
+                return ServiceResult<CreatedTranslation>.Fail("Langue cible non supportée.");
+
+            if (string.Equals(source.Language, language, StringComparison.OrdinalIgnoreCase))
+                return ServiceResult<CreatedTranslation>.Fail("La version source est déjà dans cette langue.");
+
+            // Unicité par langue au sein du groupe : refuse si une version existe déjà dans la langue cible.
+            if (source.TranslationGroupId is { } existingGroup &&
+                await _context.Modules.AnyAsync(m => m.TranslationGroupId == existingGroup && m.Language == language))
+                return ServiceResult<CreatedTranslation>.Fail("Une version existe déjà dans cette langue.");
+
+            // Comme LinkTranslation : crée le groupe si le source n'en a pas et l'assigne AUSSI au source.
+            Guid group = source.TranslationGroupId ?? Guid.NewGuid();
+            source.TranslationGroupId = group;
+
+            string slug = await _slugService.GenerateUniqueModuleSlugAsync(source.Title);
+
+            int nextOrder = await _context.Modules
+                .Where(m => m.Language == language)
+                .Select(m => (int?)m.Order)
+                .MaxAsync() ?? -1;
+
+            // Amorce de traduction : on copie Title/Summary du source comme point de départ (l'auteur
+            // traduira), en brouillon. On NE clone PAS les mini-cours/blocs : la duplication du contenu
+            // profond relève de la feature 14 (export/import), hors périmètre ici.
+            Module translation = new()
+            {
+                Slug = slug,
+                Title = source.Title,
+                Summary = source.Summary,
+                Language = language,
+                Order = nextOrder + 1,
+                Status = ContentStatus.Draft,
+                TranslationGroupId = group,
+                AuthorId = actorId,
+                CreatedAt = DateTime.UtcNow
+            };
+
+            _context.Modules.Add(translation);
+            await _context.SaveChangesAsync();
+
+            await _auditLogger.LogAsync("MODULE_TRANSLATION_CREATED", actorId,
+                $"Module #{translation.Id} '{slug}' ({language}) créé comme traduction de #{source.Id} '{source.Slug}' (groupe {group}).");
+
+            return ServiceResult<CreatedTranslation>.Ok("Traduction créée.",
+                new CreatedTranslation(translation.Id, translation.Slug, translation.Language));
+        }
+
+        public async Task<IReadOnlyList<TranslationLink>?> ListTranslations(string slug, int? actorId, string? actorRole)
+        {
+            if (string.IsNullOrWhiteSpace(slug))
+                return null;
+
+            var module = await _context.Modules
+                .AsNoTracking()
+                .Where(m => m.Slug == slug)
+                .Select(m => new { m.Id, m.TranslationGroupId, m.Status, m.AuthorId })
+                .FirstOrDefaultAsync();
+
+            if (module == null)
+                return null;
+
+            // Visibilité : un appelant MODDER+ ou l'auteur du module voit aussi les brouillons.
+            bool includeDrafts = TutorialContent.CanContribute(actorRole) || (actorId is { } id && module.AuthorId == id);
+
+            if (!includeDrafts && module.Status != ContentStatus.Published)
+                return null;
+
+            return await GetModuleTranslations(module.TranslationGroupId, module.Id, includeDrafts);
+        }
+
         /// <summary>
-        /// Autres modules PUBLIÉS partageant le même groupe de traduction non-null, soi-même exclu.
-        /// Groupe null -> liste vide.
+        /// Autres modules partageant le même groupe de traduction non-null, soi-même exclu.
+        /// Par défaut seulement les versions PUBLIÉES ; <paramref name="includeDrafts"/> lève le filtre
+        /// (appelant MODDER+/auteur). Groupe null -> liste vide.
         /// </summary>
-        private async Task<IReadOnlyList<TranslationLink>> GetModuleTranslations(Guid? groupId, int selfId)
+        private async Task<IReadOnlyList<TranslationLink>> GetModuleTranslations(Guid? groupId, int selfId, bool includeDrafts = false)
         {
             if (groupId is not { } group)
                 return Array.Empty<TranslationLink>();
@@ -246,7 +329,7 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Tutorial
             return await _context.Modules
                 .AsNoTracking()
                 .Where(m => m.TranslationGroupId == group && m.Id != selfId &&
-                            m.Status == ContentStatus.Published)
+                            (includeDrafts || m.Status == ContentStatus.Published))
                 .Select(m => new TranslationLink(m.Language, m.Slug, m.Title))
                 .ToListAsync();
         }

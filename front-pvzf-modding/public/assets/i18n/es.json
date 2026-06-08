@@ -1337,7 +1337,13 @@
       "linkError": "Could not link the translation.",
       "currentTag": "idioma actual",
       "missingHint": "Aún falta una traducción para:",
-      "allCovered": "Todos los idiomas compatibles están cubiertos."
+      "allCovered": "Todos los idiomas compatibles están cubiertos.",
+      "none": "No translations linked yet.",
+      "addTranslation": "Add a translation",
+      "chooseLanguage": "Choose a language…",
+      "create": "Create draft",
+      "createSuccess": "Translation draft created.",
+      "createError": "Could not create the translation."
     },
     "versions": {
       "openHistory": "History",

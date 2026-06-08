@@ -1337,7 +1337,13 @@
       "linkError": "Could not link the translation.",
       "currentTag": "当前语言",
       "missingHint": "仍缺少以下语言的翻译：",
-      "allCovered": "所有支持的语言都已覆盖。"
+      "allCovered": "所有支持的语言都已覆盖。",
+      "none": "No translations linked yet.",
+      "addTranslation": "Add a translation",
+      "chooseLanguage": "Choose a language…",
+      "create": "Create draft",
+      "createSuccess": "Translation draft created.",
+      "createError": "Could not create the translation."
     },
     "versions": {
       "openHistory": "History",

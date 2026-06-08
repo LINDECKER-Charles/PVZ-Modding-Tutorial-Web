@@ -4,6 +4,7 @@ import { AbstractRequestService } from '../abstract-request.service';
 import { API } from '../api-endpoints';
 import { ServiceResult } from '../../../models/user/friend.model';
 import {
+  ContentTranslation,
   CreateLessonRequest,
   LessonDetail,
   LessonVersionDetail,
@@ -66,6 +67,13 @@ export class LessonService extends AbstractRequestService {
     const form = new FormData();
     form.append('file', file);
     return this.httpPost<UploadedMedia>(API.tutorialLessons.media, form);
+  }
+
+  /** Variantes du groupe de traductions de la leçon (brouillons inclus si auteur/MODDER). */
+  public listTranslations(slug: string): Observable<ContentTranslation[]> {
+    return this.httpGet<ContentTranslation[]>(
+      API.tutorialLessons.translations(encodeURIComponent(slug)),
+    );
   }
 
   /** Rattache cette leçon au groupe de traductions de la leçon cible (MODDER+/auteur). */

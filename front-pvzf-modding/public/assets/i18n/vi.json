@@ -1337,7 +1337,13 @@
       "linkError": "Could not link the translation.",
       "currentTag": "ngôn ngữ hiện tại",
       "missingHint": "Vẫn còn thiếu bản dịch cho:",
-      "allCovered": "Tất cả ngôn ngữ được hỗ trợ đều đã có bản dịch."
+      "allCovered": "Tất cả ngôn ngữ được hỗ trợ đều đã có bản dịch.",
+      "none": "No translations linked yet.",
+      "addTranslation": "Add a translation",
+      "chooseLanguage": "Choose a language…",
+      "create": "Create draft",
+      "createSuccess": "Translation draft created.",
+      "createError": "Could not create the translation."
     },
     "versions": {
       "openHistory": "History",

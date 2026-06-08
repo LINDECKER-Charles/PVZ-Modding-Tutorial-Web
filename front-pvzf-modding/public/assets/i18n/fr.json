@@ -1345,7 +1345,13 @@
       "linkError": "Impossible de lier la traduction.",
       "currentTag": "langue actuelle",
       "missingHint": "Traduction encore manquante pour :",
-      "allCovered": "Toutes les langues prises en charge sont couvertes."
+      "allCovered": "Toutes les langues prises en charge sont couvertes.",
+      "none": "Aucune traduction reliée pour l'instant.",
+      "addTranslation": "Ajouter une traduction",
+      "chooseLanguage": "Choisir une langue…",
+      "create": "Créer le brouillon",
+      "createSuccess": "Brouillon de traduction créé.",
+      "createError": "Impossible de créer la traduction."
     },
     "versions": {
       "openHistory": "Historique",
