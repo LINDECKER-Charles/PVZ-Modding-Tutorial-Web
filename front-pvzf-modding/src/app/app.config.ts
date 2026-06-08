@@ -1,4 +1,4 @@
-import { ApplicationConfig, provideBrowserGlobalErrorListeners, provideAppInitializer, inject } from '@angular/core';
+import { ApplicationConfig, provideBrowserGlobalErrorListeners, provideAppInitializer, provideZonelessChangeDetection, inject } from '@angular/core';
 import { provideRouter, withInMemoryScrolling, withRouterConfig } from '@angular/router';
 import { routes } from './app.routes';
 import { provideClientHydration, withEventReplay } from '@angular/platform-browser';
@@ -10,6 +10,10 @@ import { LanguageService } from './services/core/language';
 
 export const appConfig: ApplicationConfig = {
   providers: [
+    // Zoneless : la CD n'est plus déclenchée par les ticks async patchés par Zone.js,
+    // mais uniquement par les sources explicites (signals, async pipe, events template).
+    // Prérequis satisfaits : app signal-first + OnPush généralisé.
+    provideZonelessChangeDetection(),
     provideBrowserGlobalErrorListeners(),
     provideRouter(
       routes,

@@ -1,0 +1,34 @@
+<main class="action-shell" appReveal="stagger">
+  @if (backLink) {
+    <a [routerLink]="backLink | locLink" class="action-back">
+      <span aria-hidden="true">←</span>
+      {{ backLabelKey ?? '' | translate }}
+    </a>
+  }
+
+  <header class="action-hero" [class.action-hero-danger]="danger">
+    @if (eyebrowKey) {
+      <p class="eyebrow">{{ eyebrowKey | translate }}</p>
+    }
+    <h1 [attr.id]="titleId">{{ titleKey ?? '' | translate }}</h1>
+    @if (leadKey) {
+      <p class="action-lead">{{ leadKey | translate }}</p>
+    }
+  </header>
+
+  <section
+    class="action-card"
+    [class.action-card-danger]="danger"
+    [attr.aria-labelledby]="titleId"
+  >
+    @if (error) {
+      <div class="action-alert action-alert-danger" role="alert">{{ error }}</div>
+    }
+
+    @if (success) {
+      <div class="action-alert action-alert-success" role="status">{{ success }}</div>
+    }
+
+    <ng-content></ng-content>
+  </section>
+</main>

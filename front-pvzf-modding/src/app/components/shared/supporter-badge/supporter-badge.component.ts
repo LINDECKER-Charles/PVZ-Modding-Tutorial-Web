@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, Input, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, Input, computed, inject, signal } from '@angular/core';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 
 @Component({
@@ -8,6 +8,7 @@ import { TranslateModule, TranslateService } from '@ngx-translate/core';
   imports: [CommonModule, TranslateModule],
   templateUrl: './supporter-badge.component.html',
   styleUrl: './supporter-badge.component.css',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class SupporterBadgeComponent {
   private readonly _since = signal<string | null | undefined>(null);

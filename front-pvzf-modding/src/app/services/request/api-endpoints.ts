@@ -1,0 +1,161 @@
+/**
+ * Catalogue centralisé des chemins d'API, RELATIFS à `AbstractRequestService.baseUrl`
+ * (qui contient déjà `environment.apiUrl + "/api"`). Aucun préfixe `/api` ici.
+ *
+ * Source de vérité unique pour les 16 services de `services/request/**`. Les segments
+ * dynamiques (id, slug, email...) sont exposés en fabriques typées ; l'encodage des
+ * valeurs utilisateur (`encodeURIComponent`) reste à la charge de l'appelant, comme
+ * dans les services actuels.
+ *
+ * NOTE : la migration des services vers ces constantes est prévue en Vague 2 ;
+ * ce module est volontairement exhaustif et figé (`as const`) sans être encore consommé.
+ */
+export const API = {
+  /** Authentification par cookie (consommé par `AuthService`, hors `AbstractRequestService`). */
+  auth: {
+    base: '/auth',
+    login: '/auth/login',
+    register: '/auth/register',
+    refresh: '/auth/refresh',
+    logout: '/auth/logout',
+  },
+
+  /** Compte courant + profils publics. */
+  user: {
+    base: '/user',
+    cardFragment: '/user/cardFragment',
+    pdp: '/user/pdp',
+    isVerified: '/user/isVerified',
+    slug: '/user/slug',
+    visibility: '/user/visibility',
+    language: '/user/language',
+    sendVerify: '/user/send-verify',
+    verify: '/user/verify',
+    byEmail: (email: string) => `/user/${email}`,
+    publicProfile: (slug: string) => `/user/public/${slug}`,
+    publicProfilePdp: (slug: string) => `/user/public/${slug}/pdp`,
+  },
+
+  /** Réinitialisation/sécurité (endpoints publics SSR-safe pour la plupart). */
+  security: {
+    base: '/security',
+    sendResetPassword: '/security/send-reset-password',
+    resetPassword: '/security/reset-password',
+    emailAvailability: '/security/email-availability',
+  },
+
+  /** Relations d'amitié. */
+  friend: {
+    base: '/friend',
+    request: '/friend/request',
+    accept: '/friend/accept',
+    reject: '/friend/reject',
+    friend: '/friend/friend',
+    list: '/friend/list',
+    requestsReceived: '/friend/requests/received',
+    requestsSent: '/friend/requests/sent',
+  },
+
+  /** Forum — sujets, votes, modération de sujet. */
+  topics: {
+    base: '/topics',
+    bySlug: (slug: string) => `/topics/${slug}`,
+    byId: (id: number) => `/topics/${id}`,
+    publish: (id: number) => `/topics/${id}/publish`,
+    pin: (id: number) => `/topics/${id}/pin`,
+    lock: (id: number) => `/topics/${id}/lock`,
+    vote: (id: number) => `/topics/${id}/vote`,
+    acceptAnswer: (id: number) => `/topics/${id}/accept-answer`,
+    linkTranslation: (id: number) => `/topics/${id}/translations/link`,
+    comments: (topicId: number) => `/topics/${topicId}/comments`,
+  },
+
+  /** Forum — commentaires (mutations hors contexte topic). */
+  comments: {
+    byId: (id: number) => `/comments/${id}`,
+  },
+
+  /** Forum — catégories et tags. */
+  forumCategories: {
+    base: '/forum-categories',
+    tags: '/forum-categories/tags',
+    byId: (id: number) => `/forum-categories/${id}`,
+  },
+
+  /** Forum — réactions (toggle). */
+  reactions: {
+    base: '/reactions',
+  },
+
+  /** Tutoriel — modules. */
+  tutorialModules: {
+    base: '/tutorial/modules',
+    reorder: '/tutorial/modules/reorder',
+    bySlug: (slug: string) => `/tutorial/modules/${slug}`,
+    byId: (id: number) => `/tutorial/modules/${id}`,
+    linkTranslation: (id: number) => `/tutorial/modules/${id}/translations/link`,
+    lessons: (moduleId: number) => `/tutorial/modules/${moduleId}/lessons`,
+    lessonsReorder: (moduleId: number) => `/tutorial/modules/${moduleId}/lessons/reorder`,
+  },
+
+  /** Tutoriel — leçons, médias, versions. */
+  tutorialLessons: {
+    media: '/tutorial/media',
+    bySlug: (slug: string) => `/tutorial/lessons/${slug}`,
+    byId: (id: number) => `/tutorial/lessons/${id}`,
+    discussion: (id: number) => `/tutorial/lessons/${id}/discussion`,
+    linkTranslation: (id: number) => `/tutorial/lessons/${id}/translations/link`,
+    progress: (id: number) => `/tutorial/lessons/${id}/progress`,
+    versions: (id: number) => `/tutorial/lessons/${id}/versions`,
+    version: (id: number, versionNumber: number) =>
+      `/tutorial/lessons/${id}/versions/${versionNumber}`,
+    restoreVersion: (id: number, versionNumber: number) =>
+      `/tutorial/lessons/${id}/versions/${versionNumber}/restore`,
+  },
+
+  /** Tutoriel — progression Argent/Or. */
+  tutorialProgress: {
+    base: '/tutorial/progress',
+  },
+
+  /** Modération MODDER+ (tableau de bord). */
+  moderation: {
+    base: '/moderation',
+    dashboard: '/moderation/dashboard',
+  },
+
+  /** Back-office ADMIN. */
+  admin: {
+    base: '/admin',
+    auditLogs: '/admin/audit-logs',
+    moderation: '/admin/moderation',
+    byEmail: (email: string) => `/admin/${email}`,
+    role: (email: string) => `/admin/${email}/role`,
+    pdp: (email: string) => `/admin/pdp/${email}`,
+    userContent: (userId: number) => `/admin/users/${userId}/content`,
+    content: (type: string, id: number) => `/admin/content/${type}/${id}`,
+  },
+
+  /** Dons / Stripe. */
+  donation: {
+    base: '/donation',
+    checkout: '/donation/checkout',
+    supporterStatus: '/donation/supporter-status',
+    myDonations: '/donation/my-donations',
+    portal: '/donation/portal',
+  },
+
+  /** Internationalisation. */
+  i18n: {
+    base: '/i18n',
+    languages: '/i18n/languages',
+    detect: '/i18n/detect',
+  },
+
+  /** Recherche unifiée. */
+  search: {
+    base: '/search',
+  },
+} as const;
+
+export type ApiEndpoints = typeof API;

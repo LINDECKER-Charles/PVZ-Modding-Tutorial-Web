@@ -1,7 +1,9 @@
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { AbstractRequestService } from '../abstract-request.service';
+import { API } from '../api-endpoints';
 import { ServiceResult } from '../../../models/user/friend.model';
+import { PagedResult } from '../../../models/interface/paged';
 import {
   CommentDto,
   CreateCommentRequest,
@@ -13,19 +15,28 @@ import {
 })
 export class CommentService extends AbstractRequestService {
 
-  public listForTopic(topicId: number): Observable<CommentDto[]> {
-    return this.request<CommentDto[]>('GET', `${this.baseUrl}/topics/${topicId}/comments`);
+  /**
+   * Fils de commentaires racines paginés pour un topic.
+   * `items` = commentaires racines de la page (chacun avec ses `replies`),
+   * `total` = nombre total de fils racines. Défauts back : limit 20 / offset 0.
+   */
+  public listForTopic(
+    topicId: number,
+    limit = 20,
+    offset = 0,
+  ): Observable<PagedResult<CommentDto>> {
+    return this.httpGet<PagedResult<CommentDto>>(API.topics.comments(topicId), { limit, offset });
   }
 
   public create(topicId: number, req: CreateCommentRequest): Observable<ServiceResult> {
-    return this.request<ServiceResult>('POST', `${this.baseUrl}/topics/${topicId}/comments`, req);
+    return this.httpPost<ServiceResult>(API.topics.comments(topicId), req);
   }
 
   public update(commentId: number, req: UpdateCommentRequest): Observable<ServiceResult> {
-    return this.request<ServiceResult>('PATCH', `${this.baseUrl}/comments/${commentId}`, req);
+    return this.httpPatch<ServiceResult>(API.comments.byId(commentId), req);
   }
 
   public delete(commentId: number): Observable<ServiceResult> {
-    return this.request<ServiceResult>('DELETE', `${this.baseUrl}/comments/${commentId}`);
+    return this.httpDelete<ServiceResult>(API.comments.byId(commentId));
   }
 }

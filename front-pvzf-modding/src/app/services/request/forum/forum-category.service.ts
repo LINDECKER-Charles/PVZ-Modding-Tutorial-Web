@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { AbstractRequestService } from '../abstract-request.service';
+import { API } from '../api-endpoints';
 import { ServiceResult } from '../../../models/user/friend.model';
 import {
   CategoryDto,
@@ -14,25 +15,23 @@ import {
 })
 export class ForumCategoryService extends AbstractRequestService {
 
-  private readonly categoriesUrl = `${this.baseUrl}/forum-categories`;
-
   public list(): Observable<CategoryDto[]> {
-    return this.request<CategoryDto[]>('GET', this.categoriesUrl);
+    return this.httpGet<CategoryDto[]>(API.forumCategories.base);
   }
 
   public listTags(): Observable<TagDto[]> {
-    return this.request<TagDto[]>('GET', `${this.categoriesUrl}/tags`);
+    return this.httpGet<TagDto[]>(API.forumCategories.tags);
   }
 
   public create(req: CreateCategoryRequest): Observable<ServiceResult> {
-    return this.request<ServiceResult>('POST', this.categoriesUrl, req);
+    return this.httpPost<ServiceResult>(API.forumCategories.base, req);
   }
 
   public update(id: number, req: UpdateCategoryRequest): Observable<ServiceResult> {
-    return this.request<ServiceResult>('PATCH', `${this.categoriesUrl}/${id}`, req);
+    return this.httpPatch<ServiceResult>(API.forumCategories.byId(id), req);
   }
 
   public delete(id: number): Observable<ServiceResult> {
-    return this.request<ServiceResult>('DELETE', `${this.categoriesUrl}/${id}`);
+    return this.httpDelete<ServiceResult>(API.forumCategories.byId(id));
   }
 }

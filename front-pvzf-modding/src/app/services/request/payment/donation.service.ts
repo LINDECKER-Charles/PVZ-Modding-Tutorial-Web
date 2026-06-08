@@ -1,6 +1,8 @@
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { AbstractRequestService } from '../abstract-request.service';
+import { API } from '../api-endpoints';
+import { PagedResult } from '../../../models/interface/paged';
 import {
   CreateCheckoutRequest,
   CreateCheckoutResponse,
@@ -11,21 +13,24 @@ import {
 
 @Injectable({ providedIn: 'root' })
 export class DonationService extends AbstractRequestService {
-  private readonly url = this.baseUrl + '/donation';
 
   public createCheckout(body: CreateCheckoutRequest): Observable<CreateCheckoutResponse> {
-    return this.request<CreateCheckoutResponse>('POST', `${this.url}/checkout`, body);
+    return this.httpPost<CreateCheckoutResponse>(API.donation.checkout, body);
   }
 
   public getSupporterStatus(): Observable<SupporterStatus> {
-    return this.request<SupporterStatus>('GET', `${this.url}/supporter-status`);
+    return this.httpGet<SupporterStatus>(API.donation.supporterStatus);
   }
 
-  public getMyDonations(): Observable<DonationSummary[]> {
-    return this.request<DonationSummary[]>('GET', `${this.url}/my-donations`);
+  /**
+   * Donations de l'utilisateur courant, paginées.
+   * Défauts back : limit 20 / offset 0 (limit plafonnée à 100 côté serveur).
+   */
+  public getMyDonations(limit = 20, offset = 0): Observable<PagedResult<DonationSummary>> {
+    return this.httpGet<PagedResult<DonationSummary>>(API.donation.myDonations, { limit, offset });
   }
 
   public createPortalSession(): Observable<PortalSessionResponse> {
-    return this.request<PortalSessionResponse>('POST', `${this.url}/portal`, {});
+    return this.httpPost<PortalSessionResponse>(API.donation.portal, {});
   }
 }

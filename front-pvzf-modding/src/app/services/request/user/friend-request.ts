@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import {AbstractRequestService} from '../abstract-request.service';
+import { API } from '../api-endpoints';
 import {FriendRequestDto, ServiceResult, UserPreview} from '../../../models/user/friend.model';
 
 @Injectable({
@@ -8,66 +9,37 @@ import {FriendRequestDto, ServiceResult, UserPreview} from '../../../models/user
 })
 export class FriendRequestService extends AbstractRequestService {
 
-  private readonly friendUrl = `${this.baseUrl}/friend`;
-
   public sendRequest(slug: string): Observable<ServiceResult> {
-    return this.request<ServiceResult>(
-      'POST',
-      `${this.friendUrl}/request`,
-      { slug }
-    );
+    return this.httpPost<ServiceResult>(API.friend.request, { slug });
   }
 
   public acceptRequest(slug: string): Observable<ServiceResult> {
-    return this.request<ServiceResult>(
-      'POST',
-      `${this.friendUrl}/accept`,
-      { slug }
-    );
+    return this.httpPost<ServiceResult>(API.friend.accept, { slug });
   }
 
   public rejectRequest(slug: string): Observable<ServiceResult> {
-    return this.request<ServiceResult>(
-      'POST',
-      `${this.friendUrl}/reject`,
-      { slug }
-    );
+    return this.httpPost<ServiceResult>(API.friend.reject, { slug });
   }
 
   public cancelRequest(slug: string): Observable<ServiceResult> {
-    return this.request<ServiceResult>(
-      'DELETE',
-      `${this.friendUrl}/request`,
-      { slug }
-    );
+    // DELETE avec corps (`[FromBody]` côté API) : non couvert par `httpDelete`.
+    return this.request<ServiceResult>('DELETE', `${this.baseUrl}${API.friend.request}`, { slug });
   }
 
   public removeFriend(slug: string): Observable<ServiceResult> {
-    return this.request<ServiceResult>(
-      'DELETE',
-      `${this.friendUrl}/friend`,
-      { slug }
-    );
+    // DELETE avec corps (`[FromBody]` côté API) : non couvert par `httpDelete`.
+    return this.request<ServiceResult>('DELETE', `${this.baseUrl}${API.friend.friend}`, { slug });
   }
 
   public getFriends(): Observable<UserPreview[]> {
-    return this.request<UserPreview[]>(
-      'GET',
-      `${this.friendUrl}/list`
-    );
+    return this.httpGet<UserPreview[]>(API.friend.list);
   }
 
   public getReceivedRequests(): Observable<FriendRequestDto[]> {
-    return this.request<FriendRequestDto[]>(
-      'GET',
-      `${this.friendUrl}/requests/received`
-    );
+    return this.httpGet<FriendRequestDto[]>(API.friend.requestsReceived);
   }
 
   public getSentRequests(): Observable<FriendRequestDto[]> {
-    return this.request<FriendRequestDto[]>(
-      'GET',
-      `${this.friendUrl}/requests/sent`
-    );
+    return this.httpGet<FriendRequestDto[]>(API.friend.requestsSent);
   }
 }

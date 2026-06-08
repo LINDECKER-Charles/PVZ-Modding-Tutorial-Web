@@ -1,5 +1,7 @@
 import { Injectable } from '@angular/core';
+import { HttpParams } from '@angular/common/http';
 import { AbstractRequestService } from '../abstract-request.service';
+import { API } from '../api-endpoints';
 import { UserModel } from '../../../models/user/user.model';
 import { Role, Roles } from '../../../models/user/roles';
 import { AuditLogPage, AuditLogQuery } from '../../../models/audit/audit-log.model';
@@ -13,30 +15,27 @@ import { Observable } from 'rxjs';
 })
 export class AdminRequest extends AbstractRequestService {
 
-  private url = this.baseUrl + '/admin';
-  private auditLogsUrl = this.baseUrl + '/admin/audit-logs';
-
   public getUsers(
     limit: number = 20,
     offset: number = 0,
     filters: AdminUsersFilters = {}
   ): Observable<PagedResult<UserModel>> {
-    const params: string[] = [`limit=${limit}`, `offset=${offset}`];
-    if (filters.search?.trim()) params.push(`search=${encodeURIComponent(filters.search.trim())}`);
-    if (filters.role) params.push(`role=${encodeURIComponent(filters.role)}`);
-    if (filters.verified != null) params.push(`verified=${filters.verified}`);
-
-    return this.request<PagedResult<UserModel>>('GET', `${this.url}?${params.join('&')}`);
+    return this.httpGet<PagedResult<UserModel>>(API.admin.base, {
+      limit,
+      offset,
+      search: filters.search?.trim() || undefined,
+      role: filters.role || undefined,
+      verified: filters.verified != null ? filters.verified : undefined,
+    });
   }
 
   public getUser(email: string): Observable<UserModel> {
-    return this.request<UserModel>('GET', `${this.url}/${encodeURIComponent(email)}`);
+    return this.httpGet<UserModel>(API.admin.byEmail(encodeURIComponent(email)));
   }
 
   public updateUserRole(email: string, role: Role): Observable<{ message: string; role: string }> {
-    return this.request<{ message: string; role: string }>(
-      'PATCH',
-      `${this.url}/${encodeURIComponent(email)}/role`,
+    return this.httpPatch<{ message: string; role: string }>(
+      API.admin.role(encodeURIComponent(email)),
       { role }
     );
   }
@@ -46,34 +45,36 @@ export class AdminRequest extends AbstractRequestService {
   }
 
   public deleteUser(email: string): Observable<UserModel> {
-    return this.request<UserModel>('DELETE', `${this.url}/${encodeURIComponent(email)}`);
+    return this.httpDelete<UserModel>(API.admin.byEmail(encodeURIComponent(email)));
   }
 
   public getUserPdp(email: string): Observable<Blob> {
-    return this.request('GET', `${this.url}/pdp/${encodeURIComponent(email)}`, null, 'blob');
+    // Réponse `blob` : non couverte par les helpers typés `json`.
+    return this.request('GET', `${this.baseUrl}${API.admin.pdp(encodeURIComponent(email))}`, null, 'blob');
   }
 
   public getAuditLogs(query: AuditLogQuery = {}): Observable<AuditLogPage> {
-    const params: string[] = [];
-    if (query.userId != null) params.push(`userId=${query.userId}`);
-    if (query.action) params.push(`action=${encodeURIComponent(query.action)}`);
+    // `method` est répété (multi-valeurs) -> `HttpParams.append`.
+    let params = new HttpParams();
+    if (query.userId != null) params = params.append('userId', query.userId);
+    if (query.action) params = params.append('action', query.action);
     if (query.methods?.length) {
-      for (const m of query.methods) params.push(`method=${encodeURIComponent(m)}`);
+      for (const m of query.methods) params = params.append('method', m);
     }
-    if (query.path) params.push(`path=${encodeURIComponent(query.path)}`);
-    if (query.ip) params.push(`ip=${encodeURIComponent(query.ip)}`);
-    if (query.status != null) params.push(`status=${query.status}`);
-    if (query.from) params.push(`from=${encodeURIComponent(query.from)}`);
-    if (query.to) params.push(`to=${encodeURIComponent(query.to)}`);
-    params.push(`limit=${query.limit ?? 50}`);
-    params.push(`offset=${query.offset ?? 0}`);
+    if (query.path) params = params.append('path', query.path);
+    if (query.ip) params = params.append('ip', query.ip);
+    if (query.status != null) params = params.append('status', query.status);
+    if (query.from) params = params.append('from', query.from);
+    if (query.to) params = params.append('to', query.to);
+    params = params.append('limit', query.limit ?? 50);
+    params = params.append('offset', query.offset ?? 0);
 
-    return this.request<AuditLogPage>('GET', `${this.auditLogsUrl}?${params.join('&')}`);
+    return this.httpGet<AuditLogPage>(API.admin.auditLogs, params);
   }
 
   /** File de relecture ADMIN : contenu à relire + brouillons d'équipe. */
   public getModerationQueue(): Observable<AdminModerationQueue> {
-    return this.request<AdminModerationQueue>('GET', `${this.url}/moderation`);
+    return this.httpGet<AdminModerationQueue>(API.admin.moderation);
   }
 
   /** Contenu (topics + commentaires) d'un utilisateur, plus récent d'abord, paginé. */
@@ -82,12 +83,11 @@ export class AdminRequest extends AbstractRequestService {
     page: number = 1,
     pageSize: number = 20
   ): Observable<UserContentPage> {
-    const params = `page=${page}&pageSize=${pageSize}`;
-    return this.request<UserContentPage>('GET', `${this.url}/users/${userId}/content?${params}`);
+    return this.httpGet<UserContentPage>(API.admin.userContent(userId), { page, pageSize });
   }
 
   /** Soft-delete audité d'un contenu (topic ou commentaire). */
   public deleteContent(type: UserContentType, id: number): Observable<void> {
-    return this.request<void>('DELETE', `${this.url}/content/${type}/${id}`);
+    return this.httpDelete<void>(API.admin.content(type, id));
   }
 }
