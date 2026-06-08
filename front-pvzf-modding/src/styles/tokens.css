@@ -105,6 +105,8 @@
   --surface-0: var(--parchment); /* page background */
   --surface-1: var(--cream); /* raised reading surface */
   --surface-2: var(--paper-white); /* cards */
+  --surface-card: var(--cream); /* parchment "almanac sheet" cards (theme-aware) */
+  --surface-sunk: var(--parchment-deep); /* inset rows / neutral alerts (theme-aware) */
   --surface-raised: rgba(255, 248, 231, 0.96);
   --surface-translucent: rgba(255, 248, 231, 0.85);
   --surface-inverse: var(--wood); /* dark wood panels / primary buttons */
@@ -200,6 +202,8 @@
   --surface-0: var(--night-bottom);
   --surface-1: #262b4d;
   --surface-2: #2f3560;
+  --surface-card: #2f3560; /* night panel replaces the cream sheet */
+  --surface-sunk: #21264a; /* slightly recessed night fill */
   --surface-raised: rgba(38, 43, 77, 0.94);
   --surface-translucent: rgba(38, 43, 77, 0.8);
   --surface-inverse: var(--cream);

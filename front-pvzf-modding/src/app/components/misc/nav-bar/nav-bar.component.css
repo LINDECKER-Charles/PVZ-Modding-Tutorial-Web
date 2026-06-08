@@ -78,9 +78,9 @@
     color: var(--sun-core);
   }
 
-  /* Brand inside the (light) mobile drawer header: keep dark wood ink */
+  /* Brand inside the mobile drawer header (drawer is --surface-1, theme-aware) */
   .drawer-brand {
-    color: var(--wood-dark);
+    color: var(--ink-strong);
     text-shadow: none;
     -webkit-text-stroke: 0.6px var(--outline);
     font-size: 1.2rem;

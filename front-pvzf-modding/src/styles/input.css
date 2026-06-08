@@ -138,10 +138,10 @@
      Inputs
   =================================================================*/
   .input-field {
-    @apply h-10 px-3 text-sm outline-none;
-    background: var(--surface-1);
+    @apply h-11 px-3 text-sm outline-none;
+    background: var(--surface-2);
     color: var(--ink-strong);
-    border: 1px solid var(--border-strong);
+    border: 2px solid var(--wood-tan);
     border-radius: var(--radius-sm);
     transition:
       border-color var(--duration-base) var(--ease-out),
@@ -150,12 +150,12 @@
   }
 
   .input-field:hover:not(:disabled) {
-    border-color: var(--accent);
+    border-color: var(--wood);
   }
 
   .input-field:focus {
-    border-color: var(--accent-strong);
-    box-shadow: 0 0 0 3px var(--accent-soft);
+    border-color: var(--sun-deep);
+    box-shadow: 0 0 0 3px var(--sun-glow);
   }
 
   .input-field:disabled {

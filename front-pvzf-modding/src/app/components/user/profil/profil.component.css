@@ -11,10 +11,10 @@
 
   .profil-hero {
     @apply relative overflow-hidden p-5 md:p-8 flex flex-col lg:flex-row lg:items-end lg:justify-between gap-5;
-    border: 1px solid var(--border);
+    border: 3px solid var(--wood-tan);
     border-radius: var(--radius-xl);
     background: var(--gradient-panel);
-    box-shadow: var(--shadow-sm);
+    box-shadow: var(--shadow-card);
   }
 
   .profil-hero::before {
@@ -38,7 +38,8 @@
   }
 
   .hero-title {
-    @apply text-2xl md:text-4xl font-semibold leading-tight;
+    @apply text-2xl md:text-4xl font-bold leading-tight;
+    font-family: var(--font-head);
     color: var(--ink-strong);
   }
 
@@ -135,10 +136,10 @@
 
   .identity-card {
     @apply p-5 md:p-6 flex flex-col items-center gap-4 lg:sticky lg:top-24;
-    border: 1px solid var(--border);
+    border: 3px solid var(--wood-tan);
     border-radius: var(--radius-lg);
-    background: var(--surface-2);
-    box-shadow: var(--shadow-xs);
+    background: var(--surface-card);
+    box-shadow: var(--shadow-card);
   }
 
   /* Avatar */
@@ -390,19 +391,20 @@
 
   .action-panel {
     @apply p-5 flex flex-col gap-4;
-    border: 1px solid var(--border);
+    border: 2px solid var(--wood-tan);
     border-radius: var(--radius-lg);
-    background: var(--surface-2);
-    box-shadow: var(--shadow-xs);
+    background: var(--surface-card);
+    box-shadow: var(--shadow-sm);
   }
 
   .panel-header {
     @apply pb-3;
-    border-bottom: 1px solid var(--divider);
+    border-bottom: 2px dashed var(--parchment-deep);
   }
 
   .panel-header h2 {
-    @apply text-lg font-semibold leading-tight;
+    @apply text-lg font-bold leading-tight;
+    font-family: var(--font-head);
     color: var(--ink-strong);
   }
 
@@ -417,7 +419,7 @@
 
   .action-tile {
     @apply flex items-center gap-3 p-3;
-    border: 1px solid var(--border);
+    border: 2px solid var(--wood-tan);
     border-radius: var(--radius-md);
     background: var(--surface-1);
     color: var(--ink-strong);
@@ -425,15 +427,21 @@
     transition:
       border-color var(--duration-base) var(--ease-out),
       background-color var(--duration-base) var(--ease-out),
-      transform var(--duration-base) var(--ease-out),
+      transform var(--duration-fast) var(--ease-bounce),
       box-shadow var(--duration-base) var(--ease-out);
   }
 
   .action-tile:hover {
-    border-color: var(--accent-strong);
-    background: var(--surface-2);
-    transform: translateY(-1px);
-    box-shadow: var(--shadow-xs);
+    border-color: var(--sun-deep);
+    background: var(--sun-glow);
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-sticker);
+  }
+
+  /* Pale sun-glow hover is unreadable under light ink on night bg -> keep ink legible */
+  :host-context(.dark) .action-tile:hover {
+    background: var(--accent-soft);
+    color: var(--ink-strong);
   }
 
   .action-tile:focus-visible {
