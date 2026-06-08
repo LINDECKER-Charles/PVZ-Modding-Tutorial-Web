@@ -17,7 +17,8 @@ export interface PublicProfileModel {
   username?: string | null,
   pdpPath?: string | null,
   createdAt: string,
-  supporterSince?: string | null
+  supporterSince?: string | null,
+  reputation?: number
 }
 export interface giftAvailable {
   message: string,

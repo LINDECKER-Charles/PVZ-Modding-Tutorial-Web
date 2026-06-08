@@ -1,4 +1,4 @@
-import {Component, OnInit, computed, inject} from '@angular/core';
+import {Component, OnInit, inject} from '@angular/core';
 import {CommonModule} from '@angular/common';
 import {ActivatedRoute, Router, RouterModule} from '@angular/router';
 import {HttpErrorResponse} from '@angular/common/http';
@@ -9,7 +9,7 @@ import {AdminRequest} from '../../../../services/request/admin/admin-request';
 import {AuthService} from '../../../../services/request/auth.service';
 import {UserModel} from '../../../../models/user/user.model';
 import {AuditLogEntry} from '../../../../models/audit/audit-log.model';
-import {Role, Roles, canActOn} from '../../../../models/user/roles';
+import {Role, Roles, canActOn, rank} from '../../../../models/user/roles';
 import {RevealDirective} from '../../../../directives/reveal.directive';
 
 @Component({
@@ -37,8 +37,6 @@ export class AdminUserDetail implements OnInit {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly translate = inject(TranslateService);
-
-  public readonly isSuperAdmin = computed(() => this.authService.isSuperAdminSignal());
 
   public ngOnInit(): void {
     const email = this.route.snapshot.paramMap.get('email');
@@ -105,6 +103,18 @@ export class AdminUserDetail implements OnInit {
     return this.user?.role === Roles.User;
   }
 
+  public get isTargetModder(): boolean {
+    return this.user?.role === Roles.Modder;
+  }
+
+  /**
+   * Mirrors the back-end PatchUserRole guards: the actor must strictly outrank
+   * both the target's current role (canModerate) and the role being granted.
+   */
+  public canGrantRole(role: Role): boolean {
+    return this.canModerate && rank(this.authService.getUser()?.role) > rank(role);
+  }
+
   public banUnban(ban = true): void {
     if (!this.user || !this.canModerate) return;
 
@@ -121,8 +131,8 @@ export class AdminUserDetail implements OnInit {
   }
 
   public changeRole(role: Role): void {
-    if (!this.user || !this.isSuperAdmin()) return;
-    if (role === Roles.SuperAdmin) return;
+    if (!this.user || role === Roles.SuperAdmin) return;
+    if (!this.canGrantRole(role)) return;
 
     const confirmed = confirm(this.translate.instant('admin.userDetail.confirmChangeRole', { role, email: this.user.email }));
     if (!confirmed) return;

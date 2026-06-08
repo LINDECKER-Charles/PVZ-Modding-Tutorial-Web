@@ -9,6 +9,8 @@ export interface UserPreview {
   username?: string | null;
   pdpPath?: string | null;
   supporterSince?: string | null;
+  /** Rôle plateforme (USER, MODDER, ADMIN, SUPER_ADMIN). */
+  role?: string;
 }
 
 export interface FriendRequestDto {

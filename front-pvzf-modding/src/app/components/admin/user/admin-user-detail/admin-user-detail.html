@@ -88,25 +88,41 @@
             {{ 'admin.userDetail.deleteAccount' | translate }}
           </button>
 
-          @if (isSuperAdmin()) {
-            @if (isTargetUser) {
-              <button
-                class="btn-primary"
-                type="button"
-                (click)="changeRole('ADMIN')"
-              >
-                {{ 'admin.userDetail.promoteAdmin' | translate }}
-              </button>
-            }
-            @if (isTargetAdmin) {
-              <button
-                class="btn-secondary"
-                type="button"
-                (click)="changeRole('USER')"
-              >
-                {{ 'admin.userDetail.demoteUser' | translate }}
-              </button>
-            }
+          @if (isTargetUser && canGrantRole('MODDER')) {
+            <button
+              class="btn-primary"
+              type="button"
+              (click)="changeRole('MODDER')"
+            >
+              {{ 'admin.userDetail.promoteModder' | translate }}
+            </button>
+          }
+          @if (isTargetModder && canGrantRole('USER')) {
+            <button
+              class="btn-secondary"
+              type="button"
+              (click)="changeRole('USER')"
+            >
+              {{ 'admin.userDetail.revokeModder' | translate }}
+            </button>
+          }
+          @if (isTargetUser && canGrantRole('ADMIN')) {
+            <button
+              class="btn-primary"
+              type="button"
+              (click)="changeRole('ADMIN')"
+            >
+              {{ 'admin.userDetail.promoteAdmin' | translate }}
+            </button>
+          }
+          @if (isTargetAdmin && canGrantRole('USER')) {
+            <button
+              class="btn-secondary"
+              type="button"
+              (click)="changeRole('USER')"
+            >
+              {{ 'admin.userDetail.demoteUser' | translate }}
+            </button>
           }
         </div>
       </article>
