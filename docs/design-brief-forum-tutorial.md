@@ -2,7 +2,7 @@
 
 > **But du fichier** : tout ce qu'il faut pour **designer** les sections **Forum** et **Tutoriel** du site, en cohérence totale avec la direction artistique existante, puis **proposer une vision plus ambitieuse** (« aller au-delà »).
 > **À lire d'abord** : [`charte-graphique.md`](./charte-graphique.md) — c'est la **source de vérité** (tokens, composants, voix, accessibilité). Ce brief ne la répète pas, il l'**applique** au forum et au tutoriel.
-> **Annexes utiles** : [`forum-system.md`](./forum-system.md), [`tutorial-system.md`](./tutorial-system.md), [`i18n-system.md`](./i18n-system.md), [`forum-ux-fixes.md`](./forum-ux-fixes.md), [`forum-tutorial-fixes-v2.md`](./forum-tutorial-fixes-v2.md), [`assets-a-generer.md`](./assets-a-generer.md).
+> **Annexes utiles** : [`forum-system.md`](./forum-system.md), [`tutorial-system.md`](archived/tutorial-system.md), [`i18n-system.md`](./i18n-system.md), [`forum-ux-fixes.md`](./forum-ux-fixes.md), [`forum-tutorial-fixes-v2.md`](./forum-tutorial-fixes-v2.md), [`assets-a-generer.md`](./assets-a-generer.md).
 
 ---
 

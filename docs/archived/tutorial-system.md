@@ -1,7 +1,7 @@
 # Système Tutoriel — Spécification complète (cursus, blocs préconçus, i18n)
 
 > Cible : `back-pvzf-modding` (ASP.NET Core, EF Core + PostgreSQL) + `front-pvzf-modding` (Angular 20, signals, `@angular/cdk`, `@ngx-translate`).
-> Source de vérité du **module Tutoriel**. Remplace la note conceptuelle initiale et consolide : [`forum-tutorial-fixes-v2.md`](./forum-tutorial-fixes-v2.md) (blocs), [`i18n-system.md`](./i18n-system.md) (langue), [`charte-graphique.md`](./charte-graphique.md) (DA), [`assets-a-generer.md`](./assets-a-generer.md) (assets).
+> Source de vérité du **module Tutoriel**. Remplace la note conceptuelle initiale et consolide : [`forum-tutorial-fixes-v2.md`](../forum-tutorial-fixes-v2.md) (blocs), [`i18n-system.md`](../i18n-system.md) (langue), [`charte-graphique.md`](../charte-graphique.md) (DA), [`assets-a-generer.md`](../assets-a-generer.md) (assets).
 > Statut : conception (MVP → cible). Dernière maj : 2026-06-08.
 
 ---
