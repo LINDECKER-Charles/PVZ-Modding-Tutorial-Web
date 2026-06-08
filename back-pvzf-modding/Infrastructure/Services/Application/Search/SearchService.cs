@@ -126,12 +126,15 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Search
                     EF.Functions.ILike(tt.Tag.Name, pattern));
             }
 
+            // Ordonner/tronquer sur le grouping (type anonyme) puis matérialiser le DTO :
+            // EF ne peut pas remapper OrderBy/ThenBy depuis les membres d'un record projeté.
             return await q
                 .GroupBy(tt => tt.Tag.Name)
-                .Select(g => new SearchTagItem(g.Key, g.Count()))
-                .OrderByDescending(t => t.Count)
-                .ThenBy(t => t.Tag)
+                .Select(g => new { Tag = g.Key, Count = g.Count() })
+                .OrderByDescending(x => x.Count)
+                .ThenBy(x => x.Tag)
                 .Take(MaxTags)
+                .Select(x => new SearchTagItem(x.Tag, x.Count))
                 .ToListAsync();
         }
     }

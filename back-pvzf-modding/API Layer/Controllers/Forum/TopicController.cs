@@ -15,10 +15,12 @@ namespace BoilerplateJWT.API_Layer.Controllers.Forum
     public class TopicController : ControllerBase
     {
         private readonly ITopicService _topicService;
+        private readonly IVoteService _voteService;
 
-        public TopicController(ITopicService topicService)
+        public TopicController(ITopicService topicService, IVoteService voteService)
         {
             _topicService = topicService;
+            _voteService = voteService;
         }
 
         [HttpGet]
@@ -96,6 +98,14 @@ namespace BoilerplateJWT.API_Layer.Controllers.Forum
         public async Task<IActionResult> Lock(int id, [FromBody] LockRequest req)
         {
             var result = await _topicService.Lock(id, req.Locked);
+            return result.Success ? Ok(result) : BadRequest(result);
+        }
+
+        [HttpPost("{id}/vote")]
+        [RateLimit(60, 1)]
+        public async Task<IActionResult> Vote(int id, [FromBody] CastVoteRequest req)
+        {
+            var result = await _voteService.Cast(GetUserId(), Roles.RoleOf(User), id, req.Value);
             return result.Success ? Ok(result) : BadRequest(result);
         }
 

@@ -364,6 +364,9 @@ namespace backboilerauth.Migrations
                         .HasMaxLength(280)
                         .HasColumnType("character varying(280)");
 
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("boolean");
+
                     b.Property<bool>("IsLocked")
                         .HasColumnType("boolean");
 
@@ -377,6 +380,9 @@ namespace backboilerauth.Migrations
 
                     b.Property<DateTime>("LastActivityAt")
                         .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("Score")
+                        .HasColumnType("integer");
 
                     b.Property<string>("Slug")
                         .IsRequired()
@@ -421,6 +427,9 @@ namespace backboilerauth.Migrations
                     b.HasIndex("Status", "LastActivityAt")
                         .IsDescending(false, true);
 
+                    b.HasIndex("Status", "Score")
+                        .IsDescending(false, true);
+
                     b.HasIndex("Language", "Status", "Type", "CreatedAt");
 
                     b.ToTable("Topics");
@@ -439,6 +448,39 @@ namespace backboilerauth.Migrations
                     b.HasIndex("TagId");
 
                     b.ToTable("TopicTags");
+                });
+
+            modelBuilder.Entity("BoilerplateJWT.Domain.Entities.Forum.Vote", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("TopicId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("integer");
+
+                    b.Property<short>("Value")
+                        .HasColumnType("smallint");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TopicId");
+
+                    b.HasIndex("UserId", "TopicId")
+                        .IsUnique();
+
+                    b.ToTable("Votes", t =>
+                        {
+                            t.HasCheckConstraint("CK_Vote_Value", "\"Value\" IN (-1, 1)");
+                        });
                 });
 
             modelBuilder.Entity("BoilerplateJWT.Domain.Entities.Payments.Donation", b =>
@@ -1104,6 +1146,25 @@ namespace backboilerauth.Migrations
                     b.Navigation("Topic");
                 });
 
+            modelBuilder.Entity("BoilerplateJWT.Domain.Entities.Forum.Vote", b =>
+                {
+                    b.HasOne("BoilerplateJWT.Domain.Entities.Forum.Topic", "Topic")
+                        .WithMany("Votes")
+                        .HasForeignKey("TopicId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("BoilerplateJWT.Domain.Entities.Users.User", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Topic");
+
+                    b.Navigation("User");
+                });
+
             modelBuilder.Entity("BoilerplateJWT.Domain.Entities.Payments.Donation", b =>
                 {
                     b.HasOne("BoilerplateJWT.Domain.Entities.Users.User", "User")
@@ -1251,6 +1312,8 @@ namespace backboilerauth.Migrations
                     b.Navigation("Reactions");
 
                     b.Navigation("TopicTags");
+
+                    b.Navigation("Votes");
                 });
 
             modelBuilder.Entity("BoilerplateJWT.Domain.Entities.Tutorial.Lesson", b =>

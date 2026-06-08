@@ -26,6 +26,7 @@ namespace BoilerplateJWT.Infrastructure.Data
         public DbSet<CodeSnippet> CodeSnippets { get; set; }
         public DbSet<Comment> Comments { get; set; }
         public DbSet<Reaction> Reactions { get; set; }
+        public DbSet<Vote> Votes { get; set; }
         public DbSet<Category> Categories { get; set; }
         public DbSet<Tag> Tags { get; set; }
         public DbSet<TopicTag> TopicTags { get; set; }
@@ -189,6 +190,22 @@ namespace BoilerplateJWT.Infrastructure.Data
                 .HasIndex(r => new { r.UserId, r.CommentId, r.Type })
                 .IsUnique().HasFilter("\"CommentId\" IS NOT NULL");
 
+            // --- Vote : up/down sur topic uniquement, score dénormalisé sur Topic ---
+            modelBuilder.Entity<Vote>()
+                .HasOne(v => v.User).WithMany()
+                .HasForeignKey(v => v.UserId).OnDelete(DeleteBehavior.Cascade);
+            modelBuilder.Entity<Vote>()
+                .HasOne(v => v.Topic).WithMany(t => t.Votes)
+                .HasForeignKey(v => v.TopicId).OnDelete(DeleteBehavior.Cascade);
+
+            // Un seul vote par utilisateur et par topic (cible de l'upsert/toggle).
+            modelBuilder.Entity<Vote>()
+                .HasIndex(v => new { v.UserId, v.TopicId })
+                .IsUnique();
+
+            modelBuilder.Entity<Vote>().ToTable(t => t.HasCheckConstraint(
+                "CK_Vote_Value", "\"Value\" IN (-1, 1)"));
+
             // --- TopicTag : clé composite + cascade ---
             modelBuilder.Entity<TopicTag>().HasKey(tt => new { tt.TopicId, tt.TagId });
             modelBuilder.Entity<TopicTag>()
@@ -204,6 +221,10 @@ namespace BoilerplateJWT.Infrastructure.Data
             // Tri par activité récente (« Recent » / fenêtre de candidats « Hot »).
             modelBuilder.Entity<Topic>()
                 .HasIndex(t => new { t.Status, t.LastActivityAt })
+                .IsDescending(false, true);
+            // Tri « Top » (par score décroissant) sur les topics publiés visibles.
+            modelBuilder.Entity<Topic>()
+                .HasIndex(t => new { t.Status, t.Score })
                 .IsDescending(false, true);
             modelBuilder.Entity<Comment>().HasIndex(c => new { c.TopicId, c.CreatedAt });
 

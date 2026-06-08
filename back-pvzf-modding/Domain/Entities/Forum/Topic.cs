@@ -51,6 +51,16 @@ namespace BoilerplateJWT.Domain.Entities.Forum
         [Required]
         public int ViewCount { get; set; } = 0;
 
+        // Score dénormalisé = somme des Value des votes. Maintenu par VoteService pour
+        // un tri « Top » direct en base, sans agrégation à la lecture.
+        [Required]
+        public int Score { get; set; } = 0;
+
+        // Soft delete : la ligne est conservée (fils de discussion, références), le topic
+        // est masqué des lectures publiques (liste/détail/recherche). Cf. modération admin.
+        [Required]
+        public bool IsDeleted { get; set; } = false;
+
         // Question résolue : id du commentaire marqué comme solution (null sinon).
         public int? AcceptedAnswerId { get; set; }
 
@@ -71,6 +81,9 @@ namespace BoilerplateJWT.Domain.Entities.Forum
 
         [JsonIgnore]
         public ICollection<Reaction> Reactions { get; set; } = new List<Reaction>();
+
+        [JsonIgnore]
+        public ICollection<Vote> Votes { get; set; } = new List<Vote>();
 
         [JsonIgnore]
         public ICollection<TopicTag> TopicTags { get; set; } = new List<TopicTag>();

@@ -207,8 +207,11 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Forum
             if (string.IsNullOrWhiteSpace(slug))
                 return null;
 
+            // AsSplitQuery : 3 collections (CodeSnippets, TopicTags, Reactions) en un seul
+            // Include provoquent une explosion cartésienne (snippets × tags × réactions).
             Topic? topic = await _context.Topics
                 .AsNoTracking()
+                .AsSplitQuery()
                 .Include(t => t.Author)
                 .Include(t => t.Category)
                 .Include(t => t.CodeSnippets)
@@ -228,7 +231,19 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Forum
             if (topic.Status != TopicStatus.Published && !canSeeUnpublished)
                 return null;
 
+            // Topic soft-deleté : visible uniquement par un modérateur ADMIN+ (lecture de modération).
+            bool isAdmin = Roles.Rank(currentRole) >= Roles.Rank(Roles.Admin);
+            if (topic.IsDeleted && !isAdmin)
+                return null;
+
             IReadOnlyList<TopicTranslationLink> translations = await GetTopicTranslations(topic.TranslationGroupId, topic.Id);
+
+            int? myVote = null;
+            if (currentUserId.HasValue)
+                myVote = await _context.Votes
+                    .Where(v => v.TopicId == topic.Id && v.UserId == currentUserId.Value)
+                    .Select(v => (int?)v.Value)
+                    .FirstOrDefaultAsync();
 
             return new TopicDetail(
                 topic.Id,
@@ -253,12 +268,15 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Forum
                 topic.UpdatedAt,
                 topic.Language,
                 topic.TranslationGroupId,
-                translations);
+                translations,
+                topic.Score,
+                myVote);
         }
 
         public async Task<PagedResult<TopicListItem>> List(TopicQuery query, int? currentUserId)
         {
-            IQueryable<Topic> q = _context.Topics.AsNoTracking();
+            // Les topics soft-deletés (modération) sont exclus de toute lecture publique.
+            IQueryable<Topic> q = _context.Topics.AsNoTracking().Where(t => !t.IsDeleted);
 
             // « Mes sujets » : l'auteur authentifié peut lister ses brouillons/archivés.
             // Sinon (anonyme ou Mine=false), comportement public inchangé : Published only.
@@ -275,6 +293,11 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Forum
 
             if (query.Type.HasValue)
                 q = q.Where(t => t.Type == query.Type.Value);
+
+            // Masque les questions résolues (réponse acceptée). Sans effet sur les
+            // tutoriels, qui n'ont jamais de réponse acceptée.
+            if (query.HideResolved)
+                q = q.Where(t => t.AcceptedAnswerId == null);
 
             if (!string.IsNullOrWhiteSpace(query.Category))
                 q = q.Where(t => t.Category != null && t.Category.Slug == query.Category);
@@ -315,6 +338,7 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Forum
             {
                 TopicSort.Popular => ordered.ThenByDescending(t => t.Reactions.Count),
                 TopicSort.MostCommented => ordered.ThenByDescending(t => t.Comments.Count),
+                TopicSort.Top => ordered.ThenByDescending(t => t.Score).ThenByDescending(t => t.LastActivityAt),
                 _ => ordered.ThenByDescending(t => t.LastActivityAt)
             };
 
@@ -499,7 +523,8 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Forum
                 t.IsLocked,
                 t.AcceptedAnswerId != null,
                 t.CreatedAt,
-                t.Language);
+                t.Language,
+                t.Score);
 
         // Tri « Hot » : score amorti (reactions*2 + comments*3) / (heures_depuis_activité + 2)^1.5,
         // épinglés toujours en tête. Le score (power, diff de dates) n'est pas fiablement traduisible
@@ -533,7 +558,8 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Forum
                         t.IsLocked,
                         t.AcceptedAnswerId != null,
                         t.CreatedAt,
-                        t.Language),
+                        t.Language,
+                        t.Score),
                     t.IsPinned,
                     t.LastActivityAt,
                     t.Reactions.Count,
