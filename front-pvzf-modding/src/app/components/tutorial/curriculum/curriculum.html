@@ -17,7 +17,10 @@
     @if (!loading() && !hasError() && !isEmpty()) {
       <!-- Carte héros de progression Argent -> Or -->
       <div class="prog-hero" [class.prog-hero-complete]="allComplete()">
+        <img class="prog-hero-sticker" src="/assets/pvzf/gold-badge.png" alt="" aria-hidden="true" width="72" height="72" />
+
         <div class="prog-hero-main">
+          <span class="prog-eyebrow">{{ 'tutorial.progress.barLabel' | translate }}</span>
           <div class="prog-summary">
             <span class="prog-percent">{{ percentDone() }}%</span>
             <span class="prog-counter">
@@ -27,18 +30,28 @@
 
           <app-prog-bar [value]="percentDone()" [label]="'tutorial.progress.barLabel' | translate"></app-prog-bar>
 
-          <!-- Stepper Setup -> Build -> Ship (Argent jusqu'à complétion en Or) -->
-          <ol class="prog-stepper" [attr.aria-label]="'tutorial.progress.stepperLabel' | translate">
+          <!-- Stepper Setup -> Build -> Ship sur la grammaire Argent -> Or (.argor) -->
+          <ol class="prog-stepper argor" [attr.aria-label]="'tutorial.progress.stepperLabel' | translate">
             @for (stage of stages(); track stage.key; let last = $last) {
-              <li class="prog-stage" [class.is-reached]="stage.reached" [class.is-gold]="allComplete()">
-                <span class="prog-stage-dot" aria-hidden="true">
-                  @if (stage.reached) {
+              <li
+                class="node prog-stage"
+                [class.n-done]="stage.reached && allComplete()"
+                [class.n-grow]="stage.reached && !allComplete()"
+                [class.n-lock]="!stage.reached"
+                [attr.aria-current]="stage.reached ? 'step' : null"
+              >
+                <span class="ic" aria-hidden="true">
+                  @if (stage.reached && allComplete()) {
                     <img src="/assets/pvzf/check.png" alt="" width="16" height="16" />
+                  } @else if (stage.reached) {
+                    <img src="/assets/pvzf/plant.png" alt="" width="16" height="16" />
+                  } @else {
+                    <img src="/assets/pvzf/silver-lock.png" alt="" width="16" height="16" />
                   }
                 </span>
                 <span class="prog-stage-label">{{ ('tutorial.progress.stage.' + stage.key) | translate }}</span>
-                @if (!last) { <span class="prog-stage-link" aria-hidden="true"></span> }
               </li>
+              @if (!last) { <li class="conn" aria-hidden="true"></li> }
             }
           </ol>
         </div>
@@ -158,18 +171,19 @@
     } @else {
       <div class="curriculum-layout">
         <!-- Sommaire latéral repliable (<1024px) -->
-        <aside class="curriculum-toc">
+        <aside class="curriculum-toc side-panel">
           <button
             type="button"
-            class="toc-toggle"
+            class="toc-toggle sp-head"
             [attr.aria-expanded]="tocOpen()"
             aria-controls="curriculum-toc-list"
             (click)="toggleToc()"
           >
+            <img src="/assets/pvzf/book.png" alt="" aria-hidden="true" width="20" height="20" />
             {{ 'tutorial.progress.tocTitle' | translate }}
             <span class="toc-chevron" aria-hidden="true">{{ tocOpen() ? '▾' : '▸' }}</span>
           </button>
-          <nav id="curriculum-toc-list" class="toc-nav" [class.is-open]="tocOpen()" [attr.aria-label]="'tutorial.progress.tocTitle' | translate">
+          <nav id="curriculum-toc-list" class="toc-nav side-body" [class.is-open]="tocOpen()" [attr.aria-label]="'tutorial.progress.tocTitle' | translate">
             <ol class="toc-list">
               @for (module of modules(); track module.slug; let i = $index) {
                 <li class="toc-module">
@@ -209,7 +223,7 @@
                     <h2 class="module-name">
                       <a class="module-name-link" [routerLink]="['/tutorial/module', module.slug] | locLink">{{ module.title }}</a>
                       @if (module.status !== 'published') {
-                        <span class="badge badge-draft">{{ (module.status === 'draft' ? 'tutorial.curriculum.statusDraft' : 'tutorial.curriculum.statusArchived') | translate }}</span>
+                        <span class="cbadge cb-draft">{{ (module.status === 'draft' ? 'tutorial.curriculum.statusDraft' : 'tutorial.curriculum.statusArchived') | translate }}</span>
                       }
                     </h2>
                     @if (module.summary) {
@@ -236,13 +250,13 @@
                 <div class="module-side">
                   @if (moduleProgress(module).total > 0) {
                     @if (moduleProgress(module).complete) {
-                      <span class="module-badge module-badge-fused" [attr.title]="'tutorial.progress.moduleComplete' | translate">
-                        <img src="/assets/pvzf/gold-badge.png" alt="" width="22" height="22" />
+                      <span class="cbadge module-badge module-badge-fused" [attr.title]="'tutorial.progress.moduleComplete' | translate">
+                        <img src="/assets/pvzf/gold-badge.png" alt="" width="14" height="14" />
                         <span class="module-badge-fused-text">{{ 'tutorial.curriculum.fused' | translate }}</span>
                         <span class="module-badge-count">{{ moduleProgress(module).done }}/{{ moduleProgress(module).total }}</span>
                       </span>
                     } @else {
-                      <span class="module-badge">
+                      <span class="cbadge module-badge">
                         {{ moduleProgress(module).done }}/{{ moduleProgress(module).total }}
                       </span>
                     }
@@ -275,7 +289,7 @@
                         <button type="button" class="drag-handle" cdkDragHandle [attr.aria-label]="'tutorial.curriculum.moveLesson' | translate">⠿</button>
                       }
 
-                      <span class="lesson-state-icon" aria-hidden="true">
+                      <span class="lesson-state-icon lr-state lr-state-{{ lessonState(lesson) }}" aria-hidden="true">
                         @switch (lessonState(lesson)) {
                           @case ('done') { <img src="/assets/pvzf/check.png" alt="" width="18" height="18" /> }
                           @case ('current') { <img class="lesson-current-mark" src="/assets/pvzf/plant.png" alt="" aria-hidden="true" width="16" height="16" /> }
@@ -304,7 +318,7 @@
 
                       <span class="lesson-meta">
                         @if (lesson.status !== 'published') {
-                          <span class="badge badge-draft">{{ 'tutorial.curriculum.statusDraft' | translate }}</span>
+                          <span class="cbadge cb-draft">{{ 'tutorial.curriculum.statusDraft' | translate }}</span>
                         }
                         @if (lessonState(lesson) === 'done') {
                           <span class="lesson-fused" [attr.title]="'tutorial.progress.stateDone' | translate">☯ {{ 'tutorial.curriculum.fused' | translate }}</span>

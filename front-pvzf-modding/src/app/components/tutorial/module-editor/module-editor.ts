@@ -17,8 +17,8 @@ import {
 } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { Subject, firstValueFrom } from 'rxjs';
-import { debounceTime, distinctUntilChanged, switchMap } from 'rxjs/operators';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { debounceTime, distinctUntilChanged, startWith, switchMap } from 'rxjs/operators';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 
 import { ModuleService } from '../../../services/request/tutorial/module.service';
@@ -36,6 +36,7 @@ import {
 } from '../../../models/tutorial/tutorial.model';
 import { NATIVE_NAMES, SUPPORTED_LANGUAGES } from '../../../models/i18n/i18n.model';
 import { CheckboxComponent } from '../../shared/checkbox/checkbox.component';
+import { PageHeadComponent } from '../../shared/page-head/page-head';
 import { LocLinkPipe } from '../../../pipes/loc-link.pipe';
 import { LanguageService } from '../../../services/core/language';
 
@@ -46,7 +47,7 @@ const SUMMARY_MAX = 500;
 @Component({
   selector: 'app-tutorial-module-editor',
   standalone: true,
-  imports: [ReactiveFormsModule, RouterLink, TranslateModule, CheckboxComponent,  LocLinkPipe],
+  imports: [ReactiveFormsModule, RouterLink, TranslateModule, CheckboxComponent, PageHeadComponent, LocLinkPipe],
   templateUrl: './module-editor.html',
   styleUrl: './module-editor.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -175,6 +176,31 @@ export class ModuleEditorComponent implements OnInit {
   public get titleCtrl(): FormControl<string> {
     return this.form.get('title') as FormControl<string>;
   }
+
+  public get statusCtrl(): FormControl<ContentStatus> {
+    return this.form.get('status') as FormControl<ContentStatus>;
+  }
+
+  private get publishCtrl(): FormControl<boolean> {
+    return this.form.get('publish') as FormControl<boolean>;
+  }
+
+  /** Statut courant réactif (signal-first) pour piloter le badge hero + le segment. */
+  private readonly statusSig = toSignal(
+    this.statusCtrl.valueChanges.pipe(startWith(this.statusCtrl.value)),
+    { initialValue: this.statusCtrl.value },
+  );
+
+  /** Intention de publication (mode création) réactive pour le badge hero. */
+  private readonly publishSig = toSignal(
+    this.publishCtrl.valueChanges.pipe(startWith(this.publishCtrl.value)),
+    { initialValue: this.publishCtrl.value },
+  );
+
+  /** Le module est-il « publié » du point de vue de l'utilisateur (édition) ou le sera-t-il (création) ? */
+  protected readonly isPublished = computed<boolean>(() =>
+    this.isEdit() ? this.statusSig() === 'published' : this.publishSig(),
+  );
 
   async ngOnInit(): Promise<void> {
     const slug = this.route.snapshot.paramMap.get('slug');

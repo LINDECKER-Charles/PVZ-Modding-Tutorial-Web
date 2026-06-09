@@ -58,7 +58,6 @@ import { CheckboxComponent } from '../../shared/checkbox/checkbox.component';
 import { PageHeadComponent } from '../../shared/page-head/page-head';
 import { SunPickerComponent } from '../../shared/sun-picker/sun-picker';
 import { EmptyStateComponent } from '../../shared/empty-state/empty-state';
-import { FusionSepComponent } from '../../shared/fusion-sep/fusion-sep';
 import { LocLinkPipe } from '../../../pipes/loc-link.pipe';
 import { LanguageService } from '../../../services/core/language';
 import {
@@ -214,7 +213,6 @@ let nextImageUid = 0;
     PageHeadComponent,
     SunPickerComponent,
     EmptyStateComponent,
-    FusionSepComponent,
     IconComponent,
     TranslateModule, LocLinkPipe],
   templateUrl: './lesson-editor.html',

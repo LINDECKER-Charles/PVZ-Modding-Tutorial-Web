@@ -32,11 +32,20 @@
       [heading]="m.title"
       [lead]="m.summary || null"
     >
-      <nav class="md-breadcrumb" actions [attr.aria-label]="'tutorial.module.breadcrumbLabel' | translate">
-        <a [routerLink]="'/tutorial' | locLink">{{ 'tutorial.module.breadcrumbRoot' | translate }}</a>
-        <span class="md-crumb-sep" aria-hidden="true">›</span>
-        <span aria-current="page">{{ 'tutorial.module.kicker' | translate:{ order: m.order } }}</span>
-      </nav>
+      <div class="md-head-aside" actions>
+        <nav class="md-breadcrumb" [attr.aria-label]="'tutorial.module.breadcrumbLabel' | translate">
+          <a [routerLink]="'/tutorial' | locLink">{{ 'tutorial.module.breadcrumbRoot' | translate }}</a>
+          <span class="md-crumb-sep" aria-hidden="true">›</span>
+          <span aria-current="page">{{ 'tutorial.module.kicker' | translate:{ order: m.order } }}</span>
+        </nav>
+        <!-- Embleme module : sticker scenique encadre cream (chrome fixe diurne) -->
+        <div class="md-emblem">
+          <span class="md-emblem-num">{{ m.order }}</span>
+          @if (stats().difficulty > 0) {
+            <app-sun-rating [value]="stats().difficulty"></app-sun-rating>
+          }
+        </div>
+      </div>
     </app-page-head>
 
     <div class="md-layout">
@@ -121,13 +130,13 @@
         <!-- Barre moderateur (MODDER+) -->
         @if (isModdeur()) {
           <div class="md-modbar">
-            <img src="/assets/pvzf/glove.png" alt="" aria-hidden="true" width="22" height="22" />
-            <span>{{ 'tutorial.module.modBar' | translate }}</span>
+            <img class="md-modbar-sign" src="/assets/pvzf/panneau.png" alt="" aria-hidden="true" width="34" height="34" />
+            <span class="md-modbar-text">{{ 'tutorial.module.modBar' | translate }}</span>
             <span class="md-modbar-spacer"></span>
-            <a class="btn btn-ghost" [routerLink]="(['/tutorial/module', m.id, 'lecon', 'new']) | locLink">
+            <a class="btn-wood" [routerLink]="(['/tutorial/module', m.id, 'lecon', 'new']) | locLink">
               {{ 'tutorial.module.addLesson' | translate }}
             </a>
-            <a class="btn btn-primary" [routerLink]="(['/tutorial/module', m.slug, 'edit']) | locLink">
+            <a class="btn-leaf" [routerLink]="(['/tutorial/module', m.slug, 'edit']) | locLink">
               {{ 'tutorial.module.editModule' | translate }}
             </a>
           </div>
@@ -177,7 +186,8 @@
                     <span>{{ 'tutorial.module.readingMinutes' | translate:{ count: r.readingMinutes } }}</span>
                   }
                 </p>
-                <a class="btn btn-primary md-resume-cta" [routerLink]="(['/tutorial/lecon', r.slug]) | locLink">
+                <a class="btn-seed md-resume-cta" [routerLink]="(['/tutorial/lecon', r.slug]) | locLink">
+                  <span aria-hidden="true">▸</span>
                   {{ (stats().done > 0 ? 'tutorial.module.continue' : 'tutorial.module.start') | translate }}
                 </a>
               </div>
@@ -189,7 +199,7 @@
                 </span>
                 <p class="md-resume-meta">{{ 'tutorial.module.allDoneMessage' | translate }}</p>
                 @if (sequence().length > 0) {
-                  <a class="btn btn-ghost md-resume-cta" [routerLink]="(['/tutorial/lecon', sequence()[0].slug]) | locLink">
+                  <a class="btn-wood md-resume-cta" [routerLink]="(['/tutorial/lecon', sequence()[0].slug]) | locLink">
                     {{ 'tutorial.module.reviewFirst' | translate }}
                   </a>
                 }
@@ -283,14 +293,15 @@
 
           <!-- Pont forum -->
           <app-fusion-sep></app-fusion-sep>
-          <div class="md-forum-bridge">
+          <div class="form-card md-forum-bridge">
             <img src="/assets/pvzf/bubble.png" alt="" aria-hidden="true" width="44" height="44" />
             <div class="md-forum-text">
               <h3>{{ 'tutorial.module.discussTitle' | translate }}</h3>
               <p>{{ 'tutorial.module.discussMessage' | translate }}</p>
             </div>
-            <a class="btn btn-primary" [routerLink]="'/forum' | locLink">
+            <a class="btn-leaf" [routerLink]="'/forum' | locLink">
               {{ 'tutorial.module.discussCta' | translate }}
+              <span aria-hidden="true">→</span>
             </a>
           </div>
         }
