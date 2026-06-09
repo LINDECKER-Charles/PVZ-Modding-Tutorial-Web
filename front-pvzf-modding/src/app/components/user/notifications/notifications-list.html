@@ -1,65 +1,151 @@
 <section class="notif-page">
-  <header class="notif-header">
-    <h1 class="notif-title">{{ 'notifications.title' | translate }}</h1>
-    <div class="notif-actions">
-      @if (hasUnread() > 0) {
-        <button type="button" class="notif-mark-all" (click)="markAllRead()">
-          {{ 'notifications.markAllRead' | translate }}
-        </button>
-      }
-      @if (items().length > 0) {
-        <button type="button" class="notif-clear-all" (click)="clearAll()">
-          {{ 'notifications.clearAll' | translate }}
+  <app-page-head
+    [kicker]="'notifications.kicker' | translate"
+    [heading]="'notifications.title' | translate"
+    [lead]="'notifications.lead' | translate"
+  >
+    <button
+      actions
+      type="button"
+      class="btn-leaf notif-mark-all"
+      [disabled]="hasUnread() === 0"
+      (click)="markAllRead()"
+    >
+      {{ 'notifications.markAllRead' | translate }}
+    </button>
+  </app-page-head>
+
+  <div class="notif-toolbar">
+    <div class="notif-seg" role="tablist" [attr.aria-label]="'notifications.filters.label' | translate">
+      @for (f of filters; track f.id) {
+        <button
+          type="button"
+          role="tab"
+          class="notif-seg-btn"
+          [class.is-active]="activeFilter() === f.id"
+          [attr.aria-selected]="activeFilter() === f.id"
+          (click)="selectFilter(f.id)"
+        >
+          {{ 'notifications.filters.' + f.id | translate }}
+          @if (f.id === 'unread' && unreadInPage() > 0) {
+            <span class="notif-seg-count">{{ unreadInPage() }}</span>
+          }
         </button>
       }
     </div>
-  </header>
+
+    <span class="notif-toolbar-spacer"></span>
+
+    <button
+      type="button"
+      class="notif-clear-all"
+      [disabled]="isEmptyGlobal()"
+      (click)="clearAll()"
+    >
+      {{ 'notifications.clearAll' | translate }}
+    </button>
+  </div>
 
   @if (loading() && items().length === 0) {
-    <div class="notif-state" role="status" aria-live="polite">
-      <span class="spinner" aria-hidden="true"></span>
-      <span>{{ 'common.loading' | translate }}</span>
+    <div class="notif-list" aria-busy="true">
+      @for (row of [1, 2, 3, 4, 5]; track row) {
+        <div class="notif-row is-skeleton">
+          <span class="n-pastille n-pastille-skeleton" aria-hidden="true"></span>
+          <span class="n-body">
+            <app-skeleton-lines [lines]="2" />
+          </span>
+        </div>
+      }
     </div>
   } @else if (hasError()) {
-    <p class="notif-state notif-state-error">{{ 'notifications.loadError' | translate }}</p>
-  } @else if (items().length === 0) {
-    <p class="notif-state">{{ 'notifications.empty' | translate }}</p>
+    <app-error-state
+      [title]="'notifications.error.title' | translate"
+      [message]="'notifications.error.message' | translate"
+      (retry)="load()"
+    />
+  } @else if (isEmptyGlobal()) {
+    <app-empty-state
+      [mascot]="'idle'"
+      [title]="'notifications.emptyAll.title' | translate"
+      [message]="'notifications.emptyAll.message' | translate"
+    />
+  } @else if (isEmptyFiltered()) {
+    <app-empty-state
+      [mascot]="'thinking'"
+      [title]="'notifications.emptyFilter.title' | translate"
+      [message]="'notifications.emptyFilter.message' | translate"
+    />
   } @else {
-    <ul class="notif-list" [class.is-refreshing]="loading()">
-      @for (notif of items(); track trackById($index, notif)) {
-        <li>
-          <button
-            type="button"
-            class="notif-item"
-            [class.is-unread]="!notif.isRead"
-            (click)="open(notif)"
+    <div class="notif-list" [class.is-refreshing]="loading()">
+      @for (group of groups(); track trackByGroup($index, group)) {
+        <h2 class="notif-group">{{ 'notifications.groups.' + group.key | translate }}</h2>
+
+        @for (view of group.rows; track trackByView($index, view)) {
+          <div
+            class="notif-row n-type-{{ view.family }}"
+            [class.unread]="!view.notif.isRead"
+            role="button"
+            tabindex="0"
+            (click)="open(view.notif)"
+            (keydown.enter)="open(view.notif)"
+            (keydown.space)="$event.preventDefault(); open(view.notif)"
           >
-            @if (!notif.isRead) {
-              <span class="notif-dot" aria-hidden="true"></span>
-            }
-            <span class="notif-body">
-              <span class="notif-text">{{ notif | notificationText }}</span>
-              <time class="notif-time" [attr.datetime]="notif.createdAt">
-                {{ notif.createdAt | date:'medium' }}
-              </time>
+            <span class="n-pastille" aria-hidden="true">
+              @if (view.iconImg) {
+                <img [src]="view.iconImg" alt="" />
+              } @else {
+                <span class="emo">{{ view.iconEmoji }}</span>
+              }
             </span>
-          </button>
-        </li>
+
+            <span class="n-body">
+              <span class="n-text">{{ view.notif | notificationText }}</span>
+              <span class="n-meta">
+                @if (view.notif.actorRole) {
+                  <app-role-badge [role]="view.notif.actorRole" />
+                }
+                <time class="n-when" [attr.datetime]="view.notif.createdAt">
+                  {{ view.notif.createdAt | date:'medium' }}
+                </time>
+              </span>
+            </span>
+
+            <span class="n-actions" (click)="$event.stopPropagation()">
+              @if (!view.notif.isRead) {
+                <button
+                  type="button"
+                  class="icon-btn-sm"
+                  [attr.aria-label]="'notifications.markRead' | translate"
+                  [title]="'notifications.markRead' | translate"
+                  (click)="markRead(view.notif)"
+                >
+                  <span aria-hidden="true">✓</span>
+                </button>
+              }
+              @if (showDelete) {
+                <button
+                  type="button"
+                  class="icon-btn-sm del"
+                  [attr.aria-label]="'notifications.delete' | translate"
+                  [title]="'notifications.delete' | translate"
+                  (click)="deleteOne(view.notif)"
+                >
+                  <span aria-hidden="true">✕</span>
+                </button>
+              }
+            </span>
+          </div>
+        }
       }
-    </ul>
+    </div>
 
     @if (pageCount() > 1) {
-      <nav class="notif-pager" aria-label="Pagination">
-        <button type="button" class="notif-pager-btn" [disabled]="!canPrev()" (click)="prevPage()">
-          {{ 'forum.pagination.prev' | translate }}
-        </button>
-        <span class="notif-pager-info">
-          {{ 'forum.pagination.page' | translate:{ current: currentPage(), total: pageCount() } }}
-        </span>
-        <button type="button" class="notif-pager-btn" [disabled]="!canNext()" (click)="nextPage()">
-          {{ 'forum.pagination.next' | translate }}
-        </button>
-      </nav>
+      <app-pagination
+        [page]="currentPage()"
+        [pageSize]="pageSize()"
+        [total]="total()"
+        (pageChange)="goToPage($event)"
+      />
     }
   }
 </section>

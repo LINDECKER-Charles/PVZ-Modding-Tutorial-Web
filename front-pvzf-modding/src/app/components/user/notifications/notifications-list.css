@@ -2,104 +2,129 @@
 
 @layer components {
   .notif-page {
-    max-width: 46rem;
+    max-width: 55rem;
     margin: 0 auto;
     padding: 2rem 1rem 4rem;
   }
 
-  .notif-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 1rem;
-    margin-bottom: 1.5rem;
+  /* Compacte le bouton vert partagé pour le slot d'actions du PageHead. */
+  .notif-mark-all.btn-leaf {
+    align-self: flex-end;
+    padding: 0.55rem 1.1rem;
+    font-size: 0.85rem;
   }
 
-  .notif-title {
-    margin: 0;
-    font-family: var(--font-head);
-    font-size: 1.6rem;
-    font-weight: 800;
-    color: var(--ink-strong);
+  .notif-mark-all:disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
   }
 
-  .notif-actions {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-  }
-
-  .notif-mark-all,
   .notif-clear-all {
     background: transparent;
     border: 1px solid var(--border);
     border-radius: var(--radius-pill);
-    padding: 0.5rem 1rem;
-    font-size: 0.85rem;
-    font-weight: 600;
+    padding: 0.45rem 0.95rem;
+    font-family: var(--font-head);
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: var(--danger);
     cursor: pointer;
     transition:
       background-color var(--duration-fast) var(--ease-out),
-      border-color var(--duration-fast) var(--ease-out),
-      color var(--duration-fast) var(--ease-out);
+      border-color var(--duration-fast) var(--ease-out);
   }
 
-  .notif-mark-all {
-    color: var(--accent);
-  }
-
-  .notif-mark-all:hover {
-    background: var(--surface-sunk);
-  }
-
-  .notif-clear-all {
-    color: var(--danger);
-  }
-
-  .notif-clear-all:hover {
+  .notif-clear-all:hover:not(:disabled) {
     background: var(--danger-bg);
-    border-color: var(--danger-border);
+    border-color: var(--danger);
   }
 
-  .notif-mark-all:focus-visible,
   .notif-clear-all:focus-visible {
     outline: 2px solid var(--accent);
     outline-offset: 2px;
   }
 
+  .notif-clear-all:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
   /* ================================================================
-     Empty / loading / error states
+     Toolbar : filtres segmentés + clear all
   =================================================================*/
-  .notif-state {
+  .notif-toolbar {
     display: flex;
-    flex-direction: column;
     align-items: center;
-    justify-content: center;
     gap: 0.75rem;
-    padding: 3rem 1rem;
-    text-align: center;
-    font-size: 0.95rem;
+    flex-wrap: wrap;
+    margin: 1.5rem 0 1.25rem;
+  }
+
+  .notif-toolbar-spacer {
+    flex: 1 1 auto;
+  }
+
+  .notif-seg {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+    padding: 0.25rem;
+    background: var(--surface-sunk);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-pill);
+  }
+
+  .notif-seg-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    border: none;
+    background: transparent;
+    border-radius: var(--radius-pill);
+    padding: 0.4rem 0.85rem;
+    font-family: var(--font-head);
+    font-size: 0.82rem;
+    font-weight: 700;
     color: var(--ink-muted);
+    cursor: pointer;
+    transition:
+      background-color var(--duration-fast) var(--ease-out),
+      color var(--duration-fast) var(--ease-out);
   }
 
-  .notif-state .spinner {
-    margin: 0;
+  .notif-seg-btn:hover {
+    color: var(--ink-strong);
   }
 
-  .notif-state-error {
-    color: var(--danger);
+  .notif-seg-btn.is-active {
+    background: var(--sun);
+    color: var(--ink-strong);
+    box-shadow: 0 2px 0 var(--sun-deep);
+  }
+
+  .notif-seg-btn:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  .notif-seg-count {
+    min-width: 1.25rem;
+    padding: 0 0.35rem;
+    border-radius: var(--radius-pill);
+    background: var(--accent);
+    color: var(--cream);
+    font-size: 0.7rem;
+    line-height: 1.25rem;
+    text-align: center;
   }
 
   /* ================================================================
-     List
+     List + temporal groups
   =================================================================*/
   .notif-list {
-    list-style: none;
-    margin: 0;
-    padding: 0;
     display: flex;
     flex-direction: column;
-    gap: 0.5rem;
+    gap: 0.6rem;
     transition: opacity var(--duration-fast) var(--ease-out);
   }
 
@@ -107,111 +132,253 @@
     opacity: 0.6;
   }
 
-  .notif-item {
+  .notif-group {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin: 1.25rem 0 0.25rem;
+    font-family: var(--font-head);
+    font-size: 0.8rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--ink-muted);
+  }
+
+  .notif-group:first-child {
+    margin-top: 0;
+  }
+
+  .notif-group::after {
+    content: "";
+    flex: 1;
+    height: 2px;
+    border-radius: 2px;
+    background: var(--border);
+  }
+
+  /* ================================================================
+     Row
+  =================================================================*/
+  .notif-row {
+    position: relative;
     display: flex;
     align-items: flex-start;
-    gap: 0.75rem;
-    width: 100%;
-    padding: 0.75rem 1rem;
-    text-align: left;
+    gap: 0.85rem;
+    padding: 0.85rem 1rem;
     background: var(--surface-card);
     border: 1px solid var(--border);
     border-radius: var(--radius-md);
     cursor: pointer;
+    overflow: hidden;
     transition:
-      background-color var(--duration-fast) var(--ease-out),
+      transform var(--duration-fast) var(--ease-out),
       border-color var(--duration-fast) var(--ease-out),
       box-shadow var(--duration-fast) var(--ease-out);
   }
 
-  .notif-item:hover {
+  .notif-row:hover {
+    transform: translateX(3px);
     border-color: var(--border-strong);
     box-shadow: var(--shadow-xs);
   }
 
-  .notif-item:focus-visible {
+  .notif-row:focus-visible {
     outline: 2px solid var(--accent);
     outline-offset: 2px;
   }
 
-  .notif-item.is-unread {
+  .notif-row.unread {
     background: var(--surface-sunk);
     border-color: var(--border-strong);
   }
 
-  .notif-dot {
-    flex: 0 0 auto;
-    width: 0.55rem;
-    height: 0.55rem;
-    margin-top: 0.4rem;
-    border-radius: var(--radius-pill);
-    background: var(--accent);
+  .notif-row.unread::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 5px;
+    background: var(--sun-deep);
   }
 
-  .notif-body {
+  .notif-row.is-skeleton {
+    cursor: default;
+  }
+
+  .notif-row.is-skeleton:hover {
+    transform: none;
+    box-shadow: none;
+    border-color: var(--border);
+  }
+
+  /* ----- Pastille (icône colorée par famille) ----- */
+  .n-pastille {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.85rem;
+    height: 2.85rem;
+    border-radius: 50%;
+    background: var(--surface-sunk);
+  }
+
+  .n-pastille img {
+    width: 1.5rem;
+    height: 1.5rem;
+    object-fit: contain;
+  }
+
+  .n-pastille .emo {
+    font-family: var(--font-head);
+    font-size: 1.3rem;
+    line-height: 1;
+    color: var(--ink-strong);
+  }
+
+  .n-pastille-skeleton {
+    background: linear-gradient(
+      90deg,
+      var(--surface-sunk) 0%,
+      var(--surface-card) 40%,
+      var(--surface-sunk) 80%
+    );
+    background-size: 360px 100%;
+    animation: notif-sk-shimmer 1.4s linear infinite;
+  }
+
+  @keyframes notif-sk-shimmer {
+    0% {
+      background-position: -360px 0;
+    }
+    100% {
+      background-position: 360px 0;
+    }
+  }
+
+  /* Teintes de fond par famille (accents fixes, tints translucides). */
+  .n-type-reply .n-pastille {
+    background: rgba(62, 124, 177, 0.18);
+  }
+  .n-type-reaction .n-pastille {
+    background: var(--sun-glow);
+  }
+  .n-type-mention .n-pastille {
+    background: rgba(217, 138, 168, 0.22);
+  }
+  .n-type-message .n-pastille {
+    background: rgba(126, 217, 87, 0.22);
+  }
+  .n-type-moderation .n-pastille {
+    background: var(--parchment-deep);
+  }
+  .n-type-announce .n-pastille {
+    background: rgba(215, 53, 43, 0.16);
+  }
+
+  /* ----- Body ----- */
+  .n-body {
     display: flex;
     flex-direction: column;
-    gap: 0.25rem;
+    gap: 0.3rem;
+    flex: 1;
     min-width: 0;
   }
 
-  .notif-text {
+  .n-text {
     font-size: 0.95rem;
-    line-height: 1.4;
+    line-height: 1.45;
     color: var(--ink);
   }
 
-  .notif-item.is-unread .notif-text {
+  .notif-row.unread .n-text {
     font-weight: 700;
     color: var(--ink-strong);
   }
 
-  .notif-time {
-    font-size: 0.78rem;
+  .n-meta {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    flex-wrap: wrap;
+    font-size: 0.76rem;
     color: var(--ink-subtle);
   }
 
-  /* ================================================================
-     Pager
-  =================================================================*/
-  .notif-pager {
-    display: flex;
+  .n-when {
+    display: inline-flex;
     align-items: center;
-    justify-content: center;
-    gap: 1rem;
-    margin-top: 1.75rem;
+    gap: 0.3rem;
+    font-family: var(--font-head);
+    font-weight: 600;
   }
 
-  .notif-pager-btn {
-    background: var(--surface-card);
+  /* ----- Per-row actions ----- */
+  .n-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    flex: 0 0 auto;
+  }
+
+  .icon-btn-sm {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2rem;
+    height: 2rem;
     border: 1px solid var(--border);
-    border-radius: var(--radius-pill);
-    padding: 0.5rem 1rem;
-    font-weight: 600;
-    color: var(--ink-strong);
+    border-radius: var(--radius-sm);
+    background: var(--surface-card);
+    color: var(--ink-muted);
+    font-size: 0.9rem;
+    line-height: 1;
     cursor: pointer;
     transition:
       background-color var(--duration-fast) var(--ease-out),
-      border-color var(--duration-fast) var(--ease-out);
+      border-color var(--duration-fast) var(--ease-out),
+      color var(--duration-fast) var(--ease-out);
   }
 
-  .notif-pager-btn:hover:not(:disabled) {
-    background: var(--surface-sunk);
-    border-color: var(--border-strong);
+  .icon-btn-sm:hover {
+    background: var(--sun-glow);
+    border-color: var(--sun-deep);
+    color: var(--ink-strong);
   }
 
-  .notif-pager-btn:focus-visible {
+  .icon-btn-sm:focus-visible {
     outline: 2px solid var(--accent);
     outline-offset: 2px;
   }
 
-  .notif-pager-btn:disabled {
-    opacity: 0.5;
-    cursor: not-allowed;
+  .icon-btn-sm.del:hover {
+    background: var(--danger-bg);
+    border-color: var(--danger);
+    color: var(--danger);
   }
 
-  .notif-pager-info {
-    font-size: 0.9rem;
-    color: var(--ink-muted);
+  /* ================================================================
+     Responsive
+  =================================================================*/
+  @media (max-width: 30rem) {
+    .notif-row {
+      gap: 0.6rem;
+      padding: 0.7rem 0.75rem;
+    }
+
+    .n-pastille {
+      width: 2.4rem;
+      height: 2.4rem;
+    }
+
+    .notif-toolbar-spacer {
+      display: none;
+    }
+
+    .notif-clear-all {
+      flex: 1 1 100%;
+    }
   }
 }

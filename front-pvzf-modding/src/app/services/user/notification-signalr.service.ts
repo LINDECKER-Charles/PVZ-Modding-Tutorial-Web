@@ -11,7 +11,10 @@ import {
   notificationTypeKey,
   parseMetadata,
 } from '../../models/user/notification.model';
-import { IncomingMessagePayload } from '../../models/user/message.model';
+import {
+  IncomingMessagePayload,
+  PresenceChangedPayload,
+} from '../../models/user/message.model';
 
 @Injectable({
   providedIn: 'root'
@@ -88,6 +91,11 @@ export class NotificationSignalRService {
     // Messagerie privée : même connexion partagée, store dédié.
     this.connection.on('message_received', (payload: IncomingMessagePayload) => {
       this.messagingStore.pushIncoming(payload);
+    });
+
+    // Présence live : un interlocuteur passe en ligne / hors-ligne (+ dernier vu).
+    this.connection.on('presence_changed', (payload: PresenceChangedPayload) => {
+      this.messagingStore.applyPresence(payload);
     });
 
     // Après une reconnexion, l'état a pu diverger (events ratés) : resynchronise.
