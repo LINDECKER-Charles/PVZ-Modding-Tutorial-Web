@@ -1,0 +1,17 @@
+<header class="page-head">
+  <span class="ph-sun" aria-hidden="true"></span>
+  <div class="ph-inner">
+    <div class="ph-text">
+      @if (kicker(); as k) {
+        <span class="ph-kicker">{{ k }}</span>
+      }
+      <h1 class="ph-title">{{ heading() }}</h1>
+      @if (lead(); as l) {
+        <p class="ph-lead">{{ l }}</p>
+      }
+    </div>
+    <div class="ph-actions">
+      <ng-content select="[actions]"></ng-content>
+    </div>
+  </div>
+</header>

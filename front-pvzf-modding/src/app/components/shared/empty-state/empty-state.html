@@ -1,0 +1,16 @@
+<div class="state-box" role="status">
+  <img class="state-mascot" [src]="mascotSrc()" alt="" aria-hidden="true" width="148" height="148" />
+  <h3 class="state-title">
+    @if (title(); as t) {
+      {{ t }}
+    } @else {
+      {{ 'common.empty' | translate }}
+    }
+  </h3>
+  @if (message(); as m) {
+    <p class="state-message">{{ m }}</p>
+  }
+  <div class="state-cta">
+    <ng-content></ng-content>
+  </div>
+</div>

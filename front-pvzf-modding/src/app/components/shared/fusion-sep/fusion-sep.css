@@ -1,0 +1,37 @@
+:host.fusion-sep {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 2rem 0;
+  color: var(--wood-tan);
+}
+
+:host.fusion-sep::before,
+:host.fusion-sep::after {
+  content: "";
+  flex: 1;
+  height: 3px;
+  border-radius: 2px;
+  background: repeating-linear-gradient(
+    90deg,
+    var(--wood-tan) 0 10px,
+    transparent 10px 18px
+  );
+}
+
+.yin {
+  font-size: 22px;
+  animation: fusion-spin 8s linear infinite;
+}
+
+@keyframes fusion-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .yin {
+    animation: none;
+  }
+}

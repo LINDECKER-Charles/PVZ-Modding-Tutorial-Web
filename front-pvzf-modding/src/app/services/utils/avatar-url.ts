@@ -18,3 +18,34 @@ export function avatarUrlForSlug(slug: string | null | undefined): string | null
   if (!slug) return null;
   return `${environment.apiUrl}/api/user/public/${encodeURIComponent(slug)}/pdp`;
 }
+
+/**
+ * Largeurs de variantes WebP générées côté back pour les avatars (cf. feature 18 /
+ * `UserUploadService.AvatarWidths`). L'endpoint blob sert la variante via `?w=<width>`
+ * et retombe gracieusement sur la pleine taille si la variante demandée n'existe pas.
+ */
+export const AVATAR_VARIANT_WIDTHS = [32, 64, 128, 256] as const;
+
+/**
+ * Construit la valeur `srcset` (variantes blob `?w=`) pour l'avatar d'un slug, afin
+ * d'afficher le format WebP optimisé à la bonne densité. Retourne `null` si aucun slug
+ * n'est disponible.
+ *
+ * Backward-compatible : un appelant qui n'utilise que `avatarUrlForSlug` (sans srcset)
+ * reste 100 % fonctionnel — le `<img src>` pleine taille suffit. Le back retombant sur
+ * la pleine taille pour toute largeur absente, ce srcset reste sûr même si certaines
+ * variantes n'ont pas été générées (petite image source).
+ */
+export function avatarSrcsetForSlug(
+  slug: string | null | undefined,
+  widths: readonly number[] = AVATAR_VARIANT_WIDTHS,
+): string | null {
+  const base = avatarUrlForSlug(slug);
+  if (!base) return null;
+
+  const entries = widths
+    .filter((w) => Number.isFinite(w) && w > 0)
+    .map((w) => `${base}?w=${w} ${w}w`);
+
+  return entries.length > 0 ? entries.join(', ') : null;
+}

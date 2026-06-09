@@ -1,0 +1,21 @@
+:host {
+  display: inline-flex;
+}
+
+.sun-rating {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  vertical-align: middle;
+}
+
+.sun {
+  height: 15px;
+  width: 15px;
+  object-fit: contain;
+}
+
+.sun.is-off {
+  filter: grayscale(1) brightness(1.5);
+  opacity: 0.4;
+}
