@@ -80,6 +80,50 @@ namespace BoilerplateJWT.API_Layer.Controllers.Users
             return Ok(result.Data);
         }
 
+        /// <summary>
+        /// Envoie une PHOTO dans une conversation (multipart). Validation, optimisation WebP + variantes
+        /// et persistance déléguées au service (sécurité 100 % serveur : appartenance, BANNED, taille,
+        /// format magic-number, anti-burst). Push SignalR temps réel au destinataire. RateLimit dédié
+        /// (upload plus coûteux que le texte).
+        /// </summary>
+        [HttpPost("{conversationId:int}/images")]
+        [RateLimit(15, 1)]
+        public async Task<IActionResult> SendImage(int conversationId, [FromForm] IFormFile file)
+        {
+            int actorId = User.GetUserId();
+            string? actorRole = Roles.RoleOf(User);
+
+            ServiceResult<MessageDto> result =
+                await _messaging.SendImageMessage(actorId, actorRole, conversationId, file);
+
+            if (!result.Success)
+            {
+                if (result.ErrorKind == ServiceErrorKind.RateLimited)
+                    return StatusCode(StatusCodes.Status429TooManyRequests, result);
+
+                return BadRequest(result);
+            }
+
+            return Ok(result.Data);
+        }
+
+        /// <summary>
+        /// Sert un média de conversation (original ou variante WebP) UNIQUEMENT à un membre de la
+        /// conversation. Le fichier réside hors arborescence statique : c'est le seul point d'accès,
+        /// non énumérable (GUID) et gaté par appartenance. 404 si non-membre, fichier absent ou nom invalide.
+        /// </summary>
+        [HttpGet("media/{conversationId:int}/{fileName}")]
+        [RateLimit(240, 1)]
+        public async Task<IActionResult> GetMedia(int conversationId, string fileName)
+        {
+            int actorId = User.GetUserId();
+            MessageMediaFile? media = await _messaging.ResolveMediaAsync(actorId, conversationId, fileName);
+            if (media == null)
+                return NotFound();
+
+            return PhysicalFile(media.PhysicalPath, media.ContentType);
+        }
+
         [HttpPost("conversations/{id:int}/read")]
         [RateLimit(60, 1)]
         public async Task<IActionResult> MarkRead(int id)

@@ -7,9 +7,13 @@ using BoilerplateJWT.Domain.Entities.Users;
 using BoilerplateJWT.Infrastructure.Data;
 using BoilerplateJWT.Infrastructure.Services.Application.Messaging;
 using BoilerplateJWT.Infrastructure.Services.External.Notification;
+using BoilerplateJWT.Infrastructure.Services.External.Upload;
 using BoilerplateJWT.Infrastructure.Services.Security.RateLimiting;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.SignalR;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.FileProviders;
 using Xunit;
 
 namespace BoilerplateJWT.Tests.Messaging
@@ -38,7 +42,10 @@ namespace BoilerplateJWT.Tests.Messaging
 
             _db = new AppDbContext(options);
             SeedUsers();
-            _service = new MessagingService(_db, _notifications, _presence, new NoOpHubContext(), new AllowAllRateLimiter());
+            _service = new MessagingService(
+                _db, _notifications, _presence, new NoOpHubContext(), new AllowAllRateLimiter(),
+                new NoOpFileUploadService(), new NoOpImageProcessingService(),
+                new FakeWebHostEnvironment(), new HttpContextAccessor());
         }
 
         private void SeedUsers()
@@ -329,6 +336,32 @@ namespace BoilerplateJWT.Tests.Messaging
         private sealed class AllowAllRateLimiter : IRateLimiter
         {
             public bool IsAllowed(string key, int limit, TimeSpan window) => true;
+        }
+
+        /// <summary>Upload no-op : renvoie un chemin relatif déterministe sans toucher le disque.</summary>
+        private sealed class NoOpFileUploadService : IFileUploadService
+        {
+            public Task<string> UploadAsync(IFormFile file, string targetFolder, string[] allowedExtensions, long maxSizeBytes, string? fileName = null)
+                => Task.FromResult($"{targetFolder}/{fileName ?? Guid.NewGuid() + ".png"}".Replace("\\", "/"));
+            public Task DeleteAsync(string relativePath) => Task.CompletedTask;
+            public Task DeleteWithDerivativesAsync(string relativePath) => Task.CompletedTask;
+        }
+
+        /// <summary>Traitement d'image no-op : retombe sur l'original (pas de I/O).</summary>
+        private sealed class NoOpImageProcessingService : IImageProcessingService
+        {
+            public Task<ImageDerivativesResult> GenerateDerivativesAsync(string relativeOriginalPath)
+                => Task.FromResult(new ImageDerivativesResult(relativeOriginalPath, string.Empty, 0, 0));
+        }
+
+        private sealed class FakeWebHostEnvironment : IWebHostEnvironment
+        {
+            public string WebRootPath { get; set; } = Path.Combine(Path.GetTempPath(), "messaging-tests-wwwroot");
+            public IFileProvider WebRootFileProvider { get; set; } = new NullFileProvider();
+            public string ApplicationName { get; set; } = "Tests";
+            public IFileProvider ContentRootFileProvider { get; set; } = new NullFileProvider();
+            public string ContentRootPath { get; set; } = Path.GetTempPath();
+            public string EnvironmentName { get; set; } = "Test";
         }
 
         private sealed class RecordingNotificationService : INotificationService
