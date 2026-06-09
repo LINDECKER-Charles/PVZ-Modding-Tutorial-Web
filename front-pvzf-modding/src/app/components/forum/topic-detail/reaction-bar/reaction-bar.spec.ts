@@ -5,6 +5,7 @@ import { ReactionBarComponent } from './reaction-bar';
 import { ReactionService } from '../../../../services/request/forum/reaction.service';
 import { AuthService } from '../../../../services/request/auth.service';
 import { ToastService } from '../../../../services/toaster/toast.service';
+import { commonTestProviders } from '../../../../../testing/test-setup';
 
 describe('ReactionBarComponent', () => {
   let fixture: ComponentFixture<ReactionBarComponent>;
@@ -14,6 +15,7 @@ describe('ReactionBarComponent', () => {
     await TestBed.configureTestingModule({
       imports: [ReactionBarComponent],
       providers: [
+        ...commonTestProviders(),
         { provide: ReactionService, useValue: { toggle: () => of(undefined) } },
         { provide: AuthService, useValue: { isLogged: () => true } },
         { provide: ToastService, useValue: { warning: () => {}, error: () => {}, success: () => {} } },

@@ -2,9 +2,21 @@ import { EnvironmentProviders, Provider } from '@angular/core';
 import { provideHttpClient } from '@angular/common/http';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
-import { of } from 'rxjs';
+import { provideTranslateService, TranslateLoader } from '@ngx-translate/core';
+import { Observable, of } from 'rxjs';
 
 const emptyParamMap = convertToParamMap({});
+
+/**
+ * Loader de traduction no-op pour les tests : renvoie un dictionnaire vide (les
+ * clés i18n sont rendues telles quelles par `TranslateService.instant`). Évite
+ * toute requête HTTP vers `/assets/i18n/*.json` pendant les specs.
+ */
+class FakeTranslateLoader implements TranslateLoader {
+  getTranslation(): Observable<Record<string, string>> {
+    return of({});
+  }
+}
 
 /**
  * Stub minimal d'`ActivatedRoute` couvrant les usages courants des composants
@@ -38,5 +50,9 @@ export function commonTestProviders(): (Provider | EnvironmentProviders)[] {
     provideHttpClientTesting(),
     provideRouter([]),
     { provide: ActivatedRoute, useValue: activatedRouteStub },
+    provideTranslateService({
+      fallbackLang: 'en',
+      loader: { provide: TranslateLoader, useClass: FakeTranslateLoader },
+    }),
   ];
 }

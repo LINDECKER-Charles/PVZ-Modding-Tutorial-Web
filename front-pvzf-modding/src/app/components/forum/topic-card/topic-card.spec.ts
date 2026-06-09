@@ -1,9 +1,8 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
-import { TranslateModule } from '@ngx-translate/core';
 
 import { TopicCardComponent } from './topic-card';
 import { LanguageService } from '../../../services/core/language';
+import { commonTestProviders } from '../../../../testing/test-setup';
 import { TopicListItem } from '../../../models/forum/forum.model';
 
 function makeTopic(overrides: Partial<TopicListItem> = {}): TopicListItem {
@@ -34,9 +33,9 @@ describe('TopicCardComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [TopicCardComponent, TranslateModule.forRoot()],
+      imports: [TopicCardComponent],
       providers: [
-        provideRouter([]),
+        ...commonTestProviders(),
         { provide: LanguageService, useValue: { current: () => 'en' } },
       ],
     }).compileComponents();
@@ -59,7 +58,7 @@ describe('TopicCardComponent', () => {
   it('affiche le score, les compteurs et le drapeau de langue', () => {
     const el = render(makeTopic({ language: 'fr-FR', score: 12 }));
 
-    expect(el.querySelector('.counter-vote .counter-value')?.textContent?.trim()).toBe('12');
+    expect(el.querySelector('.counter-vote')?.textContent?.trim()).toContain('12');
     expect(el.querySelector('.lang-flag')?.textContent?.trim()).toBe('FR');
   });
 
@@ -70,27 +69,27 @@ describe('TopicCardComponent', () => {
 
   it('affiche le compteur de vues quand viewCount est fourni (même 0)', () => {
     const el = render(makeTopic({ viewCount: 0 }));
-    const views = el.querySelector('.counter-views .counter-value');
-    expect(views?.textContent?.trim()).toBe('0');
+    const views = el.querySelector('.counter-views');
+    expect(views?.textContent?.trim()).toContain('0');
   });
 
   it('marque l\'upvote comme « mine » uniquement pour myVote === 1', () => {
-    expect(render(makeTopic({ myVote: 1 })).querySelector('.counter-vote.is-mine')).not.toBeNull();
-    expect(render(makeTopic({ myVote: -1 })).querySelector('.counter-vote.is-mine')).toBeNull();
-    expect(render(makeTopic({ myVote: null })).querySelector('.counter-vote.is-mine')).toBeNull();
+    expect(render(makeTopic({ myVote: 1 })).querySelector('.counter-vote.mine')).not.toBeNull();
+    expect(render(makeTopic({ myVote: -1 })).querySelector('.counter-vote.mine')).toBeNull();
+    expect(render(makeTopic({ myVote: null })).querySelector('.counter-vote.mine')).toBeNull();
   });
 
   it('affiche le badge Hot seulement quand isHot est vrai', () => {
-    expect(render(makeTopic({ isHot: true })).querySelector('.state-hot')).not.toBeNull();
-    expect(render(makeTopic({ isHot: false })).querySelector('.state-hot')).toBeNull();
-    expect(render(makeTopic({ isHot: undefined })).querySelector('.state-hot')).toBeNull();
+    expect(render(makeTopic({ isHot: true })).querySelector('.cb-hot')).not.toBeNull();
+    expect(render(makeTopic({ isHot: false })).querySelector('.cb-hot')).toBeNull();
+    expect(render(makeTopic({ isHot: undefined })).querySelector('.cb-hot')).toBeNull();
   });
 
   it('affiche les badges d\'état pinned / locked / resolved', () => {
     const el = render(makeTopic({ isPinned: true, isLocked: true, isResolved: true }));
-    expect(el.querySelector('.state-pinned')).not.toBeNull();
-    expect(el.querySelector('.state-locked')).not.toBeNull();
-    expect(el.querySelector('.state-resolved')).not.toBeNull();
+    expect(el.querySelector('.cb-pinned')).not.toBeNull();
+    expect(el.querySelector('.cb-locked')).not.toBeNull();
+    expect(el.querySelector('.cb-resolved')).not.toBeNull();
   });
 
   it('garde l\'upvote en lecture seule (désactivé) par défaut', () => {
@@ -121,7 +120,7 @@ describe('TopicCardComponent', () => {
     let emitted: string | undefined;
     component.tagClick.subscribe((t) => (emitted = t));
 
-    const chip = (fixture.nativeElement as HTMLElement).querySelector('.tag-chip') as HTMLButtonElement;
+    const chip = (fixture.nativeElement as HTMLElement).querySelector('.tag.tag-btn') as HTMLButtonElement;
     chip.click();
 
     expect(emitted).toBe('sun');
