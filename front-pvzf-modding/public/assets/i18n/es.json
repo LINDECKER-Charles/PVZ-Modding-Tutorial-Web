@@ -14,7 +14,9 @@
       "MODDER": "Modder",
       "ADMIN": "Admin",
       "SUPER_ADMIN": "Super admin"
-    }
+    },
+    "empty": "Aún no hay nada aquí",
+    "showingRange": "Mostrando {{from}}–{{to}} de {{total}}"
   },
   "nav": {
     "home": "Inicio",
@@ -141,7 +143,23 @@
       "unpinned": "Tema desfijado.",
       "lockedSuccess": "Tema bloqueado.",
       "unlocked": "Tema desbloqueado.",
-      "errorGeneric": "Se ha producido un error."
+      "errorGeneric": "Se ha producido un error.",
+      "breadcrumbLabel": "Ruta de navegación",
+      "breadcrumbRoot": "Foro",
+      "viewsLabel": "vistas",
+      "hiddenVeilHint": "Solo los moderadores pueden ver este tema. Los miembros obtienen una página de «no encontrado» hasta que se muestre de nuevo.",
+      "modToolsLabel": "Herramientas de moderación",
+      "save": "Guardar",
+      "unsave": "Guardado",
+      "saved": "Tema guardado",
+      "unsaved": "Eliminado de los guardados",
+      "report": "Denunciar",
+      "reportTitle": "Denunciar este tema",
+      "reportMessage": "Explica a los moderadores qué problema tiene este tema. Tu denuncia es privada.",
+      "reportSuccess": "Denuncia enviada a los moderadores. Gracias por tu ayuda.",
+      "reportError": "No se pudo enviar tu denuncia. Inténtalo de nuevo.",
+      "signInHint": "Inicia sesión para guardar o denunciar este tema.",
+      "reactPrompt": "Reacciona a esta publicación"
     },
     "comments": {
       "title": "Comentarios",
@@ -168,7 +186,13 @@
       "deleteError": "No se puede eliminar el comentario.",
       "acceptAnswerSuccess": "Respuesta marcada como solución.",
       "acceptAnswerError": "No se puede marcar la solución.",
-      "emptyBody": "El comentario no puede estar vacío."
+      "emptyBody": "El comentario no puede estar vacío.",
+      "sortLabel": "Ordenar respuestas",
+      "sortTop": "Mejores",
+      "sortNewest": "Más recientes",
+      "lockedBannerTitle": "Este tema está bloqueado",
+      "lockedBannerDesc": "Un moderador cerró las respuestas. Aún puedes reaccionar y guardarlo: las respuestas existentes siguen visibles abajo.",
+      "kindReminder": "Sé amable: todos los modders empezaron desde cero 🌱"
     },
     "reactions": {
       "groupLabel": "Reacciones",
@@ -192,12 +216,14 @@
     "stats": {
       "comments": "com.",
       "reactions": "reacc.",
-      "upvotes": "votos"
+      "upvotes": "votos",
+      "views": "vistas"
     },
     "empty": {
       "title": "Ningún tema",
       "hint": "Ningún tema coincide con tus filtros.",
-      "subtitle": "Aún no hay nada aquí. ¡Sé el primero en plantar un tema!"
+      "subtitle": "Aún no hay nada aquí. ¡Sé el primero en plantar un tema!",
+      "cta": "Planta el primer tema"
     },
     "error": {
       "title": "Se produjo un error",
@@ -237,6 +263,19 @@
       "up": "Voto positivo",
       "down": "Voto negativo",
       "score": "Puntuación: {{count}}"
+    },
+    "kicker": "🪧 Comunidad",
+    "locked": "Bloqueado",
+    "hot": "Popular",
+    "clearSearch": "Borrar búsqueda",
+    "emptyFiltered": {
+      "title": "Ningún tema coincide con esos filtros",
+      "subtitle": "Prueba a ampliar los filtros de idioma, categoría o búsqueda."
+    },
+    "emptyDrafts": {
+      "title": "Aún no hay borradores",
+      "subtitle": "Los temas que guardas sin publicar aparecen aquí.",
+      "cta": "Crear un tema"
     }
   },
   "auth": {
@@ -601,7 +640,9 @@
       "auditLog": "Registro de auditoría",
       "activeSession": "Sesión activa",
       "devTest": "Prueba dev",
-      "moderation": "Moderación"
+      "moderation": "Moderación",
+      "logsDownload": "Exportar registros",
+      "storage": "Almacenamiento"
     },
     "users": {
       "eyebrow": "Administración",
@@ -766,7 +807,38 @@
       "typeLesson": "Lección",
       "typeTopic": "Tema",
       "view": "Ver",
-      "edit": "Editar"
+      "edit": "Editar",
+      "privacyNotice": "Datos sensibles — acceso de solo lectura reservado a la moderación. Cada consulta se registra en el registro de auditoría (RGPD).",
+      "messages": {
+        "tab": "Mensajes",
+        "title": "Mensajes privados",
+        "lead": "Mensajes privados enviados por este usuario, los más recientes primero.",
+        "loading": "Cargando mensajes…",
+        "loadError": "No se pudieron cargar los mensajes privados.",
+        "empty": "Este usuario no ha enviado ningún mensaje privado.",
+        "typeText": "Texto",
+        "typeImage": "Imagen",
+        "imageAlt": "Imagen adjunta a un mensaje privado",
+        "recipient": "Para {{name}}",
+        "unknownUser": "usuario eliminado",
+        "viewInterlocutor": "Ver perfil"
+      },
+      "media": {
+        "tab": "Multimedia",
+        "title": "Multimedia subida",
+        "lead": "Todas las imágenes subidas por este usuario (foro, tutorial, mensajes privados, avatar).",
+        "loading": "Cargando multimedia…",
+        "loadError": "No se pudo cargar la multimedia.",
+        "empty": "Este usuario no ha subido ninguna imagen.",
+        "imageAlt": "Imagen subida por el usuario",
+        "viewResource": "Ver origen",
+        "source": {
+          "forum": "Foro",
+          "tutorial": "Tutorial",
+          "message": "Mensaje privado",
+          "avatar": "Avatar"
+        }
+      }
     },
     "userContent": {
       "tab": "Mensajes",
@@ -791,6 +863,37 @@
       "paginationAriaLabel": "Paginación del contenido",
       "previousPage": "Página anterior",
       "nextPage": "Página siguiente"
+    },
+    "logsDownload": {
+      "eyebrow": "Mantenimiento",
+      "title": "Exportar registros de la aplicación",
+      "lead": "Descarga los registros del sistema y de auditoría en un único archivo ZIP, opcionalmente filtrados por rango de fechas.",
+      "from": "Desde",
+      "to": "Hasta",
+      "hint": "Deja las fechas vacías para exportar todos los registros disponibles. La descarga queda registrada en el historial de auditoría.",
+      "downloadButton": "Descargar registros",
+      "downloading": "Preparando el archivo…",
+      "reset": "Restablecer",
+      "invalidRange": "La fecha de inicio debe ser anterior a la fecha de fin.",
+      "error": "Error al exportar los registros."
+    },
+    "storage": {
+      "eyebrow": "Mantenimiento",
+      "title": "Almacenamiento wwwroot",
+      "summary": "{{files}} archivos",
+      "cached": "resultado en caché",
+      "recalculate": "Recalcular",
+      "recalculating": "Recalculando…",
+      "loading": "Calculando el uso del almacenamiento…",
+      "loadError": "No se pudieron cargar las estadísticas de almacenamiento.",
+      "byFolder": "Por carpeta",
+      "byExtension": "Por tipo de archivo",
+      "topFiles": "Archivos más grandes",
+      "filesCount": "{{count}} archivos",
+      "noExtension": "(sin extensión)",
+      "empty": "Sin datos.",
+      "colFile": "Archivo",
+      "colSize": "Tamaño"
     }
   },
   "payment": {
@@ -1029,6 +1132,30 @@
       "errorType": "Unsupported file type. Allowed: PNG, JPG, WEBP, GIF.",
       "errorSize": "Image is too large (max {{max}} MB).",
       "errorUpload": "Upload failed. Please try again."
+    },
+    "ui": {
+      "errorState": {
+        "title": "Vaya, se coló un zombi",
+        "message": "Algo no se pudo cargar. Inténtalo de nuevo."
+      },
+      "pagination": {
+        "label": "Paginación",
+        "previous": "Página anterior",
+        "next": "Página siguiente",
+        "page": "Página {{page}}"
+      },
+      "sunRating": {
+        "label": "Dificultad {{value}} de {{max}}"
+      },
+      "sunPicker": {
+        "label": "Dificultad",
+        "level1": "Principiante",
+        "level2": "Intermedio",
+        "level3": "Avanzado"
+      },
+      "progBar": {
+        "label": "Progreso {{value}} %"
+      }
     }
   },
   "tutorial": {
@@ -1056,7 +1183,14 @@
       "orderLessonsSaved": "Orden de lecciones guardado.",
       "errorReorder": "Reordenación fallida.",
       "blockLibrary": "Block library",
-      "allLanguages": "Todos los idiomas"
+      "allLanguages": "Todos los idiomas",
+      "kicker": "🌱 Ruta de aprendizaje",
+      "fused": "Fusionado",
+      "addMiniCourse": "Añadir un minicurso",
+      "resumePosition": "Módulo {{module}} · Lección {{lesson}}",
+      "errorTitle": "Un zombi se comió el temario",
+      "emptyTitle": "Aún no hay lecciones plantadas",
+      "availableLanguages": "Idiomas disponibles"
     },
     "lesson": {
       "breadcrumbRoot": "Tutorial",
@@ -1184,7 +1318,16 @@
         "Alert": "Alerta",
         "Media": "Medios",
         "Lore": "Lore"
-      }
+      },
+      "heroKicker": "✎ Estudio MODDER",
+      "heroEditing": "Editando: {{title}}",
+      "heroNew": "Nuevo minicurso",
+      "statusBadgePublished": "Publicado",
+      "statusBadgeDraft": "Borrador",
+      "livePreview": "👁 Vista previa en vivo",
+      "dropTail": "Suelta un bloque aquí",
+      "emptyCanvasTitle": "Lienzo vacío",
+      "emptyCanvasMessage": "Elige un bloque de la paleta para empezar a construir este minicurso."
     },
     "moduleEditor": {
       "backToCurriculum": "← Volver al plan de estudios",
@@ -1397,6 +1540,56 @@
       "importAnother": "Import another module",
       "importSuccess": "Module imported successfully.",
       "errorGeneric": "An error occurred during transfer."
+    },
+    "module": {
+      "kicker": "Módulo {{order}}",
+      "breadcrumbLabel": "Ruta de navegación",
+      "breadcrumbRoot": "Tutorial",
+      "status": {
+        "draft": "Borrador",
+        "published": "Publicado",
+        "archived": "Archivado"
+      },
+      "tocTitle": "En este módulo",
+      "availableIn": "Disponible en",
+      "sourceLang": "original",
+      "noLessons": "Aún no hay minicursos.",
+      "modBar": "Puedes editar este módulo",
+      "addLesson": "Añadir minicurso",
+      "editModule": "Editar módulo",
+      "progressTitle": "Progreso del módulo",
+      "progressBarLabel": "Finalización del módulo",
+      "fusedCount": "{{done}} de {{total}} minicursos fusionados",
+      "resumeTitle": "Retoma donde lo dejaste",
+      "startTitle": "Comenzar el módulo",
+      "continue": "Continuar",
+      "start": "Comenzar",
+      "review": "Repasar",
+      "reviewFirst": "Repasar desde el principio",
+      "allDoneTitle": "Módulo completado",
+      "allDoneMessage": "Has fusionado todos los minicursos de este módulo.",
+      "byAuthor": "por",
+      "unknownAuthor": "Autor desconocido",
+      "lessonCount": "{{count}} minicursos",
+      "totalMinutes": "≈ {{count}} min en total",
+      "readingMinutes": "{{count}} min de lectura",
+      "maxDifficulty": "hasta avanzado",
+      "updated": "Actualizado el",
+      "lessonsTitle": "Minicursos",
+      "fused": "Fusionado",
+      "locked": "Bloqueado",
+      "stateLocked": "Minicurso bloqueado",
+      "discussTitle": "¿Tienes dudas sobre este módulo?",
+      "discussMessage": "Únete al foro: los modders estarán encantados de ayudarte a crecer.",
+      "discussCta": "Abrir el foro",
+      "emptyTitle": "Aún no hay minicursos",
+      "emptyMessage": "Este módulo aún no tiene minicursos publicados. Vuelve pronto.",
+      "notFoundTitle": "Módulo no encontrado",
+      "notFoundMessage": "Este módulo no existe o no está disponible.",
+      "backToPath": "Volver a la ruta",
+      "errorTitle": "No se pudo cargar este módulo",
+      "errorMessage": "Algo salió mal. Inténtalo de nuevo en un momento.",
+      "errorLoad": "No se pudo cargar este módulo."
     }
   },
   "categories": {
@@ -1482,6 +1675,38 @@
       "content_hidden": "Your content was hidden by moderation: {{reason}}",
       "account_frozen": "Your account has been frozen: {{reason}}",
       "account_unfrozen": "Your account has been unfrozen"
+    },
+    "kicker": "🔔 Actividad",
+    "lead": "Respuestas, reacciones, menciones y moderación en todo el césped: todo en un solo lugar.",
+    "markRead": "Marcar como leído",
+    "delete": "Eliminar",
+    "filters": {
+      "label": "Filtrar notificaciones",
+      "all": "Todas",
+      "unread": "No leídas",
+      "mentions": "Menciones",
+      "replies": "Respuestas",
+      "reactions": "Reacciones",
+      "messages": "Mensajes",
+      "moderation": "Moderación",
+      "announcements": "Anuncios"
+    },
+    "groups": {
+      "today": "Hoy",
+      "yesterday": "Ayer",
+      "earlier": "Anteriores"
+    },
+    "emptyAll": {
+      "title": "¡Estás al día!",
+      "message": "No hay notificaciones por ahora. Planta un tema o reacciona a algo y el césped volverá a animarse."
+    },
+    "emptyFilter": {
+      "title": "Nada bajo este filtro",
+      "message": "Prueba otra pestaña: tu actividad se esconde en otro lugar."
+    },
+    "error": {
+      "title": "No se pudieron cargar las notificaciones",
+      "message": "Un zombi tropezó con el cable: inténtalo de nuevo."
     }
   },
   "messaging": {
@@ -1498,6 +1723,28 @@
     "messageBtn": "Message",
     "bellAria": "Messages ({{count}} unread)",
     "errorSend": "Unable to send your message.",
-    "errorOpen": "Unable to open the conversation."
+    "errorOpen": "Unable to open the conversation.",
+    "attachImage": "Adjuntar una foto",
+    "openImage": "Abrir imagen",
+    "imageAlt": "Foto compartida",
+    "imageUploading": "Subiendo la foto…",
+    "imageSendError": "No se pudo enviar la foto.",
+    "imageInvalidType": "Formato de imagen no compatible (solo PNG, JPG, WebP o GIF).",
+    "imageTooLarge": "La imagen es demasiado grande (10 MB máx.).",
+    "searchPlaceholder": "Buscar conversaciones…",
+    "searchClear": "Borrar búsqueda",
+    "searchNoResult": "Ninguna conversación coincide con «{{query}}».",
+    "online": "En línea",
+    "onlineNow": "● En línea ahora",
+    "offline": "Desconectado",
+    "youPrefix": "Tú:",
+    "dayToday": "Hoy",
+    "dayYesterday": "Ayer",
+    "viewProfile": "Ver perfil",
+    "lastSeen": "Visto {{time}}",
+    "lastSeenJustNow": "ahora mismo",
+    "lastSeenMinutes": "hace {{n}} min",
+    "lastSeenHours": "hace {{n}} h",
+    "lastSeenDays": "hace {{n}} d"
   }
 }

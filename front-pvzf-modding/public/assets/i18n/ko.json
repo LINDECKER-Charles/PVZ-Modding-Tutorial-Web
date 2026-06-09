@@ -14,7 +14,9 @@
       "MODDER": "Modder",
       "ADMIN": "Admin",
       "SUPER_ADMIN": "Super admin"
-    }
+    },
+    "empty": "아직 아무것도 없습니다",
+    "showingRange": "{{total}}개 중 {{from}}–{{to}}개 표시"
   },
   "nav": {
     "home": "홈",
@@ -141,7 +143,23 @@
       "unpinned": "주제 고정이 해제되었습니다.",
       "lockedSuccess": "주제가 잠겼습니다.",
       "unlocked": "주제 잠금이 해제되었습니다.",
-      "errorGeneric": "오류가 발생했습니다."
+      "errorGeneric": "오류가 발생했습니다.",
+      "breadcrumbLabel": "탐색 경로",
+      "breadcrumbRoot": "포럼",
+      "viewsLabel": "조회",
+      "hiddenVeilHint": "이 주제는 모더레이터만 볼 수 있습니다. 다시 표시되기 전까지 일반 회원에게는 '찾을 수 없음' 페이지가 표시됩니다.",
+      "modToolsLabel": "모더레이션 도구",
+      "save": "저장",
+      "unsave": "저장됨",
+      "saved": "주제를 저장했습니다",
+      "unsaved": "저장에서 삭제했습니다",
+      "report": "신고",
+      "reportTitle": "이 주제 신고",
+      "reportMessage": "이 주제의 문제점을 모더레이터에게 알려 주세요. 신고는 비공개로 처리됩니다.",
+      "reportSuccess": "모더레이터에게 신고를 보냈습니다. 도와주셔서 감사합니다.",
+      "reportError": "신고를 보내지 못했습니다. 다시 시도해 주세요.",
+      "signInHint": "이 주제를 저장하거나 신고하려면 로그인하세요.",
+      "reactPrompt": "이 게시물에 반응하기"
     },
     "comments": {
       "title": "댓글",
@@ -168,7 +186,13 @@
       "deleteError": "댓글을 삭제할 수 없습니다.",
       "acceptAnswerSuccess": "답글이 해결책으로 표시되었습니다.",
       "acceptAnswerError": "해결책으로 표시할 수 없습니다.",
-      "emptyBody": "댓글 내용을 입력하세요."
+      "emptyBody": "댓글 내용을 입력하세요.",
+      "sortLabel": "답글 정렬",
+      "sortTop": "인기순",
+      "sortNewest": "최신순",
+      "lockedBannerTitle": "이 주제는 잠겨 있습니다",
+      "lockedBannerDesc": "모더레이터가 답글을 닫았습니다. 여전히 반응하고 저장할 수 있으며, 기존 답글은 아래에 그대로 표시됩니다.",
+      "kindReminder": "친절하게 대해 주세요. 모든 modder도 처음엔 초보였습니다 🌱"
     },
     "reactions": {
       "groupLabel": "반응",
@@ -192,12 +216,14 @@
     "stats": {
       "comments": "댓글",
       "reactions": "반응",
-      "upvotes": "투표"
+      "upvotes": "투표",
+      "views": "조회"
     },
     "empty": {
       "title": "주제 없음",
       "hint": "필터와 일치하는 주제가 없습니다.",
-      "subtitle": "아직 아무것도 없습니다. 첫 번째 주제를 올려보세요!"
+      "subtitle": "아직 아무것도 없습니다. 첫 번째 주제를 올려보세요!",
+      "cta": "첫 번째 주제를 심기"
     },
     "error": {
       "title": "오류가 발생했습니다",
@@ -237,6 +263,19 @@
       "up": "추천",
       "down": "비추천",
       "score": "점수: {{count}}"
+    },
+    "kicker": "🪧 커뮤니티",
+    "locked": "잠김",
+    "hot": "인기",
+    "clearSearch": "검색 지우기",
+    "emptyFiltered": {
+      "title": "이 필터에 맞는 주제가 없습니다",
+      "subtitle": "언어, 카테고리 또는 검색 필터를 넓혀 보세요."
+    },
+    "emptyDrafts": {
+      "title": "아직 초안이 없습니다",
+      "subtitle": "게시하지 않고 저장한 주제가 여기에 표시됩니다.",
+      "cta": "주제 시작하기"
     }
   },
   "auth": {
@@ -601,7 +640,9 @@
       "auditLog": "감사 로그",
       "activeSession": "활성 세션",
       "devTest": "개발 테스트",
-      "moderation": "검토"
+      "moderation": "검토",
+      "logsDownload": "로그 내보내기",
+      "storage": "저장 공간"
     },
     "users": {
       "eyebrow": "관리",
@@ -766,7 +807,38 @@
       "typeLesson": "레슨",
       "typeTopic": "주제",
       "view": "보기",
-      "edit": "편집"
+      "edit": "편집",
+      "privacyNotice": "민감한 데이터 — 읽기 전용 접근은 모더레이터에게만 허용됩니다. 모든 열람은 감사 로그에 기록됩니다(GDPR).",
+      "messages": {
+        "tab": "메시지",
+        "title": "비공개 메시지",
+        "lead": "이 사용자가 보낸 비공개 메시지, 최신순.",
+        "loading": "메시지 불러오는 중…",
+        "loadError": "비공개 메시지를 불러올 수 없습니다.",
+        "empty": "이 사용자는 비공개 메시지를 보낸 적이 없습니다.",
+        "typeText": "텍스트",
+        "typeImage": "이미지",
+        "imageAlt": "비공개 메시지에 첨부된 이미지",
+        "recipient": "받는 사람: {{name}}",
+        "unknownUser": "삭제된 사용자",
+        "viewInterlocutor": "프로필 보기"
+      },
+      "media": {
+        "tab": "미디어",
+        "title": "업로드된 미디어",
+        "lead": "이 사용자가 업로드한 모든 이미지(포럼, 튜토리얼, 비공개 메시지, 아바타).",
+        "loading": "미디어 불러오는 중…",
+        "loadError": "미디어를 불러올 수 없습니다.",
+        "empty": "이 사용자는 이미지를 업로드한 적이 없습니다.",
+        "imageAlt": "사용자가 업로드한 이미지",
+        "viewResource": "출처 보기",
+        "source": {
+          "forum": "포럼",
+          "tutorial": "튜토리얼",
+          "message": "비공개 메시지",
+          "avatar": "아바타"
+        }
+      }
     },
     "userContent": {
       "tab": "메시지",
@@ -791,6 +863,37 @@
       "paginationAriaLabel": "콘텐츠 페이지 매김",
       "previousPage": "이전 페이지",
       "nextPage": "다음 페이지"
+    },
+    "logsDownload": {
+      "eyebrow": "유지 관리",
+      "title": "애플리케이션 로그 내보내기",
+      "lead": "시스템 및 감사 로그를 하나의 ZIP 아카이브로 다운로드합니다. 날짜 범위로 필터링할 수도 있습니다.",
+      "from": "시작일",
+      "to": "종료일",
+      "hint": "날짜를 비워 두면 사용 가능한 모든 로그를 내보냅니다. 다운로드는 감사 기록에 남습니다.",
+      "downloadButton": "로그 다운로드",
+      "downloading": "아카이브 준비 중…",
+      "reset": "초기화",
+      "invalidRange": "시작일은 종료일보다 이전이어야 합니다.",
+      "error": "로그 내보내기에 실패했습니다."
+    },
+    "storage": {
+      "eyebrow": "유지 관리",
+      "title": "wwwroot 저장 공간",
+      "summary": "{{files}}개 파일",
+      "cached": "캐시된 결과",
+      "recalculate": "다시 계산",
+      "recalculating": "다시 계산 중…",
+      "loading": "저장 공간 사용량 계산 중…",
+      "loadError": "저장 공간 통계를 불러올 수 없습니다.",
+      "byFolder": "폴더별",
+      "byExtension": "파일 형식별",
+      "topFiles": "가장 큰 파일",
+      "filesCount": "{{count}}개 파일",
+      "noExtension": "(확장자 없음)",
+      "empty": "데이터가 없습니다.",
+      "colFile": "파일",
+      "colSize": "크기"
     }
   },
   "payment": {
@@ -1029,6 +1132,30 @@
       "errorType": "Unsupported file type. Allowed: PNG, JPG, WEBP, GIF.",
       "errorSize": "Image is too large (max {{max}} MB).",
       "errorUpload": "Upload failed. Please try again."
+    },
+    "ui": {
+      "errorState": {
+        "title": "이런, 좀비가 들어왔어요",
+        "message": "불러오지 못했습니다. 다시 시도해 주세요."
+      },
+      "pagination": {
+        "label": "페이지 매김",
+        "previous": "이전 페이지",
+        "next": "다음 페이지",
+        "page": "{{page}} 페이지"
+      },
+      "sunRating": {
+        "label": "난이도 {{value}}/{{max}}"
+      },
+      "sunPicker": {
+        "label": "난이도",
+        "level1": "초급",
+        "level2": "중급",
+        "level3": "고급"
+      },
+      "progBar": {
+        "label": "진행률 {{value}}%"
+      }
     }
   },
   "tutorial": {
@@ -1056,7 +1183,14 @@
       "orderLessonsSaved": "강의 순서가 저장되었습니다.",
       "errorReorder": "순서 변경에 실패했습니다.",
       "blockLibrary": "Block library",
-      "allLanguages": "모든 언어"
+      "allLanguages": "모든 언어",
+      "kicker": "🌱 학습 경로",
+      "fused": "융합 완료",
+      "addMiniCourse": "미니 강좌 추가",
+      "resumePosition": "모듈 {{module}} · 레슨 {{lesson}}",
+      "errorTitle": "좀비가 커리큘럼을 먹어버렸어요",
+      "emptyTitle": "아직 심은 레슨이 없습니다",
+      "availableLanguages": "사용 가능한 언어"
     },
     "lesson": {
       "breadcrumbRoot": "튜토리얼",
@@ -1184,7 +1318,16 @@
         "Alert": "경고",
         "Media": "미디어",
         "Lore": "설정"
-      }
+      },
+      "heroKicker": "✎ MODDER 스튜디오",
+      "heroEditing": "편집 중: {{title}}",
+      "heroNew": "새 미니 강좌",
+      "statusBadgePublished": "게시됨",
+      "statusBadgeDraft": "초안",
+      "livePreview": "👁 실시간 미리보기",
+      "dropTail": "여기에 블록을 놓으세요",
+      "emptyCanvasTitle": "빈 캔버스",
+      "emptyCanvasMessage": "팔레트에서 블록을 골라 이 미니 강좌를 만들기 시작하세요."
     },
     "moduleEditor": {
       "backToCurriculum": "← 커리큘럼으로 돌아가기",
@@ -1397,6 +1540,56 @@
       "importAnother": "Import another module",
       "importSuccess": "Module imported successfully.",
       "errorGeneric": "An error occurred during transfer."
+    },
+    "module": {
+      "kicker": "모듈 {{order}}",
+      "breadcrumbLabel": "탐색 경로",
+      "breadcrumbRoot": "튜토리얼",
+      "status": {
+        "draft": "초안",
+        "published": "게시됨",
+        "archived": "보관됨"
+      },
+      "tocTitle": "이 모듈 안에서",
+      "availableIn": "지원 언어",
+      "sourceLang": "원본",
+      "noLessons": "아직 미니 강좌가 없습니다.",
+      "modBar": "이 모듈을 편집할 수 있습니다",
+      "addLesson": "미니 강좌 추가",
+      "editModule": "모듈 편집",
+      "progressTitle": "모듈 진행도",
+      "progressBarLabel": "모듈 완료율",
+      "fusedCount": "미니 강좌 {{total}}개 중 {{done}}개 융합 완료",
+      "resumeTitle": "멈췄던 곳부터 이어가기",
+      "startTitle": "모듈 시작하기",
+      "continue": "계속하기",
+      "start": "시작",
+      "review": "복습",
+      "reviewFirst": "처음부터 복습",
+      "allDoneTitle": "모듈 완료",
+      "allDoneMessage": "이 모듈의 모든 미니 강좌를 융합했습니다.",
+      "byAuthor": "작성자",
+      "unknownAuthor": "알 수 없는 작성자",
+      "lessonCount": "미니 강좌 {{count}}개",
+      "totalMinutes": "≈ 총 {{count}}분",
+      "readingMinutes": "{{count}}분 분량",
+      "maxDifficulty": "고급까지",
+      "updated": "업데이트",
+      "lessonsTitle": "미니 강좌",
+      "fused": "융합 완료",
+      "locked": "잠김",
+      "stateLocked": "잠긴 미니 강좌",
+      "discussTitle": "이 모듈에 대해 궁금한 점이 있나요?",
+      "discussMessage": "포럼에 들어오세요 — 모더들이 기꺼이 성장을 도와줄 거예요.",
+      "discussCta": "포럼 열기",
+      "emptyTitle": "아직 미니 강좌가 없습니다",
+      "emptyMessage": "이 모듈에는 아직 게시된 미니 강좌가 없습니다. 곧 다시 확인해 주세요.",
+      "notFoundTitle": "모듈을 찾을 수 없습니다",
+      "notFoundMessage": "이 모듈은 존재하지 않거나 사용할 수 없습니다.",
+      "backToPath": "학습 경로로 돌아가기",
+      "errorTitle": "이 모듈을 불러올 수 없습니다",
+      "errorMessage": "문제가 발생했습니다. 잠시 후 다시 시도해 주세요.",
+      "errorLoad": "이 모듈을 불러올 수 없습니다."
     }
   },
   "categories": {
@@ -1482,6 +1675,38 @@
       "content_hidden": "Your content was hidden by moderation: {{reason}}",
       "account_frozen": "Your account has been frozen: {{reason}}",
       "account_unfrozen": "Your account has been unfrozen"
+    },
+    "kicker": "🔔 활동",
+    "lead": "잔디밭 곳곳의 답글, 반응, 멘션, 운영 알림 — 한곳에 모았어요.",
+    "markRead": "읽음으로 표시",
+    "delete": "삭제",
+    "filters": {
+      "label": "알림 필터",
+      "all": "전체",
+      "unread": "읽지 않음",
+      "mentions": "멘션",
+      "replies": "답글",
+      "reactions": "반응",
+      "messages": "메시지",
+      "moderation": "운영",
+      "announcements": "공지"
+    },
+    "groups": {
+      "today": "오늘",
+      "yesterday": "어제",
+      "earlier": "이전"
+    },
+    "emptyAll": {
+      "title": "모두 확인했어요!",
+      "message": "지금은 알림이 없어요. 주제를 심거나 무언가에 반응하면 잔디밭이 다시 북적일 거예요."
+    },
+    "emptyFilter": {
+      "title": "이 필터에는 아무것도 없어요",
+      "message": "다른 탭을 확인해 보세요 — 활동이 다른 곳에 숨어 있어요."
+    },
+    "error": {
+      "title": "알림을 불러오지 못했어요",
+      "message": "좀비가 케이블에 걸려 넘어졌어요 — 다시 시도해 주세요."
     }
   },
   "messaging": {
@@ -1498,6 +1723,28 @@
     "messageBtn": "Message",
     "bellAria": "Messages ({{count}} unread)",
     "errorSend": "Unable to send your message.",
-    "errorOpen": "Unable to open the conversation."
+    "errorOpen": "Unable to open the conversation.",
+    "attachImage": "사진 첨부",
+    "openImage": "이미지 열기",
+    "imageAlt": "공유된 사진",
+    "imageUploading": "사진 업로드 중…",
+    "imageSendError": "사진을 보낼 수 없습니다.",
+    "imageInvalidType": "지원하지 않는 이미지 형식입니다 (PNG, JPG, WebP 또는 GIF만 가능).",
+    "imageTooLarge": "이미지가 너무 큽니다 (최대 10MB).",
+    "searchPlaceholder": "대화 검색…",
+    "searchClear": "검색 지우기",
+    "searchNoResult": "“{{query}}”와(과) 일치하는 대화가 없습니다.",
+    "online": "온라인",
+    "onlineNow": "● 지금 온라인",
+    "offline": "오프라인",
+    "youPrefix": "나:",
+    "dayToday": "오늘",
+    "dayYesterday": "어제",
+    "viewProfile": "프로필 보기",
+    "lastSeen": "마지막 접속 {{time}}",
+    "lastSeenJustNow": "방금 전",
+    "lastSeenMinutes": "{{n}}분 전",
+    "lastSeenHours": "{{n}}시간 전",
+    "lastSeenDays": "{{n}}일 전"
   }
 }
