@@ -22,6 +22,7 @@ Refacto terminé
   └─ Phase 3 (Tests)    :  11 → 12 → 22 → 23 → 13
 
 Refonte design (parallèle Phase 1) :  24 → 32 → (25, 26, 27, 28, 29, 30, 31)
+Refonte admin (parallèle Phase 1) :  35 → 36   (35 = back analytics ; 36 = front design)
 Modération & signalement        :  33 → 34   (étend 05)
 Corrections                     :  FIX-backlog (FIX-1 critique d'abord)
 ```
@@ -47,6 +48,8 @@ Corrections                     :  FIX-backlog (FIX-1 critique d'abord)
 | 19 | Admin : poids wwwroot | Feature | Refacto (indép.) | [fiche](./feature/19-admin-poids-wwwroot.md) | ☑ |
 | 33 | Système de modération + rôles | Feature | 05 | [fiche](./feature/33-systeme-moderation-roles.md) | ☑ |
 | 34 | Système de signalement | Feature | 33 | [fiche](./feature/34-systeme-signalement.md) | ☑ |
+| 35 | Refonte admin — backend analytics/stats | Feature | 05, 33, 34, 19 | [fiche](./feature/35-refonte-admin-backend-analytics.md) | ☐ |
+| 36 | Refonte admin — application du design (front) | Feature | 24, 32, 35 | [fiche](./feature/36-refonte-admin-frontend-design.md) | ☐ |
 | 07 | Page mentions légales | Pré-prod | — | [fiche](./feature/07-preprod-mentions-legales.md) | ☐ |
 | 21 | Formulaire de contact | Pré-prod | 07 | [fiche](./feature/21-preprod-formulaire-contact.md) | ☐ |
 | 08 | Sharp assets statiques | Pré-prod | 02 | [fiche](./feature/08-preprod-sharp-assets-statiques.md) | ☐ |
@@ -77,6 +80,17 @@ Chantier issu de l'analyse d'écart maquettes Claude Design (`design/`) ↔ code
 > Règle d'or de ce chantier : **appliquer le design sans régresser le code existant** (souvent plus avancé que la maquette). On préserve le temps réel SignalR, l'i18n (pas de texte en dur ni de HTML figé), la modération, l'historique de versions, le multilingue et le gating de progression. Les implications backend (vues/hot/myVote, bookmark/report, tri commentaires, présence en ligne, `actorRole`, suppression unitaire de notif) sont livrables séparément du visuel.
 
 > ⚠️ **Note d'état** : les cases 25→31 sont cochées dans ce tableau, mais l'analyse d'écart montre que le **design n'est en pratique pas/peu appliqué** (forum quasi inchangé, messagerie très minimale, notifications partielles). À re-statuer : les fiches 25→31 détaillent ce qui reste à appliquer pour que ces pages soient réellement « clean ».
+
+### Refonte du back-office admin (features 35–36)
+
+Nouveau chantier issu de l'analyse d'écart des maquettes admin (`design/admin/*`, `design/styles/pvzf-admin.css`, `design/Admin.html`) ↔ code. Découpé en **deux fiches** : le **backend** (couche analytique manquante : KPIs, séries, distributions, trafic depuis l'audit) puis le **frontend** (application de la charte et des 7 vues). **35 d'abord** (les agrégats), puis **36** qui les consomme. Parallélisable avec les autres chantiers de Phase 1.
+
+| # | Élément | Type | Dépend de | Fiche | État |
+|---|---------|------|-----------|-------|------|
+| 35 | Backend analytics & agrégats du dashboard | Back | 05, 33, 34, 19 | [fiche](./feature/35-refonte-admin-backend-analytics.md) | ☐ |
+| 36 | Application du design (layout, charts, overview/analytics, profil, i18n) | Front | 24, 32, 35 | [fiche](./feature/36-refonte-admin-frontend-design.md) | ☐ |
+
+> Le back-office expose déjà users/audit/reports/storage/modération ; ces deux fiches **complètent** (analytique manquante) et **habillent** (charte PvZ) sans réécrire la logique métier existante. Règles projet maintenues : **zéro émoji** (SVG `currentColor` / sprites PvZ), i18n systématique, a11y, thèmes clair/sombre.
 
 ### Backlog de corrections (FIX)
 
