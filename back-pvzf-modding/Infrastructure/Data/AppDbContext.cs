@@ -32,6 +32,8 @@ namespace BoilerplateJWT.Infrastructure.Data
         public DbSet<Category> Categories { get; set; }
         public DbSet<Tag> Tags { get; set; }
         public DbSet<TopicTag> TopicTags { get; set; }
+        public DbSet<TopicBookmark> TopicBookmarks { get; set; }
+        public DbSet<TopicReport> TopicReports { get; set; }
 
         public DbSet<Module> Modules { get; set; }
         public DbSet<Lesson> Lessons { get; set; }
@@ -168,6 +170,12 @@ namespace BoilerplateJWT.Infrastructure.Data
                     .HasForeignKey(m => m.ConversationId)
                     .OnDelete(DeleteBehavior.Cascade);
 
+                // Type texte|image en snake_case (cohérent avec les autres enums, cf. Donation).
+                entity.Property(m => m.Type)
+                    .HasConversion(new SnakeCaseLowerEnumConverter<MessageType>())
+                    .HasMaxLength(20)
+                    .HasDefaultValue(MessageType.Text);
+
                 // L'expéditeur quittant la plateforme : on garde l'historique (Restrict),
                 // cohérent avec Comment.Author.
                 entity.HasOne(m => m.Sender).WithMany()
@@ -273,6 +281,41 @@ namespace BoilerplateJWT.Infrastructure.Data
 
             modelBuilder.Entity<Vote>().ToTable(t => t.HasCheckConstraint(
                 "CK_Vote_Value", "\"Value\" IN (-1, 1)"));
+
+            // --- TopicBookmark : favori utilisateur/topic, unicité du couple ---
+            modelBuilder.Entity<TopicBookmark>()
+                .HasOne(b => b.User).WithMany()
+                .HasForeignKey(b => b.UserId).OnDelete(DeleteBehavior.Cascade);
+            modelBuilder.Entity<TopicBookmark>()
+                .HasOne(b => b.Topic).WithMany()
+                .HasForeignKey(b => b.TopicId).OnDelete(DeleteBehavior.Cascade);
+            // Un seul favori par couple (user, topic) : cible du toggle.
+            modelBuilder.Entity<TopicBookmark>()
+                .HasIndex(b => new { b.UserId, b.TopicId })
+                .IsUnique();
+
+            // --- TopicReport : signalement de sujet (file de modération) ---
+            modelBuilder.Entity<TopicReport>().Property(r => r.Status)
+                .HasConversion(new SnakeCaseLowerEnumConverter<ReportStatus>()).HasMaxLength(20);
+            modelBuilder.Entity<TopicReport>().Property(r => r.Reason).HasMaxLength(1000);
+            modelBuilder.Entity<TopicReport>()
+                .HasOne(r => r.Reporter).WithMany()
+                .HasForeignKey(r => r.ReporterId).OnDelete(DeleteBehavior.Cascade);
+            modelBuilder.Entity<TopicReport>()
+                .HasOne(r => r.Topic).WithMany()
+                .HasForeignKey(r => r.TopicId).OnDelete(DeleteBehavior.Cascade);
+            modelBuilder.Entity<TopicReport>()
+                .HasOne(r => r.ResolvedByUser).WithMany()
+                .HasForeignKey(r => r.ResolvedByUserId).OnDelete(DeleteBehavior.SetNull);
+            // Anti-doublon : un seul signalement OUVERT par (reporter, topic) — index partiel filtré.
+            modelBuilder.Entity<TopicReport>()
+                .HasIndex(r => new { r.ReporterId, r.TopicId })
+                .IsUnique()
+                .HasFilter("\"Status\" = 'open'");
+            // Listing modération : signalements ouverts, plus récents d'abord.
+            modelBuilder.Entity<TopicReport>()
+                .HasIndex(r => new { r.Status, r.CreatedAt })
+                .IsDescending(false, true);
 
             // --- TopicTag : clé composite + cascade ---
             modelBuilder.Entity<TopicTag>().HasKey(tt => new { tt.TopicId, tt.TagId });

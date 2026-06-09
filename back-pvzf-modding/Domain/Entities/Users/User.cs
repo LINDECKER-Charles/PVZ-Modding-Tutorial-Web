@@ -56,6 +56,11 @@ namespace BoilerplateJWT.Domain.Entities.Users
 
         public DateTime? SlugChangedAt { get; set; }
 
+        // Dernière déconnexion observée du hub temps réel (UTC). Persiste l'instant où
+        // l'utilisateur n'avait plus aucune connexion active (cf. PresenceService). Alimente
+        // l'affichage « vu il y a X » côté messagerie. Null = jamais connecté au hub.
+        public DateTime? LastSeenAt { get; set; }
+
         public DateTime? SupporterSince { get; set; }
 
         [MaxLength(255)]
