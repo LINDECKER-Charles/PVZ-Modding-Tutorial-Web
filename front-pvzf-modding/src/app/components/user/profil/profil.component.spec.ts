@@ -139,11 +139,27 @@ describe('ProfilComponent', () => {
   });
 
   describe('copySlug', () => {
+    let clipboardDescriptor: PropertyDescriptor | undefined;
+
+    function setClipboard(value: any): void {
+      clipboardDescriptor = Object.getOwnPropertyDescriptor(navigator, 'clipboard');
+      Object.defineProperty(navigator, 'clipboard', { value, configurable: true });
+    }
+
+    afterEach(() => {
+      if (clipboardDescriptor) {
+        Object.defineProperty(navigator, 'clipboard', clipboardDescriptor);
+      } else {
+        delete (navigator as any).clipboard;
+      }
+      clipboardDescriptor = undefined;
+    });
+
     it('copie via clipboard et marque copié', async () => {
       configure();
       fixture.detectChanges();
       const writeText = jasmine.createSpy('writeText').and.resolveTo();
-      spyOnProperty(navigator, 'clipboard', 'get').and.returnValue({ writeText } as any);
+      setClipboard({ writeText });
       await component.copySlug();
       expect(writeText).toHaveBeenCalledWith('duck');
       expect(component.slugCopied()).toBeTrue();
@@ -153,11 +169,19 @@ describe('ProfilComponent', () => {
     it('toaste une erreur si l écriture échoue', async () => {
       configure();
       fixture.detectChanges();
-      spyOnProperty(navigator, 'clipboard', 'get').and.returnValue({
-        writeText: () => Promise.reject(new Error('denied')),
-      } as any);
+      setClipboard({ writeText: () => Promise.reject(new Error('denied')) });
       await component.copySlug();
       expect(toaster.error).toHaveBeenCalled();
+    });
+
+    it('fallback execCommand si clipboard absent', async () => {
+      configure();
+      fixture.detectChanges();
+      setClipboard(undefined);
+      const exec = spyOn(document, 'execCommand').and.returnValue(true);
+      await component.copySlug();
+      expect(exec).toHaveBeenCalledWith('copy');
+      expect(component.slugCopied()).toBeTrue();
     });
 
     it('no-op sans slug', async () => {
