@@ -28,6 +28,15 @@ namespace BoilerplateJWT.API_Layer.Controllers.Tutorial
             return Ok(curriculum);
         }
 
+        [HttpGet("by-author/{slug}")]
+        [AllowAnonymous]
+        [RateLimit(120, 1)]
+        public async Task<IActionResult> ListByAuthor(string slug)
+        {
+            IReadOnlyList<ModuleListItem> modules = await _moduleService.ListByAuthor(slug);
+            return Ok(modules);
+        }
+
         [HttpGet("{slug}")]
         [AllowAnonymous]
         [RateLimit(120, 1)]

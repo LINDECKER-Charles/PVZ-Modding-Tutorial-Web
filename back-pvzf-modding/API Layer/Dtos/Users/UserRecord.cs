@@ -37,13 +37,17 @@ namespace BoilerplateJWT.API_Layer.Dtos.Users
     public record UpdateVisibilityRequest(bool IsPublic);
     public record UpdateLanguageRequest([Required, MaxLength(30)] string Language);
 
+    // Role est SANITISÉ avant exposition (cf. Roles.PublicRole) : seul MODDER est révélé
+    // publiquement, ADMIN/SUPER_ADMIN/BANNED sont masqués en USER pour ne pas divulguer
+    // la hiérarchie privilégiée sur un profil public.
     public record PublicProfileResponse(
         string Slug,
         string? Username,
         string? PdpPath,
         DateTime CreatedAt,
         DateTime? SupporterSince,
-        int Reputation
+        int Reputation,
+        string Role
     );
 
     public record UserPreview(

@@ -200,6 +200,25 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Tutorial
                 .ToListAsync();
         }
 
+        public async Task<IReadOnlyList<ModuleListItem>> ListByAuthor(string authorSlug)
+        {
+            string slug = (authorSlug ?? string.Empty).Trim().ToLowerInvariant();
+            if (string.IsNullOrEmpty(slug))
+                return Array.Empty<ModuleListItem>();
+
+            // Vue publique : uniquement les modules publiés (et leurs leçons publiées comptées).
+            // Pas de filtre de langue : on agrège les contributions de l'auteur toutes langues.
+            return await _context.Modules
+                .AsNoTracking()
+                .Where(m => m.Status == ContentStatus.Published && m.Author.Slug == slug)
+                .OrderByDescending(m => m.CreatedAt)
+                .Select(m => new ModuleListItem(
+                    m.Id, m.Slug, m.Title, m.Summary, m.Order, m.Language,
+                    m.Lessons.Count(l => l.Status == ContentStatus.Published),
+                    m.Status))
+                .ToListAsync();
+        }
+
         public async Task<ServiceResult> LinkTranslation(int actorId, string? actorRole, int moduleId, LinkTranslationRequest req)
         {
             Module? module = await _context.Modules.FirstOrDefaultAsync(m => m.Id == moduleId);

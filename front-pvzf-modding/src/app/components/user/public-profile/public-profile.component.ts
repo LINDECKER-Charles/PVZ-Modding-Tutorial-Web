@@ -4,15 +4,32 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterModule } from '@angular/router';
 import { TranslateModule } from '@ngx-translate/core';
 import { UserRequestService } from '../../../services/request/user/user-request.service';
+import { TopicService } from '../../../services/request/forum/topic.service';
+import { ModuleService } from '../../../services/request/tutorial/module.service';
 import { PublicProfileModel } from '../../../models/user/user.model';
+import { TopicListItem } from '../../../models/forum/forum.model';
+import { ModuleListItem } from '../../../models/tutorial/tutorial.model';
+import { Roles } from '../../../models/user/roles';
 import { RevealDirective } from '../../../directives/reveal.directive';
 import { SupporterBadgeComponent } from '../../shared/supporter-badge/supporter-badge.component';
+import { RoleBadgeComponent } from '../../shared/role-badge/role-badge.component';
 import { LocLinkPipe } from '../../../pipes/loc-link.pipe';
+
+/** État d'une section asynchrone (topics / modules) du profil public. */
+type SectionState = 'loading' | 'ready' | 'error';
 
 @Component({
   selector: 'app-public-profile',
   standalone: true,
-  imports: [CommonModule, RouterModule, RevealDirective, SupporterBadgeComponent, TranslateModule,  LocLinkPipe],
+  imports: [
+    CommonModule,
+    RouterModule,
+    RevealDirective,
+    SupporterBadgeComponent,
+    RoleBadgeComponent,
+    TranslateModule,
+    LocLinkPipe,
+  ],
   templateUrl: './public-profile.component.html',
   styleUrl: './public-profile.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -24,8 +41,20 @@ export class PublicProfileComponent implements OnInit {
   public readonly loading = signal<boolean>(true);
   public readonly notFound = signal<boolean>(false);
 
+  public readonly topics = signal<TopicListItem[]>([]);
+  public readonly topicsState = signal<SectionState>('loading');
+
+  /** Vrai si le profil affiché est modérateur (seul cas où l'on liste les tutoriels). */
+  public readonly isModder = signal<boolean>(false);
+  public readonly modules = signal<ModuleListItem[]>([]);
+  public readonly modulesState = signal<SectionState>('loading');
+
+  private static readonly AUTHOR_TOPICS_LIMIT = 50;
+
   private route = inject(ActivatedRoute);
   private userService = inject(UserRequestService);
+  private topicService = inject(TopicService);
+  private moduleService = inject(ModuleService);
   private destroyRef = inject(DestroyRef);
 
   constructor() {
@@ -50,6 +79,7 @@ export class PublicProfileComponent implements OnInit {
     this.loading.set(true);
     this.notFound.set(false);
     this.revokePdpUrl();
+    this.resetSections();
 
     this.userService.getPublicProfile(slug)
       .pipe(takeUntilDestroyed(this.destroyRef))
@@ -57,7 +87,11 @@ export class PublicProfileComponent implements OnInit {
         next: (profile) => {
           this.profile.set(profile);
           this.loading.set(false);
+          this.isModder.set(profile.role === Roles.Modder);
           this.loadPdp(slug);
+          this.loadTopics(slug);
+          if (this.isModder())
+            this.loadModules(slug);
         },
         error: () => {
           this.profile.set(null);
@@ -71,13 +105,43 @@ export class PublicProfileComponent implements OnInit {
     this.userService.getPublicProfilePdp(slug)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
-        next: (blob) => {
-          this.pdpUrl.set(URL.createObjectURL(blob));
-        },
-        error: () => {
-          this.pdpUrl.set(null);
-        }
+        next: (blob) => this.pdpUrl.set(URL.createObjectURL(blob)),
+        error: () => this.pdpUrl.set(null),
       });
+  }
+
+  private loadTopics(slug: string): void {
+    this.topicsState.set('loading');
+    this.topicService.list({ author: slug, allLanguages: true, limit: PublicProfileComponent.AUTHOR_TOPICS_LIMIT })
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (page) => {
+          this.topics.set(page.items);
+          this.topicsState.set('ready');
+        },
+        error: () => this.topicsState.set('error'),
+      });
+  }
+
+  private loadModules(slug: string): void {
+    this.modulesState.set('loading');
+    this.moduleService.listByAuthor(slug)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (modules) => {
+          this.modules.set(modules);
+          this.modulesState.set('ready');
+        },
+        error: () => this.modulesState.set('error'),
+      });
+  }
+
+  private resetSections(): void {
+    this.topics.set([]);
+    this.topicsState.set('loading');
+    this.isModder.set(false);
+    this.modules.set([]);
+    this.modulesState.set('loading');
   }
 
   private revokePdpUrl(): void {

@@ -29,6 +29,13 @@ export class ModuleService extends AbstractRequestService {
     });
   }
 
+  /** Modules publiés d'un auteur (toutes langues), pour le profil public. */
+  public listByAuthor(authorSlug: string): Observable<ModuleListItem[]> {
+    return this.httpGet<ModuleListItem[]>(
+      API.tutorialModules.byAuthor(encodeURIComponent(authorSlug)),
+    );
+  }
+
   public getBySlug(slug: string, includeDrafts = false): Observable<ModuleDetail> {
     return this.httpGet<ModuleDetail>(
       API.tutorialModules.bySlug(encodeURIComponent(slug)),

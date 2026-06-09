@@ -23,6 +23,12 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Tutorial
         Task<IReadOnlyList<ModuleListItem>> ListCurriculum(TutorialQuery query, string? actorRole);
 
         /// <summary>
+        /// Modules PUBLIÉS d'un auteur (par slug), toutes langues, ordonnés par date de création
+        /// décroissante. Vue publique : aucun brouillon n'est exposé quel que soit l'appelant.
+        /// </summary>
+        Task<IReadOnlyList<ModuleListItem>> ListByAuthor(string authorSlug);
+
+        /// <summary>
         /// Rattache le module <paramref name="moduleId"/> au groupe de traduction du module cible
         /// (créé si besoin). Refuse deux modules de même langue. MODDER+ ou auteur.
         /// </summary>

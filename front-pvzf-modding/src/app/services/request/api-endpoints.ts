@@ -94,6 +94,8 @@ export const API = {
   tutorialModules: {
     base: '/tutorial/modules',
     reorder: '/tutorial/modules/reorder',
+    /** GET : modules publiés d'un auteur (toutes langues), pour le profil public. */
+    byAuthor: (slug: string) => `/tutorial/modules/by-author/${slug}`,
     bySlug: (slug: string) => `/tutorial/modules/${slug}`,
     byId: (id: number) => `/tutorial/modules/${id}`,
     linkTranslation: (id: number) => `/tutorial/modules/${id}/translations/link`,
@@ -172,6 +174,8 @@ export const API = {
     unreadCount: '/notifications/unread-count',
     read: (id: number) => `/notifications/${id}/read`,
     readAll: '/notifications/read-all',
+    /** DELETE sur la racine : purge toutes les notifications de l'appelant. */
+    clearAll: '/notifications',
   },
 
   /** Messagerie privée 1-à-1. */

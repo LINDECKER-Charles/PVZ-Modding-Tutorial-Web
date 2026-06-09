@@ -24,7 +24,9 @@ export interface PublicProfileModel {
   pdpPath?: string | null,
   createdAt: string,
   supporterSince?: string | null,
-  reputation?: number
+  reputation?: number,
+  /** Rôle sanitisé côté back : 'MODDER' ou 'USER' (admins jamais révélés). */
+  role: string
 }
 export interface giftAvailable {
   message: string,

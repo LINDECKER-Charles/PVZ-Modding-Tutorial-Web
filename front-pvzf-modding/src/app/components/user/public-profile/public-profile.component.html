@@ -30,6 +30,11 @@
         <div class="public-name-row">
           <h1>{{ profileData.username || profileData.slug }}</h1>
           <app-supporter-badge [since]="profileData.supporterSince" size="md"></app-supporter-badge>
+          @if (isModder()) {
+            <app-role-badge [role]="profileData.role"></app-role-badge>
+          } @else {
+            <span class="role-badge-neutral">{{ 'common.role.USER' | translate }}</span>
+          }
         </div>
         <p class="public-slug">#{{ profileData.slug }}</p>
         <p class="public-meta">
@@ -48,6 +53,92 @@
         }
       </div>
     </header>
+
+    @if (isModder()) {
+      <section class="public-section" aria-labelledby="public-modules-title">
+        <h2 id="public-modules-title" class="public-section-title">
+          {{ 'profile.publicProfile.modulesTitle' | translate }}
+        </h2>
+
+        @switch (modulesState()) {
+          @case ('loading') {
+            <ul class="public-card-grid" aria-busy="true">
+              @for (i of [0, 1]; track i) {
+                <li class="skeleton skeleton-card" aria-hidden="true"></li>
+              }
+            </ul>
+          }
+          @case ('error') {
+            <p class="public-section-error">{{ 'profile.publicProfile.modulesError' | translate }}</p>
+          }
+          @default {
+            @if (modules().length === 0) {
+              <p class="public-section-empty">{{ 'profile.publicProfile.modulesEmpty' | translate }}</p>
+            } @else {
+              <ul class="public-card-grid">
+                @for (module of modules(); track module.slug) {
+                  <li>
+                    <a class="public-card" [routerLink]="'/tutorial' | locLink">
+                      <span class="public-card-kicker">{{ module.language }}</span>
+                      <span class="public-card-title">{{ module.title }}</span>
+                      @if (module.summary) {
+                        <span class="public-card-desc">{{ module.summary }}</span>
+                      }
+                      <span class="public-card-meta">
+                        {{ 'profile.publicProfile.lessonsCount' | translate:{ count: module.lessonCount } }}
+                      </span>
+                    </a>
+                  </li>
+                }
+              </ul>
+            }
+          }
+        }
+      </section>
+    }
+
+    <section class="public-section" aria-labelledby="public-topics-title">
+      <h2 id="public-topics-title" class="public-section-title">
+        {{ 'profile.publicProfile.topicsTitle' | translate }}
+      </h2>
+
+      @switch (topicsState()) {
+        @case ('loading') {
+          <ul class="public-card-grid" aria-busy="true">
+            @for (i of [0, 1, 2]; track i) {
+              <li class="skeleton skeleton-card" aria-hidden="true"></li>
+            }
+          </ul>
+        }
+        @case ('error') {
+          <p class="public-section-error">{{ 'profile.publicProfile.topicsError' | translate }}</p>
+        }
+        @default {
+          @if (topics().length === 0) {
+            <p class="public-section-empty">{{ 'profile.publicProfile.topicsEmpty' | translate }}</p>
+          } @else {
+            <ul class="public-card-grid">
+              @for (topic of topics(); track topic.slug) {
+                <li>
+                  <a class="public-card" [routerLink]="(['/forum', topic.slug]) | locLink">
+                    <span class="public-card-kicker">{{ ('forum.types.' + topic.type) | translate }}</span>
+                    <span class="public-card-title">{{ topic.title }}</span>
+                    @if (topic.excerpt) {
+                      <span class="public-card-desc">{{ topic.excerpt }}</span>
+                    }
+                    <span class="public-card-meta">
+                      <span>{{ 'profile.publicProfile.commentsCount' | translate:{ count: topic.commentCount } }}</span>
+                      <span aria-hidden="true">·</span>
+                      <span>{{ 'profile.publicProfile.reactionsCount' | translate:{ count: topic.reactionCount } }}</span>
+                    </span>
+                  </a>
+                </li>
+              }
+            </ul>
+          }
+        }
+      }
+    </section>
   }
 
 </main>

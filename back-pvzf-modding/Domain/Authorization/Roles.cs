@@ -27,6 +27,14 @@ namespace BoilerplateJWT.Domain.Authorization
             role is User or Banned or Modder or Admin or SuperAdmin;
 
         /// <summary>
+        /// Rôle exposable publiquement (profil public, etc.). Seul MODDER est révélé ;
+        /// USER/BANNED et surtout ADMIN/SUPER_ADMIN sont rabattus sur USER afin de ne
+        /// jamais divulguer la hiérarchie privilégiée à des visiteurs anonymes.
+        /// </summary>
+        public static string PublicRole(string? role) =>
+            role == Modder ? Modder : User;
+
+        /// <summary>
         /// True when <paramref name="actorRole"/> is allowed to perform a
         /// privileged action (delete / ban / mutate) on <paramref name="targetRole"/>.
         /// Rule: the actor must strictly outrank the target. Equal rank is refused,

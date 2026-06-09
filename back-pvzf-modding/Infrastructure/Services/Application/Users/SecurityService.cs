@@ -88,7 +88,8 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Users
                     appName,
                     baseUrl,
                     persistedUser,
-                    plainToken);
+                    plainToken,
+                    persistedUser.PreferredLanguage);
 
                 await _auditLogger.LogAsync("RESET_PASSWORD_EMAIL_SENT", persistedUser.Id, $"User: {persistedUser.Email} received reset password email");
                 await mailSender.SendEmailAsync(persistedUser.Email, emailContent.Subject, emailContent.Body);
