@@ -12,7 +12,7 @@
         Header always set Access-Control-Allow-Origin "https://${APACHE_PVZF_MODDING_PROD_DOMAIN}"
         Header always set Access-Control-Allow-Methods "GET,POST,PUT,PATCH,DELETE,OPTIONS"
         Header always set Access-Control-Allow-Headers "Content-Type,Authorization"
-        Header always set Content-Security-Policy "default-src 'self'; base-uri 'self'; object-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; form-action 'self'; upgrade-insecure-requests"
+        Header always set Content-Security-Policy "default-src 'self'; base-uri 'self'; object-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' https: data: blob:; font-src 'self'; connect-src 'self' wss:; frame-src https://www.youtube-nocookie.com https://player.vimeo.com; frame-ancestors 'none'; form-action 'self'; upgrade-insecure-requests"
         Header always set Strict-Transport-Security "max-age=31536000; includeSubDomains; preload"
         Header always set X-Content-Type-Options "nosniff"
         Header always set X-Frame-Options "DENY"
