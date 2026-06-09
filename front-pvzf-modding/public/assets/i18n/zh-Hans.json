@@ -11,7 +11,8 @@
     "optional": "可选",
     "role": {
       "USER": "User",
-      "MODDER": "Modder",
+      "MODDEUR": "Modder",
+      "MODERATEUR": "版主",
       "ADMIN": "Admin",
       "SUPER_ADMIN": "Super admin"
     },
@@ -401,7 +402,8 @@
       "role": {
         "SUPER_ADMIN": "超级管理员",
         "ADMIN": "管理员",
-        "MODDER": "模组制作者",
+        "MODDEUR": "模组制作者",
+        "MODERATEUR": "版主",
         "BANNED": "已封禁账户",
         "USER": "用户"
       },

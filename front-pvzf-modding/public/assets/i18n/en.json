@@ -11,7 +11,8 @@
     "optional": "Optional",
     "role": {
       "USER": "User",
-      "MODDER": "Modder",
+      "MODDEUR": "Modder",
+      "MODERATEUR": "Moderator",
       "ADMIN": "Admin",
       "SUPER_ADMIN": "Super admin"
     },
@@ -409,7 +410,8 @@
       "role": {
         "SUPER_ADMIN": "Super administrator",
         "ADMIN": "Administrator",
-        "MODDER": "Modder",
+        "MODDEUR": "Modder",
+        "MODERATEUR": "Moderator",
         "BANNED": "Banned account",
         "USER": "User"
       },

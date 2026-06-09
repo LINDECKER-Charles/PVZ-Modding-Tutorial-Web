@@ -28,7 +28,8 @@ import { DonationCancelComponent } from './components/payment/donation-cancel/do
 import { DonationHistoryComponent } from './components/payment/donation-history/donation-history.component';
 import { authGuard } from './guards/auth.guard';
 import { isAdminGuard } from './guards/is-admin.guard';
-import { isModderGuard } from './guards/is-modder.guard';
+import { isModdeurGuard } from './guards/is-moddeur.guard';
+import { isModeratorGuard } from './guards/is-moderator.guard';
 import { NoAuthGuard } from './guards/no-auth.guard';
 import { buildSiteUrl, siteConfig } from './site.config';
 
@@ -299,7 +300,7 @@ const localizedRoutes: Routes = [
     path: 'tutorial/import',
     loadComponent: () =>
       import('./components/tutorial/module-import/module-import').then((m) => m.ModuleImportComponent),
-    canActivate: [isModderGuard],
+    canActivate: [isModdeurGuard],
     ...seo(`${siteConfig.name} - Importer un module`, 'Importer un module du cursus.', '/tutorial', {
       indexable: false,
     }),
@@ -308,7 +309,7 @@ const localizedRoutes: Routes = [
     path: 'tutorial/module/new',
     loadComponent: () =>
       import('./components/tutorial/module-editor/module-editor').then((m) => m.ModuleEditorComponent),
-    canActivate: [isModderGuard],
+    canActivate: [isModdeurGuard],
     ...seo(`${siteConfig.name} - Nouveau module`, 'Créer un module du cursus.', '/tutorial', {
       indexable: false,
     }),
@@ -317,7 +318,7 @@ const localizedRoutes: Routes = [
     path: 'tutorial/module/:slug/edit',
     loadComponent: () =>
       import('./components/tutorial/module-editor/module-editor').then((m) => m.ModuleEditorComponent),
-    canActivate: [isModderGuard],
+    canActivate: [isModdeurGuard],
     ...seo(`${siteConfig.name} - Éditer le module`, 'Modifier un module du cursus.', '/tutorial', {
       indexable: false,
     }),
@@ -326,7 +327,7 @@ const localizedRoutes: Routes = [
     path: 'tutorial/module/:moduleId/lecon/new',
     loadComponent: () =>
       import('./components/tutorial/lesson-editor/lesson-editor').then((m) => m.LessonEditorComponent),
-    canActivate: [isModderGuard],
+    canActivate: [isModdeurGuard],
     ...seo(`${siteConfig.name} - Nouveau mini-cours`, 'Créer un mini-cours.', '/tutorial', {
       indexable: false,
     }),
@@ -348,7 +349,7 @@ const localizedRoutes: Routes = [
     path: 'tutorial/lecon/:slug/edit',
     loadComponent: () =>
       import('./components/tutorial/lesson-editor/lesson-editor').then((m) => m.LessonEditorComponent),
-    canActivate: [isModderGuard],
+    canActivate: [isModdeurGuard],
     ...seo(`${siteConfig.name} - Éditer le mini-cours`, 'Modifier un mini-cours.', '/tutorial', {
       indexable: false,
     }),
@@ -402,7 +403,9 @@ const localizedRoutes: Routes = [
   {
     path: 'admin',
     loadChildren: () => import('./components/admin/admin.routes').then((r) => r.ADMIN_ROUTES),
-    canActivate: [isAdminGuard],
+    // MODÉRATEUR+ pour atteindre l'espace ; les sections purement admin sont re-gardées
+    // par isAdminGuard dans admin.routes.ts (seule la modération est ouverte aux modérateurs).
+    canActivate: [isModeratorGuard],
     ...seo(`${siteConfig.name} - Admin`, 'Interface d administration.', '/admin', {
       indexable: false,
     }),

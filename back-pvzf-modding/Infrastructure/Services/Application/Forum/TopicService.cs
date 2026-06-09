@@ -76,7 +76,7 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Forum
             string? role = _httpContextAccessor.HttpContext?.User is { } principal
                 ? Roles.RoleOf(principal)
                 : null;
-            return Roles.Rank(role) >= Roles.Rank(Roles.Modder);
+            return Roles.Rank(role) >= Roles.Rank(Roles.Moddeur);
         }
 
         public async Task<ServiceResult<string>> Create(int actorId, string? actorRole, CreateTopicRequest req)
@@ -84,7 +84,7 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Forum
             if (actorRole == Roles.Banned)
                 return ServiceResult<string>.Fail("Action non autorisée.");
 
-            if (req.Type == TopicType.Tutorial && Roles.Rank(actorRole) < Roles.Rank(Roles.Modder))
+            if (req.Type == TopicType.Tutorial && Roles.Rank(actorRole) < Roles.Rank(Roles.Moddeur))
                 return ServiceResult<string>.Fail("Seuls les modeurs peuvent publier des tutoriels.");
 
             string title = (req.Title ?? string.Empty).Trim();
@@ -272,7 +272,7 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Forum
 
             // Topic masqué (modération) : reste visible (≠ soft-delete) mais son corps n'est
             // exposé qu'au staff (MODDER+). Les non-staff voient IsHidden + le motif (transparence).
-            bool isStaff = Roles.Rank(currentRole) >= Roles.Rank(Roles.Modder);
+            bool isStaff = Roles.Rank(currentRole) >= Roles.Rank(Roles.Moddeur);
             bool isHidden = topic.HiddenAt != null;
             string body = isHidden && !isStaff ? string.Empty : topic.BodyMarkdown;
 
@@ -478,7 +478,7 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Forum
                 return ServiceResult.Fail("Le commentaire n'appartient pas à ce topic.");
 
             bool isOwner = topic.AuthorId == actorId;
-            if (!isOwner && Roles.Rank(actorRole) < Roles.Rank(Roles.Modder))
+            if (!isOwner && Roles.Rank(actorRole) < Roles.Rank(Roles.Moddeur))
                 return ServiceResult.Fail("Action non autorisée.");
 
             topic.AcceptedAnswerId = commentId;
@@ -556,7 +556,7 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Forum
                 return ServiceResult.Fail("Topic introuvable.");
 
             if (!CanMutate(topic.AuthorId, actorId, actorRole) &&
-                Roles.Rank(actorRole) < Roles.Rank(Roles.Modder))
+                Roles.Rank(actorRole) < Roles.Rank(Roles.Moddeur))
                 return ServiceResult.Fail("Action non autorisée.");
 
             string? slug = targetSlug?.Trim();

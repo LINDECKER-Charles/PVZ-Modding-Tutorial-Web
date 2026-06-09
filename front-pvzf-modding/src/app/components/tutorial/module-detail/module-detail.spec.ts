@@ -116,13 +116,13 @@ describe('ModuleDetailComponent', () => {
   let getBySlug: jasmine.Spy;
   let getProgress: jasmine.Spy;
   let progressSignal: ReturnType<typeof signal<ReadonlyMap<number, LessonProgressState>>>;
-  let isModder: ReturnType<typeof signal<boolean>>;
+  let isModdeur: ReturnType<typeof signal<boolean>>;
   let isLogged: ReturnType<typeof signal<boolean>>;
 
   beforeEach(async () => {
     paramMap$ = new Subject<ParamMap>();
     progressSignal = signal<ReadonlyMap<number, LessonProgressState>>(new Map());
-    isModder = signal(false);
+    isModdeur = signal(false);
     isLogged = signal(false);
 
     getBySlug = jasmine.createSpy('getBySlug');
@@ -141,7 +141,7 @@ describe('ModuleDetailComponent', () => {
         },
         {
           provide: AuthService,
-          useValue: { isModderSignal: () => isModder(), isLoggedSignal: () => isLogged() },
+          useValue: { isModdeurSignal: () => isModdeur(), isLoggedSignal: () => isLogged() },
         },
         { provide: ToastService, useValue: { error: jasmine.createSpy('error') } },
         { provide: LanguageService, useValue: { current: () => 'en' } },

@@ -209,7 +209,7 @@ namespace BoilerplateJWT.API_Layer.Controllers.Admin
         // CanActOn empêche un MODDER d'inspecter un ADMIN/SUPER_ADMIN (rang égal/supérieur).
 
         // Messages privés ENVOYÉS par l'utilisateur, paginés, avec contexte de conversation.
-        [Authorize(Roles = Roles.ModderPolicy)]
+        [Authorize(Roles = Roles.ModerationPolicy)]
         [HttpGet("users/{userId:int}/messages")]
         public async Task<IActionResult> GetUserMessages(
             int userId,
@@ -231,7 +231,7 @@ namespace BoilerplateJWT.API_Layer.Controllers.Admin
         }
 
         // Agrégation de TOUTES les images uploadées par l'utilisateur (forum, tuto, MP, avatar).
-        [Authorize(Roles = Roles.ModderPolicy)]
+        [Authorize(Roles = Roles.ModerationPolicy)]
         [HttpGet("users/{userId:int}/media")]
         public async Task<IActionResult> GetUserMedia(
             int userId,

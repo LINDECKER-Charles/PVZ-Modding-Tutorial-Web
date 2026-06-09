@@ -39,25 +39,27 @@
   <nav class="sidebar-nav" [attr.aria-label]="'admin.nav.ariaLabel' | translate">
     <p class="nav-section">{{ 'admin.nav.navigationSection' | translate }}</p>
 
-    <button
-      type="button"
-      class="nav-item"
-      [class.is-active]="isActive('/admin/general')"
-      (click)="navigateTo('/admin/general')"
-    >
-      <span class="nav-icon" aria-hidden="true">▦</span>
-      <span class="nav-label">{{ 'admin.nav.generalView' | translate }}</span>
-    </button>
+    @if (isAdmin()) {
+      <button
+        type="button"
+        class="nav-item"
+        [class.is-active]="isActive('/admin/general')"
+        (click)="navigateTo('/admin/general')"
+      >
+        <span class="nav-icon" aria-hidden="true">▦</span>
+        <span class="nav-label">{{ 'admin.nav.generalView' | translate }}</span>
+      </button>
 
-    <button
-      type="button"
-      class="nav-item"
-      [class.is-active]="isActive('/admin/users')"
-      (click)="navigateTo('/admin/users')"
-    >
-      <span class="nav-icon" aria-hidden="true">◉</span>
-      <span class="nav-label">{{ 'admin.nav.userManagement' | translate }}</span>
-    </button>
+      <button
+        type="button"
+        class="nav-item"
+        [class.is-active]="isActive('/admin/users')"
+        (click)="navigateTo('/admin/users')"
+      >
+        <span class="nav-icon" aria-hidden="true">◉</span>
+        <span class="nav-label">{{ 'admin.nav.userManagement' | translate }}</span>
+      </button>
+    }
 
     <button
       type="button"
@@ -69,45 +71,47 @@
       <span class="nav-label">{{ 'admin.nav.moderation' | translate }}</span>
     </button>
 
-    <button
-      type="button"
-      class="nav-item"
-      [class.is-active]="isActive('/admin/audit-logs')"
-      (click)="navigateTo('/admin/audit-logs')"
-    >
-      <span class="nav-icon" aria-hidden="true">◎</span>
-      <span class="nav-label">{{ 'admin.nav.auditLog' | translate }}</span>
-    </button>
+    @if (isAdmin()) {
+      <button
+        type="button"
+        class="nav-item"
+        [class.is-active]="isActive('/admin/audit-logs')"
+        (click)="navigateTo('/admin/audit-logs')"
+      >
+        <span class="nav-icon" aria-hidden="true">◎</span>
+        <span class="nav-label">{{ 'admin.nav.auditLog' | translate }}</span>
+      </button>
 
-    <button
-      type="button"
-      class="nav-item"
-      [class.is-active]="isActive('/admin/logs-download')"
-      (click)="navigateTo('/admin/logs-download')"
-    >
-      <span class="nav-icon" aria-hidden="true">⬇</span>
-      <span class="nav-label">{{ 'admin.nav.logsDownload' | translate }}</span>
-    </button>
+      <button
+        type="button"
+        class="nav-item"
+        [class.is-active]="isActive('/admin/logs-download')"
+        (click)="navigateTo('/admin/logs-download')"
+      >
+        <span class="nav-icon" aria-hidden="true">⬇</span>
+        <span class="nav-label">{{ 'admin.nav.logsDownload' | translate }}</span>
+      </button>
 
-    <button
-      type="button"
-      class="nav-item"
-      [class.is-active]="isActive('/admin/storage')"
-      (click)="navigateTo('/admin/storage')"
-    >
-      <span class="nav-icon" aria-hidden="true">▥</span>
-      <span class="nav-label">{{ 'admin.nav.storage' | translate }}</span>
-    </button>
+      <button
+        type="button"
+        class="nav-item"
+        [class.is-active]="isActive('/admin/storage')"
+        (click)="navigateTo('/admin/storage')"
+      >
+        <span class="nav-icon" aria-hidden="true">▥</span>
+        <span class="nav-label">{{ 'admin.nav.storage' | translate }}</span>
+      </button>
 
-    <button
-      type="button"
-      class="nav-item"
-      [class.is-active]="isActive('/admin/dev-test')"
-      (click)="navigateTo('/admin/dev-test')"
-    >
-      <span class="nav-icon" aria-hidden="true">◆</span>
-      <span class="nav-label">{{ 'admin.nav.devTest' | translate }}</span>
-    </button>
+      <button
+        type="button"
+        class="nav-item"
+        [class.is-active]="isActive('/admin/dev-test')"
+        (click)="navigateTo('/admin/dev-test')"
+      >
+        <span class="nav-icon" aria-hidden="true">◆</span>
+        <span class="nav-label">{{ 'admin.nav.devTest' | translate }}</span>
+      </button>
+    }
   </nav>
 
   <div class="sidebar-footer">

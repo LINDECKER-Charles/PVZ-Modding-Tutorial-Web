@@ -99,8 +99,8 @@ export class CommentThreadComponent implements OnInit {
 
   protected readonly isQuestion = computed(() => this.topic.type === 'question');
 
-  /** Staff MODDER+ : voit le contenu réel d'un commentaire masqué + actions de masquage. */
-  protected readonly isStaff = computed(() => this.auth.isModderSignal());
+  /** Staff MODÉRATEUR+ : voit le contenu réel d'un commentaire masqué + actions de masquage. */
+  protected readonly isStaff = computed(() => this.auth.isModeratorSignal());
 
   /** Compte gelé : on masque les composers (le back refuse de toute façon). */
   protected readonly isFrozen = computed(() => this.auth.isFrozenSignal());
@@ -213,7 +213,7 @@ export class CommentThreadComponent implements OnInit {
 
   /** Supprimer : auteur ou modérateur. */
   protected canDelete(comment: CommentDto): boolean {
-    return !this.isHidden(comment) && (this.isOwner(comment) || this.auth.isModder());
+    return !this.isHidden(comment) && (this.isOwner(comment) || this.auth.isModerator());
   }
 
   /** Marquer comme solution : question + (auteur du topic ou modérateur), racine non supprimée. */
@@ -223,7 +223,7 @@ export class CommentThreadComponent implements OnInit {
     }
     const slug = this.currentUserSlug();
     const isTopicAuthor = slug !== null && slug === this.topic.author?.slug;
-    return isTopicAuthor || this.auth.isModder();
+    return isTopicAuthor || this.auth.isModerator();
   }
 
   /** Masquer/Réafficher un commentaire : MODDER+, et commentaire non supprimé. */

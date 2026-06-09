@@ -9,11 +9,11 @@ using Microsoft.AspNetCore.Mvc;
 namespace BoilerplateJWT.API_Layer.Controllers.Tutorial
 {
     /// <summary>
-    /// Export/import d'un module au format ZIP (feature 14). Réservé à <c>ModderPolicy</c>.
+    /// Export/import d'un module au format ZIP (feature 14). Réservé à <c>ModdeurPolicy</c>.
     /// </summary>
     [ApiController]
     [Route("api/tutorial/modules")]
-    [Authorize(Roles = Roles.ModderPolicy)]
+    [Authorize(Roles = Roles.ModdeurPolicy)]
     public class ModuleTransferController : ControllerBase
     {
         // Limite de taille pour les uploads d'import (50 Mo) : borne l'archive entrante.

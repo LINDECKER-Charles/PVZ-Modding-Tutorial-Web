@@ -14,7 +14,7 @@ namespace BoilerplateJWT.API_Layer.Controllers.Admin
     /// </summary>
     [ApiController]
     [Route("api/admin/reports")]
-    [Authorize(Roles = Roles.ModderPolicy)]
+    [Authorize(Roles = Roles.ModerationPolicy)]
     [RateLimit(60, 1)]
     public class AdminReportsController : ControllerBase
     {

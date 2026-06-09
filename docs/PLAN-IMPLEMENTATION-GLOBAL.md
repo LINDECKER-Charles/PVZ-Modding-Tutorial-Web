@@ -20,7 +20,9 @@ Refacto terminé
   └─ Phase 2 (Pré-prod) :  07 → 21 → 08 → 09 → 10
   └─ Phase 3 (Tests)    :  11 → 12 → 22 → 23 → 13
 
-Refonte design (parallèle Phase 1) :  24 → (25, 26, 27, 28, 29, 30, 31)
+Refonte design (parallèle Phase 1) :  24 → 32 → (25, 26, 27, 28, 29, 30, 31)
+Modération & signalement        :  33 → 34   (étend 05)
+Corrections                     :  FIX-backlog (FIX-1 critique d'abord)
 ```
 
 > Note d'ordre : **04 (notifications) avant 03 (messagerie)** car la messagerie réutilise le hub SignalR et le centre de notifications. **18** (avatars) suit **02** (Sharp), **16** (photos en MP) suit **03**, **20** (modération MP/images) suit **05**. Les items **15** (palette sticky), **17** (logs admin), **19** (poids wwwroot) sont **indépendants** (front/admin) et peuvent être avancés à tout moment. 06, 07 et 21 sont également indépendants.
@@ -42,6 +44,8 @@ Refonte design (parallèle Phase 1) :  24 → (25, 26, 27, 28, 29, 30, 31)
 | 15 | Éditeur : palette de blocs sticky | Feature | Refacto (indép.) | [fiche](./feature/15-editeur-menu-blocs-sticky.md) | ☑ |
 | 17 | Admin : téléchargement des logs | Feature | Refacto (indép.) | [fiche](./feature/17-admin-telechargement-logs.md) | ☑ |
 | 19 | Admin : poids wwwroot | Feature | Refacto (indép.) | [fiche](./feature/19-admin-poids-wwwroot.md) | ☑ |
+| 33 | Système de modération + rôles | Feature | 05 | [fiche](./feature/33-systeme-moderation-roles.md) | ☑ |
+| 34 | Système de signalement | Feature | 33 | [fiche](./feature/34-systeme-signalement.md) | ☐ |
 | 07 | Page mentions légales | Pré-prod | — | [fiche](./feature/07-preprod-mentions-legales.md) | ☐ |
 | 21 | Formulaire de contact | Pré-prod | 07 | [fiche](./feature/21-preprod-formulaire-contact.md) | ☐ |
 | 08 | Sharp assets statiques | Pré-prod | 02 | [fiche](./feature/08-preprod-sharp-assets-statiques.md) | ☐ |
@@ -60,6 +64,7 @@ Chantier issu de l'analyse d'écart maquettes Claude Design (`design/`) ↔ code
 | # | Page | Type | Dépend de | Fiche | État |
 |---|------|------|-----------|-------|------|
 | 24 | Design-system (composants partagés) | Front | Refacto | [fiche](./feature/24-design-system-composants-partages.md) | ☑ |
+| 32 | Style global / charte (+ purge émojis) | Front | 24 | [fiche](./feature/32-style-global-charte.md) | ☐ |
 | 25 | Refonte Forum (liste) | Front (+back opt.) | 24 | [fiche](./feature/25-refonte-forum-liste.md) | ☑ |
 | 26 | Refonte Détail Question | Front (+back) | 24 | [fiche](./feature/26-refonte-detail-question.md) | ☑ |
 | 27 | Refonte Hub tutoriel | Front | 24 | [fiche](./feature/27-refonte-hub-tutoriel.md) | ☑ |
@@ -69,6 +74,20 @@ Chantier issu de l'analyse d'écart maquettes Claude Design (`design/`) ↔ code
 | 31 | Refonte Notifications | Front (+back) | 24 | [fiche](./feature/31-refonte-notifications.md) | ☑ |
 
 > Règle d'or de ce chantier : **appliquer le design sans régresser le code existant** (souvent plus avancé que la maquette). On préserve le temps réel SignalR, l'i18n (pas de texte en dur ni de HTML figé), la modération, l'historique de versions, le multilingue et le gating de progression. Les implications backend (vues/hot/myVote, bookmark/report, tri commentaires, présence en ligne, `actorRole`, suppression unitaire de notif) sont livrables séparément du visuel.
+
+> ⚠️ **Note d'état** : les cases 25→31 sont cochées dans ce tableau, mais l'analyse d'écart montre que le **design n'est en pratique pas/peu appliqué** (forum quasi inchangé, messagerie très minimale, notifications partielles). À re-statuer : les fiches 25→31 détaillent ce qui reste à appliquer pour que ces pages soient réellement « clean ».
+
+### Backlog de corrections (FIX)
+
+Lot de fixes investigués, traité comme une feature. Détail : [`feature/FIX-backlog.md`](./feature/FIX-backlog.md).
+
+| # | Fix | Type | Priorité | État |
+|---|-----|------|----------|------|
+| FIX-1 | Restaurer 3 fichiers tronqués (logs + média) | back+front | 🔴 critique | ☐ |
+| FIX-2 | Purge émojis → SVG/sprites (+ règle CLAUDE.md) | front | haute | ☐ |
+| FIX-3 | Onglets « Questions »+« Messages » & conversations cliquables | front (+back) | moyenne | ☐ |
+| FIX-4 | Stockage : visualiser les images | back+front | moyenne | ☐ |
+| FIX-5 | Ergonomie édition module (slug, brouillons reliés, feedback, lien détail) | front (+back léger) | haute | ☐ |
 
 ## Comment lancer Claude Code sur un élément
 
@@ -97,6 +116,7 @@ Remplacer `<NN>` et `<slug>` par l'élément visé (ex. `01-upload-images-forum-
 
 1. **Réutiliser avant de créer** : une grande partie est déjà scaffoldée (notifications, hub SignalR, rôles, upload, i18n, `TranslationGroupId`). Chaque fiche liste l'existant.
 2. **i18n systématique** : aucun texte en dur, ni côté front ni dans les messages backend (notifications/erreurs). Vérifié en élément 10.
+2 bis. **Ergonomie & design (non négociable)** : tout livrable doit être **propre, ergonomique et charté**, pas seulement fonctionnel — le PO ne veut pas avoir à repasser. **JAMAIS d'émoji** (SVG `currentColor` ou sprites `assets/pvzf/*.png` uniquement, règle inscrite dans `CLAUDE.md`). Réutiliser les composants partagés ([24](./feature/24-design-system-composants-partages.md)), donner un **feedback clair** sur chaque échec (pas de silence). Détails et corrections : [`feature/FIX-backlog.md`](./feature/FIX-backlog.md).
 3. **Sécurité** : autorisation côté serveur via `Roles`/`CanActOn`, validation des entrées, `RateLimit`. Le front ne masque que l'UI.
 4. **Cohérence des erreurs** : utiliser le contrat `ProblemDetails` issu du refacto.
 5. **Performance** : pagination sur toute liste, projection DTO, `AsNoTracking`, attention au coût CPU de Sharp.

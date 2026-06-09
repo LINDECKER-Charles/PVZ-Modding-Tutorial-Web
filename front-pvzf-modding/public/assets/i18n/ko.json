@@ -11,7 +11,8 @@
     "optional": "선택",
     "role": {
       "USER": "User",
-      "MODDER": "Modder",
+      "MODDEUR": "Modder",
+      "MODERATEUR": "중재자",
       "ADMIN": "Admin",
       "SUPER_ADMIN": "Super admin"
     },
@@ -401,7 +402,8 @@
       "role": {
         "SUPER_ADMIN": "슈퍼 관리자",
         "ADMIN": "관리자",
-        "MODDER": "모더",
+        "MODDEUR": "모더",
+        "MODERATEUR": "중재자",
         "BANNED": "정지된 계정",
         "USER": "사용자"
       },

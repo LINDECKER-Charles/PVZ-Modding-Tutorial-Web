@@ -39,7 +39,7 @@ describe('CurriculumComponent', () => {
 
   // Signaux pilotables par test.
   const progressSig = signal<ReadonlyMap<number, 'done' | 'in_progress'>>(new Map());
-  const isModderSig = signal(false);
+  const isModdeurSig = signal(false);
   const isLoggedSig = signal(false);
 
   let moduleStub: Partial<ModuleService>;
@@ -70,7 +70,7 @@ describe('CurriculumComponent', () => {
         {
           provide: AuthService,
           useValue: {
-            isModderSignal: isModderSig.asReadonly(),
+            isModdeurSignal: isModdeurSig.asReadonly(),
             isLoggedSignal: isLoggedSig.asReadonly(),
           },
         },
@@ -86,7 +86,7 @@ describe('CurriculumComponent', () => {
   }
 
   afterEach(() => {
-    isModderSig.set(false);
+    isModdeurSig.set(false);
     isLoggedSig.set(false);
     progressSig.set(new Map());
     TestBed.resetTestingModule();
@@ -153,7 +153,7 @@ describe('CurriculumComponent', () => {
   });
 
   it('affiche la ligne « + add a mini-course » et les boutons-icônes pour un MODDER', async () => {
-    isModderSig.set(true);
+    isModdeurSig.set(true);
     configure([makeModule()]);
     const el = await ready();
     expect(el.querySelector('.lesson-add')).not.toBeNull();

@@ -185,7 +185,7 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Forum
                 return ServiceResult.Ok("Commentaire supprimé.");
             }
 
-            if (Roles.Rank(actorRole) >= Roles.Rank(Roles.Modder))
+            if (Roles.Rank(actorRole) >= Roles.Rank(Roles.Moddeur))
             {
                 comment.IsDeleted = true;
                 await _context.SaveChangesAsync();
@@ -229,7 +229,7 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Forum
             offset = offset < 0 ? 0 : offset;
 
             // Staff (MODDER+) : voit le corps des commentaires masqués. Non-staff : corps caché.
-            bool isStaff = Roles.Rank(viewerRole) >= Roles.Rank(Roles.Modder);
+            bool isStaff = Roles.Rank(viewerRole) >= Roles.Rank(Roles.Moddeur);
 
             int? acceptedAnswerId = await _context.Topics
                 .AsNoTracking()

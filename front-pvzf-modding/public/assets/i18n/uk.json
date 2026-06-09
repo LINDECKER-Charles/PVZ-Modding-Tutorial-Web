@@ -11,7 +11,8 @@
     "optional": "Необов'язково",
     "role": {
       "USER": "User",
-      "MODDER": "Modder",
+      "MODDEUR": "Modder",
+      "MODERATEUR": "Модератор",
       "ADMIN": "Admin",
       "SUPER_ADMIN": "Super admin"
     },
@@ -401,7 +402,8 @@
       "role": {
         "SUPER_ADMIN": "Супер адміністратор",
         "ADMIN": "Адміністратор",
-        "MODDER": "Моддер",
+        "MODDEUR": "Моддер",
+        "MODERATEUR": "Модератор",
         "BANNED": "Заблокований акаунт",
         "USER": "Користувач"
       },

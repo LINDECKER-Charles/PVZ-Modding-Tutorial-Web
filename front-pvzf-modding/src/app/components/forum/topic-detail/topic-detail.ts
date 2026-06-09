@@ -100,11 +100,11 @@ export class TopicDetailComponent implements OnInit, OnDestroy {
   // --- Gating des actions ---------------------------------------------------
   protected readonly canManage = computed(() => this.isOwner() || this.auth.isAdmin());
   protected readonly canPublish = computed(() => this.topic()?.status === 'draft' && this.isOwner());
-  /** Pin/lock/masquage : MODDER+ (et plus seulement ADMIN). */
-  protected readonly canModerate = computed(() => this.auth.isModderSignal());
+  /** Pin/lock/masquage : MODÉRATEUR+ (réservé à la modération). */
+  protected readonly canModerate = computed(() => this.auth.isModeratorSignal());
 
   /** Le contenu réel masqué reste visible pour le staff (le back l'envoie). */
-  protected readonly isStaff = computed(() => this.auth.isModderSignal());
+  protected readonly isStaff = computed(() => this.auth.isModeratorSignal());
   protected readonly isHidden = computed(() => !!this.topic()?.isHidden);
 
   /** Sujet « chaud » (badge Hot). Masqué tant que le back ne projette pas `isHot`. */

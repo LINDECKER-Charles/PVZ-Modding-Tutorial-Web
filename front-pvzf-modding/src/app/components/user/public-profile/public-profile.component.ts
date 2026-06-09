@@ -45,7 +45,7 @@ export class PublicProfileComponent implements OnInit {
   public readonly topicsState = signal<SectionState>('loading');
 
   /** Vrai si le profil affiché est modérateur (seul cas où l'on liste les tutoriels). */
-  public readonly isModder = signal<boolean>(false);
+  public readonly isModdeur = signal<boolean>(false);
   public readonly modules = signal<ModuleListItem[]>([]);
   public readonly modulesState = signal<SectionState>('loading');
 
@@ -87,10 +87,10 @@ export class PublicProfileComponent implements OnInit {
         next: (profile) => {
           this.profile.set(profile);
           this.loading.set(false);
-          this.isModder.set(profile.role === Roles.Modder);
+          this.isModdeur.set(profile.role === Roles.Moddeur);
           this.loadPdp(slug);
           this.loadTopics(slug);
-          if (this.isModder())
+          if (this.isModdeur())
             this.loadModules(slug);
         },
         error: () => {
@@ -139,7 +139,7 @@ export class PublicProfileComponent implements OnInit {
   private resetSections(): void {
     this.topics.set([]);
     this.topicsState.set('loading');
-    this.isModder.set(false);
+    this.isModdeur.set(false);
     this.modules.set([]);
     this.modulesState.set('loading');
   }

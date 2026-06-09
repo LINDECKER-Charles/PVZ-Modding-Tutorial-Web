@@ -11,7 +11,8 @@
     "optional": "任意",
     "role": {
       "USER": "User",
-      "MODDER": "Modder",
+      "MODDEUR": "Modder",
+      "MODERATEUR": "モデレーター",
       "ADMIN": "Admin",
       "SUPER_ADMIN": "Super admin"
     },
@@ -401,7 +402,8 @@
       "role": {
         "SUPER_ADMIN": "スーパー管理者",
         "ADMIN": "管理者",
-        "MODDER": "Modder",
+        "MODDEUR": "Modder",
+        "MODERATEUR": "モデレーター",
         "BANNED": "BANされたアカウント",
         "USER": "ユーザー"
       },

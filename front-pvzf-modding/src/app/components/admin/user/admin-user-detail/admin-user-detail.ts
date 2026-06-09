@@ -98,11 +98,11 @@ export class AdminUserDetail implements OnInit {
 
   public readonly isTargetAdmin = computed(() => this.user()?.role === Roles.Admin);
   public readonly isTargetUser = computed(() => this.user()?.role === Roles.User);
-  public readonly isTargetModder = computed(() => this.user()?.role === Roles.Modder);
+  public readonly isTargetModder = computed(() => this.user()?.role === Roles.Moddeur);
   /** Cible gelée (rôle BANNED). */
   public readonly isTargetFrozen = computed(() => this.user()?.role === Roles.Banned);
-  /** Acteur MODDER+ pour câbler les actions de gel. */
-  public readonly canModerateContent = computed(() => this.authService.isModderSignal());
+  /** Acteur MODÉRATEUR+ pour câbler les actions de gel/modération. */
+  public readonly canModerateContent = computed(() => this.authService.isModeratorSignal());
 
   public readonly contentTotalPages = computed(() =>
     Math.max(1, Math.ceil(this.contentTotal() / this.contentPageSize))

@@ -205,7 +205,7 @@ export class ModuleEditorComponent implements OnInit {
 
   /** Télécharge l'archive zip du module (MODDER+), traductions incluses si coché. */
   protected async exportModule(): Promise<void> {
-    if (this.editId == null || !this.auth.isModderSignal() || this.exporting()) return;
+    if (this.editId == null || !this.auth.isModdeurSignal() || this.exporting()) return;
 
     this.exporting.set(true);
     try {

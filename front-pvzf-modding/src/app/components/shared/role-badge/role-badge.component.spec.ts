@@ -37,7 +37,7 @@ describe('RoleBadgeComponent', () => {
   });
 
   it('affiche un chip modder/admin/super-admin avec la classe de tier', () => {
-    render(Roles.Modder);
+    render(Roles.Moddeur);
     expect(badge()?.classList).toContain('role-badge-modder');
 
     render(Roles.Admin);
@@ -48,7 +48,7 @@ describe('RoleBadgeComponent', () => {
   });
 
   it('rend la clé i18n du rôle (libellé textuel, pas couleur seule)', () => {
-    render(Roles.Modder);
+    render(Roles.Moddeur);
     expect(badge()?.textContent?.trim()).toBe('common.role.MODDER');
   });
 });

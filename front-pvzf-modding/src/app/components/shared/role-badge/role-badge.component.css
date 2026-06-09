@@ -16,10 +16,16 @@
   white-space: nowrap;
 }
 
-.role-badge-modder {
+.role-badge-moddeur {
   background: var(--success-bg);
   border-color: var(--success-border);
   color: var(--success);
+}
+
+.role-badge-moderator {
+  background: var(--info-bg, var(--accent-soft, var(--success-bg)));
+  border-color: var(--info-border, var(--accent, var(--success-border)));
+  color: var(--info, var(--accent, var(--success)));
 }
 
 .role-badge-admin,

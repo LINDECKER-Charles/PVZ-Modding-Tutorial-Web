@@ -62,7 +62,7 @@ export class LessonDetailComponent implements OnInit {
   protected readonly mutating = signal<boolean>(false);
   protected readonly toc = signal<TocEntry[]>([]);
 
-  protected readonly isModder = computed(() => this.auth.isModderSignal());
+  protected readonly isModdeur = computed(() => this.auth.isModdeurSignal());
   protected readonly isAdmin = computed(() => this.auth.isAdminSignal());
   protected readonly isLogged = computed(() => this.auth.isLoggedSignal());
 
@@ -84,7 +84,7 @@ export class LessonDetailComponent implements OnInit {
     return [];
   });
 
-  protected readonly canPublish = computed(() => this.isModder() && this.lesson()?.status !== 'published');
+  protected readonly canPublish = computed(() => this.isModdeur() && this.lesson()?.status !== 'published');
 
   /** En cours de création/résolution du topic de discussion (anti double-clic). */
   protected readonly discussing = signal<boolean>(false);
@@ -116,7 +116,7 @@ export class LessonDetailComponent implements OnInit {
 
     try {
       // Le back n'autorise includeDrafts qu'aux MODDER+ ; sinon il est ignoré.
-      const lesson = await firstValueFrom(this.lessonService.getBySlug(slug, this.isModder()));
+      const lesson = await firstValueFrom(this.lessonService.getBySlug(slug, this.isModdeur()));
       this.lesson.set(lesson);
 
       // Progression du module pour refléter l'état « terminé » (connectés uniquement).

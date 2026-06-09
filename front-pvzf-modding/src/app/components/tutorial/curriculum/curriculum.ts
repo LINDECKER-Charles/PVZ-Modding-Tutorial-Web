@@ -125,7 +125,7 @@ export class CurriculumComponent implements OnInit {
   /** Sommaire latéral repliable (<1024px). */
   protected readonly tocOpen = signal<boolean>(false);
 
-  protected readonly isModder = computed(() => this.auth.isModderSignal());
+  protected readonly isModdeur = computed(() => this.auth.isModdeurSignal());
   protected readonly isLogged = computed(() => this.auth.isLoggedSignal());
   protected readonly isEmpty = computed(() => !this.loading() && this.modules().length === 0);
 
@@ -259,7 +259,7 @@ export class CurriculumComponent implements OnInit {
     this.loading.set(true);
     this.hasError.set(false);
 
-    const drafts = this.includeDrafts() && this.isModder();
+    const drafts = this.includeDrafts() && this.isModdeur();
     const allLanguages = this.languageFilter() === CurriculumComponent.ALL_LANGUAGES;
 
     try {
@@ -325,13 +325,13 @@ export class CurriculumComponent implements OnInit {
   }
 
   protected async toggleDrafts(checked: boolean): Promise<void> {
-    if (!this.isModder()) return;
+    if (!this.isModdeur()) return;
     this.includeDrafts.set(checked);
     await this.load();
   }
 
   protected toggleReorder(): void {
-    if (!this.isModder()) return;
+    if (!this.isModdeur()) return;
     this.reorderMode.update((v) => !v);
   }
 

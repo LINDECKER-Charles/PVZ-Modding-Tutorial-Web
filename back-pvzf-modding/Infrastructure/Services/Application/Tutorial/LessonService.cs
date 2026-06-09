@@ -348,7 +348,7 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Tutorial
                 .Distinct()
                 .ToListAsync();
 
-            int modderRank = Roles.Rank(Roles.Modder);
+            int modderRank = Roles.Rank(Roles.Moddeur);
             HashSet<int> modderIds = new();
             if (Roles.Rank(topic.Role) >= modderRank)
                 modderIds.Add(topic.Id);

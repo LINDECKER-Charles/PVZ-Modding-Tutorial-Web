@@ -113,7 +113,7 @@ export class ModuleDetailComponent implements OnInit {
   /** Sidebar (sommaire + langues) repliable sur mobile (<1024px). */
   protected readonly sideOpen = signal<boolean>(false);
 
-  protected readonly isModder = computed(() => this.auth.isModderSignal());
+  protected readonly isModdeur = computed(() => this.auth.isModdeurSignal());
   protected readonly isLogged = computed(() => this.auth.isLoggedSignal());
 
   /** Module sans aucun mini-cours publie : etat « vide » dedie. */
@@ -193,7 +193,7 @@ export class ModuleDetailComponent implements OnInit {
 
     try {
       // Le back n'autorise includeDrafts qu'aux MODDER+ ; sinon il est ignore.
-      const module = await firstValueFrom(this.moduleService.getBySlug(slug, this.isModder()));
+      const module = await firstValueFrom(this.moduleService.getBySlug(slug, this.isModdeur()));
       this.module.set(module);
 
       // Progression du module pour refleter les etats (connectes uniquement).

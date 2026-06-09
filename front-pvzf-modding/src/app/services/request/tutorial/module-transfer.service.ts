@@ -14,7 +14,7 @@ import {
 
 /**
  * Transfert de modules (export/import) — réservé MODDER+ (la policy est appliquée
- * côté back, le front masque les entrées si `!isModderSignal()`).
+ * côté back, le front masque les entrées si `!isModdeurSignal()`).
  *
  * Hors `AbstractRequestService` car l'export nécessite un blob + lecture d'en-tête
  * (`observe: 'response'`), non exposé par les helpers CRUD du service abstrait.
