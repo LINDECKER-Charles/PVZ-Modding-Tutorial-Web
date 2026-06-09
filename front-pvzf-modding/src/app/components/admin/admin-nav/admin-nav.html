@@ -82,6 +82,26 @@
     <button
       type="button"
       class="nav-item"
+      [class.is-active]="isActive('/admin/logs-download')"
+      (click)="navigateTo('/admin/logs-download')"
+    >
+      <span class="nav-icon" aria-hidden="true">⬇</span>
+      <span class="nav-label">{{ 'admin.nav.logsDownload' | translate }}</span>
+    </button>
+
+    <button
+      type="button"
+      class="nav-item"
+      [class.is-active]="isActive('/admin/storage')"
+      (click)="navigateTo('/admin/storage')"
+    >
+      <span class="nav-icon" aria-hidden="true">▥</span>
+      <span class="nav-label">{{ 'admin.nav.storage' | translate }}</span>
+    </button>
+
+    <button
+      type="button"
+      class="nav-item"
       [class.is-active]="isActive('/admin/dev-test')"
       (click)="navigateTo('/admin/dev-test')"
     >

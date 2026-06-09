@@ -14,6 +14,7 @@ import {AuditLogEntry} from '../../../../models/audit/audit-log.model';
 import {Role, Roles, canActOn, rank} from '../../../../models/user/roles';
 import {RevealDirective} from '../../../../directives/reveal.directive';
 import {UserContentItem} from '../../../../models/admin/admin-user-content.model';
+import {AdminUserMediaItem, AdminUserMessageItem} from '../../../../models/admin/admin-moderation.model';
 import {LanguageService} from '../../../../services/core/language';
 import { LocLinkPipe } from '../../../../pipes/loc-link.pipe';
 import { ModerationModalComponent } from '../../../shared/moderation-modal/moderation-modal';
@@ -39,8 +40,9 @@ export class AdminUserDetail implements OnInit {
 
   private readonly recentActionsLimit = 20;
 
-  // ===== Onglet "Messages" (contenu utilisateur) =====
-  public readonly activeTab = signal<'details' | 'content'>('details');
+  // ===== Onglets fiche utilisateur =====
+  // details | content (contributions forum) | messages (MP, feature 20) | media (images, feature 20).
+  public readonly activeTab = signal<'details' | 'content' | 'messages' | 'media'>('details');
 
   public readonly content = signal<UserContentItem[]>([]);
   public readonly contentTotal = signal(0);
@@ -49,6 +51,24 @@ export class AdminUserDetail implements OnInit {
   public readonly contentLoading = signal(false);
   public readonly contentError = signal<string | null>(null);
   public readonly contentLoaded = signal(false);
+
+  // ===== Onglet "Messages" (messages privés, feature 20) =====
+  public readonly messages = signal<AdminUserMessageItem[]>([]);
+  public readonly messagesTotal = signal(0);
+  public readonly messagesPage = signal(1);
+  public readonly messagesPageSize = 20;
+  public readonly messagesLoading = signal(false);
+  public readonly messagesError = signal<string | null>(null);
+  public readonly messagesLoaded = signal(false);
+
+  // ===== Onglet "Médias" (images uploadées, feature 20) =====
+  public readonly media = signal<AdminUserMediaItem[]>([]);
+  public readonly mediaTotal = signal(0);
+  public readonly mediaPage = signal(1);
+  public readonly mediaPageSize = 20;
+  public readonly mediaLoading = signal(false);
+  public readonly mediaError = signal<string | null>(null);
+  public readonly mediaLoaded = signal(false);
 
   /** Clé `${type}:${id}` de l'item en attente de confirmation de suppression. */
   public readonly pendingDeleteKey = signal<string | null>(null);
@@ -94,6 +114,26 @@ export class AdminUserDetail implements OnInit {
 
   public readonly contentRangeTo = computed(() =>
     Math.min(this.contentPage() * this.contentPageSize, this.contentTotal())
+  );
+
+  public readonly messagesTotalPages = computed(() =>
+    Math.max(1, Math.ceil(this.messagesTotal() / this.messagesPageSize))
+  );
+  public readonly messagesRangeFrom = computed(() =>
+    this.messagesTotal() === 0 ? 0 : (this.messagesPage() - 1) * this.messagesPageSize + 1
+  );
+  public readonly messagesRangeTo = computed(() =>
+    Math.min(this.messagesPage() * this.messagesPageSize, this.messagesTotal())
+  );
+
+  public readonly mediaTotalPages = computed(() =>
+    Math.max(1, Math.ceil(this.mediaTotal() / this.mediaPageSize))
+  );
+  public readonly mediaRangeFrom = computed(() =>
+    this.mediaTotal() === 0 ? 0 : (this.mediaPage() - 1) * this.mediaPageSize + 1
+  );
+  public readonly mediaRangeTo = computed(() =>
+    Math.min(this.mediaPage() * this.mediaPageSize, this.mediaTotal())
   );
 
   public ngOnInit(): void {
@@ -279,12 +319,13 @@ export class AdminUserDetail implements OnInit {
 
   // ===== Onglet Messages =====
 
-  public selectTab(tab: 'details' | 'content'): void {
+  public selectTab(tab: 'details' | 'content' | 'messages' | 'media'): void {
     if (this.activeTab() === tab) return;
     this.activeTab.set(tab);
-    if (tab === 'content' && !this.contentLoaded() && this.user()?.id != null) {
-      this.loadContent(1);
-    }
+    if (this.user()?.id == null) return;
+    if (tab === 'content' && !this.contentLoaded()) this.loadContent(1);
+    if (tab === 'messages' && !this.messagesLoaded()) this.loadMessages(1);
+    if (tab === 'media' && !this.mediaLoaded()) this.loadMedia(1);
   }
 
   public itemKey(item: UserContentItem): string {
@@ -336,6 +377,81 @@ export class AdminUserDetail implements OnInit {
         },
         error: (err: HttpErrorResponse) => {
           this.contentError.set(this.extractError(err, this.translate.instant('admin.userContent.deleteError')));
+        }
+      });
+  }
+
+  // ===== Onglet Messages privés (feature 20) =====
+
+  public goToMessagesPage(target: number): void {
+    const bounded = Math.min(Math.max(1, target), this.messagesTotalPages());
+    if (bounded === this.messagesPage() && this.messagesLoaded()) return;
+    this.loadMessages(bounded);
+  }
+  public previousMessages(): void { this.goToMessagesPage(this.messagesPage() - 1); }
+  public nextMessages(): void { this.goToMessagesPage(this.messagesPage() + 1); }
+
+  private loadMessages(page: number): void {
+    const userId = this.user()?.id;
+    if (userId == null) return;
+    this.messagesLoading.set(true);
+    this.messagesError.set(null);
+    this.messagesPage.set(page);
+
+    this.adminRequest.getUserMessages(userId, page, this.messagesPageSize)
+      .pipe(finalize(() => {
+        this.messagesLoading.set(false);
+        this.messagesLoaded.set(true);
+      }), takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (res) => {
+          this.messages.set(res.items);
+          this.messagesTotal.set(res.total);
+        },
+        error: () => {
+          this.messagesError.set(this.translate.instant('admin.moderation.messages.loadError'));
+        }
+      });
+  }
+
+  // ===== Onglet Médias (feature 20) =====
+
+  public goToMediaPage(target: number): void {
+    const bounded = Math.min(Math.max(1, target), this.mediaTotalPages());
+    if (bounded === this.mediaPage() && this.mediaLoaded()) return;
+    this.loadMedia(bounded);
+  }
+  public previousMedia(): void { this.goToMediaPage(this.mediaPage() - 1); }
+  public nextMedia(): void { this.goToMediaPage(this.mediaPage() + 1); }
+
+  /** Lien de consultation de la ressource d'origine d'un média, ou null si non navigable. */
+  public mediaLinkFor(item: AdminUserMediaItem): unknown[] | null {
+    if (!item.resourceLink) return null;
+    const lang = this.language.current();
+    if (item.source === 'forum') return ['/', lang, 'forum', item.resourceLink];
+    if (item.source === 'tutorial') return ['/', lang, 'tutorial', 'lecon', item.resourceLink];
+    return null;
+  }
+
+  private loadMedia(page: number): void {
+    const userId = this.user()?.id;
+    if (userId == null) return;
+    this.mediaLoading.set(true);
+    this.mediaError.set(null);
+    this.mediaPage.set(page);
+
+    this.adminRequest.getUserMedia(userId, page, this.mediaPageSize)
+      .pipe(finalize(() => {
+        this.mediaLoading.set(false);
+        this.mediaLoaded.set(true);
+      }), takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (res) => {
+          this.media.set(res.items);
+          this.mediaTotal.set(res.total);
+        },
+        error: () => {
+          this.mediaError.set(this.translate.instant('admin.moderation.media.loadError'));
         }
       });
   }

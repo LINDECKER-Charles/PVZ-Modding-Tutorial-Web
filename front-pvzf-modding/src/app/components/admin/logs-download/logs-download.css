@@ -1,0 +1,71 @@
+@import "tailwindcss";
+
+@layer components {
+  .logs-dl-page {
+    @apply py-4 md:py-6 flex flex-col gap-4;
+  }
+
+  .logs-dl-hero {
+    @apply p-5 md:p-6;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-xl);
+    background: var(--gradient-panel);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .logs-dl-hero .eyebrow {
+    @apply text-xs uppercase tracking-[0.16em] font-medium;
+    color: var(--ink-muted);
+  }
+
+  .logs-dl-hero h1 {
+    @apply text-2xl md:text-3xl font-semibold mt-2 leading-tight;
+    color: var(--ink-strong);
+  }
+
+  .logs-dl-hero .hero-lead {
+    @apply mt-2 text-sm;
+    color: var(--ink);
+  }
+
+  .logs-dl-panel {
+    @apply p-5 md:p-6 flex flex-col gap-4;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-xl);
+    background: var(--surface-card);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .logs-dl-panel .filters {
+    @apply grid grid-cols-1 sm:grid-cols-2 gap-4;
+  }
+
+  .logs-dl-panel .field {
+    @apply flex flex-col gap-1.5;
+  }
+
+  .logs-dl-panel .field-label {
+    @apply text-xs uppercase tracking-[0.12em] font-medium;
+    color: var(--ink-muted);
+  }
+
+  .logs-dl-panel .hint {
+    @apply text-sm;
+    color: var(--ink-muted);
+  }
+
+  .logs-dl-panel .actions {
+    @apply flex flex-wrap items-center gap-3;
+  }
+
+  .logs-dl-panel .spinner {
+    @apply inline-block w-4 h-4 mr-2 align-[-2px] rounded-full;
+    border: 2px solid color-mix(in srgb, var(--ink) 25%, transparent);
+    border-top-color: var(--ink-strong);
+    animation: logs-dl-spin 0.7s linear infinite;
+  }
+
+  @keyframes logs-dl-spin {
+    to { transform: rotate(360deg); }
+  }
+}

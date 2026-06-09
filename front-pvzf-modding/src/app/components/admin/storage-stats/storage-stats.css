@@ -1,0 +1,140 @@
+@import "tailwindcss";
+
+@layer components {
+  .storage-page {
+    @apply py-4 md:py-6 flex flex-col gap-4;
+  }
+
+  .storage-hero {
+    @apply p-5 md:p-6 flex flex-col lg:flex-row lg:items-end lg:justify-between gap-4;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-xl);
+    background: var(--gradient-panel);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .storage-hero .eyebrow {
+    @apply text-xs uppercase tracking-[0.16em] font-medium;
+    color: var(--ink-muted);
+  }
+
+  .storage-hero h1 {
+    @apply text-2xl md:text-3xl font-semibold mt-2 leading-tight;
+    color: var(--ink-strong);
+  }
+
+  .storage-hero .hero-total {
+    @apply mt-3 text-3xl md:text-4xl font-bold;
+    color: var(--ink-strong);
+  }
+
+  .storage-hero .hero-lead {
+    @apply mt-1 text-sm;
+    color: var(--ink-muted);
+  }
+
+  .cache-flag {
+    color: var(--ink);
+    font-style: italic;
+  }
+
+  .storage-grid {
+    @apply grid grid-cols-1 lg:grid-cols-2 gap-4;
+  }
+
+  .storage-card {
+    @apply p-5 md:p-6 flex flex-col gap-4;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-xl);
+    background: var(--surface-card);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .storage-card .card-title {
+    @apply text-base md:text-lg font-semibold;
+    color: var(--ink-strong);
+  }
+
+  .dist-list {
+    @apply flex flex-col gap-3;
+  }
+
+  .dist-row {
+    @apply flex flex-col gap-1;
+  }
+
+  .dist-head {
+    @apply flex items-baseline justify-between gap-3;
+  }
+
+  .dist-label {
+    @apply text-sm font-medium;
+    color: var(--ink);
+  }
+
+  .dist-value {
+    @apply text-sm font-semibold tabular-nums;
+    color: var(--ink-strong);
+  }
+
+  .dist-bar {
+    @apply h-2 w-full overflow-hidden rounded-full;
+    background: var(--surface-2);
+  }
+
+  .dist-bar-fill {
+    @apply block h-full rounded-full;
+    background: var(--gradient-accent, var(--ink-strong));
+    transition: width 0.4s ease;
+  }
+
+  .dist-meta {
+    @apply text-xs;
+    color: var(--ink-muted);
+  }
+
+  .top-table {
+    @apply flex flex-col;
+  }
+
+  .top-row {
+    @apply grid items-center gap-3 py-2.5 px-1;
+    grid-template-columns: 1fr auto;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .top-row-head {
+    @apply text-xs uppercase tracking-[0.12em] font-medium;
+    color: var(--ink-muted);
+  }
+
+  .top-row:last-child {
+    border-bottom: none;
+  }
+
+  .top-path {
+    @apply text-sm;
+    color: var(--ink);
+  }
+
+  .top-size {
+    @apply text-sm font-semibold tabular-nums;
+    color: var(--ink-strong);
+  }
+
+  .empty-hint {
+    @apply text-sm;
+    color: var(--ink-muted);
+  }
+
+  .spinner {
+    @apply inline-block w-4 h-4 mr-2 align-[-2px] rounded-full;
+    border: 2px solid color-mix(in srgb, var(--ink) 25%, transparent);
+    border-top-color: var(--ink-strong);
+    animation: storage-spin 0.7s linear infinite;
+  }
+
+  @keyframes storage-spin {
+    to { transform: rotate(360deg); }
+  }
+}

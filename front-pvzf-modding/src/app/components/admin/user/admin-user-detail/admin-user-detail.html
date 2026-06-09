@@ -57,6 +57,32 @@
       >
         {{ 'admin.userContent.tab' | translate }}
       </button>
+      <button
+        type="button"
+        class="tab"
+        role="tab"
+        id="tab-messages"
+        [class.is-active]="activeTab() === 'messages'"
+        [attr.aria-selected]="activeTab() === 'messages'"
+        [attr.tabindex]="activeTab() === 'messages' ? 0 : -1"
+        aria-controls="panel-messages"
+        (click)="selectTab('messages')"
+      >
+        {{ 'admin.moderation.messages.tab' | translate }}
+      </button>
+      <button
+        type="button"
+        class="tab"
+        role="tab"
+        id="tab-media"
+        [class.is-active]="activeTab() === 'media'"
+        [attr.aria-selected]="activeTab() === 'media'"
+        [attr.tabindex]="activeTab() === 'media' ? 0 : -1"
+        aria-controls="panel-media"
+        (click)="selectTab('media')"
+      >
+        {{ 'admin.moderation.media.tab' | translate }}
+      </button>
     </div>
   }
 
@@ -379,6 +405,165 @@
       @if (!contentLoading() && !content().length && !contentError()) {
         <div class="empty-state">
           <p>{{ 'admin.userContent.empty' | translate }}</p>
+        </div>
+      }
+    </section>
+   }
+
+   @if (activeTab() === 'messages') {
+    <section id="panel-messages" role="tabpanel" aria-labelledby="tab-messages" class="panel content-panel">
+      <header class="panel-header content-header">
+        <div>
+          <h2>{{ 'admin.moderation.messages.title' | translate }}</h2>
+          <p>{{ 'admin.moderation.messages.lead' | translate }}</p>
+        </div>
+        @if (messagesTotal() > 0) {
+          <span class="content-range">
+            {{ 'admin.userContent.rangeInfo' | translate:{ from: messagesRangeFrom(), to: messagesRangeTo(), total: messagesTotal() } }}
+          </span>
+        }
+      </header>
+
+      <p class="state-alert state-alert-warning" role="note">{{ 'admin.moderation.privacyNotice' | translate }}</p>
+
+      @if (messagesError()) {
+        <div class="state-alert state-alert-danger" role="alert">{{ messagesError() }}</div>
+      }
+
+      @if (messagesLoading()) {
+        <div class="state-alert" aria-live="polite">
+          <span class="spinner-inline" aria-hidden="true"></span>
+          {{ 'admin.moderation.messages.loading' | translate }}
+        </div>
+      }
+
+      @if (!messagesLoading() && messages().length) {
+        <ul class="content-list">
+          @for (msg of messages(); track msg.id) {
+            <li class="content-item">
+              <div class="content-main">
+                <div class="content-meta">
+                  <span class="type-tag" [attr.data-type]="msg.type">
+                    {{ (msg.type === 'image' ? 'admin.moderation.messages.typeImage' : 'admin.moderation.messages.typeText') | translate }}
+                  </span>
+                  <time class="content-date" [attr.datetime]="msg.createdAt">
+                    {{ msg.createdAt | date:'yyyy-MM-dd HH:mm' : 'UTC' }}
+                  </time>
+                  <span class="content-to">
+                    {{ 'admin.moderation.messages.recipient' | translate:{ name: msg.otherParticipantUsername || ('admin.moderation.messages.unknownUser' | translate) } }}
+                  </span>
+                </div>
+                @if (msg.type === 'image' && msg.imageUrl) {
+                  <img class="message-image" [src]="msg.imageUrl" [attr.srcset]="msg.srcset || null" loading="lazy"
+                       [attr.alt]="'admin.moderation.messages.imageAlt' | translate">
+                } @else {
+                  <p class="content-excerpt">{{ msg.body }}</p>
+                }
+              </div>
+              @if (msg.otherParticipantSlug) {
+                <div class="content-actions">
+                  <a class="btn-secondary btn-compact" [routerLink]="['/profil', msg.otherParticipantSlug] | locLink">
+                    {{ 'admin.moderation.messages.viewInterlocutor' | translate }}
+                  </a>
+                </div>
+              }
+            </li>
+          }
+        </ul>
+
+        @if (messagesTotalPages() > 1) {
+          <nav class="pagination" [attr.aria-label]="'admin.userContent.paginationAriaLabel' | translate">
+            <button type="button" class="btn-secondary btn-compact"
+              [disabled]="messagesPage() === 1 || messagesLoading()"
+              (click)="previousMessages()"
+              [attr.aria-label]="'admin.userContent.previousPage' | translate">‹</button>
+            <span class="pagination-info">{{ 'admin.userContent.pageInfo' | translate:{ page: messagesPage(), total: messagesTotalPages() } }}</span>
+            <button type="button" class="btn-secondary btn-compact"
+              [disabled]="messagesPage() === messagesTotalPages() || messagesLoading()"
+              (click)="nextMessages()"
+              [attr.aria-label]="'admin.userContent.nextPage' | translate">›</button>
+          </nav>
+        }
+      }
+
+      @if (!messagesLoading() && !messages().length && !messagesError()) {
+        <div class="empty-state">
+          <p>{{ 'admin.moderation.messages.empty' | translate }}</p>
+        </div>
+      }
+    </section>
+   }
+
+   @if (activeTab() === 'media') {
+    <section id="panel-media" role="tabpanel" aria-labelledby="tab-media" class="panel content-panel">
+      <header class="panel-header content-header">
+        <div>
+          <h2>{{ 'admin.moderation.media.title' | translate }}</h2>
+          <p>{{ 'admin.moderation.media.lead' | translate }}</p>
+        </div>
+        @if (mediaTotal() > 0) {
+          <span class="content-range">
+            {{ 'admin.userContent.rangeInfo' | translate:{ from: mediaRangeFrom(), to: mediaRangeTo(), total: mediaTotal() } }}
+          </span>
+        }
+      </header>
+
+      <p class="state-alert state-alert-warning" role="note">{{ 'admin.moderation.privacyNotice' | translate }}</p>
+
+      @if (mediaError()) {
+        <div class="state-alert state-alert-danger" role="alert">{{ mediaError() }}</div>
+      }
+
+      @if (mediaLoading()) {
+        <div class="state-alert" aria-live="polite">
+          <span class="spinner-inline" aria-hidden="true"></span>
+          {{ 'admin.moderation.media.loading' | translate }}
+        </div>
+      }
+
+      @if (!mediaLoading() && media().length) {
+        <ul class="media-grid">
+          @for (item of media(); track $index) {
+            <li class="media-card">
+              <a class="media-thumb" [href]="item.url" target="_blank" rel="noopener">
+                <img [src]="item.url" [attr.srcset]="item.srcset || null" loading="lazy"
+                     [attr.alt]="'admin.moderation.media.imageAlt' | translate">
+              </a>
+              <div class="media-info">
+                <span class="type-tag" [attr.data-type]="item.source">
+                  {{ ('admin.moderation.media.source.' + item.source) | translate }}
+                </span>
+                <time class="content-date" [attr.datetime]="item.createdAt">
+                  {{ item.createdAt | date:'yyyy-MM-dd HH:mm' : 'UTC' }}
+                </time>
+                @if (mediaLinkFor(item); as link) {
+                  <a class="btn-secondary btn-compact" [routerLink]="link">
+                    {{ 'admin.moderation.media.viewResource' | translate }}
+                  </a>
+                }
+              </div>
+            </li>
+          }
+        </ul>
+
+        @if (mediaTotalPages() > 1) {
+          <nav class="pagination" [attr.aria-label]="'admin.userContent.paginationAriaLabel' | translate">
+            <button type="button" class="btn-secondary btn-compact"
+              [disabled]="mediaPage() === 1 || mediaLoading()"
+              (click)="previousMedia()"
+              [attr.aria-label]="'admin.userContent.previousPage' | translate">‹</button>
+            <span class="pagination-info">{{ 'admin.userContent.pageInfo' | translate:{ page: mediaPage(), total: mediaTotalPages() } }}</span>
+            <button type="button" class="btn-secondary btn-compact"
+              [disabled]="mediaPage() === mediaTotalPages() || mediaLoading()"
+              (click)="nextMedia()"
+              [attr.aria-label]="'admin.userContent.nextPage' | translate">›</button>
+          </nav>
+        }
+      }
+
+      @if (!mediaLoading() && !media().length && !mediaError()) {
+        <div class="empty-state">
+          <p>{{ 'admin.moderation.media.empty' | translate }}</p>
         </div>
       }
     </section>

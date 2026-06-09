@@ -5,6 +5,8 @@ import {AdminUsers} from './action/admin-users/admin-users';
 import {AdminUserDetail} from './user/admin-user-detail/admin-user-detail';
 import {AdminAuditLogs} from './audit-logs/admin-audit-logs';
 import {AdminModeration} from './moderation/admin-moderation';
+import {AdminLogsDownload} from './logs-download/logs-download';
+import {AdminStorageStats} from './storage-stats/storage-stats';
 import {DevTest} from './dev-test/dev-test';
 
 export const ADMIN_ROUTES: Routes = [
@@ -18,6 +20,8 @@ export const ADMIN_ROUTES: Routes = [
       { path: 'user/:email', component: AdminUserDetail },
       { path: 'moderation', component: AdminModeration },
       { path: 'audit-logs', component: AdminAuditLogs },
+      { path: 'logs-download', component: AdminLogsDownload },
+      { path: 'storage', component: AdminStorageStats },
       { path: 'dev-test', component: DevTest }
     ]
   }

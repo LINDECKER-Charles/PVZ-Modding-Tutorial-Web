@@ -522,6 +522,72 @@
     font-variant-numeric: tabular-nums;
   }
 
+  /* ===== Feature 20 : messages privés + médias ===== */
+
+  .state-alert-warning {
+    border-color: var(--warning-border, var(--border-strong));
+    background: var(--warning-bg, var(--surface-2));
+    color: var(--warning, var(--ink-muted));
+  }
+
+  .content-to {
+    @apply text-xs;
+    color: var(--ink-muted);
+  }
+
+  .message-image {
+    @apply mt-2 rounded-md;
+    max-width: min(320px, 100%);
+    height: auto;
+    border: 1px solid var(--border-strong);
+  }
+
+  .type-tag[data-type="image"],
+  .type-tag[data-type="message"] {
+    border-color: var(--info-border);
+    background: var(--info-bg);
+    color: var(--info);
+  }
+
+  .type-tag[data-type="forum"] {
+    border-color: var(--accent-strong);
+    background: var(--accent-soft);
+    color: var(--accent);
+  }
+
+  .type-tag[data-type="avatar"] {
+    border-color: var(--border-strong);
+    background: var(--surface-2);
+    color: var(--ink-muted);
+  }
+
+  .media-grid {
+    @apply grid gap-4 mt-4;
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  }
+
+  .media-card {
+    @apply flex flex-col gap-2 p-2;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-md, 0.5rem);
+    background: var(--surface-card, var(--surface-2));
+  }
+
+  .media-thumb {
+    @apply block overflow-hidden rounded-md;
+    aspect-ratio: 4 / 3;
+    background: var(--surface-sunk, var(--surface-2));
+  }
+
+  .media-thumb img {
+    @apply w-full h-full;
+    object-fit: cover;
+  }
+
+  .media-info {
+    @apply flex flex-col gap-1 items-start;
+  }
+
   @media (prefers-reduced-motion: reduce) {
     .tab {
       transition: none;

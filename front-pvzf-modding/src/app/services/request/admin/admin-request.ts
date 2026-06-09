@@ -1,5 +1,6 @@
-import { Injectable } from '@angular/core';
-import { HttpParams } from '@angular/common/http';
+import { inject, Injectable } from '@angular/core';
+import { DOCUMENT, isPlatformBrowser } from '@angular/common';
+import { HttpParams, HttpResponse } from '@angular/common/http';
 import { AbstractRequestService } from '../abstract-request.service';
 import { API } from '../api-endpoints';
 import { UserModel } from '../../../models/user/user.model';
@@ -8,12 +9,17 @@ import { AuditLogPage, AuditLogQuery } from '../../../models/audit/audit-log.mod
 import { AdminUsersFilters, PagedResult } from '../../../models/interface/paged';
 import { AdminModerationQueue } from '../../../models/admin/admin-moderation.model';
 import { UserContentPage, UserContentType } from '../../../models/admin/admin-user-content.model';
-import { Observable } from 'rxjs';
+import { AdminUserMediaPage, AdminUserMessagePage } from '../../../models/admin/admin-moderation.model';
+import { StorageStats } from '../../../models/admin/storage-stats.model';
+import { Observable, of } from 'rxjs';
+import { map } from 'rxjs/operators';
 
 @Injectable({
   providedIn: 'root',
 })
 export class AdminRequest extends AbstractRequestService {
+
+  private readonly document = inject(DOCUMENT);
 
   public getUsers(
     limit: number = 20,
@@ -89,5 +95,94 @@ export class AdminRequest extends AbstractRequestService {
   /** Soft-delete audité d'un contenu (topic ou commentaire). */
   public deleteContent(type: UserContentType, id: number): Observable<void> {
     return this.httpDelete<void>(API.admin.content(type, id));
+  }
+
+  // --- Feature 20 : modération messages privés + médias (MODDER+) ---
+
+  /** Messages privés envoyés par l'utilisateur, plus récent d'abord, paginés (consultation auditée). */
+  public getUserMessages(
+    userId: number,
+    page: number = 1,
+    pageSize: number = 20
+  ): Observable<AdminUserMessagePage> {
+    return this.httpGet<AdminUserMessagePage>(API.admin.userMessages(userId), { page, pageSize });
+  }
+
+  /** Toutes les images uploadées par l'utilisateur (forum, tuto, MP, avatar), paginées (consultation auditée). */
+  public getUserMedia(
+    userId: number,
+    page: number = 1,
+    pageSize: number = 20
+  ): Observable<AdminUserMediaPage> {
+    return this.httpGet<AdminUserMediaPage>(API.admin.userMedia(userId), { page, pageSize });
+  }
+
+  // --- Feature 19 : poids wwwroot ---
+
+  /** Statistiques d'occupation de wwwroot (mémoïsées côté serveur). */
+  public getStorageStats(): Observable<StorageStats> {
+    return this.httpGet<StorageStats>(API.admin.storage);
+  }
+
+  /** Force le recalcul (audité) puis renvoie l'instantané frais. */
+  public recalculateStorage(): Observable<StorageStats> {
+    return this.httpPost<StorageStats>(API.admin.storageRecalculate);
+  }
+
+  // --- Feature 17 : téléchargement des logs ---
+
+  /**
+   * Télécharge l'archive ZIP des logs sur la période (browser only) et déclenche
+   * la sauvegarde via `<a download>`. Le nom provient de `Content-Disposition`.
+   */
+  public downloadLogs(from?: string, to?: string): Observable<void> {
+    if (!isPlatformBrowser(this.platformId)) {
+      return of(void 0);
+    }
+
+    let params = new HttpParams();
+    if (from) params = params.append('from', from);
+    if (to) params = params.append('to', to);
+    const qs = params.toString();
+    const url = `${this.baseUrl}${API.admin.logsDownload}${qs ? `?${qs}` : ''}`;
+
+    return this.http
+      .get(url, { observe: 'response', responseType: 'blob', withCredentials: true })
+      .pipe(
+        map((response: HttpResponse<Blob>) => {
+          const blob = response.body;
+          if (!blob) return;
+          const filename =
+            this.filenameFromDisposition(response.headers.get('Content-Disposition')) ??
+            `logs-${new Date().toISOString().slice(0, 10)}.zip`;
+          this.triggerDownload(blob, filename);
+        }),
+      );
+  }
+
+  private filenameFromDisposition(header: string | null): string | null {
+    if (!header) return null;
+    const utf8 = /filename\*=(?:UTF-8'')?([^;]+)/i.exec(header);
+    if (utf8?.[1]) {
+      try {
+        return decodeURIComponent(utf8[1].trim().replace(/^"|"$/g, ''));
+      } catch {
+        // fallback ASCII ci-dessous
+      }
+    }
+    const ascii = /filename="?([^";]+)"?/i.exec(header);
+    return ascii?.[1]?.trim() ?? null;
+  }
+
+  private triggerDownload(blob: Blob, filename: string): void {
+    const objectUrl = URL.createObjectURL(blob);
+    const anchor = this.document.createElement('a');
+    anchor.href = objectUrl;
+    anchor.download = filename;
+    anchor.rel = 'noopener';
+    this.document.body.appendChild(anchor);
+    anchor.click();
+    anchor.remove();
+    URL.revokeObjectURL(objectUrl);
   }
 }
