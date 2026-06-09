@@ -10,6 +10,7 @@
     "required": "Requis",
     "optional": "Optionnel",
     "role": {
+      "USER": "Utilisateur",
       "MODDER": "Moddeur",
       "ADMIN": "Admin",
       "SUPER_ADMIN": "Super admin"
@@ -517,7 +518,16 @@
       "avatarAlt": "{{name}} — profil public",
       "memberSince": "Membre depuis le {{date}}",
       "reputation": "Réputation",
-      "reputationLabel": "Réputation : {{count}} points"
+      "reputationLabel": "Réputation : {{count}} points",
+      "topicsTitle": "Sujets publiés",
+      "topicsEmpty": "Cet utilisateur n'a publié aucun sujet.",
+      "topicsError": "Impossible de charger les sujets.",
+      "modulesTitle": "Tutoriels",
+      "modulesEmpty": "Ce moddeur n'a publié aucun tutoriel.",
+      "modulesError": "Impossible de charger les tutoriels.",
+      "lessonsCount": "{{count}} mini-cours",
+      "commentsCount": "{{count}} comm.",
+      "reactionsCount": "{{count}} réact."
     }
   },
   "social": {
@@ -1455,6 +1465,8 @@
     "title": "Notifications",
     "empty": "Aucune notification pour le moment.",
     "markAllRead": "Tout marquer comme lu",
+    "clearAll": "Tout supprimer",
+    "clearAllConfirm": "Supprimer toutes vos notifications ? Cette action est irréversible.",
     "seeAll": "Voir toutes les notifications",
     "loadError": "Impossible de charger les notifications.",
     "bell": {

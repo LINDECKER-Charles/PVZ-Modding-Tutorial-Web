@@ -10,6 +10,7 @@
     "required": "필수",
     "optional": "선택",
     "role": {
+      "USER": "User",
       "MODDER": "Modder",
       "ADMIN": "Admin",
       "SUPER_ADMIN": "Super admin"
@@ -509,7 +510,16 @@
       "avatarAlt": "{{name}} — 공개 프로필",
       "memberSince": "가입일: {{date}}",
       "reputation": "Reputation",
-      "reputationLabel": "Reputation: {{count}} points"
+      "reputationLabel": "Reputation: {{count}} points",
+      "topicsTitle": "Published topics",
+      "topicsEmpty": "This user hasn't published any topics.",
+      "topicsError": "Unable to load topics.",
+      "modulesTitle": "Tutorials",
+      "modulesEmpty": "This modder hasn't published any tutorials.",
+      "modulesError": "Unable to load tutorials.",
+      "lessonsCount": "{{count}} lessons",
+      "commentsCount": "{{count}} comments",
+      "reactionsCount": "{{count}} reactions"
     }
   },
   "social": {
@@ -1455,6 +1465,8 @@
     "title": "Notifications",
     "empty": "No notifications yet.",
     "markAllRead": "Mark all as read",
+    "clearAll": "Clear all",
+    "clearAllConfirm": "Delete all your notifications? This action cannot be undone.",
     "seeAll": "See all notifications",
     "loadError": "Unable to load notifications.",
     "bell": {
