@@ -1,21 +1,29 @@
 using BoilerplateJWT.API_Layer.Dtos.Users;
+using BoilerplateJWT.Domain.Entities.Forum;
 
 namespace BoilerplateJWT.API_Layer.Dtos.Forum
 {
-    /// <summary>Corps du signalement d'un sujet (motif obligatoire). Cf. feature 26.</summary>
-    public record ReportTopicRequest(string? Reason);
+    /// <summary>Corps d'un signalement polymorphe (motif obligatoire). Cf. feature 26/34.</summary>
+    public record ReportRequest(string? Reason);
+
+    /// <summary>Corps de la résolution d'un signalement (note de modération optionnelle). Cf. feature 34.</summary>
+    public record ResolveReportRequest(string? Note);
 
     /// <summary>
-    /// Signalement ouvert, vue modérateur (liste paginée admin). Contexte minimal pour
-    /// trancher : sujet visé (slug navigable + titre + auteur) et auteur du signalement.
+    /// Signalement, vue modérateur (liste paginée admin). Contexte minimal et homogène
+    /// pour trancher quel que soit le type de cible : extrait + lien navigable + auteur du
+    /// signalement + état de résolution. Cf. feature 34.
     /// </summary>
-    public record TopicReportItem(
+    public record ReportItem(
         int Id,
-        int TopicId,
-        string TopicSlug,
-        string TopicTitle,
-        UserPreview TopicAuthor,
+        ReportTargetType TargetType,
+        int TargetId,
+        string? TargetExcerpt,
+        string? TargetLink,
         UserPreview Reporter,
         string Reason,
-        DateTime CreatedAt);
+        ReportStatus Status,
+        DateTime CreatedAt,
+        DateTime? ResolvedAt,
+        UserPreview? ResolvedBy);
 }

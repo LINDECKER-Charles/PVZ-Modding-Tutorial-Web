@@ -12,10 +12,12 @@ namespace BoilerplateJWT.API_Layer.Controllers.Forum
     public class CommentController : ControllerBase
     {
         private readonly ICommentService _commentService;
+        private readonly IReportService _reportService;
 
-        public CommentController(ICommentService commentService)
+        public CommentController(ICommentService commentService, IReportService reportService)
         {
             _commentService = commentService;
+            _reportService = reportService;
         }
 
         [HttpGet("/api/topics/{topicId:int}/comments")]
@@ -61,6 +63,16 @@ namespace BoilerplateJWT.API_Layer.Controllers.Forum
             string? actorRole = Roles.RoleOf(User);
 
             var result = await _commentService.Delete(actorId, actorRole, id);
+            return result.Success ? Ok(result) : BadRequest(result);
+        }
+
+        [HttpPost("/api/comments/{id:int}/report")]
+        [Authorize]
+        [RateLimit(5, 1)]
+        public async Task<IActionResult> Report(int id, [FromBody] ReportRequest req)
+        {
+            ServiceResult result = await _reportService.ReportComment(
+                User.GetUserId(), Roles.RoleOf(User), id, req.Reason);
             return result.Success ? Ok(result) : BadRequest(result);
         }
     }

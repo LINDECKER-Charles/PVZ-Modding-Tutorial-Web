@@ -1,6 +1,8 @@
 using BoilerplateJWT.API_Layer.Dtos;
+using BoilerplateJWT.API_Layer.Dtos.Forum;
 using BoilerplateJWT.API_Layer.Dtos.Users;
 using BoilerplateJWT.Domain.Authorization;
+using BoilerplateJWT.Infrastructure.Services.Application.Forum;
 using BoilerplateJWT.Infrastructure.Services.Application.Messaging;
 using BoilerplateJWT.Infrastructure.Services.Security.RateLimiting;
 using Microsoft.AspNetCore.Authorization;
@@ -14,10 +16,12 @@ namespace BoilerplateJWT.API_Layer.Controllers.Users
     public class MessagingController : ControllerBase
     {
         private readonly IMessagingService _messaging;
+        private readonly IReportService _reportService;
 
-        public MessagingController(IMessagingService messaging)
+        public MessagingController(IMessagingService messaging, IReportService reportService)
         {
             _messaging = messaging;
+            _reportService = reportService;
         }
 
         [HttpPost("conversations")]
@@ -144,6 +148,15 @@ namespace BoilerplateJWT.API_Layer.Controllers.Users
             int actorId = User.GetUserId();
             int count = await _messaging.CountUnread(actorId);
             return Ok(new { count });
+        }
+
+        [HttpPost("{id:int}/report")]
+        [RateLimit(5, 1)]
+        public async Task<IActionResult> Report(int id, [FromBody] ReportRequest req)
+        {
+            ServiceResult result = await _reportService.ReportMessage(
+                User.GetUserId(), Roles.RoleOf(User), id, req.Reason);
+            return result.Success ? Ok(result) : BadRequest(result);
         }
     }
 }

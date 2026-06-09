@@ -325,6 +325,62 @@ namespace backboilerauth.Migrations
                         });
                 });
 
+            modelBuilder.Entity("BoilerplateJWT.Domain.Entities.Forum.Report", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Reason")
+                        .IsRequired()
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)");
+
+                    b.Property<int>("ReporterUserId")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("ResolutionNote")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.Property<DateTime?>("ResolvedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int?>("ResolvedByUserId")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.Property<int>("TargetId")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("TargetType")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ResolvedByUserId");
+
+                    b.HasIndex("Status", "CreatedAt")
+                        .IsDescending(false, true);
+
+                    b.HasIndex("ReporterUserId", "TargetType", "TargetId")
+                        .IsUnique()
+                        .HasFilter("\"Status\" = 'open'");
+
+                    b.ToTable("Reports");
+                });
+
             modelBuilder.Entity("BoilerplateJWT.Domain.Entities.Forum.Tag", b =>
                 {
                     b.Property<int>("Id")
@@ -487,55 +543,6 @@ namespace backboilerauth.Migrations
                         .IsUnique();
 
                     b.ToTable("TopicBookmarks");
-                });
-
-            modelBuilder.Entity("BoilerplateJWT.Domain.Entities.Forum.TopicReport", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("integer");
-
-                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
-
-                    b.Property<DateTime>("CreatedAt")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<string>("Reason")
-                        .IsRequired()
-                        .HasMaxLength(1000)
-                        .HasColumnType("character varying(1000)");
-
-                    b.Property<int>("ReporterId")
-                        .HasColumnType("integer");
-
-                    b.Property<DateTime?>("ResolvedAt")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<int?>("ResolvedByUserId")
-                        .HasColumnType("integer");
-
-                    b.Property<string>("Status")
-                        .IsRequired()
-                        .HasMaxLength(20)
-                        .HasColumnType("character varying(20)");
-
-                    b.Property<int>("TopicId")
-                        .HasColumnType("integer");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("ResolvedByUserId");
-
-                    b.HasIndex("TopicId");
-
-                    b.HasIndex("ReporterId", "TopicId")
-                        .IsUnique()
-                        .HasFilter("\"Status\" = 'open'");
-
-                    b.HasIndex("Status", "CreatedAt")
-                        .IsDescending(false, true);
-
-                    b.ToTable("TopicReports");
                 });
 
             modelBuilder.Entity("BoilerplateJWT.Domain.Entities.Forum.TopicTag", b =>
@@ -1330,6 +1337,24 @@ namespace backboilerauth.Migrations
                     b.Navigation("User");
                 });
 
+            modelBuilder.Entity("BoilerplateJWT.Domain.Entities.Forum.Report", b =>
+                {
+                    b.HasOne("BoilerplateJWT.Domain.Entities.Users.User", "ReporterUser")
+                        .WithMany()
+                        .HasForeignKey("ReporterUserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("BoilerplateJWT.Domain.Entities.Users.User", "ResolvedByUser")
+                        .WithMany()
+                        .HasForeignKey("ResolvedByUserId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.Navigation("ReporterUser");
+
+                    b.Navigation("ResolvedByUser");
+                });
+
             modelBuilder.Entity("BoilerplateJWT.Domain.Entities.Forum.Topic", b =>
                 {
                     b.HasOne("BoilerplateJWT.Domain.Entities.Users.User", "Author")
@@ -1372,32 +1397,6 @@ namespace backboilerauth.Migrations
                     b.Navigation("Topic");
 
                     b.Navigation("User");
-                });
-
-            modelBuilder.Entity("BoilerplateJWT.Domain.Entities.Forum.TopicReport", b =>
-                {
-                    b.HasOne("BoilerplateJWT.Domain.Entities.Users.User", "Reporter")
-                        .WithMany()
-                        .HasForeignKey("ReporterId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.HasOne("BoilerplateJWT.Domain.Entities.Users.User", "ResolvedByUser")
-                        .WithMany()
-                        .HasForeignKey("ResolvedByUserId")
-                        .OnDelete(DeleteBehavior.SetNull);
-
-                    b.HasOne("BoilerplateJWT.Domain.Entities.Forum.Topic", "Topic")
-                        .WithMany()
-                        .HasForeignKey("TopicId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.Navigation("Reporter");
-
-                    b.Navigation("ResolvedByUser");
-
-                    b.Navigation("Topic");
                 });
 
             modelBuilder.Entity("BoilerplateJWT.Domain.Entities.Forum.TopicTag", b =>

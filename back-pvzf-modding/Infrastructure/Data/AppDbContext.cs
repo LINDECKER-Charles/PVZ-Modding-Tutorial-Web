@@ -33,7 +33,7 @@ namespace BoilerplateJWT.Infrastructure.Data
         public DbSet<Tag> Tags { get; set; }
         public DbSet<TopicTag> TopicTags { get; set; }
         public DbSet<TopicBookmark> TopicBookmarks { get; set; }
-        public DbSet<TopicReport> TopicReports { get; set; }
+        public DbSet<Report> Reports { get; set; }
 
         public DbSet<Module> Modules { get; set; }
         public DbSet<Lesson> Lessons { get; set; }
@@ -294,26 +294,26 @@ namespace BoilerplateJWT.Infrastructure.Data
                 .HasIndex(b => new { b.UserId, b.TopicId })
                 .IsUnique();
 
-            // --- TopicReport : signalement de sujet (file de modération) ---
-            modelBuilder.Entity<TopicReport>().Property(r => r.Status)
+            // --- Report : signalement polymorphe (topic/commentaire/message) — file de modération ---
+            modelBuilder.Entity<Report>().Property(r => r.TargetType)
+                .HasConversion(new SnakeCaseLowerEnumConverter<ReportTargetType>()).HasMaxLength(20);
+            modelBuilder.Entity<Report>().Property(r => r.Status)
                 .HasConversion(new SnakeCaseLowerEnumConverter<ReportStatus>()).HasMaxLength(20);
-            modelBuilder.Entity<TopicReport>().Property(r => r.Reason).HasMaxLength(1000);
-            modelBuilder.Entity<TopicReport>()
-                .HasOne(r => r.Reporter).WithMany()
-                .HasForeignKey(r => r.ReporterId).OnDelete(DeleteBehavior.Cascade);
-            modelBuilder.Entity<TopicReport>()
-                .HasOne(r => r.Topic).WithMany()
-                .HasForeignKey(r => r.TopicId).OnDelete(DeleteBehavior.Cascade);
-            modelBuilder.Entity<TopicReport>()
+            modelBuilder.Entity<Report>().Property(r => r.Reason).HasMaxLength(1000);
+            modelBuilder.Entity<Report>().Property(r => r.ResolutionNote).HasMaxLength(500);
+            modelBuilder.Entity<Report>()
+                .HasOne(r => r.ReporterUser).WithMany()
+                .HasForeignKey(r => r.ReporterUserId).OnDelete(DeleteBehavior.Cascade);
+            modelBuilder.Entity<Report>()
                 .HasOne(r => r.ResolvedByUser).WithMany()
                 .HasForeignKey(r => r.ResolvedByUserId).OnDelete(DeleteBehavior.SetNull);
-            // Anti-doublon : un seul signalement OUVERT par (reporter, topic) — index partiel filtré.
-            modelBuilder.Entity<TopicReport>()
-                .HasIndex(r => new { r.ReporterId, r.TopicId })
+            // Anti-doublon : un seul signalement OUVERT par (reporter, type, cible) — index partiel filtré.
+            modelBuilder.Entity<Report>()
+                .HasIndex(r => new { r.ReporterUserId, r.TargetType, r.TargetId })
                 .IsUnique()
                 .HasFilter("\"Status\" = 'open'");
-            // Listing modération : signalements ouverts, plus récents d'abord.
-            modelBuilder.Entity<TopicReport>()
+            // Listing modération : signalements, plus récents d'abord.
+            modelBuilder.Entity<Report>()
                 .HasIndex(r => new { r.Status, r.CreatedAt })
                 .IsDescending(false, true);
 

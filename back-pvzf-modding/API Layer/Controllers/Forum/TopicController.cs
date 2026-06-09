@@ -130,7 +130,7 @@ namespace BoilerplateJWT.API_Layer.Controllers.Forum
 
         [HttpPost("{id}/report")]
         [RateLimit(5, 1)]
-        public async Task<IActionResult> Report(int id, [FromBody] ReportTopicRequest req)
+        public async Task<IActionResult> Report(int id, [FromBody] ReportRequest req)
         {
             ServiceResult result = await _reportService.ReportTopic(
                 User.GetUserId(), Roles.RoleOf(User), id, req.Reason);
