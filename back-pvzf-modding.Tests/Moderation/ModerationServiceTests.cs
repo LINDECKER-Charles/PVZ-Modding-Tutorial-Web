@@ -49,10 +49,10 @@ namespace BoilerplateJWT.Tests.Moderation
         private void SeedUsers()
         {
             _db.Users.AddRange(
-                NewUser(ModderId, "modder", Roles.Modder),
+                NewUser(ModderId, "modder", Roles.Moderateur),
                 NewUser(AdminId, "admin", Roles.Admin),
                 NewUser(UserId, "user", Roles.User),
-                NewUser(OtherModderId, "modder2", Roles.Modder));
+                NewUser(OtherModderId, "modder2", Roles.Moderateur));
             _db.SaveChanges();
         }
 
@@ -111,7 +111,7 @@ namespace BoilerplateJWT.Tests.Moderation
         public async Task Freeze_RefusedWhenActorDoesNotOutrankTarget()
         {
             // MODDER ne peut pas geler un ADMIN.
-            ServiceResult result = await _service.FreezeUser(ModderId, Roles.Modder, AdminId, "motif");
+            ServiceResult result = await _service.FreezeUser(ModderId, Roles.Moderateur, AdminId, "motif");
 
             Assert.False(result.Success);
             Assert.Equal(ModerationService.ForbiddenMessage, result.Message);
@@ -124,7 +124,7 @@ namespace BoilerplateJWT.Tests.Moderation
         public async Task Freeze_RefusedOnPeer()
         {
             // MODDER ne peut pas geler un autre MODDER (rang égal).
-            ServiceResult result = await _service.FreezeUser(ModderId, Roles.Modder, OtherModderId, "motif");
+            ServiceResult result = await _service.FreezeUser(ModderId, Roles.Moderateur, OtherModderId, "motif");
             Assert.False(result.Success);
             Assert.Equal(ModerationService.ForbiddenMessage, result.Message);
         }
@@ -132,7 +132,7 @@ namespace BoilerplateJWT.Tests.Moderation
         [Fact]
         public async Task Freeze_RequiresReason()
         {
-            ServiceResult result = await _service.FreezeUser(ModderId, Roles.Modder, UserId, "   ");
+            ServiceResult result = await _service.FreezeUser(ModderId, Roles.Moderateur, UserId, "   ");
             Assert.False(result.Success);
 
             User user = await _db.Users.SingleAsync(u => u.Id == UserId);
@@ -147,7 +147,7 @@ namespace BoilerplateJWT.Tests.Moderation
                 new RefreshToken { Token = "t2", ExpiresAt = DateTime.UtcNow.AddDays(7), UserId = UserId });
             await _db.SaveChangesAsync();
 
-            ServiceResult result = await _service.FreezeUser(ModderId, Roles.Modder, UserId, "spam");
+            ServiceResult result = await _service.FreezeUser(ModderId, Roles.Moderateur, UserId, "spam");
 
             Assert.True(result.Success);
 
@@ -184,7 +184,7 @@ namespace BoilerplateJWT.Tests.Moderation
             Assert.True(result.Success);
 
             User modder = await _db.Users.SingleAsync(u => u.Id == ModderId);
-            Assert.Equal(Roles.Modder, modder.Role);
+            Assert.Equal(Roles.Moderateur, modder.Role);
             Assert.Null(modder.PreviousRole);
             Assert.Null(modder.FrozenAt);
             Assert.Null(modder.FrozenReason);
@@ -207,7 +207,7 @@ namespace BoilerplateJWT.Tests.Moderation
         public async Task HideTopic_RequiresReason()
         {
             int topicId = SeedTopic(UserId);
-            ServiceResult result = await _service.HideTopic(ModderId, Roles.Modder, topicId, "");
+            ServiceResult result = await _service.HideTopic(ModderId, Roles.Moderateur, topicId, "");
             Assert.False(result.Success);
 
             Topic topic = await _db.Topics.SingleAsync(t => t.Id == topicId);
@@ -219,7 +219,7 @@ namespace BoilerplateJWT.Tests.Moderation
         {
             // MODDER ne peut pas masquer le topic d'un ADMIN.
             int topicId = SeedTopic(AdminId);
-            ServiceResult result = await _service.HideTopic(ModderId, Roles.Modder, topicId, "motif");
+            ServiceResult result = await _service.HideTopic(ModderId, Roles.Moderateur, topicId, "motif");
 
             Assert.False(result.Success);
             Assert.Equal(ModerationService.ForbiddenMessage, result.Message);
@@ -230,7 +230,7 @@ namespace BoilerplateJWT.Tests.Moderation
         {
             int topicId = SeedTopic(UserId);
 
-            ServiceResult result = await _service.HideTopic(ModderId, Roles.Modder, topicId, "hors-sujet");
+            ServiceResult result = await _service.HideTopic(ModderId, Roles.Moderateur, topicId, "hors-sujet");
 
             Assert.True(result.Success);
 
@@ -249,9 +249,9 @@ namespace BoilerplateJWT.Tests.Moderation
         public async Task UnhideTopic_ClearsHiddenState()
         {
             int topicId = SeedTopic(UserId);
-            await _service.HideTopic(ModderId, Roles.Modder, topicId, "motif");
+            await _service.HideTopic(ModderId, Roles.Moderateur, topicId, "motif");
 
-            ServiceResult result = await _service.UnhideTopic(ModderId, Roles.Modder, topicId);
+            ServiceResult result = await _service.UnhideTopic(ModderId, Roles.Moderateur, topicId);
             Assert.True(result.Success);
 
             Topic topic = await _db.Topics.SingleAsync(t => t.Id == topicId);
@@ -269,7 +269,7 @@ namespace BoilerplateJWT.Tests.Moderation
             int topicId = SeedTopic(UserId);
             int commentId = SeedComment(topicId, UserId);
 
-            ServiceResult result = await _service.HideComment(ModderId, Roles.Modder, commentId, "  ");
+            ServiceResult result = await _service.HideComment(ModderId, Roles.Moderateur, commentId, "  ");
             Assert.False(result.Success);
         }
 
@@ -279,7 +279,7 @@ namespace BoilerplateJWT.Tests.Moderation
             int topicId = SeedTopic(UserId);
             int commentId = SeedComment(topicId, UserId);
 
-            ServiceResult result = await _service.HideComment(ModderId, Roles.Modder, commentId, "insulte");
+            ServiceResult result = await _service.HideComment(ModderId, Roles.Moderateur, commentId, "insulte");
 
             Assert.True(result.Success);
 
@@ -299,9 +299,9 @@ namespace BoilerplateJWT.Tests.Moderation
         {
             int topicId = SeedTopic(UserId);
             int commentId = SeedComment(topicId, UserId);
-            await _service.HideComment(ModderId, Roles.Modder, commentId, "motif");
+            await _service.HideComment(ModderId, Roles.Moderateur, commentId, "motif");
 
-            ServiceResult result = await _service.UnhideComment(ModderId, Roles.Modder, commentId);
+            ServiceResult result = await _service.UnhideComment(ModderId, Roles.Moderateur, commentId);
             Assert.True(result.Success);
 
             Comment comment = await _db.Comments.SingleAsync(c => c.Id == commentId);
@@ -316,7 +316,7 @@ namespace BoilerplateJWT.Tests.Moderation
         {
             int topicId = SeedTopic(UserId);
             int commentId = SeedComment(topicId, UserId);
-            await _service.HideComment(ModderId, Roles.Modder, commentId, "motif visible");
+            await _service.HideComment(ModderId, Roles.Moderateur, commentId, "motif visible");
 
             CommentService comments = new(_db, _notifications, _audit, new NoOpFileUploadService());
 
@@ -331,10 +331,94 @@ namespace BoilerplateJWT.Tests.Moderation
 
             // Staff : corps exposé + IsHidden=true.
             PagedResult<CommentDto> asMod =
-                await comments.ListForTopic(topicId, ModderId, Roles.Modder, 20, 0);
+                await comments.ListForTopic(topicId, ModderId, Roles.Moderateur, 20, 0);
             CommentDto seenByMod = Assert.Single(asMod.Items);
             Assert.True(seenByMod.IsHidden);
             Assert.Equal("corps du commentaire", seenByMod.BodyMarkdown);
+        }
+
+        // ----------------------------- Branches restantes -----------------------------
+
+        [Fact]
+        public async Task HideTopic_ReasonTooLong_Fails()
+        {
+            int topicId = SeedTopic(UserId);
+            string longReason = new('x', 501);
+
+            ServiceResult result = await _service.HideTopic(ModderId, Roles.Moderateur, topicId, longReason);
+
+            Assert.False(result.Success);
+            Assert.Contains("500", result.Message);
+        }
+
+        [Fact]
+        public async Task HideTopic_NotFound_Fails()
+        {
+            ServiceResult result = await _service.HideTopic(ModderId, Roles.Moderateur, 99999, "motif");
+            Assert.Equal(ModerationService.NotFoundMessage, result.Message);
+        }
+
+        [Fact]
+        public async Task UnhideTopic_NotFound_Fails()
+        {
+            ServiceResult result = await _service.UnhideTopic(ModderId, Roles.Moderateur, 99999);
+            Assert.Equal(ModerationService.NotFoundMessage, result.Message);
+        }
+
+        [Fact]
+        public async Task HideComment_NotFound_Fails()
+        {
+            ServiceResult result = await _service.HideComment(ModderId, Roles.Moderateur, 99999, "motif");
+            Assert.Equal(ModerationService.NotFoundMessage, result.Message);
+        }
+
+        [Fact]
+        public async Task UnhideComment_NotFound_Fails()
+        {
+            ServiceResult result = await _service.UnhideComment(ModderId, Roles.Moderateur, 99999);
+            Assert.Equal(ModerationService.NotFoundMessage, result.Message);
+        }
+
+        [Fact]
+        public async Task Freeze_RefusedOnSelf()
+        {
+            // Acteur == cible -> CanActOn faux (interdit self).
+            ServiceResult result = await _service.FreezeUser(AdminId, Roles.Admin, AdminId, "motif");
+            Assert.False(result.Success);
+            Assert.Equal(ModerationService.ForbiddenMessage, result.Message);
+        }
+
+        [Fact]
+        public async Task Freeze_NotFound_Fails()
+        {
+            ServiceResult result = await _service.FreezeUser(AdminId, Roles.Admin, 99999, "motif");
+            Assert.Equal(ModerationService.NotFoundMessage, result.Message);
+        }
+
+        [Fact]
+        public async Task Unfreeze_NotFound_Fails()
+        {
+            ServiceResult result = await _service.UnfreezeUser(AdminId, Roles.Admin, 99999);
+            Assert.Equal(ModerationService.NotFoundMessage, result.Message);
+        }
+
+        [Fact]
+        public async Task Unfreeze_InvalidPreviousRole_RestoresToUser()
+        {
+            // Gel manuel avec un PreviousRole invalide -> restauration au rôle USER par défaut.
+            User target = await _db.Users.SingleAsync(u => u.Id == UserId);
+            target.Role = Roles.Banned;
+            target.PreviousRole = "GARBAGE_ROLE";
+            target.FrozenAt = DateTime.UtcNow;
+            target.FrozenReason = "x";
+            await _db.SaveChangesAsync();
+
+            ServiceResult result = await _service.UnfreezeUser(AdminId, Roles.Admin, UserId);
+
+            Assert.True(result.Success);
+            User after = await _db.Users.SingleAsync(u => u.Id == UserId);
+            Assert.Equal(Roles.User, after.Role);
+            Assert.Null(after.PreviousRole);
         }
 
         // ----------------------------- Doubles -----------------------------

@@ -177,6 +177,171 @@ namespace BoilerplateJWT.Tests.Notifications
             Assert.Equal(1, await _service.CountUnread(BobId)); // non touché
         }
 
+        [Fact]
+        public async Task CreateAsync_MessageOverload_PersistsExplicitMessage()
+        {
+            await _service.CreateAsync(AliceId, NotificationTypes.NewMessage, "Bob t'a écrit", "/messages/2");
+
+            Notification persisted = await _db.Notifications.SingleAsync();
+            Assert.Equal("Bob t'a écrit", persisted.Message);
+            Assert.Equal("/messages/2", persisted.Link);
+            Assert.Null(persisted.MetadataJson);
+        }
+
+        [Fact]
+        public async Task CreateAsync_EmptyMetadata_LeavesMetadataJsonNull()
+        {
+            await _service.CreateAsync(AliceId, NotificationTypes.TopicVote, link: null,
+                metadata: new Dictionary<string, string?>());
+
+            Notification persisted = await _db.Notifications.SingleAsync();
+            Assert.Null(persisted.MetadataJson);
+            Assert.Equal("Someone upvoted your topic", persisted.Message);
+        }
+
+        [Theory]
+        [InlineData(NotificationTypes.CommentReply, "Someone replied to your comment")]
+        [InlineData(NotificationTypes.FriendAccept, "Your friend request was accepted")]
+        [InlineData(NotificationTypes.NewMessage, "You have a new message")]
+        [InlineData(NotificationTypes.ContentHidden, "Your content was hidden by a moderator")]
+        [InlineData(NotificationTypes.AccountFrozen, "Your account has been frozen")]
+        [InlineData(NotificationTypes.AccountUnfrozen, "Your account has been unfrozen")]
+        [InlineData("unknown_type", "You have a new notification")]
+        public async Task CreateAsync_FallbackMessage_PerType(string type, string expected)
+        {
+            await _service.CreateAsync(AliceId, type);
+
+            Notification persisted = await _db.Notifications.SingleAsync();
+            Assert.Equal(expected, persisted.Message);
+        }
+
+        [Fact]
+        public async Task CreateAsync_PushesRealtimePayload()
+        {
+            RecordingHub hub = new();
+            NotificationService svc = new(_db, hub);
+
+            await svc.CreateAsync(AliceId, NotificationTypes.TopicComment, link: "/topics/x");
+
+            Assert.Equal(AliceId.ToString(), hub.LastUser);
+            Assert.Equal("notification_received", hub.LastMethod);
+            Assert.NotNull(hub.LastPayload);
+        }
+
+        [Fact]
+        public async Task MarkAsReadAsync_AliasOfMarkRead()
+        {
+            await _service.CreateAsync(AliceId, NotificationTypes.TopicComment);
+            int id = (await _db.Notifications.SingleAsync()).Id;
+
+            await _service.MarkAsReadAsync(AliceId, id);
+
+            Assert.True((await _db.Notifications.SingleAsync()).IsRead);
+        }
+
+        [Fact]
+        public async Task MarkAllAsReadAsync_AliasOfMarkAllRead()
+        {
+            await _service.CreateAsync(AliceId, NotificationTypes.TopicComment);
+            await _service.CreateAsync(AliceId, NotificationTypes.FriendRequest);
+
+            await _service.MarkAllAsReadAsync(AliceId);
+
+            Assert.Equal(0, await _service.CountUnread(AliceId));
+        }
+
+        [Fact]
+        public async Task MarkAllRead_NoUnread_NoOp()
+        {
+            // Aucune notif : la branche "count == 0" court-circuite sans SaveChanges.
+            await _service.MarkAllRead(AliceId);
+            Assert.Equal(0, await _service.CountUnread(AliceId));
+        }
+
+        [Fact]
+        public async Task ClearAllAsync_RemovesOnlyOwnNotifications()
+        {
+            await _service.CreateAsync(AliceId, NotificationTypes.TopicComment);
+            await _service.CreateAsync(AliceId, NotificationTypes.FriendRequest);
+            await _service.CreateAsync(BobId, NotificationTypes.TopicVote);
+
+            await _service.ClearAllAsync(AliceId);
+
+            Assert.Empty(await _db.Notifications.Where(n => n.UserId == AliceId).ToListAsync());
+            Assert.Single(await _db.Notifications.Where(n => n.UserId == BobId).ToListAsync());
+        }
+
+        [Fact]
+        public async Task GetUserNotifications_ReturnsOwnOrderedRecentFirst()
+        {
+            await _service.CreateAsync(AliceId, NotificationTypes.TopicComment);
+            await _service.CreateAsync(AliceId, NotificationTypes.FriendRequest);
+            await _service.CreateAsync(BobId, NotificationTypes.TopicVote);
+
+            List<Notification> list = await _service.GetUserNotifications(AliceId);
+
+            Assert.Equal(2, list.Count);
+            Assert.All(list, n => Assert.Equal(AliceId, n.UserId));
+            Assert.Equal(NotificationTypes.FriendRequest, list[0].Type);
+        }
+
+        [Fact]
+        public async Task ListForUser_DefaultsLimitAndClampsNegativeOffset()
+        {
+            await _service.CreateAsync(AliceId, NotificationTypes.TopicComment);
+
+            PagedResult<NotificationDto> page = await _service.ListForUser(AliceId, 0, -3);
+
+            Assert.Equal(20, page.Limit);
+            Assert.Equal(0, page.Offset);
+        }
+
+        /// <summary>Hub enregistreur : capture la cible et le payload du push temps réel.</summary>
+        private sealed class RecordingHub : IHubContext<NotificationHub>
+        {
+            public string? LastUser { get; private set; }
+            public string? LastMethod { get; private set; }
+            public object? LastPayload { get; private set; }
+
+            public IHubClients Clients { get; }
+            public IGroupManager Groups { get; } = new NoOpGroups();
+
+            public RecordingHub() => Clients = new RecClients(this);
+
+            private sealed class RecClients : IHubClients
+            {
+                private readonly RecordingHub _h;
+                public RecClients(RecordingHub h) => _h = h;
+                public IClientProxy User(string userId) { _h.LastUser = userId; return new RecProxy(_h); }
+                public IClientProxy All => new RecProxy(_h);
+                public IClientProxy AllExcept(IReadOnlyList<string> e) => All;
+                public IClientProxy Client(string c) => All;
+                public IClientProxy Clients(IReadOnlyList<string> c) => All;
+                public IClientProxy Group(string g) => All;
+                public IClientProxy GroupExcept(string g, IReadOnlyList<string> e) => All;
+                public IClientProxy Groups(IReadOnlyList<string> g) => All;
+                public IClientProxy Users(IReadOnlyList<string> u) => All;
+            }
+
+            private sealed class RecProxy : IClientProxy
+            {
+                private readonly RecordingHub _h;
+                public RecProxy(RecordingHub h) => _h = h;
+                public Task SendCoreAsync(string method, object?[] args, CancellationToken cancellationToken = default)
+                {
+                    _h.LastMethod = method;
+                    _h.LastPayload = args.FirstOrDefault();
+                    return Task.CompletedTask;
+                }
+            }
+
+            private sealed class NoOpGroups : IGroupManager
+            {
+                public Task AddToGroupAsync(string c, string g, CancellationToken ct = default) => Task.CompletedTask;
+                public Task RemoveFromGroupAsync(string c, string g, CancellationToken ct = default) => Task.CompletedTask;
+            }
+        }
+
         /// <summary>
         /// Stub no-op d'<see cref="IHubContext{NotificationHub}"/> : les tests valident la
         /// persistance/lecture, pas le transport temps réel. Le push SignalR est avalé.

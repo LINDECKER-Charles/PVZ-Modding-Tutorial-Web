@@ -44,7 +44,7 @@ namespace BoilerplateJWT.Tests.Tutorial
             _db = new AppDbContext(options);
 
             _db.Users.AddRange(
-                NewUser(ModderId, "modder", Roles.Modder),
+                NewUser(ModderId, "modder", Roles.Moddeur),
                 NewUser(UserId, "user", Roles.User));
             _db.SaveChanges();
 
@@ -188,7 +188,7 @@ namespace BoilerplateJWT.Tests.Tutorial
         {
             byte[] json = BuildJsonArchive(schemaVersion: "2.0", slug: "x", lang: "fr");
             ServiceResult<ImportReport> res = await _svc.ImportAsync(
-                ModderId, Roles.Modder, new MemoryStream(json), "x.json", "upsert");
+                ModderId, Roles.Moddeur, new MemoryStream(json), "x.json", "upsert");
 
             Assert.False(res.Success);
             Assert.Contains("schéma", res.Message, StringComparison.OrdinalIgnoreCase);
@@ -200,7 +200,7 @@ namespace BoilerplateJWT.Tests.Tutorial
         {
             byte[] json = BuildJsonArchive(schemaVersion: "9.9", slug: "p", lang: "fr");
             ServiceResult<ImportPreview> res = await _svc.PreviewAsync(
-                Roles.Modder, new MemoryStream(json), "p.json");
+                Roles.Moddeur, new MemoryStream(json), "p.json");
 
             Assert.True(res.Success);
             Assert.False(res.Data!.Compatible);
@@ -214,7 +214,7 @@ namespace BoilerplateJWT.Tests.Tutorial
         {
             byte[] json = BuildJsonArchive("1.0", "bad", "fr", blockType: "hologram");
             ServiceResult<ImportReport> res = await _svc.ImportAsync(
-                ModderId, Roles.Modder, new MemoryStream(json), "bad.json", "upsert");
+                ModderId, Roles.Moddeur, new MemoryStream(json), "bad.json", "upsert");
 
             Assert.False(res.Success);
             Assert.Contains("bloc", res.Message, StringComparison.OrdinalIgnoreCase);
@@ -316,7 +316,7 @@ namespace BoilerplateJWT.Tests.Tutorial
         private async Task<byte[]> ExportZipAsync(string slug)
         {
             int id = (await _db.Modules.AsNoTracking().SingleAsync(m => m.Slug == slug)).Id;
-            ServiceResult<ModuleExportFile> res = await _svc.ExportAsync(ModderId, Roles.Modder, id, false);
+            ServiceResult<ModuleExportFile> res = await _svc.ExportAsync(ModderId, Roles.Moddeur, id, false);
             Assert.True(res.Success, res.Message);
             return res.Data!.Bytes;
         }
@@ -324,7 +324,7 @@ namespace BoilerplateJWT.Tests.Tutorial
         private async Task<ImportReport> ImportAsync(byte[] bytes, string fileName, string mode)
         {
             ServiceResult<ImportReport> res = await _svc.ImportAsync(
-                ModderId, Roles.Modder, new MemoryStream(bytes), fileName, mode);
+                ModderId, Roles.Moddeur, new MemoryStream(bytes), fileName, mode);
             Assert.True(res.Success, res.Message);
             return res.Data!;
         }
@@ -413,6 +413,9 @@ namespace BoilerplateJWT.Tests.Tutorial
         private sealed class NoOpImageProcessing : IImageProcessingService
         {
             public Task<ImageDerivativesResult> GenerateDerivativesAsync(string relativeOriginalPath) =>
+                Task.FromResult(new ImageDerivativesResult(relativeOriginalPath, "", 1, 1));
+
+            public Task<ImageDerivativesResult> GenerateDerivativesAsync(string relativeOriginalPath, IReadOnlyCollection<int> targetWidths) =>
                 Task.FromResult(new ImageDerivativesResult(relativeOriginalPath, "", 1, 1));
         }
 

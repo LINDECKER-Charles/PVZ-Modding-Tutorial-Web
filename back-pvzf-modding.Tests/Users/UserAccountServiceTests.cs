@@ -1,0 +1,432 @@
+using BoilerplateJWT.API_Layer.Dtos.Users;
+using BoilerplateJWT.Domain.Authorization;
+using BoilerplateJWT.Domain.Entities.AuthTokens;
+using BoilerplateJWT.Domain.Entities.Users;
+using BoilerplateJWT.Domain.Factories;
+using BoilerplateJWT.Infrastructure.Data;
+using BoilerplateJWT.Infrastructure.Services.Application.Users;
+using BoilerplateJWT.Infrastructure.Services.External.Email;
+using BoilerplateJWT.Infrastructure.Services.External.Logger;
+using BoilerplateJWT.Infrastructure.Services.External.Worker;
+using BoilerplateJWT.Infrastructure.Services.Security.Auth;
+using BoilerplateJWT.Infrastructure.Services.Security.Token;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using Xunit;
+
+namespace BoilerplateJWT.Tests.Users
+{
+    /// <summary>
+    /// Tests de <see cref="UserAccountService"/> sur EF InMemory : update profil (mot de passe
+    /// invalide, introuvable, invalidation refresh sur changement MDP), delete, slug (validation,
+    /// cooldown, conflit, bypass admin), visibilité, langue (whitelist), profil/utilisateur public
+    /// (réputation, privé masqué), pdp, et flux de vérification email (file + audit, token expiré).
+    /// </summary>
+    public sealed class UserAccountServiceTests : IDisposable
+    {
+        private readonly AppDbContext _db;
+        private readonly RecordingAuditLogger _audit = new();
+        private readonly FakeSlugService _slug = new();
+        private readonly RecordingRefreshService _refresh = new();
+        private readonly BackgroundTaskQueue _queue = new();
+        private readonly ServiceProvider _provider;
+        private readonly FakeMailSender _mail = new();
+        private readonly UserAccountService _service;
+        private readonly string _dbName;
+
+        public UserAccountServiceTests()
+        {
+            _dbName = $"useraccount-tests-{Guid.NewGuid()}";
+            DbContextOptions<AppDbContext> options = new DbContextOptionsBuilder<AppDbContext>()
+                .UseInMemoryDatabase(_dbName)
+                .Options;
+            _db = new AppDbContext(options);
+
+            ServiceCollection services = new();
+            services.AddDbContext<AppDbContext>(o => o.UseInMemoryDatabase(_dbName));
+            services.AddSingleton<IMailSender>(_mail);
+            _provider = services.BuildServiceProvider();
+
+            IConfiguration config = new ConfigurationBuilder()
+                .AddInMemoryCollection(new Dictionary<string, string?>
+                {
+                    ["App:BaseUrl"] = "https://app.test",
+                    ["App:Name"] = "PVZF"
+                })
+                .Build();
+
+            _service = new UserAccountService(
+                _db, config, _queue,
+                _provider.GetRequiredService<IServiceScopeFactory>(),
+                _audit, _slug, _refresh);
+        }
+
+        public void Dispose()
+        {
+            _db.Dispose();
+            _provider.Dispose();
+            GC.SuppressFinalize(this);
+        }
+
+        private User Seed(string slug, string role = Roles.User, bool verified = false, bool isPublic = false, DateTime? slugChangedAt = null)
+        {
+            User u = new()
+            {
+                Email = $"{slug}@t.local", Slug = slug, Username = slug, Password = "x", Role = role,
+                IsVerified = verified, IsPublic = isPublic, SlugChangedAt = slugChangedAt
+            };
+            _db.Users.Add(u);
+            _db.SaveChanges();
+            return u;
+        }
+
+        // ---- UpdateProfile ----
+
+        [Fact]
+        public async Task UpdateProfile_NotFound()
+        {
+            UpdateProfileResult r = await _service.UpdateProfileAsync("ghost", new UpdateUserRequest(null, null, null));
+            Assert.Equal(UpdateProfileStatus.NotFound, r.Status);
+        }
+
+        [Fact]
+        public async Task UpdateProfile_InvalidPassword_RejectedBeforeLookup()
+        {
+            UpdateProfileResult r = await _service.UpdateProfileAsync("any", new UpdateUserRequest(null, "weak", null));
+            Assert.Equal(UpdateProfileStatus.InvalidPassword, r.Status);
+            Assert.NotNull(r.PolicyError);
+        }
+
+        [Fact]
+        public async Task UpdateProfile_UsernameOnly_NoPasswordChange_NoRefreshInvalidation()
+        {
+            Seed("alice");
+            UpdateProfileResult r = await _service.UpdateProfileAsync("alice", new UpdateUserRequest("newname", null, null));
+
+            Assert.Equal(UpdateProfileStatus.Ok, r.Status);
+            Assert.False(r.PasswordChanged);
+            Assert.Equal("newname", (await _db.Users.SingleAsync(u => u.Slug == "alice")).Username);
+            Assert.Empty(_refresh.Invalidated);
+            Assert.Contains(_audit.Entries, e => e.action == "USER_PROFILE_UPDATED");
+        }
+
+        [Fact]
+        public async Task UpdateProfile_PasswordChange_InvalidatesRefresh()
+        {
+            Seed("bob");
+            UpdateProfileResult r = await _service.UpdateProfileAsync("bob", new UpdateUserRequest(null, "Str0ng!Passw0rd", null));
+
+            Assert.Equal(UpdateProfileStatus.Ok, r.Status);
+            Assert.True(r.PasswordChanged);
+            Assert.Single(_refresh.Invalidated);
+        }
+
+        // ---- Delete ----
+
+        [Fact]
+        public async Task Delete_RemovesUser_AndAudits()
+        {
+            Seed("todelete");
+            Assert.True(await _service.DeleteAsync("todelete"));
+            Assert.False(await _db.Users.AnyAsync(u => u.Slug == "todelete"));
+            Assert.Contains(_audit.Entries, e => e.action == "USER_ACCOUNT_DELETED");
+        }
+
+        [Fact]
+        public async Task Delete_NotFound_ReturnsFalse()
+        {
+            Assert.False(await _service.DeleteAsync("ghost"));
+        }
+
+        // ---- UpdateSlug ----
+
+        [Fact]
+        public async Task UpdateSlug_NotFound()
+        {
+            Assert.Equal(UpdateSlugStatus.NotFound, (await _service.UpdateSlugAsync("ghost", new UpdateSlugRequest("new-slug"))).Status);
+        }
+
+        [Fact]
+        public async Task UpdateSlug_Invalid_BadRequest()
+        {
+            Seed("user1");
+            _slug.ValidProvided = false;
+            Assert.Equal(UpdateSlugStatus.BadRequest, (await _service.UpdateSlugAsync("user1", new UpdateSlugRequest("bad"))).Status);
+        }
+
+        [Fact]
+        public async Task UpdateSlug_SameAsCurrent_BadRequest()
+        {
+            Seed("same");
+            Assert.Equal(UpdateSlugStatus.BadRequest, (await _service.UpdateSlugAsync("same", new UpdateSlugRequest("same"))).Status);
+        }
+
+        [Fact]
+        public async Task UpdateSlug_Cooldown_ForNonAdmin()
+        {
+            Seed("cooldown", slugChangedAt: DateTime.UtcNow.AddHours(-1)); // < 24h
+            UpdateSlugResult r = await _service.UpdateSlugAsync("cooldown", new UpdateSlugRequest("new-one"));
+            Assert.Equal(UpdateSlugStatus.Cooldown, r.Status);
+            Assert.NotNull(r.NextAllowedAt);
+        }
+
+        [Fact]
+        public async Task UpdateSlug_AdminBypassesCooldown()
+        {
+            Seed("adminslug", role: Roles.Admin, slugChangedAt: DateTime.UtcNow.AddHours(-1));
+            UpdateSlugResult r = await _service.UpdateSlugAsync("adminslug", new UpdateSlugRequest("new-admin-slug"));
+            Assert.Equal(UpdateSlugStatus.Ok, r.Status);
+        }
+
+        [Fact]
+        public async Task UpdateSlug_Taken_Conflict()
+        {
+            Seed("taker");
+            _slug.SlugTaken = true;
+            Assert.Equal(UpdateSlugStatus.Conflict, (await _service.UpdateSlugAsync("taker", new UpdateSlugRequest("collision"))).Status);
+        }
+
+        [Fact]
+        public async Task UpdateSlug_Ok_PersistsAndStampsChangedAt()
+        {
+            Seed("changer");
+            UpdateSlugResult r = await _service.UpdateSlugAsync("changer", new UpdateSlugRequest("BrandNew"));
+            Assert.Equal(UpdateSlugStatus.Ok, r.Status);
+
+            User u = await _db.Users.SingleAsync(x => x.Id == 1 || x.Slug == "brandnew");
+            Assert.Equal("brandnew", u.Slug); // lowercased
+            Assert.NotNull(u.SlugChangedAt);
+        }
+
+        // ---- Visibility / Language ----
+
+        [Fact]
+        public async Task UpdateVisibility_TogglesAndAudits()
+        {
+            Seed("vis");
+            UpdateVisibilityResult r = await _service.UpdateVisibilityAsync("vis", true);
+            Assert.True(r.Found);
+            Assert.True(r.IsPublic);
+            Assert.Contains(_audit.Entries, e => e.action == "USER_VISIBILITY_UPDATED");
+        }
+
+        [Fact]
+        public async Task UpdateVisibility_NotFound()
+        {
+            Assert.False((await _service.UpdateVisibilityAsync("ghost", true)).Found);
+        }
+
+        [Fact]
+        public async Task UpdateLanguage_Unsupported()
+        {
+            UpdateLanguageResult r = await _service.UpdateLanguageAsync("any", "xx-bogus");
+            Assert.True(r.Unsupported);
+        }
+
+        [Fact]
+        public async Task UpdateLanguage_NotFound_WhenSupportedButUserMissing()
+        {
+            UpdateLanguageResult r = await _service.UpdateLanguageAsync("ghost", "fr");
+            Assert.False(r.Found);
+            Assert.False(r.Unsupported);
+        }
+
+        [Fact]
+        public async Task UpdateLanguage_Ok_CanonicalizesCase()
+        {
+            Seed("languser");
+            UpdateLanguageResult r = await _service.UpdateLanguageAsync("languser", "FR");
+            Assert.True(r.Found);
+            Assert.Equal("fr", r.Language);
+        }
+
+        // ---- Public profile ----
+
+        [Fact]
+        public async Task GetPublicProfile_PrivateUser_ReturnsNull()
+        {
+            Seed("private", isPublic: false);
+            Assert.Null(await _service.GetPublicProfileAsync("private"));
+        }
+
+        [Fact]
+        public async Task GetPublicProfile_EmptySlug_ReturnsNull()
+        {
+            Assert.Null(await _service.GetPublicProfileAsync("   "));
+        }
+
+        [Fact]
+        public async Task GetPublicProfile_Public_SanitizesRoleAndSumsReputation()
+        {
+            User u = Seed("pub", role: Roles.Admin, isPublic: true);
+            // 2 réactions sur topic, 1 sur commentaire de l'utilisateur.
+            Domain.Entities.Forum.Topic topic = new()
+            {
+                Slug = "t", Title = "T", Type = Domain.Entities.Forum.TopicType.Question,
+                Status = Domain.Entities.Forum.TopicStatus.Published, Language = "en",
+                BodyMarkdown = "b", AuthorId = u.Id, CreatedAt = DateTime.UtcNow, LastActivityAt = DateTime.UtcNow
+            };
+            _db.Topics.Add(topic);
+            _db.SaveChanges();
+            Domain.Entities.Forum.Comment comment = new() { TopicId = topic.Id, AuthorId = u.Id, BodyMarkdown = "c", CreatedAt = DateTime.UtcNow };
+            _db.Comments.Add(comment);
+            _db.SaveChanges();
+            _db.Reactions.AddRange(
+                new Domain.Entities.Forum.Reaction { TopicId = topic.Id, UserId = 999, Type = Domain.Entities.Forum.ReactionType.Heart },
+                new Domain.Entities.Forum.Reaction { TopicId = topic.Id, UserId = 998, Type = Domain.Entities.Forum.ReactionType.ThumbsUp },
+                new Domain.Entities.Forum.Reaction { CommentId = comment.Id, UserId = 997, Type = Domain.Entities.Forum.ReactionType.Rocket });
+            _db.SaveChanges();
+
+            PublicProfileResponse? profile = await _service.GetPublicProfileAsync("pub");
+
+            Assert.NotNull(profile);
+            Assert.Equal(Roles.User, profile!.Role); // ADMIN masqué en USER
+            Assert.Equal(3, profile.Reputation);
+        }
+
+        [Fact]
+        public async Task GetPublicUser_PrivateReturnsNull_PublicReturnsUser()
+        {
+            Seed("privu", isPublic: false);
+            Seed("pubu", isPublic: true);
+            Assert.Null(await _service.GetPublicUserAsync("privu"));
+            Assert.NotNull(await _service.GetPublicUserAsync("PUBU")); // normalisation casse
+        }
+
+        // ---- Pdp ----
+
+        [Fact]
+        public async Task UpdatePdpPath_PersistsAndAudits()
+        {
+            Seed("pdp");
+            Assert.True(await _service.UpdatePdpPathAsync("pdp", "uploads/profile-pictures/x.webp"));
+            Assert.Equal("uploads/profile-pictures/x.webp", (await _db.Users.SingleAsync(u => u.Slug == "pdp")).PdpPath);
+            Assert.Contains(_audit.Entries, e => e.action == "USER_PDP_UPDATED");
+        }
+
+        [Fact]
+        public async Task UpdatePdpPath_NotFound()
+        {
+            Assert.False(await _service.UpdatePdpPathAsync("ghost", "x"));
+        }
+
+        // ---- Verification email ----
+
+        [Fact]
+        public async Task SendVerification_NotFound()
+        {
+            Assert.Equal(SendVerificationStatus.NotFound, (await _service.SendVerificationEmailAsync("ghost")).Status);
+        }
+
+        [Fact]
+        public async Task SendVerification_AlreadyVerified()
+        {
+            Seed("verified", verified: true);
+            Assert.Equal(SendVerificationStatus.AlreadyVerified, (await _service.SendVerificationEmailAsync("verified")).Status);
+        }
+
+        [Fact]
+        public async Task SendVerification_Queued_RunsWorkItem_SendsEmail_AndAudits()
+        {
+            Seed("unverified", verified: false);
+
+            SendVerificationResult r = await _service.SendVerificationEmailAsync("unverified");
+            Assert.Equal(SendVerificationStatus.Queued, r.Status);
+            Assert.Contains(_audit.Entries, e => e.action == "VERIFY_EMAIL_SENT");
+
+            // Exécute le work item mis en file (comme le worker) : un token est créé et l'email envoyé.
+            Func<CancellationToken, Task> work = await _queue.DequeueAsync(CancellationToken.None);
+            await work(CancellationToken.None);
+
+            Assert.Single(_mail.Sent);
+            Assert.True(await _db.VerificationTokens.AnyAsync());
+        }
+
+        // ---- Verify email ----
+
+        [Fact]
+        public async Task VerifyEmail_NullToken_Invalid()
+        {
+            Assert.Equal(VerifyEmailStatus.Invalid, (await _service.VerifyEmailAsync("   ")).Status);
+        }
+
+        [Fact]
+        public async Task VerifyEmail_UnknownToken_Invalid()
+        {
+            Assert.Equal(VerifyEmailStatus.Invalid, (await _service.VerifyEmailAsync("nope")).Status);
+        }
+
+        [Fact]
+        public async Task VerifyEmail_Expired()
+        {
+            User u = Seed("expiry");
+            (string plain, VerificationToken token) = VerifyTokenFactory.CreateVerifyToken(u);
+            // Force l'expiration via réflexion sur init-only.
+            typeof(VerificationToken).GetProperty(nameof(VerificationToken.ExpirationDate))!
+                .SetValue(token, DateTime.UtcNow.AddMinutes(-1));
+            _db.VerificationTokens.Add(token);
+            await _db.SaveChangesAsync();
+
+            Assert.Equal(VerifyEmailStatus.Expired, (await _service.VerifyEmailAsync(plain)).Status);
+        }
+
+        [Fact]
+        public async Task VerifyEmail_Valid_MarksVerified_RemovesToken_Audits()
+        {
+            User u = Seed("toverify");
+            (string plain, VerificationToken token) = VerifyTokenFactory.CreateVerifyToken(u);
+            _db.VerificationTokens.Add(token);
+            await _db.SaveChangesAsync();
+
+            VerifyEmailResult r = await _service.VerifyEmailAsync(plain);
+
+            Assert.Equal(VerifyEmailStatus.Ok, r.Status);
+            Assert.True((await _db.Users.SingleAsync(x => x.Slug == "toverify")).IsVerified);
+            Assert.False(await _db.VerificationTokens.AnyAsync());
+            Assert.Contains(_audit.Entries, e => e.action == "USER_EMAIL_VERIFIED");
+        }
+
+        // ---- fakes ----
+
+        private sealed class FakeSlugService : ISlugService
+        {
+            public bool ValidProvided { get; set; } = true;
+            public bool SlugTaken { get; set; }
+
+            public bool IsValidUserProvidedSlug(string slug) => ValidProvided;
+            public Task<bool> IsSlugTakenAsync(string slug, int? excludeUserId = null, CancellationToken ct = default) => Task.FromResult(SlugTaken);
+
+            public string Normalize(string input, int? maxLength = null) => input;
+            public Task<string> GenerateUniqueSlugAsync(string baseName, CancellationToken ct = default) => Task.FromResult(baseName);
+            public Task<string> GenerateUniqueTopicSlugAsync(string title, CancellationToken ct = default) => Task.FromResult(title);
+            public Task<string> GenerateUniqueModuleSlugAsync(string title, CancellationToken ct = default) => Task.FromResult(title);
+            public Task<string> GenerateUniqueLessonSlugAsync(string title, CancellationToken ct = default) => Task.FromResult(title);
+        }
+
+        private sealed class RecordingRefreshService : IRefreshService
+        {
+            public List<int> Invalidated { get; } = new();
+            public Task<string> RefreshTokenAsync(User user) => throw new NotSupportedException();
+            public Task InvalidateRefreshTokenAsync(User user) { Invalidated.Add(user.Id); return Task.CompletedTask; }
+            public Task RevokeAllForUserAsync(int userId) => Task.CompletedTask;
+        }
+
+        private sealed class RecordingAuditLogger : IAuditLogger
+        {
+            public List<(string action, int? userId, string message)> Entries { get; } = new();
+            public Task LogAsync(string action, int? userId, string message) { Entries.Add((action, userId, message)); return Task.CompletedTask; }
+            public Task LogAsync(AuditLogEntry entry) { Entries.Add((entry.Action, entry.UserId, entry.Message ?? "")); return Task.CompletedTask; }
+        }
+
+        private sealed class FakeMailSender : IMailSender
+        {
+            public List<(string to, string subject)> Sent { get; } = new();
+            public Task<bool> SendEmailAsync(string to, string subject, string htmlMessage)
+            {
+                Sent.Add((to, subject));
+                return Task.FromResult(true);
+            }
+        }
+    }
+}

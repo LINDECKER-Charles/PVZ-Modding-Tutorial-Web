@@ -14,7 +14,7 @@ namespace BoilerplateJWT.Tests.Tutorial
     {
         private async Task<Module> CreateModuleAsync(string title, string language, bool publish = true, int authorId = ModderId)
         {
-            string slug = (await Modules.Create(authorId, Roles.Modder,
+            string slug = (await Modules.Create(authorId, Roles.Moddeur,
                 new CreateModuleRequest(title, "Résumé source", language, publish))).Data!;
             return await Db.Modules.SingleAsync(m => m.Slug == slug);
         }
@@ -27,7 +27,7 @@ namespace BoilerplateJWT.Tests.Tutorial
             Module source = await CreateModuleAsync("Prise en main", "fr");
 
             ServiceResult<CreatedTranslation> res =
-                await Modules.CreateTranslation(ModderId, Roles.Modder, source.Id, "xx");
+                await Modules.CreateTranslation(ModderId, Roles.Moddeur, source.Id, "xx");
 
             Assert.False(res.Success);
             Assert.Equal(1, await Db.Modules.CountAsync());
@@ -39,7 +39,7 @@ namespace BoilerplateJWT.Tests.Tutorial
             Module source = await CreateModuleAsync("Prise en main", "fr");
 
             ServiceResult<CreatedTranslation> res =
-                await Modules.CreateTranslation(ModderId, Roles.Modder, source.Id, "fr");
+                await Modules.CreateTranslation(ModderId, Roles.Moddeur, source.Id, "fr");
 
             Assert.False(res.Success);
         }
@@ -51,12 +51,12 @@ namespace BoilerplateJWT.Tests.Tutorial
 
             // Première traduction EN -> OK, crée le groupe.
             ServiceResult<CreatedTranslation> first =
-                await Modules.CreateTranslation(ModderId, Roles.Modder, source.Id, "en");
+                await Modules.CreateTranslation(ModderId, Roles.Moddeur, source.Id, "en");
             Assert.True(first.Success);
 
             // Seconde EN dans le même groupe -> refusée (unicité par langue).
             ServiceResult<CreatedTranslation> second =
-                await Modules.CreateTranslation(ModderId, Roles.Modder, source.Id, "en");
+                await Modules.CreateTranslation(ModderId, Roles.Moddeur, source.Id, "en");
 
             Assert.False(second.Success);
             Assert.Equal(2, await Db.Modules.CountAsync());
@@ -81,7 +81,7 @@ namespace BoilerplateJWT.Tests.Tutorial
             Assert.Null(source.TranslationGroupId); // pas de groupe au départ
 
             ServiceResult<CreatedTranslation> res =
-                await Modules.CreateTranslation(ModderId, Roles.Modder, source.Id, "EN");
+                await Modules.CreateTranslation(ModderId, Roles.Moddeur, source.Id, "EN");
 
             Assert.True(res.Success);
             CreatedTranslation created = res.Data!;
@@ -105,11 +105,11 @@ namespace BoilerplateJWT.Tests.Tutorial
         public async Task CreateTranslation_DoesNotCloneLessons()
         {
             Module source = await CreateModuleAsync("Prise en main", "fr");
-            await Lessons.Create(ModderId, Roles.Modder, source.Id,
+            await Lessons.Create(ModderId, Roles.Moddeur, source.Id,
                 new CreateLessonRequest(Title: "Leçon source", Summary: null, Publish: true, BodyMarkdown: "corps"));
 
             ServiceResult<CreatedTranslation> res =
-                await Modules.CreateTranslation(ModderId, Roles.Modder, source.Id, "en");
+                await Modules.CreateTranslation(ModderId, Roles.Moddeur, source.Id, "en");
 
             int translatedLessonCount = await Db.Lessons.CountAsync(l => l.ModuleId == res.Data!.Id);
             Assert.Equal(0, translatedLessonCount); // contenu profond non dupliqué (feature 14)
@@ -123,7 +123,7 @@ namespace BoilerplateJWT.Tests.Tutorial
             Module fr = await CreateModuleAsync("Module FR", "fr");
 
             // Traduction EN reste en brouillon.
-            CreatedTranslation en = (await Modules.CreateTranslation(ModderId, Roles.Modder, fr.Id, "en")).Data!;
+            CreatedTranslation en = (await Modules.CreateTranslation(ModderId, Roles.Moddeur, fr.Id, "en")).Data!;
 
             // Public depuis le module FR publié : ne voit pas la version EN brouillon.
             IReadOnlyList<TranslationLink>? asPublic = await Modules.ListTranslations(fr.Slug, null, null);
@@ -131,7 +131,7 @@ namespace BoilerplateJWT.Tests.Tutorial
             Assert.Empty(asPublic!);
 
             // MODDER : voit la version EN brouillon.
-            IReadOnlyList<TranslationLink>? asModder = await Modules.ListTranslations(fr.Slug, ModderId, Roles.Modder);
+            IReadOnlyList<TranslationLink>? asModder = await Modules.ListTranslations(fr.Slug, ModderId, Roles.Moddeur);
             TranslationLink link = Assert.Single(asModder!);
             Assert.Equal("en", link.Language);
             Assert.Equal(en.Slug, link.Slug);
@@ -141,8 +141,8 @@ namespace BoilerplateJWT.Tests.Tutorial
         public async Task ListModuleTranslations_PublishedTranslation_VisibleToPublic()
         {
             Module fr = await CreateModuleAsync("Module FR", "fr");
-            CreatedTranslation en = (await Modules.CreateTranslation(ModderId, Roles.Modder, fr.Id, "en")).Data!;
-            await Modules.Update(ModderId, Roles.Modder, en.Id, new UpdateModuleRequest(null, null, ContentStatus.Published));
+            CreatedTranslation en = (await Modules.CreateTranslation(ModderId, Roles.Moddeur, fr.Id, "en")).Data!;
+            await Modules.Update(ModderId, Roles.Moddeur, en.Id, new UpdateModuleRequest(null, null, ContentStatus.Published));
 
             IReadOnlyList<TranslationLink>? asPublic = await Modules.ListTranslations(fr.Slug, null, null);
             Assert.Equal("en", Assert.Single(asPublic!).Language);
@@ -160,7 +160,7 @@ namespace BoilerplateJWT.Tests.Tutorial
             Module fr = await CreateModuleAsync("Module FR brouillon", "fr", publish: false);
 
             Assert.Null(await Modules.ListTranslations(fr.Slug, null, null));
-            Assert.NotNull(await Modules.ListTranslations(fr.Slug, ModderId, Roles.Modder));
+            Assert.NotNull(await Modules.ListTranslations(fr.Slug, ModderId, Roles.Moddeur));
         }
 
         [Fact]
@@ -168,15 +168,15 @@ namespace BoilerplateJWT.Tests.Tutorial
         {
             // FR publié + leçon publiée.
             Module fr = await CreateModuleAsync("Module FR", "fr");
-            string frLessonSlug = (await Lessons.Create(ModderId, Roles.Modder, fr.Id,
+            string frLessonSlug = (await Lessons.Create(ModderId, Roles.Moddeur, fr.Id,
                 new CreateLessonRequest(Title: "Leçon FR", Summary: null, Publish: true, BodyMarkdown: "corps"))).Data!;
             Lesson frLesson = await Db.Lessons.SingleAsync(l => l.Slug == frLessonSlug);
 
             // EN publié + leçon EN en brouillon, liées par TranslationGroupId.
             Module en = await CreateModuleAsync("Module EN", "en");
-            string enLessonSlug = (await Lessons.Create(ModderId, Roles.Modder, en.Id,
+            string enLessonSlug = (await Lessons.Create(ModderId, Roles.Moddeur, en.Id,
                 new CreateLessonRequest(Title: "Lesson EN", Summary: null, Publish: false, BodyMarkdown: "body"))).Data!;
-            await Lessons.LinkTranslation(ModderId, Roles.Modder, frLesson.Id, new LinkTranslationRequest(enLessonSlug));
+            await Lessons.LinkTranslation(ModderId, Roles.Moddeur, frLesson.Id, new LinkTranslationRequest(enLessonSlug));
 
             // Public : la leçon EN brouillon n'apparaît pas.
             IReadOnlyList<TranslationLink>? asPublic = await Lessons.ListTranslations(frLessonSlug, null, null);
@@ -184,7 +184,7 @@ namespace BoilerplateJWT.Tests.Tutorial
             Assert.Empty(asPublic!);
 
             // MODDER : voit la leçon EN brouillon, langue = celle du module porteur.
-            IReadOnlyList<TranslationLink>? asModder = await Lessons.ListTranslations(frLessonSlug, ModderId, Roles.Modder);
+            IReadOnlyList<TranslationLink>? asModder = await Lessons.ListTranslations(frLessonSlug, ModderId, Roles.Moddeur);
             TranslationLink link = Assert.Single(asModder!);
             Assert.Equal("en", link.Language);
             Assert.Equal(enLessonSlug, link.Slug);
