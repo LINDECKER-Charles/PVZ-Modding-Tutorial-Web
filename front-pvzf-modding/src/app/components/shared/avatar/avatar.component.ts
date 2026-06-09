@@ -74,8 +74,11 @@ import {
         overflow: hidden;
         flex-shrink: 0;
         color: var(--ink-inverse);
+        font-family: var(--font-head);
         font-weight: 700;
         line-height: 1;
+        /* Contour épais "peint main" + ombre sticker, signature PvZ. */
+        border: 2.5px solid var(--outline);
         box-shadow: var(--shadow-xs);
         user-select: none;
       }
