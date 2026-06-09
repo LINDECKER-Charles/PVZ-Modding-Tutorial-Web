@@ -25,3 +25,16 @@ export interface StorageFileStat {
   path: string;
   bytes: number;
 }
+
+// ===== FIX-4 : visualisation des images stockées =====
+
+/**
+ * Image stockée sous `wwwroot` (GET /api/admin/storage/images), tri date desc.
+ * `url` est prête à l'affichage (plein format + miniature lazy) ; `relativePath` reste sous wwwroot.
+ */
+export interface StorageImageItem {
+  relativePath: string;
+  url: string;
+  bytes: number;
+  lastModifiedUtc: string;
+}

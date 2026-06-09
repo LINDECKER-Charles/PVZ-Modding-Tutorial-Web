@@ -588,6 +588,93 @@
     @apply flex flex-col gap-1 items-start;
   }
 
+  /* FIX-3 : conversations cliquables + fil de discussion */
+  .convo-item {
+    @apply p-0;
+  }
+
+  .convo-open {
+    @apply flex items-center gap-3 w-full text-left p-4;
+    background: transparent;
+    border: 0;
+    cursor: pointer;
+    color: inherit;
+    border-radius: inherit;
+    transition: background 0.15s ease;
+  }
+
+  .convo-open:hover,
+  .convo-open:focus-visible {
+    background: var(--surface-sunk, var(--surface-2));
+  }
+
+  .convo-open .content-main {
+    @apply flex-1 min-w-0;
+  }
+
+  .convo-with {
+    @apply font-semibold;
+    color: var(--ink);
+  }
+
+  .convo-last {
+    @apply truncate;
+  }
+
+  .convo-last.is-muted {
+    color: var(--ink-muted);
+    font-style: italic;
+  }
+
+  .convo-chevron {
+    @apply text-lg shrink-0;
+    color: var(--ink-muted);
+  }
+
+  .convo-detail-header {
+    @apply flex items-center gap-3;
+  }
+
+  .convo-thread {
+    @apply flex flex-col gap-3 mt-4;
+  }
+
+  .convo-bubble-row {
+    @apply flex;
+    justify-content: flex-start;
+  }
+
+  .convo-bubble-row.is-own {
+    justify-content: flex-end;
+  }
+
+  .convo-bubble {
+    @apply flex flex-col gap-1 p-3;
+    max-width: min(560px, 85%);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-md, 0.5rem);
+    background: var(--surface-card, var(--surface-2));
+  }
+
+  .convo-bubble-row.is-own .convo-bubble {
+    border-color: var(--accent-strong);
+    background: var(--accent-soft);
+  }
+
+  .convo-bubble-meta {
+    @apply flex items-center gap-2 flex-wrap text-xs;
+    color: var(--ink-muted);
+  }
+
+  .convo-sender {
+    @apply font-medium;
+  }
+
+  .convo-bubble-body {
+    @apply whitespace-pre-wrap break-words;
+    color: var(--ink);
+  }
+
   @media (prefers-reduced-motion: reduce) {
     .tab {
       transition: none;

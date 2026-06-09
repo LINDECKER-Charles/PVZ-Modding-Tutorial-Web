@@ -56,7 +56,19 @@
                 <div class="dist-bar" role="presentation">
                   <span class="dist-bar-fill" [style.width.%]="percent(f.bytes)"></span>
                 </div>
-                <span class="dist-meta">{{ 'admin.storage.filesCount' | translate:{ count: f.files } }} · {{ percent(f.bytes) }}%</span>
+                <div class="dist-foot">
+                  <span class="dist-meta">{{ 'admin.storage.filesCount' | translate:{ count: f.files } }} · {{ percent(f.bytes) }}%</span>
+                  <button
+                    type="button"
+                    class="btn-secondary btn-compact dist-view-btn"
+                    [class.is-active]="imagesFolder() === f.path"
+                    [attr.aria-expanded]="imagesFolder() === f.path"
+                    aria-controls="storage-images-panel"
+                    (click)="toggleImages(f.path)"
+                  >
+                    {{ (imagesFolder() === f.path ? 'admin.storage.images.hide' : 'admin.storage.images.view') | translate }}
+                  </button>
+                </div>
               </li>
             }
           </ul>
@@ -107,5 +119,74 @@
         <p class="empty-hint">{{ 'admin.storage.empty' | translate }}</p>
       }
     </section>
+
+    @if (imagesFolder(); as folder) {
+      <section id="storage-images-panel" class="storage-card storage-images" aria-live="polite">
+        <header class="storage-images-head">
+          <h2 class="card-title">{{ 'admin.storage.images.title' | translate:{ folder: folder } }}</h2>
+          <div class="storage-images-head-actions">
+            @if (imagesTotal() > 0) {
+              <span class="dist-meta">
+                {{ 'admin.storage.images.rangeInfo' | translate:{ from: imagesRangeFrom(), to: imagesRangeTo(), total: imagesTotal() } }}
+              </span>
+            }
+            <button type="button" class="btn-secondary btn-compact" (click)="closeImages()">
+              {{ 'admin.storage.images.hide' | translate }}
+            </button>
+          </div>
+        </header>
+
+        @if (imagesError()) {
+          <div class="state-alert state-alert-danger" role="alert">{{ imagesError() }}</div>
+        }
+
+        @if (imagesLoading()) {
+          <div class="state-alert" aria-live="polite">
+            <span class="spinner" aria-hidden="true"></span>
+            {{ 'admin.storage.images.loading' | translate }}
+          </div>
+        }
+
+        @if (!imagesLoading() && images().length) {
+          <ul class="media-grid">
+            @for (img of images(); track img.relativePath) {
+              <li class="media-card">
+                <a class="media-thumb" [href]="img.url" target="_blank" rel="noopener"
+                   [attr.aria-label]="'admin.storage.images.fullSize' | translate">
+                  <img [src]="img.url" loading="lazy"
+                       [attr.alt]="'admin.storage.images.imageAlt' | translate">
+                </a>
+                <div class="media-info">
+                  <span class="media-name break-all" [title]="img.relativePath">{{ img.relativePath }}</span>
+                  <span class="dist-meta">
+                    {{ formatBytes(img.bytes) }} · {{ img.lastModifiedUtc | date:'yyyy-MM-dd HH:mm' : 'UTC' }}
+                  </span>
+                </div>
+              </li>
+            }
+          </ul>
+
+          @if (imagesTotalPages() > 1) {
+            <nav class="pagination" [attr.aria-label]="'admin.storage.images.paginationAriaLabel' | translate">
+              <button type="button" class="btn-secondary btn-compact"
+                [disabled]="imagesPage() === 1 || imagesLoading()"
+                (click)="previousImages()"
+                [attr.aria-label]="'admin.storage.images.previousPage' | translate">‹</button>
+              <span class="pagination-info">{{ 'admin.storage.images.pageInfo' | translate:{ page: imagesPage(), total: imagesTotalPages() } }}</span>
+              <button type="button" class="btn-secondary btn-compact"
+                [disabled]="imagesPage() === imagesTotalPages() || imagesLoading()"
+                (click)="nextImages()"
+                [attr.aria-label]="'admin.storage.images.nextPage' | translate">›</button>
+            </nav>
+          }
+        }
+
+        @if (!imagesLoading() && !images().length && !imagesError()) {
+          <div class="empty-state">
+            <p>{{ 'admin.storage.images.empty' | translate }}</p>
+          </div>
+        }
+      </section>
+    }
   }
 </main>

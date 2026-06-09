@@ -83,11 +83,11 @@ Lot de fixes investigués, traité comme une feature. Détail : [`feature/FIX-ba
 
 | # | Fix | Type | Priorité | État |
 |---|-----|------|----------|------|
-| FIX-1 | Restaurer 3 fichiers tronqués (logs + média) | back+front | 🔴 critique | ☐ |
-| FIX-2 | Purge émojis → SVG/sprites (+ règle CLAUDE.md) | front | haute | ☐ |
-| FIX-3 | Onglets « Questions »+« Messages » & conversations cliquables | front (+back) | moyenne | ☐ |
-| FIX-4 | Stockage : visualiser les images | back+front | moyenne | ☐ |
-| FIX-5 | Ergonomie édition module (slug, brouillons reliés, feedback, lien détail) | front (+back léger) | haute | ☐ |
+| FIX-1 | Restaurer 3 fichiers tronqués (logs + média) | back+front | 🔴 critique | ☑ |
+| FIX-2 | Purge émojis → SVG/sprites (+ règle CLAUDE.md) | front | haute | ☑ |
+| FIX-3 | Onglets « Questions »+« Messages » & conversations cliquables | front (+back) | moyenne | ☑ |
+| FIX-4 | Stockage : visualiser les images | back+front | moyenne | ☑ |
+| FIX-5 | Ergonomie édition module (slug, brouillons reliés, feedback, lien détail) | front (+back léger) | haute | ☑ |
 
 ## Comment lancer Claude Code sur un élément
 

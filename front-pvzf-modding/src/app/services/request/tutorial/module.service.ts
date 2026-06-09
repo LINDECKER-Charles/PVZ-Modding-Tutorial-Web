@@ -9,6 +9,7 @@ import {
   CreateModuleRequest,
   ModuleDetail,
   ModuleListItem,
+  ModuleTranslationCandidate,
   ReorderRequest,
   ServiceResultData,
   TutorialQuery,
@@ -87,6 +88,22 @@ export class ModuleService extends AbstractRequestService {
   public listTranslations(slug: string): Observable<ContentTranslation[]> {
     return this.httpGet<ContentTranslation[]>(
       API.tutorialModules.translations(encodeURIComponent(slug)),
+    );
+  }
+
+  /**
+   * Modules candidats à lier comme traduction du module source : filtrés sur la
+   * langue cible, hors groupe de traductions courant, recherche par titre.
+   * Liste simple (non paginée). MODDER+/auteur.
+   */
+  public searchModulesForTranslation(
+    sourceModuleId: number,
+    language: string,
+    search: string,
+  ): Observable<ModuleTranslationCandidate[]> {
+    return this.httpGet<ModuleTranslationCandidate[]>(
+      API.tutorialModules.searchForTranslation,
+      { sourceModuleId, language, search: search.trim() || undefined },
     );
   }
 }

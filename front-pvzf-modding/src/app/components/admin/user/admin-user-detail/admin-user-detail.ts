@@ -14,7 +14,7 @@ import {AuditLogEntry} from '../../../../models/audit/audit-log.model';
 import {Role, Roles, canActOn, rank} from '../../../../models/user/roles';
 import {RevealDirective} from '../../../../directives/reveal.directive';
 import {UserContentItem} from '../../../../models/admin/admin-user-content.model';
-import {AdminUserMediaItem, AdminUserMessageItem} from '../../../../models/admin/admin-moderation.model';
+import {AdminConversationMessageItem, AdminUserConversationItem, AdminUserMediaItem} from '../../../../models/admin/admin-moderation.model';
 import {LanguageService} from '../../../../services/core/language';
 import { LocLinkPipe } from '../../../../pipes/loc-link.pipe';
 import { ModerationModalComponent } from '../../../shared/moderation-modal/moderation-modal';
@@ -52,14 +52,23 @@ export class AdminUserDetail implements OnInit {
   public readonly contentError = signal<string | null>(null);
   public readonly contentLoaded = signal(false);
 
-  // ===== Onglet "Messages" (messages privés, feature 20) =====
-  public readonly messages = signal<AdminUserMessageItem[]>([]);
-  public readonly messagesTotal = signal(0);
-  public readonly messagesPage = signal(1);
-  public readonly messagesPageSize = 20;
-  public readonly messagesLoading = signal(false);
-  public readonly messagesError = signal<string | null>(null);
-  public readonly messagesLoaded = signal(false);
+  // ===== Onglet "Messages" — liste des conversations (FIX-3) =====
+  public readonly conversations = signal<AdminUserConversationItem[]>([]);
+  public readonly conversationsTotal = signal(0);
+  public readonly conversationsPage = signal(1);
+  public readonly conversationsPageSize = 20;
+  public readonly conversationsLoading = signal(false);
+  public readonly conversationsError = signal<string | null>(null);
+  public readonly conversationsLoaded = signal(false);
+
+  // ===== Panneau détail d'une conversation (messages envoyés ET reçus) =====
+  public readonly selectedConversation = signal<AdminUserConversationItem | null>(null);
+  public readonly convoMessages = signal<AdminConversationMessageItem[]>([]);
+  public readonly convoMessagesTotal = signal(0);
+  public readonly convoMessagesPage = signal(1);
+  public readonly convoMessagesPageSize = 30;
+  public readonly convoMessagesLoading = signal(false);
+  public readonly convoMessagesError = signal<string | null>(null);
 
   // ===== Onglet "Médias" (images uploadées, feature 20) =====
   public readonly media = signal<AdminUserMediaItem[]>([]);
@@ -117,14 +126,18 @@ export class AdminUserDetail implements OnInit {
     Math.min(this.contentPage() * this.contentPageSize, this.contentTotal())
   );
 
-  public readonly messagesTotalPages = computed(() =>
-    Math.max(1, Math.ceil(this.messagesTotal() / this.messagesPageSize))
+  public readonly conversationsTotalPages = computed(() =>
+    Math.max(1, Math.ceil(this.conversationsTotal() / this.conversationsPageSize))
   );
-  public readonly messagesRangeFrom = computed(() =>
-    this.messagesTotal() === 0 ? 0 : (this.messagesPage() - 1) * this.messagesPageSize + 1
+  public readonly conversationsRangeFrom = computed(() =>
+    this.conversationsTotal() === 0 ? 0 : (this.conversationsPage() - 1) * this.conversationsPageSize + 1
   );
-  public readonly messagesRangeTo = computed(() =>
-    Math.min(this.messagesPage() * this.messagesPageSize, this.messagesTotal())
+  public readonly conversationsRangeTo = computed(() =>
+    Math.min(this.conversationsPage() * this.conversationsPageSize, this.conversationsTotal())
+  );
+
+  public readonly convoMessagesTotalPages = computed(() =>
+    Math.max(1, Math.ceil(this.convoMessagesTotal() / this.convoMessagesPageSize))
   );
 
   public readonly mediaTotalPages = computed(() =>
@@ -325,7 +338,7 @@ export class AdminUserDetail implements OnInit {
     this.activeTab.set(tab);
     if (this.user()?.id == null) return;
     if (tab === 'content' && !this.contentLoaded()) this.loadContent(1);
-    if (tab === 'messages' && !this.messagesLoaded()) this.loadMessages(1);
+    if (tab === 'messages' && !this.conversationsLoaded()) this.loadConversations(1);
     if (tab === 'media' && !this.mediaLoaded()) this.loadMedia(1);
   }
 
@@ -382,35 +395,89 @@ export class AdminUserDetail implements OnInit {
       });
   }
 
-  // ===== Onglet Messages privés (feature 20) =====
+  // ===== Onglet Messages — liste des conversations (FIX-3) =====
 
-  public goToMessagesPage(target: number): void {
-    const bounded = Math.min(Math.max(1, target), this.messagesTotalPages());
-    if (bounded === this.messagesPage() && this.messagesLoaded()) return;
-    this.loadMessages(bounded);
+  public goToConversationsPage(target: number): void {
+    const bounded = Math.min(Math.max(1, target), this.conversationsTotalPages());
+    if (bounded === this.conversationsPage() && this.conversationsLoaded()) return;
+    this.loadConversations(bounded);
   }
-  public previousMessages(): void { this.goToMessagesPage(this.messagesPage() - 1); }
-  public nextMessages(): void { this.goToMessagesPage(this.messagesPage() + 1); }
+  public previousConversations(): void { this.goToConversationsPage(this.conversationsPage() - 1); }
+  public nextConversations(): void { this.goToConversationsPage(this.conversationsPage() + 1); }
 
-  private loadMessages(page: number): void {
+  private loadConversations(page: number): void {
     const userId = this.user()?.id;
     if (userId == null) return;
-    this.messagesLoading.set(true);
-    this.messagesError.set(null);
-    this.messagesPage.set(page);
+    this.conversationsLoading.set(true);
+    this.conversationsError.set(null);
+    this.conversationsPage.set(page);
 
-    this.adminRequest.getUserMessages(userId, page, this.messagesPageSize)
+    this.adminRequest.getUserConversations(userId, page, this.conversationsPageSize)
       .pipe(finalize(() => {
-        this.messagesLoading.set(false);
-        this.messagesLoaded.set(true);
+        this.conversationsLoading.set(false);
+        this.conversationsLoaded.set(true);
       }), takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (res) => {
-          this.messages.set(res.items);
-          this.messagesTotal.set(res.total);
+          this.conversations.set(res.items);
+          this.conversationsTotal.set(res.total);
         },
         error: () => {
-          this.messagesError.set(this.translate.instant('admin.moderation.messages.loadError'));
+          this.conversationsError.set(this.translate.instant('admin.moderation.conversations.loadError'));
+        }
+      });
+  }
+
+  // ===== Panneau détail d'une conversation =====
+
+  /** Ouvre le détail d'une conversation et charge ses messages (page 1). */
+  public openConversation(conversation: AdminUserConversationItem): void {
+    this.selectedConversation.set(conversation);
+    this.convoMessages.set([]);
+    this.convoMessagesTotal.set(0);
+    this.convoMessagesError.set(null);
+    this.loadConversationMessages(1);
+  }
+
+  /** Ferme le panneau détail et revient à la liste des conversations. */
+  public closeConversation(): void {
+    this.selectedConversation.set(null);
+    this.convoMessages.set([]);
+    this.convoMessagesTotal.set(0);
+    this.convoMessagesError.set(null);
+  }
+
+  /** True si le message a été envoyé par l'utilisateur inspecté (bulle à droite). */
+  public isOwnMessage(msg: AdminConversationMessageItem): boolean {
+    return msg.senderId === this.user()?.id;
+  }
+
+  public goToConvoMessagesPage(target: number): void {
+    const bounded = Math.min(Math.max(1, target), this.convoMessagesTotalPages());
+    if (bounded === this.convoMessagesPage()) return;
+    this.loadConversationMessages(bounded);
+  }
+  public previousConvoMessages(): void { this.goToConvoMessagesPage(this.convoMessagesPage() - 1); }
+  public nextConvoMessages(): void { this.goToConvoMessagesPage(this.convoMessagesPage() + 1); }
+
+  private loadConversationMessages(page: number): void {
+    const userId = this.user()?.id;
+    const conversation = this.selectedConversation();
+    if (userId == null || conversation == null) return;
+
+    this.convoMessagesLoading.set(true);
+    this.convoMessagesError.set(null);
+    this.convoMessagesPage.set(page);
+
+    this.adminRequest.getConversationMessages(userId, conversation.conversationId, page, this.convoMessagesPageSize)
+      .pipe(finalize(() => this.convoMessagesLoading.set(false)), takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (res) => {
+          this.convoMessages.set(res.items);
+          this.convoMessagesTotal.set(res.total);
+        },
+        error: () => {
+          this.convoMessagesError.set(this.translate.instant('admin.moderation.conversations.messagesLoadError'));
         }
       });
   }

@@ -121,6 +121,8 @@ export const API = {
     createTranslation: (id: number) => `/tutorial/modules/${id}/translations`,
     /** GET : variantes du groupe de traductions (brouillons inclus si auteur/MODDER). */
     translations: (slug: string) => `/tutorial/modules/${slug}/translations`,
+    /** GET : modules candidats à lier comme traduction (par titre, langue cible, hors groupe). */
+    searchForTranslation: '/tutorial/modules/search-for-translation',
     lessons: (moduleId: number) => `/tutorial/modules/${moduleId}/lessons`,
     lessonsReorder: (moduleId: number) => `/tutorial/modules/${moduleId}/lessons/reorder`,
     /** GET (blob zip) : export du module (option `withTranslations`). */
@@ -176,6 +178,11 @@ export const API = {
     userContent: (userId: number) => `/admin/users/${userId}/content`,
     /** GET (MODDER+) : messages privés envoyés par l'utilisateur, paginés. */
     userMessages: (userId: number) => `/admin/users/${userId}/messages`,
+    /** GET (MODÉRATION) : conversations de l'utilisateur (interlocuteur + dernier message), paginées. */
+    userConversations: (userId: number) => `/admin/users/${userId}/conversations`,
+    /** GET (MODÉRATION) : messages d'une conversation (envoyés ET reçus), paginés. */
+    conversationMessages: (userId: number, conversationId: number) =>
+      `/admin/users/${userId}/conversations/${conversationId}/messages`,
     /** GET (MODDER+) : toutes les images uploadées par l'utilisateur, paginées. */
     userMedia: (userId: number) => `/admin/users/${userId}/media`,
     content: (type: string, id: number) => `/admin/content/${type}/${id}`,
@@ -183,6 +190,8 @@ export const API = {
     logsDownload: '/admin/logs/download',
     /** GET : statistiques d'occupation de wwwroot (mémoïsées). */
     storage: '/admin/storage',
+    /** GET : images d'un dossier de stockage (miniatures + plein format), paginées. */
+    storageImages: '/admin/storage/images',
     /** POST : force le recalcul des statistiques de stockage. */
     storageRecalculate: '/admin/storage/recalculate',
   },

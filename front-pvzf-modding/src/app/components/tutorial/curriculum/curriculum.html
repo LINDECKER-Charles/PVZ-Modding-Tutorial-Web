@@ -207,7 +207,7 @@
                   <span class="module-index">{{ i + 1 }}</span>
                   <div>
                     <h2 class="module-name">
-                      {{ module.title }}
+                      <a class="module-name-link" [routerLink]="['/tutorial/module', module.slug] | locLink">{{ module.title }}</a>
                       @if (module.status !== 'published') {
                         <span class="badge badge-draft">{{ (module.status === 'draft' ? 'tutorial.curriculum.statusDraft' : 'tutorial.curriculum.statusArchived') | translate }}</span>
                       }

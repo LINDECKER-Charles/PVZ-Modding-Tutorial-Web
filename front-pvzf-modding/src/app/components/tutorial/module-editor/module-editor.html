@@ -75,20 +75,41 @@
 
     @if (isEdit()) {
       <section class="editor-translations">
-        <h2>{{ 'tutorial.translations.panelTitle' | translate }}</h2>
+        <header class="translations-head">
+          <h2>{{ 'tutorial.translations.panelTitle' | translate }}</h2>
+          <span class="translations-current">
+            {{ 'tutorial.translations.currentLanguageLabel' | translate }} :
+            <strong>{{ currentLanguageName() }}</strong>
+          </span>
+        </header>
+
+        @if (translationError()) {
+          <p class="field-error translations-error" role="alert">{{ translationError() }}</p>
+        }
 
         @if (translations().length) {
+          <div class="translations-group">
+            <span class="translations-group-badge">{{ 'tutorial.translations.groupBadge' | translate }}</span>
+            <span class="translations-group-label">{{ 'tutorial.translations.linkedVersions' | translate }}</span>
+          </div>
           <ul class="translation-list">
             @for (t of translations(); track t.slug) {
-              <li>
-                <a [routerLink]="['/tutorial', 'module', t.slug, 'edit'] | locLink">
-                  <strong>{{ nativeName(t.language) }}</strong> — {{ t.title }}
+              <li class="translation-row">
+                <span class="translation-flag" lang="{{ t.language }}">{{ nativeName(t.language) }}</span>
+                <a class="translation-title" [routerLink]="['/tutorial', 'module', t.slug] | locLink">
+                  {{ t.title }}
+                </a>
+                <a class="translation-edit" [routerLink]="['/tutorial', 'module', t.slug, 'edit'] | locLink">
+                  {{ 'tutorial.curriculum.edit' | translate }}
                 </a>
               </li>
             }
           </ul>
         } @else {
-          <p class="editor-state">{{ 'tutorial.translations.none' | translate }}</p>
+          <div class="translations-empty">
+            <p class="translations-empty-title">{{ 'tutorial.translations.noneTitle' | translate }}</p>
+            <p class="editor-state">{{ 'tutorial.translations.noneHint' | translate }}</p>
+          </div>
         }
 
         @if (availableTranslationLanguages().length) {
@@ -105,21 +126,55 @@
             <button class="btn btn-secondary" type="button"
                     [disabled]="!newTranslationLang() || creatingTranslation()"
                     (click)="addTranslation()">
-              {{ 'tutorial.translations.create' | translate }}
+              {{ (creatingTranslation() ? 'common.loading' : 'tutorial.translations.create') | translate }}
             </button>
           </div>
         }
 
-        <div class="translation-link">
+        <!-- FIX-5 : liaison par recherche/autocomplete (jamais de slug saisi) -->
+        <div class="translation-search">
           <label class="field">
-            <span>{{ 'tutorial.translations.linkLabel' | translate }}</span>
-            <input #linkSlug type="text" [placeholder]="'tutorial.translations.linkPlaceholder' | translate" />
+            <span>{{ 'tutorial.translations.searchLabel' | translate }}</span>
+            <select [value]="linkSearchLang()" (change)="onLinkSearchLangChange($any($event.target).value)">
+              <option value="">{{ 'tutorial.translations.chooseLanguage' | translate }}</option>
+              @for (lang of availableTranslationLanguages(); track lang.code) {
+                <option [value]="lang.code">{{ lang.name }}</option>
+              }
+            </select>
           </label>
-          <button class="btn btn-ghost" type="button"
-                  [disabled]="linking()"
-                  (click)="linkTranslation(linkSlug.value); linkSlug.value=''">
-            {{ 'tutorial.translations.linkSubmit' | translate }}
-          </button>
+
+          <label class="field">
+            <input
+              type="text"
+              [value]="linkSearchTerm()"
+              [disabled]="!linkSearchLang()"
+              [placeholder]="'tutorial.translations.searchPlaceholder' | translate"
+              [attr.aria-label]="'tutorial.translations.searchLabel' | translate"
+              (input)="onLinkSearchTermChange($any($event.target).value)"
+            />
+          </label>
+
+          @if (linkSearchLoading()) {
+            <p class="editor-state" aria-live="polite">{{ 'tutorial.translations.searching' | translate }}</p>
+          } @else if (linkSearchResults().length) {
+            <ul class="translation-candidates" role="listbox">
+              @for (c of linkSearchResults(); track c.id) {
+                <li class="translation-candidate" role="option" [attr.aria-selected]="false">
+                  <span class="candidate-info">
+                    <span class="translation-flag" lang="{{ c.language }}">{{ nativeName(c.language) }}</span>
+                    <span class="candidate-title">{{ c.title }}</span>
+                  </span>
+                  <button class="btn btn-secondary btn-compact" type="button"
+                          [disabled]="linking()"
+                          (click)="linkCandidate(c)">
+                    {{ 'tutorial.translations.linkCandidate' | translate }}
+                  </button>
+                </li>
+              }
+            </ul>
+          } @else if (linkSearched() && linkSearchTerm().trim().length >= 2) {
+            <p class="editor-state" aria-live="polite">{{ 'tutorial.translations.noResults' | translate }}</p>
+          }
         </div>
       </section>
     }

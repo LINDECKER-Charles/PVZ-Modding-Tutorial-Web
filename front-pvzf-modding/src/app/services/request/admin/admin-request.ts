@@ -9,8 +9,13 @@ import { AuditLogPage, AuditLogQuery } from '../../../models/audit/audit-log.mod
 import { AdminUsersFilters, PagedResult } from '../../../models/interface/paged';
 import { AdminModerationQueue } from '../../../models/admin/admin-moderation.model';
 import { UserContentPage, UserContentType } from '../../../models/admin/admin-user-content.model';
-import { AdminUserMediaPage, AdminUserMessagePage } from '../../../models/admin/admin-moderation.model';
-import { StorageStats } from '../../../models/admin/storage-stats.model';
+import {
+  AdminConversationMessageItem,
+  AdminUserConversationItem,
+  AdminUserMediaPage,
+  AdminUserMessagePage,
+} from '../../../models/admin/admin-moderation.model';
+import { StorageImageItem, StorageStats } from '../../../models/admin/storage-stats.model';
 import { Observable, of } from 'rxjs';
 import { map } from 'rxjs/operators';
 
@@ -117,6 +122,33 @@ export class AdminRequest extends AbstractRequestService {
     return this.httpGet<AdminUserMediaPage>(API.admin.userMedia(userId), { page, pageSize });
   }
 
+  // --- FIX-3 : conversations privées d'un utilisateur (modération) ---
+
+  /** Conversations de l'utilisateur (interlocuteur + dernier message), paginées (consultation auditée). */
+  public getUserConversations(
+    userId: number,
+    page: number = 1,
+    pageSize: number = 20
+  ): Observable<PagedResult<AdminUserConversationItem>> {
+    return this.httpGet<PagedResult<AdminUserConversationItem>>(
+      API.admin.userConversations(userId),
+      { page, pageSize }
+    );
+  }
+
+  /** Messages d'une conversation (envoyés ET reçus), plus ancien d'abord, paginés (consultation auditée). */
+  public getConversationMessages(
+    userId: number,
+    conversationId: number,
+    page: number = 1,
+    pageSize: number = 30
+  ): Observable<PagedResult<AdminConversationMessageItem>> {
+    return this.httpGet<PagedResult<AdminConversationMessageItem>>(
+      API.admin.conversationMessages(userId, conversationId),
+      { page, pageSize }
+    );
+  }
+
   // --- Feature 19 : poids wwwroot ---
 
   /** Statistiques d'occupation de wwwroot (mémoïsées côté serveur). */
@@ -127,6 +159,21 @@ export class AdminRequest extends AbstractRequestService {
   /** Force le recalcul (audité) puis renvoie l'instantané frais. */
   public recalculateStorage(): Observable<StorageStats> {
     return this.httpPost<StorageStats>(API.admin.storageRecalculate);
+  }
+
+  // --- FIX-4 : visualisation des images stockées ---
+
+  /** Images d'un dossier de stockage (miniatures + plein format), tri date desc, paginées. */
+  public getStorageImages(
+    folder?: string,
+    page: number = 1,
+    pageSize: number = 24
+  ): Observable<PagedResult<StorageImageItem>> {
+    return this.httpGet<PagedResult<StorageImageItem>>(API.admin.storageImages, {
+      folder: folder || undefined,
+      page,
+      pageSize,
+    });
   }
 
   // --- Feature 17 : téléchargement des logs ---
