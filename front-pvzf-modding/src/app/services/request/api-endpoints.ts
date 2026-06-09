@@ -67,7 +67,16 @@ export const API = {
     vote: (id: number) => `/topics/${id}/vote`,
     acceptAnswer: (id: number) => `/topics/${id}/accept-answer`,
     linkTranslation: (id: number) => `/topics/${id}/translations/link`,
+    /** POST (auth) : bascule l'état « enregistré » (bookmark) du sujet. */
+    save: (id: number) => `/topics/${id}/save`,
+    /** POST (auth) : signale le sujet à la modération (motif obligatoire). */
+    report: (id: number) => `/topics/${id}/report`,
     comments: (topicId: number) => `/topics/${topicId}/comments`,
+  },
+
+  /** Modération — file des signalements de sujets (MODDER+, lecture seule paginée). */
+  adminReports: {
+    base: '/admin/reports',
   },
 
   /** Forum — commentaires (mutations hors contexte topic). */
@@ -156,7 +165,17 @@ export const API = {
     role: (email: string) => `/admin/${email}/role`,
     pdp: (email: string) => `/admin/pdp/${email}`,
     userContent: (userId: number) => `/admin/users/${userId}/content`,
+    /** GET (MODDER+) : messages privés envoyés par l'utilisateur, paginés. */
+    userMessages: (userId: number) => `/admin/users/${userId}/messages`,
+    /** GET (MODDER+) : toutes les images uploadées par l'utilisateur, paginées. */
+    userMedia: (userId: number) => `/admin/users/${userId}/media`,
     content: (type: string, id: number) => `/admin/content/${type}/${id}`,
+    /** GET (blob zip) : export des logs système + audit, filtré par période. */
+    logsDownload: '/admin/logs/download',
+    /** GET : statistiques d'occupation de wwwroot (mémoïsées). */
+    storage: '/admin/storage',
+    /** POST : force le recalcul des statistiques de stockage. */
+    storageRecalculate: '/admin/storage/recalculate',
   },
 
   /** Dons / Stripe. */
@@ -185,6 +204,8 @@ export const API = {
     unreadCount: '/messages/unread-count',
     conversation: (id: number) => `/messages/conversations/${id}`,
     read: (id: number) => `/messages/conversations/${id}/read`,
+    /** POST multipart : envoi d'une photo dans une conversation. */
+    images: (conversationId: number) => `/messages/${conversationId}/images`,
   },
 
   /** Internationalisation. */

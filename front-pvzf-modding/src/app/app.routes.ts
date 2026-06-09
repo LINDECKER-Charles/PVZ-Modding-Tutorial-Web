@@ -332,6 +332,19 @@ const localizedRoutes: Routes = [
     }),
   },
   {
+    // Apercu lecture seule d'un module : declare APRES `module/new` (route statique)
+    // et `module/:slug/edit` (plus specifique) pour ne pas les masquer.
+    path: 'tutorial/module/:slug',
+    loadComponent: () =>
+      import('./components/tutorial/module-detail/module-detail').then((m) => m.ModuleDetailComponent),
+    ...seo(
+      `${siteConfig.name} - Module`,
+      'Apercu d un module du cursus PVZ Fusion et de ses mini-cours.',
+      '/tutorial',
+      { changeFrequency: 'weekly', priority: 0.7 },
+    ),
+  },
+  {
     path: 'tutorial/lecon/:slug/edit',
     loadComponent: () =>
       import('./components/tutorial/lesson-editor/lesson-editor').then((m) => m.LessonEditorComponent),
