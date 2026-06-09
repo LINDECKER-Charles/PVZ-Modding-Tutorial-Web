@@ -537,6 +537,75 @@
     .nav-burger {
       display: inline-flex;
     }
+
+    /* Trim the bar height and recover horizontal room: the controls cluster
+       (bells + lang + donate + theme + burger) is dense, so shrink the side
+       padding and let the gap breathe slightly less than desktop. */
+    .nav-container {
+      height: 3.5rem;
+      padding-inline: 0.75rem;
+      gap: 0.5rem;
+    }
+
+    .nav-controls {
+      gap: 0.35rem;
+    }
+
+    .nav-brand {
+      font-size: 1.2rem;
+    }
+  }
+
+  /* Very small phones: prevent the control cluster from overflowing by
+     downsizing every round control to a uniform, still-tappable footprint
+     and tightening brand + gaps further. */
+  @media (max-width: 400px) {
+    .nav-container {
+      padding-inline: 0.6rem;
+      gap: 0.4rem;
+    }
+
+    .nav-controls {
+      gap: 0.25rem;
+    }
+
+    .nav-brand {
+      font-size: 1.05rem;
+      gap: 0.35rem;
+    }
+
+    .nav-brand-logo {
+      height: 1.6rem;
+    }
+
+    .theme-toggle,
+    .nav-burger {
+      width: 2rem;
+      height: 2rem;
+    }
+
+    .donate-icon-btn {
+      width: 1.85rem;
+      height: 1.85rem;
+    }
+  }
+
+  /* Sub-360px (e.g. 320px): last-resort compaction so brand + 6 controls
+     never push past the viewport edge. */
+  @media (max-width: 360px) {
+    .nav-container {
+      padding-inline: 0.5rem;
+      gap: 0.3rem;
+    }
+
+    .nav-controls {
+      gap: 0.15rem;
+    }
+
+    .nav-brand-name,
+    .nav-brand-accent {
+      font-size: 0.95rem;
+    }
   }
 
   @media (min-width: 769px) {
