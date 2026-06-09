@@ -25,6 +25,7 @@ Refonte design (parallèle Phase 1) :  24 → 32 → (25, 26, 27, 28, 29, 30, 31
 Refonte admin (parallèle Phase 1) :  35 → 36   (35 = back analytics ; 36 = front design)
 Modération & signalement        :  33 → 34   (étend 05)
 Corrections                     :  FIX-backlog (FIX-1 critique d'abord)
+Dernier lot avant pré-prod      :  FIX-PREPROD (PP-*, à solder avant 07→10 et les tests)
 ```
 
 > Note d'ordre : **04 (notifications) avant 03 (messagerie)** car la messagerie réutilise le hub SignalR et le centre de notifications. **18** (avatars) suit **02** (Sharp), **16** (photos en MP) suit **03**, **20** (modération MP/images) suit **05**. Les items **15** (palette sticky), **17** (logs admin), **19** (poids wwwroot) sont **indépendants** (front/admin) et peuvent être avancés à tout moment. 06, 07 et 21 sont également indépendants.
@@ -103,6 +104,25 @@ Lot de fixes investigués, traité comme une feature. Détail : [`feature/FIX-ba
 | FIX-3 | Onglets « Questions »+« Messages » & conversations cliquables | front (+back) | moyenne | ☑ |
 | FIX-4 | Stockage : visualiser les images | back+front | moyenne | ☑ |
 | FIX-5 | Ergonomie édition module (slug, brouillons reliés, feedback, lien détail) | front (+back léger) | haute | ☑ |
+
+### Dernier lot avant pré-prod (FIX-PREPROD)
+
+Lot de correctifs **à solder avant de passer en pré-prod** (avant 07→10 et la phase de tests), traité comme une feature. Bloc de tâches détaillé : [`feature/FIX-PREPROD-backlog.md`](./feature/FIX-PREPROD-backlog.md).
+
+| # | Fix | Domaine | Type | État |
+|---|-----|---------|------|------|
+| PP-R1 | Nav bar responsive + revue layout (max breakpoints) | Responsive | front | ☐ |
+| PP-G1 | Langues : interface ≠ filtrage + persistance des filtres (localStorage) | Global | front | ☐ |
+| PP-F1 | Brouillons/Questions : séparation stricte de l'affichage | Forum | front (+back) | ☐ |
+| PP-F2 | Upvote/downvote des commentaires | Forum | back+front | ☐ |
+| PP-T1 | Boutons sans style sur `/tutorial` | Tutoriel | front | ☐ |
+| PP-T2 | Redirection création brouillon → détail module | Tutoriel | front | ☐ |
+| PP-T3 | Modèle de traduction porté par le mini-cours (évolution DB) | Tutoriel | back+front | ☐ |
+| PP-T4 | Bibliothèque de blocs sticky (régression de 15) | Tutoriel | front | ☐ |
+| PP-M1 | Loading à l'envoi d'images en MP | Messagerie | front | ☐ |
+| PP-P1 | PDP manquante (tutoriels + profil public) | Photo de profil | front (+back) | ☐ |
+| PP-S1 | Profil privé : message clair (≠ inexistant) | Interactions | front (+back) | ☐ |
+| PP-S2 | Pseudos cliquables (cards questions + tutoriel) | Interactions | front | ☐ |
 
 ## Comment lancer Claude Code sur un élément
 
