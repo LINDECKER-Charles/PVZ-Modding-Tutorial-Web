@@ -26,5 +26,20 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Admin
         /// Lecture seule.
         /// </summary>
         Task<PagedResult<AdminUserMediaItem>> GetUserMedia(int userId, int page, int pageSize);
+
+        /// <summary>
+        /// Conversations privées auxquelles <paramref name="userId"/> participe (en tant que
+        /// l'un des deux participants), triées par dernière activité décroissante, paginées.
+        /// Lecture seule.
+        /// </summary>
+        Task<PagedResult<AdminUserConversationItem>> GetUserConversations(int userId, int page, int pageSize);
+
+        /// <summary>
+        /// Messages d'une conversation (fil COMPLET : envoyés ET reçus), du plus récent au plus
+        /// ancien, paginés. Retourne null si <paramref name="userId"/> n'est pas participant de
+        /// <paramref name="conversationId"/> (ou conversation inexistante). Lecture seule.
+        /// </summary>
+        Task<PagedResult<AdminConversationMessageItem>?> GetConversationMessages(
+            int userId, int conversationId, int page, int pageSize);
     }
 }

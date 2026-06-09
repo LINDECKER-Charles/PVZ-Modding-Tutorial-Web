@@ -1,3 +1,4 @@
+using BoilerplateJWT.API_Layer.Dtos;
 using BoilerplateJWT.API_Layer.Dtos.Admin;
 using BoilerplateJWT.Domain.Authorization;
 using BoilerplateJWT.Infrastructure.Services.Application.Admin.Storage;
@@ -45,6 +46,26 @@ namespace BoilerplateJWT.API_Layer.Controllers.Admin
                 $"Storage recomputed: {stats.TotalFiles} files, {stats.TotalBytes} bytes");
 
             return Ok(stats);
+        }
+
+        /// <summary>
+        /// Liste paginée des images servies statiquement sous un sous-dossier de <c>wwwroot</c>
+        /// (visualisation, feature FIX-4). Tri par date de modification décroissante.
+        /// Anti-path-traversal côté service : un <paramref name="folder"/> sortant de
+        /// <c>wwwroot</c> renvoie 400. Les médias de message (gatés) sont exclus.
+        /// </summary>
+        [HttpGet("images")]
+        public async Task<IActionResult> Images(
+            [FromQuery] string? folder = null,
+            [FromQuery] int page = 1,
+            [FromQuery] int pageSize = 24,
+            CancellationToken ct = default)
+        {
+            PagedResult<StorageImageItem>? result = await _storage.ListImagesAsync(folder, page, pageSize, ct);
+            if (result == null)
+                return BadRequest(new { message = "Dossier invalide." });
+
+            return Ok(result);
         }
     }
 }

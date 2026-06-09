@@ -22,4 +22,15 @@ namespace BoilerplateJWT.API_Layer.Dtos.Admin
 
     /// <summary>Un fichier du top N, chemin relatif à <c>wwwroot</c>.</summary>
     public record StorageFileStat(string Path, long Bytes);
+
+    /// <summary>
+    /// Un fichier image énuméré sous <c>wwwroot</c> pour la visualisation admin (feature FIX-4).
+    /// <c>RelativePath</c> est relatif à <c>wwwroot</c> (jamais le chemin absolu serveur) ;
+    /// <c>Url</c> est le chemin web servi statiquement (slashes normalisés, ex. <c>/uploads/...</c>).
+    /// </summary>
+    public record StorageImageItem(
+        string RelativePath,
+        string Url,
+        long Bytes,
+        DateTime LastModifiedUtc);
 }

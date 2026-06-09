@@ -23,6 +23,7 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Admin
     {
         private const int DefaultPageSize = 20;
         private const int MaxPageSize = 100;
+        private const int PreviewLength = 140;
         private const string MessageMediaRootFolder = "uploads/messages";
 
         private readonly AppDbContext _context;
@@ -115,6 +116,114 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Admin
                 .ToList();
 
             return new PagedResult<AdminUserMediaItem>(items, total, pageSize, offset);
+        }
+
+        public async Task<PagedResult<AdminUserConversationItem>> GetUserConversations(int userId, int page, int pageSize)
+        {
+            (page, pageSize) = Normalize(page, pageSize);
+            int offset = (page - 1) * pageSize;
+
+            IQueryable<Conversation> query = _context.Conversations
+                .AsNoTracking()
+                .Where(c => c.ParticipantAId == userId || c.ParticipantBId == userId);
+
+            int total = await query.CountAsync();
+
+            // Projection bornée + tri par dernière activité (UpdatedAt) : aperçu du dernier message
+            // résolu en mémoire pour distinguer texte/image (l'image n'a pas de corps exploitable).
+            var rows = await query
+                .OrderByDescending(c => c.UpdatedAt)
+                .ThenByDescending(c => c.Id)
+                .Skip(offset)
+                .Take(pageSize)
+                .Select(c => new
+                {
+                    c.Id,
+                    OtherId = c.ParticipantAId == userId ? c.ParticipantBId : c.ParticipantAId,
+                    OtherUsername = c.ParticipantAId == userId ? c.ParticipantB.Username : c.ParticipantA.Username,
+                    OtherSlug = c.ParticipantAId == userId ? c.ParticipantB.Slug : c.ParticipantA.Slug,
+                    MessageCount = c.Messages.Count,
+                    Last = c.Messages
+                        .OrderByDescending(m => m.CreatedAt)
+                        .ThenByDescending(m => m.Id)
+                        .Select(m => new { m.Type, m.Body, m.CreatedAt })
+                        .FirstOrDefault()
+                })
+                .ToListAsync();
+
+            List<AdminUserConversationItem> items = rows
+                .Select(r => new AdminUserConversationItem(
+                    r.Id,
+                    r.OtherId,
+                    r.OtherUsername,
+                    r.OtherSlug,
+                    r.Last == null
+                        ? null
+                        : r.Last.Type == MessageType.Image ? null : Preview(r.Last.Body),
+                    r.Last?.CreatedAt,
+                    r.MessageCount))
+                .ToList();
+
+            return new PagedResult<AdminUserConversationItem>(items, total, pageSize, offset);
+        }
+
+        public async Task<PagedResult<AdminConversationMessageItem>?> GetConversationMessages(
+            int userId, int conversationId, int page, int pageSize)
+        {
+            (page, pageSize) = Normalize(page, pageSize);
+            int offset = (page - 1) * pageSize;
+
+            // L'utilisateur inspecté DOIT être participant : sinon on ne révèle rien (null -> 404).
+            bool participates = await _context.Conversations
+                .AsNoTracking()
+                .AnyAsync(c => c.Id == conversationId
+                    && (c.ParticipantAId == userId || c.ParticipantBId == userId));
+            if (!participates)
+                return null;
+
+            IQueryable<Message> query = _context.Messages
+                .AsNoTracking()
+                .Where(m => m.ConversationId == conversationId);
+
+            int total = await query.CountAsync();
+
+            // Fil COMPLET (envoyés ET reçus), du plus récent au plus ancien. Projection en deux
+            // temps : raw SQL puis mapping mémoire (URL média -> endpoint gaté, non traduisible EF).
+            var rows = await query
+                .OrderByDescending(m => m.CreatedAt)
+                .ThenByDescending(m => m.Id)
+                .Skip(offset)
+                .Take(pageSize)
+                .Select(m => new
+                {
+                    m.Id,
+                    m.SenderId,
+                    SenderUsername = m.Sender.Username,
+                    SenderSlug = m.Sender.Slug,
+                    m.Type,
+                    m.Body,
+                    m.ImageUrl,
+                    m.Srcset,
+                    m.CreatedAt,
+                    m.ReadAt
+                })
+                .ToListAsync();
+
+            List<AdminConversationMessageItem> items = rows
+                .Select(m => new AdminConversationMessageItem(
+                    m.Id,
+                    m.SenderId,
+                    m.SenderUsername,
+                    m.SenderSlug,
+                    TypeToken(m.Type),
+                    m.Body,
+                    MessageMediaUrl(m.ImageUrl),
+                    RewriteMessageSrcset(m.Srcset),
+                    m.CreatedAt,
+                    m.ReadAt))
+                .ToList();
+
+            return new PagedResult<AdminConversationMessageItem>(items, total, pageSize, offset);
         }
 
         // ------------------------- collecte média par source -------------------------
@@ -298,6 +407,9 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Admin
 
         private static string TypeToken(MessageType type) =>
             type == MessageType.Image ? "image" : "text";
+
+        private static string Preview(string body) =>
+            body.Length <= PreviewLength ? body : body[..PreviewLength] + "…";
 
         private static (int page, int pageSize) Normalize(int page, int pageSize)
         {

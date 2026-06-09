@@ -51,4 +51,37 @@ namespace BoilerplateJWT.API_Layer.Dtos.Admin
         DateTime CreatedAt,
         string? ResourceLink,
         string? Context);
+
+    /// <summary>
+    /// Conversation privée à laquelle un utilisateur inspecté participe, vue modération
+    /// (lecture seule, RGPD). Décrit l'interlocuteur (l'autre participant) et un aperçu du
+    /// dernier message. <c>LastMessageBody</c> est tronqué pour la liste ; le détail complet
+    /// passe par l'endpoint messages de la conversation.
+    /// </summary>
+    public record AdminUserConversationItem(
+        int ConversationId,
+        int OtherParticipantId,
+        string? OtherParticipantUsername,
+        string? OtherParticipantSlug,
+        string? LastMessageBody,
+        DateTime? LastMessageAt,
+        int MessageCount);
+
+    /// <summary>
+    /// Message d'une conversation inspectée, vue modération (lecture seule). Inclut les
+    /// messages ENVOYÉS ET REÇUS (tout le fil), avec l'expéditeur pour distinguer les sens.
+    /// Pour un message image, <c>Body</c> est vide et <c>ImageUrl</c>/<c>Srcset</c> pointent
+    /// l'endpoint média gaté (jamais une URL statique exploitable).
+    /// </summary>
+    public record AdminConversationMessageItem(
+        int Id,
+        int SenderId,
+        string? SenderUsername,
+        string? SenderSlug,
+        string Type,
+        string Body,
+        string? ImageUrl,
+        string? Srcset,
+        DateTime CreatedAt,
+        DateTime? ReadAt);
 }

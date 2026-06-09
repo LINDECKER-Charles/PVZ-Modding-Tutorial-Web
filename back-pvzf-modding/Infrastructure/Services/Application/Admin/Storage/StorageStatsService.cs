@@ -1,3 +1,4 @@
+using BoilerplateJWT.API_Layer.Dtos;
 using BoilerplateJWT.API_Layer.Dtos.Admin;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.Caching.Memory;
@@ -15,6 +16,17 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Admin.Storage
         private const string CacheKey = "admin:storage-stats";
         private static readonly TimeSpan CacheTtl = TimeSpan.FromMinutes(10);
         private const int TopFilesCount = 20;
+        private const int DefaultPageSize = 24;
+        private const int MaxPageSize = 100;
+
+        private static readonly HashSet<string> ImageExtensions =
+            new(StringComparer.OrdinalIgnoreCase) { ".png", ".jpg", ".jpeg", ".webp", ".gif" };
+
+        // Médias de message : stockés sous wwwroot mais NON servis statiquement (accès via l'endpoint
+        // gaté GET /api/messages/media/...). On les exclut de la visualisation : leurs URL statiques
+        // ne sont pas exploitables, et ils relèvent de la modération MP (panneau dédié, gaté).
+        private static readonly string MessageMediaPrefix =
+            "uploads/messages".Replace('/', Path.DirectorySeparatorChar);
 
         private readonly string _root;
         private readonly IMemoryCache _cache;
@@ -37,6 +49,94 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Admin.Storage
 
         public Task<StorageStats> RecalculateAsync(CancellationToken ct = default) =>
             ComputeAndCacheAsync(ct);
+
+        public Task<PagedResult<StorageImageItem>?> ListImagesAsync(
+            string? folder, int page, int pageSize, CancellationToken ct = default)
+        {
+            page = page < 1 ? 1 : page;
+            pageSize = pageSize <= 0 ? DefaultPageSize : Math.Min(pageSize, MaxPageSize);
+
+            // Anti-path-traversal : on refuse tout chemin enraciné ou contenant ".." AVANT résolution,
+            // puis on vérifie que le dossier résolu reste STRICTEMENT sous wwwroot (comparaison avec
+            // séparateur de fin pour écarter les préfixes partiels du type "wwwrootX").
+            string relativeFolder = (folder ?? string.Empty).Replace('\\', '/').Trim().Trim('/');
+            if (relativeFolder.Length > 0
+                && (Path.IsPathRooted(relativeFolder)
+                    || relativeFolder.Split('/').Any(seg => seg == "..")))
+            {
+                return Task.FromResult<PagedResult<StorageImageItem>?>(null);
+            }
+
+            string rootFull = Path.GetFullPath(_root);
+            string rootWithSep = EnsureTrailingSeparator(rootFull);
+
+            string targetFull = relativeFolder.Length == 0
+                ? rootFull
+                : Path.GetFullPath(Path.Combine(rootFull, relativeFolder.Replace('/', Path.DirectorySeparatorChar)));
+
+            // Le dossier ciblé doit être wwwroot lui-même ou un descendant strict.
+            if (!string.Equals(targetFull, rootFull, StringComparison.OrdinalIgnoreCase)
+                && !targetFull.StartsWith(rootWithSep, StringComparison.OrdinalIgnoreCase))
+            {
+                return Task.FromResult<PagedResult<StorageImageItem>?>(null);
+            }
+
+            return Task.Run(() => EnumerateImages(rootFull, rootWithSep, targetFull, page, pageSize, ct), ct);
+        }
+
+        private PagedResult<StorageImageItem>? EnumerateImages(
+            string rootFull, string rootWithSep, string targetFull, int page, int pageSize, CancellationToken ct)
+        {
+            if (!Directory.Exists(targetFull))
+                return new PagedResult<StorageImageItem>(Array.Empty<StorageImageItem>(), 0, pageSize, (page - 1) * pageSize);
+
+            var options = new EnumerationOptions
+            {
+                RecurseSubdirectories = true,
+                IgnoreInaccessible = true,
+                AttributesToSkip = FileAttributes.ReparsePoint
+            };
+
+            var all = new List<StorageImageItem>();
+            foreach (string path in Directory.EnumerateFiles(targetFull, "*", options))
+            {
+                ct.ThrowIfCancellationRequested();
+
+                if (!ImageExtensions.Contains(Path.GetExtension(path)))
+                    continue;
+
+                string relativeOs = Path.GetRelativePath(rootFull, path);
+                // Exclut les médias de message (non servis statiquement -> URL inexploitable).
+                if (relativeOs.StartsWith(MessageMediaPrefix, StringComparison.OrdinalIgnoreCase))
+                    continue;
+
+                FileInfo info;
+                try { info = new FileInfo(path); }
+                catch (IOException) { continue; }
+                catch (UnauthorizedAccessException) { continue; }
+
+                string relativeWeb = relativeOs.Replace('\\', '/');
+                all.Add(new StorageImageItem(
+                    relativeWeb,
+                    "/" + relativeWeb,
+                    info.Length,
+                    info.LastWriteTimeUtc));
+            }
+
+            int total = all.Count;
+            int offset = (page - 1) * pageSize;
+
+            List<StorageImageItem> items = all
+                .OrderByDescending(i => i.LastModifiedUtc)
+                .Skip(offset)
+                .Take(pageSize)
+                .ToList();
+
+            return new PagedResult<StorageImageItem>(items, total, pageSize, offset);
+        }
+
+        private static string EnsureTrailingSeparator(string path) =>
+            path.EndsWith(Path.DirectorySeparatorChar) ? path : path + Path.DirectorySeparatorChar;
 
         private async Task<StorageStats> ComputeAndCacheAsync(CancellationToken ct)
         {
