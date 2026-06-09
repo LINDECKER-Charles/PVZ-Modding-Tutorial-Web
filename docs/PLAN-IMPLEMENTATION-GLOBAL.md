@@ -4,6 +4,7 @@ Ce document est l'**orchestrateur** des fonctionnalités à livrer après le ref
 
 - Diagramme de dépendances et ordre : [`diagramme-dependances.md`](./diagramme-dependances.md)
 - Fiche détaillée par élément : [`feature/`](./feature/)
+- Recette manuelle (toutes features + transverses) : [`CHECKLIST-TESTS-MANUELS.md`](./CHECKLIST-TESTS-MANUELS.md)
 
 ## Contexte technique (rappel)
 
