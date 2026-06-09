@@ -10,7 +10,7 @@
     overflow: hidden;
   }
 
-  /* --- Onglets (mobile) --- */
+  /* --- Onglets « Écrire / Aperçu » (toutes largeurs) --- */
   .md-tabs {
     display: flex;
     gap: 0.25rem;
@@ -44,7 +44,7 @@
     outline-offset: 2px;
   }
 
-  /* --- Disposition --- */
+  /* --- Disposition : un seul panneau actif à la fois (toggle) --- */
   .md-split {
     display: block;
   }
@@ -95,6 +95,7 @@
   /* --- Textarea --- */
   .md-textarea {
     width: 100%;
+    flex: 1 1 auto;
     border: 0;
     padding: 0.85rem;
     background: var(--surface-1);
@@ -173,13 +174,15 @@
 
   /* --- Aperçu --- */
   .md-panel-preview {
-    padding: 0.75rem;
+    background: var(--surface-2, var(--surface-1));
     border-top: 1px solid var(--border);
   }
 
   .md-panel-label {
     display: block;
-    margin-bottom: 0.4rem;
+    padding: 0.5rem 0.85rem;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface-2);
     font-size: 0.78rem;
     font-weight: 700;
     text-transform: uppercase;
@@ -188,34 +191,25 @@
   }
 
   .md-preview {
-    min-height: 6rem;
+    flex: 1 1 auto;
+    /* Aligne la hauteur de l'aperçu sur la zone de saisie pour éviter le saut de
+       layout au basculement Écrire ↔ Aperçu. */
+    min-height: 16rem;
+    max-height: 32rem;
+    overflow-y: auto;
+    padding: 0.85rem;
+  }
+
+  /* Resserre le rythme vertical de .markdown-body dans l'aperçu (pas de marge
+     haute parasite sur le 1er bloc). */
+  .md-preview > div > :first-child {
+    margin-top: 0;
   }
 
   .md-preview-empty {
+    margin: 0;
     color: var(--ink-muted, var(--ink));
     font-style: italic;
-  }
-
-  /* --- Côte-à-côte ≥ 48rem --- */
-  @media (min-width: 48rem) {
-    .md-tabs {
-      display: none;
-    }
-
-    .md-split {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-    }
-
-    /* On force l'affichage des deux panneaux quel que soit le `mode()`. */
-    .md-panel[hidden] {
-      display: flex;
-    }
-
-    .md-panel-preview {
-      border-top: 0;
-      border-left: 1px solid var(--border);
-    }
   }
 
   @media (prefers-reduced-motion: reduce) {
