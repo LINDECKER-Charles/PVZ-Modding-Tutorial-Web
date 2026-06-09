@@ -25,11 +25,12 @@ import { TranslationSwitcherComponent } from '../../shared/translation-switcher/
 import { ModerationModalComponent } from '../../shared/moderation-modal/moderation-modal';
 import { LocLinkPipe } from '../../../pipes/loc-link.pipe';
 import { LanguageService } from '../../../services/core/language';
+import { AvatarComponent } from '../../shared/avatar/avatar.component';
 
 @Component({
   selector: 'app-topic-detail',
   standalone: true,
-  imports: [RouterLink, DatePipe, ReactionBarComponent, CommentThreadComponent, TranslateModule, TranslationSwitcherComponent, ModerationModalComponent,  LocLinkPipe],
+  imports: [RouterLink, DatePipe, ReactionBarComponent, CommentThreadComponent, TranslateModule, TranslationSwitcherComponent, ModerationModalComponent, LocLinkPipe, AvatarComponent],
   templateUrl: './topic-detail.html',
   styleUrl: './topic-detail.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

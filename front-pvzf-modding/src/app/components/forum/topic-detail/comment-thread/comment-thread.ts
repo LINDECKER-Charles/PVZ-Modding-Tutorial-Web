@@ -33,11 +33,12 @@ import { ImageUploadComponent } from '../../../shared/image-upload/image-upload'
 import { ModerationModalComponent } from '../../../shared/moderation-modal/moderation-modal';
 import { UploadedImage } from '../../../../services/request/forum/forum-media.service';
 import { LocLinkPipe } from '../../../../pipes/loc-link.pipe';
+import { AvatarComponent } from '../../../shared/avatar/avatar.component';
 
 @Component({
   selector: 'app-comment-thread',
   standalone: true,
-  imports: [FormsModule, RouterLink, ReactionBarComponent, ImageUploadComponent, ModerationModalComponent, NgTemplateOutlet, DatePipe, TranslateModule,  LocLinkPipe],
+  imports: [FormsModule, RouterLink, ReactionBarComponent, ImageUploadComponent, ModerationModalComponent, NgTemplateOutlet, DatePipe, TranslateModule, LocLinkPipe, AvatarComponent],
   templateUrl: './comment-thread.html',
   styleUrl: './comment-thread.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

@@ -111,9 +111,7 @@
           <div class="friend-list-main">
             @for (friend of friends(); track friend.slug) {
               <article class="friend-row">
-                <span class="avatar-initial" aria-hidden="true">
-                  {{ getDisplayName(friend).charAt(0).toUpperCase() }}
-                </span>
+                <app-avatar [slug]="friend.slug" [username]="getDisplayName(friend)" [size]="40" />
                 <div class="friend-row-left">
                   <div class="friend-row-heading">
                     <a class="username" [routerLink]="(['/profil', friend.slug]) | locLink">{{ getDisplayName(friend) }}</a>
@@ -177,9 +175,11 @@
             @for (request of receivedRequests(); track request.requestSenderId + '-' + request.requestGetterId) {
               @if (request.isAccepted != true) {
                 <article class="sidebar-item">
-                  <span class="avatar-initial avatar-initial-sm" aria-hidden="true">
-                    {{ getDisplayName(request.requestSender).charAt(0).toUpperCase() }}
-                  </span>
+                  <app-avatar
+                    [slug]="request.requestSender?.slug"
+                    [username]="getDisplayName(request.requestSender)"
+                    [size]="32"
+                  />
                   <div class="user-text">
                     <div class="friend-row-heading">
                       <span class="username">{{ getDisplayName(request.requestSender) }}</span>
@@ -236,9 +236,11 @@
             @for (request of sentRequests(); track request.requestSenderId + '-' + request.requestGetterId) {
               @if (request.isAccepted != true) {
                 <article class="sidebar-item">
-                  <span class="avatar-initial avatar-initial-sm" aria-hidden="true">
-                    {{ getDisplayName(request.requestGetter).charAt(0).toUpperCase() }}
-                  </span>
+                  <app-avatar
+                    [slug]="request.requestGetter?.slug"
+                    [username]="getDisplayName(request.requestGetter)"
+                    [size]="32"
+                  />
                   <div class="user-text">
                     <div class="friend-row-heading">
                       <span class="username">{{ getDisplayName(request.requestGetter) }}</span>

@@ -72,9 +72,7 @@
 
       <div class="topic-meta">
         <a class="author-link" [routerLink]="(['/profil', t.author.slug]) | locLink">
-          <span class="avatar-initial" aria-hidden="true">
-            {{ displayName(t.author).charAt(0).toUpperCase() }}
-          </span>
+          <app-avatar [slug]="t.author.slug" [username]="displayName(t.author)" [size]="32" />
           <span class="author-name">{{ displayName(t.author) }}</span>
         </a>
         @if (t.categoryName) {

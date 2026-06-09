@@ -11,12 +11,13 @@ import { Router, RouterLink } from '@angular/router';
 import { LanguageService } from '../../../services/core/language';
 import { SupporterBadgeComponent } from '../../shared/supporter-badge/supporter-badge.component';
 import { LocLinkPipe } from '../../../pipes/loc-link.pipe';
+import { AvatarComponent } from '../../shared/avatar/avatar.component';
 
 
 @Component({
   selector: 'app-friend-list',
   standalone: true,
-  imports: [RevealDirective, RouterLink, SupporterBadgeComponent, TranslateModule,  LocLinkPipe],
+  imports: [RevealDirective, RouterLink, SupporterBadgeComponent, TranslateModule, LocLinkPipe, AvatarComponent],
   templateUrl: './friend-list.html',
   styleUrl: './friend-list.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
