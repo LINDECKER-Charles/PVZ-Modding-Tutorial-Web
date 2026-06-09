@@ -14,7 +14,7 @@ import { DonationService } from '../../../services/request/payment/donation.serv
 import { UserModel } from '../../../models/user/user.model';
 
 function userModel(over: Partial<UserModel> = {}): UserModel {
-  return { id: 1, email: 'a@b.com', slug: 'duck', username: 'Ducky' } as UserModel;
+  return { id: 1, email: 'a@b.com', slug: 'duck', username: 'Ducky', ...over } as UserModel;
 }
 
 describe('ProfilComponent', () => {
