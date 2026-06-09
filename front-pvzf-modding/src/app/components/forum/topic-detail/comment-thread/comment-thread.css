@@ -36,6 +36,94 @@
     font-weight: 700;
   }
 
+  .thread-icon {
+    width: 1.6rem;
+    height: 1.6rem;
+    object-fit: contain;
+    flex-shrink: 0;
+  }
+
+  /* ---- Sort segment (Top / Newest) ---- */
+  .sort-segment {
+    display: inline-flex;
+    margin-left: auto;
+    padding: 0.2rem;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-pill);
+    background: var(--surface-1);
+    gap: 0.2rem;
+  }
+
+  .sort-btn {
+    min-height: 30px;
+    padding: 0.25rem 0.8rem;
+    border: none;
+    border-radius: var(--radius-pill);
+    background: transparent;
+    color: var(--ink-muted);
+    font-size: 0.8rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition:
+      background-color var(--duration-base) var(--ease-out),
+      color var(--duration-base) var(--ease-out);
+  }
+
+  .sort-btn:hover {
+    color: var(--ink-strong);
+  }
+
+  .sort-btn.is-active {
+    background: var(--gradient-accent);
+    color: var(--ink-inverse);
+    box-shadow: var(--shadow-xs);
+  }
+
+  .sort-btn:focus-visible {
+    outline: 2px solid var(--accent-strong);
+    outline-offset: 2px;
+  }
+
+  /* ---- Locked banner ---- */
+  .locked-banner {
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+    padding: 1rem 1.25rem;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-lg);
+    background: var(--surface-1);
+    box-shadow: var(--shadow-xs);
+  }
+
+  .locked-banner-icon {
+    width: 2.75rem;
+    height: 2.75rem;
+    object-fit: contain;
+    flex-shrink: 0;
+  }
+
+  .locked-banner-text {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    min-width: 0;
+  }
+
+  .locked-banner-title {
+    margin: 0;
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: var(--ink-strong);
+  }
+
+  .locked-banner-desc {
+    margin: 0;
+    font-size: 0.88rem;
+    color: var(--ink-muted);
+    line-height: 1.45;
+  }
+
   .thread-loading {
     display: inline-flex;
     align-items: center;
@@ -229,11 +317,44 @@
     border-top: 1px solid var(--divider);
   }
 
+  .composer-card {
+    padding: 1.1rem 1.25rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    background: var(--surface-2);
+    box-shadow: var(--shadow-xs);
+  }
+
   .composer-title {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
     margin: 0;
     font-size: 1rem;
     font-weight: 700;
     color: var(--ink-strong);
+  }
+
+  .composer-icon {
+    width: 1.35rem;
+    height: 1.35rem;
+    object-fit: contain;
+    flex-shrink: 0;
+  }
+
+  .composer-actions {
+    justify-content: flex-start;
+  }
+
+  .composer-kicker {
+    flex: 1 1 auto;
+    min-width: 0;
+    font-size: 0.78rem;
+    color: var(--ink-muted);
+  }
+
+  .composer-submit {
+    margin-left: auto;
   }
 
   .comment-textarea {
@@ -414,6 +535,25 @@
     .reply-list,
     .reply-form {
       padding-left: 0.75rem;
+    }
+
+    .thread-header {
+      flex-wrap: wrap;
+    }
+
+    .sort-segment {
+      margin-left: 0;
+      width: 100%;
+      justify-content: center;
+    }
+
+    .composer-kicker {
+      order: 3;
+      flex-basis: 100%;
+    }
+
+    .composer-submit {
+      margin-left: 0;
     }
   }
 }

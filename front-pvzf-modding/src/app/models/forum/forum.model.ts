@@ -51,6 +51,22 @@ export interface TopicListItem {
   language: string;
   /** Score net des votes (upvotes - downvotes). */
   score: number;
+  /**
+   * Nombre de consultations du sujet. Optionnel : exposé sur `TopicDetail`,
+   * pas encore garanti par l'API de liste — masquer le compteur si absent.
+   */
+  viewCount?: number | null;
+  /**
+   * Vote de l'utilisateur courant sur ce sujet (+1, -1, ou null s'il n'a pas voté).
+   * Optionnel tant que l'API de liste ne le projette pas : sans lui, l'upvote
+   * inline reste affiché mais en lecture seule (pas d'état « mine »).
+   */
+  myVote?: VoteValue | null;
+  /**
+   * Sujet « chaud » (forte activité récente). Optionnel : tant que le back ne
+   * calcule pas `isHot` sur la liste, le badge Hot reste masqué.
+   */
+  isHot?: boolean | null;
 }
 
 /** Valeur d'un vote : +1 (up), -1 (down), ou null (aucun vote de l'utilisateur). */
@@ -94,7 +110,21 @@ export interface TopicDetail {
   isHidden?: boolean;
   /** Motif de masquage (renseigné si `isHidden`). */
   hiddenReason?: string | null;
+  /**
+   * Sujet enregistré (bookmark) par l'utilisateur courant.
+   * Optionnel tant que l'endpoint favori n'est pas livré : sans lui, le bouton
+   * « Save » reste masqué (UI dégradée proprement).
+   */
+  isSaved?: boolean | null;
+  /**
+   * Sujet « chaud » (forte activité récente). Optionnel : badge Hot masqué tant
+   * que le back ne le projette pas.
+   */
+  isHot?: boolean | null;
 }
+
+/** Critère de tri des fils de commentaires (bindé par nom, insensible à la casse). */
+export type CommentSort = 'Top' | 'Newest';
 
 export interface CommentDto {
   id: number;

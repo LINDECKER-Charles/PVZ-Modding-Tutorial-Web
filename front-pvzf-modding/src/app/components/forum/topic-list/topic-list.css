@@ -6,83 +6,19 @@
   ===================================================== */
   .topic-shell {
     width: 100%;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* Conteneur centre du contenu sous le hero pleine largeur (PageHead). */
+  .topic-body {
+    width: 100%;
     max-width: 1024px;
     margin: 0 auto;
     display: flex;
     flex-direction: column;
     gap: 1.25rem;
-    padding: clamp(1rem, 2vw, 2rem);
-  }
-
-  /* =====================================================
-     Hero
-  ===================================================== */
-  .topic-hero {
-    position: relative;
-    overflow: hidden;
-    display: flex;
-    flex-direction: column;
-    gap: 1rem;
-    padding: clamp(1.25rem, 2.5vw, 2rem);
-    border: 1px solid var(--border);
-    border-radius: var(--radius-xl);
-    background: var(--gradient-panel);
-    box-shadow: var(--shadow-sm);
-  }
-
-  @media (min-width: 768px) {
-    .topic-hero {
-      flex-direction: row;
-      align-items: flex-end;
-      justify-content: space-between;
-    }
-  }
-
-  .topic-hero::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    background:
-      radial-gradient(circle at 0% 0%, var(--accent-soft), transparent 40%),
-      radial-gradient(circle at 100% 100%, var(--secondary-soft), transparent 35%);
-    opacity: 0.6;
-  }
-
-  .topic-hero > * {
-    position: relative;
-    z-index: 1;
-  }
-
-  .hero-copy {
-    display: flex;
-    flex-direction: column;
-    gap: 0.4rem;
-    max-width: 42rem;
-  }
-
-  .eyebrow {
-    margin: 0;
-    font-size: 0.7rem;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.16em;
-    color: var(--accent);
-  }
-
-  .hero-title {
-    margin: 0;
-    font-family: var(--font-head);
-    font-size: clamp(1.75rem, 3vw, 2.5rem);
-    font-weight: 700;
-    line-height: 1.1;
-    color: var(--ink-strong);
-  }
-
-  .hero-lead {
-    margin: 0;
-    font-size: 0.95rem;
-    color: var(--ink);
+    padding: clamp(1.25rem, 2.5vw, 2rem) clamp(1rem, 2vw, 2rem) clamp(2rem, 4vw, 3rem);
   }
 
   /* =====================================================
@@ -226,7 +162,7 @@
   .topic-input {
     width: 100%;
     min-height: 44px;
-    padding: 0.7rem 0.9rem 0.7rem 2.4rem;
+    padding: 0.7rem 2.4rem 0.7rem 2.4rem;
     border-radius: var(--radius-md);
     border: 1px solid var(--border-strong);
     background: var(--surface-1);
@@ -249,6 +185,39 @@
   .topic-input:focus {
     border-color: var(--accent-strong);
     box-shadow: 0 0 0 3px var(--accent-soft);
+  }
+
+  /* Bouton ✕ d'effacement de la recherche (apparait quand un terme est saisi). */
+  .search-clear {
+    position: absolute;
+    right: 0.55rem;
+    top: 50%;
+    transform: translateY(-50%);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.5rem;
+    height: 1.5rem;
+    border: none;
+    border-radius: var(--radius-pill);
+    background: var(--muted);
+    color: var(--ink-muted);
+    font-size: 1.05rem;
+    line-height: 1;
+    cursor: pointer;
+    transition:
+      background var(--duration-fast) var(--ease-out),
+      color var(--duration-fast) var(--ease-out);
+  }
+
+  .search-clear:hover {
+    background: var(--surface-sunk);
+    color: var(--ink-strong);
+  }
+
+  .search-clear:focus-visible {
+    outline: 2px solid var(--accent-strong);
+    outline-offset: 2px;
   }
 
   .select-field {
@@ -526,118 +495,12 @@
   }
 
   /* =====================================================
-     Empty / error states
-  ===================================================== */
-  .empty-state {
-    padding: 2.5rem 1rem;
-    text-align: center;
-    border: 1px dashed var(--border-strong);
-    border-radius: var(--radius-md);
-    background: var(--surface-1);
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 0.5rem;
-  }
-
-  .empty-mascot {
-    width: clamp(72px, 12vw, 104px);
-    height: auto;
-    margin-bottom: 0.35rem;
-    image-rendering: auto;
-    filter: drop-shadow(0 4px 10px var(--accent-soft));
-  }
-
-  .empty-title {
-    margin: 0;
-    font-size: 1.05rem;
-    font-weight: 700;
-    color: var(--ink-strong);
-  }
-
-  .empty-hint {
-    margin: 0;
-    font-size: 0.9rem;
-    color: var(--ink-muted);
-  }
-
-  /* =====================================================
-     Pagination
-  ===================================================== */
-  .topic-pagination {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 1rem;
-    padding-top: 0.5rem;
-  }
-
-  .page-btn {
-    min-height: 40px;
-    padding: 0.6rem 1rem;
-    border-radius: var(--radius-md);
-    border: 1px solid var(--border-strong);
-    background: var(--surface-2);
-    color: var(--ink-strong);
-    font-size: 0.88rem;
-    font-weight: 600;
-    cursor: pointer;
-    transition:
-      border-color var(--duration-base) var(--ease-out),
-      transform var(--duration-base) var(--ease-out),
-      opacity var(--duration-base) var(--ease-out);
-  }
-
-  .page-btn:hover:not(:disabled) {
-    transform: translateY(-1px);
-    border-color: var(--accent-strong);
-  }
-
-  .page-btn:focus-visible {
-    outline: 2px solid var(--accent-strong);
-    outline-offset: 2px;
-  }
-
-  .page-btn:disabled {
-    opacity: 0.45;
-    cursor: not-allowed;
-  }
-
-  .page-status {
-    font-size: 0.85rem;
-    font-weight: 600;
-    color: var(--ink-muted);
-    font-variant-numeric: tabular-nums;
-  }
-
-  /* =====================================================
-     Skeletons
+     Skeletons (cartes — composant partage app-skeleton-card)
   ===================================================== */
   .topic-skeleton-list {
     display: flex;
     flex-direction: column;
     gap: 0.75rem;
-  }
-
-  .topic-shell .skeleton {
-    position: relative;
-    overflow: hidden;
-    border-radius: var(--radius-md);
-    background: var(--surface-1);
-    border: 1px solid var(--border);
-  }
-
-  .topic-shell .skeleton::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    transform: translateX(-100%);
-    background: linear-gradient(to right, transparent, var(--accent-soft), transparent);
-    animation: shimmer 1.5s infinite;
-  }
-
-  .skeleton-row {
-    height: 5.5rem;
   }
 
   /* =====================================================
@@ -649,12 +512,6 @@
     }
   }
 
-  @keyframes shimmer {
-    100% {
-      transform: translateX(100%);
-    }
-  }
-
   @keyframes spin {
     to {
       transform: rotate(360deg);
@@ -662,7 +519,6 @@
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .topic-shell .skeleton::after,
     .topic-list.is-refreshing::after,
     .spinner {
       animation: none;

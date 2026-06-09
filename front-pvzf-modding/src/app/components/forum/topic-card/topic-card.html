@@ -1,67 +1,113 @@
-<article class="topic-row" [class.is-pinned]="topic.isPinned">
-  <div class="topic-row-main">
-    <div class="topic-row-heading">
-      @if (topic.isPinned) {
-        <span class="status-icon status-pinned" [title]="'forum.pinned' | translate" [attr.aria-label]="'forum.pinned' | translate">
-          <img src="assets/pvzf/ruban.png" alt="" aria-hidden="true" width="16" height="16" />
-        </span>
-      }
-      @if (topic.isResolved) {
-        <span class="status-icon status-resolved" [title]="'forum.resolved' | translate" [attr.aria-label]="'forum.resolved' | translate">
-          <img src="assets/pvzf/check.png" alt="" aria-hidden="true" width="14" height="14" />
-        </span>
-      }
-      <span
-        class="type-badge"
-        [class.type-badge-question]="topic.type === 'question'"
-        [class.type-badge-tutorial]="topic.type === 'tutorial'"
-      >
-        {{ 'forum.types.' + topic.type | translate }}
+<article
+  class="topic-card"
+  [class.is-pinned]="topic.isPinned"
+  [class.is-locked]="topic.isLocked"
+  [class.is-resolved]="topic.isResolved"
+  [class.is-hot]="isHot()"
+>
+  <div class="tc-top">
+    <span
+      class="type-pill"
+      [class.type-pill-question]="topic.type === 'question'"
+      [class.type-pill-tutorial]="topic.type === 'tutorial'"
+    >
+      {{ 'forum.types.' + topic.type | translate }}
+    </span>
+
+    @if (topic.isPinned) {
+      <span class="state-badge state-pinned" [title]="'forum.pinned' | translate">
+        <img src="assets/pvzf/ruban.png" alt="" aria-hidden="true" width="14" height="14" />
+        {{ 'forum.pinned' | translate }}
       </span>
-      <a class="topic-title" [routerLink]="(['/forum', topic.slug]) | locLink">{{ topic.title }}</a>
-    </div>
-
-    @if (topic.excerpt) {
-      <p class="topic-excerpt">{{ topic.excerpt }}</p>
     }
+    @if (topic.isLocked) {
+      <span class="state-badge state-locked" [title]="'forum.locked' | translate">
+        <img src="assets/pvzf/silver-lock.png" alt="" aria-hidden="true" width="14" height="14" />
+        {{ 'forum.locked' | translate }}
+      </span>
+    }
+    @if (topic.isResolved) {
+      <span class="state-badge state-resolved" [title]="'forum.resolved' | translate">
+        <img src="assets/pvzf/check.png" alt="" aria-hidden="true" width="14" height="14" />
+        {{ 'forum.resolved' | translate }}
+      </span>
+    }
+    @if (isHot()) {
+      <span class="state-badge state-hot" [title]="'forum.hot' | translate">
+        🔥 {{ 'forum.hot' | translate }}
+      </span>
+    }
+  </div>
 
-    <div class="topic-row-meta">
-      <span class="meta-author">{{ authorName(topic.author) }}</span>
+  <a class="tc-title" [routerLink]="(['/forum', topic.slug]) | locLink">{{ topic.title }}</a>
+
+  @if (topic.excerpt) {
+    <p class="tc-excerpt">{{ topic.excerpt }}</p>
+  }
+
+  @if (topic.tags.length > 0) {
+    <div class="tc-tags">
+      @for (t of topic.tags; track t) {
+        @if (interactiveTags) {
+          <button type="button" class="tag-chip" (click)="onTag(t)">#{{ t }}</button>
+        } @else {
+          <span class="tag-chip tag-chip-static">#{{ t }}</span>
+        }
+      }
+    </div>
+  }
+
+  <div class="tc-foot">
+    <div class="tc-author">
+      <span class="author-name">{{ authorName(topic.author) }}</span>
+      @if (topic.author.role) {
+        <app-role-badge [role]="topic.author.role"></app-role-badge>
+      }
       @if (topic.categoryName) {
         <span class="meta-sep" aria-hidden="true">·</span>
-        <span class="meta-category">{{ topic.categoryName }}</span>
+        <span class="author-category">{{ topic.categoryName }}</span>
       }
       <span class="meta-sep" aria-hidden="true">·</span>
-      <time class="meta-date" [attr.datetime]="topic.createdAt">
+      <time class="author-date" [attr.datetime]="topic.createdAt">
         {{ topic.createdAt | date:'mediumDate' }}
       </time>
     </div>
 
-    @if (topic.tags.length > 0) {
-      <div class="topic-tags">
-        @for (t of topic.tags; track t) {
-          @if (interactiveTags) {
-            <button type="button" class="tag-chip" (click)="onTag(t)">#{{ t }}</button>
-          } @else {
-            <span class="tag-chip tag-chip-static">#{{ t }}</span>
-          }
-        }
-      </div>
-    }
-  </div>
+    <div class="tc-counters">
+      @if (langFlag(); as flag) {
+        <span class="lang-flag" [title]="'forum.contentLanguage' | translate">{{ flag }}</span>
+      }
 
-  <div class="topic-row-stats">
-    <span class="stat" [title]="'forum.stats.upvotes' | translate">
-      <span class="stat-value">{{ topic.score }}</span>
-      <span class="stat-label">{{ 'forum.stats.upvotes' | translate }}</span>
-    </span>
-    <span class="stat" [title]="'forum.stats.comments' | translate">
-      <span class="stat-value">{{ topic.commentCount }}</span>
-      <span class="stat-label">{{ 'forum.stats.comments' | translate }}</span>
-    </span>
-    <span class="stat" [title]="'forum.stats.reactions' | translate">
-      <span class="stat-value">{{ topic.reactionCount }}</span>
-      <span class="stat-label">{{ 'forum.stats.reactions' | translate }}</span>
-    </span>
+      <button
+        type="button"
+        class="counter counter-vote"
+        [class.is-mine]="hasUpvoted()"
+        [class.is-static]="!interactiveVote"
+        [attr.aria-pressed]="interactiveVote ? hasUpvoted() : null"
+        [attr.aria-label]="'forum.stats.upvotes' | translate"
+        [disabled]="!interactiveVote"
+        (click)="onVote($event)"
+      >
+        <span class="counter-icon" aria-hidden="true">▲</span>
+        <span class="counter-value">{{ topic.score }}</span>
+      </button>
+
+      <span class="counter" [title]="'forum.stats.comments' | translate">
+        <img class="counter-icon" src="assets/pvzf/bubble.png" alt="" aria-hidden="true" width="16" height="16" />
+        <span class="counter-value">{{ topic.commentCount }}</span>
+      </span>
+
+      <span class="counter" [title]="'forum.stats.reactions' | translate">
+        <img class="counter-icon" src="assets/pvzf/sun.png" alt="" aria-hidden="true" width="16" height="16" />
+        <span class="counter-value">{{ topic.reactionCount }}</span>
+      </span>
+
+      @if (hasViews()) {
+        <span class="counter counter-views" [title]="'forum.stats.views' | translate">
+          <span class="counter-icon" aria-hidden="true">👁</span>
+          <span class="counter-value">{{ topic.viewCount }}</span>
+        </span>
+      }
+    </div>
   </div>
 </article>

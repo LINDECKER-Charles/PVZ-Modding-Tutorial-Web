@@ -1,10 +1,46 @@
 <section class="comment-thread">
   <header class="thread-header">
+    <img class="thread-icon" src="assets/pvzf/bubble.png" alt="" aria-hidden="true" width="26" height="26" />
     <h2 class="thread-title">{{ 'forum.comments.title' | translate }}</h2>
     @if (!loading() || comments().length > 0) {
       <span class="thread-count">{{ total() }}</span>
     }
+
+    <div
+      class="sort-segment"
+      role="group"
+      [attr.aria-label]="'forum.comments.sortLabel' | translate"
+    >
+      <button
+        type="button"
+        class="sort-btn"
+        [class.is-active]="sort() === 'Top'"
+        [attr.aria-pressed]="sort() === 'Top'"
+        (click)="setSort('Top')"
+      >
+        {{ 'forum.comments.sortTop' | translate }}
+      </button>
+      <button
+        type="button"
+        class="sort-btn"
+        [class.is-active]="sort() === 'Newest'"
+        [attr.aria-pressed]="sort() === 'Newest'"
+        (click)="setSort('Newest')"
+      >
+        {{ 'forum.comments.sortNewest' | translate }}
+      </button>
+    </div>
   </header>
+
+  @if (topic.isLocked) {
+    <div class="locked-banner" role="note">
+      <img class="locked-banner-icon" src="assets/pvzf/silver-lock.png" alt="" aria-hidden="true" width="44" height="44" />
+      <div class="locked-banner-text">
+        <h3 class="locked-banner-title">{{ 'forum.comments.lockedBannerTitle' | translate }}</h3>
+        <p class="locked-banner-desc">{{ 'forum.comments.lockedBannerDesc' | translate }}</p>
+      </div>
+    </div>
+  }
 
   @if (loading() && comments().length === 0) {
     <div class="thread-loading" aria-busy="true">
@@ -81,15 +117,18 @@
     }
   }
 
-  <!-- Nouveau commentaire racine -->
+  <!-- Nouveau commentaire racine (masqué si verrouillé : cf. bandeau « locked » ci-dessus) -->
   <div class="root-composer">
     @if (isFrozen()) {
       <p class="locked-notice">{{ 'moderation.frozenComposerNotice' | translate }}</p>
     } @else if (topic.isLocked) {
-      <p class="locked-notice"><img class="locked-icon" src="assets/pvzf/silver-lock.png" alt="" aria-hidden="true" width="16" height="16" /> {{ 'forum.comments.lockedNotice' | translate }}</p>
+      <!-- Composer masqué : le bandeau « locked » au-dessus des commentaires explique l'état. -->
     } @else {
-      <form class="comment-form" (ngSubmit)="submitRoot()">
-        <h3 class="composer-title">{{ 'forum.comments.addComment' | translate }}</h3>
+      <form class="comment-form composer-card" (ngSubmit)="submitRoot()">
+        <h3 class="composer-title">
+          <img class="composer-icon" src="assets/pvzf/bubble.png" alt="" aria-hidden="true" width="22" height="22" />
+          {{ 'forum.comments.addComment' | translate }}
+        </h3>
         <textarea
           class="comment-textarea"
           rows="4"
@@ -101,11 +140,12 @@
         @if (imagePanelFor() === 'root') {
           <app-image-upload mode="forum" (uploaded)="onImageUploaded('root', $event)"></app-image-upload>
         }
-        <div class="form-actions">
+        <div class="form-actions composer-actions">
           <button type="button" class="ghost-btn compact-btn" (click)="toggleImagePanel('root')">
             {{ 'shared.imageUpload.insertButton' | translate }}
           </button>
-          <button type="submit" class="primary-btn" [disabled]="submitting()">
+          <span class="composer-kicker">{{ 'forum.comments.kindReminder' | translate }}</span>
+          <button type="submit" class="primary-btn composer-submit" [disabled]="submitting()">
             @if (submitting()) {
               <span class="spinner" aria-hidden="true"></span>
               {{ 'forum.comments.publishing' | translate }}

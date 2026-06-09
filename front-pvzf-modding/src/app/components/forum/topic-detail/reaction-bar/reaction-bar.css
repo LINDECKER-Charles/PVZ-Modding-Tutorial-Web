@@ -97,4 +97,26 @@
       transform: none;
     }
   }
+
+  /* ---- Variante « big » : bloc « React to this post » (topic detail) ----
+     Activée par la classe d'hôte `reaction-bar-big` posée par le parent. */
+  :host(.reaction-bar-big) .reaction-bar {
+    gap: 0.55rem;
+  }
+
+  :host(.reaction-bar-big) .reaction-chip {
+    min-height: 48px;
+    padding: 0.5rem 0.95rem;
+    border-radius: var(--radius-lg);
+    font-size: 1rem;
+  }
+
+  :host(.reaction-bar-big) .reaction-icon {
+    width: 28px;
+    height: 28px;
+  }
+
+  :host(.reaction-bar-big) .reaction-count {
+    font-size: 0.92rem;
+  }
 }

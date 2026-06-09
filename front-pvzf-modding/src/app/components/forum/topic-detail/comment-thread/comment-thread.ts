@@ -17,6 +17,7 @@ import { firstValueFrom } from 'rxjs';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import {
   CommentDto,
+  CommentSort,
   CreateCommentRequest,
   TopicDetail,
   UserPreview,
@@ -74,6 +75,12 @@ export class CommentThreadComponent implements OnInit {
   /** Reste-t-il des fils racines à charger ? */
   protected readonly hasMore = computed(() => this.comments().length < this.total());
 
+  /**
+   * Critère de tri courant (Top | Newest). Transmis au back via `sort` ; tant
+   * que l'endpoint l'ignore, le rendu reste cohérent (ordre serveur par défaut).
+   */
+  protected readonly sort = signal<CommentSort>('Top');
+
   /** Slug de l'utilisateur courant (null si anonyme), résolu via UserRequestService. */
   private readonly currentUserSlug = signal<string | null>(null);
 
@@ -122,7 +129,7 @@ export class CommentThreadComponent implements OnInit {
 
     try {
       const page = await firstValueFrom(
-        this.commentService.listForTopic(this.topic.id, CommentThreadComponent.PAGE_SIZE, 0),
+        this.commentService.listForTopic(this.topic.id, CommentThreadComponent.PAGE_SIZE, 0, this.sort()),
       );
       this.comments.set(page.items);
       this.total.set(page.total);
@@ -143,7 +150,7 @@ export class CommentThreadComponent implements OnInit {
 
     try {
       const page = await firstValueFrom(
-        this.commentService.listForTopic(this.topic.id, CommentThreadComponent.PAGE_SIZE, this.offset),
+        this.commentService.listForTopic(this.topic.id, CommentThreadComponent.PAGE_SIZE, this.offset, this.sort()),
       );
       this.comments.update((current) => [...current, ...page.items]);
       this.total.set(page.total);
@@ -155,6 +162,13 @@ export class CommentThreadComponent implements OnInit {
       this.loadingMore.set(false);
       this.cdr.markForCheck();
     }
+  }
+
+  /** Change le tri et recharge depuis la première page (no-op si inchangé). */
+  protected setSort(sort: CommentSort): void {
+    if (this.sort() === sort) return;
+    this.sort.set(sort);
+    void this.reload();
   }
 
   // --- Helpers d'affichage --------------------------------------------------
