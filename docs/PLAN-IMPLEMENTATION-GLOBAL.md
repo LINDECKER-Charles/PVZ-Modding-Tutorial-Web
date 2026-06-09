@@ -19,6 +19,8 @@ Refacto terminé
   └─ Phase 1 (Features) :  01 → 02 → 18 → 04 → 03 → 16 → 05 → 20 → 06 → 14 → 15 → 17 → 19
   └─ Phase 2 (Pré-prod) :  07 → 21 → 08 → 09 → 10
   └─ Phase 3 (Tests)    :  11 → 12 → 22 → 23 → 13
+
+Refonte design (parallèle Phase 1) :  24 → (25, 26, 27, 28, 29, 30, 31)
 ```
 
 > Note d'ordre : **04 (notifications) avant 03 (messagerie)** car la messagerie réutilise le hub SignalR et le centre de notifications. **18** (avatars) suit **02** (Sharp), **16** (photos en MP) suit **03**, **20** (modération MP/images) suit **05**. Les items **15** (palette sticky), **17** (logs admin), **19** (poids wwwroot) sont **indépendants** (front/admin) et peuvent être avancés à tout moment. 06, 07 et 21 sont également indépendants.
@@ -34,12 +36,12 @@ Refacto terminé
 | 05 | Rôle modérateur | Feature | 04 | [fiche](./feature/05-role-moderateur.md) | ☑ |
 | 06 | Tutoriels multilingues | Feature | Refacto | [fiche](./feature/06-tutoriels-multilingues.md) | ☑ |
 | 14 | Export / Import Module JSON | Feature | 01, 06 | [fiche](./feature/14-export-import-module-json.md) | ☑ |
-| 18 | Formats alternatifs avatars | Feature | 02 | [fiche](./feature/18-avatars-formats-alternatifs.md) | ☐ |
-| 16 | Photos dans les messages privés | Feature | 03, 01 | [fiche](./feature/16-photos-messages-prives.md) | ☐ |
-| 20 | Modération : MP + images d'un utilisateur | Feature | 05, 03, 01 | [fiche](./feature/20-moderation-messages-images-utilisateur.md) | ☐ |
-| 15 | Éditeur : palette de blocs sticky | Feature | Refacto (indép.) | [fiche](./feature/15-editeur-menu-blocs-sticky.md) | ☐ |
-| 17 | Admin : téléchargement des logs | Feature | Refacto (indép.) | [fiche](./feature/17-admin-telechargement-logs.md) | ☐ |
-| 19 | Admin : poids wwwroot | Feature | Refacto (indép.) | [fiche](./feature/19-admin-poids-wwwroot.md) | ☐ |
+| 18 | Formats alternatifs avatars | Feature | 02 | [fiche](./feature/18-avatars-formats-alternatifs.md) | ☑ |
+| 16 | Photos dans les messages privés | Feature | 03, 01 | [fiche](./feature/16-photos-messages-prives.md) | ☑ |
+| 20 | Modération : MP + images d'un utilisateur | Feature | 05, 03, 01 | [fiche](./feature/20-moderation-messages-images-utilisateur.md) | ☑ |
+| 15 | Éditeur : palette de blocs sticky | Feature | Refacto (indép.) | [fiche](./feature/15-editeur-menu-blocs-sticky.md) | ☑ |
+| 17 | Admin : téléchargement des logs | Feature | Refacto (indép.) | [fiche](./feature/17-admin-telechargement-logs.md) | ☑ |
+| 19 | Admin : poids wwwroot | Feature | Refacto (indép.) | [fiche](./feature/19-admin-poids-wwwroot.md) | ☑ |
 | 07 | Page mentions légales | Pré-prod | — | [fiche](./feature/07-preprod-mentions-legales.md) | ☐ |
 | 21 | Formulaire de contact | Pré-prod | 07 | [fiche](./feature/21-preprod-formulaire-contact.md) | ☐ |
 | 08 | Sharp assets statiques | Pré-prod | 02 | [fiche](./feature/08-preprod-sharp-assets-statiques.md) | ☐ |
@@ -50,6 +52,23 @@ Refacto terminé
 | 22 | Vérif responsive | Test | 11, 12 | [fiche](./feature/22-test-responsive.md) | ☐ |
 | 23 | Contrast checker (clair + sombre) | Test | 11, 12 | [fiche](./feature/23-test-contraste-themes.md) | ☐ |
 | 13 | Tests de charge | Test | 11,03,04 | [fiche](./feature/13-test-charge.md) | ☐ |
+
+### Refonte design & complétion des pages (features 24–31)
+
+Chantier issu de l'analyse d'écart maquettes Claude Design (`design/`) ↔ code. Surtout front, parallélisable avec les chantiers backend. **24 d'abord** (socle de composants), puis les 7 pages dans l'ordre voulu. Détail et sous-graphe : [`diagramme-dependances.md`](./diagramme-dependances.md#refonte-design--complétion-des-pages-features-2431).
+
+| # | Page | Type | Dépend de | Fiche | État |
+|---|------|------|-----------|-------|------|
+| 24 | Design-system (composants partagés) | Front | Refacto | [fiche](./feature/24-design-system-composants-partages.md) | ☑ |
+| 25 | Refonte Forum (liste) | Front (+back opt.) | 24 | [fiche](./feature/25-refonte-forum-liste.md) | ☑ |
+| 26 | Refonte Détail Question | Front (+back) | 24 | [fiche](./feature/26-refonte-detail-question.md) | ☑ |
+| 27 | Refonte Hub tutoriel | Front | 24 | [fiche](./feature/27-refonte-hub-tutoriel.md) | ☑ |
+| 28 | Page Détail module (NOUVELLE) | Front | 24, 27 | [fiche](./feature/28-page-detail-module.md) | ☑ |
+| 29 | Refonte Éditeur de leçon | Front | 24 | [fiche](./feature/29-refonte-editeur-lecon.md) | ☑ |
+| 30 | Refonte Messagerie | Front (+back) | 24 (16) | [fiche](./feature/30-refonte-messagerie.md) | ☑ |
+| 31 | Refonte Notifications | Front (+back) | 24 | [fiche](./feature/31-refonte-notifications.md) | ☑ |
+
+> Règle d'or de ce chantier : **appliquer le design sans régresser le code existant** (souvent plus avancé que la maquette). On préserve le temps réel SignalR, l'i18n (pas de texte en dur ni de HTML figé), la modération, l'historique de versions, le multilingue et le gating de progression. Les implications backend (vues/hot/myVote, bookmark/report, tri commentaires, présence en ligne, `actorRole`, suppression unitaire de notif) sont livrables séparément du visuel.
 
 ## Comment lancer Claude Code sur un élément
 

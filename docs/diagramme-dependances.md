@@ -137,3 +137,46 @@ graph TD
 - **02 avant 08** : le même service Sharp sert pour l'upload utilisateur (02) puis pour les assets statiques du build (08).
 - **01 + 06 avant 14** : l'export/import d'un module embarque ses médias (upload, feature 01) et doit savoir traiter les versions traduites (`TranslationGroupId`, feature 06). À faire en fin de Phase 1, une fois le modèle de contenu figé.
 - **Tout avant 10 et 11** : le check i18n et la couverture de tests valident l'existant, ils viennent en clôture de chaque bloc.
+
+---
+
+## Refonte design & complétion des pages (features 24–31)
+
+Chantier distinct issu de l'analyse d'écart entre les maquettes **Claude Design** (dossier `design/`) et le code actuel. Objectif : **appliquer le nouveau design** ET **implémenter les features présentes dans la maquette mais absentes du code**, **sans régresser** les acquis (le code est souvent plus avancé que la maquette : i18n, temps réel, modération, versions, multilingue).
+
+> Ces features touchent surtout le **front**. Elles partagent toutes un **socle de composants** (feature 24). Elles peuvent être menées **en parallèle** des chantiers backend 01→06 ; certaines s'appuient dessus pour leurs implications backend (voir colonne « backend »).
+
+```mermaid
+graph TD
+    DS["24 · Design-system<br/>composants partagés PvZ"]
+    P25["25 · Forum (liste)"]
+    P26["26 · Détail Question"]
+    P27["27 · Hub tutoriel"]
+    P28["28 · Détail module<br/>(NOUVELLE page)"]
+    P29["29 · Éditeur de leçon"]
+    P30["30 · Messagerie"]
+    P31["31 · Notifications"]
+
+    DS --> P25 & P26 & P27 & P28 & P29 & P30 & P31
+    P27 -.gating à factoriser.-> P28
+
+    classDef ds fill:#1e3a5f,stroke:#0d1b2a,color:#fff;
+    classDef pg fill:#3a5f1e,stroke:#1b2a0d,color:#fff;
+    class DS ds;
+    class P25,P26,P27,P28,P29,P30,P31 pg;
+```
+
+| # | Page | Réf. design | Backend impliqué | Fiche |
+|---|------|-------------|------------------|-------|
+| 24 | Design-system (socle) | `shared.jsx`, `components.jsx` | — | [24](./feature/24-design-system-composants-partages.md) |
+| 25 | Forum (liste) | `forum-page.jsx` | vues, `isHot`, `myVote` sur liste (optionnel) | [25](./feature/25-refonte-forum-liste.md) |
+| 26 | Détail Question | `topic-page.jsx` | bookmark, report, tri commentaires | [26](./feature/26-refonte-detail-question.md) |
+| 27 | Hub tutoriel | `tutorial.jsx` | aucun | [27](./feature/27-refonte-hub-tutoriel.md) |
+| 28 | Détail module (à créer) | `module.jsx` | aucun (`getBySlug` prêt) | [28](./feature/28-page-detail-module.md) |
+| 29 | Éditeur de leçon | `lesson-editor.jsx` | aucun | [29](./feature/29-refonte-editeur-lecon.md) |
+| 30 | Messagerie | `messages.jsx` | présence en ligne, `role`, pièces jointes (→ 16) | [30](./feature/30-refonte-messagerie.md) |
+| 31 | Notifications | `notifications.jsx` | `actorRole`, filtre par type, `DELETE /{id}` | [31](./feature/31-refonte-notifications.md) |
+
+Liens transverses : **30** complète [03](./feature/03-messagerie.md)/[16](./feature/16-photos-messages-prives.md) ; **31** complète [04](./feature/04-notifications.md) ; **26** alimente la modération ([05](./feature/05-role-moderateur.md)) via le signalement ; **29** mutualise la barre sticky avec [15](./feature/15-editeur-menu-blocs-sticky.md).
+
+**Principe directeur (toutes ces fiches)** : le code dépasse souvent la maquette. On applique l'habillage et on ajoute les éléments manquants, mais on **préserve** systématiquement le temps réel SignalR, l'i18n (pas de texte en dur, pas de HTML figé), la modération, l'historique de versions, le multilingue et le gating de progression.
