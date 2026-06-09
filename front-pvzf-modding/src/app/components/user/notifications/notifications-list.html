@@ -1,15 +1,25 @@
 <section class="notif-page">
   <header class="notif-header">
     <h1 class="notif-title">{{ 'notifications.title' | translate }}</h1>
-    @if (hasUnread() > 0) {
-      <button type="button" class="notif-mark-all" (click)="markAllRead()">
-        {{ 'notifications.markAllRead' | translate }}
-      </button>
-    }
+    <div class="notif-actions">
+      @if (hasUnread() > 0) {
+        <button type="button" class="notif-mark-all" (click)="markAllRead()">
+          {{ 'notifications.markAllRead' | translate }}
+        </button>
+      }
+      @if (items().length > 0) {
+        <button type="button" class="notif-clear-all" (click)="clearAll()">
+          {{ 'notifications.clearAll' | translate }}
+        </button>
+      }
+    </div>
   </header>
 
   @if (loading() && items().length === 0) {
-    <p class="notif-state">{{ 'common.loading' | translate }}</p>
+    <div class="notif-state" role="status" aria-live="polite">
+      <span class="spinner" aria-hidden="true"></span>
+      <span>{{ 'common.loading' | translate }}</span>
+    </div>
   } @else if (hasError()) {
     <p class="notif-state notif-state-error">{{ 'notifications.loadError' | translate }}</p>
   } @else if (items().length === 0) {

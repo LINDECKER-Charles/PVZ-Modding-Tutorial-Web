@@ -58,5 +58,16 @@ namespace BoilerplateJWT.API_Layer.Controllers.Users
             await _notificationService.MarkAllRead(userId);
             return Ok(ServiceResult.Ok("Notifications marquées comme lues."));
         }
+
+        // DELETE sur la collection racine : sémantique REST de suppression de l'ensemble
+        // des notifications de l'appelant (cohérent avec le GET racine qui liste la collection).
+        [HttpDelete]
+        [RateLimit(30, 1)]
+        public async Task<IActionResult> ClearAll()
+        {
+            int userId = User.GetUserId();
+            await _notificationService.ClearAllAsync(userId);
+            return Ok(ServiceResult.Ok("Notifications supprimées."));
+        }
     }
 }

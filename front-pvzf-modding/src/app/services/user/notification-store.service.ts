@@ -124,6 +124,23 @@ export class NotificationStoreService {
     }
   }
 
+  /** Supprime toutes les notifications (optimiste, puis persiste). */
+  public async clearAll(): Promise<void> {
+    if (this.itemsState().length === 0 && this.unreadState() === 0) return;
+
+    this.itemsState.set([]);
+    this.unreadState.set(0);
+
+    if (!this.isBrowser) return;
+    try {
+      await firstValueFrom(this.rest.clearAll());
+    } catch (error) {
+      console.error('Notifications : clearAll échoué', error);
+      // Resynchronise depuis la source de vérité (la purge serveur a pu échouer).
+      void this.load();
+    }
+  }
+
   /** Réinitialise l'état (déconnexion). */
   public reset(): void {
     this.itemsState.set([]);

@@ -35,4 +35,8 @@ export class NotificationService extends AbstractRequestService {
   public markAllRead(): Observable<void> {
     return this.httpPost<void>(API.notifications.readAll);
   }
+
+  public clearAll(): Observable<void> {
+    return this.httpDelete<void>(API.notifications.clearAll);
+  }
 }

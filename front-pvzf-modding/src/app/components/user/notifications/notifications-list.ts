@@ -9,7 +9,7 @@ import {
 } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import { Router } from '@angular/router';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { CommonModule } from '@angular/common';
 
 import { NotificationService } from '../../../services/request/user/notification.service';
@@ -39,6 +39,7 @@ export class NotificationsListComponent implements OnInit {
   private readonly store = inject(NotificationStoreService);
   private readonly language = inject(LanguageService);
   private readonly toaster = inject(ToastService);
+  private readonly translate = inject(TranslateService);
   private readonly router = inject(Router);
   private readonly cdr = inject(ChangeDetectorRef);
 
@@ -107,6 +108,17 @@ export class NotificationsListComponent implements OnInit {
   public async markAllRead(): Promise<void> {
     this.items.update((list) => list.map((n) => ({ ...n, isRead: true })));
     await this.store.markAllRead();
+  }
+
+  /** Supprime toutes les notifications après confirmation, puis vide la vue paginée + le store. */
+  public async clearAll(): Promise<void> {
+    if (this.items().length === 0) return;
+    if (!confirm(this.translate.instant('notifications.clearAllConfirm'))) return;
+
+    this.items.set([]);
+    this.total.set(0);
+    this.offset.set(0);
+    await this.store.clearAll();
   }
 
   public async prevPage(): Promise<void> {
