@@ -22,4 +22,11 @@ namespace BoilerplateJWT.Domain.Entities.Forum
         Eyes,
         Bug
     }
+
+    /// <summary>Cycle de vie d'un signalement de sujet (cf. feature 26 / modération 05).</summary>
+    public enum ReportStatus
+    {
+        Open,
+        Resolved
+    }
 }

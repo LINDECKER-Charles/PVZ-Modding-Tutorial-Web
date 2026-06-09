@@ -279,11 +279,17 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Forum
             IReadOnlyList<TopicTranslationLink> translations = await GetTopicTranslations(topic.TranslationGroupId, topic.Id);
 
             int? myVote = null;
+            bool isSaved = false;
             if (currentUserId.HasValue)
+            {
                 myVote = await _context.Votes
                     .Where(v => v.TopicId == topic.Id && v.UserId == currentUserId.Value)
                     .Select(v => (int?)v.Value)
                     .FirstOrDefaultAsync();
+
+                isSaved = await _context.TopicBookmarks
+                    .AnyAsync(b => b.TopicId == topic.Id && b.UserId == currentUserId.Value);
+            }
 
             return new TopicDetail(
                 topic.Id,
@@ -312,7 +318,8 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Forum
                 topic.Score,
                 myVote,
                 isHidden,
-                topic.HiddenReason);
+                topic.HiddenReason,
+                isSaved);
         }
 
         public async Task<PagedResult<TopicListItem>> List(TopicQuery query, int? currentUserId)
@@ -499,6 +506,44 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Forum
             await _context.Topics
                 .Where(t => t.Slug == slug)
                 .ExecuteUpdateAsync(s => s.SetProperty(t => t.ViewCount, t => t.ViewCount + 1));
+        }
+
+        public async Task<ServiceResult<BookmarkState>> ToggleBookmark(int actorId, string? actorRole, int topicId)
+        {
+            if (actorRole == Roles.Banned)
+                return ServiceResult<BookmarkState>.Fail("Action non autorisée.");
+
+            // Le sujet doit exister et être lisible publiquement (pas de favori sur un contenu retiré).
+            bool topicExists = await _context.Topics
+                .AnyAsync(t => t.Id == topicId && !t.IsDeleted && t.Status == TopicStatus.Published);
+            if (!topicExists)
+                return ServiceResult<BookmarkState>.Fail("Topic introuvable.");
+
+            TopicBookmark? existing = await _context.TopicBookmarks
+                .FirstOrDefaultAsync(b => b.TopicId == topicId && b.UserId == actorId);
+
+            bool isSaved;
+            if (existing != null)
+            {
+                _context.TopicBookmarks.Remove(existing);
+                isSaved = false;
+            }
+            else
+            {
+                _context.TopicBookmarks.Add(new TopicBookmark
+                {
+                    UserId = actorId,
+                    TopicId = topicId,
+                    CreatedAt = DateTime.UtcNow
+                });
+                isSaved = true;
+            }
+
+            await _context.SaveChangesAsync();
+
+            return ServiceResult<BookmarkState>.Ok(
+                isSaved ? "Sujet enregistré." : "Sujet retiré.",
+                new BookmarkState(isSaved));
         }
 
         public async Task<ServiceResult> LinkTranslation(int actorId, string? actorRole, int topicId, string targetSlug)

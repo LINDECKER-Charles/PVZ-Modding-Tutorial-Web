@@ -20,11 +20,11 @@ namespace BoilerplateJWT.API_Layer.Controllers.Forum
 
         [HttpGet("/api/topics/{topicId:int}/comments")]
         [RateLimit(120, 1)]
-        public async Task<IActionResult> ListForTopic(int topicId, [FromQuery] int limit = 20, [FromQuery] int offset = 0)
+        public async Task<IActionResult> ListForTopic(int topicId, [FromQuery] int limit = 20, [FromQuery] int offset = 0, [FromQuery] CommentSort sort = CommentSort.Top)
         {
             int? currentUserId = User.GetUserIdOrNull();
             string? viewerRole = Roles.RoleOf(User);
-            PagedResult<CommentDto> comments = await _commentService.ListForTopic(topicId, currentUserId, viewerRole, limit, offset);
+            PagedResult<CommentDto> comments = await _commentService.ListForTopic(topicId, currentUserId, viewerRole, limit, offset, sort);
             return Ok(comments);
         }
 

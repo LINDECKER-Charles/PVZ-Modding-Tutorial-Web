@@ -223,7 +223,7 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Forum
         /// reflète le nombre total de racines, et chaque racine de la page est
         /// retournée avec l'intégralité de ses réponses.
         /// </summary>
-        public async Task<PagedResult<CommentDto>> ListForTopic(int topicId, int? currentUserId, string? viewerRole, int limit, int offset)
+        public async Task<PagedResult<CommentDto>> ListForTopic(int topicId, int? currentUserId, string? viewerRole, int limit, int offset, CommentSort sort = CommentSort.Top)
         {
             limit = limit <= 0 ? 20 : limit;
             offset = offset < 0 ? 0 : offset;
@@ -237,12 +237,17 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Forum
                 .Select(t => t.AcceptedAnswerId)
                 .FirstOrDefaultAsync();
 
-            IQueryable<Comment> roots = _context.Comments
+            IQueryable<Comment> rootsBase = _context.Comments
                 .AsNoTracking()
-                .Where(c => c.TopicId == topicId && c.ParentCommentId == null)
-                .OrderBy(c => c.CreatedAt);
+                .Where(c => c.TopicId == topicId && c.ParentCommentId == null);
 
-            int totalRoots = await roots.CountAsync();
+            int totalRoots = await rootsBase.CountAsync();
+
+            // Top = réactions desc puis ancienneté (départage stable) ; Newest = plus récents d'abord.
+            // Le tri ne porte que sur les commentaires racines (unité de pagination des fils).
+            IOrderedQueryable<Comment> roots = sort == CommentSort.Newest
+                ? rootsBase.OrderByDescending(c => c.CreatedAt)
+                : rootsBase.OrderByDescending(c => c.Reactions.Count).ThenBy(c => c.CreatedAt);
 
             List<int> pageRootIds = await roots
                 .Skip(offset)
@@ -287,15 +292,19 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Forum
                 .ToList();
 
             Dictionary<int, CommentDto> byId = page.ToDictionary(d => d.Id);
-            List<CommentDto> items = new List<CommentDto>(pageRootIds.Count);
 
+            // Rattache les réponses (ordre chronologique, conservé depuis la requête) à leur racine.
             foreach (CommentDto dto in page)
             {
                 if (dto.ParentCommentId is int parentId && byId.TryGetValue(parentId, out CommentDto? parentDto))
                     ((List<CommentDto>)parentDto.Replies).Add(dto);
-                else if (dto.ParentCommentId == null)
-                    items.Add(dto);
             }
+
+            // Restaure l'ordre de tri des racines (pageRootIds), perdu par la requête plate (CreatedAt).
+            List<CommentDto> items = pageRootIds
+                .Where(byId.ContainsKey)
+                .Select(id => byId[id])
+                .ToList();
 
             return new PagedResult<CommentDto>(items, totalRoots, limit, offset);
         }

@@ -36,6 +36,9 @@ namespace BoilerplateJWT.API_Layer.Dtos.Forum
     /// <summary>État du vote d'un topic après application : score cumulé + vote de l'appelant.</summary>
     public record VoteState(int Score, int? MyVote);
 
+    /// <summary>État du bookmark d'un topic après bascule (toggle save).</summary>
+    public record BookmarkState(bool IsSaved);
+
     public record TopicQuery(
         int Limit = 20, int Offset = 0,
         TopicType? Type = null, string? Category = null, string? Tag = null,
@@ -45,6 +48,12 @@ namespace BoilerplateJWT.API_Layer.Dtos.Forum
         string? Language = null, bool AllLanguages = false,
         bool HideResolved = false);
     public enum TopicSort { Recent, Popular, MostCommented, Hot, Top, Unanswered }
+
+    /// <summary>
+    /// Tri des fils de commentaires (bindé par nom, insensible à la casse).
+    /// Top = par nombre de réactions décroissant puis ancienneté ; Newest = plus récents d'abord.
+    /// </summary>
+    public enum CommentSort { Top, Newest }
 
     // --- Sorties ---
 
@@ -64,7 +73,8 @@ namespace BoilerplateJWT.API_Layer.Dtos.Forum
         DateTime CreatedAt, DateTime? UpdatedAt, string Language,
         Guid? TranslationGroupId, IReadOnlyList<TopicTranslationLink> Translations,
         int Score, int? MyVote,
-        bool IsHidden = false, string? HiddenReason = null);
+        bool IsHidden = false, string? HiddenReason = null,
+        bool IsSaved = false);
 
     /// <summary>Autre version publiée d'un même groupe de traduction de topic (hors soi-même).</summary>
     public record TopicTranslationLink(string Language, string Slug, string Title);

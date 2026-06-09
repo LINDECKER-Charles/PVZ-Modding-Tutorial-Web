@@ -1,3 +1,4 @@
+using BoilerplateJWT.API_Layer.Dtos;
 using BoilerplateJWT.API_Layer.Dtos.Forum;
 using BoilerplateJWT.Domain.Authorization;
 using BoilerplateJWT.Domain.Entities.Forum;
@@ -15,11 +16,13 @@ namespace BoilerplateJWT.API_Layer.Controllers.Forum
     {
         private readonly ITopicService _topicService;
         private readonly IVoteService _voteService;
+        private readonly IReportService _reportService;
 
-        public TopicController(ITopicService topicService, IVoteService voteService)
+        public TopicController(ITopicService topicService, IVoteService voteService, IReportService reportService)
         {
             _topicService = topicService;
             _voteService = voteService;
+            _reportService = reportService;
         }
 
         [HttpGet]
@@ -113,6 +116,24 @@ namespace BoilerplateJWT.API_Layer.Controllers.Forum
         public async Task<IActionResult> AcceptAnswer(int id, [FromBody] AcceptAnswerRequest req)
         {
             var result = await _topicService.AcceptAnswer(User.GetUserId(), Roles.RoleOf(User), id, req.CommentId);
+            return result.Success ? Ok(result) : BadRequest(result);
+        }
+
+        [HttpPost("{id}/save")]
+        [RateLimit(30, 1)]
+        public async Task<IActionResult> ToggleSave(int id)
+        {
+            ServiceResult<BookmarkState> result = await _topicService.ToggleBookmark(
+                User.GetUserId(), Roles.RoleOf(User), id);
+            return result.Success ? Ok(result) : BadRequest(result);
+        }
+
+        [HttpPost("{id}/report")]
+        [RateLimit(5, 1)]
+        public async Task<IActionResult> Report(int id, [FromBody] ReportTopicRequest req)
+        {
+            ServiceResult result = await _reportService.ReportTopic(
+                User.GetUserId(), Roles.RoleOf(User), id, req.Reason);
             return result.Success ? Ok(result) : BadRequest(result);
         }
 
