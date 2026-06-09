@@ -1,0 +1,144 @@
+<section class="msg-shell" [class.has-active]="activeId() != null">
+
+  <!-- Colonne gauche : liste des conversations -->
+  <aside class="msg-list" aria-label="{{ 'messaging.conversationsTitle' | translate }}">
+    <header class="msg-list-header">
+      <h1 class="msg-title">{{ 'messaging.title' | translate }}</h1>
+    </header>
+
+    @if (conversations().length === 0) {
+      <p class="msg-empty">{{ 'messaging.emptyConversations' | translate }}</p>
+    } @else {
+      <ul class="conv-list">
+        @for (conv of conversations(); track trackConversation($index, conv)) {
+          <li>
+            <button
+              type="button"
+              class="conv-item"
+              [class.is-active]="conv.id === activeId()"
+              [class.is-unread]="conv.unreadCount > 0"
+              (click)="openConversation(conv)"
+            >
+              <app-avatar
+                class="conv-avatar"
+                [slug]="conv.otherUser.slug"
+                [username]="conv.otherUser.username"
+                [size]="44"
+              />
+              <span class="conv-body">
+                <span class="conv-row">
+                  <span class="conv-name">{{ conv.otherUser.username }}</span>
+                  @if (conv.lastMessageAt) {
+                    <time class="conv-time" [attr.datetime]="conv.lastMessageAt">
+                      {{ conv.lastMessageAt | date:'shortTime' }}
+                    </time>
+                  }
+                </span>
+                <span class="conv-row">
+                  <span class="conv-preview">{{ conv.lastMessageBody || '' }}</span>
+                  @if (conv.unreadCount > 0) {
+                    <span class="conv-badge" aria-hidden="true">
+                      {{ conv.unreadCount > 99 ? '99+' : conv.unreadCount }}
+                    </span>
+                  }
+                </span>
+              </span>
+            </button>
+          </li>
+        }
+      </ul>
+    }
+  </aside>
+
+  <!-- Colonne droite : fil de discussion -->
+  <main class="msg-thread">
+    @if (activeId() == null) {
+      <div class="thread-placeholder">
+        <p>{{ 'messaging.selectConversation' | translate }}</p>
+      </div>
+    } @else {
+      @let conv = activeConversation();
+
+      <header class="thread-header">
+        <button
+          type="button"
+          class="thread-back"
+          (click)="backToList()"
+          [attr.aria-label]="'messaging.back' | translate"
+        >
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M15 18l-6-6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </button>
+        @if (conv) {
+          <a
+            class="thread-peer"
+            [routerLink]="(['/profil', conv.otherUser.slug]) | locLink"
+          >
+            <app-avatar
+              class="thread-avatar"
+              [slug]="conv.otherUser.slug"
+              [username]="conv.otherUser.username"
+              [size]="40"
+            />
+            <span class="thread-peer-name">{{ conv.otherUser.username }}</span>
+          </a>
+        }
+      </header>
+
+      <div class="thread-scroll" #threadScroll>
+        @if (hasMoreMessages()) {
+          <div class="thread-loadmore">
+            <button type="button" class="loadmore-btn" [disabled]="loadingMessages()" (click)="loadOlder()">
+              {{ 'messaging.loadOlder' | translate }}
+            </button>
+          </div>
+        }
+
+        @if (loadingMessages() && messages().length === 0) {
+          <p class="thread-loading" aria-busy="true">{{ 'common.loading' | translate }}</p>
+        }
+
+        @for (msg of messages(); track trackMessage($index, msg)) {
+          <article class="bubble-row" [class.is-mine]="isMine(msg)">
+            <div class="bubble">
+              <p class="bubble-text">{{ msg.body }}</p>
+              <span class="bubble-meta">
+                <time [attr.datetime]="msg.createdAt">{{ msg.createdAt | date:'short' }}</time>
+                @if (isMine(msg)) {
+                  <span class="bubble-status">
+                    {{ (msg.readAt ? 'messaging.read' : 'messaging.sent') | translate }}
+                  </span>
+                }
+              </span>
+            </div>
+          </article>
+        }
+      </div>
+
+      @if (isFrozen()) {
+        <p class="composer-frozen" role="note">{{ 'moderation.frozenComposerNotice' | translate }}</p>
+      } @else {
+        <form class="composer" (submit)="$event.preventDefault(); send()">
+          <textarea
+            class="composer-input"
+            rows="1"
+            [value]="draft()"
+            [placeholder]="'messaging.inputPlaceholder' | translate"
+            (input)="onDraftInput($event)"
+            (keydown)="onKeydown($event)"
+          ></textarea>
+          <button
+            type="submit"
+            class="composer-send"
+            [disabled]="!canSend()"
+            [attr.aria-label]="'messaging.send' | translate"
+          >
+            {{ 'messaging.send' | translate }}
+          </button>
+        </form>
+      }
+    }
+  </main>
+
+</section>

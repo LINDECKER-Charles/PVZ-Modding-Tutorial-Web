@@ -1,0 +1,62 @@
+@if (isOpen()) {
+  <div class="mod-backdrop" (click)="onBackdrop($event)" (keydown)="onKeydown($event)">
+    <div
+      #dialog
+      class="mod-dialog"
+      role="dialog"
+      aria-modal="true"
+      [attr.aria-label]="title"
+      tabindex="-1"
+    >
+      <header class="mod-header">
+        <h2 class="mod-title">{{ title }}</h2>
+        <button
+          type="button"
+          class="mod-close"
+          (click)="onCancel()"
+          [disabled]="pending"
+          [attr.aria-label]="'common.close' | translate"
+        >×</button>
+      </header>
+
+      <div class="mod-body">
+        @if (message) {
+          <p class="mod-message">{{ message }}</p>
+        }
+
+        @if (requireReason) {
+          <label class="mod-field">
+            <span class="mod-label">{{ 'moderation.reasonLabel' | translate }}</span>
+            <textarea
+              class="mod-textarea"
+              rows="3"
+              [value]="reason()"
+              [disabled]="pending"
+              (input)="onReasonInput($event)"
+              [placeholder]="'moderation.reasonPlaceholder' | translate"
+            ></textarea>
+            @if (reason().trim().length === 0) {
+              <span class="mod-hint">{{ 'moderation.reasonRequired' | translate }}</span>
+            }
+          </label>
+        }
+      </div>
+
+      <footer class="mod-footer">
+        <button type="button" class="mod-btn mod-btn-ghost" (click)="onCancel()" [disabled]="pending">
+          {{ 'moderation.cancel' | translate }}
+        </button>
+        <button
+          type="button"
+          class="mod-btn"
+          [class.mod-btn-danger]="danger"
+          [class.mod-btn-primary]="!danger"
+          [disabled]="!canConfirm()"
+          (click)="onConfirm()"
+        >
+          {{ confirmLabel ?? ('moderation.confirm' | translate) }}
+        </button>
+      </footer>
+    </div>
+  </div>
+}

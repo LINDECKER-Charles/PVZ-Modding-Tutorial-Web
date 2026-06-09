@@ -1,0 +1,101 @@
+<div class="image-upload">
+
+  <!-- Zone de dépôt / sélection -->
+  @if (!file()) {
+    <button
+      type="button"
+      class="iu-dropzone"
+      [class.is-dragging]="dragging()"
+      (click)="onPickClick()"
+      (dragover)="onDragOver($event)"
+      (dragleave)="onDragLeave($event)"
+      (drop)="onDrop($event)"
+    >
+      <span class="iu-dropzone-icon" aria-hidden="true">🖼</span>
+      <span class="iu-dropzone-label">{{ 'shared.imageUpload.dropzone' | translate }}</span>
+      <span class="iu-dropzone-hint">
+        {{ 'shared.imageUpload.constraints' | translate: { max: maxSizeMb } }}
+      </span>
+    </button>
+  } @else {
+    <!-- Preview + métadonnées -->
+    <div class="iu-selected">
+      <div class="iu-preview">
+        @if (previewUrl(); as src) {
+          <img class="iu-preview-img" [src]="src" [alt]="alt() || ''" />
+        }
+        <button
+          type="button"
+          class="iu-clear"
+          [disabled]="uploading()"
+          [attr.aria-label]="'shared.imageUpload.clear' | translate"
+          (click)="clear()"
+        >×</button>
+      </div>
+
+      <label class="iu-field">
+        <span class="iu-field-label">
+          {{ 'shared.imageUpload.alt' | translate }}
+          <span class="iu-req" aria-hidden="true">*</span>
+        </span>
+        <input
+          type="text"
+          class="iu-alt-input"
+          [value]="alt()"
+          [disabled]="uploading()"
+          [placeholder]="'shared.imageUpload.altPlaceholder' | translate"
+          (input)="onAltInput($event)"
+        />
+        @if (file() && alt().trim().length === 0) {
+          <span class="iu-field-hint">{{ 'shared.imageUpload.altRequired' | translate }}</span>
+        }
+      </label>
+
+      @if (uploading()) {
+        <div
+          class="iu-progress"
+          role="progressbar"
+          [attr.aria-valuenow]="progress()"
+          aria-valuemin="0"
+          aria-valuemax="100"
+        >
+          <div class="iu-progress-bar" [style.width.%]="progress()"></div>
+          <span class="iu-progress-text">
+            {{ 'shared.imageUpload.uploading' | translate }} {{ progress() }}%
+          </span>
+        </div>
+      }
+
+      <div class="iu-actions">
+        <button
+          type="button"
+          class="primary-btn compact-btn"
+          [disabled]="!canUpload()"
+          (click)="submit()"
+        >
+          {{ 'shared.imageUpload.upload' | translate }}
+        </button>
+        <button
+          type="button"
+          class="ghost-btn compact-btn"
+          [disabled]="uploading()"
+          (click)="clear()"
+        >
+          {{ 'common.cancel' | translate }}
+        </button>
+      </div>
+    </div>
+  }
+
+  @if (error(); as err) {
+    <p class="iu-error" role="alert">{{ err | translate: { max: maxSizeMb } }}</p>
+  }
+
+  <input
+    #fileInput
+    type="file"
+    class="iu-hidden-input"
+    [accept]="accept"
+    (change)="onFileInput($event)"
+  />
+</div>

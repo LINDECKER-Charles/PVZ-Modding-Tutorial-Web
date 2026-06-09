@@ -32,6 +32,17 @@ namespace BoilerplateJWT.Domain.Entities.Users
         [Required, MaxLength(50)]
         public string Role { get; set; } = "USER";
 
+        // --- Gel de compte (modération) ---
+        // Gel = le rôle passe à BANNED ; on conserve l'ancien rôle pour le restaurer au dégel.
+        // Null = compte non gelé. Cf. feature 05 (rôle modérateur).
+        [MaxLength(50)]
+        public string? PreviousRole { get; set; }
+
+        public DateTime? FrozenAt { get; set; }
+
+        [MaxLength(500)]
+        public string? FrozenReason { get; set; }
+
         // Langue par défaut du profil (code BCP-47 validé via SupportedLanguages),
         // détectée à l'inscription depuis Accept-Language puis modifiable.
         [Required, MaxLength(10)]

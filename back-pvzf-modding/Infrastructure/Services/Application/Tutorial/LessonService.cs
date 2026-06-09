@@ -9,6 +9,7 @@ using BoilerplateJWT.Infrastructure.Data;
 using BoilerplateJWT.Infrastructure.Services.Application.Forum;
 using BoilerplateJWT.Infrastructure.Services.Application.Users;
 using BoilerplateJWT.Infrastructure.Services.External.Logger;
+using BoilerplateJWT.Infrastructure.Services.External.Upload;
 using Microsoft.EntityFrameworkCore;
 
 namespace BoilerplateJWT.Infrastructure.Services.Application.Tutorial
@@ -19,13 +20,15 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Tutorial
         private readonly ISlugService _slugService;
         private readonly IAuditLogger _auditLogger;
         private readonly ITopicService _topicService;
+        private readonly IFileUploadService _fileUploadService;
 
-        public LessonService(AppDbContext context, ISlugService slugService, IAuditLogger auditLogger, ITopicService topicService)
+        public LessonService(AppDbContext context, ISlugService slugService, IAuditLogger auditLogger, ITopicService topicService, IFileUploadService fileUploadService)
         {
             _context = context;
             _slugService = slugService;
             _auditLogger = auditLogger;
             _topicService = topicService;
+            _fileUploadService = fileUploadService;
         }
 
         public async Task<ServiceResult<string>> Create(int actorId, string? actorRole, int moduleId, CreateLessonRequest req)
@@ -153,13 +156,26 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Tutorial
             if (!TutorialContent.CanDelete(actorRole))
                 return ServiceResult.Fail("Suppression réservée aux administrateurs.");
 
-            Lesson? lesson = await _context.Lessons.FirstOrDefaultAsync(l => l.Id == lessonId);
+            Lesson? lesson = await _context.Lessons
+                .Include(l => l.ContentBlocks)
+                .FirstOrDefaultAsync(l => l.Id == lessonId);
             if (lesson == null)
                 return ServiceResult.Fail("Mini-cours introuvable.");
+
+            // Hard-delete : collecte les médias uploadés (lesson-media) embarqués dans les blocs
+            // avant suppression, pour les libérer une fois la suppression DB confirmée. Les URLs
+            // de blocs vidéo sont des embeds externes ; le scanner ne retient que uploads/...
+            List<string?> blockMediaSources = lesson.ContentBlocks
+                .SelectMany(b => new[] { b.ImagesJson, b.CompareBeforeUrl, b.CompareAfterUrl, b.VideoUrl })
+                .ToList();
 
             string slug = lesson.Slug;
             _context.Lessons.Remove(lesson);
             await _context.SaveChangesAsync();
+
+            // Supprime l'original ET ses dérivés WebP (feature 02) générés dans le même dossier.
+            foreach (string path in UploadReferenceScanner.Scan(blockMediaSources))
+                await _fileUploadService.DeleteWithDerivativesAsync(path);
 
             await _auditLogger.LogAsync("LESSON_DELETED", actorId, $"Lesson #{lessonId} '{slug}' supprimée.");
 
@@ -384,11 +400,36 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Tutorial
             return ServiceResult.Ok("Traduction liée.");
         }
 
+        public async Task<IReadOnlyList<TranslationLink>?> ListTranslations(string slug, int? actorId, string? actorRole)
+        {
+            if (string.IsNullOrWhiteSpace(slug))
+                return null;
+
+            var lesson = await _context.Lessons
+                .AsNoTracking()
+                .Where(l => l.Slug == slug)
+                .Select(l => new { l.Id, l.TranslationGroupId, l.Status, l.AuthorId, ModuleStatus = l.Module.Status })
+                .FirstOrDefaultAsync();
+
+            if (lesson == null)
+                return null;
+
+            // Visibilité : un appelant MODDER+ ou l'auteur du mini-cours voit aussi les brouillons.
+            bool includeDrafts = TutorialContent.CanContribute(actorRole) || (actorId is { } id && lesson.AuthorId == id);
+
+            if (!includeDrafts &&
+                (lesson.Status != ContentStatus.Published || lesson.ModuleStatus != ContentStatus.Published))
+                return null;
+
+            return await GetLessonTranslations(lesson.TranslationGroupId, lesson.Id, includeDrafts);
+        }
+
         /// <summary>
-        /// Autres mini-cours PUBLIÉS partageant le même groupe de traduction non-null, soi-même exclu.
-        /// La langue exposée est celle du module porteur. Groupe null -> liste vide.
+        /// Autres mini-cours partageant le même groupe de traduction non-null, soi-même exclu.
+        /// Par défaut seulement les versions PUBLIÉES ; <paramref name="includeDrafts"/> lève le filtre
+        /// (appelant MODDER+/auteur). La langue exposée est celle du module porteur. Groupe null -> liste vide.
         /// </summary>
-        private async Task<IReadOnlyList<TranslationLink>> GetLessonTranslations(Guid? groupId, int selfId)
+        private async Task<IReadOnlyList<TranslationLink>> GetLessonTranslations(Guid? groupId, int selfId, bool includeDrafts = false)
         {
             if (groupId is not { } group)
                 return Array.Empty<TranslationLink>();
@@ -396,7 +437,7 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Tutorial
             return await _context.Lessons
                 .AsNoTracking()
                 .Where(l => l.TranslationGroupId == group && l.Id != selfId &&
-                            l.Status == ContentStatus.Published)
+                            (includeDrafts || l.Status == ContentStatus.Published))
                 .Select(l => new TranslationLink(l.Module.Language, l.Slug, l.Title))
                 .ToListAsync();
         }
@@ -537,7 +578,9 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Tutorial
             CompareBeforeUrl = b.Compare?.BeforeUrl,
             CompareAfterUrl = b.Compare?.AfterUrl,
             CompareBeforeLabel = b.Compare?.BeforeLabel,
-            CompareAfterLabel = b.Compare?.AfterLabel
+            CompareAfterLabel = b.Compare?.AfterLabel,
+            CompareBeforeAlt = b.Compare?.BeforeAlt,
+            CompareAfterAlt = b.Compare?.AfterAlt
         };
 
         /// <summary>Texte cumulé (markdown/code) d'une liste de blocs, pour durée de lecture et colonne dépréciée.</summary>
@@ -710,10 +753,22 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Tutorial
                         if (!TutorialContent.IsAllowedMediaUrl(compare.AfterUrl))
                             return $"Bloc #{i + 1} : 'afterUrl' invalide (https + hôte autorisé ou média auto-hébergé requis).";
 
+                        // a11y/SEO (feature 02) : un texte alternatif explicite est requis pour chaque
+                        // côté du compare. Pas de repli sur le label (sémantiquement distinct : overlay
+                        // visuel ≠ description de l'image).
+                        string? beforeAlt = TrimToNull(compare.BeforeAlt, TutorialContent.MediaAltMaxLength);
+                        if (beforeAlt == null)
+                            return $"Bloc #{i + 1} : un texte alternatif (beforeAlt) est requis pour l'image « avant » (accessibilité).";
+                        string? afterAlt = TrimToNull(compare.AfterAlt, TutorialContent.MediaAltMaxLength);
+                        if (afterAlt == null)
+                            return $"Bloc #{i + 1} : un texte alternatif (afterAlt) est requis pour l'image « après » (accessibilité).";
+
                         block.CompareBeforeUrl = compare.BeforeUrl.Trim();
                         block.CompareAfterUrl = compare.AfterUrl.Trim();
                         block.CompareBeforeLabel = TrimToNull(compare.BeforeLabel, TutorialContent.CompareLabelMaxLength);
                         block.CompareAfterLabel = TrimToNull(compare.AfterLabel, TutorialContent.CompareLabelMaxLength);
+                        block.CompareBeforeAlt = beforeAlt;
+                        block.CompareAfterAlt = afterAlt;
                         break;
                     }
                     default:
@@ -757,12 +812,18 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Tutorial
                     return $"Bloc #{i + 1}, image #{j + 1} : URL invalide (https + hôte autorisé ou média auto-hébergé requis).";
 
                 string? caption = TrimToNull(image.Caption, TutorialContent.MediaCaptionMaxLength);
-                // a11y : alt obligatoire, repli sur la légende si absent.
-                string? alt = TrimToNull(image.Alt, TutorialContent.MediaAltMaxLength) ?? caption;
+                // a11y/SEO (feature 02) : alt explicite OBLIGATOIRE (refusé si vide/blanc). Pas de repli
+                // sur la légende : caption (visible) et alt (description a11y) sont sémantiquement distincts.
+                string? alt = TrimToNull(image.Alt, TutorialContent.MediaAltMaxLength);
                 if (alt == null)
                     return $"Bloc #{i + 1}, image #{j + 1} : un texte alternatif (alt) est requis (accessibilité).";
 
-                normalized.Add(new MediaImage(image.Url.Trim(), caption, alt));
+                // Conserve srcset/dimensions fournis par l'upload (dérivés WebP), s'ils sont présents.
+                normalized.Add(new MediaImage(
+                    image.Url.Trim(), caption, alt,
+                    TrimToNull(image.Srcset, int.MaxValue),
+                    image.Width is > 0 ? image.Width : null,
+                    image.Height is > 0 ? image.Height : null));
             }
 
             block.ImagesJson = LessonContentSerializer.SerializeImages(normalized);
@@ -784,7 +845,8 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Tutorial
                 : null;
 
             CompareMedia? compare = b.Type == ContentBlockType.Compare && b.CompareBeforeUrl != null && b.CompareAfterUrl != null
-                ? new CompareMedia(b.CompareBeforeUrl, b.CompareAfterUrl, b.CompareBeforeLabel, b.CompareAfterLabel)
+                ? new CompareMedia(b.CompareBeforeUrl, b.CompareAfterUrl, b.CompareBeforeLabel, b.CompareAfterLabel,
+                    b.CompareBeforeAlt, b.CompareAfterAlt)
                 : null;
 
             return new ContentBlockDto(

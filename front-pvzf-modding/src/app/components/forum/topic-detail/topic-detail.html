@@ -72,9 +72,7 @@
 
       <div class="topic-meta">
         <a class="author-link" [routerLink]="(['/profil', t.author.slug]) | locLink">
-          <span class="avatar-initial" aria-hidden="true">
-            {{ displayName(t.author).charAt(0).toUpperCase() }}
-          </span>
+          <app-avatar [slug]="t.author.slug" [username]="displayName(t.author)" [size]="32" />
           <span class="author-name">{{ displayName(t.author) }}</span>
         </a>
         @if (t.categoryName) {
@@ -124,13 +122,31 @@
             <button type="button" class="ghost-btn compact-btn" [disabled]="mutating()" (click)="toggleLock()">
               {{ (t.isLocked ? 'forum.topicDetail.unlock' : 'forum.topicDetail.lock') | translate }}
             </button>
+            <button type="button" class="danger-btn compact-btn" [disabled]="mutating()" (click)="toggleHide()">
+              {{ (t.isHidden ? 'moderation.unhide' : 'moderation.hide') | translate }}
+            </button>
           }
         </div>
       }
     </header>
 
+    <!-- ============ Masquage modération ============ -->
+    @if (isHidden()) {
+      <div class="mod-hidden-notice" role="note">
+        <p class="mod-hidden-title">{{ 'moderation.hiddenByMod' | translate }}</p>
+        @if (t.hiddenReason) {
+          <p class="mod-hidden-reason">{{ 'moderation.hiddenReason' | translate:{ reason: t.hiddenReason } }}</p>
+        }
+      </div>
+    }
+
     <!-- ============ Corps Markdown ============ -->
-    <article class="topic-body markdown-body" [innerHTML]="bodyHtml()"></article>
+    @if (!isHidden() || isStaff()) {
+      @if (isHidden() && isStaff()) {
+        <span class="mod-hidden-badge">{{ 'moderation.hiddenBadge' | translate }}</span>
+      }
+      <article class="topic-body markdown-body" [innerHTML]="bodyHtml()"></article>
+    }
 
     <!-- ============ Snippets ============ -->
     @if (sortedSnippets().length > 0) {
@@ -178,6 +194,19 @@
 
     <!-- ============ Fil de commentaires ============ -->
     <app-comment-thread [topic]="t" (changed)="reloadTopic()"></app-comment-thread>
+
+    <!-- ============ Modale de masquage ============ -->
+    <app-moderation-modal
+      [open]="hideModalOpen()"
+      [title]="'moderation.hideTopicTitle' | translate"
+      [message]="'moderation.hideTopicMessage' | translate"
+      [requireReason]="true"
+      [danger]="true"
+      [pending]="mutating()"
+      [confirmLabel]="'moderation.hide' | translate"
+      (confirm)="confirmHide($event)"
+      (cancel)="cancelHide()"
+    ></app-moderation-modal>
 
   }
 </section>

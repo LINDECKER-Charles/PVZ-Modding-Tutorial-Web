@@ -9,7 +9,7 @@
       </p>
     </div>
 
-    @if (isLogged()) {
+    @if (canCreate()) {
       <a class="primary-btn new-topic-btn" [routerLink]="(['/forum', 'new']) | locLink">
         {{ 'forum.newTopic' | translate }}
       </a>

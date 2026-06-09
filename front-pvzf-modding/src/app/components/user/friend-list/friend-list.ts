@@ -1,20 +1,23 @@
 import {ChangeDetectionStrategy, Component, computed, inject, OnInit, signal} from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import { FriendRequestService } from '../../../services/request/user/friend-request';
+import { MessagingService } from '../../../services/request/user/messaging.service';
 import { FriendRequestDto, ServiceResult, UserPreview } from '../../../models/user/friend.model';
 import {ToastService} from '../../../services/toaster/toast.service';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { RevealDirective } from '../../../directives/reveal.directive';
 import { ValidationService } from '../../../services/utils/validation.service';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
+import { LanguageService } from '../../../services/core/language';
 import { SupporterBadgeComponent } from '../../shared/supporter-badge/supporter-badge.component';
 import { LocLinkPipe } from '../../../pipes/loc-link.pipe';
+import { AvatarComponent } from '../../shared/avatar/avatar.component';
 
 
 @Component({
   selector: 'app-friend-list',
   standalone: true,
-  imports: [RevealDirective, RouterLink, SupporterBadgeComponent, TranslateModule,  LocLinkPipe],
+  imports: [RevealDirective, RouterLink, SupporterBadgeComponent, TranslateModule, LocLinkPipe, AvatarComponent],
   templateUrl: './friend-list.html',
   styleUrl: './friend-list.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -22,9 +25,12 @@ import { LocLinkPipe } from '../../../pipes/loc-link.pipe';
 export class FriendList implements OnInit {
 
   private friendRequestService = inject(FriendRequestService);
+  private messagingService = inject(MessagingService);
   private toaster = inject(ToastService);
   private validation = inject(ValidationService);
   private readonly translate = inject(TranslateService);
+  private readonly router = inject(Router);
+  private readonly language = inject(LanguageService);
 
   public friends = signal<UserPreview[]>([]);
   public receivedRequests = signal<FriendRequestDto[]>([]);
@@ -110,6 +116,19 @@ export class FriendList implements OnInit {
 
   public async removeFriend(slug: string): Promise<void> {
     await this.executeAction(() => this.friendRequestService.removeFriend(slug));
+  }
+
+  /** Ouvre (ou crée) la conversation avec un ami puis navigue vers le fil. */
+  public async messageFriend(friend: UserPreview): Promise<void> {
+    try {
+      const conversation = await firstValueFrom(
+        this.messagingService.getOrCreateConversation(friend.id),
+      );
+      void this.router.navigate(['/', this.language.current(), 'messages', conversation.id]);
+    } catch (error: any) {
+      console.error(error);
+      this.toaster.error(error?.error?.message ?? this.translate.instant('messaging.errorOpen'));
+    }
   }
 
   private async executeAction(action: () => any): Promise<void> {

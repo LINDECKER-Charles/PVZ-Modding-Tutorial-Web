@@ -90,6 +90,10 @@ export interface TopicDetail {
   translationGroupId?: string;
   /** Autres variantes publiées du même groupe (self exclu ; vide si aucune). */
   translations?: ContentTranslation[];
+  /** Masqué par la modération (visible en clair seulement par le staff). */
+  isHidden?: boolean;
+  /** Motif de masquage (renseigné si `isHidden`). */
+  hiddenReason?: string | null;
 }
 
 export interface CommentDto {
@@ -98,6 +102,10 @@ export interface CommentDto {
   author: UserPreview;
   bodyMarkdown?: string | null;
   isDeleted: boolean;
+  /** Masqué par la modération (visible en clair seulement par le staff). */
+  isHidden?: boolean;
+  /** Motif de masquage (renseigné si `isHidden`). */
+  hiddenReason?: string | null;
   isAcceptedAnswer: boolean;
   reactions: ReactionSummary[];
   createdAt: string;

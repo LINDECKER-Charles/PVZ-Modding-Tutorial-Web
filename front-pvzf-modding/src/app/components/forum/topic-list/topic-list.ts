@@ -118,6 +118,8 @@ export class TopicListComponent implements OnInit, OnDestroy {
   public readonly ALL_LANGUAGES = TopicListComponent.ALL_LANGUAGES;
 
   public readonly isLogged = computed(() => this.auth.isLoggedSignal());
+  /** Création de topic interdite pour un compte gelé (le back refuse aussi). */
+  public readonly canCreate = computed(() => this.auth.isLoggedSignal() && !this.auth.isFrozenSignal());
 
   /** Vrai si le tri courant est un des segments primaires (sinon : menu « plus »). */
   public readonly isPrimarySort = computed(() =>

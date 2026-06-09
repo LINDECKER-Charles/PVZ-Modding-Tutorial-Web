@@ -1,0 +1,65 @@
+<section class="notif-page">
+  <header class="notif-header">
+    <h1 class="notif-title">{{ 'notifications.title' | translate }}</h1>
+    <div class="notif-actions">
+      @if (hasUnread() > 0) {
+        <button type="button" class="notif-mark-all" (click)="markAllRead()">
+          {{ 'notifications.markAllRead' | translate }}
+        </button>
+      }
+      @if (items().length > 0) {
+        <button type="button" class="notif-clear-all" (click)="clearAll()">
+          {{ 'notifications.clearAll' | translate }}
+        </button>
+      }
+    </div>
+  </header>
+
+  @if (loading() && items().length === 0) {
+    <div class="notif-state" role="status" aria-live="polite">
+      <span class="spinner" aria-hidden="true"></span>
+      <span>{{ 'common.loading' | translate }}</span>
+    </div>
+  } @else if (hasError()) {
+    <p class="notif-state notif-state-error">{{ 'notifications.loadError' | translate }}</p>
+  } @else if (items().length === 0) {
+    <p class="notif-state">{{ 'notifications.empty' | translate }}</p>
+  } @else {
+    <ul class="notif-list" [class.is-refreshing]="loading()">
+      @for (notif of items(); track trackById($index, notif)) {
+        <li>
+          <button
+            type="button"
+            class="notif-item"
+            [class.is-unread]="!notif.isRead"
+            (click)="open(notif)"
+          >
+            @if (!notif.isRead) {
+              <span class="notif-dot" aria-hidden="true"></span>
+            }
+            <span class="notif-body">
+              <span class="notif-text">{{ notif | notificationText }}</span>
+              <time class="notif-time" [attr.datetime]="notif.createdAt">
+                {{ notif.createdAt | date:'medium' }}
+              </time>
+            </span>
+          </button>
+        </li>
+      }
+    </ul>
+
+    @if (pageCount() > 1) {
+      <nav class="notif-pager" aria-label="Pagination">
+        <button type="button" class="notif-pager-btn" [disabled]="!canPrev()" (click)="prevPage()">
+          {{ 'forum.pagination.prev' | translate }}
+        </button>
+        <span class="notif-pager-info">
+          {{ 'forum.pagination.page' | translate:{ current: currentPage(), total: pageCount() } }}
+        </span>
+        <button type="button" class="notif-pager-btn" [disabled]="!canNext()" (click)="nextPage()">
+          {{ 'forum.pagination.next' | translate }}
+        </button>
+      </nav>
+    }
+  }
+</section>

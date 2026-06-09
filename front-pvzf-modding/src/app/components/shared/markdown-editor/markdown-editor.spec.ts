@@ -1,5 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormControl } from '@angular/forms';
+import { TranslateModule } from '@ngx-translate/core';
 
 import { MarkdownEditorComponent } from './markdown-editor';
 
@@ -10,7 +11,7 @@ describe('MarkdownEditorComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [MarkdownEditorComponent],
+      imports: [MarkdownEditorComponent, TranslateModule.forRoot()],
     }).compileComponents();
 
     fixture = TestBed.createComponent(MarkdownEditorComponent);
@@ -83,6 +84,16 @@ describe('MarkdownEditorComponent', () => {
     fixture.detectChanges();
 
     expect((component as any).mode()).toBe('preview');
+  });
+
+  it("rend l'aperçu HTML à partir du markdown saisi", async () => {
+    await Promise.resolve(); // laisse le queueMicrotask(bindControl) brancher le miroir signal
+    control.setValue('# Titre\n\ntexte **gras**');
+    fixture.detectChanges();
+
+    const preview = fixture.nativeElement.querySelector('.md-preview') as HTMLElement;
+    expect(preview.querySelector('h1')?.textContent).toContain('Titre');
+    expect(preview.querySelector('strong')?.textContent).toBe('gras');
   });
 
   it('applique un raccourci clavier Ctrl+B', () => {

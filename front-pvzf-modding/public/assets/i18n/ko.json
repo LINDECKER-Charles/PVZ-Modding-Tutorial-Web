@@ -10,6 +10,7 @@
     "required": "필수",
     "optional": "선택",
     "role": {
+      "USER": "User",
       "MODDER": "Modder",
       "ADMIN": "Admin",
       "SUPER_ADMIN": "Super admin"
@@ -40,7 +41,8 @@
     "themeDark": "다크 테마로 전환",
     "moderation": "Moderation",
     "searchPlaceholder": "검색…",
-    "searchLabel": "사이트 검색"
+    "searchLabel": "사이트 검색",
+    "messages": "Messages"
   },
   "language": {
     "label": "언어",
@@ -508,7 +510,16 @@
       "avatarAlt": "{{name}} — 공개 프로필",
       "memberSince": "가입일: {{date}}",
       "reputation": "Reputation",
-      "reputationLabel": "Reputation: {{count}} points"
+      "reputationLabel": "Reputation: {{count}} points",
+      "topicsTitle": "Published topics",
+      "topicsEmpty": "This user hasn't published any topics.",
+      "topicsError": "Unable to load topics.",
+      "modulesTitle": "Tutorials",
+      "modulesEmpty": "This modder hasn't published any tutorials.",
+      "modulesError": "Unable to load tutorials.",
+      "lessonsCount": "{{count}} lessons",
+      "commentsCount": "{{count}} comments",
+      "reactionsCount": "{{count}} reactions"
     }
   },
   "social": {
@@ -1004,6 +1015,20 @@
       "compareAfter": "After",
       "compareSlider": "Before / after comparison slider",
       "compareValueText": "{{after}}% {{afterLabel}}, {{before}}% {{beforeLabel}}"
+    },
+    "imageUpload": {
+      "insertButton": "Insert image",
+      "dropzone": "Drag & drop an image here, or click to select",
+      "constraints": "PNG, JPG, WEBP or GIF — max {{max}} MB",
+      "alt": "Alternative text",
+      "altPlaceholder": "Describe the image for screen readers",
+      "altRequired": "Alternative text is required.",
+      "upload": "Upload",
+      "uploading": "Uploading",
+      "clear": "Remove selected image",
+      "errorType": "Unsupported file type. Allowed: PNG, JPG, WEBP, GIF.",
+      "errorSize": "Image is too large (max {{max}} MB).",
+      "errorUpload": "Upload failed. Please try again."
     }
   },
   "tutorial": {
@@ -1322,7 +1347,13 @@
       "linkError": "Could not link the translation.",
       "currentTag": "현재 언어",
       "missingHint": "아직 번역이 없는 언어:",
-      "allCovered": "지원되는 모든 언어가 번역되었습니다."
+      "allCovered": "지원되는 모든 언어가 번역되었습니다.",
+      "none": "No translations linked yet.",
+      "addTranslation": "Add a translation",
+      "chooseLanguage": "Choose a language…",
+      "create": "Create draft",
+      "createSuccess": "Translation draft created.",
+      "createError": "Could not create the translation."
     },
     "versions": {
       "openHistory": "History",
@@ -1338,6 +1369,34 @@
       "backToList": "Back to history",
       "empty": "No previous versions yet.",
       "unknownEditor": "Unknown editor"
+    },
+    "transfer": {
+      "export": "Export",
+      "includeTranslations": "Include translations",
+      "import": "Import a module",
+      "importTitle": "Import a module",
+      "backToCurriculum": "Back to curriculum",
+      "forbidden": "Modders only.",
+      "selectFile": "Choose a file",
+      "dropHint": "Drag and drop a .zip (or .json) archive here, or choose a file.",
+      "preview": "Preview",
+      "schemaVersion": "Schema version",
+      "mediaDetected": "Media detected",
+      "incompatible": "Incompatible schema: this import cannot be applied.",
+      "lessonCount": "{{count}} lesson(s)",
+      "mode": "Import mode",
+      "modeUpsert": "Update (by slug)",
+      "modeCreate": "Create (new modules)",
+      "confirmImport": "Import",
+      "reportTitle": "Import report",
+      "created": "Created",
+      "updated": "Updated",
+      "lessonsBlocks": "{{lessons}} lesson(s), {{blocks}} block(s)",
+      "mediaImported": "{{count}} media imported",
+      "warnings": "Warnings",
+      "importAnother": "Import another module",
+      "importSuccess": "Module imported successfully.",
+      "errorGeneric": "An error occurred during transfer."
     }
   },
   "categories": {
@@ -1372,6 +1431,73 @@
     },
     "actions": {
       "edit": "Edit"
+    },
+    "hide": "Hide",
+    "unhide": "Unhide",
+    "freeze": "Freeze account",
+    "unfreeze": "Unfreeze account",
+    "confirm": "Confirm",
+    "cancel": "Cancel",
+    "reasonLabel": "Reason",
+    "reasonPlaceholder": "Explain why this action is taken…",
+    "reasonRequired": "A reason is required.",
+    "hiddenByMod": "Content hidden by moderation",
+    "hiddenReason": "Reason: {{reason}}",
+    "hiddenBadge": "Hidden",
+    "hideTopicTitle": "Hide this topic",
+    "hideTopicMessage": "The topic will be hidden from regular users. Staff can still see it.",
+    "hideCommentTitle": "Hide this comment",
+    "hideCommentMessage": "The comment will be hidden from regular users. Staff can still see it.",
+    "topicHidden": "Topic hidden.",
+    "topicUnhidden": "Topic restored.",
+    "commentHidden": "Comment hidden.",
+    "commentUnhidden": "Comment restored.",
+    "freezeTitle": "Freeze this account",
+    "freezeMessage": "The user will no longer be able to post, vote or send messages until unfrozen.",
+    "frozenReasonLabel": "Freeze reason",
+    "frozenAtLabel": "Frozen at",
+    "frozenBanner": "Your account is frozen: {{reason}}",
+    "frozenBannerNoReason": "Your account is frozen. You cannot post until it is unfrozen.",
+    "frozenComposerNotice": "Your account is frozen. You cannot write here.",
+    "actionError": "The moderation action failed."
+  },
+  "notifications": {
+    "title": "Notifications",
+    "empty": "No notifications yet.",
+    "markAllRead": "Mark all as read",
+    "clearAll": "Clear all",
+    "clearAllConfirm": "Delete all your notifications? This action cannot be undone.",
+    "seeAll": "See all notifications",
+    "loadError": "Unable to load notifications.",
+    "bell": {
+      "aria": "Notifications ({{count}} unread)"
+    },
+    "types": {
+      "topic_comment": "{{actorName}} commented on your topic « {{topicTitle}} »",
+      "comment_reply": "{{actorName}} replied to your comment",
+      "topic_vote": "Your topic « {{topicTitle}} » received a new vote",
+      "friend_request": "{{actorName}} sent you a friend request",
+      "friend_accept": "{{actorName}} accepted your friend request",
+      "new_message": "{{actorName}} sent you a message",
+      "content_hidden": "Your content was hidden by moderation: {{reason}}",
+      "account_frozen": "Your account has been frozen: {{reason}}",
+      "account_unfrozen": "Your account has been unfrozen"
     }
+  },
+  "messaging": {
+    "title": "Messages",
+    "conversationsTitle": "Conversations",
+    "emptyConversations": "No conversations yet.",
+    "selectConversation": "Select a conversation to start chatting.",
+    "inputPlaceholder": "Write a message…",
+    "send": "Send",
+    "back": "Back to conversations",
+    "loadOlder": "Load older messages",
+    "read": "Read",
+    "sent": "Sent",
+    "messageBtn": "Message",
+    "bellAria": "Messages ({{count}} unread)",
+    "errorSend": "Unable to send your message.",
+    "errorOpen": "Unable to open the conversation."
   }
 }

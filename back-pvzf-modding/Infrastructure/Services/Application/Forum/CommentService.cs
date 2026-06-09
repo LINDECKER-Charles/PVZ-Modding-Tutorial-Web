@@ -6,6 +6,7 @@ using BoilerplateJWT.Domain.Entities.Forum;
 using BoilerplateJWT.Infrastructure.Data;
 using BoilerplateJWT.Infrastructure.Services.External.Logger;
 using BoilerplateJWT.Infrastructure.Services.External.Notification;
+using BoilerplateJWT.Infrastructure.Services.External.Upload;
 using Microsoft.EntityFrameworkCore;
 
 namespace BoilerplateJWT.Infrastructure.Services.Application.Forum
@@ -17,15 +18,18 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Forum
         private readonly AppDbContext _context;
         private readonly INotificationService _notificationService;
         private readonly IAuditLogger _auditLogger;
+        private readonly IFileUploadService _fileUploadService;
 
         public CommentService(
             AppDbContext context,
             INotificationService notificationService,
-            IAuditLogger auditLogger)
+            IAuditLogger auditLogger,
+            IFileUploadService fileUploadService)
         {
             _context = context;
             _notificationService = notificationService;
             _auditLogger = auditLogger;
+            _fileUploadService = fileUploadService;
         }
 
         public async Task<ServiceResult> Create(int actorId, string? actorRole, int topicId, CreateCommentRequest req)
@@ -82,14 +86,24 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Forum
                 actorId,
                 $"Comment {comment.Id} created on topic {topicId}.");
 
+            // Nom d'affichage de l'acteur, chargé une fois pour les params d'interpolation i18n.
+            string? actorName = await _context.Users
+                .Where(u => u.Id == actorId)
+                .Select(u => u.Username)
+                .FirstOrDefaultAsync();
+
             // Notification à l'auteur du topic (jamais auto-notification).
             if (topic.AuthorId != actorId)
             {
                 await _notificationService.CreateAsync(
                     topic.AuthorId,
-                    "topic_comment",
-                    "Nouveau commentaire sur votre topic",
-                    $"/topics/{topic.Slug}");
+                    NotificationTypes.TopicComment,
+                    $"/topics/{topic.Slug}",
+                    new Dictionary<string, string?>
+                    {
+                        ["actorName"] = actorName,
+                        ["topicTitle"] = topic.Title
+                    });
             }
 
             // Notification à l'auteur du commentaire parent en cas de réponse.
@@ -104,17 +118,20 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Forum
                 {
                     await _notificationService.CreateAsync(
                         parentAuthorId,
-                        "comment_reply",
-                        "Quelqu'un a répondu à votre commentaire",
-                        $"/topics/{topic.Slug}#c{comment.Id}");
+                        NotificationTypes.CommentReply,
+                        $"/topics/{topic.Slug}#c{comment.Id}",
+                        new Dictionary<string, string?> { ["actorName"] = actorName });
                 }
             }
 
             return ServiceResult.Ok("Commentaire publié.");
         }
 
-        public async Task<ServiceResult> Update(int actorId, int commentId, UpdateCommentRequest req)
+        public async Task<ServiceResult> Update(int actorId, string? actorRole, int commentId, UpdateCommentRequest req)
         {
+            if (actorRole == Roles.Banned)
+                return ServiceResult.Fail("Action non autorisée.");
+
             Comment? comment = await _context.Comments
                 .FirstOrDefaultAsync(c => c.Id == commentId);
 
@@ -158,6 +175,7 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Forum
             {
                 comment.IsDeleted = true;
                 await _context.SaveChangesAsync();
+                await CleanupUploadedMediaAsync(comment.BodyMarkdown);
 
                 await _auditLogger.LogAsync(
                     "COMMENT_DELETED_SELF",
@@ -171,6 +189,7 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Forum
             {
                 comment.IsDeleted = true;
                 await _context.SaveChangesAsync();
+                await CleanupUploadedMediaAsync(comment.BodyMarkdown);
 
                 await _auditLogger.LogAsync(
                     "COMMENT_DELETED_BY_MOD",
@@ -184,16 +203,33 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Forum
         }
 
         /// <summary>
+        /// Supprime physiquement les images de forum (<c>uploads/forum-media/</c>) embarquées
+        /// dans le corps du commentaire. Trade-off assumé sur ce soft-delete : il n'existe pas
+        /// d'endpoint de restauration de commentaire et le corps n'est plus jamais rendu une fois
+        /// <c>IsDeleted</c>, donc les fichiers sont définitivement orphelins — on les libère.
+        /// Best-effort post-commit : un échec d'I/O ne doit pas invalider le succès métier.
+        /// </summary>
+        private async Task CleanupUploadedMediaAsync(string? markdown)
+        {
+            // Supprime l'original ET ses dérivés WebP (feature 02) générés dans le même dossier.
+            foreach (string path in UploadReferenceScanner.Scan(markdown))
+                await _fileUploadService.DeleteWithDerivativesAsync(path);
+        }
+
+        /// <summary>
         /// Liste paginée des commentaires d'un topic. La pagination s'applique aux
         /// commentaires racines (un fil = un commentaire racine + ses réponses de
         /// profondeur 1, cf. <see cref="Create"/>). <see cref="PagedResult{T}.Total"/>
         /// reflète le nombre total de racines, et chaque racine de la page est
         /// retournée avec l'intégralité de ses réponses.
         /// </summary>
-        public async Task<PagedResult<CommentDto>> ListForTopic(int topicId, int? currentUserId, int limit, int offset)
+        public async Task<PagedResult<CommentDto>> ListForTopic(int topicId, int? currentUserId, string? viewerRole, int limit, int offset)
         {
             limit = limit <= 0 ? 20 : limit;
             offset = offset < 0 ? 0 : offset;
+
+            // Staff (MODDER+) : voit le corps des commentaires masqués. Non-staff : corps caché.
+            bool isStaff = Roles.Rank(viewerRole) >= Roles.Rank(Roles.Modder);
 
             int? acceptedAnswerId = await _context.Topics
                 .AsNoTracking()
@@ -234,8 +270,11 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Forum
                         c.Author.PdpPath,
                         c.Author.Role,
                         c.Author.SupporterSince),
-                    c.IsDeleted ? null : c.BodyMarkdown,
+                    // Corps masqué si soft-delete, ou masquage modération vu par un non-staff.
+                    c.IsDeleted || (c.HiddenAt != null && !isStaff) ? null : c.BodyMarkdown,
                     c.IsDeleted,
+                    c.HiddenAt != null,
+                    c.HiddenReason,
                     c.CreatedAt,
                     c.UpdatedAt,
                     c.Reactions
@@ -264,7 +303,8 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Forum
         // Forme plate matérialisée depuis la base (projection EF, AsNoTracking).
         private sealed record CommentRow(
             int Id, int? ParentCommentId, UserPreview Author, string? BodyMarkdown,
-            bool IsDeleted, DateTime CreatedAt, DateTime? UpdatedAt,
+            bool IsDeleted, bool IsHidden, string? HiddenReason,
+            DateTime CreatedAt, DateTime? UpdatedAt,
             List<ReactionRow> Reactions);
 
         private sealed record ReactionRow(ReactionType Type, int UserId);
@@ -289,7 +329,9 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Forum
                 reactions,
                 row.CreatedAt,
                 row.UpdatedAt,
-                new List<CommentDto>());
+                new List<CommentDto>(),
+                row.IsHidden,
+                row.HiddenReason);
         }
 
         private static string? ValidateBody(string? bodyMarkdown)

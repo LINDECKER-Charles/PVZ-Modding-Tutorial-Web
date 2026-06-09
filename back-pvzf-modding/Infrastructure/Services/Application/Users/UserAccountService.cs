@@ -190,7 +190,8 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Users
                 user.PdpPath,
                 user.CreatedAt,
                 user.SupporterSince,
-                topicReactions + commentReactions);
+                topicReactions + commentReactions,
+                Roles.PublicRole(user.Role));
         }
 
         public async Task<User?> GetPublicUserAsync(string slug, CancellationToken ct = default)
@@ -262,7 +263,8 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Users
                     appName,
                     baseUrl,
                     persistedUser,
-                    plainToken);
+                    plainToken,
+                    persistedUser.PreferredLanguage);
 
                 await mailSender.SendEmailAsync(persistedUser.Email, emailContent.Subject, emailContent.Body);
             });

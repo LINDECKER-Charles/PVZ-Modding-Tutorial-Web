@@ -1,0 +1,788 @@
+using System.IO.Compression;
+using System.Text;
+using System.Text.Json;
+using BoilerplateJWT.API_Layer.Dtos;
+using BoilerplateJWT.API_Layer.Dtos.Tutorial;
+using BoilerplateJWT.Domain.Entities.Tutorial;
+using BoilerplateJWT.Infrastructure.Data;
+using BoilerplateJWT.Infrastructure.Services.Application.Users;
+using BoilerplateJWT.Infrastructure.Services.External.Logger;
+using BoilerplateJWT.Infrastructure.Services.External.Upload;
+using Microsoft.AspNetCore.Http;
+using Microsoft.EntityFrameworkCore;
+
+namespace BoilerplateJWT.Infrastructure.Services.Application.Tutorial
+{
+    /// <summary>
+    /// Implémentation de l'export/import d'un module. Voir <see cref="IModuleTransferService"/>.
+    ///
+    /// Décisions clés :
+    /// - Archive ZIP : <c>module.json</c> (indenté, camelCase) + <c>media/&lt;guid.ext&gt;</c>.
+    /// - Médias collectés via <see cref="UploadReferenceScanner"/> sur ImagesJson + Compare*Url.
+    /// - À l'import : écriture des médias via <see cref="IFileUploadService"/> (validation magic
+    ///   number réutilisée), table de remappage ancien→nouveau chemin, réécriture des URLs.
+    /// - TranslationKey remappée vers un Guid (nouveau, ou celui d'un module existant de même
+    ///   slug+langue, partagé par clé).
+    /// - Tout l'import dans une transaction EF ; rollback complet + suppression best-effort des
+    ///   médias écrits en cas d'échec.
+    /// </summary>
+    public class ModuleTransferService : IModuleTransferService
+    {
+        public const string SchemaVersion = "1.0";
+
+        // --- Bornes de sécurité (ne jamais faire confiance au fichier importé) ---
+        private const long MaxJsonBytes = 16 * 1024 * 1024;       // module.json décompressé
+        private const long MaxMediaBytes = 8 * 1024 * 1024;        // par média (aligné tuto)
+        private const int MaxModules = 50;
+        private const int MaxLessonsPerModule = 200;
+        private const int MaxMediaEntries = 500;
+
+        private const string MediaFolder = "media";               // dossier dans le zip
+        private const string TargetFolder = "uploads/lesson-media"; // cible disque
+        private const string UploadPrefix = "uploads/lesson-media/";
+
+        private static readonly string[] AllowedMediaExtensions =
+            { ".png", ".jpg", ".jpeg", ".webp", ".gif" };
+
+        private static readonly JsonSerializerOptions JsonOptions = new()
+        {
+            PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
+            PropertyNameCaseInsensitive = true,
+            WriteIndented = true,
+            DefaultIgnoreCondition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull
+        };
+
+        private readonly AppDbContext _context;
+        private readonly ISlugService _slugService;
+        private readonly IFileUploadService _fileUpload;
+        private readonly IImageProcessingService _imageProcessing;
+        private readonly IWebHostEnvironment _env;
+        private readonly IAuditLogger _audit;
+
+        public ModuleTransferService(
+            AppDbContext context,
+            ISlugService slugService,
+            IFileUploadService fileUpload,
+            IImageProcessingService imageProcessing,
+            IWebHostEnvironment env,
+            IAuditLogger audit)
+        {
+            _context = context;
+            _slugService = slugService;
+            _fileUpload = fileUpload;
+            _imageProcessing = imageProcessing;
+            _env = env;
+            _audit = audit;
+        }
+
+        // =========================================================================================
+        // EXPORT
+        // =========================================================================================
+
+        public async Task<ServiceResult<ModuleExportFile>> ExportAsync(
+            int actorId, string? actorRole, int moduleId, bool withTranslations)
+        {
+            if (!TutorialContent.CanContribute(actorRole))
+                return ServiceResult<ModuleExportFile>.Fail("Réservé aux modeurs.");
+
+            Module? root = await _context.Modules
+                .AsNoTracking()
+                .FirstOrDefaultAsync(m => m.Id == moduleId);
+            if (root == null)
+                return ServiceResult<ModuleExportFile>.Fail("Module introuvable.");
+
+            List<int> moduleIds = new() { root.Id };
+            if (withTranslations && root.TranslationGroupId is { } group)
+            {
+                moduleIds = await _context.Modules
+                    .AsNoTracking()
+                    .Where(m => m.TranslationGroupId == group)
+                    .Select(m => m.Id)
+                    .ToListAsync();
+            }
+
+            List<Module> modules = await _context.Modules
+                .AsNoTracking()
+                .Where(m => moduleIds.Contains(m.Id))
+                .Include(m => m.Lessons)
+                    .ThenInclude(l => l.ContentBlocks)
+                .ToListAsync();
+
+            var nodes = new List<ModuleNode>(modules.Count);
+            var mediaPaths = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
+            foreach (Module module in modules.OrderBy(m => m.Order))
+            {
+                var lessonNodes = new List<LessonNode>();
+                foreach (Lesson lesson in module.Lessons.OrderBy(l => l.Order))
+                {
+                    var blockNodes = new List<BlockNode>();
+                    foreach (ContentBlock block in lesson.ContentBlocks.OrderBy(b => b.Order))
+                    {
+                        blockNodes.Add(ToBlockNode(block));
+                        foreach (string path in UploadReferenceScanner.Scan(
+                                     block.ImagesJson, block.CompareBeforeUrl, block.CompareAfterUrl))
+                            mediaPaths.Add(path);
+                    }
+
+                    lessonNodes.Add(new LessonNode(
+                        lesson.Slug, lesson.Title, lesson.Summary, lesson.BodyMarkdown, lesson.Order,
+                        lesson.Status.ToString(), lesson.ReadingMinutes, lesson.Difficulty,
+                        lesson.TranslationGroupId?.ToString(), blockNodes));
+                }
+
+                nodes.Add(new ModuleNode(
+                    module.Slug, module.Title, module.Summary, module.Order, module.Status.ToString(),
+                    module.Language, module.TranslationGroupId?.ToString(), lessonNodes));
+            }
+
+            ModuleExport export = new(
+                SchemaVersion,
+                new ExportMetadata(DateTime.UtcNow, AppVersion(), SourceInstance()),
+                nodes);
+
+            byte[] zip = BuildZip(export, mediaPaths);
+            string fileName = $"module-{root.Slug}.zip";
+
+            await _audit.LogAsync("MODULE_EXPORTED", actorId,
+                $"Module #{root.Id} '{root.Slug}' exporté ({modules.Count} module(s), {mediaPaths.Count} média(s) référencé(s)).");
+
+            return ServiceResult<ModuleExportFile>.Ok("Module exporté.", new ModuleExportFile(zip, fileName));
+        }
+
+        private byte[] BuildZip(ModuleExport export, IReadOnlyCollection<string> mediaPaths)
+        {
+            using var ms = new MemoryStream();
+            using (var archive = new ZipArchive(ms, ZipArchiveMode.Create, leaveOpen: true))
+            {
+                ZipArchiveEntry jsonEntry = archive.CreateEntry("module.json", CompressionLevel.Optimal);
+                using (Stream s = jsonEntry.Open())
+                    JsonSerializer.Serialize(s, export, JsonOptions);
+
+                foreach (string relativePath in mediaPaths)
+                {
+                    string fileName = Path.GetFileName(relativePath);
+                    if (string.IsNullOrEmpty(fileName))
+                        continue;
+
+                    string fullPath = Path.GetFullPath(Path.Combine(_env.WebRootPath, relativePath));
+                    if (!File.Exists(fullPath))
+                        continue; // média manquant : ignoré (warning interne non bloquant)
+
+                    ZipArchiveEntry mediaEntry = archive.CreateEntry(
+                        $"{MediaFolder}/{fileName}", CompressionLevel.Optimal);
+                    using Stream dst = mediaEntry.Open();
+                    using FileStream src = File.OpenRead(fullPath);
+                    src.CopyTo(dst);
+                }
+            }
+
+            return ms.ToArray();
+        }
+
+        private static BlockNode ToBlockNode(ContentBlock b) => new(
+            Type: b.Type.ToString(),
+            Order: b.Order,
+            Markdown: b.Markdown,
+            Code: b.Code,
+            Language: b.Language,
+            FileName: b.FileName,
+            ImagesJson: b.ImagesJson,
+            VideoProvider: b.VideoProvider?.ToString(),
+            VideoUrl: b.VideoUrl,
+            VideoId: b.VideoId,
+            VideoTitle: b.VideoTitle,
+            CalloutVariant: b.CalloutVariant,
+            Heading: b.Heading,
+            CompareBeforeUrl: b.CompareBeforeUrl,
+            CompareAfterUrl: b.CompareAfterUrl,
+            CompareBeforeLabel: b.CompareBeforeLabel,
+            CompareAfterLabel: b.CompareAfterLabel,
+            CompareBeforeAlt: b.CompareBeforeAlt,
+            CompareAfterAlt: b.CompareAfterAlt);
+
+        // =========================================================================================
+        // PREVIEW
+        // =========================================================================================
+
+        public async Task<ServiceResult<ImportPreview>> PreviewAsync(
+            string? actorRole, Stream fileStream, string fileName)
+        {
+            if (!TutorialContent.CanContribute(actorRole))
+                return ServiceResult<ImportPreview>.Fail("Réservé aux modeurs.");
+
+            ParsedArchive parsed;
+            try
+            {
+                parsed = await ReadArchiveAsync(fileStream, fileName);
+            }
+            catch (TransferException ex)
+            {
+                return ServiceResult<ImportPreview>.Fail(ex.Message);
+            }
+
+            ModuleExport export = parsed.Export;
+            bool compatible = string.Equals(export.SchemaVersion, SchemaVersion, StringComparison.Ordinal);
+
+            var previews = export.Modules
+                .Select(m => new ModulePreview(m.Slug, m.Title, m.Language, m.Lessons?.Count ?? 0))
+                .ToList();
+
+            ImportPreview preview = new(export.SchemaVersion, compatible, previews, parsed.Media.Count);
+            return ServiceResult<ImportPreview>.Ok(
+                compatible ? "Archive valide." : "Version de schéma incompatible.", preview);
+        }
+
+        // =========================================================================================
+        // IMPORT
+        // =========================================================================================
+
+        public async Task<ServiceResult<ImportReport>> ImportAsync(
+            int actorId, string? actorRole, Stream fileStream, string fileName, string mode)
+        {
+            if (!TutorialContent.CanContribute(actorRole))
+                return ServiceResult<ImportReport>.Fail("Réservé aux modeurs.");
+
+            mode = (mode ?? "upsert").Trim().ToLowerInvariant();
+            if (mode != "upsert" && mode != "create")
+                return ServiceResult<ImportReport>.Fail("Mode d'import invalide (upsert|create).");
+
+            ParsedArchive parsed;
+            try
+            {
+                parsed = await ReadArchiveAsync(fileStream, fileName);
+                EnsureCompatible(parsed.Export);
+                ValidatePayload(parsed.Export);
+            }
+            catch (TransferException ex)
+            {
+                return ServiceResult<ImportReport>.Fail(ex.Message);
+            }
+
+            ModuleExport export = parsed.Export;
+            var warnings = new List<string>();
+            var writtenMedia = new List<string>(); // chemins relatifs écrits (rollback best-effort)
+
+            await using var tx = await _context.Database.BeginTransactionAsync();
+            try
+            {
+                // 1) Médias : écriture + table de remappage ancien->nouveau chemin relatif.
+                Dictionary<string, string> mediaMap = await ImportMediaAsync(parsed.Media, writtenMedia, warnings);
+
+                // 2) Remappage des clés de traduction -> Guid.
+                Dictionary<string, Guid> groupMap = await BuildTranslationGroupMapAsync(export.Modules);
+
+                // 3) Upsert des modules.
+                var results = new List<ModuleImportResult>();
+                foreach (ModuleNode node in export.Modules)
+                    results.Add(await UpsertModuleAsync(actorId, node, mode, mediaMap, groupMap, warnings));
+
+                await _context.SaveChangesAsync();
+                await tx.CommitAsync();
+
+                await _audit.LogAsync("MODULE_IMPORTED", actorId,
+                    $"Import de {results.Count} module(s) (mode {mode}, {writtenMedia.Count} média(s)).");
+
+                ImportReport report = new(SchemaVersion, results, writtenMedia.Count, warnings);
+                return ServiceResult<ImportReport>.Ok("Import effectué.", report);
+            }
+            catch (TransferException ex)
+            {
+                await tx.RollbackAsync();
+                await DeleteMediaBestEffortAsync(writtenMedia);
+                return ServiceResult<ImportReport>.Fail(ex.Message);
+            }
+            catch (Exception)
+            {
+                await tx.RollbackAsync();
+                await DeleteMediaBestEffortAsync(writtenMedia);
+                throw;
+            }
+        }
+
+        // --- Médias ---
+
+        private async Task<Dictionary<string, string>> ImportMediaAsync(
+            IReadOnlyList<MediaEntry> media, List<string> writtenMedia, List<string> warnings)
+        {
+            // Clés possibles vers le nouveau chemin : "media/<file>" ET "uploads/lesson-media/<file>".
+            var map = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+
+            foreach (MediaEntry entry in media)
+            {
+                string ext = Path.GetExtension(entry.FileName).ToLowerInvariant();
+                if (!AllowedMediaExtensions.Contains(ext))
+                {
+                    warnings.Add($"Média ignoré (extension non autorisée) : {entry.FileName}");
+                    continue;
+                }
+
+                IFormFile form = ToFormFile(entry.Content, entry.FileName, MimeFor(ext));
+                string newPath;
+                try
+                {
+                    newPath = await _fileUpload.UploadAsync(
+                        form, TargetFolder, AllowedMediaExtensions, MaxMediaBytes);
+                }
+                catch (ArgumentException ex)
+                {
+                    // Validation magic-number/MIME a rejeté le média : on échoue net l'import.
+                    throw new TransferException($"Média invalide '{entry.FileName}' : {ex.Message}");
+                }
+
+                writtenMedia.Add(newPath);
+
+                // Régénère les dérivés WebP pour cohérence (best-effort, non bloquant).
+                try { await _imageProcessing.GenerateDerivativesAsync(newPath); }
+                catch { /* dérivés optionnels */ }
+
+                map[$"{MediaFolder}/{entry.FileName}"] = newPath;
+                map[$"{UploadPrefix}{entry.FileName}"] = newPath;
+            }
+
+            return map;
+        }
+
+        private static string RewriteMediaUrls(string? value, IReadOnlyDictionary<string, string> map)
+        {
+            if (string.IsNullOrEmpty(value) || map.Count == 0)
+                return value ?? string.Empty;
+
+            // Remplace les clés les plus longues d'abord pour éviter qu'une clé courte
+            // ("media/x.png") ne morde dans une plus longue ("uploads/lesson-media/x.png").
+            string result = value;
+            foreach ((string oldKey, string newPath) in map.OrderByDescending(kv => kv.Key.Length))
+            {
+                if (result.Contains(oldKey, StringComparison.OrdinalIgnoreCase))
+                    result = result.Replace(oldKey, newPath, StringComparison.OrdinalIgnoreCase);
+            }
+            return result;
+        }
+
+        private static string? RewriteSingleUrl(string? url, IReadOnlyDictionary<string, string> map)
+        {
+            if (string.IsNullOrEmpty(url))
+                return url;
+
+            foreach ((string oldKey, string newPath) in map.OrderByDescending(kv => kv.Key.Length))
+            {
+                // URL relative directe ou absolue se terminant par la clé relative.
+                if (url.EndsWith(oldKey, StringComparison.OrdinalIgnoreCase) ||
+                    url.Contains(oldKey, StringComparison.OrdinalIgnoreCase))
+                    return newPath;
+            }
+            return url;
+        }
+
+        private async Task DeleteMediaBestEffortAsync(IEnumerable<string> paths)
+        {
+            foreach (string p in paths)
+            {
+                try { await _fileUpload.DeleteWithDerivativesAsync(p); }
+                catch { /* best-effort */ }
+            }
+        }
+
+        // --- Remappage des groupes de traduction ---
+
+        private async Task<Dictionary<string, Guid>> BuildTranslationGroupMapAsync(IReadOnlyList<ModuleNode> modules)
+        {
+            var map = new Dictionary<string, Guid>(StringComparer.Ordinal);
+
+            foreach (ModuleNode node in modules)
+            {
+                if (string.IsNullOrEmpty(node.TranslationKey) || map.ContainsKey(node.TranslationKey))
+                    continue;
+
+                // Si un module en base de même slug+langue porte déjà un groupe, on le réutilise.
+                Guid? existing = await _context.Modules
+                    .Where(m => m.Slug == node.Slug && m.Language == node.Language && m.TranslationGroupId != null)
+                    .Select(m => m.TranslationGroupId)
+                    .FirstOrDefaultAsync();
+
+                map[node.TranslationKey] = existing ?? Guid.NewGuid();
+            }
+
+            return map;
+        }
+
+        // --- Upsert module ---
+
+        private async Task<ModuleImportResult> UpsertModuleAsync(
+            int actorId, ModuleNode node, string mode,
+            IReadOnlyDictionary<string, string> mediaMap,
+            IReadOnlyDictionary<string, Guid> groupMap,
+            List<string> warnings)
+        {
+            string language = node.Language;
+            Module? existing = await _context.Modules
+                .Include(m => m.Lessons)
+                    .ThenInclude(l => l.ContentBlocks)
+                .FirstOrDefaultAsync(m => m.Slug == node.Slug && m.Language == language);
+
+            Guid? groupId = node.TranslationKey != null && groupMap.TryGetValue(node.TranslationKey, out Guid g)
+                ? g : (Guid?)null;
+
+            string action;
+            Module module;
+
+            if (existing != null && mode == "upsert")
+            {
+                module = existing;
+                action = "updated";
+
+                module.Title = node.Title;
+                module.Summary = node.Summary;
+                module.Order = node.Order;
+                module.Status = ParseStatus(node.Status);
+                module.TranslationGroupId = groupId ?? module.TranslationGroupId;
+                module.UpdatedAt = DateTime.UtcNow;
+
+                // Remplace les leçons/blocs : suppression puis recréation (idempotent).
+                _context.ContentBlocks.RemoveRange(module.Lessons.SelectMany(l => l.ContentBlocks));
+                _context.Lessons.RemoveRange(module.Lessons);
+                module.Lessons.Clear();
+            }
+            else
+            {
+                string slug = node.Slug;
+                if (existing != null) // mode create avec conflit -> suffixe
+                {
+                    slug = await UniqueSlugAsync(node.Slug);
+                    warnings.Add($"Slug '{node.Slug}' déjà présent : importé sous '{slug}'.");
+                }
+
+                module = new Module
+                {
+                    Slug = slug,
+                    Title = node.Title,
+                    Summary = node.Summary,
+                    Order = node.Order,
+                    Status = ParseStatus(node.Status),
+                    Language = language,
+                    TranslationGroupId = groupId,
+                    AuthorId = actorId,
+                    CreatedAt = DateTime.UtcNow
+                };
+                _context.Modules.Add(module);
+                action = "created";
+            }
+
+            int lessonCount = 0, blockCount = 0;
+            foreach (LessonNode lessonNode in (node.Lessons ?? Array.Empty<LessonNode>()).OrderBy(l => l.Order))
+            {
+                Lesson lesson = BuildLesson(actorId, module, lessonNode, mediaMap, groupMap, warnings, out int blocks);
+                module.Lessons.Add(lesson);
+                lessonCount++;
+                blockCount += blocks;
+            }
+
+            return new ModuleImportResult(module.Slug, action, lessonCount, blockCount);
+        }
+
+        private Lesson BuildLesson(
+            int actorId, Module module, LessonNode node,
+            IReadOnlyDictionary<string, string> mediaMap,
+            IReadOnlyDictionary<string, Guid> groupMap,
+            List<string> warnings, out int blockCount)
+        {
+            Guid? lessonGroup = node.TranslationKey != null && groupMap.TryGetValue(node.TranslationKey, out Guid g)
+                ? g : (Guid?)null;
+
+            Lesson lesson = new()
+            {
+                Slug = node.Slug,
+                Title = node.Title,
+                Summary = node.Summary,
+                BodyMarkdown = node.BodyMarkdown ?? string.Empty,
+                Order = node.Order,
+                Status = ParseStatus(node.Status),
+                ReadingMinutes = node.ReadingMinutes,
+                Difficulty = node.Difficulty,
+                TranslationGroupId = lessonGroup,
+                AuthorId = actorId,
+                CreatedAt = DateTime.UtcNow
+            };
+
+            blockCount = 0;
+            foreach (BlockNode blockNode in (node.Blocks ?? Array.Empty<BlockNode>()).OrderBy(b => b.Order))
+            {
+                lesson.ContentBlocks.Add(BuildBlock(blockNode, mediaMap));
+                blockCount++;
+            }
+
+            return lesson;
+        }
+
+        private static ContentBlock BuildBlock(BlockNode node, IReadOnlyDictionary<string, string> mediaMap)
+        {
+            ContentBlockType type = ParseBlockType(node.Type);
+            return new ContentBlock
+            {
+                Order = node.Order,
+                Type = type,
+                Markdown = node.Markdown,
+                Code = node.Code,
+                Language = node.Language,
+                FileName = node.FileName,
+                ImagesJson = node.ImagesJson != null ? RewriteMediaUrls(node.ImagesJson, mediaMap) : null,
+                VideoProvider = ParseVideoProvider(node.VideoProvider),
+                VideoUrl = node.VideoUrl,
+                VideoId = node.VideoId,
+                VideoTitle = node.VideoTitle,
+                CalloutVariant = node.CalloutVariant,
+                Heading = node.Heading,
+                CompareBeforeUrl = RewriteSingleUrl(node.CompareBeforeUrl, mediaMap),
+                CompareAfterUrl = RewriteSingleUrl(node.CompareAfterUrl, mediaMap),
+                CompareBeforeLabel = node.CompareBeforeLabel,
+                CompareAfterLabel = node.CompareAfterLabel,
+                CompareBeforeAlt = node.CompareBeforeAlt,
+                CompareAfterAlt = node.CompareAfterAlt
+            };
+        }
+
+        private async Task<string> UniqueSlugAsync(string baseSlug)
+        {
+            for (int i = 2; i < 1000; i++)
+            {
+                string candidate = $"{baseSlug}-{i}";
+                bool taken = await _context.Modules.AnyAsync(m => m.Slug == candidate);
+                if (!taken)
+                    return candidate;
+            }
+            return $"{baseSlug}-{Guid.NewGuid():N}".Substring(0, 80);
+        }
+
+        // =========================================================================================
+        // Lecture & validation de l'archive
+        // =========================================================================================
+
+        private async Task<ParsedArchive> ReadArchiveAsync(Stream fileStream, string fileName)
+        {
+            bool isJson = fileName.EndsWith(".json", StringComparison.OrdinalIgnoreCase);
+
+            // Bufferise pour permettre une lecture aléatoire (ZipArchive) et borner la taille.
+            using var buffer = new MemoryStream();
+            await fileStream.CopyToAsync(buffer);
+            buffer.Position = 0;
+
+            if (isJson)
+            {
+                if (buffer.Length > MaxJsonBytes)
+                    throw new TransferException("Fichier JSON trop volumineux.");
+                ModuleExport export = DeserializeJson(buffer.ToArray());
+                return new ParsedArchive(export, Array.Empty<MediaEntry>());
+            }
+
+            return ReadZip(buffer);
+        }
+
+        private ParsedArchive ReadZip(MemoryStream buffer)
+        {
+            ModuleExport? export = null;
+            var media = new List<MediaEntry>();
+
+            using var archive = new ZipArchive(buffer, ZipArchiveMode.Read);
+
+            foreach (ZipArchiveEntry entry in archive.Entries)
+            {
+                string name = entry.FullName.Replace('\\', '/');
+
+                // Anti path-traversal : pas de chemin absolu ni de "..".
+                if (Path.IsPathRooted(name) || name.Contains("..", StringComparison.Ordinal))
+                    throw new TransferException($"Entrée d'archive non sécurisée : {entry.FullName}");
+
+                if (string.Equals(name, "module.json", StringComparison.OrdinalIgnoreCase))
+                {
+                    if (entry.Length > MaxJsonBytes)
+                        throw new TransferException("module.json trop volumineux.");
+                    using Stream s = entry.Open();
+                    using var ms = new MemoryStream();
+                    s.CopyTo(ms);
+                    export = DeserializeJson(ms.ToArray());
+                }
+                else if (name.StartsWith($"{MediaFolder}/", StringComparison.OrdinalIgnoreCase))
+                {
+                    string mediaFile = Path.GetFileName(name);
+                    if (string.IsNullOrEmpty(mediaFile))
+                        continue; // entrée de dossier
+                    if (media.Count >= MaxMediaEntries)
+                        throw new TransferException("Trop de médias dans l'archive.");
+                    if (entry.Length > MaxMediaBytes)
+                        throw new TransferException($"Média trop volumineux : {mediaFile}");
+
+                    using Stream s = entry.Open();
+                    using var ms = new MemoryStream();
+                    s.CopyTo(ms);
+                    media.Add(new MediaEntry(mediaFile, ms.ToArray()));
+                }
+                // toute autre entrée est ignorée
+            }
+
+            if (export == null)
+                throw new TransferException("Archive invalide : module.json manquant.");
+
+            return new ParsedArchive(export, media);
+        }
+
+        private static ModuleExport DeserializeJson(byte[] bytes)
+        {
+            try
+            {
+                ModuleExport? export = JsonSerializer.Deserialize<ModuleExport>(bytes, JsonOptions);
+                if (export == null)
+                    throw new TransferException("module.json vide ou illisible.");
+                if (string.IsNullOrWhiteSpace(export.SchemaVersion))
+                    throw new TransferException("schemaVersion manquant.");
+                // La compatibilité de version n'est PAS vérifiée ici : la prévisualisation doit
+                // pouvoir la rapporter (Compatible=false) sans échouer ; l'import la rejette via
+                // EnsureCompatible avant toute persistance.
+                if (export.Modules == null || export.Modules.Count == 0)
+                    throw new TransferException("Aucun module dans l'archive.");
+                return export;
+            }
+            catch (JsonException ex)
+            {
+                throw new TransferException($"JSON invalide : {ex.Message}");
+            }
+        }
+
+        /// <summary>Refuse net une version de schéma incompatible (avant toute persistance).</summary>
+        private static void EnsureCompatible(ModuleExport export)
+        {
+            if (!string.Equals(export.SchemaVersion, SchemaVersion, StringComparison.Ordinal))
+                throw new TransferException(
+                    $"Version de schéma incompatible : '{export.SchemaVersion}' (attendu '{SchemaVersion}').");
+        }
+
+        /// <summary>Validation stricte des bornes et enums (anti contenu hostile).</summary>
+        private static void ValidatePayload(ModuleExport export)
+        {
+            if (export.Modules.Count > MaxModules)
+                throw new TransferException($"Trop de modules ({export.Modules.Count} > {MaxModules}).");
+
+            foreach (ModuleNode m in export.Modules)
+            {
+                if (string.IsNullOrWhiteSpace(m.Slug))
+                    throw new TransferException("Module sans slug.");
+                Require(m.Title, TutorialContent.ModuleTitleMaxLength, $"Titre de module '{m.Slug}'");
+                MaxLen(m.Summary, TutorialContent.ModuleSummaryMaxLength, $"Résumé de module '{m.Slug}'");
+                MaxLen(m.Language, 10, $"Langue de module '{m.Slug}'");
+                MaxLen(m.Slug, 80, $"Slug de module '{m.Slug}'");
+                _ = ParseStatus(m.Status);
+
+                var lessons = m.Lessons ?? Array.Empty<LessonNode>();
+                if (lessons.Count > MaxLessonsPerModule)
+                    throw new TransferException($"Module '{m.Slug}' : trop de leçons ({lessons.Count}).");
+
+                foreach (LessonNode l in lessons)
+                {
+                    if (string.IsNullOrWhiteSpace(l.Slug))
+                        throw new TransferException($"Module '{m.Slug}' : leçon sans slug.");
+                    Require(l.Title, TutorialContent.LessonTitleMaxLength, $"Titre de leçon '{l.Slug}'");
+                    MaxLen(l.Summary, TutorialContent.LessonSummaryMaxLength, $"Résumé de leçon '{l.Slug}'");
+                    MaxLen(l.Slug, 90, $"Slug de leçon '{l.Slug}'");
+                    MaxLen(l.BodyMarkdown, TutorialContent.BodyMaxLength, $"Corps de leçon '{l.Slug}'");
+                    _ = ParseStatus(l.Status);
+                    if (l.Difficulty is { } d && (d < TutorialContent.MinDifficulty || d > TutorialContent.MaxDifficulty))
+                        throw new TransferException($"Leçon '{l.Slug}' : difficulté hors bornes.");
+
+                    var blocks = l.Blocks ?? Array.Empty<BlockNode>();
+                    if (blocks.Count > TutorialContent.MaxBlocksPerLesson)
+                        throw new TransferException($"Leçon '{l.Slug}' : trop de blocs ({blocks.Count}).");
+
+                    foreach (BlockNode b in blocks)
+                    {
+                        _ = ParseBlockType(b.Type); // rejette un type inconnu
+                        _ = ParseVideoProvider(b.VideoProvider);
+                        MaxLen(b.Language, 30, $"Langage de bloc (leçon '{l.Slug}')");
+                        MaxLen(b.FileName, 200, $"Nom de fichier de bloc (leçon '{l.Slug}')");
+                        MaxLen(b.VideoUrl, 500, $"VideoUrl de bloc (leçon '{l.Slug}')");
+                        MaxLen(b.VideoId, 64, $"VideoId de bloc (leçon '{l.Slug}')");
+                        MaxLen(b.VideoTitle, 200, $"VideoTitle de bloc (leçon '{l.Slug}')");
+                        MaxLen(b.CalloutVariant, 40, $"CalloutVariant de bloc (leçon '{l.Slug}')");
+                        MaxLen(b.Heading, 200, $"Heading de bloc (leçon '{l.Slug}')");
+                        MaxLen(b.CompareBeforeUrl, 500, $"CompareBeforeUrl (leçon '{l.Slug}')");
+                        MaxLen(b.CompareAfterUrl, 500, $"CompareAfterUrl (leçon '{l.Slug}')");
+                        MaxLen(b.CompareBeforeLabel, TutorialContent.CompareLabelMaxLength, $"CompareBeforeLabel (leçon '{l.Slug}')");
+                        MaxLen(b.CompareAfterLabel, TutorialContent.CompareLabelMaxLength, $"CompareAfterLabel (leçon '{l.Slug}')");
+                        MaxLen(b.CompareBeforeAlt, TutorialContent.MediaAltMaxLength, $"CompareBeforeAlt (leçon '{l.Slug}')");
+                        MaxLen(b.CompareAfterAlt, TutorialContent.MediaAltMaxLength, $"CompareAfterAlt (leçon '{l.Slug}')");
+                    }
+                }
+            }
+        }
+
+        private static void Require(string? value, int max, string label)
+        {
+            if (string.IsNullOrWhiteSpace(value))
+                throw new TransferException($"{label} : valeur requise.");
+            MaxLen(value, max, label);
+        }
+
+        private static void MaxLen(string? value, int max, string label)
+        {
+            if (value != null && value.Length > max)
+                throw new TransferException($"{label} : dépasse {max} caractères.");
+        }
+
+        // --- Parsing d'enums (refus net si invalide) ---
+
+        private static ContentStatus ParseStatus(string? value) =>
+            Enum.TryParse(value, ignoreCase: true, out ContentStatus s)
+                ? s
+                : throw new TransferException($"Statut inconnu : '{value}'.");
+
+        private static ContentBlockType ParseBlockType(string? value) =>
+            Enum.TryParse(value, ignoreCase: true, out ContentBlockType t)
+                ? t
+                : throw new TransferException($"Type de bloc inconnu : '{value}'.");
+
+        private static VideoProvider? ParseVideoProvider(string? value)
+        {
+            if (string.IsNullOrEmpty(value))
+                return null;
+            return Enum.TryParse(value, ignoreCase: true, out VideoProvider p)
+                ? p
+                : throw new TransferException($"Fournisseur vidéo inconnu : '{value}'.");
+        }
+
+        // --- Helpers divers ---
+
+        private static IFormFile ToFormFile(byte[] content, string fileName, string contentType)
+        {
+            var ms = new MemoryStream(content);
+            return new FormFile(ms, 0, content.Length, "file", fileName)
+            {
+                Headers = new HeaderDictionary(),
+                ContentType = contentType
+            };
+        }
+
+        private static string MimeFor(string ext) => ext switch
+        {
+            ".png" => "image/png",
+            ".jpg" or ".jpeg" => "image/jpeg",
+            ".webp" => "image/webp",
+            ".gif" => "image/gif",
+            _ => "application/octet-stream"
+        };
+
+        private static string? AppVersion() =>
+            typeof(ModuleTransferService).Assembly.GetName().Version?.ToString();
+
+        private static string? SourceInstance() =>
+            Environment.GetEnvironmentVariable("INSTANCE_NAME") ?? Environment.MachineName;
+
+        // --- Types internes ---
+
+        private sealed record ParsedArchive(ModuleExport Export, IReadOnlyList<MediaEntry> Media);
+        private sealed record MediaEntry(string FileName, byte[] Content);
+
+        /// <summary>Erreur métier d'import (message destiné au client, mappé en 400).</summary>
+        private sealed class TransferException : Exception
+        {
+            public TransferException(string message) : base(message) { }
+        }
+    }
+}

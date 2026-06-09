@@ -48,7 +48,9 @@ namespace BoilerplateJWT.API_Layer.Controllers.Users
                 user.CreatedAt,
                 user.SlugChangedAt,
                 user.SupporterSince,
-                user.PreferredLanguage
+                user.PreferredLanguage,
+                // Bandeau « compte gelé » : non-null si le compte est gelé (rôle déjà BANNED).
+                user.FrozenReason
             });
         }
 

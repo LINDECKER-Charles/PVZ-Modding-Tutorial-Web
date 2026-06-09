@@ -3,6 +3,7 @@ using BoilerplateJWT.API_Layer.Dtos.Forum;
 using BoilerplateJWT.Domain.Authorization;
 using BoilerplateJWT.Domain.Entities.Forum;
 using BoilerplateJWT.Infrastructure.Data;
+using BoilerplateJWT.Infrastructure.Services.External.Notification;
 using Microsoft.EntityFrameworkCore;
 
 namespace BoilerplateJWT.Infrastructure.Services.Application.Forum
@@ -10,10 +11,12 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Forum
     public class VoteService : IVoteService
     {
         private readonly AppDbContext _context;
+        private readonly INotificationService _notificationService;
 
-        public VoteService(AppDbContext context)
+        public VoteService(AppDbContext context, INotificationService notificationService)
         {
             _context = context;
+            _notificationService = notificationService;
         }
 
         public async Task<ServiceResult<VoteState>> Cast(int userId, string? userRole, int topicId, short value)
@@ -62,6 +65,24 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Forum
 
             topic.LastActivityAt = DateTime.UtcNow;
             await _context.SaveChangesAsync();
+
+            // Notifie l'auteur du topic sur vote positif uniquement, jamais sur auto-vote.
+            // Best-effort : un échec de notification n'invalide pas le vote déjà persisté.
+            if (value == 1 && topic.AuthorId != userId)
+            {
+                try
+                {
+                    await _notificationService.CreateAsync(
+                        topic.AuthorId,
+                        NotificationTypes.TopicVote,
+                        $"/topics/{topic.Slug}",
+                        new Dictionary<string, string?> { ["topicTitle"] = topic.Title });
+                }
+                catch
+                {
+                    // swallow : la notif est secondaire au regard du vote.
+                }
+            }
 
             return ServiceResult<VoteState>.Ok("Vote pris en compte.", new VoteState(topic.Score, myVote));
         }

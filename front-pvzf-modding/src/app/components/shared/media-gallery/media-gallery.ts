@@ -10,16 +10,18 @@ import { A11yModule } from '@angular/cdk/a11y';
 import { TranslateModule } from '@ngx-translate/core';
 
 import { MediaImage } from '../../../models/tutorial/tutorial.model';
+import { ResponsiveImageComponent } from '../responsive-image/responsive-image';
 
 /**
  * Grille responsive d'images ; chaque vignette ouvre une lightbox accessible
  * (dialog focus-trappé via cdkTrapFocus, ESC pour fermer, flèches gauche/droite
  * pour naviguer). `prefers-reduced-motion` respecté en CSS.
+ * Les vignettes utilisent `<picture>` (srcset WebP) via ResponsiveImageComponent.
  */
 @Component({
   selector: 'app-media-gallery',
   standalone: true,
-  imports: [A11yModule, TranslateModule],
+  imports: [A11yModule, TranslateModule, ResponsiveImageComponent],
   templateUrl: './media-gallery.html',
   styleUrl: './media-gallery.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

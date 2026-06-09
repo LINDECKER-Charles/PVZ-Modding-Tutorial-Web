@@ -19,6 +19,8 @@ namespace BoilerplateJWT.Infrastructure.Data
         public DbSet<RefreshToken> RefreshTokens { get; set; }
         public DbSet<FriendRequest> FriendRequests { get; set; }
         public DbSet<Notification> Notifications { get; set; }
+        public DbSet<Conversation> Conversations { get; set; }
+        public DbSet<Message> Messages { get; set; }
         public DbSet<Donation> Donations { get; set; }
         public DbSet<ProcessedStripeEvent> ProcessedStripeEvents { get; set; }
 
@@ -104,6 +106,18 @@ namespace BoilerplateJWT.Infrastructure.Data
                 .HasForeignKey(n => n.UserId)
                 .OnDelete(DeleteBehavior.Cascade);
 
+            modelBuilder.Entity<Notification>()
+                .Property(n => n.MetadataJson)
+                .HasMaxLength(1000);
+
+            // Listing du centre de notifications : par utilisateur, trié récent d'abord.
+            modelBuilder.Entity<Notification>()
+                .HasIndex(n => new { n.UserId, n.CreatedAt })
+                .IsDescending(false, true);
+            // Compteur de non-lues : filtre couvrant (UserId, IsRead).
+            modelBuilder.Entity<Notification>()
+                .HasIndex(n => new { n.UserId, n.IsRead });
+
             modelBuilder.Entity<FriendRequest>(entity =>
             {
                 entity.HasKey(fr => new { fr.RequestSenderId, fr.RequestGetterId });
@@ -127,6 +141,42 @@ namespace BoilerplateJWT.Infrastructure.Data
                     "CK_FriendRequest_NoSelfRequest",
                     "\"RequestSenderId\" <> \"RequestGetterId\""
                 ));
+
+            // ========================= Messagerie =========================
+
+            // Paire ordonnée (A = min(id), B = max(id)) : un index unique garantit
+            // une seule conversation par couple d'utilisateurs (cf. Conversation).
+            modelBuilder.Entity<Conversation>(entity =>
+            {
+                entity.HasIndex(c => new { c.ParticipantAId, c.ParticipantBId }).IsUnique();
+
+                entity.HasOne(c => c.ParticipantA).WithMany()
+                    .HasForeignKey(c => c.ParticipantAId)
+                    .OnDelete(DeleteBehavior.Restrict);
+                entity.HasOne(c => c.ParticipantB).WithMany()
+                    .HasForeignKey(c => c.ParticipantBId)
+                    .OnDelete(DeleteBehavior.Restrict);
+
+                entity.ToTable(t => t.HasCheckConstraint(
+                    "CK_Conversation_OrderedDistinctPair",
+                    "\"ParticipantAId\" < \"ParticipantBId\""));
+            });
+
+            modelBuilder.Entity<Message>(entity =>
+            {
+                entity.HasOne(m => m.Conversation).WithMany(c => c.Messages)
+                    .HasForeignKey(m => m.ConversationId)
+                    .OnDelete(DeleteBehavior.Cascade);
+
+                // L'expéditeur quittant la plateforme : on garde l'historique (Restrict),
+                // cohérent avec Comment.Author.
+                entity.HasOne(m => m.Sender).WithMany()
+                    .HasForeignKey(m => m.SenderId)
+                    .OnDelete(DeleteBehavior.Restrict);
+
+                // Listing du fil d'une conversation, ordonné chronologiquement.
+                entity.HasIndex(m => new { m.ConversationId, m.CreatedAt });
+            });
 
             // ========================= Forum =========================
 
@@ -153,6 +203,13 @@ namespace BoilerplateJWT.Infrastructure.Data
                 .HasForeignKey(t => t.CategoryId)
                 .OnDelete(DeleteBehavior.SetNull);
 
+            // Masquage modération : on conserve l'audit du masquage si le modérateur part
+            // (SetNull plutôt que cascade, l'auteur du masquage est purement informatif).
+            modelBuilder.Entity<Topic>()
+                .HasOne(t => t.HiddenByUser).WithMany()
+                .HasForeignKey(t => t.HiddenByUserId)
+                .OnDelete(DeleteBehavior.SetNull);
+
             // --- CodeSnippet ---
             modelBuilder.Entity<CodeSnippet>()
                 .HasOne(s => s.Topic).WithMany(t => t.CodeSnippets)
@@ -172,6 +229,11 @@ namespace BoilerplateJWT.Infrastructure.Data
                 .HasOne(c => c.ParentComment).WithMany(c => c.Replies)
                 .HasForeignKey(c => c.ParentCommentId)
                 .OnDelete(DeleteBehavior.Restrict);
+            // Masquage modération : SetNull si le modérateur part (audit informatif).
+            modelBuilder.Entity<Comment>()
+                .HasOne(c => c.HiddenByUser).WithMany()
+                .HasForeignKey(c => c.HiddenByUserId)
+                .OnDelete(DeleteBehavior.SetNull);
 
             // --- Reaction : table unique polymorphe ---
             modelBuilder.Entity<Reaction>()
@@ -291,6 +353,8 @@ namespace BoilerplateJWT.Infrastructure.Data
             modelBuilder.Entity<ContentBlock>().Property(b => b.CompareAfterUrl).HasMaxLength(500);
             modelBuilder.Entity<ContentBlock>().Property(b => b.CompareBeforeLabel).HasMaxLength(120);
             modelBuilder.Entity<ContentBlock>().Property(b => b.CompareAfterLabel).HasMaxLength(120);
+            modelBuilder.Entity<ContentBlock>().Property(b => b.CompareBeforeAlt).HasMaxLength(300);
+            modelBuilder.Entity<ContentBlock>().Property(b => b.CompareAfterAlt).HasMaxLength(300);
 
             modelBuilder.Entity<ContentBlock>()
                 .HasOne(b => b.Lesson).WithMany(l => l.ContentBlocks)

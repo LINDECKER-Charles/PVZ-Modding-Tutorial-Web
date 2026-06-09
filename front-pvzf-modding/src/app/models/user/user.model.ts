@@ -9,7 +9,13 @@ export interface UserModel {
   cardDust: number,
   cardFragment: number,
   slugChangedAt?: string | null,
-  supporterSince?: string | null
+  supporterSince?: string | null,
+  /** Motif de gel (renseigné lorsque le compte est gelé / rôle BANNED). */
+  frozenReason?: string | null,
+  /** Date de gel ISO (si disponible). */
+  frozenAt?: string | null,
+  /** Rôle restauré au dégel (si disponible). */
+  previousRole?: string | null
 }
 
 export interface PublicProfileModel {
@@ -18,7 +24,9 @@ export interface PublicProfileModel {
   pdpPath?: string | null,
   createdAt: string,
   supporterSince?: string | null,
-  reputation?: number
+  reputation?: number,
+  /** Rôle sanitisé côté back : 'MODDER' ou 'USER' (admins jamais révélés). */
+  role: string
 }
 export interface giftAvailable {
   message: string,

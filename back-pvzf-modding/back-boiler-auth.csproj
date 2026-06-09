@@ -20,8 +20,16 @@
     <PackageReference Include="Serilog.AspNetCore" Version="10.0.0" />
     <PackageReference Include="Stripe.net" Version="49.0.0" />
     <PackageReference Include="Serilog.Sinks.File" Version="7.0.0" />
+    <!-- Six Labors Split License : gratuit en open source / petites entités, COMMERCIAL au-delà
+         de certains seuils (CA / nb de développeurs). À VALIDER OPS avant mise en prod payante. -->
+    <PackageReference Include="SixLabors.ImageSharp" Version="3.1.12" />
     <PackageReference Include="Swashbuckle.AspNetCore" Version="10.1.1" />
     <PackageReference Include="System.IdentityModel.Tokens.Jwt" Version="8.15.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Expose les helpers internes (logique pure de nommage/srcset) au projet de tests. -->
+    <InternalsVisibleTo Include="back-pvzf-modding.Tests" />
   </ItemGroup>
 
   <ItemGroup>

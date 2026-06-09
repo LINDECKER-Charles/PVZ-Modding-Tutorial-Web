@@ -23,17 +23,22 @@ import {
 } from '../../../../models/forum/forum.model';
 import { CommentService } from '../../../../services/request/forum/comment.service';
 import { TopicService } from '../../../../services/request/forum/topic.service';
+import { ModerationService } from '../../../../services/request/moderation/moderation.service';
 import { UserRequestService } from '../../../../services/request/user/user-request.service';
 import { AuthService } from '../../../../services/request/auth.service';
 import { ToastService } from '../../../../services/toaster/toast.service';
 import { MarkdownService } from '../../../../services/forum/markdown.service';
 import { ReactionBarComponent } from '../reaction-bar/reaction-bar';
+import { ImageUploadComponent } from '../../../shared/image-upload/image-upload';
+import { ModerationModalComponent } from '../../../shared/moderation-modal/moderation-modal';
+import { UploadedImage } from '../../../../services/request/forum/forum-media.service';
 import { LocLinkPipe } from '../../../../pipes/loc-link.pipe';
+import { AvatarComponent } from '../../../shared/avatar/avatar.component';
 
 @Component({
   selector: 'app-comment-thread',
   standalone: true,
-  imports: [FormsModule, RouterLink, ReactionBarComponent, NgTemplateOutlet, DatePipe, TranslateModule,  LocLinkPipe],
+  imports: [FormsModule, RouterLink, ReactionBarComponent, ImageUploadComponent, ModerationModalComponent, NgTemplateOutlet, DatePipe, TranslateModule, LocLinkPipe, AvatarComponent],
   templateUrl: './comment-thread.html',
   styleUrl: './comment-thread.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -43,6 +48,7 @@ export class CommentThreadComponent implements OnInit {
   protected readonly auth = inject(AuthService);
   private readonly commentService = inject(CommentService);
   private readonly topicService = inject(TopicService);
+  private readonly moderation = inject(ModerationService);
   private readonly userRequest = inject(UserRequestService);
   private readonly toaster = inject(ToastService);
   private readonly cdr = inject(ChangeDetectorRef);
@@ -81,7 +87,21 @@ export class CommentThreadComponent implements OnInit {
 
   protected readonly rootDraft = signal<string>('');
 
+  /** Panneau d'upload d'image ouvert : 'root' | id du commentaire (réponse) | null. */
+  protected readonly imagePanelFor = signal<'root' | number | null>(null);
+
   protected readonly isQuestion = computed(() => this.topic.type === 'question');
+
+  /** Staff MODDER+ : voit le contenu réel d'un commentaire masqué + actions de masquage. */
+  protected readonly isStaff = computed(() => this.auth.isModderSignal());
+
+  /** Compte gelé : on masque les composers (le back refuse de toute façon). */
+  protected readonly isFrozen = computed(() => this.auth.isFrozenSignal());
+
+  /** Id du commentaire en attente de confirmation de masquage (modale motif). */
+  protected readonly hideTargetId = signal<number | null>(null);
+  /** Masquage en vol (verrouille la modale). */
+  protected readonly hiding = signal<boolean>(false);
 
   async ngOnInit(): Promise<void> {
     if (this.auth.isLogged()) {
@@ -152,6 +172,18 @@ export class CommentThreadComponent implements OnInit {
     return comment.isDeleted || !comment.bodyMarkdown;
   }
 
+  /** Masqué par la modération (distinct du soft-delete). */
+  protected isModHidden(comment: CommentDto): boolean {
+    return !!comment.isHidden;
+  }
+
+  /** Le corps est rendu si non masqué, ou si masqué mais l'utilisateur est staff (le back le renvoie). */
+  protected canShowBody(comment: CommentDto): boolean {
+    if (comment.isDeleted) return false;
+    if (this.isModHidden(comment)) return this.isStaff() && !!comment.bodyMarkdown;
+    return !!comment.bodyMarkdown;
+  }
+
   // --- Gating ---------------------------------------------------------------
 
   /** Ownership : le slug auteur correspond à l'utilisateur courant. */
@@ -180,6 +212,57 @@ export class CommentThreadComponent implements OnInit {
     return isTopicAuthor || this.auth.isModder();
   }
 
+  /** Masquer/Réafficher un commentaire : MODDER+, et commentaire non supprimé. */
+  protected canModerateComment(comment: CommentDto): boolean {
+    return !comment.isDeleted && this.isStaff();
+  }
+
+  // --- Masquage modération --------------------------------------------------
+
+  /** Réafficher immédiatement, ou ouvrir la modale motif pour masquer. */
+  protected toggleHide(comment: CommentDto): void {
+    if (comment.isHidden) {
+      void this.unhideComment(comment);
+    } else {
+      this.hideTargetId.set(comment.id);
+    }
+  }
+
+  protected cancelHide(): void {
+    this.hideTargetId.set(null);
+  }
+
+  protected async confirmHide(reason: string): Promise<void> {
+    const id = this.hideTargetId();
+    if (id == null) return;
+    this.hiding.set(true);
+    try {
+      await firstValueFrom(this.moderation.hideComment(id, reason));
+      this.toaster.success(this.translate.instant('moderation.commentHidden'));
+      await this.reload();
+      this.changed.emit();
+    } catch (error: any) {
+      console.error(error);
+      this.toaster.error(error?.error?.message ?? this.translate.instant('moderation.actionError'));
+    } finally {
+      this.hiding.set(false);
+      this.hideTargetId.set(null);
+      this.cdr.markForCheck();
+    }
+  }
+
+  private async unhideComment(comment: CommentDto): Promise<void> {
+    try {
+      await firstValueFrom(this.moderation.unhideComment(comment.id));
+      this.toaster.success(this.translate.instant('moderation.commentUnhidden'));
+      await this.reload();
+      this.changed.emit();
+    } catch (error: any) {
+      console.error(error);
+      this.toaster.error(error?.error?.message ?? this.translate.instant('moderation.actionError'));
+    }
+  }
+
   // --- Mutations ------------------------------------------------------------
 
   protected toggleReply(commentId: number): void {
@@ -201,6 +284,31 @@ export class CommentThreadComponent implements OnInit {
 
   protected onEditInput(event: Event): void {
     this.editDraft.set((event.target as HTMLTextAreaElement).value);
+  }
+
+  // --- Insertion d'image (markdown) -----------------------------------------
+
+  protected toggleImagePanel(target: 'root' | number): void {
+    this.imagePanelFor.update((current) => (current === target ? null : target));
+  }
+
+  /** Insère `![alt](url)` dans le brouillon racine ou de réponse ciblé. */
+  protected onImageUploaded(target: 'root' | number, image: UploadedImage): void {
+    const alt = (image.alt ?? '').replace(/[\[\]]/g, '').trim();
+    const snippet = `![${alt}](${image.url})`;
+    if (target === 'root') {
+      this.rootDraft.update((d) => this.appendSnippet(d, snippet));
+    } else {
+      this.replyDrafts.update((drafts) => ({
+        ...drafts,
+        [target]: this.appendSnippet(drafts[target] ?? '', snippet),
+      }));
+    }
+    this.imagePanelFor.set(null);
+  }
+
+  private appendSnippet(current: string, snippet: string): string {
+    return current.trim().length === 0 ? snippet : `${current.replace(/\s*$/, '')}\n\n${snippet}\n`;
   }
 
   protected async submitRoot(): Promise<void> {

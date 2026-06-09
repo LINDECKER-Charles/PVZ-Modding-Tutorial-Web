@@ -28,6 +28,15 @@ namespace BoilerplateJWT.API_Layer.Controllers.Tutorial
             return Ok(curriculum);
         }
 
+        [HttpGet("by-author/{slug}")]
+        [AllowAnonymous]
+        [RateLimit(120, 1)]
+        public async Task<IActionResult> ListByAuthor(string slug)
+        {
+            IReadOnlyList<ModuleListItem> modules = await _moduleService.ListByAuthor(slug);
+            return Ok(modules);
+        }
+
         [HttpGet("{slug}")]
         [AllowAnonymous]
         [RateLimit(120, 1)]
@@ -83,6 +92,28 @@ namespace BoilerplateJWT.API_Layer.Controllers.Tutorial
         {
             var result = await _moduleService.LinkTranslation(User.GetUserId(), Roles.RoleOf(User), id, req);
             return result.Success ? Ok(result) : BadRequest(result);
+        }
+
+        [HttpPost("{id}/translations")]
+        [Authorize(Roles = Roles.ModderPolicy)]
+        [RateLimit(20, 1)]
+        public async Task<IActionResult> CreateTranslation(int id, [FromBody] CreateTranslationRequest req)
+        {
+            var result = await _moduleService.CreateTranslation(User.GetUserId(), Roles.RoleOf(User), id, req.Language);
+            return result.Success ? Ok(result) : BadRequest(result);
+        }
+
+        [HttpGet("{slug}/translations")]
+        [AllowAnonymous]
+        [RateLimit(120, 1)]
+        public async Task<IActionResult> ListTranslations(string slug)
+        {
+            IReadOnlyList<TranslationLink>? translations =
+                await _moduleService.ListTranslations(slug, User.GetUserIdOrNull(), Roles.RoleOf(User));
+            if (translations == null)
+                return NotFound(new { message = "Module introuvable." });
+
+            return Ok(translations);
         }
     }
 }

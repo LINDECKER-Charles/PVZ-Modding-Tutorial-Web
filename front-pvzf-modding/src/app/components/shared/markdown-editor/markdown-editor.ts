@@ -4,6 +4,7 @@ import {
   DestroyRef,
   ElementRef,
   Input,
+  OnInit,
   QueryList,
   ViewChild,
   ViewChildren,
@@ -58,7 +59,7 @@ let nextEditorId = 0;
   styleUrl: './markdown-editor.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class MarkdownEditorComponent {
+export class MarkdownEditorComponent implements OnInit {
   private readonly markdown = inject(MarkdownService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly t = inject(TranslateService);
@@ -118,13 +119,10 @@ export class MarkdownEditorComponent {
     ];
   }
 
-  constructor() {
-    // `control` est fourni en @Input ; il est disponible dès la 1re détection.
-    queueMicrotask(() => this.bindControl());
-  }
-
-  private bindControl(): void {
-    if (!this.control) return;
+  ngOnInit(): void {
+    // `control` (required) est garanti assigné ici, en zone comme en zoneless —
+    // contrairement à un `queueMicrotask` du constructeur dont l'ordonnancement
+    // natif (zoneless) précède la pose des @Input et laissait le miroir vide.
     this.control.valueChanges
       .pipe(startWith(this.control.value), takeUntilDestroyed(this.destroyRef))
       .subscribe((v) => this.value.set(v ?? ''));

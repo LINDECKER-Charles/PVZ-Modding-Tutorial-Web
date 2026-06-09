@@ -112,10 +112,32 @@
   background: var(--surface-sunk, rgba(0, 0, 0, 0.05));
 }
 
+.btn-secondary {
+  background: var(--surface-sunk, rgba(0, 0, 0, 0.05));
+  border-color: var(--border, #d1d5db);
+  color: inherit;
+}
+
 .btn-danger {
   background: var(--danger, #dc2626);
   color: #fff;
   margin-left: auto;
+}
+
+.editor-transfer {
+  margin-top: 2rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--border, #d1d5db);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.85rem;
+}
+
+.editor-transfer h2 {
+  margin: 0;
+  font-size: 1.15rem;
+  font-weight: 700;
 }
 
 .btn:disabled {

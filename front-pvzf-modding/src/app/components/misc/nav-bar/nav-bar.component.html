@@ -1,3 +1,16 @@
+@if (auth.isFrozenSignal()) {
+  <div class="frozen-banner" role="alert">
+    <span class="frozen-banner-icon" aria-hidden="true">⚠</span>
+    <span class="frozen-banner-text">
+      @if (auth.frozenReasonSignal()) {
+        {{ 'moderation.frozenBanner' | translate:{ reason: auth.frozenReasonSignal() } }}
+      } @else {
+        {{ 'moderation.frozenBannerNoReason' | translate }}
+      }
+    </span>
+  </div>
+}
+
 <div class="nav-container">
   <a [routerLink]="'/' | locLink" class="nav-brand">
     <img class="nav-brand-logo" src="assets/pvzf/fusion-logo.png" alt="" aria-hidden="true" />
@@ -65,6 +78,7 @@
           <app-nav-menu [label]="'nav.account' | translate" align="end">
             <a class="nav-menu-item" [routerLink]="'/profil' | locLink" routerLinkActive="is-active">{{ 'nav.profile' | translate }}</a>
             <a class="nav-menu-item" [routerLink]="'/friend' | locLink" routerLinkActive="is-active">{{ 'nav.friends' | translate }}</a>
+            <a class="nav-menu-item" [routerLink]="'/messages' | locLink" routerLinkActive="is-active">{{ 'nav.messages' | translate }}</a>
             <hr class="nav-menu-separator" />
             <button type="button" class="nav-menu-item is-danger" (click)="logout()">
               {{ 'nav.logout' | translate }}
@@ -83,6 +97,11 @@
   </nav>
 
   <div class="nav-controls">
+    @if (auth.isLoggedSignal()) {
+      <app-messaging-bell />
+      <app-notification-bell />
+    }
+
     <app-language-switcher />
 
     <a
@@ -276,6 +295,14 @@
         (click)="closeDrawer()"
       >
         {{ 'nav.friends' | translate }}
+      </a>
+      <a
+        [routerLink]="'/messages' | locLink"
+        routerLinkActive="is-active"
+        class="drawer-link"
+        (click)="closeDrawer()"
+      >
+        {{ 'nav.messages' | translate }}
       </a>
       <button type="button" class="drawer-link is-danger" (click)="logout()">
         {{ 'nav.logout' | translate }}

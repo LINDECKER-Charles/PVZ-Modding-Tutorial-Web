@@ -37,17 +37,52 @@ namespace BoilerplateJWT.API_Layer.Dtos.Tutorial
         IReadOnlyList<MediaImage>? Images = null,
         CompareMedia? Compare = null);
 
-    /// <summary>Image d'un bloc <c>image</c>/<c>gallery</c>. <c>Alt</c> obligatoire (a11y).</summary>
-    public record MediaImage(string Url, string? Caption = null, string? Alt = null);
+    /// <summary>
+    /// Image d'un bloc <c>image</c>/<c>gallery</c>. <c>Alt</c> obligatoire (a11y/SEO, refusé si vide).
+    /// Feature 02 : <c>Srcset</c>/<c>Width</c>/<c>Height</c> optionnels et rétrocompatibles, fournis
+    /// par l'upload (dérivés WebP), pour un rendu &lt;img srcset&gt; responsive sans CLS. Null/0 =
+    /// non disponible (média externe ou généré avant la feature) : le front retombe sur <c>Url</c>.
+    /// </summary>
+    public record MediaImage(
+        string Url,
+        string? Caption = null,
+        string? Alt = null,
+        string? Srcset = null,
+        int? Width = null,
+        int? Height = null);
 
-    /// <summary>Paire avant/après d'un bloc <c>compare</c>.</summary>
-    public record CompareMedia(string BeforeUrl, string AfterUrl, string? BeforeLabel = null, string? AfterLabel = null);
+    /// <summary>
+    /// Paire avant/après d'un bloc <c>compare</c>. <c>BeforeAlt</c>/<c>AfterAlt</c> obligatoires
+    /// (a11y/SEO, refusés si vides) — distincts des labels (overlay visuel).
+    /// </summary>
+    public record CompareMedia(
+        string BeforeUrl,
+        string AfterUrl,
+        string? BeforeLabel = null,
+        string? AfterLabel = null,
+        string? BeforeAlt = null,
+        string? AfterAlt = null);
 
     /// <summary>Cible d'un lien de traduction (slug d'un autre contenu du même groupe).</summary>
     public record LinkTranslationRequest(string TargetSlug);
 
-    /// <summary>URL renvoyée par l'upload de média de tutoriel (POST /api/tutorial/media).</summary>
-    public record MediaUploadResponse(string Url);
+    /// <summary>
+    /// Demande de création d'une version traduite (clone d'amorçage) dans <c>Language</c>
+    /// (code BCP-47 ∈ SupportedLanguages). Le contenu profond n'est pas dupliqué (cf. feature 14).
+    /// </summary>
+    public record CreateTranslationRequest(string Language);
+
+    /// <summary>
+    /// Version traduite fraîchement créée (brouillon), de quoi ouvrir l'édition côté front.
+    /// </summary>
+    public record CreatedTranslation(int Id, string Slug, string Language);
+
+    /// <summary>
+    /// Réponse de l'upload de média de tutoriel (POST /api/tutorial/media). <c>Url</c> reste le champ
+    /// principal (WebP pleine taille, repli sur l'original si la génération a échoué) pour compat ;
+    /// feature 02 ajoute <c>Srcset</c> (vide si repli) + <c>Width</c>/<c>Height</c> de l'original.
+    /// </summary>
+    public record MediaUploadResponse(string Url, string Srcset = "", int Width = 0, int Height = 0);
 
     /// <summary>Liste ordonnée d'ids (modules du cursus, ou lessons d'un module).</summary>
     public record ReorderRequest(IReadOnlyList<int> OrderedIds);

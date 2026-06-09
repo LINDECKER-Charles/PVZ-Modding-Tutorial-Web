@@ -7,14 +7,16 @@ import { Observable, of } from 'rxjs';
 import { catchError, map, switchMap, tap } from 'rxjs/operators';
 
 import { environment } from '../../../environments/environment';
-import { NotificationSignalRService } from '../user/notification-signalr.service';
-import { isAdminRole, isModderRole, isSuperAdmin } from '../../models/user/roles';
+import type { NotificationSignalRService } from '../user/notification-signalr.service';
+import { isAdminRole, isModderRole, isSuperAdmin, Roles } from '../../models/user/roles';
 import { LanguageService } from '../core/language';
 import { API } from './api-endpoints';
 
 export interface AuthUser {
   email: string;
   role: string;
+  /** Motif de gel, renvoyé par l'endpoint `/auth` quand le compte est gelé (rôle BANNED). */
+  frozenReason?: string | null;
 }
 
 type AuthStatus = 'unknown' | 'loading' | 'authenticated' | 'anonymous';
@@ -33,7 +35,21 @@ export class AuthService {
   private readonly apiRoot = `${environment.apiUrl}/api`;
   private readonly isBrowser: boolean;
   private readonly injector = inject(Injector);
-  private readonly signalR = inject(NotificationSignalRService);
+  private signalRRef: NotificationSignalRService | null = null;
+
+  /**
+   * Résolution paresseuse du service SignalR via l'injecteur. Évite l'import
+   * statique (et le cycle de modules AbstractRequestService -> Auth -> SignalR ->
+   * store -> NotificationService -> AbstractRequestService) qui casse l'extraction
+   * de routes SSR ("Class extends value undefined").
+   */
+  private async signalR(): Promise<NotificationSignalRService> {
+    if (!this.signalRRef) {
+      const { NotificationSignalRService } = await import('../user/notification-signalr.service');
+      this.signalRRef = this.injector.get(NotificationSignalRService);
+    }
+    return this.signalRRef;
+  }
 
   private readonly userState = signal<AuthUser | null>(null);
   private readonly statusState = signal<AuthStatus>('unknown');
@@ -44,6 +60,10 @@ export class AuthService {
   public readonly isAdminSignal = computed(() => isAdminRole(this.userState()?.role));
   public readonly isModderSignal = computed(() => isModderRole(this.userState()?.role));
   public readonly isSuperAdminSignal = computed(() => isSuperAdmin(this.userState()?.role));
+  /** Compte gelé : rôle BANNED. Désactive les actions d'écriture côté front. */
+  public readonly isFrozenSignal = computed(() => this.userState()?.role === Roles.Banned);
+  /** Motif de gel (null si non gelé ou non renvoyé par le back). */
+  public readonly frozenReasonSignal = computed(() => this.userState()?.frozenReason ?? null);
   public readonly isReadySignal = computed(() => {
     const status = this.statusState();
     return status === 'authenticated' || status === 'anonymous';
@@ -167,7 +187,7 @@ export class AuthService {
   private applyAuthenticatedState(user: AuthUser): void {
     this.userState.set(user);
     this.statusState.set('authenticated');
-    void this.signalR.startConnection();
+    void this.signalR().then((s) => s.startConnection());
     this.redirectAuthenticatedUserFromGuestOnlyRoutes();
   }
 
@@ -176,13 +196,13 @@ export class AuthService {
     this.statusState.set('anonymous');
 
     if (stopRealtime) {
-      void this.signalR.stopConnection();
+      void this.signalR().then((s) => s.stopConnection());
     }
   }
 
   private async completeLogout(): Promise<void> {
     this.applyAnonymousState(false);
-    await this.signalR.stopConnection();
+    await (await this.signalR()).stopConnection();
     await this.router.navigate(['/', this.currentLang(), 'login']);
   }
 

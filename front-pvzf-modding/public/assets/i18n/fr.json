@@ -10,6 +10,7 @@
     "required": "Requis",
     "optional": "Optionnel",
     "role": {
+      "USER": "Utilisateur",
       "MODDER": "Moddeur",
       "ADMIN": "Admin",
       "SUPER_ADMIN": "Super admin"
@@ -40,7 +41,8 @@
     "mobileMenu": "Menu mobile",
     "moderation": "Modération",
     "searchPlaceholder": "Rechercher…",
-    "searchLabel": "Rechercher sur le site"
+    "searchLabel": "Rechercher sur le site",
+    "messages": "Messagerie"
   },
   "language": {
     "label": "Langue",
@@ -516,7 +518,16 @@
       "avatarAlt": "{{name}} — profil public",
       "memberSince": "Membre depuis le {{date}}",
       "reputation": "Réputation",
-      "reputationLabel": "Réputation : {{count}} points"
+      "reputationLabel": "Réputation : {{count}} points",
+      "topicsTitle": "Sujets publiés",
+      "topicsEmpty": "Cet utilisateur n'a publié aucun sujet.",
+      "topicsError": "Impossible de charger les sujets.",
+      "modulesTitle": "Tutoriels",
+      "modulesEmpty": "Ce moddeur n'a publié aucun tutoriel.",
+      "modulesError": "Impossible de charger les tutoriels.",
+      "lessonsCount": "{{count}} mini-cours",
+      "commentsCount": "{{count}} comm.",
+      "reactionsCount": "{{count}} réact."
     }
   },
   "social": {
@@ -1012,6 +1023,20 @@
       "compareAfter": "Apres",
       "compareSlider": "Curseur de comparaison avant / apres",
       "compareValueText": "{{after}}% {{afterLabel}}, {{before}}% {{beforeLabel}}"
+    },
+    "imageUpload": {
+      "insertButton": "Insérer une image",
+      "dropzone": "Glissez-déposez une image ici, ou cliquez pour sélectionner",
+      "constraints": "PNG, JPG, WEBP ou GIF — max {{max}} Mo",
+      "alt": "Texte alternatif",
+      "altPlaceholder": "Décrivez l'image pour les lecteurs d'écran",
+      "altRequired": "Le texte alternatif est obligatoire.",
+      "upload": "Téléverser",
+      "uploading": "Téléversement",
+      "clear": "Retirer l'image sélectionnée",
+      "errorType": "Type de fichier non supporté. Autorisés : PNG, JPG, WEBP, GIF.",
+      "errorSize": "Image trop volumineuse (max {{max}} Mo).",
+      "errorUpload": "Échec du téléversement. Réessayez."
     }
   },
   "tutorial": {
@@ -1330,7 +1355,13 @@
       "linkError": "Impossible de lier la traduction.",
       "currentTag": "langue actuelle",
       "missingHint": "Traduction encore manquante pour :",
-      "allCovered": "Toutes les langues prises en charge sont couvertes."
+      "allCovered": "Toutes les langues prises en charge sont couvertes.",
+      "none": "Aucune traduction reliée pour l'instant.",
+      "addTranslation": "Ajouter une traduction",
+      "chooseLanguage": "Choisir une langue…",
+      "create": "Créer le brouillon",
+      "createSuccess": "Brouillon de traduction créé.",
+      "createError": "Impossible de créer la traduction."
     },
     "versions": {
       "openHistory": "Historique",
@@ -1346,6 +1377,34 @@
       "backToList": "Retour à l historique",
       "empty": "Aucune version antérieure pour l instant.",
       "unknownEditor": "Éditeur inconnu"
+    },
+    "transfer": {
+      "export": "Exporter",
+      "includeTranslations": "Inclure les traductions",
+      "import": "Importer un module",
+      "importTitle": "Importer un module",
+      "backToCurriculum": "Retour au cursus",
+      "forbidden": "Accès réservé aux modders.",
+      "selectFile": "Choisir un fichier",
+      "dropHint": "Glissez-déposez une archive .zip (ou .json) ici, ou choisissez un fichier.",
+      "preview": "Prévisualisation",
+      "schemaVersion": "Version du schéma",
+      "mediaDetected": "Médias détectés",
+      "incompatible": "Schéma incompatible : cet import ne peut pas être appliqué.",
+      "lessonCount": "{{count}} leçon(s)",
+      "mode": "Mode d'import",
+      "modeUpsert": "Mettre à jour (par slug)",
+      "modeCreate": "Créer (nouveaux modules)",
+      "confirmImport": "Importer",
+      "reportTitle": "Rapport d'import",
+      "created": "Créé",
+      "updated": "Mis à jour",
+      "lessonsBlocks": "{{lessons}} leçon(s), {{blocks}} bloc(s)",
+      "mediaImported": "{{count}} média(s) importé(s)",
+      "warnings": "Avertissements",
+      "importAnother": "Importer un autre module",
+      "importSuccess": "Module importé avec succès.",
+      "errorGeneric": "Une erreur est survenue lors du transfert."
     }
   },
   "moderation": {
@@ -1372,6 +1431,73 @@
     },
     "actions": {
       "edit": "Éditer"
+    },
+    "hide": "Masquer",
+    "unhide": "Réafficher",
+    "freeze": "Geler le compte",
+    "unfreeze": "Dégeler le compte",
+    "confirm": "Confirmer",
+    "cancel": "Annuler",
+    "reasonLabel": "Motif",
+    "reasonPlaceholder": "Expliquez la raison de cette action…",
+    "reasonRequired": "Un motif est obligatoire.",
+    "hiddenByMod": "Contenu masqué par la modération",
+    "hiddenReason": "Motif : {{reason}}",
+    "hiddenBadge": "Masqué",
+    "hideTopicTitle": "Masquer ce sujet",
+    "hideTopicMessage": "Le sujet sera masqué pour les utilisateurs. L'équipe le verra toujours.",
+    "hideCommentTitle": "Masquer ce commentaire",
+    "hideCommentMessage": "Le commentaire sera masqué pour les utilisateurs. L'équipe le verra toujours.",
+    "topicHidden": "Sujet masqué.",
+    "topicUnhidden": "Sujet réaffiché.",
+    "commentHidden": "Commentaire masqué.",
+    "commentUnhidden": "Commentaire réaffiché.",
+    "freezeTitle": "Geler ce compte",
+    "freezeMessage": "L'utilisateur ne pourra plus publier, voter ni envoyer de messages jusqu'au dégel.",
+    "frozenReasonLabel": "Motif du gel",
+    "frozenAtLabel": "Gelé le",
+    "frozenBanner": "Votre compte est gelé : {{reason}}",
+    "frozenBannerNoReason": "Votre compte est gelé. Vous ne pouvez plus publier jusqu'à son dégel.",
+    "frozenComposerNotice": "Votre compte est gelé. Vous ne pouvez pas écrire ici.",
+    "actionError": "L'action de modération a échoué."
+  },
+  "notifications": {
+    "title": "Notifications",
+    "empty": "Aucune notification pour le moment.",
+    "markAllRead": "Tout marquer comme lu",
+    "clearAll": "Tout supprimer",
+    "clearAllConfirm": "Supprimer toutes vos notifications ? Cette action est irréversible.",
+    "seeAll": "Voir toutes les notifications",
+    "loadError": "Impossible de charger les notifications.",
+    "bell": {
+      "aria": "Notifications ({{count}} non lues)"
+    },
+    "types": {
+      "topic_comment": "{{actorName}} a commenté votre sujet « {{topicTitle}} »",
+      "comment_reply": "{{actorName}} a répondu à votre commentaire",
+      "topic_vote": "Votre sujet « {{topicTitle}} » a reçu un nouveau vote",
+      "friend_request": "{{actorName}} vous a envoyé une demande d ami",
+      "friend_accept": "{{actorName}} a accepté votre demande d ami",
+      "new_message": "{{actorName}} vous a envoyé un message",
+      "content_hidden": "Votre contenu a été masqué par la modération : {{reason}}",
+      "account_frozen": "Votre compte a été gelé : {{reason}}",
+      "account_unfrozen": "Votre compte a été dégelé"
     }
+  },
+  "messaging": {
+    "title": "Messagerie",
+    "conversationsTitle": "Conversations",
+    "emptyConversations": "Aucune conversation pour le moment.",
+    "selectConversation": "Sélectionnez une conversation pour discuter.",
+    "inputPlaceholder": "Écrivez un message…",
+    "send": "Envoyer",
+    "back": "Retour aux conversations",
+    "loadOlder": "Charger les messages plus anciens",
+    "read": "Lu",
+    "sent": "Envoyé",
+    "messageBtn": "Message",
+    "bellAria": "Messagerie ({{count}} non lus)",
+    "errorSend": "Impossible d envoyer votre message.",
+    "errorOpen": "Impossible d ouvrir la conversation."
   }
 }

@@ -67,23 +67,22 @@ namespace BoilerplateJWT.Tests.Tutorial
         }
 
         [Fact]
-        public async Task Create_ImageBlock_AltFallsBackToCaption()
+        public async Task Create_ImageBlock_RejectsBlankAlt_EvenWithCaption()
+        {
+            // Feature 02 : alt explicite obligatoire (a11y/SEO), pas de repli sur la légende.
+            int moduleId = await NewModuleAsync();
+            ContentBlockInput input = new(0, 0, ContentBlockType.Image,
+                Images: new[] { new MediaImage(AllowedHostUrl, "ma légende", "   ") });
+
+            Assert.False((await Lessons.Create(ModderId, Roles.Modder, moduleId, LessonWithBlocks(input))).Success);
+        }
+
+        [Fact]
+        public async Task Create_ImageBlock_RejectsMissingAlt()
         {
             int moduleId = await NewModuleAsync();
             ContentBlockInput input = new(0, 0, ContentBlockType.Image,
                 Images: new[] { new MediaImage(AllowedHostUrl, "ma légende", null) });
-
-            string slug = (await Lessons.Create(ModderId, Roles.Modder, moduleId, LessonWithBlocks(input))).Data!;
-            LessonDetail? detail = await Lessons.GetBySlug(slug, Roles.Modder, true);
-            Assert.Equal("ma légende", Assert.Single(detail!.ContentBlocks).Images!.Single().Alt);
-        }
-
-        [Fact]
-        public async Task Create_ImageBlock_RejectsMissingAltAndCaption()
-        {
-            int moduleId = await NewModuleAsync();
-            ContentBlockInput input = new(0, 0, ContentBlockType.Image,
-                Images: new[] { new MediaImage(AllowedHostUrl, null, null) });
 
             Assert.False((await Lessons.Create(ModderId, Roles.Modder, moduleId, LessonWithBlocks(input))).Success);
         }
@@ -118,13 +117,15 @@ namespace BoilerplateJWT.Tests.Tutorial
         {
             int moduleId = await NewModuleAsync();
             ContentBlockInput input = new(0, 0, ContentBlockType.Compare,
-                Compare: new CompareMedia(AllowedUploadUrl, AllowedHostUrl, "Avant", "Après"));
+                Compare: new CompareMedia(AllowedUploadUrl, AllowedHostUrl, "Avant", "Après", "alt avant", "alt après"));
 
             string slug = (await Lessons.Create(ModderId, Roles.Modder, moduleId, LessonWithBlocks(input))).Data!;
             LessonDetail? detail = await Lessons.GetBySlug(slug, Roles.Modder, true);
             ContentBlockDto block = Assert.Single(detail!.ContentBlocks);
             Assert.Equal(AllowedUploadUrl, block.Compare!.BeforeUrl);
             Assert.Equal("Après", block.Compare.AfterLabel);
+            Assert.Equal("alt avant", block.Compare.BeforeAlt);
+            Assert.Equal("alt après", block.Compare.AfterAlt);
         }
 
         [Fact]
@@ -132,7 +133,18 @@ namespace BoilerplateJWT.Tests.Tutorial
         {
             int moduleId = await NewModuleAsync();
             ContentBlockInput input = new(0, 0, ContentBlockType.Compare,
-                Compare: new CompareMedia(AllowedHostUrl, "https://nope.example.com/a.png"));
+                Compare: new CompareMedia(AllowedHostUrl, "https://nope.example.com/a.png", BeforeAlt: "a", AfterAlt: "b"));
+
+            Assert.False((await Lessons.Create(ModderId, Roles.Modder, moduleId, LessonWithBlocks(input))).Success);
+        }
+
+        [Fact]
+        public async Task Create_CompareBlock_RejectsMissingAlt()
+        {
+            // Feature 02 : beforeAlt/afterAlt obligatoires (a11y/SEO).
+            int moduleId = await NewModuleAsync();
+            ContentBlockInput input = new(0, 0, ContentBlockType.Compare,
+                Compare: new CompareMedia(AllowedUploadUrl, AllowedHostUrl, "Avant", "Après"));
 
             Assert.False((await Lessons.Create(ModderId, Roles.Modder, moduleId, LessonWithBlocks(input))).Success);
         }

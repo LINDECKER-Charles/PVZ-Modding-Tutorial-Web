@@ -208,6 +208,35 @@ const localizedRoutes: Routes = [
     }),
   },
   {
+    path: 'notifications',
+    loadComponent: () =>
+      import('./components/user/notifications/notifications-list').then(
+        (m) => m.NotificationsListComponent,
+      ),
+    canActivate: [authGuard],
+    ...seo(`${siteConfig.name} - Notifications`, 'Centre de notifications.', '/notifications', {
+      indexable: false,
+    }),
+  },
+  {
+    path: 'messages',
+    loadComponent: () =>
+      import('./components/user/messaging/messaging.component').then((m) => m.MessagingComponent),
+    canActivate: [authGuard],
+    ...seo(`${siteConfig.name} - Messagerie`, 'Vos messages privés.', '/messages', {
+      indexable: false,
+    }),
+  },
+  {
+    path: 'messages/:conversationId',
+    loadComponent: () =>
+      import('./components/user/messaging/messaging.component').then((m) => m.MessagingComponent),
+    canActivate: [authGuard],
+    ...seo(`${siteConfig.name} - Messagerie`, 'Vos messages privés.', '/messages', {
+      indexable: false,
+    }),
+  },
+  {
     path: 'forum',
     loadComponent: () =>
       import('./components/forum/topic-list/topic-list').then((m) => m.TopicListComponent),
@@ -265,6 +294,15 @@ const localizedRoutes: Routes = [
       '/tutorial/blocks',
       { changeFrequency: 'monthly', priority: 0.7 },
     ),
+  },
+  {
+    path: 'tutorial/import',
+    loadComponent: () =>
+      import('./components/tutorial/module-import/module-import').then((m) => m.ModuleImportComponent),
+    canActivate: [isModderGuard],
+    ...seo(`${siteConfig.name} - Importer un module`, 'Importer un module du cursus.', '/tutorial', {
+      indexable: false,
+    }),
   },
   {
     path: 'tutorial/module/new',

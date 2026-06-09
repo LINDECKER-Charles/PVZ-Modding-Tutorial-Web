@@ -87,15 +87,30 @@ export const API = {
     base: '/reactions',
   },
 
+  /** Forum — upload de médias (images de question/commentaire). */
+  forumMedia: '/forum/media',
+
   /** Tutoriel — modules. */
   tutorialModules: {
     base: '/tutorial/modules',
     reorder: '/tutorial/modules/reorder',
+    /** GET : modules publiés d'un auteur (toutes langues), pour le profil public. */
+    byAuthor: (slug: string) => `/tutorial/modules/by-author/${slug}`,
     bySlug: (slug: string) => `/tutorial/modules/${slug}`,
     byId: (id: number) => `/tutorial/modules/${id}`,
     linkTranslation: (id: number) => `/tutorial/modules/${id}/translations/link`,
+    /** POST : amorce une traduction du module dans une langue (même TranslationGroupId). */
+    createTranslation: (id: number) => `/tutorial/modules/${id}/translations`,
+    /** GET : variantes du groupe de traductions (brouillons inclus si auteur/MODDER). */
+    translations: (slug: string) => `/tutorial/modules/${slug}/translations`,
     lessons: (moduleId: number) => `/tutorial/modules/${moduleId}/lessons`,
     lessonsReorder: (moduleId: number) => `/tutorial/modules/${moduleId}/lessons/reorder`,
+    /** GET (blob zip) : export du module (option `withTranslations`). */
+    export: (id: number) => `/tutorial/modules/${id}/export`,
+    /** POST (multipart) : inspection d'une archive sans écriture. */
+    importPreview: '/tutorial/modules/import/preview',
+    /** POST (multipart) : import transactionnel d'une archive. */
+    import: '/tutorial/modules/import',
   },
 
   /** Tutoriel — leçons, médias, versions. */
@@ -103,6 +118,8 @@ export const API = {
     media: '/tutorial/media',
     bySlug: (slug: string) => `/tutorial/lessons/${slug}`,
     byId: (id: number) => `/tutorial/lessons/${id}`,
+    /** GET : variantes du groupe de traductions de la leçon. */
+    translations: (slug: string) => `/tutorial/lessons/${slug}/translations`,
     discussion: (id: number) => `/tutorial/lessons/${id}/discussion`,
     linkTranslation: (id: number) => `/tutorial/lessons/${id}/translations/link`,
     progress: (id: number) => `/tutorial/lessons/${id}/progress`,
@@ -118,10 +135,16 @@ export const API = {
     base: '/tutorial/progress',
   },
 
-  /** Modération MODDER+ (tableau de bord). */
+  /** Modération MODDER+ (tableau de bord + actions de gel/masquage). */
   moderation: {
     base: '/moderation',
     dashboard: '/moderation/dashboard',
+    freezeUser: (userId: number) => `/moderation/users/${userId}/freeze`,
+    unfreezeUser: (userId: number) => `/moderation/users/${userId}/unfreeze`,
+    hideTopic: (id: number) => `/moderation/topics/${id}/hide`,
+    unhideTopic: (id: number) => `/moderation/topics/${id}/unhide`,
+    hideComment: (id: number) => `/moderation/comments/${id}/hide`,
+    unhideComment: (id: number) => `/moderation/comments/${id}/unhide`,
   },
 
   /** Back-office ADMIN. */
@@ -143,6 +166,25 @@ export const API = {
     supporterStatus: '/donation/supporter-status',
     myDonations: '/donation/my-donations',
     portal: '/donation/portal',
+  },
+
+  /** Centre de notifications. */
+  notifications: {
+    base: '/notifications',
+    unreadCount: '/notifications/unread-count',
+    read: (id: number) => `/notifications/${id}/read`,
+    readAll: '/notifications/read-all',
+    /** DELETE sur la racine : purge toutes les notifications de l'appelant. */
+    clearAll: '/notifications',
+  },
+
+  /** Messagerie privée 1-à-1. */
+  messages: {
+    base: '/messages',
+    conversations: '/messages/conversations',
+    unreadCount: '/messages/unread-count',
+    conversation: (id: number) => `/messages/conversations/${id}`,
+    read: (id: number) => `/messages/conversations/${id}/read`,
   },
 
   /** Internationalisation. */

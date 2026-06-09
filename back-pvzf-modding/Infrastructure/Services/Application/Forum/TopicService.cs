@@ -8,6 +8,7 @@ using BoilerplateJWT.Infrastructure.Services.Application.I18n;
 using BoilerplateJWT.Infrastructure.Services.Application.Users;
 using BoilerplateJWT.Infrastructure.Services.External.Logger;
 using BoilerplateJWT.Infrastructure.Services.External.Notification;
+using BoilerplateJWT.Infrastructure.Services.External.Upload;
 using BoilerplateJWT.Infrastructure.Services.Security.Auth;
 using Microsoft.EntityFrameworkCore;
 
@@ -37,6 +38,7 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Forum
         private readonly IAuditLogger _auditLogger;
         private readonly ILanguageResolver _languageResolver;
         private readonly IHttpContextAccessor _httpContextAccessor;
+        private readonly IFileUploadService _fileUploadService;
 
         public TopicService(
             AppDbContext context,
@@ -44,7 +46,8 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Forum
             INotificationService notificationService,
             IAuditLogger auditLogger,
             ILanguageResolver languageResolver,
-            IHttpContextAccessor httpContextAccessor)
+            IHttpContextAccessor httpContextAccessor,
+            IFileUploadService fileUploadService)
         {
             _context = context;
             _slugService = slugService;
@@ -52,6 +55,7 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Forum
             _auditLogger = auditLogger;
             _languageResolver = languageResolver;
             _httpContextAccessor = httpContextAccessor;
+            _fileUploadService = fileUploadService;
         }
 
         /// <summary>
@@ -64,6 +68,15 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Forum
             string? langClaim = ctx?.User?.FindFirst(JwtService.LangClaim)?.Value;
             string acceptLanguage = ctx?.Request.Headers.AcceptLanguage.ToString() ?? string.Empty;
             return _languageResolver.Resolve(null, langClaim, acceptLanguage);
+        }
+
+        /// <summary>Rôle de l'appelant (claim), pour décider l'exposition du contenu masqué en liste.</summary>
+        private bool CallerIsStaff()
+        {
+            string? role = _httpContextAccessor.HttpContext?.User is { } principal
+                ? Roles.RoleOf(principal)
+                : null;
+            return Roles.Rank(role) >= Roles.Rank(Roles.Modder);
         }
 
         public async Task<ServiceResult<string>> Create(int actorId, string? actorRole, CreateTopicRequest req)
@@ -192,14 +205,35 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Forum
             if (!CanMutate(topic.AuthorId, actorId, actorRole))
                 return ServiceResult.Fail("Action non autorisée.");
 
+            // Hard-delete : récupère les corps des commentaires pour nettoyer les images
+            // embarquées (topic + commentaires) une fois la suppression DB confirmée.
+            List<string> commentBodies = await _context.Comments
+                .Where(c => c.TopicId == topicId)
+                .Select(c => c.BodyMarkdown)
+                .ToListAsync();
+
             string slug = topic.Slug;
             _context.Topics.Remove(topic);
             await _context.SaveChangesAsync();
+
+            await CleanupUploadedMediaAsync(commentBodies.Append(topic.BodyMarkdown));
 
             string suffix = topic.AuthorId != actorId ? $" (auteur cible #{topic.AuthorId})" : string.Empty;
             await _auditLogger.LogAsync("TOPIC_DELETED", actorId, $"Topic #{topicId} '{slug}' supprimé.{suffix}");
 
             return ServiceResult.Ok("Topic supprimé.");
+        }
+
+        /// <summary>
+        /// Supprime physiquement les images de forum (<c>uploads/forum-media/</c>) référencées
+        /// dans les markdowns fournis. Best-effort : exécuté après la suppression DB (hard-delete),
+        /// les échecs ne doivent pas masquer le succès métier.
+        /// </summary>
+        private async Task CleanupUploadedMediaAsync(IEnumerable<string?> markdownSources)
+        {
+            // Supprime l'original ET ses dérivés WebP (feature 02) générés dans le même dossier.
+            foreach (string path in UploadReferenceScanner.Scan(markdownSources))
+                await _fileUploadService.DeleteWithDerivativesAsync(path);
         }
 
         public async Task<TopicDetail?> GetBySlug(string slug, int? currentUserId, string? currentRole)
@@ -236,6 +270,12 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Forum
             if (topic.IsDeleted && !isAdmin)
                 return null;
 
+            // Topic masqué (modération) : reste visible (≠ soft-delete) mais son corps n'est
+            // exposé qu'au staff (MODDER+). Les non-staff voient IsHidden + le motif (transparence).
+            bool isStaff = Roles.Rank(currentRole) >= Roles.Rank(Roles.Modder);
+            bool isHidden = topic.HiddenAt != null;
+            string body = isHidden && !isStaff ? string.Empty : topic.BodyMarkdown;
+
             IReadOnlyList<TopicTranslationLink> translations = await GetTopicTranslations(topic.TranslationGroupId, topic.Id);
 
             int? myVote = null;
@@ -251,7 +291,7 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Forum
                 topic.Title,
                 topic.Type,
                 topic.Status,
-                topic.BodyMarkdown,
+                body,
                 ToPreview(topic.Author),
                 topic.Category?.Name,
                 topic.TopicTags.Select(tt => tt.Tag.Name).ToList(),
@@ -270,7 +310,9 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Forum
                 topic.TranslationGroupId,
                 translations,
                 topic.Score,
-                myVote);
+                myVote,
+                isHidden,
+                topic.HiddenReason);
         }
 
         public async Task<PagedResult<TopicListItem>> List(TopicQuery query, int? currentUserId)
@@ -330,8 +372,10 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Forum
             int limit = query.Limit <= 0 ? 20 : query.Limit;
             int offset = query.Offset < 0 ? 0 : query.Offset;
 
+            bool isStaff = CallerIsStaff();
+
             if (query.Sort == TopicSort.Hot)
-                return await ListHot(q, total, limit, offset);
+                return await ListHot(q, total, limit, offset, isStaff);
 
             // « Aucune réponse » : restreint aux topics sans commentaire actif (non
             // supprimé) avant pagination, d'où un recalcul du total post-filtre.
@@ -353,7 +397,7 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Forum
             List<TopicListItem> items = await q
                 .Skip(offset)
                 .Take(limit)
-                .Select(ToListItem)
+                .Select(ListItemProjection(isStaff))
                 .ToListAsync();
 
             return new PagedResult<TopicListItem>(items, total, limit, offset);
@@ -514,14 +558,15 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Forum
 
         // --- Helpers ---
 
-        // Projection partagée Topic -> TopicListItem (traduisible côté base).
-        private static readonly System.Linq.Expressions.Expression<Func<Topic, TopicListItem>> ToListItem =
+        // Projection partagée Topic -> TopicListItem (traduisible côté base). Le résumé d'un
+        // topic masqué n'est exposé qu'au staff ; les non-staff voient IsHidden + le motif.
+        private static System.Linq.Expressions.Expression<Func<Topic, TopicListItem>> ListItemProjection(bool isStaff) =>
             t => new TopicListItem(
                 t.Id,
                 t.Slug,
                 t.Title,
                 t.Type,
-                t.Excerpt,
+                t.HiddenAt != null && !isStaff ? null : t.Excerpt,
                 new UserPreview(t.Author.Id, t.Author.Slug, t.Author.Username, t.Author.PdpPath, t.Author.Role, t.Author.SupporterSince),
                 t.Category != null ? t.Category.Name : null,
                 t.TopicTags.Select(tt => tt.Tag.Name).ToList(),
@@ -532,7 +577,9 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Forum
                 t.AcceptedAnswerId != null,
                 t.CreatedAt,
                 t.Language,
-                t.Score);
+                t.Score,
+                t.HiddenAt != null,
+                t.HiddenReason);
 
         // Tri « Hot » : score amorti (reactions*2 + comments*3) / (heures_depuis_activité + 2)^1.5,
         // épinglés toujours en tête. Le score (power, diff de dates) n'est pas fiablement traduisible
@@ -542,7 +589,7 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Forum
         private const int HotCandidateCap = 500;
 
         private async Task<PagedResult<TopicListItem>> ListHot(
-            IQueryable<Topic> q, int total, int limit, int offset)
+            IQueryable<Topic> q, int total, int limit, int offset, bool isStaff)
         {
             int window = Math.Min(offset + limit, HotCandidateCap);
 
@@ -556,7 +603,7 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Forum
                         t.Slug,
                         t.Title,
                         t.Type,
-                        t.Excerpt,
+                        t.HiddenAt != null && !isStaff ? null : t.Excerpt,
                         new UserPreview(t.Author.Id, t.Author.Slug, t.Author.Username, t.Author.PdpPath, t.Author.Role, t.Author.SupporterSince),
                         t.Category != null ? t.Category.Name : null,
                         t.TopicTags.Select(tt => tt.Tag.Name).ToList(),
@@ -567,7 +614,9 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Forum
                         t.AcceptedAnswerId != null,
                         t.CreatedAt,
                         t.Language,
-                        t.Score),
+                        t.Score,
+                        t.HiddenAt != null,
+                        t.HiddenReason),
                     t.IsPinned,
                     t.LastActivityAt,
                     t.Reactions.Count,

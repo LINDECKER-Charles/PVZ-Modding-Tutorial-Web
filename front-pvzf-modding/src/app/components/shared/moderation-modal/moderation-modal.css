@@ -1,0 +1,147 @@
+.mod-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: clamp(1rem, 8vh, 6rem) 1rem;
+  background: rgba(20, 14, 8, 0.55);
+  overflow-y: auto;
+}
+
+.mod-dialog {
+  width: min(480px, 100%);
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-lg);
+  background: var(--surface-card);
+  box-shadow: var(--shadow-card);
+  outline: none;
+}
+
+.mod-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1rem 1.25rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.mod-title {
+  margin: 0;
+  font-family: var(--font-head);
+  font-size: var(--fs-h3);
+  color: var(--ink-strong);
+}
+
+.mod-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border: none;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--ink);
+  font-size: 1.5rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.mod-close:hover,
+.mod-close:focus-visible {
+  background: var(--surface-sunk);
+}
+
+.mod-close:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.mod-body {
+  padding: 1.25rem;
+}
+
+.mod-message {
+  margin: 0 0 1rem;
+  color: var(--ink);
+}
+
+.mod-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.mod-label {
+  font-weight: 700;
+  color: var(--ink-strong);
+}
+
+.mod-textarea {
+  width: 100%;
+  resize: vertical;
+  padding: 0.6rem 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface-sunk);
+  color: var(--ink);
+  font: inherit;
+}
+
+.mod-textarea:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.mod-hint {
+  font-size: var(--fs-small);
+  color: var(--ink-muted);
+}
+
+.mod-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  padding: 1rem 1.25rem;
+  border-top: 1px solid var(--border);
+}
+
+.mod-btn {
+  min-height: 40px;
+  padding: 0.5rem 1rem;
+  border-radius: var(--radius-md);
+  border: 1px solid transparent;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.mod-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.mod-btn-ghost {
+  background: transparent;
+  border-color: var(--border);
+  color: var(--ink);
+}
+
+.mod-btn-ghost:hover:not(:disabled) {
+  background: var(--surface-sunk);
+}
+
+.mod-btn-primary {
+  background: var(--accent);
+  color: var(--ink-inverse);
+}
+
+.mod-btn-danger {
+  background: var(--danger);
+  color: var(--ink-inverse);
+}

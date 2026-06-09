@@ -23,7 +23,8 @@ namespace BoilerplateJWT.API_Layer.Controllers.Forum
         public async Task<IActionResult> ListForTopic(int topicId, [FromQuery] int limit = 20, [FromQuery] int offset = 0)
         {
             int? currentUserId = User.GetUserIdOrNull();
-            PagedResult<CommentDto> comments = await _commentService.ListForTopic(topicId, currentUserId, limit, offset);
+            string? viewerRole = Roles.RoleOf(User);
+            PagedResult<CommentDto> comments = await _commentService.ListForTopic(topicId, currentUserId, viewerRole, limit, offset);
             return Ok(comments);
         }
 
@@ -45,8 +46,9 @@ namespace BoilerplateJWT.API_Layer.Controllers.Forum
         public async Task<IActionResult> Update(int id, [FromBody] UpdateCommentRequest req)
         {
             int actorId = User.GetUserId();
+            string? actorRole = Roles.RoleOf(User);
 
-            var result = await _commentService.Update(actorId, id, req);
+            var result = await _commentService.Update(actorId, actorRole, id, req);
             return result.Success ? Ok(result) : BadRequest(result);
         }
 

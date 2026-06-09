@@ -1,0 +1,64 @@
+using BoilerplateJWT.Infrastructure.Services.External.Upload;
+using Xunit;
+
+namespace BoilerplateJWT.Tests.Upload
+{
+    public class UploadReferenceScannerTests
+    {
+        [Theory]
+        [InlineData("![alt](uploads/forum-media/abc.png)", "uploads/forum-media/abc.png")]
+        [InlineData("<img src=\"uploads/lesson-media/def.jpeg\" />", "uploads/lesson-media/def.jpeg")]
+        [InlineData("voir https://cdn.example.com/uploads/forum-media/x.webp ici", "uploads/forum-media/x.webp")]
+        [InlineData("{\"url\":\"uploads/lesson-media/g.gif\",\"alt\":\"x\"}", "uploads/lesson-media/g.gif")]
+        public void Scan_ExtractsManagedUploadPaths(string source, string expected)
+        {
+            var result = UploadReferenceScanner.Scan(source);
+            Assert.Contains(expected, result);
+        }
+
+        [Theory]
+        [InlineData("uploads/profile-pictures/avatar.png")] // autre cycle de vie : ignoré
+        [InlineData("https://external.site/photo.png")]      // domaine externe : ignoré
+        [InlineData("uploads/forum-media/file.exe")]          // extension non-image : ignorée
+        [InlineData("uploads/forum-media/")]                  // pas de nom de fichier
+        public void Scan_IgnoresUnmanagedOrInvalidPaths(string source)
+        {
+            Assert.Empty(UploadReferenceScanner.Scan(source));
+        }
+
+        [Fact]
+        public void Scan_DeduplicatesAcrossSources_CaseInsensitive()
+        {
+            var result = UploadReferenceScanner.Scan(
+                "![a](uploads/forum-media/dup.png)",
+                "encore uploads/forum-media/dup.png et UPLOADS/FORUM-MEDIA/DUP.PNG");
+
+            Assert.Single(result);
+        }
+
+        [Fact]
+        public void Scan_HandlesMultipleDistinctReferences()
+        {
+            var result = UploadReferenceScanner.Scan(
+                "![1](uploads/forum-media/a.png) ![2](uploads/lesson-media/b.jpg)");
+
+            Assert.Equal(2, result.Count);
+            Assert.Contains("uploads/forum-media/a.png", result);
+            Assert.Contains("uploads/lesson-media/b.jpg", result);
+        }
+
+        [Theory]
+        [InlineData(null)]
+        [InlineData("")]
+        public void Scan_ToleratesNullOrEmptySources(string? source)
+        {
+            Assert.Empty(UploadReferenceScanner.Scan(source));
+        }
+
+        [Fact]
+        public void Scan_ToleratesNullArray()
+        {
+            Assert.Empty(UploadReferenceScanner.Scan((string?[])null!));
+        }
+    }
+}

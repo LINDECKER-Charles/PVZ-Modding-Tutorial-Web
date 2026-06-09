@@ -6,6 +6,7 @@ using Microsoft.AspNetCore.Localization;
 using Serilog;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.HttpOverrides;
+using Microsoft.Extensions.FileProviders;
 using Microsoft.IdentityModel.Tokens;
 using System.Text.Json;
 using System.Text.Json.Serialization;
@@ -19,6 +20,7 @@ using BoilerplateJWT.Infrastructure.Services.Application.Admin;
 using BoilerplateJWT.Infrastructure.Services.Application.Forum;
 using BoilerplateJWT.Infrastructure.Services.Application.Friends;
 using BoilerplateJWT.Infrastructure.Services.Application.I18n;
+using BoilerplateJWT.Infrastructure.Services.Application.Messaging;
 using BoilerplateJWT.Infrastructure.Services.Application.Payments;
 using BoilerplateJWT.Infrastructure.Services.Application.Search;
 using BoilerplateJWT.Infrastructure.Services.Application.Tutorial;
@@ -132,8 +134,11 @@ builder.Services.AddSingleton<IAsyncAuditLogger, AsyncAuditLogger>();
 
 builder.Services.AddSignalR();
 builder.Services.AddSingleton<IUserIdProvider, CustomUserIdProvider>();
+// Registre de présence in-memory (single-instance ; backplane Redis en scale-out, follow-up).
+builder.Services.AddSingleton<IPresenceTracker, PresenceTracker>();
 
 builder.Services.AddScoped<INotificationService, NotificationService>();
+builder.Services.AddScoped<IMessagingService, MessagingService>();
 
 
 builder.Services.AddSingleton<IBackgroundTaskQueue, BackgroundTaskQueue>();
@@ -144,8 +149,10 @@ builder.Services.AddScoped<IMailSender, EmailSender>();
 
 builder.Services.AddScoped<IRefreshService, RefreshService>();
 builder.Services.AddScoped<IFileUploadService, FileUploadService>();
+builder.Services.AddScoped<IImageProcessingService, ImageProcessingService>();
 builder.Services.AddScoped<IUserUploadService, UserUploadService>();
 builder.Services.AddScoped<ITutorialMediaUploadService, TutorialMediaUploadService>();
+builder.Services.AddScoped<IForumMediaUploadService, ForumMediaUploadService>();
 
 builder.Services.AddScoped<IUserRepository, UserRepository>();
 
@@ -167,9 +174,12 @@ builder.Services.AddScoped<IVoteService, VoteService>();
 builder.Services.AddScoped<ICategoryService, CategoryService>();
 
 builder.Services.AddScoped<IModuleService, ModuleService>();
+builder.Services.AddScoped<IModuleTransferService, ModuleTransferService>();
 builder.Services.AddScoped<ILessonService, LessonService>();
 builder.Services.AddScoped<IProgressService, ProgressService>();
 builder.Services.AddScoped<IAdminContentService, AdminContentService>();
+builder.Services.AddScoped<BoilerplateJWT.Infrastructure.Services.Application.Moderation.IModerationService,
+    BoilerplateJWT.Infrastructure.Services.Application.Moderation.ModerationService>();
 
 builder.Services.AddScoped<ISearchService, SearchService>();
 
@@ -223,6 +233,23 @@ app.Use(async (context, next) =>
     }
     await next();
 });
+
+// Médias publics embarqués dans le markdown (forum + tutoriels) : servis en statique,
+// directement consommables dans un <img src>. Scope STRICT aux sous-dossiers concernés
+// pour NE PAS exposer les autres uploads (avatars, médias privés) qui restent gatés par
+// leurs endpoints contrôleurs dédiés (cf. UserController).
+var webRoot = app.Environment.WebRootPath
+    ?? Path.Combine(app.Environment.ContentRootPath, "wwwroot");
+foreach (var mediaFolder in new[] { "forum-media", "lesson-media" })
+{
+    var mediaPath = Path.Combine(webRoot, "uploads", mediaFolder);
+    Directory.CreateDirectory(mediaPath);
+    app.UseStaticFiles(new StaticFileOptions
+    {
+        FileProvider = new PhysicalFileProvider(mediaPath),
+        RequestPath = $"/uploads/{mediaFolder}",
+    });
+}
 
 app.UseCors("AllowAngular");
 

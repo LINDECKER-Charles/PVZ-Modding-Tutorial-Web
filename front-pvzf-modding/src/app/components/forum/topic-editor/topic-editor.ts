@@ -30,6 +30,8 @@ import { ToastService } from '../../../services/toaster/toast.service';
 import { MarkdownService } from '../../../services/forum/markdown.service';
 import { RevealDirective } from '../../../directives/reveal.directive';
 import { MarkdownEditorComponent } from '../../shared/markdown-editor/markdown-editor';
+import { ImageUploadComponent } from '../../shared/image-upload/image-upload';
+import { UploadedImage } from '../../../services/request/forum/forum-media.service';
 import { CheckboxComponent } from '../../shared/checkbox/checkbox.component';
 import { LocLinkPipe } from '../../../pipes/loc-link.pipe';
 import {
@@ -62,7 +64,7 @@ const MAX_SNIPPETS = 20;
 @Component({
   selector: 'app-topic-editor',
   standalone: true,
-  imports: [ReactiveFormsModule, FormsModule, RouterLink, RevealDirective, MarkdownEditorComponent, CheckboxComponent, TranslateModule,  LocLinkPipe],
+  imports: [ReactiveFormsModule, FormsModule, RouterLink, RevealDirective, MarkdownEditorComponent, ImageUploadComponent, CheckboxComponent, TranslateModule,  LocLinkPipe],
   templateUrl: './topic-editor.html',
   styleUrl: './topic-editor.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -110,6 +112,8 @@ export class TopicEditorComponent implements OnInit {
   public readonly isEdit = signal<boolean>(false);
   public readonly tags = signal<string[]>([]);
   public readonly bodyPreview = signal<string>('');
+  /** Panneau d'upload d'image (insertion markdown dans le corps). */
+  public readonly imagePanelOpen = signal<boolean>(false);
 
   // En création seulement : le type est éditable et soumis au gating modder.
   public readonly isModder = computed(() => this.auth.isModderSignal());
@@ -176,6 +180,23 @@ export class TopicEditorComponent implements OnInit {
 
   public get contentLanguageCtrl(): FormControl<string> {
     return this.form.get('contentLanguage') as FormControl<string>;
+  }
+
+  // --- Insertion d'image (markdown) ------------------------------------------
+
+  public toggleImagePanel(): void {
+    this.imagePanelOpen.update((v) => !v);
+  }
+
+  /** Insère `![alt](url)` en fin de corps après un upload réussi. */
+  public onImageUploaded(image: UploadedImage): void {
+    const alt = (image.alt ?? '').replace(/[\[\]]/g, '').trim();
+    const snippet = `![${alt}](${image.url})`;
+    const current = this.bodyCtrl.value ?? '';
+    const next = current.trim().length === 0 ? snippet : `${current.replace(/\s*$/, '')}\n\n${snippet}\n`;
+    this.bodyCtrl.setValue(next);
+    this.bodyCtrl.markAsDirty();
+    this.imagePanelOpen.set(false);
   }
 
   async ngOnInit(): Promise<void> {

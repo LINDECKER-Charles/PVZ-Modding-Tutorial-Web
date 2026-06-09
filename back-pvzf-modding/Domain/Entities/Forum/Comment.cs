@@ -29,6 +29,17 @@ namespace BoilerplateJWT.Domain.Entities.Forum
         [Required]
         public bool IsDeleted { get; set; } = false;
 
+        // --- Masquage modération (distinct du soft-delete) ---
+        // Un commentaire masqué reste affiché mais son corps n'est plus exposé aux non-staff.
+        // Null = non masqué. Cf. feature 05 (rôle modérateur).
+        public int? HiddenByUserId { get; set; }
+        public User? HiddenByUser { get; set; }
+
+        [MaxLength(500)]
+        public string? HiddenReason { get; set; }
+
+        public DateTime? HiddenAt { get; set; }
+
         [Required]
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 

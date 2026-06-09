@@ -91,6 +91,18 @@
               <small>{{ 'admin.userDetail.verificationLabel' | translate }}</small>
               <strong>{{ (u.isVerified ? 'admin.userDetail.verified' : 'admin.userDetail.unverified') | translate }}</strong>
             </div>
+            @if (isTargetFrozen() && u.frozenReason) {
+              <div class="meta-item">
+                <small>{{ 'moderation.frozenReasonLabel' | translate }}</small>
+                <strong class="text-danger">{{ u.frozenReason }}</strong>
+              </div>
+            }
+            @if (isTargetFrozen() && u.frozenAt) {
+              <div class="meta-item">
+                <small>{{ 'moderation.frozenAtLabel' | translate }}</small>
+                <strong>{{ u.frozenAt | date:'medium' }}</strong>
+              </div>
+            }
           </div>
         </div>
       </article>
@@ -120,6 +132,26 @@
           >
             {{ 'admin.userDetail.deleteAccount' | translate }}
           </button>
+
+          @if (isTargetFrozen()) {
+            <button
+              class="btn-secondary"
+              type="button"
+              [disabled]="freezing()"
+              (click)="unfreeze()"
+            >
+              {{ 'moderation.unfreeze' | translate }}
+            </button>
+          } @else if (canModerate()) {
+            <button
+              class="btn-danger"
+              type="button"
+              [disabled]="freezing()"
+              (click)="openFreezeModal()"
+            >
+              {{ 'moderation.freeze' | translate }}
+            </button>
+          }
 
           @if (isTargetUser() && canGrantRole('MODDER')) {
             <button
@@ -352,4 +384,16 @@
     </section>
    }
   }
+
+  <app-moderation-modal
+    [open]="freezeModalOpen()"
+    [title]="'moderation.freezeTitle' | translate"
+    [message]="'moderation.freezeMessage' | translate"
+    [requireReason]="true"
+    [danger]="true"
+    [pending]="freezing()"
+    [confirmLabel]="'moderation.freeze' | translate"
+    (confirm)="confirmFreeze($event)"
+    (cancel)="cancelFreeze()"
+  ></app-moderation-modal>
 </main>

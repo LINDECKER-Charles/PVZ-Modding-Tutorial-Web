@@ -2,6 +2,7 @@ using BoilerplateJWT.Domain.Entities.AuthTokens;
 using BoilerplateJWT.Domain.Entities.Users;
 using BoilerplateJWT.Infrastructure.Data;
 using BoilerplateJWT.Infrastructure.Services.Security.Token;
+using Microsoft.EntityFrameworkCore;
 
 namespace BoilerplateJWT.Infrastructure.Services.Security.Auth
 {
@@ -50,6 +51,15 @@ namespace BoilerplateJWT.Infrastructure.Services.Security.Auth
                 _context.RefreshTokens.Remove(user.RefreshToken);
                 await _context.SaveChangesAsync();
             }
+        }
+
+        public async Task RevokeAllForUserAsync(int userId)
+        {
+            // Suppression en masse de tous les RT du user (un compte peut en cumuler
+            // plusieurs malgré la nav 1-1 sur User). ExecuteDelete : un seul DELETE ciblé.
+            await _context.RefreshTokens
+                .Where(rt => rt.UserId == userId)
+                .ExecuteDeleteAsync();
         }
     }
 }

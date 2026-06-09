@@ -8,6 +8,7 @@
     <div class="curriculum-head-actions">
       <a class="btn btn-ghost" [routerLink]="'/tutorial/blocks' | locLink">{{ 'tutorial.curriculum.blockLibrary' | translate }}</a>
       @if (isModder()) {
+        <a class="btn btn-ghost" [routerLink]="'/tutorial/import' | locLink">{{ 'tutorial.transfer.import' | translate }}</a>
         <a class="btn btn-primary" [routerLink]="'/tutorial/module/new' | locLink">{{ 'tutorial.curriculum.newModule' | translate }}</a>
       }
     </div>

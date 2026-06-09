@@ -23,9 +23,15 @@ export type VideoProvider = 'youtube' | 'vimeo';
 
 /** Image média (bloc image/gallery). `url` validé côté back (upload ou allowlist https). */
 export interface MediaImage {
+  /** WebP pleine taille (servi en fallback `<img src>`). */
   url: string;
   caption?: string;
   alt?: string;
+  /** srcset des variantes WebP générées par Sharp (`url 480w, ...`). Rétrocompatible (optionnel). */
+  srcset?: string;
+  /** Dimensions intrinsèques du WebP pleine taille (anti-CLS). */
+  width?: number;
+  height?: number;
 }
 
 /** Paire avant/après (bloc compare). */
@@ -127,6 +133,16 @@ export interface ContentTranslation {
   title: string;
 }
 
+/**
+ * Brouillon de traduction amorcé par `POST .../translations` : nouvelle entité
+ * (titre/résumé copiés du source) partageant le `TranslationGroupId` du module source.
+ */
+export interface CreatedTranslation {
+  id: number;
+  slug: string;
+  language: string;
+}
+
 export interface LessonDetail {
   id: number;
   slug: string;
@@ -224,6 +240,46 @@ export interface TutorialQuery {
 export interface TutorialLanguageOption {
   value: string;
   label: string;
+}
+
+// --- Transfert (export / import de module) ---
+
+/** Mode d'import : `upsert` (màj par slug) ou `create` (toujours nouveau). */
+export type ImportMode = 'upsert' | 'create';
+
+/** Entrée de prévisualisation : un module détecté dans l'archive importée. */
+export interface ImportPreviewModule {
+  slug: string;
+  title: string;
+  language: string;
+  lessonCount: number;
+}
+
+/** Résultat de `POST .../import/preview` : inspection sans écriture. */
+export interface ImportPreview {
+  schemaVersion: string;
+  compatible: boolean;
+  modules: ImportPreviewModule[];
+  mediaCount: number;
+}
+
+/** Action appliquée à un module lors de l'import. */
+export type ImportModuleAction = 'created' | 'updated';
+
+/** Ligne du rapport d'import : ce qui a été fait pour un module. */
+export interface ImportReportModule {
+  slug: string;
+  action: ImportModuleAction;
+  lessons: number;
+  blocks: number;
+}
+
+/** Résultat de `POST .../import` : rapport transactionnel de l'import. */
+export interface ImportReport {
+  schemaVersion: string;
+  modules: ImportReportModule[];
+  mediaImported: number;
+  warnings: string[];
 }
 
 export const TUTORIAL_LANGUAGES: readonly TutorialLanguageOption[] = [
