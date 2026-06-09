@@ -45,7 +45,7 @@ Corrections                     :  FIX-backlog (FIX-1 critique d'abord)
 | 17 | Admin : téléchargement des logs | Feature | Refacto (indép.) | [fiche](./feature/17-admin-telechargement-logs.md) | ☑ |
 | 19 | Admin : poids wwwroot | Feature | Refacto (indép.) | [fiche](./feature/19-admin-poids-wwwroot.md) | ☑ |
 | 33 | Système de modération + rôles | Feature | 05 | [fiche](./feature/33-systeme-moderation-roles.md) | ☑ |
-| 34 | Système de signalement | Feature | 33 | [fiche](./feature/34-systeme-signalement.md) | ☐ |
+| 34 | Système de signalement | Feature | 33 | [fiche](./feature/34-systeme-signalement.md) | ☑ |
 | 07 | Page mentions légales | Pré-prod | — | [fiche](./feature/07-preprod-mentions-legales.md) | ☐ |
 | 21 | Formulaire de contact | Pré-prod | 07 | [fiche](./feature/21-preprod-formulaire-contact.md) | ☐ |
 | 08 | Sharp assets statiques | Pré-prod | 02 | [fiche](./feature/08-preprod-sharp-assets-statiques.md) | ☐ |

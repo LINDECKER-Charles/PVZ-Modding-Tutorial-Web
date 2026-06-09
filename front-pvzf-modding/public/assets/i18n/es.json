@@ -193,7 +193,12 @@
       "sortNewest": "Más recientes",
       "lockedBannerTitle": "Este tema está bloqueado",
       "lockedBannerDesc": "Un moderador cerró las respuestas. Aún puedes reaccionar y guardarlo: las respuestas existentes siguen visibles abajo.",
-      "kindReminder": "Sé amable: todos los modders empezaron desde cero 🌱"
+      "kindReminder": "Sé amable: todos los modders empezaron desde cero 🌱",
+      "report": "Denunciar",
+      "reportTitle": "Denunciar este comentario",
+      "reportMessage": "Indica el motivo de tu denuncia. Nuestro equipo de moderación la revisará.",
+      "reportSuccess": "Comentario denunciado. Gracias.",
+      "reportError": "No se pudo denunciar este comentario."
     },
     "reactions": {
       "groupLabel": "Reacciones",
@@ -644,7 +649,8 @@
       "devTest": "Prueba dev",
       "moderation": "Moderación",
       "logsDownload": "Exportar registros",
-      "storage": "Almacenamiento"
+      "storage": "Almacenamiento",
+      "reports": "Denuncias"
     },
     "users": {
       "eyebrow": "Administración",
@@ -898,6 +904,49 @@
       "empty": "Sin datos.",
       "colFile": "Archivo",
       "colSize": "Tamaño"
+    },
+    "reports": {
+      "eyebrow": "Moderación",
+      "title": "Denuncias",
+      "subtitle": "Cola unificada de contenido denunciado (temas, comentarios, mensajes privados).",
+      "refresh": "Actualizar",
+      "filterType": "Tipo",
+      "filterStatus": "Estado",
+      "type": {
+        "all": "Todos",
+        "topic": "Tema",
+        "comment": "Comentario",
+        "message": "Mensaje"
+      },
+      "status": {
+        "all": "Todos",
+        "open": "Abiertas",
+        "resolved": "Resueltas",
+        "rejected": "Rechazadas"
+      },
+      "reasonLabel": "Motivo",
+      "noExcerpt": "Sin vista previa disponible.",
+      "view": "Ver objetivo",
+      "resolve": "Resolver",
+      "reject": "Rechazar",
+      "resolvedBy": "Gestionado por {{name}}",
+      "resolveTitle": "Resolver denuncia",
+      "rejectTitle": "Rechazar denuncia",
+      "noteLabel": "Nota (opcional)",
+      "notePlaceholder": "Añade una nota de gestión…",
+      "noteHint": "Una nota opcional para registrar tu decisión.",
+      "resolveSuccess": "Denuncia resuelta.",
+      "rejectSuccess": "Denuncia rechazada.",
+      "actionError": "No se pudo procesar esta denuncia.",
+      "loadError": "No se pudieron cargar las denuncias.",
+      "loading": "Cargando denuncias…",
+      "emptyTitle": "Sin denuncias",
+      "emptyHint": "Nada que gestionar con estos filtros.",
+      "rangeInfo": "Mostrando {{from}}–{{to}} de {{total}}",
+      "paginationAriaLabel": "Paginación",
+      "previousPage": "Anterior",
+      "nextPage": "Siguiente",
+      "pageInfo": "Página {{page}} de {{total}}"
     }
   },
   "payment": {
@@ -1750,6 +1799,11 @@
     "lastSeenJustNow": "ahora mismo",
     "lastSeenMinutes": "hace {{n}} min",
     "lastSeenHours": "hace {{n}} h",
-    "lastSeenDays": "hace {{n}} d"
+    "lastSeenDays": "hace {{n}} d",
+    "report": "Denunciar",
+    "reportTitle": "Denunciar este mensaje",
+    "reportMessage": "Indica el motivo de tu denuncia. Nuestro equipo de moderación la revisará.",
+    "reportSuccess": "Mensaje denunciado. Gracias.",
+    "reportError": "No se pudo denunciar este mensaje."
   }
 }

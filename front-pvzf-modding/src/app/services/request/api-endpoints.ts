@@ -74,14 +74,23 @@ export const API = {
     comments: (topicId: number) => `/topics/${topicId}/comments`,
   },
 
-  /** Modération — file des signalements de sujets (MODDER+, lecture seule paginée). */
+  /**
+   * Modération — file unifiée des signalements (MODÉRATEUR+).
+   * `list` : GET paginé (filtres `status`/`type`) -> PagedResult<ReportItem>.
+   * `resolve`/`reject` : POST de traitement (note optionnelle), audité côté back.
+   */
   adminReports: {
     base: '/admin/reports',
+    list: '/admin/reports',
+    resolve: (id: number) => `/admin/reports/${id}/resolve`,
+    reject: (id: number) => `/admin/reports/${id}/reject`,
   },
 
   /** Forum — commentaires (mutations hors contexte topic). */
   comments: {
     byId: (id: number) => `/comments/${id}`,
+    /** POST (auth) : signale le commentaire à la modération (motif obligatoire). */
+    report: (id: number) => `/comments/${id}/report`,
   },
 
   /** Forum — catégories et tags. */
@@ -206,6 +215,8 @@ export const API = {
     read: (id: number) => `/messages/conversations/${id}/read`,
     /** POST multipart : envoi d'une photo dans une conversation. */
     images: (conversationId: number) => `/messages/${conversationId}/images`,
+    /** POST (auth) : signale un message privé à la modération (motif obligatoire). */
+    report: (id: number) => `/messages/${id}/report`,
   },
 
   /** Internationalisation. */

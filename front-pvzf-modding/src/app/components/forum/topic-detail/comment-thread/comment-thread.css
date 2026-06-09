@@ -446,6 +446,17 @@
     border-radius: var(--radius-sm);
   }
 
+  .icon-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+  }
+
+  .icon-btn app-icon {
+    width: 0.95em;
+    height: 0.95em;
+  }
+
   .primary-btn {
     background: var(--gradient-accent);
     color: var(--ink-inverse);

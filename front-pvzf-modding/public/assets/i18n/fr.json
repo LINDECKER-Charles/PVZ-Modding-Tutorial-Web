@@ -245,7 +245,12 @@
       "sortNewest": "Récentes",
       "lockedBannerTitle": "Ce sujet est verrouillé",
       "lockedBannerDesc": "Un modérateur a fermé les réponses. Vous pouvez encore réagir et l'enregistrer — les réponses existantes restent visibles ci-dessous.",
-      "kindReminder": "Soyez bienveillant — chaque moddeur a commencé quelque part 🌱"
+      "kindReminder": "Soyez bienveillant — chaque moddeur a commencé quelque part 🌱",
+      "report": "Signaler",
+      "reportTitle": "Signaler ce commentaire",
+      "reportMessage": "Indiquez le motif de votre signalement. Notre équipe de modération l’examinera.",
+      "reportSuccess": "Commentaire signalé. Merci.",
+      "reportError": "Impossible de signaler ce commentaire."
     },
     "reactions": {
       "groupLabel": "Réactions",
@@ -652,7 +657,8 @@
       "devTest": "Test dev",
       "moderation": "Modération",
       "logsDownload": "Export des logs",
-      "storage": "Stockage"
+      "storage": "Stockage",
+      "reports": "Signalements"
     },
     "users": {
       "eyebrow": "Administration",
@@ -906,6 +912,49 @@
       "empty": "Aucune donnée.",
       "colFile": "Fichier",
       "colSize": "Taille"
+    },
+    "reports": {
+      "eyebrow": "Modération",
+      "title": "Signalements",
+      "subtitle": "File unifiée des contenus signalés (sujets, commentaires, messages privés).",
+      "refresh": "Actualiser",
+      "filterType": "Type",
+      "filterStatus": "Statut",
+      "type": {
+        "all": "Tous",
+        "topic": "Sujet",
+        "comment": "Commentaire",
+        "message": "Message"
+      },
+      "status": {
+        "all": "Tous",
+        "open": "Ouverts",
+        "resolved": "Résolus",
+        "rejected": "Rejetés"
+      },
+      "reasonLabel": "Motif",
+      "noExcerpt": "Aucun aperçu disponible.",
+      "view": "Voir la cible",
+      "resolve": "Résoudre",
+      "reject": "Rejeter",
+      "resolvedBy": "Traité par {{name}}",
+      "resolveTitle": "Résoudre le signalement",
+      "rejectTitle": "Rejeter le signalement",
+      "noteLabel": "Note (facultative)",
+      "notePlaceholder": "Ajoutez une note de traitement…",
+      "noteHint": "Une note facultative pour tracer votre décision.",
+      "resolveSuccess": "Signalement résolu.",
+      "rejectSuccess": "Signalement rejeté.",
+      "actionError": "Impossible de traiter ce signalement.",
+      "loadError": "Impossible de charger les signalements.",
+      "loading": "Chargement des signalements…",
+      "emptyTitle": "Aucun signalement",
+      "emptyHint": "Rien à traiter pour ces filtres.",
+      "rangeInfo": "Affichage de {{from}}–{{to}} sur {{total}}",
+      "paginationAriaLabel": "Pagination",
+      "previousPage": "Précédent",
+      "nextPage": "Suivant",
+      "pageInfo": "Page {{page}} sur {{total}}"
     }
   },
   "payment": {
@@ -1750,6 +1799,11 @@
     "lastSeenJustNow": "à l'instant",
     "lastSeenMinutes": "il y a {{n}} min",
     "lastSeenHours": "il y a {{n}} h",
-    "lastSeenDays": "il y a {{n}} j"
+    "lastSeenDays": "il y a {{n}} j",
+    "report": "Signaler",
+    "reportTitle": "Signaler ce message",
+    "reportMessage": "Indiquez le motif de votre signalement. Notre équipe de modération l’examinera.",
+    "reportSuccess": "Message signalé. Merci.",
+    "reportError": "Impossible de signaler ce message."
   }
 }

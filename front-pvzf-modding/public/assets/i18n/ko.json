@@ -193,7 +193,12 @@
       "sortNewest": "최신순",
       "lockedBannerTitle": "이 주제는 잠겨 있습니다",
       "lockedBannerDesc": "모더레이터가 답글을 닫았습니다. 여전히 반응하고 저장할 수 있으며, 기존 답글은 아래에 그대로 표시됩니다.",
-      "kindReminder": "친절하게 대해 주세요. 모든 modder도 처음엔 초보였습니다 🌱"
+      "kindReminder": "친절하게 대해 주세요. 모든 modder도 처음엔 초보였습니다 🌱",
+      "report": "신고",
+      "reportTitle": "이 댓글 신고",
+      "reportMessage": "신고 사유를 입력하세요. 운영팀이 검토합니다.",
+      "reportSuccess": "댓글을 신고했습니다. 감사합니다.",
+      "reportError": "이 댓글을 신고할 수 없습니다."
     },
     "reactions": {
       "groupLabel": "반응",
@@ -644,7 +649,8 @@
       "devTest": "개발 테스트",
       "moderation": "검토",
       "logsDownload": "로그 내보내기",
-      "storage": "저장 공간"
+      "storage": "저장 공간",
+      "reports": "신고"
     },
     "users": {
       "eyebrow": "관리",
@@ -898,6 +904,49 @@
       "empty": "데이터가 없습니다.",
       "colFile": "파일",
       "colSize": "크기"
+    },
+    "reports": {
+      "eyebrow": "운영",
+      "title": "신고",
+      "subtitle": "신고된 콘텐츠 통합 대기열 (주제, 댓글, 비공개 메시지).",
+      "refresh": "새로고침",
+      "filterType": "유형",
+      "filterStatus": "상태",
+      "type": {
+        "all": "전체",
+        "topic": "주제",
+        "comment": "댓글",
+        "message": "메시지"
+      },
+      "status": {
+        "all": "전체",
+        "open": "미처리",
+        "resolved": "해결됨",
+        "rejected": "거부됨"
+      },
+      "reasonLabel": "사유",
+      "noExcerpt": "미리보기를 사용할 수 없습니다.",
+      "view": "대상 보기",
+      "resolve": "해결",
+      "reject": "거부",
+      "resolvedBy": "처리자: {{name}}",
+      "resolveTitle": "신고 해결",
+      "rejectTitle": "신고 거부",
+      "noteLabel": "메모 (선택)",
+      "notePlaceholder": "처리 메모 추가…",
+      "noteHint": "결정을 기록하기 위한 선택적 메모입니다.",
+      "resolveSuccess": "신고를 해결했습니다.",
+      "rejectSuccess": "신고를 거부했습니다.",
+      "actionError": "이 신고를 처리할 수 없습니다.",
+      "loadError": "신고를 불러올 수 없습니다.",
+      "loading": "신고를 불러오는 중…",
+      "emptyTitle": "신고 없음",
+      "emptyHint": "이 필터에 처리할 항목이 없습니다.",
+      "rangeInfo": "{{total}}개 중 {{from}}–{{to}}개 표시",
+      "paginationAriaLabel": "페이지네이션",
+      "previousPage": "이전",
+      "nextPage": "다음",
+      "pageInfo": "{{total}} 페이지 중 {{page}} 페이지"
     }
   },
   "payment": {
@@ -1750,6 +1799,11 @@
     "lastSeenJustNow": "방금 전",
     "lastSeenMinutes": "{{n}}분 전",
     "lastSeenHours": "{{n}}시간 전",
-    "lastSeenDays": "{{n}}일 전"
+    "lastSeenDays": "{{n}}일 전",
+    "report": "신고",
+    "reportTitle": "이 메시지 신고",
+    "reportMessage": "신고 사유를 입력하세요. 운영팀이 검토합니다.",
+    "reportSuccess": "메시지를 신고했습니다. 감사합니다.",
+    "reportError": "이 메시지를 신고할 수 없습니다."
   }
 }

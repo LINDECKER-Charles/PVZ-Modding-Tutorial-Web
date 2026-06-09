@@ -197,6 +197,16 @@
                   <span class="bubble-status" [class.is-read]="msg.readAt">
                     {{ (msg.readAt ? 'messaging.read' : 'messaging.sent') | translate }}
                   </span>
+                } @else if (canReport(msg)) {
+                  <button
+                    type="button"
+                    class="bubble-report"
+                    (click)="openReport(msg)"
+                    [attr.aria-label]="'messaging.report' | translate"
+                    [title]="'messaging.report' | translate"
+                  >
+                    <app-icon name="flag" aria-hidden="true" />
+                  </button>
                 }
               </span>
             </div>
@@ -291,3 +301,16 @@
   }
 
 </section>
+
+<!-- Modale de signalement de message privé -->
+<app-moderation-modal
+  [open]="reportTargetId() !== null"
+  [title]="'messaging.reportTitle' | translate"
+  [message]="'messaging.reportMessage' | translate"
+  [requireReason]="true"
+  [danger]="false"
+  [pending]="reporting()"
+  [confirmLabel]="'messaging.report' | translate"
+  (confirm)="confirmReport($event)"
+  (cancel)="cancelReport()"
+></app-moderation-modal>

@@ -193,7 +193,12 @@
       "sortNewest": "最新",
       "lockedBannerTitle": "此主题已锁定",
       "lockedBannerDesc": "版主已关闭回复。你仍然可以回应并收藏它——现有回复依然显示在下方。",
-      "kindReminder": "请友善对待他人——每位 modder 都是从零开始的 🌱"
+      "kindReminder": "请友善对待他人——每位 modder 都是从零开始的 🌱",
+      "report": "举报",
+      "reportTitle": "举报此评论",
+      "reportMessage": "请说明举报原因，我们的审核团队将进行审查。",
+      "reportSuccess": "已举报评论，谢谢。",
+      "reportError": "无法举报此评论。"
     },
     "reactions": {
       "groupLabel": "反应",
@@ -644,7 +649,8 @@
       "devTest": "开发测试",
       "moderation": "审核",
       "logsDownload": "导出日志",
-      "storage": "存储"
+      "storage": "存储",
+      "reports": "举报"
     },
     "users": {
       "eyebrow": "管理后台",
@@ -898,6 +904,49 @@
       "empty": "暂无数据。",
       "colFile": "文件",
       "colSize": "大小"
+    },
+    "reports": {
+      "eyebrow": "审核",
+      "title": "举报",
+      "subtitle": "被举报内容的统一队列（主题、评论、私信）。",
+      "refresh": "刷新",
+      "filterType": "类型",
+      "filterStatus": "状态",
+      "type": {
+        "all": "全部",
+        "topic": "主题",
+        "comment": "评论",
+        "message": "消息"
+      },
+      "status": {
+        "all": "全部",
+        "open": "待处理",
+        "resolved": "已解决",
+        "rejected": "已驳回"
+      },
+      "reasonLabel": "原因",
+      "noExcerpt": "无可用预览。",
+      "view": "查看目标",
+      "resolve": "解决",
+      "reject": "驳回",
+      "resolvedBy": "由 {{name}} 处理",
+      "resolveTitle": "解决举报",
+      "rejectTitle": "驳回举报",
+      "noteLabel": "备注（可选）",
+      "notePlaceholder": "添加处理备注…",
+      "noteHint": "用于记录决定的可选备注。",
+      "resolveSuccess": "举报已解决。",
+      "rejectSuccess": "举报已驳回。",
+      "actionError": "无法处理此举报。",
+      "loadError": "无法加载举报。",
+      "loading": "正在加载举报…",
+      "emptyTitle": "没有举报",
+      "emptyHint": "在此筛选条件下没有需要处理的内容。",
+      "rangeInfo": "显示第 {{from}}–{{to}} 条，共 {{total}} 条",
+      "paginationAriaLabel": "分页",
+      "previousPage": "上一页",
+      "nextPage": "下一页",
+      "pageInfo": "第 {{page}} 页，共 {{total}} 页"
     }
   },
   "payment": {
@@ -1750,6 +1799,11 @@
     "lastSeenJustNow": "刚刚",
     "lastSeenMinutes": "{{n}} 分钟前",
     "lastSeenHours": "{{n}} 小时前",
-    "lastSeenDays": "{{n}} 天前"
+    "lastSeenDays": "{{n}} 天前",
+    "report": "举报",
+    "reportTitle": "举报此消息",
+    "reportMessage": "请说明举报原因，我们的审核团队将进行审查。",
+    "reportSuccess": "已举报消息，谢谢。",
+    "reportError": "无法举报此消息。"
   }
 }

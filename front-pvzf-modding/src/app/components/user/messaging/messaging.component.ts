@@ -19,10 +19,14 @@ import { MessagingStoreService } from '../../../services/user/messaging-store.se
 import { AuthService } from '../../../services/request/auth.service';
 import { LanguageService } from '../../../services/core/language';
 import { ToastService } from '../../../services/toaster/toast.service';
+import { ModerationService } from '../../../services/request/moderation/moderation.service';
 import { ConversationDto, MessageDto } from '../../../models/user/message.model';
 import { LocLinkPipe } from '../../../pipes/loc-link.pipe';
 import { AvatarComponent } from '../../shared/avatar/avatar.component';
 import { RoleBadgeComponent } from '../../shared/role-badge/role-badge.component';
+import { IconComponent } from '../../shared/icon/icon.component';
+import { ModerationModalComponent } from '../../shared/moderation-modal/moderation-modal';
+import { firstValueFrom } from 'rxjs';
 
 /** Élément de fil : un message, précédé éventuellement d'un séparateur de jour (clé i18n résolue). */
 interface ThreadItem {
@@ -40,7 +44,7 @@ interface ThreadItem {
 @Component({
   selector: 'app-messaging',
   standalone: true,
-  imports: [CommonModule, RouterLink, TranslateModule, LocLinkPipe, AvatarComponent, RoleBadgeComponent],
+  imports: [CommonModule, RouterLink, TranslateModule, LocLinkPipe, AvatarComponent, RoleBadgeComponent, IconComponent, ModerationModalComponent],
   templateUrl: './messaging.component.html',
   styleUrl: './messaging.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -54,6 +58,7 @@ export class MessagingComponent implements OnInit {
   private readonly language = inject(LanguageService);
   private readonly toaster = inject(ToastService);
   private readonly translate = inject(TranslateService);
+  private readonly moderation = inject(ModerationService);
   private readonly destroyRef = inject(DestroyRef);
 
   private readonly threadScroll = viewChild<ElementRef<HTMLElement>>('threadScroll');
@@ -114,6 +119,11 @@ export class MessagingComponent implements OnInit {
 
   /** Source de l'image ouverte en plein écran (lightbox), ou null. */
   public readonly lightboxSrc = signal<string | null>(null);
+
+  /** Id du message reçu en attente de confirmation de signalement (modale motif). */
+  public readonly reportTargetId = signal<number | null>(null);
+  /** Signalement en vol (verrouille la modale). */
+  public readonly reporting = signal<boolean>(false);
 
   /** Compte gelé : on masque le composer (le back refuse l'envoi). */
   public readonly isFrozen = computed(() => this.auth.isFrozenSignal());
@@ -261,6 +271,37 @@ export class MessagingComponent implements OnInit {
 
   public isMine(message: MessageDto): boolean {
     return message.senderId === this.currentUserId();
+  }
+
+  /** Signaler un message reçu (jamais les siens). */
+  public canReport(message: MessageDto): boolean {
+    return !this.isMine(message);
+  }
+
+  public openReport(message: MessageDto): void {
+    this.reportTargetId.set(message.id);
+  }
+
+  public cancelReport(): void {
+    this.reportTargetId.set(null);
+  }
+
+  public async confirmReport(reason: string): Promise<void> {
+    const id = this.reportTargetId();
+    if (id == null) return;
+    this.reporting.set(true);
+    try {
+      await firstValueFrom(this.moderation.reportMessage(id, reason));
+      this.toaster.success(this.translate.instant('messaging.reportSuccess'));
+      this.reportTargetId.set(null);
+    } catch (error: unknown) {
+      const message =
+        (error as { error?: { message?: string } })?.error?.message ??
+        this.translate.instant('messaging.reportError');
+      this.toaster.error(message);
+    } finally {
+      this.reporting.set(false);
+    }
   }
 
   public onSearchInput(event: Event): void {

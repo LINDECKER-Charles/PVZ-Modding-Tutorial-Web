@@ -193,7 +193,12 @@
       "sortNewest": "Mới nhất",
       "lockedBannerTitle": "Chủ đề này đã bị khóa",
       "lockedBannerDesc": "Người kiểm duyệt đã đóng phần phản hồi. Bạn vẫn có thể bày tỏ cảm xúc và lưu chủ đề — các phản hồi hiện có vẫn hiển thị bên dưới.",
-      "kindReminder": "Hãy tử tế — modder nào cũng từng bắt đầu từ con số không 🌱"
+      "kindReminder": "Hãy tử tế — modder nào cũng từng bắt đầu từ con số không 🌱",
+      "report": "Báo cáo",
+      "reportTitle": "Báo cáo bình luận này",
+      "reportMessage": "Cho chúng tôi biết lý do báo cáo. Đội ngũ kiểm duyệt sẽ xem xét.",
+      "reportSuccess": "Đã báo cáo bình luận. Cảm ơn bạn.",
+      "reportError": "Không thể báo cáo bình luận này."
     },
     "reactions": {
       "groupLabel": "Phản ứng",
@@ -644,7 +649,8 @@
       "devTest": "Kiểm thử dev",
       "moderation": "Kiểm duyệt",
       "logsDownload": "Xuất nhật ký",
-      "storage": "Lưu trữ"
+      "storage": "Lưu trữ",
+      "reports": "Báo cáo"
     },
     "users": {
       "eyebrow": "Quản trị",
@@ -898,6 +904,49 @@
       "empty": "Không có dữ liệu.",
       "colFile": "Tệp",
       "colSize": "Kích thước"
+    },
+    "reports": {
+      "eyebrow": "Kiểm duyệt",
+      "title": "Báo cáo",
+      "subtitle": "Hàng đợi hợp nhất nội dung bị báo cáo (chủ đề, bình luận, tin nhắn riêng).",
+      "refresh": "Làm mới",
+      "filterType": "Loại",
+      "filterStatus": "Trạng thái",
+      "type": {
+        "all": "Tất cả",
+        "topic": "Chủ đề",
+        "comment": "Bình luận",
+        "message": "Tin nhắn"
+      },
+      "status": {
+        "all": "Tất cả",
+        "open": "Đang mở",
+        "resolved": "Đã xử lý",
+        "rejected": "Đã từ chối"
+      },
+      "reasonLabel": "Lý do",
+      "noExcerpt": "Không có bản xem trước.",
+      "view": "Xem mục tiêu",
+      "resolve": "Giải quyết",
+      "reject": "Từ chối",
+      "resolvedBy": "Xử lý bởi {{name}}",
+      "resolveTitle": "Giải quyết báo cáo",
+      "rejectTitle": "Từ chối báo cáo",
+      "noteLabel": "Ghi chú (tùy chọn)",
+      "notePlaceholder": "Thêm ghi chú xử lý…",
+      "noteHint": "Ghi chú tùy chọn để lưu lại quyết định của bạn.",
+      "resolveSuccess": "Đã giải quyết báo cáo.",
+      "rejectSuccess": "Đã từ chối báo cáo.",
+      "actionError": "Không thể xử lý báo cáo này.",
+      "loadError": "Không thể tải báo cáo.",
+      "loading": "Đang tải báo cáo…",
+      "emptyTitle": "Không có báo cáo",
+      "emptyHint": "Không có gì để xử lý với các bộ lọc này.",
+      "rangeInfo": "Hiển thị {{from}}–{{to}} trên {{total}}",
+      "paginationAriaLabel": "Phân trang",
+      "previousPage": "Trước",
+      "nextPage": "Sau",
+      "pageInfo": "Trang {{page}} trên {{total}}"
     }
   },
   "payment": {
@@ -1750,6 +1799,11 @@
     "lastSeenJustNow": "vừa xong",
     "lastSeenMinutes": "{{n}} phút trước",
     "lastSeenHours": "{{n}} giờ trước",
-    "lastSeenDays": "{{n}} ngày trước"
+    "lastSeenDays": "{{n}} ngày trước",
+    "report": "Báo cáo",
+    "reportTitle": "Báo cáo tin nhắn này",
+    "reportMessage": "Cho chúng tôi biết lý do báo cáo. Đội ngũ kiểm duyệt sẽ xem xét.",
+    "reportSuccess": "Đã báo cáo tin nhắn. Cảm ơn bạn.",
+    "reportError": "Không thể báo cáo tin nhắn này."
   }
 }

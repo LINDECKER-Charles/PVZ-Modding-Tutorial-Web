@@ -193,7 +193,12 @@
       "sortNewest": "新着順",
       "lockedBannerTitle": "このトピックはロックされています",
       "lockedBannerDesc": "モデレーターが返信を締め切りました。リアクションや保存は引き続き可能で、既存の返信は下に表示されたままです。",
-      "kindReminder": "やさしく接しましょう。どんな modder も最初は初心者でした 🌱"
+      "kindReminder": "やさしく接しましょう。どんな modder も最初は初心者でした 🌱",
+      "report": "通報",
+      "reportTitle": "このコメントを通報",
+      "reportMessage": "通報の理由を入力してください。モデレーションチームが確認します。",
+      "reportSuccess": "コメントを通報しました。ありがとうございます。",
+      "reportError": "このコメントを通報できませんでした。"
     },
     "reactions": {
       "groupLabel": "リアクション",
@@ -644,7 +649,8 @@
       "devTest": "開発テスト",
       "moderation": "モデレーション",
       "logsDownload": "ログのエクスポート",
-      "storage": "ストレージ"
+      "storage": "ストレージ",
+      "reports": "通報"
     },
     "users": {
       "eyebrow": "管理",
@@ -898,6 +904,49 @@
       "empty": "データがありません。",
       "colFile": "ファイル",
       "colSize": "サイズ"
+    },
+    "reports": {
+      "eyebrow": "モデレーション",
+      "title": "通報",
+      "subtitle": "通報されたコンテンツの統合キュー（トピック、コメント、プライベートメッセージ）。",
+      "refresh": "更新",
+      "filterType": "種類",
+      "filterStatus": "ステータス",
+      "type": {
+        "all": "すべて",
+        "topic": "トピック",
+        "comment": "コメント",
+        "message": "メッセージ"
+      },
+      "status": {
+        "all": "すべて",
+        "open": "未対応",
+        "resolved": "解決済み",
+        "rejected": "却下"
+      },
+      "reasonLabel": "理由",
+      "noExcerpt": "プレビューはありません。",
+      "view": "対象を表示",
+      "resolve": "解決",
+      "reject": "却下",
+      "resolvedBy": "対応者：{{name}}",
+      "resolveTitle": "通報を解決",
+      "rejectTitle": "通報を却下",
+      "noteLabel": "メモ（任意）",
+      "notePlaceholder": "対応メモを追加…",
+      "noteHint": "判断を記録するための任意のメモです。",
+      "resolveSuccess": "通報を解決しました。",
+      "rejectSuccess": "通報を却下しました。",
+      "actionError": "この通報を処理できませんでした。",
+      "loadError": "通報を読み込めませんでした。",
+      "loading": "通報を読み込み中…",
+      "emptyTitle": "通報はありません",
+      "emptyHint": "このフィルターでは対応する項目がありません。",
+      "rangeInfo": "{{total}} 件中 {{from}}–{{to}} 件を表示",
+      "paginationAriaLabel": "ページネーション",
+      "previousPage": "前へ",
+      "nextPage": "次へ",
+      "pageInfo": "{{total}} ページ中 {{page}} ページ"
     }
   },
   "payment": {
@@ -1750,6 +1799,11 @@
     "lastSeenJustNow": "たった今",
     "lastSeenMinutes": "{{n}} 分前",
     "lastSeenHours": "{{n}} 時間前",
-    "lastSeenDays": "{{n}} 日前"
+    "lastSeenDays": "{{n}} 日前",
+    "report": "通報",
+    "reportTitle": "このメッセージを通報",
+    "reportMessage": "通報の理由を入力してください。モデレーションチームが確認します。",
+    "reportSuccess": "メッセージを通報しました。ありがとうございます。",
+    "reportError": "このメッセージを通報できませんでした。"
   }
 }

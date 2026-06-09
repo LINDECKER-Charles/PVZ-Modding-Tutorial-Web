@@ -71,6 +71,16 @@
       <span class="nav-label">{{ 'admin.nav.moderation' | translate }}</span>
     </button>
 
+    <button
+      type="button"
+      class="nav-item"
+      [class.is-active]="isActive('/admin/reports')"
+      (click)="navigateTo('/admin/reports')"
+    >
+      <span class="nav-icon" aria-hidden="true">⚑</span>
+      <span class="nav-label">{{ 'admin.nav.reports' | translate }}</span>
+    </button>
+
     @if (isAdmin()) {
       <button
         type="button"

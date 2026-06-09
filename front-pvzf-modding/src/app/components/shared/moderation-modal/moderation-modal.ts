@@ -36,6 +36,12 @@ export class ModerationModalComponent {
   @Input() message: string | null = null;
   /** Affiche le champ motif obligatoire (actions hide/freeze). */
   @Input() requireReason = false;
+  /** Affiche un champ « note » facultatif (actions resolve/reject) ; n'empêche pas la confirmation. */
+  @Input() optionalNote = false;
+  /** Libellé du champ (clé i18n déjà traduite par le parent). Défaut : libellés de motif. */
+  @Input() fieldLabel: string | null = null;
+  /** Placeholder du champ (clé i18n déjà traduite par le parent). */
+  @Input() fieldPlaceholder: string | null = null;
   /** Libellé du bouton de confirmation (déjà traduit). */
   @Input() confirmLabel: string | null = null;
   /** Variante visuelle du bouton de confirmation. */

@@ -172,6 +172,19 @@
   (cancel)="cancelHide()"
 ></app-moderation-modal>
 
+<!-- Modale de signalement de commentaire -->
+<app-moderation-modal
+  [open]="reportTargetId() !== null"
+  [title]="'forum.comments.reportTitle' | translate"
+  [message]="'forum.comments.reportMessage' | translate"
+  [requireReason]="true"
+  [danger]="false"
+  [pending]="reporting()"
+  [confirmLabel]="'forum.comments.report' | translate"
+  (confirm)="confirmReport($event)"
+  (cancel)="cancelReport()"
+></app-moderation-modal>
+
 <!-- ====================================================================== -->
 <!-- Template d'un commentaire (racine ou réponse)                          -->
 <!-- ====================================================================== -->
@@ -263,6 +276,17 @@
           @if (canModerateComment(comment)) {
             <button type="button" class="danger-btn compact-btn" (click)="toggleHide(comment)">
               {{ 'moderation.hide' | translate }}
+            </button>
+          }
+          @if (canReport(comment)) {
+            <button
+              type="button"
+              class="ghost-btn compact-btn icon-btn"
+              (click)="openReport(comment)"
+              [attr.aria-label]="'forum.comments.report' | translate"
+            >
+              <app-icon name="flag" aria-hidden="true" />
+              <span>{{ 'forum.comments.report' | translate }}</span>
             </button>
           }
         </div>

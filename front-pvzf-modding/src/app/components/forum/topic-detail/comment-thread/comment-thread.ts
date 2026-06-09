@@ -35,11 +35,12 @@ import { ModerationModalComponent } from '../../../shared/moderation-modal/moder
 import { UploadedImage } from '../../../../services/request/forum/forum-media.service';
 import { LocLinkPipe } from '../../../../pipes/loc-link.pipe';
 import { AvatarComponent } from '../../../shared/avatar/avatar.component';
+import { IconComponent } from '../../../shared/icon/icon.component';
 
 @Component({
   selector: 'app-comment-thread',
   standalone: true,
-  imports: [FormsModule, RouterLink, ReactionBarComponent, ImageUploadComponent, ModerationModalComponent, NgTemplateOutlet, DatePipe, TranslateModule, LocLinkPipe, AvatarComponent],
+  imports: [FormsModule, RouterLink, ReactionBarComponent, ImageUploadComponent, ModerationModalComponent, NgTemplateOutlet, DatePipe, TranslateModule, LocLinkPipe, AvatarComponent, IconComponent],
   templateUrl: './comment-thread.html',
   styleUrl: './comment-thread.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -109,6 +110,11 @@ export class CommentThreadComponent implements OnInit {
   protected readonly hideTargetId = signal<number | null>(null);
   /** Masquage en vol (verrouille la modale). */
   protected readonly hiding = signal<boolean>(false);
+
+  /** Id du commentaire en attente de confirmation de signalement (modale motif). */
+  protected readonly reportTargetId = signal<number | null>(null);
+  /** Signalement en vol (verrouille la modale). */
+  protected readonly reporting = signal<boolean>(false);
 
   async ngOnInit(): Promise<void> {
     if (this.auth.isLogged()) {
@@ -231,6 +237,20 @@ export class CommentThreadComponent implements OnInit {
     return !comment.isDeleted && this.isStaff();
   }
 
+  /**
+   * Signaler un commentaire : connecté, non gelé, non supprimé, ni le sien, ni staff
+   * (le staff dispose déjà des outils de modération).
+   */
+  protected canReport(comment: CommentDto): boolean {
+    return (
+      this.auth.isLogged() &&
+      !this.isFrozen() &&
+      !this.isHidden(comment) &&
+      !this.isOwner(comment) &&
+      !this.isStaff()
+    );
+  }
+
   // --- Masquage modération --------------------------------------------------
 
   /** Réafficher immédiatement, ou ouvrir la modale motif pour masquer. */
@@ -261,6 +281,33 @@ export class CommentThreadComponent implements OnInit {
     } finally {
       this.hiding.set(false);
       this.hideTargetId.set(null);
+      this.cdr.markForCheck();
+    }
+  }
+
+  // --- Signalement ----------------------------------------------------------
+
+  protected openReport(comment: CommentDto): void {
+    this.reportTargetId.set(comment.id);
+  }
+
+  protected cancelReport(): void {
+    this.reportTargetId.set(null);
+  }
+
+  protected async confirmReport(reason: string): Promise<void> {
+    const id = this.reportTargetId();
+    if (id == null) return;
+    this.reporting.set(true);
+    try {
+      await firstValueFrom(this.moderation.reportComment(id, reason));
+      this.toaster.success(this.translate.instant('forum.comments.reportSuccess'));
+      this.reportTargetId.set(null);
+    } catch (error: any) {
+      console.error(error);
+      this.toaster.error(error?.error?.message ?? this.translate.instant('forum.comments.reportError'));
+    } finally {
+      this.reporting.set(false);
       this.cdr.markForCheck();
     }
   }

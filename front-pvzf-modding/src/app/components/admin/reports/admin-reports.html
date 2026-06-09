@@ -1,0 +1,188 @@
+<main class="reports-page" [attr.aria-labelledby]="'reports-title'">
+  <header class="page-header">
+    <div>
+      <p class="eyebrow">{{ 'admin.reports.eyebrow' | translate }}</p>
+      <h1 id="reports-title">{{ 'admin.reports.title' | translate }}</h1>
+      <p class="hero-lead">{{ 'admin.reports.subtitle' | translate }}</p>
+    </div>
+    <button
+      type="button"
+      class="btn-secondary btn-compact"
+      [disabled]="loading()"
+      (click)="reload()"
+    >
+      {{ 'admin.reports.refresh' | translate }}
+    </button>
+  </header>
+
+  <!-- Filtres -->
+  <div class="filters-bar panel">
+    <div class="filter-group" role="group" [attr.aria-label]="'admin.reports.filterType' | translate">
+      <span class="filter-label">{{ 'admin.reports.filterType' | translate }}</span>
+      <div class="segment">
+        @for (opt of typeOptions; track opt) {
+          <button
+            type="button"
+            class="segment-btn"
+            [class.is-active]="typeFilter() === opt"
+            [attr.aria-pressed]="typeFilter() === opt"
+            (click)="setTypeFilter(opt)"
+          >
+            {{ 'admin.reports.type.' + opt | translate }}
+          </button>
+        }
+      </div>
+    </div>
+
+    <div class="filter-group" role="group" [attr.aria-label]="'admin.reports.filterStatus' | translate">
+      <span class="filter-label">{{ 'admin.reports.filterStatus' | translate }}</span>
+      <div class="segment">
+        @for (opt of statusOptions; track opt) {
+          <button
+            type="button"
+            class="segment-btn"
+            [class.is-active]="statusFilter() === opt"
+            [attr.aria-pressed]="statusFilter() === opt"
+            (click)="setStatusFilter(opt)"
+          >
+            {{ 'admin.reports.status.' + opt | translate }}
+          </button>
+        }
+      </div>
+    </div>
+  </div>
+
+  @if (error()) {
+    <div class="state-alert state-alert-danger" role="alert">{{ error() }}</div>
+  }
+
+  @if (loading()) {
+    <!-- Skeleton -->
+    <ul class="report-list" aria-busy="true" [attr.aria-label]="'admin.reports.loading' | translate">
+      @for (i of [1, 2, 3, 4]; track i) {
+        <li class="report-item is-skeleton" aria-hidden="true">
+          <div class="skeleton-line skeleton-badge"></div>
+          <div class="skeleton-block">
+            <div class="skeleton-line w-60"></div>
+            <div class="skeleton-line w-40"></div>
+          </div>
+        </li>
+      }
+    </ul>
+  } @else if (isEmpty()) {
+    <div class="empty-state">
+      <span class="empty-icon" aria-hidden="true"><app-icon name="flag" /></span>
+      <p class="empty-title">{{ 'admin.reports.emptyTitle' | translate }}</p>
+      <p class="empty-hint">{{ 'admin.reports.emptyHint' | translate }}</p>
+    </div>
+  } @else {
+    <p class="range-info">
+      {{ 'admin.reports.rangeInfo' | translate:{ from: rangeFrom(), to: rangeTo(), total: total() } }}
+    </p>
+
+    <ul class="report-list">
+      @for (report of reports(); track trackReport($index, report)) {
+        <li class="report-item">
+          <div class="report-main">
+            <div class="report-meta-row">
+              <span class="type-tag" [attr.data-type]="report.targetType">
+                {{ 'admin.reports.type.' + report.targetType | translate }}
+              </span>
+              <span class="status-pill" [attr.data-status]="report.status">
+                {{ 'admin.reports.status.' + report.status | translate }}
+              </span>
+              <time class="report-date" [attr.datetime]="report.createdAt">
+                {{ report.createdAt | date:'short' }}
+              </time>
+            </div>
+
+            @if (report.targetExcerpt) {
+              <p class="report-excerpt">{{ report.targetExcerpt }}</p>
+            } @else {
+              <p class="report-excerpt is-muted">{{ 'admin.reports.noExcerpt' | translate }}</p>
+            }
+
+            <p class="report-reason">
+              <span class="reason-label">{{ 'admin.reports.reasonLabel' | translate }}</span>
+              {{ report.reason }}
+            </p>
+
+            <div class="report-reporter">
+              <app-avatar
+                [slug]="report.reporter.slug"
+                [username]="reporterName(report.reporter)"
+                [size]="28"
+              />
+              <a class="reporter-name" [routerLink]="(['/profil', report.reporter.slug]) | locLink">
+                {{ reporterName(report.reporter) }}
+              </a>
+            </div>
+          </div>
+
+          <div class="report-actions">
+            @if (targetCommands(report); as cmds) {
+              <a
+                class="btn-secondary btn-compact"
+                [routerLink]="cmds | locLink"
+                [fragment]="targetFragment(report)"
+              >
+                {{ 'admin.reports.view' | translate }}
+              </a>
+            }
+            @if (report.status === 'open') {
+              <button type="button" class="btn-primary btn-compact" (click)="openResolve(report)">
+                {{ 'admin.reports.resolve' | translate }}
+              </button>
+              <button type="button" class="btn-danger btn-compact" (click)="openReject(report)">
+                {{ 'admin.reports.reject' | translate }}
+              </button>
+            } @else if (report.resolvedBy) {
+              <span class="resolved-by">
+                {{ 'admin.reports.resolvedBy' | translate:{ name: reporterName(report.resolvedBy) } }}
+              </span>
+            }
+          </div>
+        </li>
+      }
+    </ul>
+
+    @if (totalPages() > 1) {
+      <nav class="pagination" [attr.aria-label]="'admin.reports.paginationAriaLabel' | translate">
+        <button
+          type="button"
+          class="btn-secondary btn-compact"
+          [disabled]="page() <= 1"
+          (click)="goToPage(page() - 1)"
+        >
+          {{ 'admin.reports.previousPage' | translate }}
+        </button>
+        <span class="page-info">
+          {{ 'admin.reports.pageInfo' | translate:{ page: page(), total: totalPages() } }}
+        </span>
+        <button
+          type="button"
+          class="btn-secondary btn-compact"
+          [disabled]="page() >= totalPages()"
+          (click)="goToPage(page() + 1)"
+        >
+          {{ 'admin.reports.nextPage' | translate }}
+        </button>
+      </nav>
+    }
+  }
+</main>
+
+<!-- Modale de traitement (résoudre / rejeter) avec note facultative -->
+<app-moderation-modal
+  [open]="pendingAction() !== null"
+  [title]="modalTitle()"
+  [message]="'admin.reports.noteHint' | translate"
+  [optionalNote]="true"
+  [fieldLabel]="'admin.reports.noteLabel' | translate"
+  [fieldPlaceholder]="'admin.reports.notePlaceholder' | translate"
+  [danger]="pendingAction()?.kind === 'reject'"
+  [pending]="processing()"
+  [confirmLabel]="modalConfirmLabel()"
+  (confirm)="confirmAction($event)"
+  (cancel)="cancelAction()"
+></app-moderation-modal>

@@ -245,7 +245,12 @@
       "sortNewest": "Newest",
       "lockedBannerTitle": "This topic is locked",
       "lockedBannerDesc": "A moderator closed replies. You can still react and save it — existing replies stay visible below.",
-      "kindReminder": "Be kind — every modder started somewhere 🌱"
+      "kindReminder": "Be kind — every modder started somewhere 🌱",
+      "report": "Report",
+      "reportTitle": "Report this comment",
+      "reportMessage": "Tell us why you are reporting this. Our moderation team will review it.",
+      "reportSuccess": "Comment reported. Thank you.",
+      "reportError": "Unable to report this comment."
     },
     "reactions": {
       "groupLabel": "Reactions",
@@ -652,7 +657,8 @@
       "devTest": "Dev test",
       "moderation": "Moderation",
       "logsDownload": "Logs export",
-      "storage": "Storage"
+      "storage": "Storage",
+      "reports": "Reports"
     },
     "users": {
       "eyebrow": "Administration",
@@ -906,6 +912,49 @@
       "empty": "No data.",
       "colFile": "File",
       "colSize": "Size"
+    },
+    "reports": {
+      "eyebrow": "Moderation",
+      "title": "Reports",
+      "subtitle": "Unified queue of reported content (topics, comments, private messages).",
+      "refresh": "Refresh",
+      "filterType": "Type",
+      "filterStatus": "Status",
+      "type": {
+        "all": "All",
+        "topic": "Topic",
+        "comment": "Comment",
+        "message": "Message"
+      },
+      "status": {
+        "all": "All",
+        "open": "Open",
+        "resolved": "Resolved",
+        "rejected": "Rejected"
+      },
+      "reasonLabel": "Reason",
+      "noExcerpt": "No preview available.",
+      "view": "View target",
+      "resolve": "Resolve",
+      "reject": "Reject",
+      "resolvedBy": "Handled by {{name}}",
+      "resolveTitle": "Resolve report",
+      "rejectTitle": "Reject report",
+      "noteLabel": "Note (optional)",
+      "notePlaceholder": "Add a handling note…",
+      "noteHint": "An optional note to record your decision.",
+      "resolveSuccess": "Report resolved.",
+      "rejectSuccess": "Report rejected.",
+      "actionError": "Unable to process this report.",
+      "loadError": "Unable to load reports.",
+      "loading": "Loading reports…",
+      "emptyTitle": "No reports",
+      "emptyHint": "Nothing to handle for these filters.",
+      "rangeInfo": "Showing {{from}}–{{to}} of {{total}}",
+      "paginationAriaLabel": "Pagination",
+      "previousPage": "Previous",
+      "nextPage": "Next",
+      "pageInfo": "Page {{page}} of {{total}}"
     }
   },
   "payment": {
@@ -1750,6 +1799,11 @@
     "lastSeenJustNow": "just now",
     "lastSeenMinutes": "{{n}} min ago",
     "lastSeenHours": "{{n}}h ago",
-    "lastSeenDays": "{{n}}d ago"
+    "lastSeenDays": "{{n}}d ago",
+    "report": "Report",
+    "reportTitle": "Report this message",
+    "reportMessage": "Tell us why you are reporting this. Our moderation team will review it.",
+    "reportSuccess": "Message reported. Thank you.",
+    "reportError": "Unable to report this message."
   }
 }

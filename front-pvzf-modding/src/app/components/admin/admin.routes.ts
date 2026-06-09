@@ -5,6 +5,7 @@ import {AdminUsers} from './action/admin-users/admin-users';
 import {AdminUserDetail} from './user/admin-user-detail/admin-user-detail';
 import {AdminAuditLogs} from './audit-logs/admin-audit-logs';
 import {AdminModeration} from './moderation/admin-moderation';
+import {AdminReports} from './reports/admin-reports';
 import {AdminLogsDownload} from './logs-download/logs-download';
 import {AdminStorageStats} from './storage-stats/storage-stats';
 import {DevTest} from './dev-test/dev-test';
@@ -23,6 +24,7 @@ export const ADMIN_ROUTES: Routes = [
       { path: 'users', component: AdminUsers, canActivate: [isAdminGuard] },
       { path: 'user/:email', component: AdminUserDetail, canActivate: [isAdminGuard] },
       { path: 'moderation', component: AdminModeration },
+      { path: 'reports', component: AdminReports },
       { path: 'audit-logs', component: AdminAuditLogs, canActivate: [isAdminGuard] },
       { path: 'logs-download', component: AdminLogsDownload, canActivate: [isAdminGuard] },
       { path: 'storage', component: AdminStorageStats, canActivate: [isAdminGuard] },
