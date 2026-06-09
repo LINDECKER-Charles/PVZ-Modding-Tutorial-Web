@@ -6,9 +6,15 @@ import {
   ConversationDto,
   IncomingMessagePayload,
   MessageDto,
+  PresenceChangedPayload,
 } from '../../models/user/message.model';
-import { MessagingService } from '../request/user/messaging.service';
+import { ImageSendEvent, MessagingService } from '../request/user/messaging.service';
 import { UserRequestService } from '../request/user/user-request.service';
+import { Observable } from 'rxjs';
+import { tap } from 'rxjs/operators';
+
+/** Aperçu (liste de conversations) d'un message image, aligné sur le back (`ImagePreviewToken`). */
+const IMAGE_PREVIEW_TOKEN = '📷';
 
 /** Taille de page de l'historique d'une conversation. */
 const MESSAGES_PAGE_SIZE = 30;
@@ -157,12 +163,29 @@ export class MessagingStoreService {
     try {
       const message = await firstValueFrom(this.rest.sendMessage(conversationId, trimmed));
       this.appendMessageIfActive(message);
-      this.applyLastMessage(conversationId, message.body, message.createdAt);
+      this.applyLastMessage(conversationId, this.previewOf(message), message.createdAt);
       return message;
     } catch (error) {
       console.error('Messagerie : envoi échoué', error);
       throw error;
     }
+  }
+
+  /**
+   * Envoie une PHOTO dans `conversationId` en exposant la progression d'upload (0..100).
+   * À réception du message persisté (`done`), applique le même traitement optimiste que `send`
+   * (append dans le fil actif, remontée de la conversation). L'appelant (composant) consomme
+   * les événements pour la barre de progression et gère l'échec. SSR-safe.
+   */
+  public sendImage(conversationId: number, file: File): Observable<ImageSendEvent> {
+    return this.rest.sendImageWithProgress(conversationId, file).pipe(
+      tap((event) => {
+        if (event.kind === 'done') {
+          this.appendMessageIfActive(event.message);
+          this.applyLastMessage(conversationId, this.previewOf(event.message), event.message.createdAt);
+        }
+      }),
+    );
   }
 
   /**
@@ -200,8 +223,9 @@ export class MessagingStoreService {
     const isActive = payload.conversationId === this.activeIdState();
 
     if (isActive) {
-      this.appendMessageIfActive(this.toMessage(payload));
-      this.applyLastMessage(payload.conversationId, payload.body, payload.createdAt);
+      const message = this.toMessage(payload);
+      this.appendMessageIfActive(message);
+      this.applyLastMessage(payload.conversationId, this.previewOf(message), payload.createdAt);
       if (!fromSelf) void this.markRead(payload.conversationId);
       return;
     }
@@ -219,13 +243,14 @@ export class MessagingStoreService {
       return;
     }
 
+    const preview = payload.type === 'image' ? IMAGE_PREVIEW_TOKEN : payload.body;
     this.conversationsState.update((list) =>
       this.sortConversations(
         list.map((c) =>
           c.id === payload.conversationId
             ? {
                 ...c,
-                lastMessageBody: payload.body,
+                lastMessageBody: preview,
                 lastMessageAt: payload.createdAt,
                 updatedAt: payload.createdAt,
                 unreadCount: fromSelf ? c.unreadCount : c.unreadCount + 1,
@@ -244,6 +269,31 @@ export class MessagingStoreService {
         this.unreadTotalState.update((c) => c + 1);
       }
     }
+  }
+
+  /**
+   * Changement de présence temps réel (appelé par `NotificationSignalRService`).
+   * Met à jour, en direct, la pastille en ligne et le dernier vu de la (des) conversation(s)
+   * dont l'interlocuteur correspond à `payload.userId`. No-op si aucune conversation connue.
+   * En ligne -> `lastSeenAt = null` (la présence prime) ; hors-ligne -> `lastSeenAt` serveur.
+   */
+  public applyPresence(payload: PresenceChangedPayload): void {
+    this.conversationsState.update((list) => {
+      let changed = false;
+      const next = list.map((c) => {
+        if (c.otherUser.id !== payload.userId) return c;
+        changed = true;
+        return {
+          ...c,
+          otherUser: {
+            ...c.otherUser,
+            isOnline: payload.isOnline,
+            lastSeenAt: payload.isOnline ? null : payload.lastSeenAt,
+          },
+        };
+      });
+      return changed ? next : list;
+    });
   }
 
   /** Réinitialise l'état (déconnexion). */
@@ -312,10 +362,18 @@ export class MessagingStoreService {
       id: payload.id,
       conversationId: payload.conversationId,
       senderId: payload.senderId,
+      type: payload.type ?? 'text',
       body: payload.body,
+      imageUrl: payload.imageUrl ?? null,
+      srcset: payload.srcset ?? null,
       createdAt: payload.createdAt,
       readAt: null,
     };
+  }
+
+  /** Aperçu (liste de conversations) d'un message : corps texte, ou jeton image. */
+  private previewOf(message: MessageDto): string {
+    return message.type === 'image' ? IMAGE_PREVIEW_TOKEN : message.body;
   }
 
   private sortConversations(items: ConversationDto[]): ConversationDto[] {

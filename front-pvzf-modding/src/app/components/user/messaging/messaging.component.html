@@ -4,13 +4,50 @@
   <aside class="msg-list" aria-label="{{ 'messaging.conversationsTitle' | translate }}">
     <header class="msg-list-header">
       <h1 class="msg-title">{{ 'messaging.title' | translate }}</h1>
+      @if (unreadTotal() > 0) {
+        <span class="msg-unread-total" [attr.aria-label]="'messaging.bellAria' | translate:{ count: unreadTotal() }">
+          {{ unreadTotal() > 99 ? '99+' : unreadTotal() }}
+        </span>
+      }
     </header>
+
+    <!-- Recherche de conversations -->
+    <div class="conv-search">
+      <span class="conv-search-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none">
+          <circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2" />
+          <path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+        </svg>
+      </span>
+      <input
+        type="search"
+        class="conv-search-input"
+        [value]="search()"
+        [placeholder]="'messaging.searchPlaceholder' | translate"
+        [attr.aria-label]="'messaging.searchPlaceholder' | translate"
+        (input)="onSearchInput($event)"
+      />
+      @if (search()) {
+        <button
+          type="button"
+          class="conv-search-clear"
+          (click)="clearSearch()"
+          [attr.aria-label]="'messaging.searchClear' | translate"
+        >
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+          </svg>
+        </button>
+      }
+    </div>
 
     @if (conversations().length === 0) {
       <p class="msg-empty">{{ 'messaging.emptyConversations' | translate }}</p>
+    } @else if (filteredConversations().length === 0) {
+      <p class="msg-empty">{{ 'messaging.searchNoResult' | translate:{ query: search() } }}</p>
     } @else {
       <ul class="conv-list">
-        @for (conv of conversations(); track trackConversation($index, conv)) {
+        @for (conv of filteredConversations(); track trackConversation($index, conv)) {
           <li>
             <button
               type="button"
@@ -19,15 +56,21 @@
               [class.is-unread]="conv.unreadCount > 0"
               (click)="openConversation(conv)"
             >
-              <app-avatar
-                class="conv-avatar"
-                [slug]="conv.otherUser.slug"
-                [username]="conv.otherUser.username"
-                [size]="44"
-              />
+              <span class="avatar-wrap">
+                <app-avatar
+                  class="conv-avatar"
+                  [slug]="conv.otherUser.slug"
+                  [username]="conv.otherUser.username"
+                  [size]="44"
+                />
+                @if (conv.otherUser.isOnline) {
+                  <span class="presence-dot" [attr.title]="'messaging.online' | translate" aria-hidden="true"></span>
+                }
+              </span>
               <span class="conv-body">
                 <span class="conv-row">
                   <span class="conv-name">{{ conv.otherUser.username }}</span>
+                  <app-role-badge [role]="conv.otherUser.role" />
                   @if (conv.lastMessageAt) {
                     <time class="conv-time" [attr.datetime]="conv.lastMessageAt">
                       {{ conv.lastMessageAt | date:'shortTime' }}
@@ -35,7 +78,12 @@
                   }
                 </span>
                 <span class="conv-row">
-                  <span class="conv-preview">{{ conv.lastMessageBody || '' }}</span>
+                  <span class="conv-preview">
+                    @if (lastIsMine(conv)) {
+                      <span class="conv-preview-prefix">{{ 'messaging.youPrefix' | translate }}</span>
+                    }
+                    {{ conv.lastMessageBody || '' }}
+                  </span>
                   @if (conv.unreadCount > 0) {
                     <span class="conv-badge" aria-hidden="true">
                       {{ conv.unreadCount > 99 ? '99+' : conv.unreadCount }}
@@ -74,14 +122,28 @@
           <a
             class="thread-peer"
             [routerLink]="(['/profil', conv.otherUser.slug]) | locLink"
+            [title]="'messaging.viewProfile' | translate"
           >
-            <app-avatar
-              class="thread-avatar"
-              [slug]="conv.otherUser.slug"
-              [username]="conv.otherUser.username"
-              [size]="40"
-            />
-            <span class="thread-peer-name">{{ conv.otherUser.username }}</span>
+            <span class="avatar-wrap">
+              <app-avatar
+                class="thread-avatar"
+                [slug]="conv.otherUser.slug"
+                [username]="conv.otherUser.username"
+                [size]="40"
+              />
+              @if (conv.otherUser.isOnline) {
+                <span class="presence-dot" aria-hidden="true"></span>
+              }
+            </span>
+            <span class="thread-peer-info">
+              <span class="thread-peer-name">
+                {{ conv.otherUser.username }}
+                <app-role-badge [role]="conv.otherUser.role" />
+              </span>
+              <span class="thread-peer-status" [class.is-online]="conv.otherUser.isOnline">
+                {{ presenceText(conv.otherUser) }}
+              </span>
+            </span>
           </a>
         }
       </header>
@@ -99,14 +161,40 @@
           <p class="thread-loading" aria-busy="true">{{ 'common.loading' | translate }}</p>
         }
 
-        @for (msg of messages(); track trackMessage($index, msg)) {
+        @for (item of threadItems(); track trackThreadItem($index, item)) {
+          @if (item.dayLabel) {
+            <div class="msg-day" role="separator">{{ dayLabelText(item.dayLabel) }}</div>
+          }
+          @let msg = item.message;
           <article class="bubble-row" [class.is-mine]="isMine(msg)">
-            <div class="bubble">
-              <p class="bubble-text">{{ msg.body }}</p>
+            <div class="bubble" [class.is-image]="msg.type === 'image'">
+              @if (msg.type === 'image' && msg.imageUrl) {
+                <button
+                  type="button"
+                  class="bubble-image-btn"
+                  (click)="openLightbox(msg.imageUrl)"
+                  [attr.aria-label]="'messaging.openImage' | translate"
+                >
+                  <picture>
+                    @if (msg.srcset) {
+                      <source type="image/webp" [srcset]="msg.srcset" sizes="(max-width: 600px) 70vw, 320px" />
+                    }
+                    <img
+                      class="bubble-image"
+                      [src]="msg.imageUrl"
+                      [alt]="'messaging.imageAlt' | translate"
+                      loading="lazy"
+                      decoding="async"
+                    />
+                  </picture>
+                </button>
+              } @else {
+                <p class="bubble-text">{{ msg.body }}</p>
+              }
               <span class="bubble-meta">
-                <time [attr.datetime]="msg.createdAt">{{ msg.createdAt | date:'short' }}</time>
+                <time [attr.datetime]="msg.createdAt">{{ msg.createdAt | date:'shortTime' }}</time>
                 @if (isMine(msg)) {
-                  <span class="bubble-status">
+                  <span class="bubble-status" [class.is-read]="msg.readAt">
                     {{ (msg.readAt ? 'messaging.read' : 'messaging.sent') | translate }}
                   </span>
                 }
@@ -119,7 +207,46 @@
       @if (isFrozen()) {
         <p class="composer-frozen" role="note">{{ 'moderation.frozenComposerNotice' | translate }}</p>
       } @else {
+        @if (uploadProgress() !== null) {
+          <div
+            class="composer-progress"
+            role="progressbar"
+            aria-valuemin="0"
+            aria-valuemax="100"
+            [attr.aria-valuenow]="uploadProgress()"
+            [attr.aria-label]="'messaging.imageUploading' | translate"
+          >
+            <span class="composer-progress-bar" [style.width.%]="uploadProgress()"></span>
+          </div>
+        }
+
         <form class="composer" (submit)="$event.preventDefault(); send()">
+          <input
+            #fileInput
+            type="file"
+            class="composer-file"
+            accept="image/png,image/jpeg,image/webp,image/gif"
+            hidden
+            (change)="onFileSelected($event)"
+          />
+          <button
+            type="button"
+            class="composer-attach"
+            [disabled]="!canAttach()"
+            (click)="openFilePicker()"
+            [attr.aria-label]="'messaging.attachImage' | translate"
+            [title]="'messaging.attachImage' | translate"
+          >
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path
+                d="M21 12.5l-8.5 8.5a5 5 0 01-7-7l9-9a3.5 3.5 0 015 5l-9 9a2 2 0 01-3-3l8.5-8.5"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
+          </button>
           <textarea
             class="composer-input"
             rows="1"
@@ -140,5 +267,27 @@
       }
     }
   </main>
+
+  @if (lightboxSrc(); as src) {
+    <div
+      class="msg-lightbox"
+      role="dialog"
+      aria-modal="true"
+      [attr.aria-label]="'messaging.imageAlt' | translate"
+      (click)="closeLightbox()"
+    >
+      <button
+        type="button"
+        class="msg-lightbox-close"
+        (click)="closeLightbox()"
+        [attr.aria-label]="'common.close' | translate"
+      >
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+        </svg>
+      </button>
+      <img class="msg-lightbox-img" [src]="src" [alt]="'messaging.imageAlt' | translate" (click)="$event.stopPropagation()" />
+    </div>
+  }
 
 </section>

@@ -22,6 +22,14 @@ import { ToastService } from '../../../services/toaster/toast.service';
 import { ConversationDto, MessageDto } from '../../../models/user/message.model';
 import { LocLinkPipe } from '../../../pipes/loc-link.pipe';
 import { AvatarComponent } from '../../shared/avatar/avatar.component';
+import { RoleBadgeComponent } from '../../shared/role-badge/role-badge.component';
+
+/** Élément de fil : un message, précédé éventuellement d'un séparateur de jour (clé i18n résolue). */
+interface ThreadItem {
+  message: MessageDto;
+  /** Clé de jour (`today`/`yesterday`/date locale) ou `null` si même jour que le précédent. */
+  dayLabel: string | null;
+}
 
 /**
  * Page `/messages` (et `/messages/:conversationId`).
@@ -32,7 +40,7 @@ import { AvatarComponent } from '../../shared/avatar/avatar.component';
 @Component({
   selector: 'app-messaging',
   standalone: true,
-  imports: [CommonModule, RouterLink, TranslateModule, LocLinkPipe, AvatarComponent],
+  imports: [CommonModule, RouterLink, TranslateModule, LocLinkPipe, AvatarComponent, RoleBadgeComponent],
   templateUrl: './messaging.component.html',
   styleUrl: './messaging.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -57,15 +65,74 @@ export class MessagingComponent implements OnInit {
   public readonly loadingMessages = this.store.loadingMessages;
   public readonly hasMoreMessages = this.store.hasMoreMessages;
   public readonly currentUserId = this.store.currentUserId;
+  /** Compteur global de non-lus (autoritatif, alimenté temps réel). En-tête de la liste. */
+  public readonly unreadTotal = this.store.unreadTotal;
+
+  /** Requête de recherche de conversations (filtre client : nom de l'interlocuteur + aperçu). */
+  public readonly search = signal<string>('');
+
+  /**
+   * Conversations filtrées par la recherche (insensible à la casse, sur le nom de
+   * l'interlocuteur et l'aperçu du dernier message). Le tri serveur (updatedAt) est préservé.
+   */
+  public readonly filteredConversations = computed<ConversationDto[]>(() => {
+    const q = this.search().trim().toLowerCase();
+    const list = this.conversations();
+    if (!q) return list;
+    return list.filter(
+      (c) =>
+        c.otherUser.username.toLowerCase().includes(q) ||
+        (c.lastMessageBody ?? '').toLowerCase().includes(q),
+    );
+  });
+
+  /** Fil enrichi : chaque message porte un éventuel libellé de séparateur de jour. */
+  public readonly threadItems = computed<ThreadItem[]>(() => {
+    const items: ThreadItem[] = [];
+    let lastDay: string | null = null;
+    for (const message of this.messages()) {
+      const day = this.dayKey(message.createdAt);
+      const dayLabel = day !== lastDay ? day : null;
+      lastDay = day;
+      items.push({ message, dayLabel });
+    }
+    return items;
+  });
+
+  /** Taille max d'image alignée sur le back (10 Mo) : garde-fou UX, la vérité reste serveur. */
+  private static readonly MAX_IMAGE_BYTES = 10 * 1024 * 1024;
+  /** Types image acceptés (alignés sur le back). Le serveur revalide par magic-number. */
+  private static readonly ACCEPTED_IMAGE_TYPES = ['image/png', 'image/jpeg', 'image/webp', 'image/gif'];
+
+  private readonly fileInput = viewChild<ElementRef<HTMLInputElement>>('fileInput');
 
   public readonly draft = signal<string>('');
   public readonly sending = signal<boolean>(false);
 
+  /** Progression d'upload d'image (0..100) ou null si aucun upload en cours. */
+  public readonly uploadProgress = signal<number | null>(null);
+
+  /** Source de l'image ouverte en plein écran (lightbox), ou null. */
+  public readonly lightboxSrc = signal<string | null>(null);
+
   /** Compte gelé : on masque le composer (le back refuse l'envoi). */
   public readonly isFrozen = computed(() => this.auth.isFrozenSignal());
 
+  /** Un upload d'image est en cours. */
+  public readonly uploading = computed(() => this.uploadProgress() !== null);
+
   public readonly canSend = computed(
-    () => !this.isFrozen() && this.activeId() != null && this.draft().trim().length > 0 && !this.sending(),
+    () =>
+      !this.isFrozen() &&
+      this.activeId() != null &&
+      this.draft().trim().length > 0 &&
+      !this.sending() &&
+      !this.uploading(),
+  );
+
+  /** L'envoi d'image est possible (conversation active, pas gelé, pas déjà en cours). */
+  public readonly canAttach = computed(
+    () => !this.isFrozen() && this.activeId() != null && !this.sending() && !this.uploading(),
   );
 
   constructor() {
@@ -130,6 +197,64 @@ export class MessagingComponent implements OnInit {
     }
   }
 
+  /** Ouvre le sélecteur de fichier (bouton « joindre une photo »). */
+  public openFilePicker(): void {
+    if (!this.canAttach()) return;
+    this.fileInput()?.nativeElement.click();
+  }
+
+  /** Sélection d'un fichier : validation locale puis upload avec progression. */
+  public onFileSelected(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0];
+    // Réinitialise pour permettre la re-sélection du même fichier après échec.
+    input.value = '';
+    if (!file) return;
+
+    const conversationId = this.activeId();
+    if (conversationId == null || !this.canAttach()) return;
+
+    if (!MessagingComponent.ACCEPTED_IMAGE_TYPES.includes(file.type)) {
+      this.toaster.error(this.translate.instant('messaging.imageInvalidType'));
+      return;
+    }
+    if (file.size > MessagingComponent.MAX_IMAGE_BYTES) {
+      this.toaster.error(this.translate.instant('messaging.imageTooLarge'));
+      return;
+    }
+
+    this.uploadImage(conversationId, file);
+  }
+
+  private uploadImage(conversationId: number, file: File): void {
+    this.uploadProgress.set(0);
+    this.store
+      .sendImage(conversationId, file)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (event) => {
+          if (event.kind === 'progress') {
+            this.uploadProgress.set(event.progress);
+          }
+        },
+        error: () => {
+          this.uploadProgress.set(null);
+          this.toaster.error(this.translate.instant('messaging.imageSendError'));
+        },
+        complete: () => this.uploadProgress.set(null),
+      });
+  }
+
+  /** Ouvre une image en plein écran (lightbox). */
+  public openLightbox(src: string | null): void {
+    if (src) this.lightboxSrc.set(src);
+  }
+
+  /** Ferme la lightbox. */
+  public closeLightbox(): void {
+    this.lightboxSrc.set(null);
+  }
+
   public async loadOlder(): Promise<void> {
     await this.store.loadOlderMessages();
   }
@@ -138,12 +263,87 @@ export class MessagingComponent implements OnInit {
     return message.senderId === this.currentUserId();
   }
 
+  public onSearchInput(event: Event): void {
+    this.search.set((event.target as HTMLInputElement).value);
+  }
+
+  public clearSearch(): void {
+    this.search.set('');
+  }
+
+  /**
+   * Aperçu d'une conversation dans la liste : préfixé de « Vous : » quand le dernier
+   * message émane de l'utilisateur courant (pas de tracking d'auteur côté liste -> on
+   * s'appuie sur le fil chargé de la conversation active, sinon aucun préfixe).
+   */
+  public lastIsMine(conversation: ConversationDto): boolean {
+    if (conversation.id !== this.activeId()) return false;
+    const msgs = this.messages();
+    const last = msgs[msgs.length - 1];
+    return last != null && this.isMine(last);
+  }
+
+  /**
+   * Libellé du séparateur de jour, déjà traduit : « Today » / « Yesterday » / date locale.
+   * Le `dayLabel` du `ThreadItem` est une clé brute (`today`/`yesterday`/ISO date).
+   */
+  /**
+   * Statut de présence de l'interlocuteur, déjà traduit : « ● En ligne » si en ligne,
+   * sinon « Vu il y a X » (dernier vu relatif) ou « Hors ligne » à défaut de dernier vu.
+   */
+  public presenceText(user: { isOnline: boolean; lastSeenAt: string | null }): string {
+    if (user.isOnline) return this.translate.instant('messaging.onlineNow');
+    if (!user.lastSeenAt) return this.translate.instant('messaging.offline');
+    return this.translate.instant('messaging.lastSeen', { time: this.relativeTime(user.lastSeenAt) });
+  }
+
+  /** Durée relative compacte depuis un instant ISO (« à l'instant », « 5 min », « 3 h », « 2 j »). */
+  private relativeTime(iso: string): string {
+    const diffMs = Date.now() - new Date(iso).getTime();
+    const minutes = Math.floor(diffMs / 60_000);
+    if (minutes < 1) return this.translate.instant('messaging.lastSeenJustNow');
+    if (minutes < 60) return this.translate.instant('messaging.lastSeenMinutes', { n: minutes });
+    const hours = Math.floor(minutes / 60);
+    if (hours < 24) return this.translate.instant('messaging.lastSeenHours', { n: hours });
+    const days = Math.floor(hours / 24);
+    return this.translate.instant('messaging.lastSeenDays', { n: days });
+  }
+
+  public dayLabelText(day: string): string {
+    if (day === 'today') return this.translate.instant('messaging.dayToday');
+    if (day === 'yesterday') return this.translate.instant('messaging.dayYesterday');
+    return new Date(day).toLocaleDateString(this.language.current(), {
+      day: 'numeric',
+      month: 'long',
+      year: 'numeric',
+    });
+  }
+
   public trackConversation(_i: number, c: ConversationDto): number {
     return c.id;
   }
 
-  public trackMessage(_i: number, m: MessageDto): number {
-    return m.id;
+  public trackThreadItem(_i: number, item: ThreadItem): number {
+    return item.message.id;
+  }
+
+  /** Clé de jour d'un message : `today`, `yesterday`, ou la date ISO (YYYY-MM-DD) locale. */
+  private dayKey(iso: string): string {
+    const date = new Date(iso);
+    const today = new Date();
+    const yesterday = new Date(today);
+    yesterday.setDate(today.getDate() - 1);
+    if (this.sameLocalDay(date, today)) return 'today';
+    if (this.sameLocalDay(date, yesterday)) return 'yesterday';
+    return `${date.getFullYear()}-${date.getMonth() + 1}-${date.getDate()}`;
+  }
+
+  private sameLocalDay(a: Date, b: Date): boolean {
+    return (
+      a.getFullYear() === b.getFullYear() &&
+      a.getMonth() === b.getMonth() &&
+      a.getDate() === b.getDate()
+    );
   }
 
   private scrollToBottom(): void {
