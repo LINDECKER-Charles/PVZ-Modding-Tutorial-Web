@@ -13,6 +13,10 @@
  *   link.css    -> navigation link primitive
  *   menu.css    -> menu item / separator (dropdown panels)
  *   utils.css   -> dividers, badges, spinner, transitions
+ *   pvz-primitives.css -> cross-page cartoon primitives (pills, tags,
+ *                         state badges, progression nodes, upvote, author meta)
+ *   pvz-editor.css     -> editor primitives (side panel, palette, canvas,
+ *                         blocks, form-card, filterbar, seg, switch)
  */
 
 @import "./styles/tokens.css";
@@ -28,3 +32,5 @@
 @import "./styles/code.css";
 @import "./styles/markdown.css";
 @import "./styles/moderation.css";
+@import "./styles/pvz-primitives.css";
+@import "./styles/pvz-editor.css";
