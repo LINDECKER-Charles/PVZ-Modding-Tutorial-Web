@@ -7,6 +7,7 @@ import { TopicListItem, UserPreview } from '../../../models/forum/forum.model';
 import { LocLinkPipe } from '../../../pipes/loc-link.pipe';
 import { RoleBadgeComponent } from '../../shared/role-badge/role-badge.component';
 import { IconComponent } from '../../shared/icon/icon.component';
+import { AvatarComponent } from '../../shared/avatar/avatar.component';
 
 /**
  * Carte de sujet refondue (forum + recherche unifiee).
@@ -26,7 +27,15 @@ import { IconComponent } from '../../shared/icon/icon.component';
 @Component({
   selector: 'app-topic-card',
   standalone: true,
-  imports: [RouterLink, DatePipe, TranslateModule, LocLinkPipe, RoleBadgeComponent, IconComponent],
+  imports: [
+    RouterLink,
+    DatePipe,
+    TranslateModule,
+    LocLinkPipe,
+    RoleBadgeComponent,
+    IconComponent,
+    AvatarComponent,
+  ],
   templateUrl: './topic-card.html',
   styleUrl: './topic-card.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
