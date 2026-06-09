@@ -32,11 +32,24 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Admin
             page = page < 1 ? 1 : page;
             pageSize = pageSize <= 0 ? DefaultPageSize : Math.Min(pageSize, MaxPageSize);
 
-            // Flux fusionné côté base : projection commune {createdAt, ...} pour topics et
-            // commentaires, union, tri global puis pagination. Excerpt borné en SQL.
-            IQueryable<AdminUserContentItem> topics = _context.Topics
+            int offset = (page - 1) * pageSize;
+
+            // Le flux admin fusionne deux entités hétérogènes (topics + commentaires). Un
+            // Concat/UNION de deux projections vers le record positionnel n'est pas traduisible
+            // de façon fiable par Npgsql : la set-operation porte des CASE/Substring conditionnels
+            // et des positions nullables hétérogènes, ce qui jette InvalidOperationException à la
+            // traduction (silencieux côté InMemory). On exécute donc chaque requête séparément,
+            // triée + bornée côté SQL, puis on fusionne / trie / pagine en mémoire. Le volume par
+            // utilisateur est borné, et borner chaque côté à (offset + pageSize) garantit que le
+            // tri global « plus récent d'abord » reste correct à travers la pagination.
+            int prefetch = offset + pageSize;
+
+            // Excerpt borné côté SQL (Substring traduisible hors set-operation).
+            List<AdminUserContentItem> topics = await _context.Topics
                 .AsNoTracking()
                 .Where(t => t.AuthorId == userId)
+                .OrderByDescending(t => t.CreatedAt)
+                .Take(prefetch)
                 .Select(t => new AdminUserContentItem(
                     "topic",
                     t.Id,
@@ -48,33 +61,40 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Admin
                             : t.BodyMarkdown),
                     t.CreatedAt,
                     t.IsDeleted,
-                    t.Slug));
+                    t.Slug))
+                .ToListAsync();
 
-            IQueryable<AdminUserContentItem> comments = _context.Comments
+            List<AdminUserContentItem> comments = await _context.Comments
                 .AsNoTracking()
                 .Where(c => c.AuthorId == userId)
+                .OrderByDescending(c => c.CreatedAt)
+                .Take(prefetch)
                 .Select(c => new AdminUserContentItem(
                     "comment",
                     c.Id,
-                    null,
+                    (string?)null,
                     c.BodyMarkdown.Length > ExcerptLength
                         ? c.BodyMarkdown.Substring(0, ExcerptLength)
                         : c.BodyMarkdown,
                     c.CreatedAt,
                     c.IsDeleted,
-                    c.Topic.Slug));
-
-            IQueryable<AdminUserContentItem> merged = topics.Concat(comments);
-
-            int total = await merged.CountAsync();
-
-            List<AdminUserContentItem> items = await merged
-                .OrderByDescending(i => i.CreatedAt)
-                .Skip((page - 1) * pageSize)
-                .Take(pageSize)
+                    c.Topic.Slug))
                 .ToListAsync();
 
-            return new PagedResult<AdminUserContentItem>(items, total, pageSize, (page - 1) * pageSize);
+            int topicsCount = await _context.Topics.CountAsync(t => t.AuthorId == userId);
+            int commentsCount = await _context.Comments.CountAsync(c => c.AuthorId == userId);
+            int total = topicsCount + commentsCount;
+
+            // Fusion + tri global puis pagination en mémoire (les deux ensembles bornés à
+            // prefetch contiennent à coup sûr la fenêtre [offset, offset+pageSize[).
+            List<AdminUserContentItem> items = topics
+                .Concat(comments)
+                .OrderByDescending(i => i.CreatedAt)
+                .Skip(offset)
+                .Take(pageSize)
+                .ToList();
+
+            return new PagedResult<AdminUserContentItem>(items, total, pageSize, offset);
         }
 
         public async Task<bool> SoftDelete(AdminContentType type, int id)
