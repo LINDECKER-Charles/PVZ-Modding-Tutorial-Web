@@ -153,13 +153,13 @@ namespace BoilerplateJWT.API_Layer.Controllers.Users
 
         [RateLimit(60, 1)]
         [HttpGet("public/{slug}/pdp")]
-        public async Task<IActionResult> GetPublicPdp(string slug)
+        public async Task<IActionResult> GetPublicPdp(string slug, [FromQuery] int? w = null)
         {
             User? user = await _accountService.GetPublicUserAsync(slug);
             if (user == null || string.IsNullOrEmpty(user.PdpPath))
                 return NotFound();
 
-            return ServePhysicalFile(user.PdpPath);
+            return ServePhysicalFile(ResolveVariantPath(user.PdpPath, w));
         }
 
         [RateLimit(10, 1)]
@@ -172,25 +172,39 @@ namespace BoilerplateJWT.API_Layer.Controllers.Users
                 return NotFound(new { message = "Utilisateur introuvable" });
 
             // ArgumentException (fichier invalide) est mappée en 400 par le GlobalExceptionHandler.
-            string filePath = await _userUploadService.UpdatePdpAsync(file, user);
+            AvatarUploadResult result = await _userUploadService.UpdatePdpAsync(file, user);
 
-            bool updated = await _accountService.UpdatePdpPathAsync(CurrentSlug, filePath);
+            bool updated = await _accountService.UpdatePdpPathAsync(CurrentSlug, result.StoredPath);
             if (!updated)
                 return NotFound(new { message = "Utilisateur introuvable" });
 
-            return Ok(new { message = "Fichier téléchargé avec succès.", filePath });
+            // L'avatar est servi via l'endpoint blob par slug (pas de chemin statique exposé).
+            // primaryUrl = pleine taille, srcset = variantes blob `?w=` reconstruites sur le slug.
+            string baseUrl = $"/api/user/public/{Uri.EscapeDataString(user.Slug)}/pdp";
+            string srcset = string.Join(", ",
+                result.VariantWidths.Select(w => $"{baseUrl}?w={w} {w}w"));
+
+            return Ok(new
+            {
+                message = "Fichier téléchargé avec succès.",
+                filePath = result.StoredPath,
+                primaryUrl = baseUrl,
+                srcset,
+                width = result.Width,
+                height = result.Height
+            });
         }
 
         [RateLimit(120, 1)]
         [Authorize]
         [HttpGet("pdp")]
-        public async Task<IActionResult> GetUserPdp()
+        public async Task<IActionResult> GetUserPdp([FromQuery] int? w = null)
         {
             User? user = await _accountService.GetBySlugAsync(CurrentSlug);
             if (user == null || string.IsNullOrEmpty(user.PdpPath))
                 return NotFound();
 
-            return ServePhysicalFile(user.PdpPath);
+            return ServePhysicalFile(ResolveVariantPath(user.PdpPath, w));
         }
 
         /* Verify */
@@ -222,6 +236,30 @@ namespace BoilerplateJWT.API_Layer.Controllers.Users
                 VerifyEmailStatus.UserMissing => NotFound(new { message = "Utilisateur introuvable pour ce token." }),
                 _ => Ok(new { message = "Compte vérifié avec succès." })
             };
+        }
+
+        /// <summary>
+        /// Résout le chemin de la variante d'avatar à servir pour une largeur demandée
+        /// <paramref name="width"/>. Le nommage des dérivés est déterministe (cf.
+        /// <c>ImageProcessingService</c>) : <c>&lt;base&gt;.webp</c> pour la pleine taille et
+        /// <c>&lt;base&gt;.&lt;w&gt;.webp</c> pour une variante. Repli gracieux sur le chemin
+        /// stocké si aucune largeur n'est demandée, si l'avatar n'est pas un WebP (ancien
+        /// avatar non converti) ou si le fichier de variante est absent.
+        /// </summary>
+        private string ResolveVariantPath(string storedPath, int? width)
+        {
+            if (width is not { } w || w <= 0)
+                return storedPath;
+
+            // On ne dérive des variantes que d'un WebP pleine taille géré par le pipeline.
+            if (!storedPath.EndsWith(".webp", StringComparison.OrdinalIgnoreCase))
+                return storedPath;
+
+            string baseName = storedPath[..^".webp".Length]; // retire l'extension
+            string variantRelative = $"{baseName}.{w}.webp";
+
+            string variantFull = Path.Combine(_env.WebRootPath, variantRelative);
+            return System.IO.File.Exists(variantFull) ? variantRelative : storedPath;
         }
 
         /// <summary>
