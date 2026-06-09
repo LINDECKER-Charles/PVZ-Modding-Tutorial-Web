@@ -28,10 +28,17 @@ graph TD
         F5["05 · Rôle modérateur<br/>masquer/supprimer + gel compte"]
         F6["06 · Tutoriels multilingues"]
         F14["14 · Export / Import<br/>Module JSON"]
+        F15["15 · Éditeur : palette<br/>de blocs sticky"]
+        F16["16 · Photos dans<br/>les messages privés"]
+        F17["17 · Admin : téléchargement<br/>des logs"]
+        F18["18 · Formats alternatifs<br/>avatars"]
+        F19["19 · Admin : poids wwwroot"]
+        F20["20 · Modération : MP +<br/>images d'un utilisateur"]
     end
 
     subgraph P2["Phase 2 — Pré-prod"]
         PP1["07 · Page mentions légales"]
+        PP5["21 · Formulaire de contact"]
         PP2["08 · Sharp assets statiques"]
         PP3["09 · Mise en place SEO"]
         PP4["10 · Check final i18n"]
@@ -40,6 +47,8 @@ graph TD
     subgraph P3["Phase 3 — Tests"]
         T1["11 · Tests unitaires 85%<br/>back + front"]
         T2["12 · A11y · Playwright · Lighthouse"]
+        T4["22 · Vérif responsive"]
+        T5["23 · Contrast checker<br/>clair + sombre"]
         T3["13 · Tests de charge"]
     end
 
@@ -53,18 +62,33 @@ graph TD
     F2 -.option.-> F1
     F1 --> F14
     F6 --> F14
+    F2 --> F18
+    F1 --> F16
+    F3 --> F16
+    F1 --> F20
+    F3 --> F20
+    F5 --> F20
+    REFACTO --> F15
+    REFACTO --> F17
+    REFACTO --> F19
+
+    PP1 --> PP5
 
     F1 --> PP3
     F2 --> PP2
     F2 --> PP3
     F6 --> PP3
 
-    F1 & F2 & F3 & F4 & F5 & F6 & F14 --> PP4
+    F1 & F2 & F3 & F4 & F5 & F6 & F14 & F15 & F16 & F17 & F18 & F19 & F20 --> PP4
     PP1 --> PP3
 
-    F1 & F2 & F3 & F4 & F5 & F6 & F14 --> T1
-    PP1 & PP2 & PP3 & PP4 --> T2
+    F1 & F2 & F3 & F4 & F5 & F6 & F14 & F15 & F16 & F17 & F18 & F19 & F20 --> T1
+    PP1 & PP2 & PP3 & PP4 & PP5 --> T2
     T1 --> T2
+    T1 --> T4
+    T1 --> T5
+    T2 --> T4
+    T2 --> T5
     F3 & F4 --> T3
     T1 --> T3
 
@@ -73,9 +97,9 @@ graph TD
     classDef pre fill:#5f3a1e,stroke:#3a2310,color:#fff;
     classDef test fill:#4a1e5f,stroke:#2d0d3a,color:#fff;
     class REFACTO done;
-    class F1,F2,F3,F4,F5,F6,F14 feat;
-    class PP1,PP2,PP3,PP4 pre;
-    class T1,T2,T3 test;
+    class F1,F2,F3,F4,F5,F6,F14,F15,F16,F17,F18,F19,F20 feat;
+    class PP1,PP2,PP3,PP4,PP5 pre;
+    class T1,T2,T3,T4,T5 test;
 ```
 
 ## Ordre d'implémentation recommandé
@@ -89,12 +113,21 @@ graph TD
 | 05 | Rôle modérateur | 04 | Notifie l'utilisateur lors d'un gel/masquage. Rôles `MODDER`/`BANNED` + `CanActOn` + file de modération admin déjà présents. | [05](./feature/05-role-moderateur.md) |
 | 06 | Tutoriels multilingues | Refacto | Indépendant. `TranslationGroupId`/`Language` déjà sur `Module`/`Lesson`, routing i18n front déjà en place. | [06](./feature/06-tutoriels-multilingues.md) |
 | 14 | Export / Import Module JSON | 01, 06 | Sérialise un module complet (leçons + blocs + médias). A besoin du modèle de contenu, de l'upload (médias) et du multilingue (groupe de traduction). | [14](./feature/14-export-import-module-json.md) |
+| 18 | Formats alternatifs avatars | 02 | Étend le pipeline Sharp aux photos de profil (`UserUploadService`). | [18](./feature/18-avatars-formats-alternatifs.md) |
+| 16 | Photos dans les messages privés | 03, 01 | Réutilise la messagerie + le pipeline d'upload/Sharp dans le fil de MP. | [16](./feature/16-photos-messages-prives.md) |
+| 20 | Modération : MP + images d'un utilisateur | 05, 03, 01 | Vues de modération agrégeant messages privés et images uploadées. Données sensibles → audit. | [20](./feature/20-moderation-messages-images-utilisateur.md) |
+| 15 | Éditeur : palette de blocs sticky | Refacto | Front-only, indépendant. Améliore l'éditeur de leçon existant. | [15](./feature/15-editeur-menu-blocs-sticky.md) |
+| 17 | Admin : téléchargement des logs | Refacto | Indépendant. Endpoint admin d'export des logs/audit. | [17](./feature/17-admin-telechargement-logs.md) |
+| 19 | Admin : poids wwwroot | Refacto | Indépendant. Stats de stockage (utile vu la hausse d'uploads). | [19](./feature/19-admin-poids-wwwroot.md) |
 | 07 | Page mentions légales | — | Indépendant, peut être fait tôt. Alimente le SEO (liens footer). | [07](./feature/07-preprod-mentions-legales.md) |
+| 21 | Formulaire de contact | 07 | Footer + admin + email aux administrateurs. Réutilise le service email et le footer. | [21](./feature/21-preprod-formulaire-contact.md) |
 | 08 | Sharp assets statiques | 02 | Réutilise le pipeline Sharp de la feature 02 sur les assets du repo. | [08](./feature/08-preprod-sharp-assets-statiques.md) |
 | 09 | Mise en place SEO | 01, 02, 06, 07 | A besoin des images (`og:image`, `alt`), du multilingue (`hreflang`) et de la page légale. `meta.service` + `sitemap.service` existent. | [09](./feature/09-preprod-seo.md) |
 | 10 | Check final i18n | toutes features | Vérifie que **tous** les textes statiques ont une clé — donc après que toutes les features ont introduit leurs textes. | [10](./feature/10-preprod-check-i18n.md) |
 | 11 | Tests unitaires 85% | toutes features | On fige le comportement une fois les features stabilisées. | [11](./feature/11-test-unitaires-coverage.md) |
 | 12 | A11y · Playwright · Lighthouse | 11 + pré-prod | E2E sur des parcours complets, après que SEO/i18n/pages sont en place. | [12](./feature/12-test-accessibilite-e2e-lighthouse.md) |
+| 22 | Vérif responsive | 11, 12 | Réutilise le harnais Playwright en multi-viewport sur tous les écrans clés. | [22](./feature/22-test-responsive.md) |
+| 23 | Contrast checker (clair + sombre) | 11, 12 | axe-core `color-contrast` + audit des tokens dans les deux thèmes. | [23](./feature/23-test-contraste-themes.md) |
 | 13 | Tests de charge | 11, 03, 04 | Cible les goulots : SignalR (messagerie/notifs) et requêtes DB. | [13](./feature/13-test-charge.md) |
 
 ## Lecture des dépendances clés

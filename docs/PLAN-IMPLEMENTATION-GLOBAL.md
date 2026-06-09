@@ -16,12 +16,12 @@ Ce document est l'**orchestrateur** des fonctionnalités à livrer après le ref
 
 ```
 Refacto terminé
-  └─ Phase 1 (Features) :  01 → 02 → 04 → 03 → 05 → 06 → 14
-  └─ Phase 2 (Pré-prod) :  07 → 08 → 09 → 10
-  └─ Phase 3 (Tests)    :  11 → 12 → 13
+  └─ Phase 1 (Features) :  01 → 02 → 18 → 04 → 03 → 16 → 05 → 20 → 06 → 14 → 15 → 17 → 19
+  └─ Phase 2 (Pré-prod) :  07 → 21 → 08 → 09 → 10
+  └─ Phase 3 (Tests)    :  11 → 12 → 22 → 23 → 13
 ```
 
-> Note d'ordre : **04 (notifications) avant 03 (messagerie)** car la messagerie réutilise le hub SignalR et le centre de notifications. 06 et 07 sont indépendants et peuvent être avancés si besoin.
+> Note d'ordre : **04 (notifications) avant 03 (messagerie)** car la messagerie réutilise le hub SignalR et le centre de notifications. **18** (avatars) suit **02** (Sharp), **16** (photos en MP) suit **03**, **20** (modération MP/images) suit **05**. Les items **15** (palette sticky), **17** (logs admin), **19** (poids wwwroot) sont **indépendants** (front/admin) et peuvent être avancés à tout moment. 06, 07 et 21 sont également indépendants.
 
 ## Tableau de bord
 
@@ -34,12 +34,21 @@ Refacto terminé
 | 05 | Rôle modérateur | Feature | 04 | [fiche](./feature/05-role-moderateur.md) | ☑ |
 | 06 | Tutoriels multilingues | Feature | Refacto | [fiche](./feature/06-tutoriels-multilingues.md) | ☑ |
 | 14 | Export / Import Module JSON | Feature | 01, 06 | [fiche](./feature/14-export-import-module-json.md) | ☑ |
+| 18 | Formats alternatifs avatars | Feature | 02 | [fiche](./feature/18-avatars-formats-alternatifs.md) | ☐ |
+| 16 | Photos dans les messages privés | Feature | 03, 01 | [fiche](./feature/16-photos-messages-prives.md) | ☐ |
+| 20 | Modération : MP + images d'un utilisateur | Feature | 05, 03, 01 | [fiche](./feature/20-moderation-messages-images-utilisateur.md) | ☐ |
+| 15 | Éditeur : palette de blocs sticky | Feature | Refacto (indép.) | [fiche](./feature/15-editeur-menu-blocs-sticky.md) | ☐ |
+| 17 | Admin : téléchargement des logs | Feature | Refacto (indép.) | [fiche](./feature/17-admin-telechargement-logs.md) | ☐ |
+| 19 | Admin : poids wwwroot | Feature | Refacto (indép.) | [fiche](./feature/19-admin-poids-wwwroot.md) | ☐ |
 | 07 | Page mentions légales | Pré-prod | — | [fiche](./feature/07-preprod-mentions-legales.md) | ☐ |
+| 21 | Formulaire de contact | Pré-prod | 07 | [fiche](./feature/21-preprod-formulaire-contact.md) | ☐ |
 | 08 | Sharp assets statiques | Pré-prod | 02 | [fiche](./feature/08-preprod-sharp-assets-statiques.md) | ☐ |
 | 09 | Mise en place SEO | Pré-prod | 01,02,06,07 | [fiche](./feature/09-preprod-seo.md) | ☐ |
 | 10 | Check final i18n | Pré-prod | toutes features | [fiche](./feature/10-preprod-check-i18n.md) | ☐ |
 | 11 | Tests unitaires 85% | Test | toutes features | [fiche](./feature/11-test-unitaires-coverage.md) | ☐ |
 | 12 | A11y · Playwright · Lighthouse | Test | 11 + pré-prod | [fiche](./feature/12-test-accessibilite-e2e-lighthouse.md) | ☐ |
+| 22 | Vérif responsive | Test | 11, 12 | [fiche](./feature/22-test-responsive.md) | ☐ |
+| 23 | Contrast checker (clair + sombre) | Test | 11, 12 | [fiche](./feature/23-test-contraste-themes.md) | ☐ |
 | 13 | Tests de charge | Test | 11,03,04 | [fiche](./feature/13-test-charge.md) | ☐ |
 
 ## Comment lancer Claude Code sur un élément
