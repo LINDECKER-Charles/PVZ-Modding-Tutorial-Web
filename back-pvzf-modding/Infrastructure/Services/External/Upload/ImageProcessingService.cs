@@ -29,11 +29,23 @@ namespace BoilerplateJWT.Infrastructure.Services.External.Upload
             _logger = logger;
         }
 
-        public async Task<ImageDerivativesResult> GenerateDerivativesAsync(string relativeOriginalPath)
+        public Task<ImageDerivativesResult> GenerateDerivativesAsync(string relativeOriginalPath) =>
+            GenerateDerivativesAsync(relativeOriginalPath, TargetWidths);
+
+        public async Task<ImageDerivativesResult> GenerateDerivativesAsync(
+            string relativeOriginalPath,
+            IReadOnlyCollection<int> targetWidths)
         {
             // Fallback en cas d'entrée vide : l'original (ici inconnu) reste la seule URL.
             if (string.IsNullOrWhiteSpace(relativeOriginalPath))
                 return new ImageDerivativesResult(relativeOriginalPath, string.Empty, 0, 0);
+
+            // Largeurs dédupliquées + triées croissantes ; on ignore les valeurs non positives.
+            int[] widths = (targetWidths ?? Array.Empty<int>())
+                .Where(w => w > 0)
+                .Distinct()
+                .OrderBy(w => w)
+                .ToArray();
 
             string normalizedRelative = relativeOriginalPath.Replace('\\', '/').TrimStart('/');
 
@@ -64,7 +76,7 @@ namespace BoilerplateJWT.Infrastructure.Services.External.Upload
 
                 // 2) Variantes downscale (uniquement si la source est assez large — jamais d'upscale).
                 var variants = new List<(int Width, string FileName)>();
-                foreach (int width in TargetWidths)
+                foreach (int width in widths)
                 {
                     if (sourceWidth < width)
                         continue;
