@@ -32,6 +32,7 @@ import { AuthService } from '../../../services/request/auth.service';
 import { ToastService } from '../../../services/toaster/toast.service';
 import { MarkdownEditorComponent } from '../../shared/markdown-editor/markdown-editor';
 import { BlockRendererComponent } from '../../shared/block-renderer/block-renderer';
+import { IconComponent } from '../../shared/icon/icon.component';
 import { LessonVersionHistoryComponent } from '../lesson-version-history/lesson-version-history';
 import { VideoEmbedComponent } from '../../shared/video-embed/video-embed';
 import { MediaImageComponent } from '../../shared/media-image/media-image';
@@ -214,6 +215,7 @@ let nextImageUid = 0;
     SunPickerComponent,
     EmptyStateComponent,
     FusionSepComponent,
+    IconComponent,
     TranslateModule, LocLinkPipe],
   templateUrl: './lesson-editor.html',
   styleUrl: './lesson-editor.css',

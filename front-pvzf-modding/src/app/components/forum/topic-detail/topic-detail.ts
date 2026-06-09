@@ -26,11 +26,12 @@ import { ModerationModalComponent } from '../../shared/moderation-modal/moderati
 import { LocLinkPipe } from '../../../pipes/loc-link.pipe';
 import { LanguageService } from '../../../services/core/language';
 import { AvatarComponent } from '../../shared/avatar/avatar.component';
+import { IconComponent } from '../../shared/icon/icon.component';
 
 @Component({
   selector: 'app-topic-detail',
   standalone: true,
-  imports: [RouterLink, DatePipe, ReactionBarComponent, CommentThreadComponent, TranslateModule, TranslationSwitcherComponent, ModerationModalComponent, LocLinkPipe, AvatarComponent],
+  imports: [RouterLink, DatePipe, ReactionBarComponent, CommentThreadComponent, TranslateModule, TranslationSwitcherComponent, ModerationModalComponent, LocLinkPipe, AvatarComponent, IconComponent],
   templateUrl: './topic-detail.html',
   styleUrl: './topic-detail.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

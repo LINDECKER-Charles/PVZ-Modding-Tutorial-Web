@@ -5,7 +5,7 @@
 
   <h1 class="import-title">{{ 'tutorial.transfer.importTitle' | translate }}</h1>
 
-  @if (!isModder()) {
+  @if (!isModdeur()) {
     <p class="import-state import-error">{{ 'tutorial.transfer.forbidden' | translate }}</p>
   } @else {
     <!-- 1. Sélection du fichier -->

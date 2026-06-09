@@ -11,7 +11,7 @@
       (dragleave)="onDragLeave($event)"
       (drop)="onDrop($event)"
     >
-      <span class="iu-dropzone-icon" aria-hidden="true">🖼</span>
+      <span class="iu-dropzone-icon" aria-hidden="true"><app-icon name="image" /></span>
       <span class="iu-dropzone-label">{{ 'shared.imageUpload.dropzone' | translate }}</span>
       <span class="iu-dropzone-hint">
         {{ 'shared.imageUpload.constraints' | translate: { max: maxSizeMb } }}

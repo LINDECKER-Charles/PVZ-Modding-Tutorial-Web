@@ -697,7 +697,9 @@
       "promoteAdmin": "管理者に昇格",
       "demoteUser": "ユーザーに降格",
       "promoteModder": "モダーに昇格",
+      "promoteModerator": "モデレーターに昇格",
       "revokeModder": "モダー権限を解除",
+      "revokeModerator": "モデレーター権限を取消",
       "forbiddenAction": "この操作を行う権限がありません。",
       "confirmDelete": "{{email}} を完全に削除しますか？この操作は取り消せません。",
       "confirmChangeRole": "{{email}} のロールを {{role}} に変更しますか？",
@@ -1712,6 +1714,7 @@
     }
   },
   "messaging": {
+    "imagePreviewLabel": "[画像]",
     "title": "Messages",
     "conversationsTitle": "Conversations",
     "emptyConversations": "No conversations yet.",

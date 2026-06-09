@@ -697,7 +697,9 @@
       "promoteAdmin": "Thăng cấp Admin",
       "demoteUser": "Hạ cấp xuống User",
       "promoteModder": "Thăng cấp lên Modder",
+      "promoteModerator": "Thăng làm kiểm duyệt viên",
       "revokeModder": "Thu hồi Modder",
+      "revokeModerator": "Thu hồi quyền kiểm duyệt",
       "forbiddenAction": "Bạn không có quyền thực hiện hành động này.",
       "confirmDelete": "Xóa vĩnh viễn {{email}}? Hành động này không thể hoàn tác.",
       "confirmChangeRole": "Thay đổi vai trò thành {{role}} cho {{email}}?",
@@ -1712,6 +1714,7 @@
     }
   },
   "messaging": {
+    "imagePreviewLabel": "[Hình ảnh]",
     "title": "Messages",
     "conversationsTitle": "Conversations",
     "emptyConversations": "No conversations yet.",

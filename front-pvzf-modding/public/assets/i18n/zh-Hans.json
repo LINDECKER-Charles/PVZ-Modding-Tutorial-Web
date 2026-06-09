@@ -697,7 +697,9 @@
       "promoteAdmin": "提升为管理员",
       "demoteUser": "降级为普通用户",
       "promoteModder": "提升为模组作者",
+      "promoteModerator": "提升为版主",
       "revokeModder": "撤销模组作者",
+      "revokeModerator": "撤销版主",
       "forbiddenAction": "您没有权限执行此操作。",
       "confirmDelete": "永久删除 {{email}}？此操作无法撤销。",
       "confirmChangeRole": "将 {{email}} 的角色更改为 {{role}}？",
@@ -1712,6 +1714,7 @@
     }
   },
   "messaging": {
+    "imagePreviewLabel": "[图片]",
     "title": "Messages",
     "conversationsTitle": "Conversations",
     "emptyConversations": "No conversations yet.",

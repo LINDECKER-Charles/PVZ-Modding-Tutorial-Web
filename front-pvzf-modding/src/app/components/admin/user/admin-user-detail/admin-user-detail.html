@@ -179,11 +179,11 @@
             </button>
           }
 
-          @if (isTargetUser() && canGrantRole('MODDER')) {
+          @if (isTargetUser() && canGrantRole('MODDEUR')) {
             <button
               class="btn-primary"
               type="button"
-              (click)="changeRole('MODDER')"
+              (click)="changeRole('MODDEUR')"
             >
               {{ 'admin.userDetail.promoteModder' | translate }}
             </button>
@@ -195,6 +195,24 @@
               (click)="changeRole('USER')"
             >
               {{ 'admin.userDetail.revokeModder' | translate }}
+            </button>
+          }
+          @if (isTargetUser() && canGrantRole('MODERATEUR')) {
+            <button
+              class="btn-primary"
+              type="button"
+              (click)="changeRole('MODERATEUR')"
+            >
+              {{ 'admin.userDetail.promoteModerator' | translate }}
+            </button>
+          }
+          @if (isTargetModerator() && canGrantRole('USER')) {
+            <button
+              class="btn-secondary"
+              type="button"
+              (click)="changeRole('USER')"
+            >
+              {{ 'admin.userDetail.revokeModerator' | translate }}
             </button>
           }
           @if (isTargetUser() && canGrantRole('ADMIN')) {

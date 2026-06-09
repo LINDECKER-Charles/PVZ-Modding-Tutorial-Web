@@ -697,7 +697,9 @@
       "promoteAdmin": "관리자로 승격",
       "demoteUser": "사용자로 강등",
       "promoteModder": "모더로 승급",
+      "promoteModerator": "중재자로 승격",
       "revokeModder": "모더 권한 회수",
+      "revokeModerator": "중재자 권한 해제",
       "forbiddenAction": "이 작업을 수행할 권한이 없습니다.",
       "confirmDelete": "{{email}}을(를) 영구 삭제하시겠습니까? 이 작업은 취소할 수 없습니다.",
       "confirmChangeRole": "{{email}}의 역할을 {{role}}(으)로 변경하시겠습니까?",
@@ -1712,6 +1714,7 @@
     }
   },
   "messaging": {
+    "imagePreviewLabel": "[이미지]",
     "title": "Messages",
     "conversationsTitle": "Conversations",
     "emptyConversations": "No conversations yet.",

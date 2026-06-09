@@ -87,7 +87,7 @@
           }
         </div>
 
-        @if (isModder()) {
+        @if (isModdeur()) {
           <div class="lesson-admin">
             <a class="btn btn-ghost" [routerLink]="(['/tutorial/lecon', l.slug, 'edit']) | locLink">{{ 'tutorial.lesson.edit' | translate }}</a>
             @if (canPublish()) {
@@ -126,7 +126,7 @@
             [disabled]="discussing()"
             (click)="discuss()"
           >
-            💬
+            <img class="btn-icon-img" src="assets/pvzf/bubble.png" alt="" aria-hidden="true" width="18" height="18" />
             @if (l.discussionTopicSlug) {
               {{ 'tutorial.reading.discussJoin' | translate }}
             } @else {
@@ -135,7 +135,7 @@
           </button>
         } @else {
           <a class="btn btn-ghost btn-discuss" [routerLink]="'/login' | locLink">
-            💬 {{ 'tutorial.reading.discussSignIn' | translate }}
+            <img class="btn-icon-img" src="assets/pvzf/bubble.png" alt="" aria-hidden="true" width="18" height="18" /> {{ 'tutorial.reading.discussSignIn' | translate }}
           </a>
         }
 

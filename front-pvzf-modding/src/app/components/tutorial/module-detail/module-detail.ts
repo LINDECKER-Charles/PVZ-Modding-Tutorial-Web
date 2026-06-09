@@ -39,6 +39,7 @@ import { SkeletonCardComponent } from '../../shared/skeleton/skeleton-card';
 import { SunRatingComponent } from '../../shared/sun-rating/sun-rating';
 import { ProgBarComponent } from '../../shared/prog-bar/prog-bar';
 import { RoleBadgeComponent } from '../../shared/role-badge/role-badge.component';
+import { IconComponent } from '../../shared/icon/icon.component';
 import { FusionSepComponent } from '../../shared/fusion-sep/fusion-sep';
 import { AvatarComponent } from '../../shared/avatar/avatar.component';
 import { LocLinkPipe } from '../../../pipes/loc-link.pipe';
@@ -86,6 +87,7 @@ interface LangChip {
     RoleBadgeComponent,
     FusionSepComponent,
     AvatarComponent,
+    IconComponent,
     LocLinkPipe,
   ],
   templateUrl: './module-detail.html',

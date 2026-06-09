@@ -7,8 +7,18 @@
    * (neutral) grammar: Fredoka, chunky corners, thick outline, sticker relief
    * and a bouncy micro-lift on hover.
    */
+  /*
+   * Alias de nomenclature charte (pvzf-core) sans renommage massif :
+   *   .btn-seed  == .btn-primary   (CTA doré « seed packet »)
+   *   .btn-wood  == .btn-secondary (bouton neutre encadré bois)
+   *   .input-wood == .input-field  (champ bois)
+   * Les alias sont ajoutés aux groupes de sélecteurs ci-dessous afin d'hériter
+   * de tous les états (hover/active/disabled/focus) sans duplication.
+   */
   .btn-primary,
+  .btn-seed,
   .btn-secondary,
+  .btn-wood,
   .btn-danger {
     @apply inline-flex items-center justify-center gap-2
            px-6 py-3 text-center;
@@ -25,7 +35,8 @@
   }
 
   /* Seed-packet button — primary call to action */
-  .btn-primary {
+  .btn-primary,
+  .btn-seed {
     background: var(--grad-sun);
     color: var(--paper-white);
     border: 3px solid var(--sun-deep);
@@ -34,38 +45,45 @@
     box-shadow: var(--shadow-pop);
   }
 
-  .btn-primary span {
+  .btn-primary span,
+  .btn-seed span {
     color: inherit;
   }
 
-  .btn-primary:not(:disabled):hover {
+  .btn-primary:not(:disabled):hover,
+  .btn-seed:not(:disabled):hover {
     @apply cursor-pointer;
     transform: translateY(-2px) scale(1.02);
     box-shadow: var(--shadow-pop), var(--glow-fusion);
   }
 
-  .btn-primary:not(:disabled):active {
+  .btn-primary:not(:disabled):active,
+  .btn-seed:not(:disabled):active {
     transform: translateY(3px);
     box-shadow: 0 2px 0 var(--sun-deep);
   }
 
-  .btn-primary:disabled {
+  .btn-primary:disabled,
+  .btn-seed:disabled {
     @apply cursor-not-allowed opacity-50;
   }
 
   /* Wood-framed neutral button */
-  .btn-secondary {
+  .btn-secondary,
+  .btn-wood {
     background: var(--cream);
     color: var(--wood-dark);
     border: 3px solid var(--wood-tan);
     box-shadow: var(--shadow-sticker);
   }
 
-  .btn-secondary span {
+  .btn-secondary span,
+  .btn-wood span {
     color: inherit;
   }
 
-  .btn-secondary:not(:disabled):hover {
+  .btn-secondary:not(:disabled):hover,
+  .btn-wood:not(:disabled):hover {
     @apply cursor-pointer;
     background: var(--parchment-deep);
     border-color: var(--wood);
@@ -73,12 +91,14 @@
     box-shadow: 0 6px 0 var(--wood-dark);
   }
 
-  .btn-secondary:not(:disabled):active {
+  .btn-secondary:not(:disabled):active,
+  .btn-wood:not(:disabled):active {
     transform: translateY(3px);
     box-shadow: 0 1px 0 var(--wood-dark);
   }
 
-  .btn-secondary:disabled {
+  .btn-secondary:disabled,
+  .btn-wood:disabled {
     @apply cursor-not-allowed opacity-50;
   }
 
@@ -137,7 +157,8 @@
   /* ================================================================
      Inputs
   =================================================================*/
-  .input-field {
+  .input-field,
+  .input-wood {
     @apply h-11 px-3 text-sm outline-none;
     background: var(--surface-2);
     color: var(--ink-strong);
@@ -149,16 +170,19 @@
       background-color var(--duration-base) var(--ease-out);
   }
 
-  .input-field:hover:not(:disabled) {
+  .input-field:hover:not(:disabled),
+  .input-wood:hover:not(:disabled) {
     border-color: var(--wood);
   }
 
-  .input-field:focus {
+  .input-field:focus,
+  .input-wood:focus {
     border-color: var(--sun-deep);
     box-shadow: 0 0 0 3px var(--sun-glow);
   }
 
-  .input-field:disabled {
+  .input-field:disabled,
+  .input-wood:disabled {
     @apply cursor-not-allowed opacity-60;
   }
 

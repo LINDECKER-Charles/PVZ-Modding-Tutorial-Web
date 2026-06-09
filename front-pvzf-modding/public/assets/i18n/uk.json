@@ -697,7 +697,9 @@
       "promoteAdmin": "Підвищити до адміністратора",
       "demoteUser": "Знизити до користувача",
       "promoteModder": "Підвищити до Modder",
+      "promoteModerator": "Підвищити до модератора",
       "revokeModder": "Відкликати Modder",
+      "revokeModerator": "Зняти роль модератора",
       "forbiddenAction": "У вас немає прав на виконання цієї дії.",
       "confirmDelete": "Видалити назавжди {{email}}? Цю дію не можна скасувати.",
       "confirmChangeRole": "Змінити роль на {{role}} для {{email}}?",
@@ -1712,6 +1714,7 @@
     }
   },
   "messaging": {
+    "imagePreviewLabel": "[Зображення]",
     "title": "Messages",
     "conversationsTitle": "Conversations",
     "emptyConversations": "No conversations yet.",

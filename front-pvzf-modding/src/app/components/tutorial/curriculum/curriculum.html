@@ -6,7 +6,7 @@
   >
     <div class="curriculum-head-actions" actions>
       <a class="btn btn-ghost" [routerLink]="'/tutorial/blocks' | locLink">{{ 'tutorial.curriculum.blockLibrary' | translate }}</a>
-      @if (isModder()) {
+      @if (isModdeur()) {
         <a class="btn btn-ghost" [routerLink]="'/tutorial/import' | locLink">{{ 'tutorial.transfer.import' | translate }}</a>
         <a class="btn btn-primary" [routerLink]="'/tutorial/module/new' | locLink">{{ 'tutorial.curriculum.newModule' | translate }}</a>
       }
@@ -107,7 +107,7 @@
         </select>
       </label>
 
-      @if (isModder()) {
+      @if (isModdeur()) {
         <pvz-checkbox
           class="curriculum-drafts-check"
           [checked]="includeDrafts()"
@@ -151,7 +151,7 @@
         [title]="'tutorial.curriculum.emptyTitle' | translate"
         [message]="'tutorial.curriculum.empty' | translate"
       >
-        @if (isModder()) {
+        @if (isModdeur()) {
           <a class="btn btn-primary" [routerLink]="'/tutorial/module/new' | locLink">{{ 'tutorial.curriculum.newModule' | translate }}</a>
         }
       </app-empty-state>
@@ -222,7 +222,7 @@
                         }
                       </ul>
                     }
-                    @if (isModder() && (module.translations?.length ?? 0) > 0) {
+                    @if (isModdeur() && (module.translations?.length ?? 0) > 0) {
                       <app-translation-switcher
                         contentType="module"
                         [contentLanguage]="module.language"
@@ -248,7 +248,7 @@
                     }
                   }
 
-                  @if (isModder()) {
+                  @if (isModdeur()) {
                     <div class="module-actions">
                       <a
                         class="icon-btn"
@@ -324,7 +324,7 @@
               }
 
               <!-- Ligne inline « + Add a mini-course » (MODDER) -->
-              @if (isModder()) {
+              @if (isModdeur()) {
                 <a class="lesson-add" [routerLink]="(['/tutorial/module', module.id, 'lecon', 'new']) | locLink">
                   <span class="lesson-add-ic" aria-hidden="true">＋</span>
                   <span class="lesson-add-text">{{ 'tutorial.curriculum.addMiniCourse' | translate }}</span>

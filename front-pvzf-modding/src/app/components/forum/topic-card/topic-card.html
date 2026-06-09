@@ -34,7 +34,7 @@
     }
     @if (isHot()) {
       <span class="state-badge state-hot" [title]="'forum.hot' | translate">
-        🔥 {{ 'forum.hot' | translate }}
+        {{ 'forum.hot' | translate }}
       </span>
     }
   </div>
@@ -104,7 +104,7 @@
 
       @if (hasViews()) {
         <span class="counter counter-views" [title]="'forum.stats.views' | translate">
-          <span class="counter-icon" aria-hidden="true">👁</span>
+          <span class="counter-icon" aria-hidden="true"><app-icon name="eye" /></span>
           <span class="counter-value">{{ topic.viewCount }}</span>
         </span>
       }

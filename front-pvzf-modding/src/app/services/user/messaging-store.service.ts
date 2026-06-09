@@ -12,9 +12,10 @@ import { ImageSendEvent, MessagingService } from '../request/user/messaging.serv
 import { UserRequestService } from '../request/user/user-request.service';
 import { Observable } from 'rxjs';
 import { tap } from 'rxjs/operators';
+import { TranslateService } from '@ngx-translate/core';
 
-/** Aperçu (liste de conversations) d'un message image, aligné sur le back (`ImagePreviewToken`). */
-const IMAGE_PREVIEW_TOKEN = '📷';
+/** Clé i18n de l'aperçu (liste de conversations) d'un message image. */
+const IMAGE_PREVIEW_KEY = 'messaging.imagePreviewLabel';
 
 /** Taille de page de l'historique d'une conversation. */
 const MESSAGES_PAGE_SIZE = 30;
@@ -39,7 +40,13 @@ export class MessagingStoreService {
 
   private readonly rest = inject(MessagingService);
   private readonly userRest = inject(UserRequestService);
+  private readonly translate = inject(TranslateService);
   private readonly isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
+
+  /** Libellé localisé de l'aperçu d'un message image (charte : pas d'émoji). */
+  private imagePreviewLabel(): string {
+    return this.translate.instant(IMAGE_PREVIEW_KEY);
+  }
 
   /** Id de l'utilisateur courant (pour aligner les bulles). Résolu paresseusement. */
   private readonly currentUserIdState = signal<number | null>(null);
@@ -243,7 +250,7 @@ export class MessagingStoreService {
       return;
     }
 
-    const preview = payload.type === 'image' ? IMAGE_PREVIEW_TOKEN : payload.body;
+    const preview = payload.type === 'image' ? this.imagePreviewLabel() : payload.body;
     this.conversationsState.update((list) =>
       this.sortConversations(
         list.map((c) =>
@@ -373,7 +380,7 @@ export class MessagingStoreService {
 
   /** Aperçu (liste de conversations) d'un message : corps texte, ou jeton image. */
   private previewOf(message: MessageDto): string {
-    return message.type === 'image' ? IMAGE_PREVIEW_TOKEN : message.body;
+    return message.type === 'image' ? this.imagePreviewLabel() : message.body;
   }
 
   private sortConversations(items: ConversationDto[]): ConversationDto[] {

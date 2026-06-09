@@ -705,7 +705,9 @@
       "promoteAdmin": "Promote to Admin",
       "demoteUser": "Demote to User",
       "promoteModder": "Promote to Modder",
+      "promoteModerator": "Promote to moderator",
       "revokeModder": "Revoke Modder",
+      "revokeModerator": "Revoke moderator",
       "forbiddenAction": "You don't have permission to perform this action.",
       "confirmDelete": "Permanently delete {{email}}? This action cannot be undone.",
       "confirmChangeRole": "Change role to {{role}} for {{email}}?",
@@ -1712,6 +1714,7 @@
     }
   },
   "messaging": {
+    "imagePreviewLabel": "[Image]",
     "title": "Messages",
     "conversationsTitle": "Conversations",
     "emptyConversations": "No conversations yet.",

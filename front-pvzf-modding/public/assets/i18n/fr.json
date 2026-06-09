@@ -705,7 +705,9 @@
       "promoteAdmin": "Promouvoir en Admin",
       "demoteUser": "Rétrograder en Utilisateur",
       "promoteModder": "Promouvoir Moddeur",
+      "promoteModerator": "Promouvoir modérateur",
       "revokeModder": "Retirer le rôle Moddeur",
+      "revokeModerator": "Révoquer le rôle modérateur",
       "forbiddenAction": "Vous n'avez pas la permission d'effectuer cette action.",
       "confirmDelete": "Supprimer définitivement {{email}} ? Cette action est irréversible.",
       "confirmChangeRole": "Changer le rôle en {{role}} pour {{email}} ?",
@@ -1712,6 +1714,7 @@
     }
   },
   "messaging": {
+    "imagePreviewLabel": "[Image]",
     "title": "Messagerie",
     "conversationsTitle": "Conversations",
     "emptyConversations": "Aucune conversation pour le moment.",

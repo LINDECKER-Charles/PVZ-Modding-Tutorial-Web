@@ -53,7 +53,11 @@
             (focus)="toolbarIndex.set(i)"
             (click)="action.run()"
           >
-            <span aria-hidden="true">{{ action.glyph }}</span>
+            @if (action.svg) {
+              <span class="md-tool-icon" aria-hidden="true" [innerHTML]="action.svg"></span>
+            } @else {
+              <span aria-hidden="true">{{ action.glyph }}</span>
+            }
           </button>
         }
       </div>

@@ -25,7 +25,7 @@
     <!-- ============ Voile « masqué » (staff uniquement) ============ -->
     @if (isHidden() && isStaff()) {
       <div class="hidden-veil" role="note">
-        <span class="hidden-veil-emoji" aria-hidden="true">🙈</span>
+        <span class="hidden-veil-emoji" aria-hidden="true"><app-icon name="eye-off" /></span>
         <div class="hidden-veil-text">
           <b>{{ 'moderation.hiddenByMod' | translate }}</b>
           <span>{{ 'forum.topicDetail.hiddenVeilHint' | translate }}</span>
@@ -86,7 +86,7 @@
               </button>
             </div>
             <div class="views-chip" [attr.aria-label]="'forum.topicDetail.views' | translate:{ count: t.viewCount }">
-              <span class="views-num" aria-hidden="true">👁 {{ t.viewCount }}</span>
+              <span class="views-num" aria-hidden="true"><app-icon name="eye" /> {{ t.viewCount }}</span>
               <span class="views-lbl" aria-hidden="true">{{ 'forum.topicDetail.viewsLabel' | translate }}</span>
             </div>
           </div>
@@ -103,8 +103,8 @@
             @if (t.isPinned) { <span class="flag-badge flag-pin"><img class="flag-icon" src="assets/pvzf/ruban.png" alt="" aria-hidden="true" width="14" height="14" /> {{ 'forum.pinned' | translate }}</span> }
             @if (t.isLocked) { <span class="flag-badge flag-lock"><img class="flag-icon" src="assets/pvzf/silver-lock.png" alt="" aria-hidden="true" width="14" height="14" /> {{ 'forum.topicDetail.locked' | translate }}</span> }
             @if (isResolved()) { <span class="flag-badge flag-resolved"><img class="flag-icon" src="assets/pvzf/check.png" alt="" aria-hidden="true" width="14" height="14" /> {{ 'forum.resolved' | translate }}</span> }
-            @if (isHidden()) { <span class="flag-badge flag-hidden">🙈 {{ 'moderation.hiddenBadge' | translate }}</span> }
-            @if (isHot()) { <span class="flag-badge flag-hot">🔥 {{ 'forum.hot' | translate }}</span> }
+            @if (isHidden()) { <span class="flag-badge flag-hidden"><app-icon name="eye-off" /> {{ 'moderation.hiddenBadge' | translate }}</span> }
+            @if (isHot()) { <span class="flag-badge flag-hot">{{ 'forum.hot' | translate }}</span> }
             @if (t.status === 'draft') { <span class="flag-badge flag-draft">{{ 'forum.topicDetail.draft' | translate }}</span> }
             @if (t.status === 'archived') { <span class="flag-badge flag-draft">{{ 'forum.topicDetail.archived' | translate }}</span> }
           </div>
@@ -120,7 +120,7 @@
             <time class="meta-text">{{ t.createdAt | date:'medium' }}</time>
             @if (t.categoryName) {
               <span class="meta-dot">•</span>
-              <span class="meta-text">📂 {{ t.categoryName }}</span>
+              <span class="meta-text"><img class="cat-icon" src="assets/pvzf/panneau.png" alt="" aria-hidden="true" width="14" height="14" /> {{ t.categoryName }}</span>
             }
             <span class="meta-dot">•</span>
             <span class="meta-text">{{ 'forum.topicDetail.views' | translate:{ count: t.viewCount } }}</span>
@@ -182,12 +182,12 @@
                   [disabled]="savingBookmark()"
                   (click)="toggleSave()"
                 >
-                  🔖 {{ (saved() ? 'forum.topicDetail.unsave' : 'forum.topicDetail.save') | translate }}
+                  <app-icon name="bookmark" /> {{ (saved() ? 'forum.topicDetail.unsave' : 'forum.topicDetail.save') | translate }}
                 </button>
               }
               @if (showMemberActions()) {
                 <button type="button" class="ghost-btn compact-btn" [disabled]="reporting()" (click)="openReport()">
-                  ⚑ {{ 'forum.topicDetail.report' | translate }}
+                  <app-icon name="flag" /> {{ 'forum.topicDetail.report' | translate }}
                 </button>
               } @else if (!isLogged()) {
                 <span class="member-hint">{{ 'forum.topicDetail.signInHint' | translate }}</span>

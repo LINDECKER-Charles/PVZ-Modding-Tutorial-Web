@@ -98,7 +98,7 @@
           @if (languageChips().length > 0) {
             <div class="md-panel">
               <div class="md-panel-head">
-                <span aria-hidden="true">🌐</span>
+                <span aria-hidden="true"><app-icon name="globe" /></span>
                 {{ 'tutorial.module.availableIn' | translate }}
               </div>
               <div class="md-lang-chips">
@@ -119,7 +119,7 @@
       <!-- Colonne principale -->
       <div class="md-main">
         <!-- Barre moderateur (MODDER+) -->
-        @if (isModder()) {
+        @if (isModdeur()) {
           <div class="md-modbar">
             <img src="/assets/pvzf/glove.png" alt="" aria-hidden="true" width="22" height="22" />
             <span>{{ 'tutorial.module.modBar' | translate }}</span>
