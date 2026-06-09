@@ -247,13 +247,17 @@ app.Use(async (context, next) =>
     await next();
 });
 
-// Médias publics embarqués dans le markdown (forum + tutoriels) : servis en statique,
-// directement consommables dans un <img src>. Scope STRICT aux sous-dossiers concernés
-// pour NE PAS exposer les autres uploads (avatars, médias privés) qui restent gatés par
-// leurs endpoints contrôleurs dédiés (cf. UserController).
+// Médias publics servis en statique, directement consommables dans un <img src>.
+// Scope STRICT aux sous-dossiers concernés :
+//   - forum-media / lesson-media : médias embarqués dans le markdown public.
+//   - profile-pictures : avatars, déjà publics (exposés à tout visiteur via
+//     GET /api/user/public/{slug}/pdp) ; nécessaires aux previews admin (storage)
+//     et à l'affichage des médias utilisateur.
+// Les médias privés (uploads/messages) restent NON exposés : accès gaté par leur
+// endpoint contrôleur dédié (cf. MessagingController).
 var webRoot = app.Environment.WebRootPath
     ?? Path.Combine(app.Environment.ContentRootPath, "wwwroot");
-foreach (var mediaFolder in new[] { "forum-media", "lesson-media" })
+foreach (var mediaFolder in new[] { "forum-media", "lesson-media", "profile-pictures" })
 {
     var mediaPath = Path.Combine(webRoot, "uploads", mediaFolder);
     Directory.CreateDirectory(mediaPath);

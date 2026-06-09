@@ -1,6 +1,7 @@
 using BoilerplateJWT.API_Layer.Dtos;
 using BoilerplateJWT.API_Layer.Dtos.Admin;
 using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Caching.Memory;
 
 namespace BoilerplateJWT.Infrastructure.Services.Application.Admin.Storage
@@ -30,13 +31,16 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Admin.Storage
 
         private readonly string _root;
         private readonly IMemoryCache _cache;
+        private readonly IHttpContextAccessor _httpContextAccessor;
         private readonly SemaphoreSlim _gate = new(1, 1);
 
-        public StorageStatsService(IWebHostEnvironment env, IMemoryCache cache)
+        public StorageStatsService(
+            IWebHostEnvironment env, IMemoryCache cache, IHttpContextAccessor httpContextAccessor)
         {
             // WebRootPath peut être null si wwwroot n'existe pas encore au démarrage.
             _root = env.WebRootPath ?? Path.Combine(env.ContentRootPath, "wwwroot");
             _cache = cache;
+            _httpContextAccessor = httpContextAccessor;
         }
 
         public async Task<StorageStats> GetAsync(CancellationToken ct = default)
@@ -81,11 +85,15 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Admin.Storage
                 return Task.FromResult<PagedResult<StorageImageItem>?>(null);
             }
 
-            return Task.Run(() => EnumerateImages(rootFull, rootWithSep, targetFull, page, pageSize, ct), ct);
+            // BaseUrl capturée sur le thread de requête (HttpContext indispo de façon fiable
+            // dans le continuation Task.Run) : URL absolue vers le backend, cohérente avec
+            // AdminModerationService. Une URL relative résoudrait contre l'origine du front.
+            string baseUrl = BuildBaseUrl();
+            return Task.Run(() => EnumerateImages(rootFull, rootWithSep, targetFull, baseUrl, page, pageSize, ct), ct);
         }
 
         private PagedResult<StorageImageItem>? EnumerateImages(
-            string rootFull, string rootWithSep, string targetFull, int page, int pageSize, CancellationToken ct)
+            string rootFull, string rootWithSep, string targetFull, string baseUrl, int page, int pageSize, CancellationToken ct)
         {
             if (!Directory.Exists(targetFull))
                 return new PagedResult<StorageImageItem>(Array.Empty<StorageImageItem>(), 0, pageSize, (page - 1) * pageSize);
@@ -118,7 +126,7 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Admin.Storage
                 string relativeWeb = relativeOs.Replace('\\', '/');
                 all.Add(new StorageImageItem(
                     relativeWeb,
-                    "/" + relativeWeb,
+                    $"{baseUrl}/{relativeWeb}",
                     info.Length,
                     info.LastWriteTimeUtc));
             }
@@ -133,6 +141,12 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Admin.Storage
                 .ToList();
 
             return new PagedResult<StorageImageItem>(items, total, pageSize, offset);
+        }
+
+        private string BuildBaseUrl()
+        {
+            HttpRequest? req = _httpContextAccessor.HttpContext?.Request;
+            return req == null ? string.Empty : $"{req.Scheme}://{req.Host}{req.PathBase}";
         }
 
         private static string EnsureTrailingSeparator(string path) =>
