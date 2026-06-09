@@ -68,7 +68,14 @@ namespace BoilerplateJWT.API_Layer.Controllers.Users
                 await _messaging.SendMessage(actorId, actorRole, req.ConversationId, req.Body);
 
             if (!result.Success)
+            {
+                // Le throttle anti-burst est une limite de débit : 429 plutôt que 400,
+                // cohérent avec le RateLimitFilter et exploitable par un backoff client.
+                if (result.ErrorKind == ServiceErrorKind.RateLimited)
+                    return StatusCode(StatusCodes.Status429TooManyRequests, result);
+
                 return BadRequest(result);
+            }
 
             return Ok(result.Data);
         }

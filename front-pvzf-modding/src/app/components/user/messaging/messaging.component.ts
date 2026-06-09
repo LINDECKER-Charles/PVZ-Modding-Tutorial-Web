@@ -21,6 +21,7 @@ import { LanguageService } from '../../../services/core/language';
 import { ToastService } from '../../../services/toaster/toast.service';
 import { ConversationDto, MessageDto } from '../../../models/user/message.model';
 import { LocLinkPipe } from '../../../pipes/loc-link.pipe';
+import { AvatarComponent } from '../../shared/avatar/avatar.component';
 
 /**
  * Page `/messages` (et `/messages/:conversationId`).
@@ -31,7 +32,7 @@ import { LocLinkPipe } from '../../../pipes/loc-link.pipe';
 @Component({
   selector: 'app-messaging',
   standalone: true,
-  imports: [CommonModule, RouterLink, TranslateModule, LocLinkPipe],
+  imports: [CommonModule, RouterLink, TranslateModule, LocLinkPipe, AvatarComponent],
   templateUrl: './messaging.component.html',
   styleUrl: './messaging.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

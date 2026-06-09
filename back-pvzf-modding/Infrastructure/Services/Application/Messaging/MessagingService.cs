@@ -6,6 +6,7 @@ using BoilerplateJWT.Domain.Authorization;
 using BoilerplateJWT.Domain.Entities.Users;
 using BoilerplateJWT.Infrastructure.Data;
 using BoilerplateJWT.Infrastructure.Services.External.Notification;
+using BoilerplateJWT.Infrastructure.Services.Security.RateLimiting;
 using Microsoft.AspNetCore.SignalR;
 using Microsoft.EntityFrameworkCore;
 
@@ -19,21 +20,30 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Messaging
     {
         private const int PreviewLength = 140;
 
+        // Throttle anti-burst aligné sur Discord (5 messages / 5 s par salon).
+        // Le RateLimit(30,1) de l'endpoint plafonne le débit moyen à la minute mais
+        // laisse passer un pic de spam ; ce garde-fou attrape la rafale courte.
+        private const int BurstMaxMessages = 5;
+        private static readonly TimeSpan BurstWindow = TimeSpan.FromSeconds(5);
+
         private readonly AppDbContext _context;
         private readonly INotificationService _notificationService;
         private readonly IPresenceTracker _presence;
         private readonly IHubContext<NotificationHub> _hub;
+        private readonly IRateLimiter _rateLimiter;
 
         public MessagingService(
             AppDbContext context,
             INotificationService notificationService,
             IPresenceTracker presence,
-            IHubContext<NotificationHub> hub)
+            IHubContext<NotificationHub> hub,
+            IRateLimiter rateLimiter)
         {
             _context = context;
             _notificationService = notificationService;
             _presence = presence;
             _hub = hub;
+            _rateLimiter = rateLimiter;
         }
 
         public async Task<ServiceResult<ConversationDto>> GetOrCreateConversation(int actorId, int otherUserId)
@@ -89,6 +99,15 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Messaging
             if (conversation == null || !IsMember(conversation, actorId))
                 return ServiceResult<MessageDto>.Fail("Conversation introuvable.");
 
+            // Garde-fou anti-spam en rafale (5 / 5 s par expéditeur et par conversation),
+            // évalué après les validations métier pour ne pas consommer le quota sur un
+            // message rejeté. La fenêtre courte complète le RateLimit(30,1) de l'endpoint.
+            string burstKey = $"msg-burst:{actorId}:{conversation.Id}";
+            if (!_rateLimiter.IsAllowed(burstKey, BurstMaxMessages, BurstWindow))
+                return ServiceResult<MessageDto>.Fail(
+                    "Tu envoies des messages trop vite, ralentis un instant.",
+                    ServiceErrorKind.RateLimited);
+
             int recipientId = conversation.ParticipantAId == actorId
                 ? conversation.ParticipantBId
                 : conversation.ParticipantAId;
@@ -111,6 +130,11 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Messaging
                 .Select(u => u.Username)
                 .FirstOrDefaultAsync();
 
+            // Compteur AUTORITATIF : total des non-lus du destinataire calculé après
+            // persistance. Rend le badge front robuste aux events ratés / reconnexions
+            // (le front applique cette valeur plutôt qu'un simple incrément optimiste).
+            int recipientUnreadTotal = await CountUnread(recipientId);
+
             // PUSH TEMPS RÉEL — contrat front "message_received".
             await _hub.Clients.User(recipientId.ToString())
                 .SendAsync("message_received", new
@@ -120,7 +144,8 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Messaging
                     SenderId = actorId,
                     SenderName = senderName,
                     Body = trimmed,
-                    message.CreatedAt
+                    message.CreatedAt,
+                    UnreadTotal = recipientUnreadTotal
                 });
 
             // Hors-ligne -> notification persistée (badge / centre de notifications).
@@ -273,7 +298,7 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Messaging
 
             return new ConversationDto(
                 head.Id,
-                new ConversationUserDto(head.Other.Id, head.Other.Username, head.Other.Slug, head.Other.PdpPath),
+                new ConversationUserDto(head.Other.Id, head.Other.Username, head.Other.Slug),
                 last == null ? null : Preview(last.Body),
                 last?.CreatedAt,
                 unread,

@@ -57,9 +57,31 @@
     box-shadow: 0 0 0 2px var(--wood, rgba(0, 0, 0, 0.25));
   }
 
+  /* ================================================================
+     Mobile sizing — the button STAYS on the dark wood navbar bar
+     (.app-header = var(--grad-wood)) at every breakpoint, so the
+     icon must keep the light cream fill for contrast on dark wood
+     (cream #fff8e7 on wood ~#6e4a2a ≈ 8:1, AA large/UI in all 4
+     theme×breakpoint combos). The previous `color: inherit` pulled
+     --ink-strong (dark brown in light theme) onto dark wood → ~1.3:1,
+     invisible. It is removed and replaced by the correct cream fill. */
   @media (max-width: 768px) {
     .msg-btn {
-      color: inherit;
+      color: var(--cream);
+    }
+  }
+
+  /* Match the navbar's small-screen compaction so the control cluster
+     does not overflow on narrow phones. */
+  @media (max-width: 400px) {
+    .msg-btn {
+      width: 2rem;
+      height: 2rem;
+    }
+
+    .msg-btn svg {
+      width: 1.15rem;
+      height: 1.15rem;
     }
   }
 }

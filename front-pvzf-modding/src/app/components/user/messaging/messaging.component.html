@@ -19,13 +19,12 @@
               [class.is-unread]="conv.unreadCount > 0"
               (click)="openConversation(conv)"
             >
-              <span class="conv-avatar" aria-hidden="true">
-                @if (conv.otherUser.avatarUrl) {
-                  <img [src]="conv.otherUser.avatarUrl" alt="" />
-                } @else {
-                  {{ conv.otherUser.username.charAt(0).toUpperCase() }}
-                }
-              </span>
+              <app-avatar
+                class="conv-avatar"
+                [slug]="conv.otherUser.slug"
+                [username]="conv.otherUser.username"
+                [size]="44"
+              />
               <span class="conv-body">
                 <span class="conv-row">
                   <span class="conv-name">{{ conv.otherUser.username }}</span>
@@ -76,13 +75,12 @@
             class="thread-peer"
             [routerLink]="(['/profil', conv.otherUser.slug]) | locLink"
           >
-            <span class="thread-avatar" aria-hidden="true">
-              @if (conv.otherUser.avatarUrl) {
-                <img [src]="conv.otherUser.avatarUrl" alt="" />
-              } @else {
-                {{ conv.otherUser.username.charAt(0).toUpperCase() }}
-              }
-            </span>
+            <app-avatar
+              class="thread-avatar"
+              [slug]="conv.otherUser.slug"
+              [username]="conv.otherUser.username"
+              [size]="40"
+            />
             <span class="thread-peer-name">{{ conv.otherUser.username }}</span>
           </a>
         }

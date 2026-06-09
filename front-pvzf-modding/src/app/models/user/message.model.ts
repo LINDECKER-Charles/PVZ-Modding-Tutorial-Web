@@ -5,12 +5,14 @@
  * formes JSON sans synchroniser l'API. Les dates sont des ISO strings.
  */
 
-/** Interlocuteur d'une conversation (autre que l'utilisateur courant). */
+/**
+ * Interlocuteur d'une conversation (autre que l'utilisateur courant).
+ * L'avatar est résolu côté front depuis le `slug` (cf. `app-avatar`), pas exposé par l'API.
+ */
 export interface ConversationUser {
   id: number;
   username: string;
   slug: string;
-  avatarUrl?: string;
 }
 
 /** Aperçu d'une conversation (liste de gauche). */
@@ -45,6 +47,12 @@ export interface IncomingMessagePayload {
   senderName: string;
   body: string;
   createdAt: string;
+  /**
+   * Total AUTORITATIF de non-lus du destinataire, calculé côté serveur après persistance.
+   * Le store l'applique tel quel (robustesse aux events ratés/reconnexions) plutôt qu'un
+   * simple incrément optimiste. Optionnel : repli sur l'incrément si absent.
+   */
+  unreadTotal?: number;
 }
 
 /** Réponse de `POST /api/messages/conversations/{id}/read`. */

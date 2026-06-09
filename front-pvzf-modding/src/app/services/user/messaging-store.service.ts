@@ -208,9 +208,14 @@ export class MessagingStoreService {
 
     const known = this.conversationsState().some((c) => c.id === payload.conversationId);
     if (!known) {
-      // Conversation jamais chargée : on resynchronise la liste et le compteur.
+      // Conversation jamais chargée : on resynchronise la liste.
       void this.loadConversations();
-      void this.refreshUnreadTotal();
+      // Compteur autoritatif si fourni (immédiateté), sinon refresh réseau de repli.
+      if (payload.unreadTotal != null && !fromSelf) {
+        this.unreadTotalState.set(payload.unreadTotal);
+      } else {
+        void this.refreshUnreadTotal();
+      }
       return;
     }
 
@@ -229,7 +234,16 @@ export class MessagingStoreService {
         ),
       ),
     );
-    if (!fromSelf) this.unreadTotalState.update((c) => c + 1);
+
+    if (!fromSelf) {
+      // Compteur AUTORITATIF serveur prioritaire (robuste aux events ratés / reconnexions) ;
+      // repli sur l'incrément optimiste si le payload ne le porte pas.
+      if (payload.unreadTotal != null) {
+        this.unreadTotalState.set(payload.unreadTotal);
+      } else {
+        this.unreadTotalState.update((c) => c + 1);
+      }
+    }
   }
 
   /** Réinitialise l'état (déconnexion). */

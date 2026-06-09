@@ -7,6 +7,7 @@ using BoilerplateJWT.Domain.Entities.Users;
 using BoilerplateJWT.Infrastructure.Data;
 using BoilerplateJWT.Infrastructure.Services.Application.Messaging;
 using BoilerplateJWT.Infrastructure.Services.External.Notification;
+using BoilerplateJWT.Infrastructure.Services.Security.RateLimiting;
 using Microsoft.AspNetCore.SignalR;
 using Microsoft.EntityFrameworkCore;
 using Xunit;
@@ -37,7 +38,7 @@ namespace BoilerplateJWT.Tests.Messaging
 
             _db = new AppDbContext(options);
             SeedUsers();
-            _service = new MessagingService(_db, _notifications, _presence, new NoOpHubContext());
+            _service = new MessagingService(_db, _notifications, _presence, new NoOpHubContext(), new AllowAllRateLimiter());
         }
 
         private void SeedUsers()
@@ -322,6 +323,12 @@ namespace BoilerplateJWT.Tests.Messaging
             public bool IsOnline(int userId) => _online.Contains(userId);
             public void SetOnline(int userId) => _online.Add(userId);
             public void SetOffline(int userId) => _online.Remove(userId);
+        }
+
+        /// <summary>Laisse passer tous les envois : le burst anti-spam n'est pas l'objet de ces tests.</summary>
+        private sealed class AllowAllRateLimiter : IRateLimiter
+        {
+            public bool IsAllowed(string key, int limit, TimeSpan window) => true;
         }
 
         private sealed class RecordingNotificationService : INotificationService
