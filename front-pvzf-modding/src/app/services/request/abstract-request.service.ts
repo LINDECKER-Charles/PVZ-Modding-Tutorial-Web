@@ -22,7 +22,7 @@ export abstract class AbstractRequestService {
   protected http: HttpClient = inject(HttpClient);
   protected auth: AuthService = inject(AuthService);
   protected router: Router = inject(Router);
-  private platformId = inject(PLATFORM_ID);
+  protected platformId = inject(PLATFORM_ID);
 
   protected request<T>(
     method: string,

@@ -11,10 +11,13 @@
     "optional": "Tùy chọn",
     "role": {
       "USER": "User",
-      "MODDER": "Modder",
+      "MODDEUR": "Modder",
+      "MODERATEUR": "Người kiểm duyệt",
       "ADMIN": "Admin",
       "SUPER_ADMIN": "Super admin"
-    }
+    },
+    "empty": "Chưa có gì ở đây",
+    "showingRange": "Hiển thị {{from}}–{{to}} trên {{total}}"
   },
   "nav": {
     "home": "Trang chủ",
@@ -141,7 +144,23 @@
       "unpinned": "Chủ đề đã bỏ ghim.",
       "lockedSuccess": "Chủ đề đã bị khóa.",
       "unlocked": "Chủ đề đã được mở khóa.",
-      "errorGeneric": "Đã xảy ra lỗi."
+      "errorGeneric": "Đã xảy ra lỗi.",
+      "breadcrumbLabel": "Đường dẫn điều hướng",
+      "breadcrumbRoot": "Diễn đàn",
+      "viewsLabel": "lượt xem",
+      "hiddenVeilHint": "Chỉ người kiểm duyệt mới có thể xem chủ đề này. Thành viên sẽ thấy trang «không tìm thấy» cho đến khi chủ đề được hiển thị lại.",
+      "modToolsLabel": "Công cụ kiểm duyệt",
+      "save": "Lưu",
+      "unsave": "Đã lưu",
+      "saved": "Đã lưu chủ đề",
+      "unsaved": "Đã xóa khỏi mục đã lưu",
+      "report": "Báo cáo",
+      "reportTitle": "Báo cáo chủ đề này",
+      "reportMessage": "Hãy cho người kiểm duyệt biết chủ đề này có vấn đề gì. Báo cáo của bạn được giữ kín.",
+      "reportSuccess": "Đã gửi báo cáo đến người kiểm duyệt. Cảm ơn bạn đã giúp đỡ.",
+      "reportError": "Không thể gửi báo cáo của bạn. Vui lòng thử lại.",
+      "signInHint": "Đăng nhập để lưu hoặc báo cáo chủ đề này.",
+      "reactPrompt": "Bày tỏ cảm xúc với bài viết này"
     },
     "comments": {
       "title": "Bình luận",
@@ -168,7 +187,18 @@
       "deleteError": "Không thể xóa bình luận.",
       "acceptAnswerSuccess": "Câu trả lời đã được đánh dấu là giải pháp.",
       "acceptAnswerError": "Không thể đánh dấu giải pháp.",
-      "emptyBody": "Bình luận không được để trống."
+      "emptyBody": "Bình luận không được để trống.",
+      "sortLabel": "Sắp xếp phản hồi",
+      "sortTop": "Nổi bật",
+      "sortNewest": "Mới nhất",
+      "lockedBannerTitle": "Chủ đề này đã bị khóa",
+      "lockedBannerDesc": "Người kiểm duyệt đã đóng phần phản hồi. Bạn vẫn có thể bày tỏ cảm xúc và lưu chủ đề — các phản hồi hiện có vẫn hiển thị bên dưới.",
+      "kindReminder": "Hãy tử tế — modder nào cũng từng bắt đầu từ con số không 🌱",
+      "report": "Báo cáo",
+      "reportTitle": "Báo cáo bình luận này",
+      "reportMessage": "Cho chúng tôi biết lý do báo cáo. Đội ngũ kiểm duyệt sẽ xem xét.",
+      "reportSuccess": "Đã báo cáo bình luận. Cảm ơn bạn.",
+      "reportError": "Không thể báo cáo bình luận này."
     },
     "reactions": {
       "groupLabel": "Phản ứng",
@@ -192,12 +222,14 @@
     "stats": {
       "comments": "bình luận",
       "reactions": "phản ứng",
-      "upvotes": "phiếu"
+      "upvotes": "phiếu",
+      "views": "lượt xem"
     },
     "empty": {
       "title": "Không có chủ đề",
       "hint": "Không có chủ đề nào khớp với bộ lọc của bạn.",
-      "subtitle": "Chưa có gì ở đây. Hãy là người đầu tiên gieo một chủ đề!"
+      "subtitle": "Chưa có gì ở đây. Hãy là người đầu tiên gieo một chủ đề!",
+      "cta": "Gieo chủ đề đầu tiên"
     },
     "error": {
       "title": "Đã xảy ra lỗi",
@@ -237,6 +269,19 @@
       "up": "Bình chọn tán thành",
       "down": "Bình chọn phản đối",
       "score": "Điểm: {{count}}"
+    },
+    "kicker": "🪧 Cộng đồng",
+    "locked": "Đã khóa",
+    "hot": "Nổi bật",
+    "clearSearch": "Xóa tìm kiếm",
+    "emptyFiltered": {
+      "title": "Không có chủ đề nào khớp với bộ lọc này",
+      "subtitle": "Hãy thử mở rộng bộ lọc ngôn ngữ, danh mục hoặc tìm kiếm."
+    },
+    "emptyDrafts": {
+      "title": "Chưa có bản nháp",
+      "subtitle": "Các chủ đề bạn lưu mà chưa đăng sẽ xuất hiện ở đây.",
+      "cta": "Tạo chủ đề"
     }
   },
   "auth": {
@@ -362,7 +407,8 @@
       "role": {
         "SUPER_ADMIN": "Siêu quản trị viên",
         "ADMIN": "Quản trị viên",
-        "MODDER": "Người tạo mod",
+        "MODDEUR": "Người tạo mod",
+        "MODERATEUR": "Người kiểm duyệt",
         "BANNED": "Tài khoản bị cấm",
         "USER": "Người dùng"
       },
@@ -601,7 +647,10 @@
       "auditLog": "Nhật ký kiểm tra",
       "activeSession": "Phiên đang hoạt động",
       "devTest": "Kiểm thử dev",
-      "moderation": "Kiểm duyệt"
+      "moderation": "Kiểm duyệt",
+      "logsDownload": "Xuất nhật ký",
+      "storage": "Lưu trữ",
+      "reports": "Báo cáo"
     },
     "users": {
       "eyebrow": "Quản trị",
@@ -654,7 +703,9 @@
       "promoteAdmin": "Thăng cấp Admin",
       "demoteUser": "Hạ cấp xuống User",
       "promoteModder": "Thăng cấp lên Modder",
+      "promoteModerator": "Thăng làm kiểm duyệt viên",
       "revokeModder": "Thu hồi Modder",
+      "revokeModerator": "Thu hồi quyền kiểm duyệt",
       "forbiddenAction": "Bạn không có quyền thực hiện hành động này.",
       "confirmDelete": "Xóa vĩnh viễn {{email}}? Hành động này không thể hoàn tác.",
       "confirmChangeRole": "Thay đổi vai trò thành {{role}} cho {{email}}?",
@@ -766,23 +817,76 @@
       "typeLesson": "Bài học",
       "typeTopic": "Chủ đề",
       "view": "Xem",
-      "edit": "Chỉnh sửa"
+      "edit": "Chỉnh sửa",
+      "privacyNotice": "Dữ liệu nhạy cảm — quyền truy cập chỉ đọc dành riêng cho người kiểm duyệt. Mọi lượt xem đều được ghi vào nhật ký kiểm toán (GDPR).",
+      "messages": {
+        "tab": "Tin nhắn",
+        "title": "Tin nhắn riêng tư",
+        "lead": "Tin nhắn riêng tư do người dùng này gửi, mới nhất trước.",
+        "loading": "Đang tải tin nhắn…",
+        "loadError": "Không thể tải tin nhắn riêng tư.",
+        "empty": "Người dùng này chưa gửi tin nhắn riêng tư nào.",
+        "typeText": "Văn bản",
+        "typeImage": "Hình ảnh",
+        "imageAlt": "Hình ảnh đính kèm trong tin nhắn riêng tư",
+        "recipient": "Gửi đến {{name}}",
+        "unknownUser": "người dùng đã xóa",
+        "viewInterlocutor": "Xem hồ sơ"
+      },
+      "media": {
+        "tab": "Phương tiện",
+        "title": "Phương tiện đã tải lên",
+        "lead": "Tất cả hình ảnh do người dùng này tải lên (diễn đàn, hướng dẫn, tin nhắn riêng tư, ảnh đại diện).",
+        "loading": "Đang tải phương tiện…",
+        "loadError": "Không thể tải phương tiện.",
+        "empty": "Người dùng này chưa tải lên hình ảnh nào.",
+        "imageAlt": "Hình ảnh do người dùng tải lên",
+        "viewResource": "Xem nguồn",
+        "source": {
+          "forum": "Diễn đàn",
+          "tutorial": "Hướng dẫn",
+          "message": "Tin nhắn riêng tư",
+          "avatar": "Ảnh đại diện"
+        }
+      },
+      "conversations": {
+        "tab": "Cuộc trò chuyện",
+        "title": "Cuộc trò chuyện riêng tư",
+        "lead": "Các cuộc trò chuyện riêng tư của người dùng này. Nhấp vào một cuộc trò chuyện để xem các tin nhắn đã trao đổi.",
+        "loading": "Đang tải cuộc trò chuyện…",
+        "loadError": "Không thể tải các cuộc trò chuyện.",
+        "empty": "Người dùng này không có cuộc trò chuyện riêng tư nào.",
+        "withLabel": "Với {{name}}",
+        "messageCount": "{{count}} tin nhắn",
+        "noMessages": "Không có tin nhắn",
+        "lastMessageAt": "Tin nhắn cuối vào {{date}}",
+        "open": "Mở cuộc trò chuyện",
+        "back": "Quay lại các cuộc trò chuyện",
+        "detailTitle": "Cuộc trò chuyện với {{name}}",
+        "messagesLoading": "Đang tải tin nhắn…",
+        "messagesLoadError": "Không thể tải tin nhắn của cuộc trò chuyện này.",
+        "messagesEmpty": "Không có tin nhắn nào trong cuộc trò chuyện này.",
+        "sentByUser": "Được gửi bởi người dùng đang kiểm tra",
+        "receivedFromOther": "Nhận từ {{name}}",
+        "imageAlt": "Hình ảnh đính kèm tin nhắn riêng tư",
+        "unknownUser": "người dùng đã bị xóa"
+      }
     },
     "userContent": {
-      "tab": "Tin nhắn",
+      "tab": "Câu hỏi",
       "tabDetails": "Chi tiết",
       "tabsAriaLabel": "Các mục chi tiết người dùng",
-      "title": "Tin nhắn",
+      "title": "Câu hỏi và bình luận",
       "lead": "Chủ đề và bình luận do người dùng này đăng, mới nhất trước.",
-      "loading": "Đang tải tin nhắn…",
+      "loading": "Đang tải câu hỏi và bình luận…",
       "loadError": "Không thể tải nội dung của người dùng này.",
-      "empty": "Người dùng này chưa đăng nội dung nào.",
+      "empty": "Người dùng này chưa đăng câu hỏi hay bình luận nào.",
       "typeTopic": "Chủ đề",
       "typeComment": "Bình luận",
       "view": "Xem",
       "delete": "Xóa",
       "confirmDelete": "Xác nhận",
-      "confirmDeletePrompt": "Xóa tin nhắn này?",
+      "confirmDeletePrompt": "Xóa nội dung này?",
       "cancel": "Hủy",
       "deleted": "Đã xóa",
       "deleteError": "Không thể xóa nội dung này.",
@@ -791,6 +895,95 @@
       "paginationAriaLabel": "Phân trang nội dung",
       "previousPage": "Trang trước",
       "nextPage": "Trang sau"
+    },
+    "logsDownload": {
+      "eyebrow": "Bảo trì",
+      "title": "Xuất nhật ký ứng dụng",
+      "lead": "Tải nhật ký hệ thống và nhật ký kiểm tra dưới dạng một tệp lưu trữ ZIP duy nhất, có thể lọc theo khoảng thời gian.",
+      "from": "Từ",
+      "to": "Đến",
+      "hint": "Để trống các ngày để xuất toàn bộ nhật ký hiện có. Lượt tải xuống được ghi lại trong nhật ký kiểm tra.",
+      "downloadButton": "Tải nhật ký",
+      "downloading": "Đang chuẩn bị tệp lưu trữ…",
+      "reset": "Đặt lại",
+      "invalidRange": "Ngày bắt đầu phải trước ngày kết thúc.",
+      "error": "Xuất nhật ký thất bại."
+    },
+    "storage": {
+      "eyebrow": "Bảo trì",
+      "title": "Lưu trữ wwwroot",
+      "summary": "{{files}} tệp",
+      "cached": "kết quả đã lưu vào bộ nhớ đệm",
+      "recalculate": "Tính lại",
+      "recalculating": "Đang tính lại…",
+      "loading": "Đang tính dung lượng lưu trữ…",
+      "loadError": "Không thể tải số liệu thống kê lưu trữ.",
+      "byFolder": "Theo thư mục",
+      "byExtension": "Theo loại tệp",
+      "topFiles": "Tệp lớn nhất",
+      "filesCount": "{{count}} tệp",
+      "noExtension": "(không có phần mở rộng)",
+      "empty": "Không có dữ liệu.",
+      "colFile": "Tệp",
+      "colSize": "Kích thước",
+      "images": {
+        "view": "Xem hình ảnh",
+        "hide": "Ẩn hình ảnh",
+        "title": "Hình ảnh trong {{folder}}",
+        "loading": "Đang tải hình ảnh…",
+        "loadError": "Không thể tải hình ảnh của thư mục này.",
+        "empty": "Không có hình ảnh nào trong thư mục này.",
+        "imageAlt": "Hình ảnh đã lưu trữ",
+        "fullSize": "Mở kích thước đầy đủ",
+        "rangeInfo": "{{from}}–{{to}} trên {{total}}",
+        "pageInfo": "Trang {{page}} / {{total}}",
+        "previousPage": "Trang trước",
+        "nextPage": "Trang sau",
+        "paginationAriaLabel": "Phân trang hình ảnh"
+      }
+    },
+    "reports": {
+      "eyebrow": "Kiểm duyệt",
+      "title": "Báo cáo",
+      "subtitle": "Hàng đợi hợp nhất nội dung bị báo cáo (chủ đề, bình luận, tin nhắn riêng).",
+      "refresh": "Làm mới",
+      "filterType": "Loại",
+      "filterStatus": "Trạng thái",
+      "type": {
+        "all": "Tất cả",
+        "topic": "Chủ đề",
+        "comment": "Bình luận",
+        "message": "Tin nhắn"
+      },
+      "status": {
+        "all": "Tất cả",
+        "open": "Đang mở",
+        "resolved": "Đã xử lý",
+        "rejected": "Đã từ chối"
+      },
+      "reasonLabel": "Lý do",
+      "noExcerpt": "Không có bản xem trước.",
+      "view": "Xem mục tiêu",
+      "resolve": "Giải quyết",
+      "reject": "Từ chối",
+      "resolvedBy": "Xử lý bởi {{name}}",
+      "resolveTitle": "Giải quyết báo cáo",
+      "rejectTitle": "Từ chối báo cáo",
+      "noteLabel": "Ghi chú (tùy chọn)",
+      "notePlaceholder": "Thêm ghi chú xử lý…",
+      "noteHint": "Ghi chú tùy chọn để lưu lại quyết định của bạn.",
+      "resolveSuccess": "Đã giải quyết báo cáo.",
+      "rejectSuccess": "Đã từ chối báo cáo.",
+      "actionError": "Không thể xử lý báo cáo này.",
+      "loadError": "Không thể tải báo cáo.",
+      "loading": "Đang tải báo cáo…",
+      "emptyTitle": "Không có báo cáo",
+      "emptyHint": "Không có gì để xử lý với các bộ lọc này.",
+      "rangeInfo": "Hiển thị {{from}}–{{to}} trên {{total}}",
+      "paginationAriaLabel": "Phân trang",
+      "previousPage": "Trước",
+      "nextPage": "Sau",
+      "pageInfo": "Trang {{page}} trên {{total}}"
     }
   },
   "payment": {
@@ -1029,6 +1222,30 @@
       "errorType": "Unsupported file type. Allowed: PNG, JPG, WEBP, GIF.",
       "errorSize": "Image is too large (max {{max}} MB).",
       "errorUpload": "Upload failed. Please try again."
+    },
+    "ui": {
+      "errorState": {
+        "title": "Ối, một con zombie đã lọt vào",
+        "message": "Tải không thành công. Vui lòng thử lại."
+      },
+      "pagination": {
+        "label": "Phân trang",
+        "previous": "Trang trước",
+        "next": "Trang sau",
+        "page": "Trang {{page}}"
+      },
+      "sunRating": {
+        "label": "Độ khó {{value}}/{{max}}"
+      },
+      "sunPicker": {
+        "label": "Độ khó",
+        "level1": "Người mới",
+        "level2": "Trung cấp",
+        "level3": "Nâng cao"
+      },
+      "progBar": {
+        "label": "Tiến độ {{value}}%"
+      }
     }
   },
   "tutorial": {
@@ -1056,7 +1273,14 @@
       "orderLessonsSaved": "Đã lưu thứ tự bài học.",
       "errorReorder": "Sắp xếp lại thất bại.",
       "blockLibrary": "Block library",
-      "allLanguages": "Tất cả ngôn ngữ"
+      "allLanguages": "Tất cả ngôn ngữ",
+      "kicker": "🌱 Lộ trình học",
+      "fused": "Đã hợp nhất",
+      "addMiniCourse": "Thêm khóa học nhỏ",
+      "resumePosition": "Mô-đun {{module}} · Bài học {{lesson}}",
+      "errorTitle": "Một con zombie đã gặm mất giáo trình",
+      "emptyTitle": "Chưa có bài học nào được gieo",
+      "availableLanguages": "Ngôn ngữ khả dụng"
     },
     "lesson": {
       "breadcrumbRoot": "Hướng dẫn",
@@ -1184,7 +1408,16 @@
         "Alert": "Cảnh báo",
         "Media": "Phương tiện",
         "Lore": "Cốt truyện"
-      }
+      },
+      "heroKicker": "✎ Studio MODDER",
+      "heroEditing": "Đang chỉnh sửa: {{title}}",
+      "heroNew": "Khóa học nhỏ mới",
+      "statusBadgePublished": "Đã đăng",
+      "statusBadgeDraft": "Bản nháp",
+      "livePreview": "👁 Xem trước trực tiếp",
+      "dropTail": "Thả một khối vào đây",
+      "emptyCanvasTitle": "Khung trống",
+      "emptyCanvasMessage": "Chọn một khối từ bảng công cụ để bắt đầu xây dựng khóa học nhỏ này."
     },
     "moduleEditor": {
       "backToCurriculum": "← Quay lại chương trình",
@@ -1353,7 +1586,21 @@
       "chooseLanguage": "Choose a language…",
       "create": "Create draft",
       "createSuccess": "Translation draft created.",
-      "createError": "Could not create the translation."
+      "createError": "Could not create the translation.",
+      "currentLanguageLabel": "Ngôn ngữ của mô-đun này",
+      "groupBadge": "Nhóm bản dịch",
+      "linkedVersions": "Các phiên bản đã liên kết",
+      "noneTitle": "Chưa có phiên bản nào được liên kết",
+      "noneHint": "Tạo bản nháp bằng ngôn ngữ khác để bắt đầu dịch.",
+      "searchLabel": "Liên kết một mô-đun hiện có làm bản dịch",
+      "searchPlaceholder": "Tìm mô-đun theo tiêu đề…",
+      "searching": "Đang tìm…",
+      "noResults": "Không tìm thấy mô-đun nào cho tìm kiếm này.",
+      "linkCandidate": "Liên kết",
+      "viewModule": "Xem mô-đun",
+      "errorAlreadyTranslated": "Đã tồn tại bản dịch bằng ngôn ngữ này.",
+      "errorSameLanguage": "Mục tiêu phải bằng ngôn ngữ khác với mô-đun hiện tại.",
+      "errorNotFound": "Không tìm thấy mô-đun."
     },
     "versions": {
       "openHistory": "History",
@@ -1397,6 +1644,56 @@
       "importAnother": "Import another module",
       "importSuccess": "Module imported successfully.",
       "errorGeneric": "An error occurred during transfer."
+    },
+    "module": {
+      "kicker": "Mô-đun {{order}}",
+      "breadcrumbLabel": "Đường dẫn điều hướng",
+      "breadcrumbRoot": "Hướng dẫn",
+      "status": {
+        "draft": "Bản nháp",
+        "published": "Đã đăng",
+        "archived": "Đã lưu trữ"
+      },
+      "tocTitle": "Trong mô-đun này",
+      "availableIn": "Có sẵn bằng",
+      "sourceLang": "gốc",
+      "noLessons": "Chưa có khóa học nhỏ nào.",
+      "modBar": "Bạn có thể chỉnh sửa mô-đun này",
+      "addLesson": "Thêm khóa học nhỏ",
+      "editModule": "Chỉnh sửa mô-đun",
+      "progressTitle": "Tiến độ mô-đun",
+      "progressBarLabel": "Mức hoàn thành mô-đun",
+      "fusedCount": "Đã hợp nhất {{done}} trong {{total}} khóa học nhỏ",
+      "resumeTitle": "Tiếp tục từ chỗ bạn đã dừng",
+      "startTitle": "Bắt đầu mô-đun",
+      "continue": "Tiếp tục",
+      "start": "Bắt đầu",
+      "review": "Xem lại",
+      "reviewFirst": "Xem lại từ đầu",
+      "allDoneTitle": "Đã hoàn thành mô-đun",
+      "allDoneMessage": "Bạn đã hợp nhất tất cả khóa học nhỏ trong mô-đun này.",
+      "byAuthor": "bởi",
+      "unknownAuthor": "Tác giả không rõ",
+      "lessonCount": "{{count}} khóa học nhỏ",
+      "totalMinutes": "≈ {{count}} phút tổng cộng",
+      "readingMinutes": "{{count}} phút đọc",
+      "maxDifficulty": "đến trình độ nâng cao",
+      "updated": "Cập nhật ngày",
+      "lessonsTitle": "Khóa học nhỏ",
+      "fused": "Đã hợp nhất",
+      "locked": "Đã khóa",
+      "stateLocked": "Khóa học nhỏ đã khóa",
+      "discussTitle": "Có thắc mắc về mô-đun này?",
+      "discussMessage": "Tham gia diễn đàn nào — các modder rất sẵn lòng giúp bạn tiến bộ.",
+      "discussCta": "Mở diễn đàn",
+      "emptyTitle": "Chưa có khóa học nhỏ nào",
+      "emptyMessage": "Mô-đun này chưa có khóa học nhỏ nào được đăng. Hãy quay lại sau.",
+      "notFoundTitle": "Không tìm thấy mô-đun",
+      "notFoundMessage": "Mô-đun này không tồn tại hoặc không khả dụng.",
+      "backToPath": "Quay lại lộ trình",
+      "errorTitle": "Không thể tải mô-đun này",
+      "errorMessage": "Đã xảy ra lỗi. Vui lòng thử lại sau giây lát.",
+      "errorLoad": "Không thể tải mô-đun này."
     }
   },
   "categories": {
@@ -1482,9 +1779,42 @@
       "content_hidden": "Your content was hidden by moderation: {{reason}}",
       "account_frozen": "Your account has been frozen: {{reason}}",
       "account_unfrozen": "Your account has been unfrozen"
+    },
+    "kicker": "🔔 Hoạt động",
+    "lead": "Phản hồi, biểu cảm, nhắc tên và kiểm duyệt khắp bãi cỏ — tất cả ở một nơi.",
+    "markRead": "Đánh dấu đã đọc",
+    "delete": "Xóa",
+    "filters": {
+      "label": "Lọc thông báo",
+      "all": "Tất cả",
+      "unread": "Chưa đọc",
+      "mentions": "Nhắc tên",
+      "replies": "Phản hồi",
+      "reactions": "Biểu cảm",
+      "messages": "Tin nhắn",
+      "moderation": "Kiểm duyệt",
+      "announcements": "Thông báo chung"
+    },
+    "groups": {
+      "today": "Hôm nay",
+      "yesterday": "Hôm qua",
+      "earlier": "Trước đó"
+    },
+    "emptyAll": {
+      "title": "Bạn đã xem hết rồi!",
+      "message": "Hiện chưa có thông báo. Gieo một chủ đề hoặc bày tỏ cảm xúc, bãi cỏ sẽ lại rộn ràng."
+    },
+    "emptyFilter": {
+      "title": "Không có gì với bộ lọc này",
+      "message": "Thử một thẻ khác — hoạt động của bạn đang ẩn ở nơi khác."
+    },
+    "error": {
+      "title": "Không tải được thông báo",
+      "message": "Một con zombie vấp phải dây cáp — hãy thử lại."
     }
   },
   "messaging": {
+    "imagePreviewLabel": "[Hình ảnh]",
     "title": "Messages",
     "conversationsTitle": "Conversations",
     "emptyConversations": "No conversations yet.",
@@ -1498,6 +1828,33 @@
     "messageBtn": "Message",
     "bellAria": "Messages ({{count}} unread)",
     "errorSend": "Unable to send your message.",
-    "errorOpen": "Unable to open the conversation."
+    "errorOpen": "Unable to open the conversation.",
+    "attachImage": "Đính kèm ảnh",
+    "openImage": "Mở ảnh",
+    "imageAlt": "Ảnh đã chia sẻ",
+    "imageUploading": "Đang tải ảnh lên…",
+    "imageSendError": "Không thể gửi ảnh.",
+    "imageInvalidType": "Định dạng ảnh không được hỗ trợ (chỉ PNG, JPG, WebP hoặc GIF).",
+    "imageTooLarge": "Ảnh quá lớn (tối đa 10 MB).",
+    "searchPlaceholder": "Tìm cuộc trò chuyện…",
+    "searchClear": "Xóa tìm kiếm",
+    "searchNoResult": "Không có cuộc trò chuyện nào khớp với “{{query}}”.",
+    "online": "Trực tuyến",
+    "onlineNow": "● Đang trực tuyến",
+    "offline": "Ngoại tuyến",
+    "youPrefix": "Bạn:",
+    "dayToday": "Hôm nay",
+    "dayYesterday": "Hôm qua",
+    "viewProfile": "Xem hồ sơ",
+    "lastSeen": "Hoạt động {{time}}",
+    "lastSeenJustNow": "vừa xong",
+    "lastSeenMinutes": "{{n}} phút trước",
+    "lastSeenHours": "{{n}} giờ trước",
+    "lastSeenDays": "{{n}} ngày trước",
+    "report": "Báo cáo",
+    "reportTitle": "Báo cáo tin nhắn này",
+    "reportMessage": "Cho chúng tôi biết lý do báo cáo. Đội ngũ kiểm duyệt sẽ xem xét.",
+    "reportSuccess": "Đã báo cáo tin nhắn. Cảm ơn bạn.",
+    "reportError": "Không thể báo cáo tin nhắn này."
   }
 }

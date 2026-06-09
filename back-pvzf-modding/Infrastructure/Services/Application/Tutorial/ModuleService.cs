@@ -335,6 +335,51 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Tutorial
             return await GetModuleTranslations(module.TranslationGroupId, module.Id, includeDrafts);
         }
 
+        public async Task<IReadOnlyList<ModuleTranslationCandidate>> SearchModulesForTranslation(
+            int sourceModuleId, string? language, string? search)
+        {
+            const int MaxResults = 15;
+
+            string? targetLanguage = SupportedLanguages.Canonical(language);
+            if (targetLanguage == null)
+                return Array.Empty<ModuleTranslationCandidate>();
+
+            var source = await _context.Modules
+                .AsNoTracking()
+                .Where(m => m.Id == sourceModuleId)
+                .Select(m => new { m.Language, m.TranslationGroupId })
+                .FirstOrDefaultAsync();
+
+            if (source == null)
+                return Array.Empty<ModuleTranslationCandidate>();
+
+            // On ne peut pas lier deux versions de même langue (cf. LinkTranslation).
+            if (string.Equals(source.Language, targetLanguage, StringComparison.OrdinalIgnoreCase))
+                return Array.Empty<ModuleTranslationCandidate>();
+
+            IQueryable<Module> q = _context.Modules
+                .AsNoTracking()
+                .Where(m => m.Language == targetLanguage && m.Id != sourceModuleId);
+
+            // Exclut le groupe de traduction de la source (déjà reliés) ; si la source n'a pas de
+            // groupe, rien à exclure (les modules sans groupe restent candidats).
+            if (source.TranslationGroupId is { } group)
+                q = q.Where(m => m.TranslationGroupId != group);
+
+            string? term = search?.Trim();
+            if (!string.IsNullOrEmpty(term))
+            {
+                string pattern = $"%{term}%";
+                q = q.Where(m => EF.Functions.ILike(m.Title, pattern));
+            }
+
+            return await q
+                .OrderByDescending(m => m.CreatedAt)
+                .Take(MaxResults)
+                .Select(m => new ModuleTranslationCandidate(m.Id, m.Slug, m.Title, m.Language))
+                .ToListAsync();
+        }
+
         /// <summary>
         /// Autres modules partageant le même groupe de traduction non-null, soi-même exclu.
         /// Par défaut seulement les versions PUBLIÉES ; <paramref name="includeDrafts"/> lève le filtre

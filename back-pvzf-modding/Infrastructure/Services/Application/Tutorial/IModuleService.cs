@@ -47,5 +47,15 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Tutorial
         /// pour un appelant MODDER+/auteur, publiées seulement sinon. Null = module introuvable.
         /// </summary>
         Task<IReadOnlyList<TranslationLink>?> ListTranslations(string slug, int? actorId, string? actorRole);
+
+        /// <summary>
+        /// Modules candidats à lier comme traduction du module <paramref name="sourceModuleId"/> :
+        /// de langue <paramref name="language"/>, HORS du groupe de traduction de la source (et
+        /// distincts d'elle), dont le titre matche <paramref name="search"/> (insensible casse ;
+        /// vide -> N plus récents). Liste allégée bornée. Vide si la source est introuvable ou si
+        /// la langue cible == langue source.
+        /// </summary>
+        Task<IReadOnlyList<ModuleTranslationCandidate>> SearchModulesForTranslation(
+            int sourceModuleId, string? language, string? search);
     }
 }

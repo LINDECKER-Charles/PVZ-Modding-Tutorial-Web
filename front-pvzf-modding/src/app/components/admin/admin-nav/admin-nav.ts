@@ -5,6 +5,7 @@ import {TranslateModule} from '@ngx-translate/core';
 import { siteConfig } from '../../../site.config';
 import { LanguageService } from '../../../services/core/language';
 import { localizeCommands } from '../../../pipes/loc-link.pipe';
+import { AuthService } from '../../../services/request/auth.service';
 
 @Component({
   selector: 'app-admin-nav',
@@ -19,6 +20,10 @@ export class AdminNav {
 
   private readonly router = inject(Router);
   private readonly language = inject(LanguageService);
+  private readonly auth = inject(AuthService);
+
+  /** Les sections purement administratives ne sont visibles que pour ADMIN+. */
+  protected readonly isAdmin = this.auth.isAdminSignal;
 
   public toggleMenu(): void {
     this.isOpen.update((open) => !open);

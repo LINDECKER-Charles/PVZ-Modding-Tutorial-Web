@@ -1,0 +1,44 @@
+<nav class="pager" [attr.aria-label]="'shared.ui.pagination.label' | translate">
+  <button
+    type="button"
+    class="pg-btn pg-edge"
+    [disabled]="!canPrev()"
+    [attr.aria-label]="'shared.ui.pagination.previous' | translate"
+    (click)="prev()"
+  >
+    <span aria-hidden="true">‹</span>
+  </button>
+
+  @for (tok of tokens(); track $index) {
+    @if (tok === null) {
+      <span class="pg-gap" aria-hidden="true">…</span>
+    } @else {
+      <button
+        type="button"
+        class="pg-btn"
+        [class.is-active]="tok === current()"
+        [attr.aria-current]="tok === current() ? 'page' : null"
+        [attr.aria-label]="'shared.ui.pagination.page' | translate: { page: tok }"
+        (click)="go(tok)"
+      >
+        {{ tok }}
+      </button>
+    }
+  }
+
+  <button
+    type="button"
+    class="pg-btn pg-edge"
+    [disabled]="!canNext()"
+    [attr.aria-label]="'shared.ui.pagination.next' | translate"
+    (click)="next()"
+  >
+    <span aria-hidden="true">›</span>
+  </button>
+</nav>
+
+@if (total() > 0) {
+  <p class="pager-info">
+    {{ 'common.showingRange' | translate: { from: rangeFrom(), to: rangeTo(), total: total() } }}
+  </p>
+}

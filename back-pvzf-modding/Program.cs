@@ -136,6 +136,10 @@ builder.Services.AddSignalR();
 builder.Services.AddSingleton<IUserIdProvider, CustomUserIdProvider>();
 // Registre de présence in-memory (single-instance ; backplane Redis en scale-out, follow-up).
 builder.Services.AddSingleton<IPresenceTracker, PresenceTracker>();
+// Présence temps réel (feature 30) : persistance LastSeenAt + diffusion presence_changed.
+// Singleton : crée ses propres scopes DI (DbContext), ne capture pas le scope de connexion.
+builder.Services.AddSingleton<BoilerplateJWT.Infrastructure.Services.Application.Messaging.IPresenceService,
+    BoilerplateJWT.Infrastructure.Services.Application.Messaging.PresenceService>();
 
 builder.Services.AddScoped<INotificationService, NotificationService>();
 builder.Services.AddScoped<IMessagingService, MessagingService>();
@@ -171,6 +175,8 @@ builder.Services.AddScoped<ITopicService, TopicService>();
 builder.Services.AddScoped<ICommentService, CommentService>();
 builder.Services.AddScoped<IReactionService, ReactionService>();
 builder.Services.AddScoped<IVoteService, VoteService>();
+builder.Services.AddScoped<BoilerplateJWT.Infrastructure.Services.Application.Forum.IReportService,
+    BoilerplateJWT.Infrastructure.Services.Application.Forum.ReportService>();
 builder.Services.AddScoped<ICategoryService, CategoryService>();
 
 builder.Services.AddScoped<IModuleService, ModuleService>();
@@ -178,10 +184,17 @@ builder.Services.AddScoped<IModuleTransferService, ModuleTransferService>();
 builder.Services.AddScoped<ILessonService, LessonService>();
 builder.Services.AddScoped<IProgressService, ProgressService>();
 builder.Services.AddScoped<IAdminContentService, AdminContentService>();
+builder.Services.AddScoped<IAdminModerationService, AdminModerationService>();
 builder.Services.AddScoped<BoilerplateJWT.Infrastructure.Services.Application.Moderation.IModerationService,
     BoilerplateJWT.Infrastructure.Services.Application.Moderation.ModerationService>();
 
 builder.Services.AddScoped<ISearchService, SearchService>();
+
+// Admin maintenance (features 17/19) : services sans état, mémoïsés / lecture config.
+builder.Services.AddSingleton<BoilerplateJWT.Infrastructure.Services.Application.Admin.Storage.IStorageStatsService,
+    BoilerplateJWT.Infrastructure.Services.Application.Admin.Storage.StorageStatsService>();
+builder.Services.AddSingleton<BoilerplateJWT.Infrastructure.Services.Application.Admin.Logs.ILogArchiveService,
+    BoilerplateJWT.Infrastructure.Services.Application.Admin.Logs.LogArchiveService>();
 
 // i18n : résolveur sans état (cf. spec i18n-system §3) + RequestLocalization.
 builder.Services.AddSingleton<ILanguageResolver, LanguageResolver>();
@@ -234,13 +247,17 @@ app.Use(async (context, next) =>
     await next();
 });
 
-// Médias publics embarqués dans le markdown (forum + tutoriels) : servis en statique,
-// directement consommables dans un <img src>. Scope STRICT aux sous-dossiers concernés
-// pour NE PAS exposer les autres uploads (avatars, médias privés) qui restent gatés par
-// leurs endpoints contrôleurs dédiés (cf. UserController).
+// Médias publics servis en statique, directement consommables dans un <img src>.
+// Scope STRICT aux sous-dossiers concernés :
+//   - forum-media / lesson-media : médias embarqués dans le markdown public.
+//   - profile-pictures : avatars, déjà publics (exposés à tout visiteur via
+//     GET /api/user/public/{slug}/pdp) ; nécessaires aux previews admin (storage)
+//     et à l'affichage des médias utilisateur.
+// Les médias privés (uploads/messages) restent NON exposés : accès gaté par leur
+// endpoint contrôleur dédié (cf. MessagingController).
 var webRoot = app.Environment.WebRootPath
     ?? Path.Combine(app.Environment.ContentRootPath, "wwwroot");
-foreach (var mediaFolder in new[] { "forum-media", "lesson-media" })
+foreach (var mediaFolder in new[] { "forum-media", "lesson-media", "profile-pictures" })
 {
     var mediaPath = Path.Combine(webRoot, "uploads", mediaFolder);
     Directory.CreateDirectory(mediaPath);

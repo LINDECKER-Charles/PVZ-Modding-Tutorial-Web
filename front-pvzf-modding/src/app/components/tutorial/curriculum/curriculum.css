@@ -1,7 +1,27 @@
+/* ============================================================
+   TUTORIAL — Curriculum (hub) · PvZ Fusion almanac look
+   Dark-mode-safe:
+     - READING surfaces / text / borders / dividers -> theme-aware
+       tokens (--surface-card/-sunk, --ink*, --border-strong,
+       --divider, --shadow-sm/md).
+     - SCENIC chrome (wood module headers, sun number circle, state
+       icon fills, big % display, progbar) keeps fixed daylight via
+       raw --grad-wood / --grad-sun / --sun* / --silver* / --gold-* /
+       --cream / --outline by design (brand identity).
+   Foundation reused as-is (global): argor stepper nodes + connectors,
+   cbadge, side-panel + sp-head + side-body, app-prog-bar (.progbar),
+   app-page-head, app-sun-rating, app-empty-state, app-skeleton.
+============================================================ */
+
 .curriculum {
-  max-width: 1100px;
+  display: block;
+}
+
+/* PageHead is full-bleed; the body keeps the readable column. */
+.curriculum-body {
+  max-width: 1180px;
   margin: 0 auto;
-  padding: 2rem 1.25rem 4rem;
+  padding: var(--space-7) var(--gutter) var(--space-8);
 }
 
 .sr-only {
@@ -16,173 +36,113 @@
   border: 0;
 }
 
-/* ===================== Progression : carte héros ===================== */
+/* ===================== Progress hero card ===================== */
 .prog-hero {
-  border: 1px solid var(--border, #e5e7eb);
-  border-radius: var(--radius-lg, 0.9rem);
-  background: var(--surface-card, #fff);
-  padding: 1.25rem 1.4rem;
-  margin-bottom: 1rem;
+  position: relative;
+  overflow: hidden;
   display: flex;
   flex-direction: column;
-  gap: 0.85rem;
+  gap: var(--space-3);
+  padding: var(--space-5) var(--space-6);
+  margin-bottom: var(--space-4);
+  background: var(--surface-card);
+  border: 3px solid var(--border-strong);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-md);
+}
+
+/* SCENIC achievement sticker, top-right corner */
+.prog-hero-sticker {
+  position: absolute;
+  top: -6px;
+  right: var(--space-5);
+  width: 72px;
+  height: auto;
+  filter: drop-shadow(0 6px 6px rgba(43, 33, 23, 0.28));
+  animation: cur-bob 3s ease-in-out infinite;
+  pointer-events: none;
 }
 
 .prog-hero-complete {
-  border-color: var(--gold-fusion, #e8a317);
-  box-shadow: 0 0 0 2px var(--accent-soft, rgba(253, 184, 39, 0.2));
+  border-color: var(--gold-fusion);
+  box-shadow: var(--shadow-md), 0 0 0 3px var(--sun-glow);
 }
 
 .prog-hero-main {
   display: flex;
   flex-direction: column;
-  gap: 0.75rem;
+  gap: var(--space-3);
+}
+
+.prog-eyebrow {
+  font-family: var(--font-head);
+  font-weight: 700;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--ink-muted);
 }
 
 .prog-summary {
   display: flex;
   align-items: baseline;
-  gap: 0.6rem;
+  gap: var(--space-3);
+  flex-wrap: wrap;
 }
 
+/* SCENIC: big % display in cartoon display font with gold stroke. */
 .prog-percent {
-  font-size: 1.6rem;
-  font-weight: 800;
+  font-family: var(--font-display);
+  font-size: 56px;
+  line-height: 0.9;
+  color: var(--gold-fusion);
+  -webkit-text-stroke: 2.5px var(--outline);
+  paint-order: stroke fill;
   font-variant-numeric: tabular-nums;
-  color: var(--accent, #16a34a);
-}
-
-.prog-hero-complete .prog-percent {
-  color: var(--gold-fusion, #e8a317);
 }
 
 .prog-counter {
-  color: var(--ink-muted, #6b7280);
-  font-size: 0.9rem;
+  font-family: var(--font-head);
+  font-weight: 600;
+  font-size: 14px;
+  color: var(--ink-muted);
 }
 
-.prog-bar {
-  position: relative;
-  height: 12px;
-  border-radius: var(--radius-pill, 999px);
-  background: var(--surface-sunk, rgba(0, 0, 0, 0.08));
-  overflow: hidden;
-}
-
-.prog-bar-fill {
+.prog-hero app-prog-bar {
   display: block;
-  height: 100%;
-  border-radius: inherit;
-  background: var(--accent-strong, #4a8b2c);
-  transition: width var(--duration-base, 250ms) var(--ease-out, ease);
 }
 
-.prog-hero-complete .prog-bar-fill {
-  background: var(--grad-fusion, var(--gold-fusion, #e8a317));
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .prog-bar-fill { transition: none; }
-}
-
-/* Stepper Setup -> Build -> Ship */
+/* Stepper Setup -> Build -> Ship built on the argor foundation.
+   The argor node and connector classes supply the scenic fills and
+   relief; we only reset the list defaults and size the labels here. */
 .prog-stepper {
   list-style: none;
   margin: 0;
   padding: 0;
-  display: flex;
-  gap: 0.4rem;
+  margin-top: var(--space-1);
 }
 
-.prog-stage {
-  position: relative;
-  flex: 1 1 0;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0.35rem;
-  text-align: center;
+.prog-stage .prog-stage-label {
+  font-family: var(--font-head);
+  font-weight: 700;
+  font-size: 13px;
 }
 
-.prog-stage-dot {
-  width: 28px;
-  height: 28px;
-  display: grid;
-  place-items: center;
-  border-radius: 50%;
-  border: 2px solid var(--silver-deep, #8a929c);
-  background: var(--surface-card, #fff);
-  color: var(--silver-deep, #8a929c);
-  z-index: 1;
-}
-
-.prog-stage.is-reached .prog-stage-dot {
-  border-color: var(--accent-strong, #4a8b2c);
-  background: var(--accent-strong, #4a8b2c);
-}
-
-.prog-stage.is-reached.is-gold .prog-stage-dot {
-  border-color: var(--gold-fusion, #e8a317);
-  background: var(--gold-fusion, #e8a317);
-}
-
-.prog-stage-label {
-  font-size: 0.78rem;
-  font-weight: 600;
-  color: var(--ink-muted, #6b7280);
-}
-
-.prog-stage.is-reached .prog-stage-label {
-  color: var(--ink-strong, inherit);
-}
-
-/* Trait reliant les pastilles */
-.prog-stage:not(:last-child)::after {
-  content: "";
-  position: absolute;
-  top: 14px;
-  left: 50%;
-  width: 100%;
-  height: 2px;
-  background: var(--silver, #c7cdd4);
-  z-index: 0;
-}
-
-.prog-stage.is-reached:not(:last-child)::after {
-  background: var(--accent-strong, #4a8b2c);
-}
-
-.prog-stage.is-reached.is-gold:not(:last-child)::after {
-  background: var(--gold-fusion, #e8a317);
-}
-
-.prog-complete-note,
-.prog-anon-note {
-  margin: 0;
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  font-size: 0.9rem;
-  font-weight: 600;
-  color: var(--gold-fusion, #b5710f);
-}
-
-.prog-anon-note { color: var(--ink-muted, #6b7280); font-weight: 500; }
-.prog-anon-note a { color: var(--accent, #16a34a); }
-
-/* ===================== Carte reprise ===================== */
+/* ===================== Resume card ===================== */
 .resume-card {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 1rem;
+  gap: var(--space-4);
   flex-wrap: wrap;
-  border: 1px solid var(--accent-soft, rgba(74, 139, 44, 0.3));
-  border-left: 4px solid var(--accent-strong, #4a8b2c);
-  border-radius: var(--radius-md, 0.7rem);
-  background: var(--surface-sunk, rgba(0, 0, 0, 0.03));
-  padding: 0.9rem 1.2rem;
-  margin-bottom: 1.75rem;
+  padding: var(--space-4) var(--space-5);
+  margin-bottom: var(--space-6);
+  background: var(--surface-card);
+  border: 3px solid var(--border-strong);
+  /* SCENIC leaf accent rail */
+  border-left: 6px solid var(--leaf);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-sm);
 }
 
 .resume-text {
@@ -195,12 +155,13 @@
 .resume-kicker {
   display: inline-flex;
   align-items: center;
-  gap: 0.35rem;
-  font-size: 0.75rem;
+  gap: 0.4rem;
+  font-family: var(--font-head);
+  font-size: 12px;
   font-weight: 700;
   text-transform: uppercase;
-  letter-spacing: 0.04em;
-  color: var(--accent-strong, #4a8b2c);
+  letter-spacing: 0.05em;
+  color: var(--accent);
 }
 
 .resume-kicker img {
@@ -210,52 +171,124 @@
 }
 
 .resume-title {
+  font-family: var(--font-head);
   font-weight: 700;
-  font-size: 1.05rem;
+  font-size: 19px;
+  color: var(--ink-strong);
+}
+
+.resume-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  flex-wrap: wrap;
+  margin-top: 0.3rem;
+  font-size: 13px;
+  color: var(--ink-muted);
+}
+
+.resume-meta-sep {
+  color: var(--ink-subtle);
+}
+
+.resume-meta-suns {
+  display: inline-flex;
+  align-items: center;
 }
 
 .resume-actions {
   display: flex;
-  gap: 0.5rem;
+  gap: var(--space-2);
   flex-wrap: wrap;
 }
 
-.resume-skip { color: var(--ink-muted, #6b7280); }
-
-/* ===================== Layout : sommaire + liste ===================== */
-.curriculum-layout {
-  display: grid;
-  grid-template-columns: 260px minmax(0, 1fr);
-  gap: 1.75rem;
-  align-items: start;
+/* ===================== Toolbar / filters ===================== */
+.curriculum-head-actions {
+  display: flex;
+  gap: 0.6rem;
+  flex-wrap: wrap;
 }
 
-.curriculum-toc {
-  position: sticky;
-  top: 1rem;
-}
-
-.toc-toggle {
-  display: none;
-  width: 100%;
+.curriculum-toolbar {
+  display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 0.5rem;
-  padding: 0.7rem 0.9rem;
-  min-height: 44px;
-  border: 1px solid var(--border, #d1d5db);
-  border-radius: var(--radius-sm, 0.6rem);
-  background: var(--surface-card, #fff);
-  color: inherit;
+  gap: var(--space-4);
+  flex-wrap: wrap;
+  padding: var(--space-3) var(--space-4);
+  margin-bottom: var(--space-6);
+  background: var(--surface-card);
+  border: 3px solid var(--border-strong);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  font-family: var(--font-head);
   font-weight: 700;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--ink-muted);
+}
+
+.field select {
+  padding: 0.5rem 0.8rem;
+  font-family: var(--font-head);
+  font-weight: 700;
+  font-size: 13px;
+  text-transform: none;
+  letter-spacing: 0;
+  color: var(--ink-strong);
+  background: var(--surface-card);
+  border: 2.5px solid var(--border-strong);
+  border-radius: var(--radius-pill);
+  box-shadow: var(--shadow-xs);
   cursor: pointer;
 }
 
-.toc-nav {
-  border: 1px solid var(--border, #e5e7eb);
-  border-radius: var(--radius-md, 0.7rem);
-  background: var(--surface-card, #fff);
-  padding: 0.85rem;
+.curriculum-drafts-check {
+  font-family: var(--font-head);
+  font-weight: 700;
+  font-size: 13px;
+}
+
+.reorder-toggle {
+  margin-left: auto;
+}
+
+/* ===================== Layout: TOC + module list ===================== */
+.curriculum-layout {
+  display: grid;
+  grid-template-columns: 280px minmax(0, 1fr);
+  gap: var(--space-6);
+  align-items: start;
+}
+
+/* The aside reuses .side-panel (global): scenic wood head + theme
+   surface body. Sticky on desktop. */
+.curriculum-toc {
+  position: sticky;
+  top: var(--space-4);
+}
+
+/* Panel header doubles as the mobile toggle. On desktop it is a static
+   wood sign; on mobile it becomes the collapse control. */
+.toc-toggle {
+  width: 100%;
+  justify-content: flex-start;
+  /* .sp-head provides the scenic wood gradient + cream text */
+  border: none;
+  cursor: default;
+  font-family: var(--font-head);
+}
+
+.toc-toggle .toc-chevron {
+  display: none;
+  margin-left: auto;
+  color: var(--cream);
 }
 
 .toc-list,
@@ -266,9 +299,9 @@
 }
 
 .toc-module + .toc-module {
-  margin-top: 0.85rem;
-  padding-top: 0.85rem;
-  border-top: 1px dashed var(--border, #e5e7eb);
+  margin-top: var(--space-3);
+  padding-top: var(--space-3);
+  border-top: 1px dashed var(--divider);
 }
 
 .toc-module-name {
@@ -276,248 +309,235 @@
   align-items: center;
   justify-content: space-between;
   gap: 0.5rem;
+  font-family: var(--font-head);
   font-weight: 700;
-  font-size: 0.9rem;
+  font-size: 14px;
+  color: var(--ink-strong);
+  padding: 0.2rem 0.3rem;
 }
 
 .toc-module-count {
-  font-size: 0.75rem;
+  font-size: 11px;
   font-variant-numeric: tabular-nums;
-  color: var(--ink-muted, #9ca3af);
+  color: var(--ink-muted);
 }
 
 .toc-lessons {
-  margin-top: 0.4rem;
+  margin-top: 0.3rem;
   display: flex;
   flex-direction: column;
 }
 
 .toc-lesson-link {
   display: block;
-  padding: 0.3rem 0.4rem;
-  border-radius: 0.4rem;
-  font-size: 0.85rem;
+  padding: 0.35rem 0.5rem;
+  border-radius: var(--radius-xs);
+  font-size: 13.5px;
+  font-weight: 600;
   text-decoration: none;
-  color: var(--ink-muted, #6b7280);
+  color: var(--ink-muted);
+  transition: background-color var(--duration-fast) var(--ease-out);
 }
 
-.toc-lesson-link:hover { background: var(--surface-sunk, rgba(0, 0, 0, 0.04)); }
-.toc-state-done { color: var(--accent-strong, #4a8b2c); }
-.toc-state-current { color: var(--ink-strong, inherit); font-weight: 700; }
-.toc-state-locked { color: var(--silver-deep, #9ca3af); }
-
-/* ===================== Lignes de mini-cours : états ===================== */
-.lesson-row {
-  gap: 0.6rem;
+.toc-lesson-link:hover {
+  background: var(--surface-sunk);
+  color: var(--ink-strong);
 }
 
-.lesson-state-icon {
-  flex: 0 0 auto;
-  width: 20px;
-  display: grid;
-  place-items: center;
-}
+.toc-state-done { color: var(--accent); }
+.toc-state-current { color: var(--ink-strong); font-weight: 700; }
+.toc-state-locked { color: var(--ink-subtle); }
 
-.lesson-current-mark { display: block; width: 16px; height: 16px; }
-
-.lesson-dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--silver, #c7cdd4);
-}
-
-.lesson-row.lesson-state-current {
-  background: var(--accent-soft, rgba(74, 139, 44, 0.12));
-  border-left: 3px solid var(--accent-strong, #4a8b2c);
-  padding-left: 0.2rem;
-}
-
-.lesson-row.lesson-state-done .lesson-title { color: var(--ink-muted, #6b7280); }
-
-.lesson-link-locked {
-  cursor: not-allowed;
-  color: var(--silver-deep, #9ca3af);
-}
-
-.lesson-link-locked .lesson-title { color: var(--silver-deep, #9ca3af); }
-
-/* ===================== Badges de complétion (module) ===================== */
-.module-side {
-  display: flex;
-  align-items: flex-start;
-  gap: 0.75rem;
-  flex-wrap: wrap;
-}
-
-.module-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
-  padding: 0.25rem 0.6rem;
-  border-radius: var(--radius-pill, 999px);
-  font-size: 0.8rem;
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-  background: var(--surface-sunk, rgba(0, 0, 0, 0.05));
-  color: var(--ink-muted, #6b7280);
-  white-space: nowrap;
-}
-
-.module-badge-done {
-  background: var(--accent-soft, rgba(253, 184, 39, 0.2));
-  color: var(--gold-fusion, #b5710f);
-}
-
-@media (max-width: 1024px) {
-  .curriculum-layout {
-    grid-template-columns: 1fr;
-  }
-  .curriculum-toc { position: static; }
-  .toc-toggle { display: flex; }
-  .toc-nav {
-    display: none;
-    margin-top: 0.5rem;
-  }
-  .toc-nav.is-open { display: block; }
-}
-
-.curriculum-head {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-end;
-  gap: 1rem;
-  flex-wrap: wrap;
-  margin-bottom: 1.5rem;
-}
-
-.curriculum-head-actions {
-  display: flex;
-  gap: 0.6rem;
-  flex-wrap: wrap;
-}
-
-.curriculum-title {
-  margin: 0;
-  font-size: clamp(1.8rem, 3vw, 2.4rem);
-  font-weight: 800;
-}
-
-.curriculum-sub {
-  margin: 0.35rem 0 0;
-  color: var(--text-muted, #6b7280);
-  max-width: 60ch;
-}
-
-.curriculum-toolbar {
-  display: flex;
-  align-items: center;
-  gap: 1.25rem;
-  flex-wrap: wrap;
-  padding: 0.85rem 1rem;
-  border-radius: 0.75rem;
-  background: var(--surface-sunk, rgba(0, 0, 0, 0.04));
-  margin-bottom: 1.75rem;
-}
-
-.field {
-  display: flex;
-  flex-direction: column;
-  gap: 0.25rem;
-  font-size: 0.85rem;
-  color: var(--text-muted, #6b7280);
-}
-
-.field select {
-  padding: 0.4rem 0.6rem;
-  border-radius: 0.5rem;
-  border: 1px solid var(--border, #d1d5db);
-  background: var(--surface-card, #fff);
-  color: inherit;
-}
-
-.curriculum-drafts-check {
-  font-size: 0.9rem;
-}
-
-.curriculum-state {
-  text-align: center;
-  color: var(--text-muted, #6b7280);
-  padding: 2.5rem 0;
-}
-
-.curriculum-error {
-  color: var(--danger, #dc2626);
-}
-
+/* ===================== Module blocks ===================== */
 .module-list {
   list-style: none;
   margin: 0;
   padding: 0;
   display: flex;
   flex-direction: column;
-  gap: 1.25rem;
+  gap: var(--space-6);
 }
 
+/* The card is the wrapper: head (wood) + body (parchment) stacked with
+   a single chunky outline & relief. */
 .module-card {
-  border: 1px solid var(--border, #e5e7eb);
-  border-radius: 0.9rem;
-  background: var(--surface-card, #fff);
-  padding: 1.25rem 1.4rem;
+  border: 3px solid var(--border-strong);
+  border-radius: var(--radius-lg);
+  background: var(--surface-card);
+  box-shadow: var(--shadow-md);
+  overflow: hidden;
 }
 
+.module-card-done {
+  border-color: var(--gold-fusion);
+  box-shadow: var(--shadow-md), 0 0 0 2px var(--sun-glow);
+}
+
+/* SCENIC wood module header (fixed daylight) */
 .module-head {
   display: flex;
-  justify-content: space-between;
   align-items: flex-start;
-  gap: 1rem;
+  justify-content: space-between;
+  gap: var(--space-4);
   flex-wrap: wrap;
+  padding: var(--space-4) var(--space-5);
+  background: var(--grad-wood);
+  border-bottom: 3px solid var(--wood-dark);
+  color: var(--cream);
 }
 
 .module-heading {
   display: flex;
-  gap: 0.85rem;
+  gap: var(--space-3);
   align-items: flex-start;
+  min-width: 0;
 }
 
+/* SCENIC sun number circle (relief) */
 .module-index {
   flex: 0 0 auto;
-  width: 2rem;
-  height: 2rem;
   display: grid;
   place-items: center;
+  width: 44px;
+  height: 44px;
   border-radius: 50%;
-  font-weight: 700;
-  background: var(--accent-soft, rgba(34, 197, 94, 0.15));
-  color: var(--accent, #16a34a);
+  background: var(--grad-sun);
+  border: 3px solid var(--outline);
+  box-shadow: 0 3px 0 var(--sun-deep);
+  font-family: var(--font-display);
+  font-size: 20px;
+  color: var(--ink-base);
+  -webkit-text-stroke: 0.5px var(--outline);
+  paint-order: stroke fill;
 }
 
 .module-name {
   margin: 0;
-  font-size: 1.2rem;
-  font-weight: 700;
   display: flex;
   align-items: center;
   gap: 0.5rem;
   flex-wrap: wrap;
+  font-family: var(--font-head);
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--cream);
+  -webkit-text-stroke: 0.4px var(--outline);
+  paint-order: stroke fill;
+}
+
+.module-name-link {
+  color: var(--cream);
+  text-decoration: none;
+}
+
+.module-name-link:hover,
+.module-name-link:focus-visible {
+  color: var(--sun-core);
 }
 
 .module-summary {
   margin: 0.3rem 0 0;
-  color: var(--text-muted, #6b7280);
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: var(--ink-inverse-muted);
 }
 
-.module-actions {
+/* Available-languages chips on the wood head: keep a translucent
+   parchment chip with cream text so they read on the wood. */
+.module-langs {
+  list-style: none;
+  margin: 0.5rem 0 0;
+  padding: 0;
   display: flex;
-  gap: 0.5rem;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+}
+
+.module-lang {
+  font-family: var(--font-head);
+  font-size: 11px;
+  font-weight: 700;
+  padding: 0.1rem 0.5rem;
+  border-radius: var(--radius-pill);
+  background: rgba(255, 248, 231, 0.16);
+  border: 1.5px solid rgba(255, 248, 231, 0.28);
+  color: var(--cream);
+  white-space: nowrap;
+}
+
+.module-side {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
   flex-wrap: wrap;
 }
 
+/* Module completion badge reuses .cbadge (scenic). */
+.module-badge {
+  font-variant-numeric: tabular-nums;
+  background: rgba(255, 248, 231, 0.2);
+  color: var(--cream);
+  border-color: var(--wood-dark);
+}
+
+.module-badge-fused {
+  background: var(--gold-fusion);
+  color: var(--wood-dark);
+  border-color: var(--outline);
+}
+
+.module-badge-fused-text {
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.module-badge-count {
+  opacity: 0.85;
+}
+
+/* Module action icon-buttons on the wood head (scenic chrome). */
+.module-actions {
+  display: flex;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+}
+
+.icon-btn {
+  display: inline-grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: var(--radius-xs);
+  border: 2.5px solid var(--wood-dark);
+  background: rgba(255, 248, 231, 0.15);
+  color: var(--cream);
+  text-decoration: none;
+  font-family: var(--font-head);
+  font-weight: 700;
+  font-size: 15px;
+  line-height: 1;
+  cursor: pointer;
+  transition:
+    background-color var(--duration-fast) var(--ease-out),
+    transform var(--duration-fast) var(--ease-out);
+}
+
+.icon-btn:hover {
+  background: var(--sun);
+  color: var(--ink-base);
+  border-color: var(--sun-deep);
+  transform: translateY(-1px);
+}
+
+.icon-btn-add {
+  font-weight: 800;
+}
+
+/* ===================== Lesson rows ===================== */
 .lesson-list {
   list-style: none;
-  margin: 1rem 0 0;
-  padding: 0.75rem 0 0;
-  border-top: 1px dashed var(--border, #e5e7eb);
+  margin: 0;
+  padding: 0;
   display: flex;
   flex-direction: column;
 }
@@ -525,132 +545,218 @@
 .lesson-row {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  padding: 0.5rem 0.4rem;
-  border-radius: 0.5rem;
+  gap: var(--space-3);
+  padding: 0.8rem var(--space-5);
+  border-bottom: 2px solid var(--divider);
+  transition: background-color var(--duration-fast) var(--ease-out);
+}
+
+.lesson-row:last-child {
+  border-bottom: none;
 }
 
 .lesson-row:hover {
-  background: var(--surface-sunk, rgba(0, 0, 0, 0.03));
+  background: var(--surface-sunk);
+}
+
+/* Current lesson: scenic leaf left-accent. */
+.lesson-row.lesson-state-current {
+  background: var(--accent-soft);
+  box-shadow: inset 4px 0 0 var(--leaf);
+}
+
+/* Locked lesson: reduced opacity, no hover lift. */
+.lesson-row.lesson-state-locked {
+  opacity: 0.62;
+}
+
+.lesson-row.lesson-state-locked:hover {
+  background: transparent;
+}
+
+.lesson-row.lesson-state-done .lesson-title {
+  color: var(--ink-muted);
+}
+
+/* SCENIC 34px state icon disc (fixed daylight fills). */
+.lesson-state-icon.lr-state {
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 2.5px solid var(--outline);
+  box-shadow: 0 2px 0 rgba(43, 33, 23, 0.25);
+  overflow: hidden;
+}
+
+.lesson-state-icon.lr-state img {
+  width: 18px;
+  height: 18px;
+  object-fit: contain;
+}
+
+.lr-state-done { background: var(--gold-fusion); }
+.lr-state-current { background: var(--leaf-bright); }
+.lr-state-locked { background: var(--silver); }
+.lr-state-available { background: var(--sun-glow); }
+
+.lesson-current-mark { display: block; }
+
+.lesson-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--leaf);
 }
 
 .lesson-link {
   display: flex;
   align-items: baseline;
   gap: 0.6rem;
+  min-width: 0;
   text-decoration: none;
   color: inherit;
-  min-width: 0;
 }
 
 .lesson-num {
+  font-family: var(--font-head);
+  font-weight: 700;
   font-variant-numeric: tabular-nums;
-  color: var(--text-muted, #9ca3af);
-  font-size: 0.85rem;
+  font-size: 13px;
+  color: var(--ink-subtle);
 }
 
 .lesson-title {
-  font-weight: 500;
+  font-family: var(--font-head);
+  font-weight: 700;
+  font-size: 16px;
+  color: var(--ink-strong);
 }
 
 .lesson-link:hover .lesson-title {
   text-decoration: underline;
 }
 
+.lesson-link-locked {
+  cursor: not-allowed;
+}
+
+.lesson-link-locked .lesson-title,
+.lesson-link-locked .lesson-num {
+  color: var(--ink-muted);
+}
+
 .lesson-meta {
   display: inline-flex;
   align-items: center;
-  gap: 0.5rem;
+  gap: 0.55rem;
   flex: 0 0 auto;
-}
-
-.lesson-time {
-  font-size: 0.8rem;
-  color: var(--text-muted, #9ca3af);
-}
-
-.lesson-difficulty {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.1rem;
-}
-
-.lesson-difficulty .difficulty-sun {
-  width: 13px;
-  height: 13px;
-  display: block;
-}
-
-.lesson-difficulty .difficulty-sun.is-off {
-  opacity: 0.28;
-  filter: grayscale(0.6);
-}
-
-.lesson-empty {
-  margin: 0.85rem 0 0;
-  font-size: 0.9rem;
-  color: var(--text-muted, #9ca3af);
-  font-style: italic;
-}
-
-.badge {
-  font-size: 0.7rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.03em;
-  padding: 0.1rem 0.45rem;
-  border-radius: 0.4rem;
-}
-
-.badge-draft {
-  background: var(--warning-soft, rgba(234, 179, 8, 0.18));
-  color: var(--warning, #b45309);
-}
-
-.btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
-  padding: 0.45rem 0.85rem;
-  border-radius: 0.55rem;
-  font-size: 0.85rem;
-  font-weight: 600;
-  text-decoration: none;
-  cursor: pointer;
-  border: 1px solid transparent;
-}
-
-.btn-primary {
-  background: var(--accent, #16a34a);
-  color: #fff;
-}
-
-.btn-ghost {
-  background: transparent;
-  border-color: var(--border, #d1d5db);
-  color: inherit;
-}
-
-.btn-ghost:hover {
-  background: var(--surface-sunk, rgba(0, 0, 0, 0.05));
-}
-
-.reorder-toggle {
   margin-left: auto;
 }
 
-/* --- Drag-and-drop (réorganisation MODDER+) --- */
+.lesson-time {
+  font-size: 12.5px;
+  color: var(--ink-muted);
+}
+
+.lesson-cost {
+  display: inline-flex;
+  align-items: center;
+}
+
+/* Fused badge on done lessons: scenic gold ink (fixed daylight). */
+.lesson-fused {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-family: var(--font-head);
+  font-weight: 700;
+  font-size: 12px;
+  color: var(--gold-fusion);
+  white-space: nowrap;
+}
+
+.lesson-empty {
+  margin: 0;
+  padding: var(--space-4) var(--space-5);
+  font-size: 13.5px;
+  font-style: italic;
+  color: var(--ink-muted);
+}
+
+/* Inline "+ add a mini-course" (MODDER). */
+.lesson-add {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.7rem var(--space-5);
+  text-decoration: none;
+  color: var(--accent);
+  font-family: var(--font-head);
+  font-weight: 700;
+  font-size: 14px;
+  background: repeating-linear-gradient(
+    45deg,
+    rgba(126, 217, 87, 0.07) 0 12px,
+    transparent 12px 24px
+  );
+  border-top: 2px dashed var(--divider);
+  transition: background-color var(--duration-fast) var(--ease-out);
+}
+
+.lesson-add:hover {
+  background: var(--accent-soft);
+}
+
+.lesson-add-ic {
+  display: inline-grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--sun-glow);
+  border: 2.5px solid var(--outline);
+  color: var(--leaf-deep);
+  font-weight: 800;
+  font-size: 18px;
+  line-height: 1;
+}
+
+/* ===================== Translation switcher slot ===================== */
+.module-head app-translation-switcher {
+  display: block;
+  margin-top: 0.4rem;
+}
+
+/* ===================== Skeleton scaffolding ===================== */
+.curriculum-skeleton-main {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+.curriculum-toc-skeleton .toc-nav {
+  padding: var(--space-4);
+}
+
+/* ===================== Drag & drop (MODDER reorder) ===================== */
 .drag-handle {
   flex: 0 0 auto;
   align-self: center;
+  padding: 0.2rem 0.4rem;
   cursor: grab;
   border: none;
   background: transparent;
-  color: var(--text-muted, #9ca3af);
+  color: var(--ink-muted);
   font-size: 1.1rem;
   line-height: 1;
-  padding: 0.2rem 0.4rem;
+}
+
+.module-head .drag-handle {
+  color: var(--cream);
 }
 
 .drag-handle:active {
@@ -658,9 +764,9 @@
 }
 
 .cdk-drag-preview {
-  border-radius: 0.7rem;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
-  background: var(--surface-card, #fff);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg);
+  background: var(--surface-card);
 }
 
 .cdk-drag-placeholder {
@@ -674,4 +780,66 @@
 .module-list.cdk-drop-list-dragging .module-card:not(.cdk-drag-placeholder),
 .lesson-list.cdk-drop-list-dragging .lesson-row:not(.cdk-drag-placeholder) {
   transition: transform 200ms cubic-bezier(0, 0, 0.2, 1);
+}
+
+/* ===================== Motion ===================== */
+@keyframes cur-bob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .prog-hero-sticker { animation: none; }
+}
+
+/* ===================== Responsive ===================== */
+@media (max-width: 1024px) {
+  .curriculum-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .curriculum-toc {
+    position: static;
+  }
+
+  /* Header becomes the interactive collapse control. */
+  .toc-toggle {
+    cursor: pointer;
+  }
+
+  .toc-toggle .toc-chevron {
+    display: inline;
+  }
+
+  .toc-nav {
+    display: none;
+  }
+
+  .toc-nav.is-open {
+    display: block;
+  }
+}
+
+@media (max-width: 640px) {
+  .module-head {
+    gap: var(--space-3);
+  }
+
+  .lesson-meta {
+    margin-left: 0;
+    width: 100%;
+    padding-left: calc(34px + var(--space-3));
+  }
+
+  .lesson-row {
+    flex-wrap: wrap;
+  }
+
+  .prog-percent {
+    font-size: 44px;
+  }
+
+  .prog-hero-sticker {
+    width: 56px;
+  }
 }

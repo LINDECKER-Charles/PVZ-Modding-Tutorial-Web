@@ -12,19 +12,21 @@ namespace BoilerplateJWT.API_Layer.Controllers.Forum
     public class CommentController : ControllerBase
     {
         private readonly ICommentService _commentService;
+        private readonly IReportService _reportService;
 
-        public CommentController(ICommentService commentService)
+        public CommentController(ICommentService commentService, IReportService reportService)
         {
             _commentService = commentService;
+            _reportService = reportService;
         }
 
         [HttpGet("/api/topics/{topicId:int}/comments")]
         [RateLimit(120, 1)]
-        public async Task<IActionResult> ListForTopic(int topicId, [FromQuery] int limit = 20, [FromQuery] int offset = 0)
+        public async Task<IActionResult> ListForTopic(int topicId, [FromQuery] int limit = 20, [FromQuery] int offset = 0, [FromQuery] CommentSort sort = CommentSort.Top)
         {
             int? currentUserId = User.GetUserIdOrNull();
             string? viewerRole = Roles.RoleOf(User);
-            PagedResult<CommentDto> comments = await _commentService.ListForTopic(topicId, currentUserId, viewerRole, limit, offset);
+            PagedResult<CommentDto> comments = await _commentService.ListForTopic(topicId, currentUserId, viewerRole, limit, offset, sort);
             return Ok(comments);
         }
 
@@ -61,6 +63,16 @@ namespace BoilerplateJWT.API_Layer.Controllers.Forum
             string? actorRole = Roles.RoleOf(User);
 
             var result = await _commentService.Delete(actorId, actorRole, id);
+            return result.Success ? Ok(result) : BadRequest(result);
+        }
+
+        [HttpPost("/api/comments/{id:int}/report")]
+        [Authorize]
+        [RateLimit(5, 1)]
+        public async Task<IActionResult> Report(int id, [FromBody] ReportRequest req)
+        {
+            ServiceResult result = await _reportService.ReportComment(
+                User.GetUserId(), Roles.RoleOf(User), id, req.Reason);
             return result.Success ? Ok(result) : BadRequest(result);
         }
     }

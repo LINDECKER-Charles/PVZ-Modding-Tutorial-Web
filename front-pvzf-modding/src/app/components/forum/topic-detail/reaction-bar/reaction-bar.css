@@ -5,9 +5,10 @@
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 0.4rem;
+    gap: 0.45rem;
   }
 
+  /* Idle = theme-aware chip with thick outline + sticker shadow. */
   .reaction-chip {
     display: inline-flex;
     align-items: center;
@@ -16,26 +17,29 @@
     /* Cible tactile ≥ 44×44px (charte §12). */
     min-height: 44px;
     min-width: 44px;
-    padding: 0.4rem 0.7rem;
+    padding: 0.4rem 0.75rem;
     border-radius: var(--radius-pill);
-    border: 1px solid var(--border);
-    background: var(--surface-1);
+    border: 2.5px solid var(--border-strong);
+    background: var(--surface-card);
     color: var(--ink);
+    font-family: var(--font-head);
     font-size: 0.9rem;
+    font-weight: 700;
     line-height: 1;
     cursor: pointer;
     transition:
-      transform var(--duration-base) var(--ease-out),
+      transform var(--duration-base) var(--ease-bounce),
       border-color var(--duration-base) var(--ease-out),
       background-color var(--duration-base) var(--ease-out),
       box-shadow var(--duration-base) var(--ease-out);
   }
 
   .reaction-chip:hover:not(:disabled) {
-    transform: translateY(-1px);
-    border-color: var(--accent-strong);
-    background: var(--surface-2);
-    box-shadow: var(--shadow-xs);
+    transform: translateY(-2px) scale(1.03);
+    border-color: var(--sun-deep);
+    background: var(--sun-glow);
+    color: var(--wood-dark);
+    box-shadow: 0 4px 0 var(--wood-tan);
   }
 
   .reaction-chip:focus-visible {
@@ -56,20 +60,19 @@
     opacity: 1;
   }
 
-  /* État actif : ne repose pas sur la seule couleur -> contour épais + halo
+  /* Mine = scenic sun-glow (fixed daylight): contour épais + halo
      (en plus de aria-pressed pour les lecteurs d'écran). */
   .reaction-chip-active {
     border-color: var(--sun-deep);
-    border-width: 2px;
     background: var(--sun-glow);
-    color: var(--ink);
-    box-shadow: 0 0 0 1px var(--sun-deep) inset;
-    font-weight: 700;
+    color: var(--wood-dark);
+    box-shadow: 0 0 0 2px var(--sun-glow), 0 2px 0 var(--sun-deep);
   }
 
   .reaction-chip-active:hover:not(:disabled) {
     border-color: var(--sun-deep);
-    background: var(--sun-glow);
+    background: var(--sun);
+    box-shadow: 0 4px 0 var(--sun-deep);
   }
 
   .reaction-icon {
@@ -85,6 +88,7 @@
   }
 
   .reaction-count {
+    font-family: var(--font-head);
     font-size: 0.82rem;
     font-weight: 700;
     font-variant-numeric: tabular-nums;
@@ -96,5 +100,27 @@
       transition: none;
       transform: none;
     }
+  }
+
+  /* ---- Variante « big » : bloc « React to this post » (topic detail) ----
+     Activée par la classe d'hôte `reaction-bar-big` posée par le parent. */
+  :host(.reaction-bar-big) .reaction-bar {
+    gap: 0.55rem;
+  }
+
+  :host(.reaction-bar-big) .reaction-chip {
+    min-height: 48px;
+    padding: 0.5rem 1rem;
+    border-radius: var(--radius-pill);
+    font-size: 1rem;
+  }
+
+  :host(.reaction-bar-big) .reaction-icon {
+    width: 28px;
+    height: 28px;
+  }
+
+  :host(.reaction-bar-big) .reaction-count {
+    font-size: 0.95rem;
   }
 }

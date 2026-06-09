@@ -2,6 +2,7 @@ import {
   ChangeDetectionStrategy,
   ChangeDetectorRef,
   Component,
+  DestroyRef,
   OnInit,
   computed,
   inject,
@@ -15,7 +16,9 @@ import {
   Validators,
 } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { firstValueFrom } from 'rxjs';
+import { Subject, firstValueFrom } from 'rxjs';
+import { debounceTime, distinctUntilChanged, startWith, switchMap } from 'rxjs/operators';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 
 import { ModuleService } from '../../../services/request/tutorial/module.service';
@@ -27,11 +30,13 @@ import {
   ContentTranslation,
   CreateModuleRequest,
   ModuleDetail,
+  ModuleTranslationCandidate,
   TUTORIAL_LANGUAGES,
   UpdateModuleRequest,
 } from '../../../models/tutorial/tutorial.model';
 import { NATIVE_NAMES, SUPPORTED_LANGUAGES } from '../../../models/i18n/i18n.model';
 import { CheckboxComponent } from '../../shared/checkbox/checkbox.component';
+import { PageHeadComponent } from '../../shared/page-head/page-head';
 import { LocLinkPipe } from '../../../pipes/loc-link.pipe';
 import { LanguageService } from '../../../services/core/language';
 
@@ -42,7 +47,7 @@ const SUMMARY_MAX = 500;
 @Component({
   selector: 'app-tutorial-module-editor',
   standalone: true,
-  imports: [ReactiveFormsModule, RouterLink, TranslateModule, CheckboxComponent,  LocLinkPipe],
+  imports: [ReactiveFormsModule, RouterLink, TranslateModule, CheckboxComponent, PageHeadComponent, LocLinkPipe],
   templateUrl: './module-editor.html',
   styleUrl: './module-editor.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -59,6 +64,7 @@ export class ModuleEditorComponent implements OnInit {
   private readonly toaster = inject(ToastService);
   private readonly cdr = inject(ChangeDetectorRef);
   private readonly translate = inject(TranslateService);
+  private readonly destroyRef = inject(DestroyRef);
 
   public readonly TITLE_MIN = TITLE_MIN;
   public readonly TITLE_MAX = TITLE_MAX;
@@ -79,6 +85,18 @@ export class ModuleEditorComponent implements OnInit {
   protected readonly creatingTranslation = signal<boolean>(false);
   protected readonly linking = signal<boolean>(false);
 
+  /** Erreur inline du panneau traductions (création/lien) — affichée sous le champ concerné. */
+  protected readonly translationError = signal<string>('');
+
+  // ===== FIX-5 : autocomplete de liaison par recherche (jamais de slug saisi) =====
+  /** Langue cible de la recherche de modules candidats à lier. */
+  protected readonly linkSearchLang = signal<string>('');
+  protected readonly linkSearchTerm = signal<string>('');
+  protected readonly linkSearchResults = signal<ModuleTranslationCandidate[]>([]);
+  protected readonly linkSearchLoading = signal<boolean>(false);
+  protected readonly linkSearched = signal<boolean>(false);
+  private readonly linkSearch$ = new Subject<string>();
+
   /** Export du module : état de téléchargement + inclusion des traductions. */
   protected readonly exporting = signal<boolean>(false);
   protected readonly exportWithTranslations = signal<boolean>(false);
@@ -87,12 +105,52 @@ export class ModuleEditorComponent implements OnInit {
 
   private editId: number | null = null;
   private moduleSlug: string | null = null;
-  private moduleLanguage: string | null = null;
+  protected readonly moduleLanguageSig = signal<string | null>(null);
+
+  /** Nom natif de la langue du module courant (rappel dans le panneau traductions). */
+  protected readonly currentLanguageName = computed<string>(() => {
+    const code = this.moduleLanguageSig();
+    return code ? (NATIVE_NAMES[code] ?? code) : '';
+  });
+
+  constructor() {
+    // Recherche de modules candidats à lier : debounce + dernière requête gagnante.
+    this.linkSearch$
+      .pipe(
+        debounceTime(300),
+        distinctUntilChanged(),
+        switchMap((term) => {
+          const lang = this.linkSearchLang();
+          if (this.editId == null || !lang || term.trim().length < 2) {
+            this.linkSearchLoading.set(false);
+            return [];
+          }
+          this.linkSearchLoading.set(true);
+          return this.moduleService.searchModulesForTranslation(this.editId, lang, term);
+        }),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe({
+        next: (results) => {
+          this.linkSearchResults.set(results);
+          this.linkSearchLoading.set(false);
+          this.linkSearched.set(true);
+          this.cdr.markForCheck();
+        },
+        error: () => {
+          this.linkSearchResults.set([]);
+          this.linkSearchLoading.set(false);
+          this.linkSearched.set(true);
+          this.cdr.markForCheck();
+        },
+      });
+  }
 
   /** Langues encore disponibles pour une traduction (supportées, hors langue courante et déjà présentes). */
   protected readonly availableTranslationLanguages = computed<{ code: string; name: string }[]>(() => {
+    const lang = this.moduleLanguageSig();
     const taken = new Set<string>([
-      ...(this.moduleLanguage ? [this.moduleLanguage] : []),
+      ...(lang ? [lang] : []),
       ...this.translations().map((t) => t.language),
     ]);
     return SUPPORTED_LANGUAGES
@@ -119,6 +177,31 @@ export class ModuleEditorComponent implements OnInit {
     return this.form.get('title') as FormControl<string>;
   }
 
+  public get statusCtrl(): FormControl<ContentStatus> {
+    return this.form.get('status') as FormControl<ContentStatus>;
+  }
+
+  private get publishCtrl(): FormControl<boolean> {
+    return this.form.get('publish') as FormControl<boolean>;
+  }
+
+  /** Statut courant réactif (signal-first) pour piloter le badge hero + le segment. */
+  private readonly statusSig = toSignal(
+    this.statusCtrl.valueChanges.pipe(startWith(this.statusCtrl.value)),
+    { initialValue: this.statusCtrl.value },
+  );
+
+  /** Intention de publication (mode création) réactive pour le badge hero. */
+  private readonly publishSig = toSignal(
+    this.publishCtrl.valueChanges.pipe(startWith(this.publishCtrl.value)),
+    { initialValue: this.publishCtrl.value },
+  );
+
+  /** Le module est-il « publié » du point de vue de l'utilisateur (édition) ou le sera-t-il (création) ? */
+  protected readonly isPublished = computed<boolean>(() =>
+    this.isEdit() ? this.statusSig() === 'published' : this.publishSig(),
+  );
+
   async ngOnInit(): Promise<void> {
     const slug = this.route.snapshot.paramMap.get('slug');
     if (!slug) return; // mode création
@@ -141,7 +224,7 @@ export class ModuleEditorComponent implements OnInit {
   private fillForm(module: ModuleDetail): void {
     this.editId = module.id;
     this.moduleSlug = module.slug;
-    this.moduleLanguage = module.language;
+    this.moduleLanguageSig.set(module.language);
     this.translations.set(module.translations ?? []);
     this.form.patchValue({
       title: module.title,
@@ -161,42 +244,73 @@ export class ModuleEditorComponent implements OnInit {
     if (this.editId == null || !lang || this.creatingTranslation()) return;
 
     this.creatingTranslation.set(true);
+    this.translationError.set('');
     try {
+      // Un 400 part dans le catch (pas de branche `res.success` morte ici).
       const res = await firstValueFrom(this.moduleService.createTranslation(this.editId, lang));
-      if (!res.success || !res.data) {
-        this.toaster.error(res.message || this.translate.instant('tutorial.translations.createError'));
+      if (!res.data?.slug) {
+        this.translationError.set(res.message || this.translate.instant('tutorial.translations.createError'));
         return;
       }
       this.toaster.success(this.translate.instant('tutorial.translations.createSuccess'));
       await this.router.navigate(['/', this.language.current(), 'tutorial', 'module', res.data.slug, 'edit']);
     } catch (error: any) {
       console.error(error);
-      this.toaster.error(error?.error?.message ?? this.translate.instant('tutorial.translations.createError'));
+      const message = error?.error?.message ?? this.translate.instant('tutorial.translations.createError');
+      this.translationError.set(message);
+      this.toaster.error(message);
     } finally {
       this.creatingTranslation.set(false);
       this.cdr.markForCheck();
     }
   }
 
-  /** Rattache une traduction existante (par slug) au groupe, puis recharge les frères. */
-  protected async linkTranslation(targetSlug: string): Promise<void> {
-    const slug = targetSlug.trim();
-    if (this.editId == null || !slug || this.linking()) return;
+  // ===== FIX-5 : recherche + liaison par autocomplete (jamais de slug saisi) =====
+
+  /** Sélectionne la langue cible de la recherche puis relance la recherche courante. */
+  protected onLinkSearchLangChange(lang: string): void {
+    this.linkSearchLang.set(lang);
+    this.linkSearchResults.set([]);
+    this.linkSearched.set(false);
+    if (this.linkSearchTerm().trim().length >= 2) {
+      this.linkSearch$.next(this.linkSearchTerm());
+    }
+  }
+
+  /** Met à jour le terme de recherche et déclenche le pipeline (debounce). */
+  protected onLinkSearchTermChange(term: string): void {
+    this.linkSearchTerm.set(term);
+    this.translationError.set('');
+    if (!this.linkSearchLang() || term.trim().length < 2) {
+      this.linkSearchResults.set([]);
+      this.linkSearched.set(false);
+      this.linkSearchLoading.set(false);
+      return;
+    }
+    this.linkSearch$.next(term);
+  }
+
+  /** Rattache un module candidat (choisi dans l'autocomplete) au groupe de traductions. */
+  protected async linkCandidate(candidate: ModuleTranslationCandidate): Promise<void> {
+    if (this.editId == null || this.linking()) return;
 
     this.linking.set(true);
+    this.translationError.set('');
     try {
-      const res = await firstValueFrom(this.moduleService.linkTranslation(this.editId, slug));
-      if (!res.success) {
-        this.toaster.error(res.message || this.translate.instant('tutorial.translations.linkError'));
-        return;
-      }
+      await firstValueFrom(this.moduleService.linkTranslation(this.editId, candidate.slug));
       this.toaster.success(this.translate.instant('tutorial.translations.linkSuccess'));
       if (this.moduleSlug) {
         this.translations.set(await firstValueFrom(this.moduleService.listTranslations(this.moduleSlug)));
       }
+      // Réinitialise la recherche après une liaison réussie.
+      this.linkSearchTerm.set('');
+      this.linkSearchResults.set([]);
+      this.linkSearched.set(false);
     } catch (error: any) {
       console.error(error);
-      this.toaster.error(error?.error?.message ?? this.translate.instant('tutorial.translations.linkError'));
+      const message = error?.error?.message ?? this.translate.instant('tutorial.translations.linkError');
+      this.translationError.set(message);
+      this.toaster.error(message);
     } finally {
       this.linking.set(false);
       this.cdr.markForCheck();
@@ -205,7 +319,7 @@ export class ModuleEditorComponent implements OnInit {
 
   /** Télécharge l'archive zip du module (MODDER+), traductions incluses si coché. */
   protected async exportModule(): Promise<void> {
-    if (this.editId == null || !this.auth.isModderSignal() || this.exporting()) return;
+    if (this.editId == null || !this.auth.isModdeurSignal() || this.exporting()) return;
 
     this.exporting.set(true);
     try {

@@ -116,7 +116,7 @@ export class TopicEditorComponent implements OnInit {
   public readonly imagePanelOpen = signal<boolean>(false);
 
   // En création seulement : le type est éditable et soumis au gating modder.
-  public readonly isModder = computed(() => this.auth.isModderSignal());
+  public readonly isModdeur = computed(() => this.auth.isModdeurSignal());
 
   /** Langues de contenu proposées (backend si dispo, sinon repli statique). */
   public readonly contentLanguageOptions = computed<LanguageDto[]>(() => {
@@ -330,7 +330,7 @@ export class TopicEditorComponent implements OnInit {
 
   public selectType(type: TopicType): void {
     if (this.isEdit()) return;
-    if (type === 'tutorial' && !this.isModder()) return;
+    if (type === 'tutorial' && !this.isModdeur()) return;
     this.type.set(type);
   }
 

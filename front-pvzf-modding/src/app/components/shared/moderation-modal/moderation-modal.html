@@ -24,18 +24,18 @@
           <p class="mod-message">{{ message }}</p>
         }
 
-        @if (requireReason) {
+        @if (requireReason || optionalNote) {
           <label class="mod-field">
-            <span class="mod-label">{{ 'moderation.reasonLabel' | translate }}</span>
+            <span class="mod-label">{{ fieldLabel ?? ('moderation.reasonLabel' | translate) }}</span>
             <textarea
               class="mod-textarea"
               rows="3"
               [value]="reason()"
               [disabled]="pending"
               (input)="onReasonInput($event)"
-              [placeholder]="'moderation.reasonPlaceholder' | translate"
+              [placeholder]="fieldPlaceholder ?? ('moderation.reasonPlaceholder' | translate)"
             ></textarea>
-            @if (reason().trim().length === 0) {
+            @if (requireReason && reason().trim().length === 0) {
               <span class="mod-hint">{{ 'moderation.reasonRequired' | translate }}</span>
             }
           </label>

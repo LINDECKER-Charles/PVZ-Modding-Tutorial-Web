@@ -17,20 +17,30 @@ import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { startWith } from 'rxjs';
 
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
 import { MarkdownService } from '../../../services/forum/markdown.service';
 
 type EditorMode = 'write' | 'preview';
 
 interface ToolbarAction {
   key: string;
-  /** Glyphe court affiché dans le bouton. */
+  /** Glyphe court affiché dans le bouton (repli si pas de `svg`). */
   glyph: string;
+  /** SVG inline sanitizé (prioritaire sur `glyph`) — charte : pas d'émoji. */
+  svg?: SafeHtml;
   /** `aria-label` + `title` explicites. */
   label: string;
   /** Raccourci affiché dans le `title` (ex: « Ctrl+B »). */
   shortcut?: string;
   run: () => void;
 }
+
+/** Icônes SVG de la barre (viewBox 24, currentColor) — pas d'émoji. */
+const TOOLBAR_SVG = {
+  link: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>',
+  image:
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>',
+} as const;
 
 interface DocTemplate {
   key: string;
@@ -63,6 +73,10 @@ export class MarkdownEditorComponent implements OnInit {
   private readonly markdown = inject(MarkdownService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly t = inject(TranslateService);
+  private readonly sanitizer = inject(DomSanitizer);
+
+  private readonly linkSvg = this.sanitizer.bypassSecurityTrustHtml(TOOLBAR_SVG.link);
+  private readonly imageSvg = this.sanitizer.bypassSecurityTrustHtml(TOOLBAR_SVG.image);
 
   @Input({ required: true }) control!: FormControl<string>;
   @Input() maxLength: number | null = null;
@@ -114,8 +128,8 @@ export class MarkdownEditorComponent implements OnInit {
       { key: 'codeblock', glyph: '⌗', label: this.t.instant('shared.markdownEditor.codeBlock'), run: () => this.wrap('```\n', '\n```') },
       { key: 'ul', glyph: '•', label: this.t.instant('shared.markdownEditor.bulletList'), run: () => this.prefixLines(() => '- ') },
       { key: 'ol', glyph: '1.', label: this.t.instant('shared.markdownEditor.numberedList'), run: () => this.prefixLines((i) => `${i + 1}. `) },
-      { key: 'link', glyph: '🔗', label: this.t.instant('shared.markdownEditor.link'), shortcut: 'Ctrl+K', run: () => this.wrap('[', '](url)') },
-      { key: 'image', glyph: '🖼', label: this.t.instant('shared.markdownEditor.image'), run: () => this.wrap('![', '](url)') },
+      { key: 'link', glyph: '', svg: this.linkSvg, label: this.t.instant('shared.markdownEditor.link'), shortcut: 'Ctrl+K', run: () => this.wrap('[', '](url)') },
+      { key: 'image', glyph: '', svg: this.imageSvg, label: this.t.instant('shared.markdownEditor.image'), run: () => this.wrap('![', '](url)') },
     ];
   }
 

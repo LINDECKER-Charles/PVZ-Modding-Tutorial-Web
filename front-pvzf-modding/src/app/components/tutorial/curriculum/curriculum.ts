@@ -35,6 +35,12 @@ import {
 } from '../../../models/i18n/i18n.model';
 import { TranslationSwitcherComponent } from '../../shared/translation-switcher/translation-switcher';
 import { CheckboxComponent } from '../../shared/checkbox/checkbox.component';
+import { PageHeadComponent } from '../../shared/page-head/page-head';
+import { EmptyStateComponent } from '../../shared/empty-state/empty-state';
+import { ProgBarComponent } from '../../shared/prog-bar/prog-bar';
+import { SunRatingComponent } from '../../shared/sun-rating/sun-rating';
+import { SkeletonLinesComponent } from '../../shared/skeleton/skeleton-lines';
+import { SkeletonCardComponent } from '../../shared/skeleton/skeleton-card';
 import { LocLinkPipe } from '../../../pipes/loc-link.pipe';
 
 /** Stade Argent->Or (tiers de progression : Setup / Build / Ship). */
@@ -53,7 +59,20 @@ type LessonState = 'done' | 'current' | 'locked' | 'available';
 @Component({
   selector: 'app-tutorial-curriculum',
   standalone: true,
-  imports: [RouterLink, DragDropModule, TranslateModule, TranslationSwitcherComponent, CheckboxComponent,  LocLinkPipe],
+  imports: [
+    RouterLink,
+    DragDropModule,
+    TranslateModule,
+    TranslationSwitcherComponent,
+    CheckboxComponent,
+    PageHeadComponent,
+    EmptyStateComponent,
+    ProgBarComponent,
+    SunRatingComponent,
+    SkeletonLinesComponent,
+    SkeletonCardComponent,
+    LocLinkPipe,
+  ],
   templateUrl: './curriculum.html',
   styleUrl: './curriculum.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -106,7 +125,7 @@ export class CurriculumComponent implements OnInit {
   /** Sommaire latéral repliable (<1024px). */
   protected readonly tocOpen = signal<boolean>(false);
 
-  protected readonly isModder = computed(() => this.auth.isModderSignal());
+  protected readonly isModdeur = computed(() => this.auth.isModdeurSignal());
   protected readonly isLogged = computed(() => this.auth.isLoggedSignal());
   protected readonly isEmpty = computed(() => !this.loading() && this.modules().length === 0);
 
@@ -155,6 +174,33 @@ export class CurriculumComponent implements OnInit {
   protected readonly resumeLesson = computed<LessonListItem | null>(() => {
     const map = this.progressMap();
     return this.sequence().find((l) => map.get(l.id) !== 'done') ?? null;
+  });
+
+  /**
+   * Méta enrichie du mini-cours de reprise pour la carte « Resume » :
+   * position cursus (module i / leçon j, base 1), durée et difficulté.
+   */
+  protected readonly resumeMeta = computed<{
+    moduleIndex: number;
+    lessonIndex: number;
+    readingMinutes: number | null;
+    difficulty: number | null;
+  } | null>(() => {
+    const target = this.resumeLesson();
+    if (!target) return null;
+    const mods = this.modules();
+    for (let mi = 0; mi < mods.length; mi++) {
+      const li = mods[mi].lessons.findIndex((l) => l.id === target.id);
+      if (li !== -1) {
+        return {
+          moduleIndex: mi + 1,
+          lessonIndex: li + 1,
+          readingMinutes: target.readingMinutes ?? null,
+          difficulty: this.difficultyOf(target),
+        };
+      }
+    }
+    return null;
   });
 
   /** Index du mini-cours « courant » (reprise) dans la séquence, pour le surlignage. */
@@ -213,7 +259,7 @@ export class CurriculumComponent implements OnInit {
     this.loading.set(true);
     this.hasError.set(false);
 
-    const drafts = this.includeDrafts() && this.isModder();
+    const drafts = this.includeDrafts() && this.isModdeur();
     const allLanguages = this.languageFilter() === CurriculumComponent.ALL_LANGUAGES;
 
     try {
@@ -279,13 +325,13 @@ export class CurriculumComponent implements OnInit {
   }
 
   protected async toggleDrafts(checked: boolean): Promise<void> {
-    if (!this.isModder()) return;
+    if (!this.isModdeur()) return;
     this.includeDrafts.set(checked);
     await this.load();
   }
 
   protected toggleReorder(): void {
-    if (!this.isModder()) return;
+    if (!this.isModdeur()) return;
     this.reorderMode.update((v) => !v);
   }
 
@@ -348,12 +394,22 @@ export class CurriculumComponent implements OnInit {
     return item.slug;
   }
 
-  /** Échelle [1,2,3] pour les soleils de difficulté en template. */
-  protected readonly difficultyScale = [1, 2, 3] as const;
-
   /** Difficulté normalisée 1..3 d'un mini-cours ; null si non renseignée. */
   protected difficultyOf(lesson: LessonListItem): number | null {
     const d = lesson.difficulty;
     return d == null ? null : Math.min(3, Math.max(1, d));
+  }
+
+  /**
+   * Libellés des langues disponibles d'un module (drapeaux/codes natifs).
+   * Sert d'indicateur sur la carte module en complément du `TranslationSwitcher`.
+   * Le module lui-même est inclus via sa propre `language`.
+   */
+  protected translationLabels(module: ModuleDetail): string[] {
+    const codes = new Set<string>([module.language]);
+    for (const t of module.translations ?? []) {
+      if (t.language) codes.add(t.language);
+    }
+    return [...codes].map((code) => NATIVE_NAMES[code] ?? code);
   }
 }

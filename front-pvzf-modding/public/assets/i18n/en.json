@@ -11,10 +11,13 @@
     "optional": "Optional",
     "role": {
       "USER": "User",
-      "MODDER": "Modder",
+      "MODDEUR": "Modder",
+      "MODERATEUR": "Moderator",
       "ADMIN": "Admin",
       "SUPER_ADMIN": "Super admin"
-    }
+    },
+    "empty": "Nothing here yet",
+    "showingRange": "Showing {{from}}–{{to}} of {{total}}"
   },
   "nav": {
     "home": "Home",
@@ -119,12 +122,14 @@
     "stats": {
       "comments": "comm.",
       "reactions": "react.",
-      "upvotes": "votes"
+      "upvotes": "votes",
+      "views": "views"
     },
     "empty": {
       "title": "No topic",
       "hint": "No topic matches your filters.",
-      "subtitle": "Nothing here yet. Be the first to plant a topic!"
+      "subtitle": "Nothing here yet. Be the first to plant a topic!",
+      "cta": "Plant the first topic"
     },
     "error": {
       "title": "An error occurred",
@@ -191,7 +196,23 @@
       "unpinned": "Topic unpinned.",
       "lockedSuccess": "Topic locked.",
       "unlocked": "Topic unlocked.",
-      "errorGeneric": "An error occurred."
+      "errorGeneric": "An error occurred.",
+      "breadcrumbLabel": "Breadcrumb",
+      "breadcrumbRoot": "Forum",
+      "viewsLabel": "views",
+      "hiddenVeilHint": "Only moderators can see this topic. Members get a \"not found\" page until it is un-hidden.",
+      "modToolsLabel": "Moderation tools",
+      "save": "Save",
+      "unsave": "Saved",
+      "saved": "Topic saved",
+      "unsaved": "Removed from saved",
+      "report": "Report",
+      "reportTitle": "Report this topic",
+      "reportMessage": "Tell the moderators what's wrong with this topic. Your report is private.",
+      "reportSuccess": "Report sent to the moderators. Thanks for helping.",
+      "reportError": "Could not send your report. Please try again.",
+      "signInHint": "Sign in to save or report this topic.",
+      "reactPrompt": "React to this post"
     },
     "comments": {
       "title": "Comments",
@@ -218,7 +239,18 @@
       "deleteError": "Unable to delete the comment.",
       "acceptAnswerSuccess": "Reply marked as solution.",
       "acceptAnswerError": "Unable to mark the solution.",
-      "emptyBody": "Comment cannot be empty."
+      "emptyBody": "Comment cannot be empty.",
+      "sortLabel": "Sort replies",
+      "sortTop": "Top",
+      "sortNewest": "Newest",
+      "lockedBannerTitle": "This topic is locked",
+      "lockedBannerDesc": "A moderator closed replies. You can still react and save it — existing replies stay visible below.",
+      "kindReminder": "Be kind — every modder started somewhere 🌱",
+      "report": "Report",
+      "reportTitle": "Report this comment",
+      "reportMessage": "Tell us why you are reporting this. Our moderation team will review it.",
+      "reportSuccess": "Comment reported. Thank you.",
+      "reportError": "Unable to report this comment."
     },
     "reactions": {
       "groupLabel": "Reactions",
@@ -237,6 +269,19 @@
       "up": "Upvote",
       "down": "Downvote",
       "score": "Score: {{count}}"
+    },
+    "kicker": "🪧 Community",
+    "locked": "Locked",
+    "hot": "Hot",
+    "clearSearch": "Clear search",
+    "emptyFiltered": {
+      "title": "No topic matches those filters",
+      "subtitle": "Try widening the language, category or search filters."
+    },
+    "emptyDrafts": {
+      "title": "No drafts yet",
+      "subtitle": "Topics you save without publishing land here.",
+      "cta": "Start a topic"
     }
   },
   "categories": {
@@ -370,7 +415,8 @@
       "role": {
         "SUPER_ADMIN": "Super administrator",
         "ADMIN": "Administrator",
-        "MODDER": "Modder",
+        "MODDEUR": "Modder",
+        "MODERATEUR": "Moderator",
         "BANNED": "Banned account",
         "USER": "User"
       },
@@ -609,7 +655,10 @@
       "auditLog": "Audit Log",
       "activeSession": "Active session",
       "devTest": "Dev test",
-      "moderation": "Moderation"
+      "moderation": "Moderation",
+      "logsDownload": "Logs export",
+      "storage": "Storage",
+      "reports": "Reports"
     },
     "users": {
       "eyebrow": "Administration",
@@ -662,7 +711,9 @@
       "promoteAdmin": "Promote to Admin",
       "demoteUser": "Demote to User",
       "promoteModder": "Promote to Modder",
+      "promoteModerator": "Promote to moderator",
       "revokeModder": "Revoke Modder",
+      "revokeModerator": "Revoke moderator",
       "forbiddenAction": "You don't have permission to perform this action.",
       "confirmDelete": "Permanently delete {{email}}? This action cannot be undone.",
       "confirmChangeRole": "Change role to {{role}} for {{email}}?",
@@ -774,23 +825,76 @@
       "typeLesson": "Lesson",
       "typeTopic": "Topic",
       "view": "View",
-      "edit": "Edit"
+      "edit": "Edit",
+      "privacyNotice": "Sensitive data — read-only access reserved for moderators. Every view is recorded in the audit log (GDPR).",
+      "messages": {
+        "tab": "Messages",
+        "title": "Private messages",
+        "lead": "Private messages sent by this user, most recent first.",
+        "loading": "Loading messages…",
+        "loadError": "Unable to load the private messages.",
+        "empty": "This user hasn't sent any private message.",
+        "typeText": "Text",
+        "typeImage": "Image",
+        "imageAlt": "Image attached to a private message",
+        "recipient": "To {{name}}",
+        "unknownUser": "deleted user",
+        "viewInterlocutor": "View profile"
+      },
+      "media": {
+        "tab": "Media",
+        "title": "Uploaded media",
+        "lead": "All images uploaded by this user (forum, tutorial, private messages, avatar).",
+        "loading": "Loading media…",
+        "loadError": "Unable to load the media.",
+        "empty": "This user hasn't uploaded any image.",
+        "imageAlt": "Image uploaded by the user",
+        "viewResource": "View source",
+        "source": {
+          "forum": "Forum",
+          "tutorial": "Tutorial",
+          "message": "Private message",
+          "avatar": "Avatar"
+        }
+      },
+      "conversations": {
+        "tab": "Conversations",
+        "title": "Private conversations",
+        "lead": "Private conversations of this user. Click a conversation to view the exchanged messages.",
+        "loading": "Loading conversations…",
+        "loadError": "Unable to load conversations.",
+        "empty": "This user has no private conversations.",
+        "withLabel": "With {{name}}",
+        "messageCount": "{{count}} message(s)",
+        "noMessages": "No message",
+        "lastMessageAt": "Last message on {{date}}",
+        "open": "Open conversation",
+        "back": "Back to conversations",
+        "detailTitle": "Conversation with {{name}}",
+        "messagesLoading": "Loading messages…",
+        "messagesLoadError": "Unable to load this conversation’s messages.",
+        "messagesEmpty": "No messages in this conversation.",
+        "sentByUser": "Sent by the inspected user",
+        "receivedFromOther": "Received from {{name}}",
+        "imageAlt": "Image attached to the private message",
+        "unknownUser": "deleted user"
+      }
     },
     "userContent": {
-      "tab": "Messages",
+      "tab": "Questions",
       "tabDetails": "Details",
       "tabsAriaLabel": "User detail sections",
-      "title": "Messages",
+      "title": "Questions and comments",
       "lead": "Topics and comments posted by this user, newest first.",
-      "loading": "Loading messages…",
+      "loading": "Loading questions and comments…",
       "loadError": "Unable to load this user's content.",
-      "empty": "This user has not posted any content.",
+      "empty": "This user has not posted any questions or comments.",
       "typeTopic": "Topic",
       "typeComment": "Comment",
       "view": "View",
       "delete": "Delete",
       "confirmDelete": "Confirm",
-      "confirmDeletePrompt": "Delete this message?",
+      "confirmDeletePrompt": "Delete this content?",
       "cancel": "Cancel",
       "deleted": "Deleted",
       "deleteError": "Unable to delete this content.",
@@ -799,6 +903,95 @@
       "paginationAriaLabel": "Content pagination",
       "previousPage": "Previous page",
       "nextPage": "Next page"
+    },
+    "logsDownload": {
+      "eyebrow": "Maintenance",
+      "title": "Export application logs",
+      "lead": "Download system and audit logs as a single ZIP archive, optionally filtered by date range.",
+      "from": "From",
+      "to": "To",
+      "hint": "Leave the dates empty to export all available logs. The download is recorded in the audit trail.",
+      "downloadButton": "Download logs",
+      "downloading": "Preparing archive…",
+      "reset": "Reset",
+      "invalidRange": "The start date must be before the end date.",
+      "error": "Log export failed."
+    },
+    "storage": {
+      "eyebrow": "Maintenance",
+      "title": "wwwroot storage",
+      "summary": "{{files}} files",
+      "cached": "cached result",
+      "recalculate": "Recalculate",
+      "recalculating": "Recalculating…",
+      "loading": "Computing storage usage…",
+      "loadError": "Unable to load storage statistics.",
+      "byFolder": "By folder",
+      "byExtension": "By file type",
+      "topFiles": "Largest files",
+      "filesCount": "{{count}} files",
+      "noExtension": "(no extension)",
+      "empty": "No data.",
+      "colFile": "File",
+      "colSize": "Size",
+      "images": {
+        "view": "View images",
+        "hide": "Hide images",
+        "title": "Images in {{folder}}",
+        "loading": "Loading images…",
+        "loadError": "Unable to load images for this folder.",
+        "empty": "No images in this folder.",
+        "imageAlt": "Stored image",
+        "fullSize": "Open full size",
+        "rangeInfo": "{{from}}–{{to}} of {{total}}",
+        "pageInfo": "Page {{page}} / {{total}}",
+        "previousPage": "Previous page",
+        "nextPage": "Next page",
+        "paginationAriaLabel": "Image pagination"
+      }
+    },
+    "reports": {
+      "eyebrow": "Moderation",
+      "title": "Reports",
+      "subtitle": "Unified queue of reported content (topics, comments, private messages).",
+      "refresh": "Refresh",
+      "filterType": "Type",
+      "filterStatus": "Status",
+      "type": {
+        "all": "All",
+        "topic": "Topic",
+        "comment": "Comment",
+        "message": "Message"
+      },
+      "status": {
+        "all": "All",
+        "open": "Open",
+        "resolved": "Resolved",
+        "rejected": "Rejected"
+      },
+      "reasonLabel": "Reason",
+      "noExcerpt": "No preview available.",
+      "view": "View target",
+      "resolve": "Resolve",
+      "reject": "Reject",
+      "resolvedBy": "Handled by {{name}}",
+      "resolveTitle": "Resolve report",
+      "rejectTitle": "Reject report",
+      "noteLabel": "Note (optional)",
+      "notePlaceholder": "Add a handling note…",
+      "noteHint": "An optional note to record your decision.",
+      "resolveSuccess": "Report resolved.",
+      "rejectSuccess": "Report rejected.",
+      "actionError": "Unable to process this report.",
+      "loadError": "Unable to load reports.",
+      "loading": "Loading reports…",
+      "emptyTitle": "No reports",
+      "emptyHint": "Nothing to handle for these filters.",
+      "rangeInfo": "Showing {{from}}–{{to}} of {{total}}",
+      "paginationAriaLabel": "Pagination",
+      "previousPage": "Previous",
+      "nextPage": "Next",
+      "pageInfo": "Page {{page}} of {{total}}"
     }
   },
   "payment": {
@@ -1037,6 +1230,30 @@
       "errorType": "Unsupported file type. Allowed: PNG, JPG, WEBP, GIF.",
       "errorSize": "Image is too large (max {{max}} MB).",
       "errorUpload": "Upload failed. Please try again."
+    },
+    "ui": {
+      "errorState": {
+        "title": "Uh-oh, a zombie got in",
+        "message": "Something failed to load. Give it another try."
+      },
+      "pagination": {
+        "label": "Pagination",
+        "previous": "Previous page",
+        "next": "Next page",
+        "page": "Page {{page}}"
+      },
+      "sunRating": {
+        "label": "Difficulty {{value}} of {{max}}"
+      },
+      "sunPicker": {
+        "label": "Difficulty",
+        "level1": "Beginner",
+        "level2": "Intermediate",
+        "level3": "Advanced"
+      },
+      "progBar": {
+        "label": "Progress {{value}}%"
+      }
     }
   },
   "tutorial": {
@@ -1064,7 +1281,14 @@
       "orderLessonsSaved": "Lesson order saved.",
       "errorReorder": "Reorder failed.",
       "blockLibrary": "Block library",
-      "allLanguages": "All languages"
+      "allLanguages": "All languages",
+      "kicker": "🌱 Learning path",
+      "fused": "Fused",
+      "addMiniCourse": "Add a mini-course",
+      "resumePosition": "Module {{module}} · Lesson {{lesson}}",
+      "errorTitle": "A zombie ate the curriculum",
+      "emptyTitle": "No lessons planted yet",
+      "availableLanguages": "Available languages"
     },
     "lesson": {
       "breadcrumbRoot": "Tutorial",
@@ -1192,7 +1416,16 @@
         "Alert": "Alert",
         "Media": "Media",
         "Lore": "Lore"
-      }
+      },
+      "heroKicker": "✎ MODDER studio",
+      "heroEditing": "Editing: {{title}}",
+      "heroNew": "New mini-course",
+      "statusBadgePublished": "Published",
+      "statusBadgeDraft": "Draft",
+      "livePreview": "👁 Live preview",
+      "dropTail": "Drop a block here",
+      "emptyCanvasTitle": "Empty canvas",
+      "emptyCanvasMessage": "Pick a block from the palette to start building this mini-course."
     },
     "moduleEditor": {
       "backToCurriculum": "← Back to curriculum",
@@ -1361,7 +1594,21 @@
       "chooseLanguage": "Choose a language…",
       "create": "Create draft",
       "createSuccess": "Translation draft created.",
-      "createError": "Could not create the translation."
+      "createError": "Could not create the translation.",
+      "currentLanguageLabel": "Language of this module",
+      "groupBadge": "Translation group",
+      "linkedVersions": "Linked versions",
+      "noneTitle": "No linked version",
+      "noneHint": "Create a draft in another language to start translating.",
+      "searchLabel": "Link an existing module as a translation",
+      "searchPlaceholder": "Search a module by title…",
+      "searching": "Searching…",
+      "noResults": "No module found for this search.",
+      "linkCandidate": "Link",
+      "viewModule": "View module",
+      "errorAlreadyTranslated": "A translation already exists in this language.",
+      "errorSameLanguage": "The target must be in a different language than the current module.",
+      "errorNotFound": "Module not found."
     },
     "versions": {
       "openHistory": "History",
@@ -1405,6 +1652,56 @@
       "importAnother": "Import another module",
       "importSuccess": "Module imported successfully.",
       "errorGeneric": "An error occurred during transfer."
+    },
+    "module": {
+      "kicker": "Module {{order}}",
+      "breadcrumbLabel": "Breadcrumb",
+      "breadcrumbRoot": "Tutorial",
+      "status": {
+        "draft": "Draft",
+        "published": "Published",
+        "archived": "Archived"
+      },
+      "tocTitle": "In this module",
+      "availableIn": "Available in",
+      "sourceLang": "source",
+      "noLessons": "No mini-courses yet.",
+      "modBar": "You can edit this module",
+      "addLesson": "Add mini-course",
+      "editModule": "Edit module",
+      "progressTitle": "Module progress",
+      "progressBarLabel": "Module completion",
+      "fusedCount": "{{done}} of {{total}} mini-courses fused",
+      "resumeTitle": "Pick up where you left off",
+      "startTitle": "Start the module",
+      "continue": "Continue",
+      "start": "Start",
+      "review": "Review",
+      "reviewFirst": "Review from the start",
+      "allDoneTitle": "Module complete",
+      "allDoneMessage": "You've fused every mini-course in this module.",
+      "byAuthor": "by",
+      "unknownAuthor": "Unknown author",
+      "lessonCount": "{{count}} mini-courses",
+      "totalMinutes": "≈ {{count}} min total",
+      "readingMinutes": "{{count}} min read",
+      "maxDifficulty": "up to advanced",
+      "updated": "Updated",
+      "lessonsTitle": "Mini-courses",
+      "fused": "Fused",
+      "locked": "Locked",
+      "stateLocked": "Locked mini-course",
+      "discussTitle": "Questions about this module?",
+      "discussMessage": "Jump into the forum — modders are happy to help you grow.",
+      "discussCta": "Open the forum",
+      "emptyTitle": "No mini-courses yet",
+      "emptyMessage": "This module doesn't have any published mini-courses yet. Check back soon.",
+      "notFoundTitle": "Module not found",
+      "notFoundMessage": "This module doesn't exist or isn't available.",
+      "backToPath": "Back to the path",
+      "errorTitle": "Couldn't load this module",
+      "errorMessage": "Something went wrong. Try again in a moment.",
+      "errorLoad": "Couldn't load this module."
     }
   },
   "moderation": {
@@ -1482,9 +1779,42 @@
       "content_hidden": "Your content was hidden by moderation: {{reason}}",
       "account_frozen": "Your account has been frozen: {{reason}}",
       "account_unfrozen": "Your account has been unfrozen"
+    },
+    "kicker": "🔔 Activity",
+    "lead": "Replies, reactions, mentions and moderation across the lawn — all in one place.",
+    "markRead": "Mark as read",
+    "delete": "Delete",
+    "filters": {
+      "label": "Filter notifications",
+      "all": "All",
+      "unread": "Unread",
+      "mentions": "Mentions",
+      "replies": "Replies",
+      "reactions": "Reactions",
+      "messages": "Messages",
+      "moderation": "Moderation",
+      "announcements": "Announcements"
+    },
+    "groups": {
+      "today": "Today",
+      "yesterday": "Yesterday",
+      "earlier": "Earlier"
+    },
+    "emptyAll": {
+      "title": "You're all caught up!",
+      "message": "No notifications right now. Plant a topic or react to something and the lawn will buzz again."
+    },
+    "emptyFilter": {
+      "title": "Nothing under this filter",
+      "message": "Try another tab — your activity is hiding somewhere else."
+    },
+    "error": {
+      "title": "Notifications wouldn't load",
+      "message": "A zombie tripped over the cable — try again."
     }
   },
   "messaging": {
+    "imagePreviewLabel": "[Image]",
     "title": "Messages",
     "conversationsTitle": "Conversations",
     "emptyConversations": "No conversations yet.",
@@ -1498,6 +1828,33 @@
     "messageBtn": "Message",
     "bellAria": "Messages ({{count}} unread)",
     "errorSend": "Unable to send your message.",
-    "errorOpen": "Unable to open the conversation."
+    "errorOpen": "Unable to open the conversation.",
+    "attachImage": "Attach a photo",
+    "openImage": "Open image",
+    "imageAlt": "Shared photo",
+    "imageUploading": "Uploading photo…",
+    "imageSendError": "Unable to send the photo.",
+    "imageInvalidType": "Unsupported image format (PNG, JPG, WebP or GIF only).",
+    "imageTooLarge": "Image is too large (10 MB max).",
+    "searchPlaceholder": "Search conversations…",
+    "searchClear": "Clear search",
+    "searchNoResult": "No conversation matches “{{query}}”.",
+    "online": "Online",
+    "onlineNow": "● Online now",
+    "offline": "Offline",
+    "youPrefix": "You:",
+    "dayToday": "Today",
+    "dayYesterday": "Yesterday",
+    "viewProfile": "View profile",
+    "lastSeen": "Last seen {{time}}",
+    "lastSeenJustNow": "just now",
+    "lastSeenMinutes": "{{n}} min ago",
+    "lastSeenHours": "{{n}}h ago",
+    "lastSeenDays": "{{n}}d ago",
+    "report": "Report",
+    "reportTitle": "Report this message",
+    "reportMessage": "Tell us why you are reporting this. Our moderation team will review it.",
+    "reportSuccess": "Message reported. Thank you.",
+    "reportError": "Unable to report this message."
   }
 }

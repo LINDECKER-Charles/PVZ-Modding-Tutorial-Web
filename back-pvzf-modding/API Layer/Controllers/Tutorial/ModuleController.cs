@@ -50,7 +50,7 @@ namespace BoilerplateJWT.API_Layer.Controllers.Tutorial
         }
 
         [HttpPost]
-        [Authorize(Roles = Roles.ModderPolicy)]
+        [Authorize(Roles = Roles.ModdeurPolicy)]
         [RateLimit(20, 1)]
         public async Task<IActionResult> Create([FromBody] CreateModuleRequest req)
         {
@@ -59,7 +59,7 @@ namespace BoilerplateJWT.API_Layer.Controllers.Tutorial
         }
 
         [HttpPatch("{id}")]
-        [Authorize(Roles = Roles.ModderPolicy)]
+        [Authorize(Roles = Roles.ModdeurPolicy)]
         [RateLimit(30, 1)]
         public async Task<IActionResult> Update(int id, [FromBody] UpdateModuleRequest req)
         {
@@ -68,7 +68,7 @@ namespace BoilerplateJWT.API_Layer.Controllers.Tutorial
         }
 
         [HttpPost("reorder")]
-        [Authorize(Roles = Roles.ModderPolicy)]
+        [Authorize(Roles = Roles.ModdeurPolicy)]
         [RateLimit(20, 1)]
         public async Task<IActionResult> Reorder([FromBody] ReorderRequest req)
         {
@@ -85,8 +85,23 @@ namespace BoilerplateJWT.API_Layer.Controllers.Tutorial
             return result.Success ? Ok(result) : BadRequest(result);
         }
 
+        // Autocomplete des modules candidats à lier comme traduction (feature FIX-5) : remplace la
+        // saisie manuelle de slug côté édition. Route absolue alignée sur le contrat front.
+        [HttpGet("/api/modules/search-for-translation")]
+        [Authorize(Roles = Roles.ModdeurPolicy)]
+        [RateLimit(60, 1)]
+        public async Task<IActionResult> SearchForTranslation(
+            [FromQuery] int sourceModuleId,
+            [FromQuery] string? language = null,
+            [FromQuery] string? search = null)
+        {
+            IReadOnlyList<ModuleTranslationCandidate> candidates =
+                await _moduleService.SearchModulesForTranslation(sourceModuleId, language, search);
+            return Ok(candidates);
+        }
+
         [HttpPost("{id}/translations/link")]
-        [Authorize(Roles = Roles.ModderPolicy)]
+        [Authorize(Roles = Roles.ModdeurPolicy)]
         [RateLimit(20, 1)]
         public async Task<IActionResult> LinkTranslation(int id, [FromBody] LinkTranslationRequest req)
         {
@@ -95,7 +110,7 @@ namespace BoilerplateJWT.API_Layer.Controllers.Tutorial
         }
 
         [HttpPost("{id}/translations")]
-        [Authorize(Roles = Roles.ModderPolicy)]
+        [Authorize(Roles = Roles.ModdeurPolicy)]
         [RateLimit(20, 1)]
         public async Task<IActionResult> CreateTranslation(int id, [FromBody] CreateTranslationRequest req)
         {

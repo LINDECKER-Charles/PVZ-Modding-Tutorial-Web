@@ -76,7 +76,7 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Forum
             string? role = _httpContextAccessor.HttpContext?.User is { } principal
                 ? Roles.RoleOf(principal)
                 : null;
-            return Roles.Rank(role) >= Roles.Rank(Roles.Modder);
+            return Roles.Rank(role) >= Roles.Rank(Roles.Moddeur);
         }
 
         public async Task<ServiceResult<string>> Create(int actorId, string? actorRole, CreateTopicRequest req)
@@ -84,7 +84,7 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Forum
             if (actorRole == Roles.Banned)
                 return ServiceResult<string>.Fail("Action non autorisée.");
 
-            if (req.Type == TopicType.Tutorial && Roles.Rank(actorRole) < Roles.Rank(Roles.Modder))
+            if (req.Type == TopicType.Tutorial && Roles.Rank(actorRole) < Roles.Rank(Roles.Moddeur))
                 return ServiceResult<string>.Fail("Seuls les modeurs peuvent publier des tutoriels.");
 
             string title = (req.Title ?? string.Empty).Trim();
@@ -272,18 +272,24 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Forum
 
             // Topic masqué (modération) : reste visible (≠ soft-delete) mais son corps n'est
             // exposé qu'au staff (MODDER+). Les non-staff voient IsHidden + le motif (transparence).
-            bool isStaff = Roles.Rank(currentRole) >= Roles.Rank(Roles.Modder);
+            bool isStaff = Roles.Rank(currentRole) >= Roles.Rank(Roles.Moddeur);
             bool isHidden = topic.HiddenAt != null;
             string body = isHidden && !isStaff ? string.Empty : topic.BodyMarkdown;
 
             IReadOnlyList<TopicTranslationLink> translations = await GetTopicTranslations(topic.TranslationGroupId, topic.Id);
 
             int? myVote = null;
+            bool isSaved = false;
             if (currentUserId.HasValue)
+            {
                 myVote = await _context.Votes
                     .Where(v => v.TopicId == topic.Id && v.UserId == currentUserId.Value)
                     .Select(v => (int?)v.Value)
                     .FirstOrDefaultAsync();
+
+                isSaved = await _context.TopicBookmarks
+                    .AnyAsync(b => b.TopicId == topic.Id && b.UserId == currentUserId.Value);
+            }
 
             return new TopicDetail(
                 topic.Id,
@@ -312,7 +318,8 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Forum
                 topic.Score,
                 myVote,
                 isHidden,
-                topic.HiddenReason);
+                topic.HiddenReason,
+                isSaved);
         }
 
         public async Task<PagedResult<TopicListItem>> List(TopicQuery query, int? currentUserId)
@@ -471,7 +478,7 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Forum
                 return ServiceResult.Fail("Le commentaire n'appartient pas à ce topic.");
 
             bool isOwner = topic.AuthorId == actorId;
-            if (!isOwner && Roles.Rank(actorRole) < Roles.Rank(Roles.Modder))
+            if (!isOwner && Roles.Rank(actorRole) < Roles.Rank(Roles.Moddeur))
                 return ServiceResult.Fail("Action non autorisée.");
 
             topic.AcceptedAnswerId = commentId;
@@ -501,6 +508,44 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Forum
                 .ExecuteUpdateAsync(s => s.SetProperty(t => t.ViewCount, t => t.ViewCount + 1));
         }
 
+        public async Task<ServiceResult<BookmarkState>> ToggleBookmark(int actorId, string? actorRole, int topicId)
+        {
+            if (actorRole == Roles.Banned)
+                return ServiceResult<BookmarkState>.Fail("Action non autorisée.");
+
+            // Le sujet doit exister et être lisible publiquement (pas de favori sur un contenu retiré).
+            bool topicExists = await _context.Topics
+                .AnyAsync(t => t.Id == topicId && !t.IsDeleted && t.Status == TopicStatus.Published);
+            if (!topicExists)
+                return ServiceResult<BookmarkState>.Fail("Topic introuvable.");
+
+            TopicBookmark? existing = await _context.TopicBookmarks
+                .FirstOrDefaultAsync(b => b.TopicId == topicId && b.UserId == actorId);
+
+            bool isSaved;
+            if (existing != null)
+            {
+                _context.TopicBookmarks.Remove(existing);
+                isSaved = false;
+            }
+            else
+            {
+                _context.TopicBookmarks.Add(new TopicBookmark
+                {
+                    UserId = actorId,
+                    TopicId = topicId,
+                    CreatedAt = DateTime.UtcNow
+                });
+                isSaved = true;
+            }
+
+            await _context.SaveChangesAsync();
+
+            return ServiceResult<BookmarkState>.Ok(
+                isSaved ? "Sujet enregistré." : "Sujet retiré.",
+                new BookmarkState(isSaved));
+        }
+
         public async Task<ServiceResult> LinkTranslation(int actorId, string? actorRole, int topicId, string targetSlug)
         {
             if (actorRole == Roles.Banned)
@@ -511,7 +556,7 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Forum
                 return ServiceResult.Fail("Topic introuvable.");
 
             if (!CanMutate(topic.AuthorId, actorId, actorRole) &&
-                Roles.Rank(actorRole) < Roles.Rank(Roles.Modder))
+                Roles.Rank(actorRole) < Roles.Rank(Roles.Moddeur))
                 return ServiceResult.Fail("Action non autorisée.");
 
             string? slug = targetSlug?.Trim();

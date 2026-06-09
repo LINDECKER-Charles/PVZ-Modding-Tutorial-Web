@@ -35,7 +35,7 @@ namespace BoilerplateJWT.API_Layer.Controllers.Tutorial
         }
 
         [HttpPost("modules/{moduleId}/lessons")]
-        [Authorize(Roles = Roles.ModderPolicy)]
+        [Authorize(Roles = Roles.ModdeurPolicy)]
         [RateLimit(20, 1)]
         public async Task<IActionResult> Create(int moduleId, [FromBody] CreateLessonRequest req)
         {
@@ -44,7 +44,7 @@ namespace BoilerplateJWT.API_Layer.Controllers.Tutorial
         }
 
         [HttpPatch("lessons/{id}")]
-        [Authorize(Roles = Roles.ModderPolicy)]
+        [Authorize(Roles = Roles.ModdeurPolicy)]
         [RateLimit(30, 1)]
         public async Task<IActionResult> Update(int id, [FromBody] UpdateLessonRequest req)
         {
@@ -53,7 +53,7 @@ namespace BoilerplateJWT.API_Layer.Controllers.Tutorial
         }
 
         [HttpPost("modules/{moduleId}/lessons/reorder")]
-        [Authorize(Roles = Roles.ModderPolicy)]
+        [Authorize(Roles = Roles.ModdeurPolicy)]
         [RateLimit(20, 1)]
         public async Task<IActionResult> Reorder(int moduleId, [FromBody] ReorderRequest req)
         {
@@ -79,7 +79,7 @@ namespace BoilerplateJWT.API_Layer.Controllers.Tutorial
         }
 
         [HttpPost("media")]
-        [Authorize(Roles = Roles.ModderPolicy)]
+        [Authorize(Roles = Roles.ModdeurPolicy)]
         [RateLimit(30, 1)]
         public async Task<IActionResult> UploadMedia([FromForm] IFormFile file)
         {
@@ -88,7 +88,7 @@ namespace BoilerplateJWT.API_Layer.Controllers.Tutorial
         }
 
         [HttpPost("lessons/{id}/translations/link")]
-        [Authorize(Roles = Roles.ModderPolicy)]
+        [Authorize(Roles = Roles.ModdeurPolicy)]
         [RateLimit(20, 1)]
         public async Task<IActionResult> LinkTranslation(int id, [FromBody] LinkTranslationRequest req)
         {
@@ -110,7 +110,7 @@ namespace BoilerplateJWT.API_Layer.Controllers.Tutorial
         }
 
         [HttpGet("lessons/{id}/versions")]
-        [Authorize(Roles = Roles.ModderPolicy)]
+        [Authorize(Roles = Roles.ModdeurPolicy)]
         [RateLimit(60, 1)]
         public async Task<IActionResult> GetVersions(int id)
         {
@@ -119,7 +119,7 @@ namespace BoilerplateJWT.API_Layer.Controllers.Tutorial
         }
 
         [HttpGet("lessons/{id}/versions/{n}")]
-        [Authorize(Roles = Roles.ModderPolicy)]
+        [Authorize(Roles = Roles.ModdeurPolicy)]
         [RateLimit(60, 1)]
         public async Task<IActionResult> GetVersion(int id, int n)
         {
@@ -128,7 +128,7 @@ namespace BoilerplateJWT.API_Layer.Controllers.Tutorial
         }
 
         [HttpPost("lessons/{id}/versions/{n}/restore")]
-        [Authorize(Roles = Roles.ModderPolicy)]
+        [Authorize(Roles = Roles.ModdeurPolicy)]
         [RateLimit(20, 1)]
         public async Task<IActionResult> RestoreVersion(int id, int n)
         {

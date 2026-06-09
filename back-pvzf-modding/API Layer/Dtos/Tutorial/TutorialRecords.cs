@@ -108,6 +108,12 @@ namespace BoilerplateJWT.API_Layer.Dtos.Tutorial
     /// <summary>Autre version publiée d'un même groupe de traduction (hors soi-même).</summary>
     public record TranslationLink(string Language, string Slug, string Title);
 
+    /// <summary>
+    /// Candidat à lier comme traduction (autocomplete d'édition, feature FIX-5). Vue allégée :
+    /// juste de quoi afficher/sélectionner un module cible (id, slug, titre, langue).
+    /// </summary>
+    public record ModuleTranslationCandidate(int Id, string Slug, string Title, string Language);
+
     public record LessonListItem(
         int Id, string Slug, string Title, string? Summary, int Order,
         int? ReadingMinutes, int? Difficulty, ContentStatus Status);

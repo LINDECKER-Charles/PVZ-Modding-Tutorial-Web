@@ -100,7 +100,7 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Tutorial
 
         /// <summary>Création / édition / réordonnancement / publication : rang ≥ MODDER.</summary>
         public static bool CanContribute(string? role) =>
-            Roles.Rank(role) >= Roles.Rank(Roles.Modder);
+            Roles.Rank(role) >= Roles.Rank(Roles.Moddeur);
 
         /// <summary>Suppression : rang ≥ ADMIN.</summary>
         public static bool CanDelete(string? role) =>

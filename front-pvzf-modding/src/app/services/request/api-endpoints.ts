@@ -67,12 +67,30 @@ export const API = {
     vote: (id: number) => `/topics/${id}/vote`,
     acceptAnswer: (id: number) => `/topics/${id}/accept-answer`,
     linkTranslation: (id: number) => `/topics/${id}/translations/link`,
+    /** POST (auth) : bascule l'état « enregistré » (bookmark) du sujet. */
+    save: (id: number) => `/topics/${id}/save`,
+    /** POST (auth) : signale le sujet à la modération (motif obligatoire). */
+    report: (id: number) => `/topics/${id}/report`,
     comments: (topicId: number) => `/topics/${topicId}/comments`,
+  },
+
+  /**
+   * Modération — file unifiée des signalements (MODÉRATEUR+).
+   * `list` : GET paginé (filtres `status`/`type`) -> PagedResult<ReportItem>.
+   * `resolve`/`reject` : POST de traitement (note optionnelle), audité côté back.
+   */
+  adminReports: {
+    base: '/admin/reports',
+    list: '/admin/reports',
+    resolve: (id: number) => `/admin/reports/${id}/resolve`,
+    reject: (id: number) => `/admin/reports/${id}/reject`,
   },
 
   /** Forum — commentaires (mutations hors contexte topic). */
   comments: {
     byId: (id: number) => `/comments/${id}`,
+    /** POST (auth) : signale le commentaire à la modération (motif obligatoire). */
+    report: (id: number) => `/comments/${id}/report`,
   },
 
   /** Forum — catégories et tags. */
@@ -103,6 +121,8 @@ export const API = {
     createTranslation: (id: number) => `/tutorial/modules/${id}/translations`,
     /** GET : variantes du groupe de traductions (brouillons inclus si auteur/MODDER). */
     translations: (slug: string) => `/tutorial/modules/${slug}/translations`,
+    /** GET : modules candidats à lier comme traduction (par titre, langue cible, hors groupe). */
+    searchForTranslation: '/tutorial/modules/search-for-translation',
     lessons: (moduleId: number) => `/tutorial/modules/${moduleId}/lessons`,
     lessonsReorder: (moduleId: number) => `/tutorial/modules/${moduleId}/lessons/reorder`,
     /** GET (blob zip) : export du module (option `withTranslations`). */
@@ -156,7 +176,24 @@ export const API = {
     role: (email: string) => `/admin/${email}/role`,
     pdp: (email: string) => `/admin/pdp/${email}`,
     userContent: (userId: number) => `/admin/users/${userId}/content`,
+    /** GET (MODDER+) : messages privés envoyés par l'utilisateur, paginés. */
+    userMessages: (userId: number) => `/admin/users/${userId}/messages`,
+    /** GET (MODÉRATION) : conversations de l'utilisateur (interlocuteur + dernier message), paginées. */
+    userConversations: (userId: number) => `/admin/users/${userId}/conversations`,
+    /** GET (MODÉRATION) : messages d'une conversation (envoyés ET reçus), paginés. */
+    conversationMessages: (userId: number, conversationId: number) =>
+      `/admin/users/${userId}/conversations/${conversationId}/messages`,
+    /** GET (MODDER+) : toutes les images uploadées par l'utilisateur, paginées. */
+    userMedia: (userId: number) => `/admin/users/${userId}/media`,
     content: (type: string, id: number) => `/admin/content/${type}/${id}`,
+    /** GET (blob zip) : export des logs système + audit, filtré par période. */
+    logsDownload: '/admin/logs/download',
+    /** GET : statistiques d'occupation de wwwroot (mémoïsées). */
+    storage: '/admin/storage',
+    /** GET : images d'un dossier de stockage (miniatures + plein format), paginées. */
+    storageImages: '/admin/storage/images',
+    /** POST : force le recalcul des statistiques de stockage. */
+    storageRecalculate: '/admin/storage/recalculate',
   },
 
   /** Dons / Stripe. */
@@ -185,6 +222,10 @@ export const API = {
     unreadCount: '/messages/unread-count',
     conversation: (id: number) => `/messages/conversations/${id}`,
     read: (id: number) => `/messages/conversations/${id}/read`,
+    /** POST multipart : envoi d'une photo dans une conversation. */
+    images: (conversationId: number) => `/messages/${conversationId}/images`,
+    /** POST (auth) : signale un message privé à la modération (motif obligatoire). */
+    report: (id: number) => `/messages/${id}/report`,
   },
 
   /** Internationalisation. */

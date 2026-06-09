@@ -57,6 +57,32 @@
       >
         {{ 'admin.userContent.tab' | translate }}
       </button>
+      <button
+        type="button"
+        class="tab"
+        role="tab"
+        id="tab-messages"
+        [class.is-active]="activeTab() === 'messages'"
+        [attr.aria-selected]="activeTab() === 'messages'"
+        [attr.tabindex]="activeTab() === 'messages' ? 0 : -1"
+        aria-controls="panel-messages"
+        (click)="selectTab('messages')"
+      >
+        {{ 'admin.moderation.conversations.tab' | translate }}
+      </button>
+      <button
+        type="button"
+        class="tab"
+        role="tab"
+        id="tab-media"
+        [class.is-active]="activeTab() === 'media'"
+        [attr.aria-selected]="activeTab() === 'media'"
+        [attr.tabindex]="activeTab() === 'media' ? 0 : -1"
+        aria-controls="panel-media"
+        (click)="selectTab('media')"
+      >
+        {{ 'admin.moderation.media.tab' | translate }}
+      </button>
     </div>
   }
 
@@ -153,11 +179,11 @@
             </button>
           }
 
-          @if (isTargetUser() && canGrantRole('MODDER')) {
+          @if (isTargetUser() && canGrantRole('MODDEUR')) {
             <button
               class="btn-primary"
               type="button"
-              (click)="changeRole('MODDER')"
+              (click)="changeRole('MODDEUR')"
             >
               {{ 'admin.userDetail.promoteModder' | translate }}
             </button>
@@ -169,6 +195,24 @@
               (click)="changeRole('USER')"
             >
               {{ 'admin.userDetail.revokeModder' | translate }}
+            </button>
+          }
+          @if (isTargetUser() && canGrantRole('MODERATEUR')) {
+            <button
+              class="btn-primary"
+              type="button"
+              (click)="changeRole('MODERATEUR')"
+            >
+              {{ 'admin.userDetail.promoteModerator' | translate }}
+            </button>
+          }
+          @if (isTargetModerator() && canGrantRole('USER')) {
+            <button
+              class="btn-secondary"
+              type="button"
+              (click)="changeRole('USER')"
+            >
+              {{ 'admin.userDetail.revokeModerator' | translate }}
             </button>
           }
           @if (isTargetUser() && canGrantRole('ADMIN')) {
@@ -379,6 +423,238 @@
       @if (!contentLoading() && !content().length && !contentError()) {
         <div class="empty-state">
           <p>{{ 'admin.userContent.empty' | translate }}</p>
+        </div>
+      }
+    </section>
+   }
+
+   @if (activeTab() === 'messages') {
+    <section id="panel-messages" role="tabpanel" aria-labelledby="tab-messages" class="panel content-panel">
+      @if (selectedConversation(); as convo) {
+        <!-- Détail d'une conversation : messages envoyés ET reçus, bulles gauche/droite -->
+        <header class="panel-header content-header convo-detail-header">
+          <button type="button" class="btn-secondary btn-compact" (click)="closeConversation()">
+            <span aria-hidden="true">←</span>
+            {{ 'admin.moderation.conversations.back' | translate }}
+          </button>
+          <h2>{{ 'admin.moderation.conversations.detailTitle' | translate:{ name: convo.otherParticipantUsername || ('admin.moderation.conversations.unknownUser' | translate) } }}</h2>
+        </header>
+
+        <p class="state-alert state-alert-warning" role="note">{{ 'admin.moderation.privacyNotice' | translate }}</p>
+
+        @if (convoMessagesError()) {
+          <div class="state-alert state-alert-danger" role="alert">{{ convoMessagesError() }}</div>
+        }
+
+        @if (convoMessagesLoading()) {
+          <div class="state-alert" aria-live="polite">
+            <span class="spinner-inline" aria-hidden="true"></span>
+            {{ 'admin.moderation.conversations.messagesLoading' | translate }}
+          </div>
+        }
+
+        @if (!convoMessagesLoading() && convoMessages().length) {
+          <ol class="convo-thread">
+            @for (msg of convoMessages(); track msg.id) {
+              <li class="convo-bubble-row" [class.is-own]="isOwnMessage(msg)">
+                <div class="convo-bubble">
+                  <div class="convo-bubble-meta">
+                    <span class="convo-sender">
+                      @if (isOwnMessage(msg)) {
+                        {{ 'admin.moderation.conversations.sentByUser' | translate }}
+                      } @else {
+                        {{ 'admin.moderation.conversations.receivedFromOther' | translate:{ name: msg.senderUsername || ('admin.moderation.conversations.unknownUser' | translate) } }}
+                      }
+                    </span>
+                    <time class="content-date" [attr.datetime]="msg.createdAt">
+                      {{ msg.createdAt | date:'yyyy-MM-dd HH:mm' : 'UTC' }}
+                    </time>
+                  </div>
+                  @if (msg.type === 'image' && msg.imageUrl) {
+                    <img class="message-image" [src]="msg.imageUrl" [attr.srcset]="msg.srcset || null" loading="lazy"
+                         [attr.alt]="'admin.moderation.conversations.imageAlt' | translate">
+                  } @else {
+                    <p class="convo-bubble-body">{{ msg.body }}</p>
+                  }
+                </div>
+              </li>
+            }
+          </ol>
+
+          @if (convoMessagesTotalPages() > 1) {
+            <nav class="pagination" [attr.aria-label]="'admin.userContent.paginationAriaLabel' | translate">
+              <button type="button" class="btn-secondary btn-compact"
+                [disabled]="convoMessagesPage() === 1 || convoMessagesLoading()"
+                (click)="previousConvoMessages()"
+                [attr.aria-label]="'admin.userContent.previousPage' | translate">‹</button>
+              <span class="pagination-info">{{ 'admin.userContent.pageInfo' | translate:{ page: convoMessagesPage(), total: convoMessagesTotalPages() } }}</span>
+              <button type="button" class="btn-secondary btn-compact"
+                [disabled]="convoMessagesPage() === convoMessagesTotalPages() || convoMessagesLoading()"
+                (click)="nextConvoMessages()"
+                [attr.aria-label]="'admin.userContent.nextPage' | translate">›</button>
+            </nav>
+          }
+        }
+
+        @if (!convoMessagesLoading() && !convoMessages().length && !convoMessagesError()) {
+          <div class="empty-state">
+            <p>{{ 'admin.moderation.conversations.messagesEmpty' | translate }}</p>
+          </div>
+        }
+      } @else {
+        <!-- Liste des conversations cliquables -->
+        <header class="panel-header content-header">
+          <div>
+            <h2>{{ 'admin.moderation.conversations.title' | translate }}</h2>
+            <p>{{ 'admin.moderation.conversations.lead' | translate }}</p>
+          </div>
+          @if (conversationsTotal() > 0) {
+            <span class="content-range">
+              {{ 'admin.userContent.rangeInfo' | translate:{ from: conversationsRangeFrom(), to: conversationsRangeTo(), total: conversationsTotal() } }}
+            </span>
+          }
+        </header>
+
+        <p class="state-alert state-alert-warning" role="note">{{ 'admin.moderation.privacyNotice' | translate }}</p>
+
+        @if (conversationsError()) {
+          <div class="state-alert state-alert-danger" role="alert">{{ conversationsError() }}</div>
+        }
+
+        @if (conversationsLoading()) {
+          <div class="state-alert" aria-live="polite">
+            <span class="spinner-inline" aria-hidden="true"></span>
+            {{ 'admin.moderation.conversations.loading' | translate }}
+          </div>
+        }
+
+        @if (!conversationsLoading() && conversations().length) {
+          <ul class="content-list">
+            @for (convo of conversations(); track convo.conversationId) {
+              <li class="content-item convo-item">
+                <button type="button" class="convo-open"
+                        (click)="openConversation(convo)"
+                        [attr.aria-label]="'admin.moderation.conversations.open' | translate">
+                  <div class="content-main">
+                    <div class="content-meta">
+                      <span class="content-to convo-with">
+                        {{ 'admin.moderation.conversations.withLabel' | translate:{ name: convo.otherParticipantUsername || ('admin.moderation.conversations.unknownUser' | translate) } }}
+                      </span>
+                      <span class="type-tag">
+                        {{ 'admin.moderation.conversations.messageCount' | translate:{ count: convo.messageCount } }}
+                      </span>
+                      @if (convo.lastMessageAt) {
+                        <time class="content-date" [attr.datetime]="convo.lastMessageAt">
+                          {{ convo.lastMessageAt | date:'yyyy-MM-dd HH:mm' : 'UTC' }}
+                        </time>
+                      }
+                    </div>
+                    @if (convo.lastMessageBody) {
+                      <p class="content-excerpt convo-last">{{ convo.lastMessageBody }}</p>
+                    } @else {
+                      <p class="content-excerpt convo-last is-muted">{{ 'admin.moderation.conversations.noMessages' | translate }}</p>
+                    }
+                  </div>
+                  <span class="convo-chevron" aria-hidden="true">›</span>
+                </button>
+              </li>
+            }
+          </ul>
+
+          @if (conversationsTotalPages() > 1) {
+            <nav class="pagination" [attr.aria-label]="'admin.userContent.paginationAriaLabel' | translate">
+              <button type="button" class="btn-secondary btn-compact"
+                [disabled]="conversationsPage() === 1 || conversationsLoading()"
+                (click)="previousConversations()"
+                [attr.aria-label]="'admin.userContent.previousPage' | translate">‹</button>
+              <span class="pagination-info">{{ 'admin.userContent.pageInfo' | translate:{ page: conversationsPage(), total: conversationsTotalPages() } }}</span>
+              <button type="button" class="btn-secondary btn-compact"
+                [disabled]="conversationsPage() === conversationsTotalPages() || conversationsLoading()"
+                (click)="nextConversations()"
+                [attr.aria-label]="'admin.userContent.nextPage' | translate">›</button>
+            </nav>
+          }
+        }
+
+        @if (!conversationsLoading() && !conversations().length && !conversationsError()) {
+          <div class="empty-state">
+            <p>{{ 'admin.moderation.conversations.empty' | translate }}</p>
+          </div>
+        }
+      }
+    </section>
+   }
+
+   @if (activeTab() === 'media') {
+    <section id="panel-media" role="tabpanel" aria-labelledby="tab-media" class="panel content-panel">
+      <header class="panel-header content-header">
+        <div>
+          <h2>{{ 'admin.moderation.media.title' | translate }}</h2>
+          <p>{{ 'admin.moderation.media.lead' | translate }}</p>
+        </div>
+        @if (mediaTotal() > 0) {
+          <span class="content-range">
+            {{ 'admin.userContent.rangeInfo' | translate:{ from: mediaRangeFrom(), to: mediaRangeTo(), total: mediaTotal() } }}
+          </span>
+        }
+      </header>
+
+      <p class="state-alert state-alert-warning" role="note">{{ 'admin.moderation.privacyNotice' | translate }}</p>
+
+      @if (mediaError()) {
+        <div class="state-alert state-alert-danger" role="alert">{{ mediaError() }}</div>
+      }
+
+      @if (mediaLoading()) {
+        <div class="state-alert" aria-live="polite">
+          <span class="spinner-inline" aria-hidden="true"></span>
+          {{ 'admin.moderation.media.loading' | translate }}
+        </div>
+      }
+
+      @if (!mediaLoading() && media().length) {
+        <ul class="media-grid">
+          @for (item of media(); track $index) {
+            <li class="media-card">
+              <a class="media-thumb" [href]="item.url" target="_blank" rel="noopener">
+                <img [src]="item.url" [attr.srcset]="item.srcset || null" loading="lazy"
+                     [attr.alt]="'admin.moderation.media.imageAlt' | translate">
+              </a>
+              <div class="media-info">
+                <span class="type-tag" [attr.data-type]="item.source">
+                  {{ ('admin.moderation.media.source.' + item.source) | translate }}
+                </span>
+                <time class="content-date" [attr.datetime]="item.createdAt">
+                  {{ item.createdAt | date:'yyyy-MM-dd HH:mm' : 'UTC' }}
+                </time>
+                @if (mediaLinkFor(item); as link) {
+                  <a class="btn-secondary btn-compact" [routerLink]="link">
+                    {{ 'admin.moderation.media.viewResource' | translate }}
+                  </a>
+                }
+              </div>
+            </li>
+          }
+        </ul>
+
+        @if (mediaTotalPages() > 1) {
+          <nav class="pagination" [attr.aria-label]="'admin.userContent.paginationAriaLabel' | translate">
+            <button type="button" class="btn-secondary btn-compact"
+              [disabled]="mediaPage() === 1 || mediaLoading()"
+              (click)="previousMedia()"
+              [attr.aria-label]="'admin.userContent.previousPage' | translate">‹</button>
+            <span class="pagination-info">{{ 'admin.userContent.pageInfo' | translate:{ page: mediaPage(), total: mediaTotalPages() } }}</span>
+            <button type="button" class="btn-secondary btn-compact"
+              [disabled]="mediaPage() === mediaTotalPages() || mediaLoading()"
+              (click)="nextMedia()"
+              [attr.aria-label]="'admin.userContent.nextPage' | translate">›</button>
+          </nav>
+        }
+      }
+
+      @if (!mediaLoading() && !media().length && !mediaError()) {
+        <div class="empty-state">
+          <p>{{ 'admin.moderation.media.empty' | translate }}</p>
         </div>
       }
     </section>

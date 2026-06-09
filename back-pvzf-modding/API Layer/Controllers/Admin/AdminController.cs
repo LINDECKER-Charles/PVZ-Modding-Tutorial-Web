@@ -26,19 +26,22 @@ namespace BoilerplateJWT.API_Layer.Controllers.Admin
         private readonly IWebHostEnvironment _env;
         private readonly IAuditLogger _auditLogger;
         private readonly IAdminContentService _adminContentService;
+        private readonly IAdminModerationService _adminModerationService;
 
         public AdminController(
             IUserRepository userRepository,
             IAdminUserService adminUserService,
             IWebHostEnvironment env,
             IAuditLogger auditLogger,
-            IAdminContentService adminContentService)
+            IAdminContentService adminContentService,
+            IAdminModerationService adminModerationService)
         {
             _userRepository = userRepository;
             _adminUserService = adminUserService;
             _env = env;
             _auditLogger = auditLogger;
             _adminContentService = adminContentService;
+            _adminModerationService = adminModerationService;
         }
 
         [HttpGet]
@@ -199,6 +202,120 @@ namespace BoilerplateJWT.API_Layer.Controllers.Admin
                 await _adminContentService.GetUserContent(userId, page, pageSize);
 
             return Ok(result);
+        }
+
+        // --- Modération RGPD : données sensibles d'un utilisateur (feature 20) ---
+        // Lecture seule, réservée MODDER+, tracée systématiquement (accès données privées).
+        // CanActOn empêche un MODDER d'inspecter un ADMIN/SUPER_ADMIN (rang égal/supérieur).
+
+        // Messages privés ENVOYÉS par l'utilisateur, paginés, avec contexte de conversation.
+        [Authorize(Roles = Roles.ModerationPolicy)]
+        [HttpGet("users/{userId:int}/messages")]
+        public async Task<IActionResult> GetUserMessages(
+            int userId,
+            [FromQuery] int page = 1,
+            [FromQuery] int pageSize = 20)
+        {
+            IActionResult? guard = await GuardInspectAsync(userId);
+            if (guard != null)
+                return guard;
+
+            PagedResult<AdminUserMessageItem> result =
+                await _adminModerationService.GetUserMessages(userId, page, pageSize);
+
+            await _auditLogger.LogAsync(
+                "ADMIN_USER_MESSAGES_VIEWED", CurrentUserId(),
+                $"Private messages of user #{userId} viewed (page {page}).");
+
+            return Ok(result);
+        }
+
+        // Agrégation de TOUTES les images uploadées par l'utilisateur (forum, tuto, MP, avatar).
+        [Authorize(Roles = Roles.ModerationPolicy)]
+        [HttpGet("users/{userId:int}/media")]
+        public async Task<IActionResult> GetUserMedia(
+            int userId,
+            [FromQuery] int page = 1,
+            [FromQuery] int pageSize = 20)
+        {
+            IActionResult? guard = await GuardInspectAsync(userId);
+            if (guard != null)
+                return guard;
+
+            PagedResult<AdminUserMediaItem> result =
+                await _adminModerationService.GetUserMedia(userId, page, pageSize);
+
+            await _auditLogger.LogAsync(
+                "ADMIN_USER_MEDIA_VIEWED", CurrentUserId(),
+                $"Uploaded media of user #{userId} viewed (page {page}).");
+
+            return Ok(result);
+        }
+
+        // Conversations privées auxquelles l'utilisateur participe (liste cliquable), triées par
+        // dernière activité. Consultation MP = donnée sensible -> MODERATEUR+, audité.
+        [Authorize(Roles = Roles.ModerationPolicy)]
+        [HttpGet("users/{userId:int}/conversations")]
+        public async Task<IActionResult> GetUserConversations(
+            int userId,
+            [FromQuery] int page = 1,
+            [FromQuery] int pageSize = 20)
+        {
+            IActionResult? guard = await GuardInspectAsync(userId);
+            if (guard != null)
+                return guard;
+
+            PagedResult<AdminUserConversationItem> result =
+                await _adminModerationService.GetUserConversations(userId, page, pageSize);
+
+            await _auditLogger.LogAsync(
+                "ADMIN_USER_CONVERSATIONS_VIEWED", CurrentUserId(),
+                $"Private conversations of user #{userId} viewed (page {page}).");
+
+            return Ok(result);
+        }
+
+        // Fil COMPLET d'une conversation (envoyés ET reçus). 404 si l'utilisateur inspecté n'est
+        // pas participant de la conversation (cohérent avec l'absence de fuite d'info).
+        [Authorize(Roles = Roles.ModerationPolicy)]
+        [HttpGet("users/{userId:int}/conversations/{conversationId:int}/messages")]
+        public async Task<IActionResult> GetConversationMessages(
+            int userId,
+            int conversationId,
+            [FromQuery] int page = 1,
+            [FromQuery] int pageSize = 20)
+        {
+            IActionResult? guard = await GuardInspectAsync(userId);
+            if (guard != null)
+                return guard;
+
+            PagedResult<AdminConversationMessageItem>? result =
+                await _adminModerationService.GetConversationMessages(userId, conversationId, page, pageSize);
+            if (result == null)
+                return NotFound(new { message = "Conversation introuvable." });
+
+            await _auditLogger.LogAsync(
+                "ADMIN_CONVERSATION_MESSAGES_VIEWED", CurrentUserId(),
+                $"Conversation #{conversationId} of user #{userId} viewed (page {page}).");
+
+            return Ok(result);
+        }
+
+        // Garde d'inspection partagée : 404 si la cible n'existe pas, 403 si l'acteur ne la
+        // surclasse pas (CanActOn). Retourne null quand l'accès est autorisé.
+        private async Task<IActionResult?> GuardInspectAsync(int userId)
+        {
+            string? targetRole = await _adminUserService.GetRoleAsync(userId);
+            if (targetRole == null)
+                return NotFound(new { message = "Utilisateur introuvable" });
+
+            int? actorId = CurrentUserId();
+            // Auto-inspection autorisée ; sinon l'acteur doit strictement surclasser la cible.
+            if (!(actorId.HasValue && actorId.Value == userId)
+                && !Roles.CanActOn(CurrentRole(), targetRole))
+                return Forbid();
+
+            return null;
         }
 
         // Soft-delete d'un topic ou d'un commentaire (type ∈ {topic, comment}).

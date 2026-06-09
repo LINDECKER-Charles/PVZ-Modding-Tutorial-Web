@@ -1,14 +1,18 @@
+/* Pastille "supporter" : cœur rose charte (--brain). Le FILL du badge est un
+   accent scénique daylight, mais bordure/teinte restent theme-aware via les
+   tokens et l'override .dark (thème par classe du projet, pas prefers-color-scheme). */
 .supporter-badge {
   display: inline-flex;
   align-items: center;
   gap: 0.3rem;
   padding: 0.15rem 0.5rem;
-  border-radius: 999px;
-  border: 1px solid rgba(236, 72, 153, 0.3);
-  background: linear-gradient(135deg, rgba(236, 72, 153, 0.1), rgba(244, 114, 182, 0.05));
-  color: #db2777;
+  border-radius: var(--radius-pill);
+  border: 1.5px solid var(--brain);
+  background: rgba(217, 138, 168, 0.16);
+  color: var(--brain);
+  font-family: var(--font-head);
   font-size: 0.7rem;
-  font-weight: 600;
+  font-weight: 700;
   line-height: 1;
   white-space: nowrap;
   cursor: help;
@@ -18,7 +22,6 @@
   padding: 0;
   border: none;
   background: transparent;
-  color: #db2777;
 }
 
 .supporter-icon-only.supporter-md .supporter-icon {
@@ -36,7 +39,8 @@
   width: 0.75rem;
   height: 0.75rem;
   flex-shrink: 0;
-  filter: drop-shadow(0 0 2px rgba(236, 72, 153, 0.4));
+  color: var(--brain);
+  filter: drop-shadow(0 0 2px rgba(217, 138, 168, 0.45));
 }
 
 .supporter-md .supporter-icon {
@@ -48,10 +52,17 @@
   font-variant-numeric: tabular-nums;
 }
 
-@media (prefers-color-scheme: dark) {
-  .supporter-badge {
-    border-color: rgba(236, 72, 153, 0.4);
-    background: linear-gradient(135deg, rgba(236, 72, 153, 0.15), rgba(244, 114, 182, 0.08));
-    color: #f472b6;
-  }
+/* Night : teinte de cœur plus claire pour rester lisible sur panneau sombre. */
+:host-context(.dark) .supporter-badge {
+  border-color: #e7a9c1;
+  background: rgba(217, 138, 168, 0.2);
+  color: #e7a9c1;
+}
+
+:host-context(.dark) .supporter-icon-only {
+  background: transparent;
+}
+
+:host-context(.dark) .supporter-icon {
+  color: #e7a9c1;
 }

@@ -11,10 +11,13 @@
     "optional": "Необов'язково",
     "role": {
       "USER": "User",
-      "MODDER": "Modder",
+      "MODDEUR": "Modder",
+      "MODERATEUR": "Модератор",
       "ADMIN": "Admin",
       "SUPER_ADMIN": "Super admin"
-    }
+    },
+    "empty": "Тут поки що нічого немає",
+    "showingRange": "Показано {{from}}–{{to}} з {{total}}"
   },
   "nav": {
     "home": "Головна",
@@ -141,7 +144,23 @@
       "unpinned": "Тему відкріплено.",
       "lockedSuccess": "Тему заблоковано.",
       "unlocked": "Тему розблоковано.",
-      "errorGeneric": "Сталася помилка."
+      "errorGeneric": "Сталася помилка.",
+      "breadcrumbLabel": "Навігаційний ланцюжок",
+      "breadcrumbRoot": "Форум",
+      "viewsLabel": "переглядів",
+      "hiddenVeilHint": "Цю тему бачать лише модератори. Учасникам показується сторінка «не знайдено», доки тему не буде знову показано.",
+      "modToolsLabel": "Інструменти модерації",
+      "save": "Зберегти",
+      "unsave": "Збережено",
+      "saved": "Тему збережено",
+      "unsaved": "Видалено зі збережених",
+      "report": "Поскаржитися",
+      "reportTitle": "Поскаржитися на цю тему",
+      "reportMessage": "Опишіть модераторам, що не так із цією темою. Ваша скарга конфіденційна.",
+      "reportSuccess": "Скаргу надіслано модераторам. Дякуємо за допомогу.",
+      "reportError": "Не вдалося надіслати вашу скаргу. Спробуйте ще раз.",
+      "signInHint": "Увійдіть, щоб зберегти цю тему або поскаржитися на неї.",
+      "reactPrompt": "Відреагуйте на цей допис"
     },
     "comments": {
       "title": "Коментарі",
@@ -168,7 +187,18 @@
       "deleteError": "Не вдалося видалити коментар.",
       "acceptAnswerSuccess": "Відповідь позначено як рішення.",
       "acceptAnswerError": "Не вдалося позначити рішення.",
-      "emptyBody": "Коментар не може бути порожнім."
+      "emptyBody": "Коментар не може бути порожнім.",
+      "sortLabel": "Сортувати відповіді",
+      "sortTop": "Найкращі",
+      "sortNewest": "Найновіші",
+      "lockedBannerTitle": "Цю тему заблоковано",
+      "lockedBannerDesc": "Модератор закрив відповіді. Ви все ще можете реагувати та зберігати її — наявні відповіді залишаються видимими нижче.",
+      "kindReminder": "Будьте доброзичливі — кожен modder колись починав 🌱",
+      "report": "Поскаржитися",
+      "reportTitle": "Поскаржитися на коментар",
+      "reportMessage": "Вкажіть причину скарги. Наша команда модерації її розгляне.",
+      "reportSuccess": "Скаргу на коментар надіслано. Дякуємо.",
+      "reportError": "Не вдалося поскаржитися на коментар."
     },
     "reactions": {
       "groupLabel": "Реакції",
@@ -192,12 +222,14 @@
     "stats": {
       "comments": "комент.",
       "reactions": "реакц.",
-      "upvotes": "голоси"
+      "upvotes": "голоси",
+      "views": "переглядів"
     },
     "empty": {
       "title": "Немає тем",
       "hint": "Жодна тема не відповідає вашим фільтрам.",
-      "subtitle": "Тут поки нічого немає. Створіть першу тему!"
+      "subtitle": "Тут поки нічого немає. Створіть першу тему!",
+      "cta": "Посадити першу тему"
     },
     "error": {
       "title": "Сталася помилка",
@@ -237,6 +269,19 @@
       "up": "Підтримати",
       "down": "Не підтримати",
       "score": "Оцінка: {{count}}"
+    },
+    "kicker": "🪧 Спільнота",
+    "locked": "Заблоковано",
+    "hot": "Популярне",
+    "clearSearch": "Очистити пошук",
+    "emptyFiltered": {
+      "title": "Жодна тема не відповідає цим фільтрам",
+      "subtitle": "Спробуйте розширити фільтри мови, категорії або пошуку."
+    },
+    "emptyDrafts": {
+      "title": "Ще немає чернеток",
+      "subtitle": "Теми, які ви зберегли без публікації, з'являться тут.",
+      "cta": "Створити тему"
     }
   },
   "auth": {
@@ -362,7 +407,8 @@
       "role": {
         "SUPER_ADMIN": "Супер адміністратор",
         "ADMIN": "Адміністратор",
-        "MODDER": "Моддер",
+        "MODDEUR": "Моддер",
+        "MODERATEUR": "Модератор",
         "BANNED": "Заблокований акаунт",
         "USER": "Користувач"
       },
@@ -601,7 +647,10 @@
       "auditLog": "Журнал аудиту",
       "activeSession": "Активна сесія",
       "devTest": "Тест dev",
-      "moderation": "Модерація"
+      "moderation": "Модерація",
+      "logsDownload": "Експорт журналів",
+      "storage": "Сховище",
+      "reports": "Скарги"
     },
     "users": {
       "eyebrow": "Адміністрування",
@@ -654,7 +703,9 @@
       "promoteAdmin": "Підвищити до адміністратора",
       "demoteUser": "Знизити до користувача",
       "promoteModder": "Підвищити до Modder",
+      "promoteModerator": "Підвищити до модератора",
       "revokeModder": "Відкликати Modder",
+      "revokeModerator": "Зняти роль модератора",
       "forbiddenAction": "У вас немає прав на виконання цієї дії.",
       "confirmDelete": "Видалити назавжди {{email}}? Цю дію не можна скасувати.",
       "confirmChangeRole": "Змінити роль на {{role}} для {{email}}?",
@@ -766,23 +817,76 @@
       "typeLesson": "Урок",
       "typeTopic": "Тема",
       "view": "Переглянути",
-      "edit": "Редагувати"
+      "edit": "Редагувати",
+      "privacyNotice": "Конфіденційні дані — доступ лише для читання, зарезервований для модерації. Кожен перегляд фіксується в журналі аудиту (GDPR).",
+      "messages": {
+        "tab": "Повідомлення",
+        "title": "Приватні повідомлення",
+        "lead": "Приватні повідомлення, надіслані цим користувачем, спочатку найновіші.",
+        "loading": "Завантаження повідомлень…",
+        "loadError": "Не вдалося завантажити приватні повідомлення.",
+        "empty": "Цей користувач не надсилав жодного приватного повідомлення.",
+        "typeText": "Текст",
+        "typeImage": "Зображення",
+        "imageAlt": "Зображення, додане до приватного повідомлення",
+        "recipient": "Кому: {{name}}",
+        "unknownUser": "видалений користувач",
+        "viewInterlocutor": "Переглянути профіль"
+      },
+      "media": {
+        "tab": "Медіа",
+        "title": "Завантажені медіа",
+        "lead": "Усі зображення, завантажені цим користувачем (форум, туторіал, приватні повідомлення, аватар).",
+        "loading": "Завантаження медіа…",
+        "loadError": "Не вдалося завантажити медіа.",
+        "empty": "Цей користувач не завантажив жодного зображення.",
+        "imageAlt": "Зображення, завантажене користувачем",
+        "viewResource": "Переглянути джерело",
+        "source": {
+          "forum": "Форум",
+          "tutorial": "Туторіал",
+          "message": "Приватне повідомлення",
+          "avatar": "Аватар"
+        }
+      },
+      "conversations": {
+        "tab": "Розмови",
+        "title": "Приватні розмови",
+        "lead": "Приватні розмови цього користувача. Натисніть на розмову, щоб переглянути обмін повідомленнями.",
+        "loading": "Завантаження розмов…",
+        "loadError": "Не вдалося завантажити розмови.",
+        "empty": "У цього користувача немає приватних розмов.",
+        "withLabel": "З {{name}}",
+        "messageCount": "{{count}} повідомлень",
+        "noMessages": "Немає повідомлень",
+        "lastMessageAt": "Останнє повідомлення: {{date}}",
+        "open": "Відкрити розмову",
+        "back": "Назад до розмов",
+        "detailTitle": "Розмова з {{name}}",
+        "messagesLoading": "Завантаження повідомлень…",
+        "messagesLoadError": "Не вдалося завантажити повідомлення цієї розмови.",
+        "messagesEmpty": "У цій розмові немає повідомлень.",
+        "sentByUser": "Надіслано перевіреним користувачем",
+        "receivedFromOther": "Отримано від {{name}}",
+        "imageAlt": "Зображення, додане до приватного повідомлення",
+        "unknownUser": "видалений користувач"
+      }
     },
     "userContent": {
-      "tab": "Повідомлення",
+      "tab": "Запитання",
       "tabDetails": "Деталі",
       "tabsAriaLabel": "Розділи деталей користувача",
-      "title": "Повідомлення",
+      "title": "Запитання та коментарі",
       "lead": "Теми та коментарі, опубліковані цим користувачем, спочатку найновіші.",
-      "loading": "Завантаження повідомлень…",
+      "loading": "Завантаження запитань і коментарів…",
       "loadError": "Не вдалося завантажити вміст цього користувача.",
-      "empty": "Цей користувач не опублікував жодного вмісту.",
+      "empty": "Цей користувач не опублікував жодного запитання чи коментаря.",
       "typeTopic": "Тема",
       "typeComment": "Коментар",
       "view": "Переглянути",
       "delete": "Видалити",
       "confirmDelete": "Підтвердити",
-      "confirmDeletePrompt": "Видалити це повідомлення?",
+      "confirmDeletePrompt": "Видалити цей вміст?",
       "cancel": "Скасувати",
       "deleted": "Видалено",
       "deleteError": "Не вдалося видалити цей вміст.",
@@ -791,6 +895,95 @@
       "paginationAriaLabel": "Розбивка вмісту на сторінки",
       "previousPage": "Попередня сторінка",
       "nextPage": "Наступна сторінка"
+    },
+    "logsDownload": {
+      "eyebrow": "Обслуговування",
+      "title": "Експорт журналів застосунку",
+      "lead": "Завантажте системні та аудиторські журнали одним архівом ZIP, за потреби відфільтрувавши за діапазоном дат.",
+      "from": "Від",
+      "to": "До",
+      "hint": "Залиште дати порожніми, щоб експортувати всі доступні журнали. Завантаження фіксується в журналі аудиту.",
+      "downloadButton": "Завантажити журнали",
+      "downloading": "Підготовка архіву…",
+      "reset": "Скинути",
+      "invalidRange": "Дата початку має бути раніше за дату завершення.",
+      "error": "Не вдалося експортувати журнали."
+    },
+    "storage": {
+      "eyebrow": "Обслуговування",
+      "title": "Сховище wwwroot",
+      "summary": "{{files}} файлів",
+      "cached": "кешований результат",
+      "recalculate": "Перерахувати",
+      "recalculating": "Перерахунок…",
+      "loading": "Обчислення використання сховища…",
+      "loadError": "Не вдалося завантажити статистику сховища.",
+      "byFolder": "За папкою",
+      "byExtension": "За типом файлу",
+      "topFiles": "Найбільші файли",
+      "filesCount": "{{count}} файлів",
+      "noExtension": "(без розширення)",
+      "empty": "Немає даних.",
+      "colFile": "Файл",
+      "colSize": "Розмір",
+      "images": {
+        "view": "Переглянути зображення",
+        "hide": "Сховати зображення",
+        "title": "Зображення в {{folder}}",
+        "loading": "Завантаження зображень…",
+        "loadError": "Не вдалося завантажити зображення цієї теки.",
+        "empty": "У цій теці немає зображень.",
+        "imageAlt": "Збережене зображення",
+        "fullSize": "Відкрити в повному розмірі",
+        "rangeInfo": "{{from}}–{{to}} з {{total}}",
+        "pageInfo": "Сторінка {{page}} / {{total}}",
+        "previousPage": "Попередня сторінка",
+        "nextPage": "Наступна сторінка",
+        "paginationAriaLabel": "Пагінація зображень"
+      }
+    },
+    "reports": {
+      "eyebrow": "Модерація",
+      "title": "Скарги",
+      "subtitle": "Єдина черга поскаржених матеріалів (теми, коментарі, приватні повідомлення).",
+      "refresh": "Оновити",
+      "filterType": "Тип",
+      "filterStatus": "Статус",
+      "type": {
+        "all": "Усі",
+        "topic": "Тема",
+        "comment": "Коментар",
+        "message": "Повідомлення"
+      },
+      "status": {
+        "all": "Усі",
+        "open": "Відкриті",
+        "resolved": "Вирішені",
+        "rejected": "Відхилені"
+      },
+      "reasonLabel": "Причина",
+      "noExcerpt": "Попередній перегляд недоступний.",
+      "view": "Переглянути ціль",
+      "resolve": "Вирішити",
+      "reject": "Відхилити",
+      "resolvedBy": "Опрацював {{name}}",
+      "resolveTitle": "Вирішити скаргу",
+      "rejectTitle": "Відхилити скаргу",
+      "noteLabel": "Нотатка (необов’язково)",
+      "notePlaceholder": "Додайте нотатку про обробку…",
+      "noteHint": "Необов’язкова нотатка для фіксації рішення.",
+      "resolveSuccess": "Скаргу вирішено.",
+      "rejectSuccess": "Скаргу відхилено.",
+      "actionError": "Не вдалося опрацювати цю скаргу.",
+      "loadError": "Не вдалося завантажити скарги.",
+      "loading": "Завантаження скарг…",
+      "emptyTitle": "Скарг немає",
+      "emptyHint": "Нічого опрацьовувати за цими фільтрами.",
+      "rangeInfo": "Показано {{from}}–{{to}} з {{total}}",
+      "paginationAriaLabel": "Пагінація",
+      "previousPage": "Назад",
+      "nextPage": "Далі",
+      "pageInfo": "Сторінка {{page}} з {{total}}"
     }
   },
   "payment": {
@@ -1029,6 +1222,30 @@
       "errorType": "Unsupported file type. Allowed: PNG, JPG, WEBP, GIF.",
       "errorSize": "Image is too large (max {{max}} MB).",
       "errorUpload": "Upload failed. Please try again."
+    },
+    "ui": {
+      "errorState": {
+        "title": "Ой, сюди пробрався зомбі",
+        "message": "Не вдалося завантажити. Спробуйте ще раз."
+      },
+      "pagination": {
+        "label": "Нумерація сторінок",
+        "previous": "Попередня сторінка",
+        "next": "Наступна сторінка",
+        "page": "Сторінка {{page}}"
+      },
+      "sunRating": {
+        "label": "Складність {{value}} з {{max}}"
+      },
+      "sunPicker": {
+        "label": "Складність",
+        "level1": "Початковий",
+        "level2": "Середній",
+        "level3": "Просунутий"
+      },
+      "progBar": {
+        "label": "Прогрес {{value}}%"
+      }
     }
   },
   "tutorial": {
@@ -1056,7 +1273,14 @@
       "orderLessonsSaved": "Порядок уроків збережено.",
       "errorReorder": "Зміна порядку не вдалася.",
       "blockLibrary": "Block library",
-      "allLanguages": "Усі мови"
+      "allLanguages": "Усі мови",
+      "kicker": "🌱 Навчальний шлях",
+      "fused": "Злито",
+      "addMiniCourse": "Додати міні-курс",
+      "resumePosition": "Модуль {{module}} · Урок {{lesson}}",
+      "errorTitle": "Зомбі згриз навчальний план",
+      "emptyTitle": "Ще не посаджено жодного уроку",
+      "availableLanguages": "Доступні мови"
     },
     "lesson": {
       "breadcrumbRoot": "Підручник",
@@ -1184,7 +1408,16 @@
         "Alert": "Попередження",
         "Media": "Медіа",
         "Lore": "Лор"
-      }
+      },
+      "heroKicker": "✎ Студія MODDER",
+      "heroEditing": "Редагування: {{title}}",
+      "heroNew": "Новий міні-курс",
+      "statusBadgePublished": "Опубліковано",
+      "statusBadgeDraft": "Чернетка",
+      "livePreview": "👁 Живий перегляд",
+      "dropTail": "Перетягніть блок сюди",
+      "emptyCanvasTitle": "Порожнє полотно",
+      "emptyCanvasMessage": "Виберіть блок із палітри, щоб почати створювати цей міні-курс."
     },
     "moduleEditor": {
       "backToCurriculum": "← Повернутися до програми",
@@ -1353,7 +1586,21 @@
       "chooseLanguage": "Choose a language…",
       "create": "Create draft",
       "createSuccess": "Translation draft created.",
-      "createError": "Could not create the translation."
+      "createError": "Could not create the translation.",
+      "currentLanguageLabel": "Мова цього модуля",
+      "groupBadge": "Група перекладів",
+      "linkedVersions": "Пов'язані версії",
+      "noneTitle": "Немає пов'язаних версій",
+      "noneHint": "Створіть чернетку іншою мовою, щоб почати переклад.",
+      "searchLabel": "Звʼязати наявний модуль як переклад",
+      "searchPlaceholder": "Шукати модуль за назвою…",
+      "searching": "Пошук…",
+      "noResults": "Не знайдено жодного модуля за цим запитом.",
+      "linkCandidate": "Звʼязати",
+      "viewModule": "Переглянути модуль",
+      "errorAlreadyTranslated": "Переклад цією мовою вже існує.",
+      "errorSameLanguage": "Ціль має бути іншою мовою, ніж поточний модуль.",
+      "errorNotFound": "Модуль не знайдено."
     },
     "versions": {
       "openHistory": "History",
@@ -1397,6 +1644,56 @@
       "importAnother": "Import another module",
       "importSuccess": "Module imported successfully.",
       "errorGeneric": "An error occurred during transfer."
+    },
+    "module": {
+      "kicker": "Модуль {{order}}",
+      "breadcrumbLabel": "Навігаційний ланцюжок",
+      "breadcrumbRoot": "Посібник",
+      "status": {
+        "draft": "Чернетка",
+        "published": "Опубліковано",
+        "archived": "Заархівовано"
+      },
+      "tocTitle": "У цьому модулі",
+      "availableIn": "Доступно мовами",
+      "sourceLang": "оригінал",
+      "noLessons": "Поки що немає міні-курсів.",
+      "modBar": "Ви можете редагувати цей модуль",
+      "addLesson": "Додати міні-курс",
+      "editModule": "Редагувати модуль",
+      "progressTitle": "Прогрес модуля",
+      "progressBarLabel": "Завершення модуля",
+      "fusedCount": "Злито {{done}} з {{total}} міні-курсів",
+      "resumeTitle": "Продовжити з місця зупинки",
+      "startTitle": "Почати модуль",
+      "continue": "Продовжити",
+      "start": "Почати",
+      "review": "Повторити",
+      "reviewFirst": "Повторити з початку",
+      "allDoneTitle": "Модуль завершено",
+      "allDoneMessage": "Ви злили всі міні-курси цього модуля.",
+      "byAuthor": "автор",
+      "unknownAuthor": "Невідомий автор",
+      "lessonCount": "{{count}} міні-курсів",
+      "totalMinutes": "≈ {{count}} хв загалом",
+      "readingMinutes": "{{count}} хв читання",
+      "maxDifficulty": "до просунутого рівня",
+      "updated": "Оновлено",
+      "lessonsTitle": "Міні-курси",
+      "fused": "Злито",
+      "locked": "Заблоковано",
+      "stateLocked": "Заблокований міні-курс",
+      "discussTitle": "Питання щодо цього модуля?",
+      "discussMessage": "Заходьте на форум — моддери залюбки допоможуть вам зростати.",
+      "discussCta": "Відкрити форум",
+      "emptyTitle": "Поки що немає міні-курсів",
+      "emptyMessage": "У цьому модулі ще немає опублікованих міні-курсів. Завітайте пізніше.",
+      "notFoundTitle": "Модуль не знайдено",
+      "notFoundMessage": "Цей модуль не існує або недоступний.",
+      "backToPath": "Назад до шляху",
+      "errorTitle": "Не вдалося завантажити цей модуль",
+      "errorMessage": "Щось пішло не так. Спробуйте ще раз за мить.",
+      "errorLoad": "Не вдалося завантажити цей модуль."
     }
   },
   "categories": {
@@ -1482,9 +1779,42 @@
       "content_hidden": "Your content was hidden by moderation: {{reason}}",
       "account_frozen": "Your account has been frozen: {{reason}}",
       "account_unfrozen": "Your account has been unfrozen"
+    },
+    "kicker": "🔔 Активність",
+    "lead": "Відповіді, реакції, згадки та модерація на всьому газоні — усе в одному місці.",
+    "markRead": "Позначити прочитаним",
+    "delete": "Видалити",
+    "filters": {
+      "label": "Фільтрувати сповіщення",
+      "all": "Усі",
+      "unread": "Непрочитані",
+      "mentions": "Згадки",
+      "replies": "Відповіді",
+      "reactions": "Реакції",
+      "messages": "Повідомлення",
+      "moderation": "Модерація",
+      "announcements": "Оголошення"
+    },
+    "groups": {
+      "today": "Сьогодні",
+      "yesterday": "Учора",
+      "earlier": "Раніше"
+    },
+    "emptyAll": {
+      "title": "Ви все переглянули!",
+      "message": "Зараз сповіщень немає. Посадіть тему або відреагуйте на щось — і газон знову оживе."
+    },
+    "emptyFilter": {
+      "title": "Нічого за цим фільтром",
+      "message": "Спробуйте іншу вкладку — ваша активність ховається деінде."
+    },
+    "error": {
+      "title": "Не вдалося завантажити сповіщення",
+      "message": "Зомбі перечепився через кабель — спробуйте ще раз."
     }
   },
   "messaging": {
+    "imagePreviewLabel": "[Зображення]",
     "title": "Messages",
     "conversationsTitle": "Conversations",
     "emptyConversations": "No conversations yet.",
@@ -1498,6 +1828,33 @@
     "messageBtn": "Message",
     "bellAria": "Messages ({{count}} unread)",
     "errorSend": "Unable to send your message.",
-    "errorOpen": "Unable to open the conversation."
+    "errorOpen": "Unable to open the conversation.",
+    "attachImage": "Прикріпити фото",
+    "openImage": "Відкрити зображення",
+    "imageAlt": "Надіслане фото",
+    "imageUploading": "Завантаження фото…",
+    "imageSendError": "Не вдалося надіслати фото.",
+    "imageInvalidType": "Непідтримуваний формат зображення (лише PNG, JPG, WebP або GIF).",
+    "imageTooLarge": "Зображення завелике (максимум 10 МБ).",
+    "searchPlaceholder": "Пошук розмов…",
+    "searchClear": "Очистити пошук",
+    "searchNoResult": "Жодна розмова не відповідає «{{query}}».",
+    "online": "У мережі",
+    "onlineNow": "● Зараз у мережі",
+    "offline": "Не в мережі",
+    "youPrefix": "Ви:",
+    "dayToday": "Сьогодні",
+    "dayYesterday": "Учора",
+    "viewProfile": "Переглянути профіль",
+    "lastSeen": "Був(ла) у мережі {{time}}",
+    "lastSeenJustNow": "щойно",
+    "lastSeenMinutes": "{{n}} хв тому",
+    "lastSeenHours": "{{n}} год тому",
+    "lastSeenDays": "{{n}} дн тому",
+    "report": "Поскаржитися",
+    "reportTitle": "Поскаржитися на повідомлення",
+    "reportMessage": "Вкажіть причину скарги. Наша команда модерації її розгляне.",
+    "reportSuccess": "Скаргу на повідомлення надіслано. Дякуємо.",
+    "reportError": "Не вдалося поскаржитися на повідомлення."
   }
 }

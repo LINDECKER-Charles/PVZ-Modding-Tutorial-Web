@@ -1,0 +1,63 @@
+:host {
+  display: block;
+}
+
+.state-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 1rem;
+  padding: 3rem 1.25rem;
+  background:
+    repeating-linear-gradient(
+      45deg,
+      rgba(74, 139, 44, 0.05) 0 14px,
+      rgba(126, 217, 87, 0.08) 14px 28px
+    ),
+    var(--surface-card);
+  border: 3px dashed var(--border-strong);
+  border-radius: var(--radius-lg);
+}
+
+.state-mascot {
+  width: 148px;
+  height: auto;
+  filter: drop-shadow(0 10px 10px rgba(43, 33, 23, 0.22));
+  animation: state-bob 2.8s ease-in-out infinite;
+}
+
+.state-title {
+  font-family: var(--font-head);
+  font-weight: 700;
+  font-size: var(--fs-h3);
+  color: var(--ink-strong);
+  margin: 0;
+}
+
+.state-message {
+  color: var(--ink-muted);
+  max-width: 420px;
+  line-height: 1.55;
+  margin: 0;
+}
+
+.state-cta:empty {
+  display: none;
+}
+
+@keyframes state-bob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-8px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .state-mascot {
+    animation: none;
+  }
+}

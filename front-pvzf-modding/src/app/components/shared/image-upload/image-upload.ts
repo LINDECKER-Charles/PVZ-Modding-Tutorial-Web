@@ -20,6 +20,7 @@ import {
   UploadedImage,
 } from '../../../services/request/forum/forum-media.service';
 import { LessonService } from '../../../services/request/tutorial/lesson.service';
+import { IconComponent } from '../icon/icon.component';
 
 /** Usage prédéfini : choisit le service d'upload sous-jacent. */
 export type ImageUploadMode = 'forum' | 'tutorial';
@@ -45,7 +46,7 @@ const MAX_SIZE_BYTES = 8 * 1024 * 1024; // 8 Mo
 @Component({
   selector: 'app-image-upload',
   standalone: true,
-  imports: [TranslateModule],
+  imports: [TranslateModule, IconComponent],
   templateUrl: './image-upload.html',
   styleUrl: './image-upload.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

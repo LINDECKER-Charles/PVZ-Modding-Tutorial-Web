@@ -35,5 +35,19 @@ namespace BoilerplateJWT.Infrastructure.Services.External.Upload
         /// </para>
         /// </summary>
         Task<ImageDerivativesResult> GenerateDerivativesAsync(string relativeOriginalPath);
+
+        /// <summary>
+        /// Variante de <see cref="GenerateDerivativesAsync(string)"/> avec des largeurs cibles
+        /// EXPLICITES, destinée aux cas où les tailles par défaut (orientées illustrations
+        /// forum/tuto) ne conviennent pas — typiquement les avatars (petits, ex. 32/64/128).
+        /// <para>
+        /// Le carré n'est pas imposé ici : on conserve la sémantique downscale-par-largeur du
+        /// pipeline existant (ratio préservé, jamais d'upscale). Les <paramref name="targetWidths"/>
+        /// sont dédupliquées et triées en interne. Mêmes garanties d'idempotence et de résilience.
+        /// </para>
+        /// </summary>
+        Task<ImageDerivativesResult> GenerateDerivativesAsync(
+            string relativeOriginalPath,
+            IReadOnlyCollection<int> targetWidths);
     }
 }

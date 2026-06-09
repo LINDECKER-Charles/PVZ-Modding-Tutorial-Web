@@ -17,6 +17,7 @@ import { firstValueFrom } from 'rxjs';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import {
   CommentDto,
+  CommentSort,
   CreateCommentRequest,
   TopicDetail,
   UserPreview,
@@ -34,11 +35,12 @@ import { ModerationModalComponent } from '../../../shared/moderation-modal/moder
 import { UploadedImage } from '../../../../services/request/forum/forum-media.service';
 import { LocLinkPipe } from '../../../../pipes/loc-link.pipe';
 import { AvatarComponent } from '../../../shared/avatar/avatar.component';
+import { IconComponent } from '../../../shared/icon/icon.component';
 
 @Component({
   selector: 'app-comment-thread',
   standalone: true,
-  imports: [FormsModule, RouterLink, ReactionBarComponent, ImageUploadComponent, ModerationModalComponent, NgTemplateOutlet, DatePipe, TranslateModule, LocLinkPipe, AvatarComponent],
+  imports: [FormsModule, RouterLink, ReactionBarComponent, ImageUploadComponent, ModerationModalComponent, NgTemplateOutlet, DatePipe, TranslateModule, LocLinkPipe, AvatarComponent, IconComponent],
   templateUrl: './comment-thread.html',
   styleUrl: './comment-thread.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -74,6 +76,12 @@ export class CommentThreadComponent implements OnInit {
   /** Reste-t-il des fils racines à charger ? */
   protected readonly hasMore = computed(() => this.comments().length < this.total());
 
+  /**
+   * Critère de tri courant (Top | Newest). Transmis au back via `sort` ; tant
+   * que l'endpoint l'ignore, le rendu reste cohérent (ordre serveur par défaut).
+   */
+  protected readonly sort = signal<CommentSort>('Top');
+
   /** Slug de l'utilisateur courant (null si anonyme), résolu via UserRequestService. */
   private readonly currentUserSlug = signal<string | null>(null);
 
@@ -92,8 +100,8 @@ export class CommentThreadComponent implements OnInit {
 
   protected readonly isQuestion = computed(() => this.topic.type === 'question');
 
-  /** Staff MODDER+ : voit le contenu réel d'un commentaire masqué + actions de masquage. */
-  protected readonly isStaff = computed(() => this.auth.isModderSignal());
+  /** Staff MODÉRATEUR+ : voit le contenu réel d'un commentaire masqué + actions de masquage. */
+  protected readonly isStaff = computed(() => this.auth.isModeratorSignal());
 
   /** Compte gelé : on masque les composers (le back refuse de toute façon). */
   protected readonly isFrozen = computed(() => this.auth.isFrozenSignal());
@@ -102,6 +110,11 @@ export class CommentThreadComponent implements OnInit {
   protected readonly hideTargetId = signal<number | null>(null);
   /** Masquage en vol (verrouille la modale). */
   protected readonly hiding = signal<boolean>(false);
+
+  /** Id du commentaire en attente de confirmation de signalement (modale motif). */
+  protected readonly reportTargetId = signal<number | null>(null);
+  /** Signalement en vol (verrouille la modale). */
+  protected readonly reporting = signal<boolean>(false);
 
   async ngOnInit(): Promise<void> {
     if (this.auth.isLogged()) {
@@ -122,7 +135,7 @@ export class CommentThreadComponent implements OnInit {
 
     try {
       const page = await firstValueFrom(
-        this.commentService.listForTopic(this.topic.id, CommentThreadComponent.PAGE_SIZE, 0),
+        this.commentService.listForTopic(this.topic.id, CommentThreadComponent.PAGE_SIZE, 0, this.sort()),
       );
       this.comments.set(page.items);
       this.total.set(page.total);
@@ -143,7 +156,7 @@ export class CommentThreadComponent implements OnInit {
 
     try {
       const page = await firstValueFrom(
-        this.commentService.listForTopic(this.topic.id, CommentThreadComponent.PAGE_SIZE, this.offset),
+        this.commentService.listForTopic(this.topic.id, CommentThreadComponent.PAGE_SIZE, this.offset, this.sort()),
       );
       this.comments.update((current) => [...current, ...page.items]);
       this.total.set(page.total);
@@ -155,6 +168,13 @@ export class CommentThreadComponent implements OnInit {
       this.loadingMore.set(false);
       this.cdr.markForCheck();
     }
+  }
+
+  /** Change le tri et recharge depuis la première page (no-op si inchangé). */
+  protected setSort(sort: CommentSort): void {
+    if (this.sort() === sort) return;
+    this.sort.set(sort);
+    void this.reload();
   }
 
   // --- Helpers d'affichage --------------------------------------------------
@@ -199,7 +219,7 @@ export class CommentThreadComponent implements OnInit {
 
   /** Supprimer : auteur ou modérateur. */
   protected canDelete(comment: CommentDto): boolean {
-    return !this.isHidden(comment) && (this.isOwner(comment) || this.auth.isModder());
+    return !this.isHidden(comment) && (this.isOwner(comment) || this.auth.isModerator());
   }
 
   /** Marquer comme solution : question + (auteur du topic ou modérateur), racine non supprimée. */
@@ -209,12 +229,26 @@ export class CommentThreadComponent implements OnInit {
     }
     const slug = this.currentUserSlug();
     const isTopicAuthor = slug !== null && slug === this.topic.author?.slug;
-    return isTopicAuthor || this.auth.isModder();
+    return isTopicAuthor || this.auth.isModerator();
   }
 
   /** Masquer/Réafficher un commentaire : MODDER+, et commentaire non supprimé. */
   protected canModerateComment(comment: CommentDto): boolean {
     return !comment.isDeleted && this.isStaff();
+  }
+
+  /**
+   * Signaler un commentaire : connecté, non gelé, non supprimé, ni le sien, ni staff
+   * (le staff dispose déjà des outils de modération).
+   */
+  protected canReport(comment: CommentDto): boolean {
+    return (
+      this.auth.isLogged() &&
+      !this.isFrozen() &&
+      !this.isHidden(comment) &&
+      !this.isOwner(comment) &&
+      !this.isStaff()
+    );
   }
 
   // --- Masquage modération --------------------------------------------------
@@ -247,6 +281,33 @@ export class CommentThreadComponent implements OnInit {
     } finally {
       this.hiding.set(false);
       this.hideTargetId.set(null);
+      this.cdr.markForCheck();
+    }
+  }
+
+  // --- Signalement ----------------------------------------------------------
+
+  protected openReport(comment: CommentDto): void {
+    this.reportTargetId.set(comment.id);
+  }
+
+  protected cancelReport(): void {
+    this.reportTargetId.set(null);
+  }
+
+  protected async confirmReport(reason: string): Promise<void> {
+    const id = this.reportTargetId();
+    if (id == null) return;
+    this.reporting.set(true);
+    try {
+      await firstValueFrom(this.moderation.reportComment(id, reason));
+      this.toaster.success(this.translate.instant('forum.comments.reportSuccess'));
+      this.reportTargetId.set(null);
+    } catch (error: any) {
+      console.error(error);
+      this.toaster.error(error?.error?.message ?? this.translate.instant('forum.comments.reportError'));
+    } finally {
+      this.reporting.set(false);
       this.cdr.markForCheck();
     }
   }

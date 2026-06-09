@@ -27,6 +27,12 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Forum
         Task IncrementView(string slug);
 
         /// <summary>
+        /// Bascule l'état « enregistré » (bookmark) du sujet pour l'appelant.
+        /// Data = nouvel état (<c>IsSaved</c>) après application.
+        /// </summary>
+        Task<ServiceResult<BookmarkState>> ToggleBookmark(int actorId, string? actorRole, int topicId);
+
+        /// <summary>
         /// Rattache le topic <paramref name="topicId"/> au groupe de traduction du topic cible
         /// (créé si besoin). Refuse deux topics de même langue. MODDER+ ou auteur.
         /// </summary>

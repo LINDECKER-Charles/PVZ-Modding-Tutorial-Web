@@ -7,17 +7,19 @@
     gap: 1rem;
   }
 
+  /* ---- Thread header (bubble icon + count + sort) ---- */
   .thread-header {
     display: flex;
     align-items: center;
     gap: 0.6rem;
-    padding-bottom: 0.5rem;
-    border-bottom: 1px solid var(--divider);
+    padding-bottom: 0.6rem;
+    border-bottom: 2px dashed var(--divider);
   }
 
   .thread-title {
     margin: 0;
-    font-size: 1.15rem;
+    font-family: var(--font-head);
+    font-size: 1.2rem;
     font-weight: 700;
     color: var(--ink-strong);
   }
@@ -30,10 +32,103 @@
     height: 26px;
     padding: 0 0.5rem;
     border-radius: var(--radius-pill);
-    background: var(--muted);
+    background: var(--surface-sunk);
+    border: 2px solid var(--border-strong);
     color: var(--ink-muted);
+    font-family: var(--font-head);
     font-size: 0.8rem;
     font-weight: 700;
+  }
+
+  .thread-icon {
+    width: 1.6rem;
+    height: 1.6rem;
+    object-fit: contain;
+    flex-shrink: 0;
+  }
+
+  /* ---- Sort segment (Top / Newest) — scenic seg ---- */
+  .sort-segment {
+    display: inline-flex;
+    margin-left: auto;
+    padding: 0.2rem;
+    border: 2.5px solid var(--border-strong);
+    border-radius: var(--radius-pill);
+    background: var(--surface-sunk);
+    gap: 0.2rem;
+  }
+
+  .sort-btn {
+    min-height: 30px;
+    padding: 0.25rem 0.85rem;
+    border: none;
+    border-radius: var(--radius-pill);
+    background: transparent;
+    color: var(--ink-muted);
+    font-family: var(--font-head);
+    font-size: 0.8rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition:
+      background-color var(--duration-base) var(--ease-out),
+      color var(--duration-base) var(--ease-out),
+      box-shadow var(--duration-base) var(--ease-out);
+  }
+
+  .sort-btn:hover {
+    color: var(--ink-strong);
+  }
+
+  .sort-btn.is-active {
+    background: var(--sun);
+    color: var(--wood-dark);
+    box-shadow: 0 2px 0 var(--sun-deep);
+  }
+
+  .sort-btn:focus-visible {
+    outline: 3px solid var(--sun-deep);
+    outline-offset: 2px;
+  }
+
+  /* ---- Locked banner — wood-tan relief, theme-aware fill ---- */
+  .locked-banner {
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+    padding: 1.1rem 1.35rem;
+    border: 3px solid var(--wood-tan);
+    border-radius: var(--radius-lg);
+    background: var(--surface-sunk);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .locked-banner-icon {
+    width: 2.75rem;
+    height: 2.75rem;
+    object-fit: contain;
+    flex-shrink: 0;
+  }
+
+  .locked-banner-text {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    min-width: 0;
+  }
+
+  .locked-banner-title {
+    margin: 0;
+    font-family: var(--font-head);
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--ink-strong);
+  }
+
+  .locked-banner-desc {
+    margin: 0;
+    font-size: 0.88rem;
+    color: var(--ink-muted);
+    line-height: 1.45;
   }
 
   .thread-loading {
@@ -46,10 +141,10 @@
 
   .thread-empty {
     margin: 0;
-    padding: 1.25rem;
-    border: 1px dashed var(--border-strong);
+    padding: 1.5rem;
+    border: 3px dashed var(--border-strong);
     border-radius: var(--radius-md);
-    background: var(--surface-1);
+    background: var(--surface-card);
     color: var(--ink-muted);
     font-size: 0.92rem;
     text-align: center;
@@ -63,7 +158,7 @@
     padding: 0;
     display: flex;
     flex-direction: column;
-    gap: 0.85rem;
+    gap: 0.95rem;
   }
 
   .comment-list.is-refreshing {
@@ -72,11 +167,12 @@
     transition: opacity var(--duration-base) var(--ease-out);
   }
 
+  /* Nested replies : indent + divider left border. */
   .reply-list {
-    margin-top: 0.85rem;
-    padding-left: 1.25rem;
-    border-left: 2px solid var(--divider);
-    gap: 0.65rem;
+    margin-top: 0.95rem;
+    padding-left: 1.4rem;
+    border-left: 3px solid var(--divider);
+    gap: 0.75rem;
   }
 
   .comment-item {
@@ -84,26 +180,34 @@
     flex-direction: column;
   }
 
-  /* ---- Card ---- */
+  /* ---- Card — theme-aware almanac sheet with sticker relief ---- */
   .comment-card {
     display: flex;
     flex-direction: column;
     gap: 0.7rem;
-    padding: 1rem;
-    border: 1px solid var(--border);
-    border-radius: var(--radius-lg);
-    background: var(--surface-2);
+    padding: 1.1rem 1.2rem;
+    border: 3px solid var(--border-strong);
+    border-radius: var(--radius-md);
+    background: var(--surface-card);
+    box-shadow: var(--shadow-sm);
+  }
+
+  /* Replies : slightly recessed surface, thinner relief. */
+  .comment-reply .comment-card {
+    background: var(--surface-sunk);
+    border-width: 2.5px;
     box-shadow: var(--shadow-xs);
   }
 
-  .comment-reply .comment-card {
-    background: var(--surface-1);
-  }
-
+  /* Accepted answer : GOLD scenic accent (border-left ring + bean flag)
+     LAYERED over a theme-aware card — never a full raw-cream/gold fill
+     (keeps body text readable in dark). */
   .comment-accepted > .comment-card {
-    border-color: var(--warning-border);
-    background: var(--warning-bg);
-    box-shadow: var(--shadow-xs), inset 3px 0 0 var(--gold);
+    border-color: var(--gold-fusion);
+    box-shadow:
+      inset 5px 0 0 var(--gold-fusion),
+      0 0 0 3px var(--sun-glow),
+      var(--shadow-sm);
   }
 
   .comment-head {
@@ -120,21 +224,6 @@
     min-width: 0;
   }
 
-  .avatar-initial {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 2.25rem;
-    height: 2.25rem;
-    border-radius: 50%;
-    background: var(--gradient-accent);
-    color: var(--ink-inverse);
-    font-weight: 700;
-    font-size: 0.95rem;
-    flex-shrink: 0;
-    box-shadow: var(--shadow-xs);
-  }
-
   .author-meta {
     display: flex;
     flex-direction: column;
@@ -143,8 +232,9 @@
   }
 
   .author-name {
-    font-size: 0.92rem;
-    font-weight: 600;
+    font-family: var(--font-head);
+    font-size: 0.95rem;
+    font-weight: 700;
     color: var(--ink-strong);
     text-decoration: none;
     overflow: hidden;
@@ -162,24 +252,28 @@
     color: var(--ink-muted);
   }
 
+  /* Accepted-answer flag : golden-bean sticker (scenic chrome, fixed). */
   .solution-badge {
     display: inline-flex;
     align-items: center;
-    gap: 0.3rem;
-    padding: 0.25rem 0.6rem;
+    gap: 0.35rem;
+    padding: 0.3rem 0.7rem;
     border-radius: var(--radius-pill);
-    background: var(--warning-bg);
-    border: 1px solid var(--gold);
-    color: var(--gold-dark);
+    background: var(--sun-glow);
+    border: 2.5px solid var(--gold-fusion);
+    color: var(--wood-dark);
+    font-family: var(--font-head);
     font-size: 0.78rem;
     font-weight: 700;
     flex-shrink: 0;
+    box-shadow: 0 2px 0 var(--gold-fusion);
   }
 
   .solution-badge-icon {
-    color: var(--gold);
-    font-size: 0.95em;
-    line-height: 1;
+    width: 1em;
+    height: 1em;
+    object-fit: contain;
+    flex-shrink: 0;
   }
 
   .comment-body {
@@ -195,12 +289,15 @@
     font-size: 0.9rem;
   }
 
+  /* ---- Footer (per-comment small reaction bar + actions) ---- */
   .comment-footer {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 0.75rem;
     flex-wrap: wrap;
+    padding-top: 0.55rem;
+    border-top: 2px dashed var(--divider);
   }
 
   .comment-actions {
@@ -218,33 +315,69 @@
   }
 
   .reply-form {
-    margin-top: 0.85rem;
-    padding-left: 1.25rem;
-    border-left: 2px solid var(--divider);
+    margin-top: 0.95rem;
+    padding-left: 1.4rem;
+    border-left: 3px solid var(--divider);
   }
 
   .root-composer {
     margin-top: 0.5rem;
-    padding-top: 1rem;
-    border-top: 1px solid var(--divider);
+    padding-top: 1.1rem;
+    border-top: 2px dashed var(--divider);
+  }
+
+  /* Composer = form-card (almanac sheet). */
+  .composer-card {
+    padding: 1.25rem 1.35rem;
+    border: 3px solid var(--border-strong);
+    border-radius: var(--radius-lg);
+    background: var(--surface-card);
+    box-shadow: var(--shadow-md);
   }
 
   .composer-title {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
     margin: 0;
-    font-size: 1rem;
+    font-family: var(--font-head);
+    font-size: 1.05rem;
     font-weight: 700;
     color: var(--ink-strong);
   }
 
+  .composer-icon {
+    width: 1.4rem;
+    height: 1.4rem;
+    object-fit: contain;
+    flex-shrink: 0;
+  }
+
+  .composer-actions {
+    justify-content: flex-start;
+  }
+
+  .composer-kicker {
+    flex: 1 1 auto;
+    min-width: 0;
+    font-size: 0.78rem;
+    color: var(--ink-muted);
+  }
+
+  .composer-submit {
+    margin-left: auto;
+  }
+
+  /* Input-wood : recessed paper field with wood-tan outline. */
   .comment-textarea {
     width: 100%;
-    padding: 0.75rem 0.9rem;
+    padding: 0.8rem 0.95rem;
     border-radius: var(--radius-md);
-    border: 1px solid var(--border-strong);
-    background: var(--surface-1);
+    border: 2.5px solid var(--wood-tan);
+    background: var(--surface-sunk);
     color: var(--ink-strong);
     font-size: 0.95rem;
-    font-family: inherit;
+    font-family: var(--font-body);
     line-height: 1.5;
     resize: vertical;
     outline: none;
@@ -258,8 +391,8 @@
   }
 
   .comment-textarea:focus {
-    border-color: var(--accent-strong);
-    box-shadow: 0 0 0 3px var(--accent-soft);
+    border-color: var(--sun-deep);
+    box-shadow: 0 0 0 3px var(--sun-glow);
   }
 
   .comment-textarea:disabled {
@@ -277,21 +410,13 @@
 
   .locked-notice {
     margin: 0;
-    padding: 0.85rem 1rem;
+    padding: 0.95rem 1.1rem;
     border-radius: var(--radius-md);
-    border: 1px dashed var(--border-strong);
-    background: var(--muted);
+    border: 3px dashed var(--border-strong);
+    background: var(--surface-sunk);
     color: var(--ink-muted);
     font-size: 0.9rem;
     text-align: center;
-  }
-
-  .locked-icon {
-    display: inline-block;
-    width: 1em;
-    height: 1em;
-    object-fit: contain;
-    vertical-align: -0.15em;
   }
 
   /* ---- Buttons ---- */
@@ -301,17 +426,18 @@
   .solution-btn {
     min-height: 40px;
     padding: 0.6rem 0.9rem;
-    border: 1px solid transparent;
+    border: 2.5px solid transparent;
     border-radius: var(--radius-md);
+    font-family: var(--font-head);
     font-size: 0.9rem;
-    font-weight: 600;
+    font-weight: 700;
     cursor: pointer;
     display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: 0.4rem;
     transition:
-      transform var(--duration-base) var(--ease-out),
+      transform var(--duration-base) var(--ease-bounce),
       box-shadow var(--duration-base) var(--ease-out),
       background-color var(--duration-base) var(--ease-out),
       border-color var(--duration-base) var(--ease-out),
@@ -320,62 +446,88 @@
 
   .compact-btn {
     min-height: 32px;
-    padding: 0.4rem 0.7rem;
+    padding: 0.4rem 0.75rem;
     font-size: 0.82rem;
     border-radius: var(--radius-sm);
   }
 
+  .icon-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+  }
+
+  .icon-btn app-icon {
+    width: 0.95em;
+    height: 0.95em;
+  }
+
+  /* Seed (gold) submit — scenic chrome. */
   .primary-btn {
-    background: var(--gradient-accent);
-    color: var(--ink-inverse);
-    box-shadow: var(--shadow-xs);
+    background: var(--sun);
+    border-color: var(--sun-deep);
+    color: var(--wood-dark);
+    box-shadow: 0 3px 0 var(--sun-deep);
   }
 
   .primary-btn:hover:not(:disabled) {
-    transform: translateY(-1px);
-    box-shadow: var(--shadow-sm);
+    transform: translateY(-2px);
+    background: var(--sun-core);
+    box-shadow: 0 5px 0 var(--sun-deep);
   }
 
+  /* Ghost / wood-tan outline — theme-aware. */
   .ghost-btn {
-    background: var(--surface-1);
-    border-color: var(--border-strong);
+    background: var(--surface-card);
+    border-color: var(--wood-tan);
     color: var(--ink);
+    box-shadow: 0 2px 0 var(--wood-tan);
   }
 
   .ghost-btn:hover:not(:disabled) {
-    border-color: var(--accent-strong);
-    color: var(--accent-strong);
+    transform: translateY(-2px);
+    border-color: var(--sun-deep);
+    background: var(--sun-glow);
+    color: var(--wood-dark);
+    box-shadow: 0 4px 0 var(--sun-deep);
   }
 
   .danger-btn {
     background: var(--danger-bg);
     border-color: var(--danger-border);
     color: var(--danger);
+    box-shadow: 0 2px 0 var(--danger-border);
   }
 
   .danger-btn:hover:not(:disabled) {
+    transform: translateY(-2px);
     background: var(--danger);
     border-color: var(--danger);
     color: var(--ink-inverse);
+    box-shadow: 0 4px 0 var(--danger-deep);
   }
 
+  /* Accept answer = golden-bean leaf/gold scenic action. */
   .solution-btn {
-    background: var(--warning-bg);
-    border-color: var(--gold);
-    color: var(--gold-dark);
+    background: var(--gold-fusion);
+    border-color: var(--wood-dark);
+    color: var(--cream);
+    box-shadow: 0 3px 0 var(--wood-dark);
   }
 
   .solution-btn:hover:not(:disabled) {
-    background: var(--gold);
-    border-color: var(--gold);
-    color: var(--ink-inverse);
+    transform: translateY(-2px);
+    background: var(--sun-deep);
+    border-color: var(--wood-dark);
+    color: var(--wood-dark);
+    box-shadow: 0 5px 0 var(--wood-dark);
   }
 
   .primary-btn:focus-visible,
   .danger-btn:focus-visible,
   .ghost-btn:focus-visible,
   .solution-btn:focus-visible {
-    outline: 2px solid var(--accent-strong);
+    outline: 3px solid var(--sun-deep);
     outline-offset: 2px;
   }
 
@@ -405,6 +557,13 @@
     }
   }
 
+  /* ---- Load more ---- */
+  .thread-load-more {
+    display: flex;
+    justify-content: center;
+    padding-top: 0.25rem;
+  }
+
   @media (max-width: 640px) {
     .comment-footer {
       flex-direction: column;
@@ -413,7 +572,26 @@
 
     .reply-list,
     .reply-form {
-      padding-left: 0.75rem;
+      padding-left: 0.85rem;
+    }
+
+    .thread-header {
+      flex-wrap: wrap;
+    }
+
+    .sort-segment {
+      margin-left: 0;
+      width: 100%;
+      justify-content: center;
+    }
+
+    .composer-kicker {
+      order: 3;
+      flex-basis: 100%;
+    }
+
+    .composer-submit {
+      margin-left: 0;
     }
   }
 }

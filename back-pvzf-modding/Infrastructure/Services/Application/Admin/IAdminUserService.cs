@@ -24,6 +24,12 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Admin
         /// <summary>Indique si un utilisateur d'identifiant <paramref name="userId"/> existe.</summary>
         Task<bool> ExistsAsync(int userId, CancellationToken ct = default);
 
+        /// <summary>
+        /// Rôle de l'utilisateur <paramref name="userId"/>, ou <c>null</c> s'il n'existe pas.
+        /// Lecture seule (gardes de rang <c>CanActOn</c> côté controller).
+        /// </summary>
+        Task<string?> GetRoleAsync(int userId, CancellationToken ct = default);
+
         /// <summary>Identifiants des comptes SUPER_ADMIN (lecture seule, audit log).</summary>
         Task<List<int>> GetSuperAdminIdsAsync(CancellationToken ct = default);
     }

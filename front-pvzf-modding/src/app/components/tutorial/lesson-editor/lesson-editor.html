@@ -1,9 +1,17 @@
+<app-page-head
+  [kicker]="'tutorial.lessonEditor.heroKicker' | translate"
+  [heading]="heroTitleKey() | translate:{ title: liveTitle().trim() }">
+  <div actions class="editor-hero-actions">
+    <span class="cbadge" [class.cb-resolved]="isPublished()" [class.cb-draft]="!isPublished()">
+      {{ (isPublished() ? 'tutorial.lessonEditor.statusBadgePublished' : 'tutorial.lessonEditor.statusBadgeDraft') | translate }}
+    </span>
+  </div>
+</app-page-head>
+
 <section class="editor">
-  <nav class="editor-breadcrumb">
+  <nav class="editor-breadcrumb breadcrumb">
     <a [routerLink]="'/tutorial' | locLink">{{ 'tutorial.lessonEditor.backToCurriculum' | translate }}</a>
   </nav>
-
-  <h1 class="editor-title">{{ (isEdit() ? 'tutorial.lessonEditor.titleEdit' : 'tutorial.lessonEditor.titleNew') | translate }}</h1>
 
   @if (isEdit() && lessonId() !== null) {
     <div class="editor-tools">
@@ -18,7 +26,7 @@
         [attr.aria-expanded]="linkPanelOpen()"
         (click)="toggleLinkPanel()"
       >
-        🌐 {{ 'tutorial.translations.linkAction' | translate }}
+        <app-icon name="globe" /> {{ 'tutorial.translations.linkAction' | translate }}
       </button>
     </div>
 
@@ -60,13 +68,14 @@
           <input
             id="link-target-slug"
             type="text"
+            class="input-wood"
             [value]="linkTargetSlug()"
             (input)="onLinkTargetInput($event)"
             [placeholder]="'tutorial.translations.linkPlaceholder' | translate"
           />
           <button
             type="button"
-            class="btn btn-primary"
+            class="btn btn-seed btn-sm"
             [disabled]="linking() || !linkTargetSlug().trim()"
             (click)="linkTranslation()"
           >
@@ -81,296 +90,343 @@
     <p class="editor-state">{{ 'common.loading' | translate }}</p>
   } @else {
     <form class="editor-form" [formGroup]="form" (ngSubmit)="submit()">
-      <label class="field">
-        <span>{{ 'tutorial.lessonEditor.fieldTitle' | translate }} <em>*</em></span>
-        <input type="text" formControlName="title" [maxlength]="TITLE_MAX" [placeholder]="'tutorial.lessonEditor.titlePlaceholder' | translate" />
-        @if (titleCtrl.touched && titleCtrl.invalid) {
-          <small class="field-error">{{ 'tutorial.lessonEditor.titleError' | translate:{ min: TITLE_MIN, max: TITLE_MAX } }}</small>
-        }
-      </label>
-
-      <label class="field">
-        <span>{{ 'tutorial.lessonEditor.fieldSummary' | translate }}</span>
-        <textarea formControlName="summary" rows="2" [maxlength]="SUMMARY_MAX"
-                  [placeholder]="'tutorial.lessonEditor.summaryPlaceholder' | translate"></textarea>
-      </label>
-
-      <label class="field">
-        <span>{{ 'tutorial.lessonEditor.fieldDifficulty' | translate }}</span>
-        <select formControlName="difficulty">
-          @for (opt of difficultyOptions; track opt.value) {
-            <option [value]="opt.value">{{ opt.labelKey | translate }}</option>
+      <!-- ============ Métadonnées de la mini-leçon ============ -->
+      <div class="form-card">
+        <div class="field">
+          <label for="lesson-title">{{ 'tutorial.lessonEditor.fieldTitle' | translate }} <span class="req">*</span></label>
+          <input id="lesson-title" type="text" class="input-wood title-input" formControlName="title"
+                 [maxlength]="TITLE_MAX" [placeholder]="'tutorial.lessonEditor.titlePlaceholder' | translate" />
+          @if (titleCtrl.touched && titleCtrl.invalid) {
+            <small class="field-error">{{ 'tutorial.lessonEditor.titleError' | translate:{ min: TITLE_MIN, max: TITLE_MAX } }}</small>
           }
-        </select>
-      </label>
-
-      <!-- ============ Studio : blocs de contenu ============ -->
-      <div class="studio">
-        <div class="studio-bar">
-          <span class="studio-label">{{ 'tutorial.lessonEditor.studioTitle' | translate }}</span>
-          <div class="studio-bar-actions">
-            <button type="button" class="btn btn-ghost studio-palette-toggle"
-                    [attr.aria-expanded]="paletteDrawerOpen()" (click)="togglePaletteDrawer()">
-              {{ 'tutorial.lessonEditor.openPalette' | translate }}
-            </button>
-            <button type="button" class="btn btn-ghost studio-preview-toggle"
-                    [attr.aria-pressed]="showPreview()" (click)="togglePreview()">
-              {{ (showPreview() ? 'tutorial.lessonEditor.previewHide' : 'tutorial.lessonEditor.previewShow') | translate }}
-            </button>
-          </div>
         </div>
 
-        <p class="sr-only" role="status" aria-live="polite">{{ liveAnnounce() }}</p>
+        <div class="field">
+          <label for="lesson-summary">{{ 'tutorial.lessonEditor.fieldSummary' | translate }}</label>
+          <textarea id="lesson-summary" class="input-wood" formControlName="summary" rows="2" [maxlength]="SUMMARY_MAX"
+                    [placeholder]="'tutorial.lessonEditor.summaryPlaceholder' | translate"></textarea>
+        </div>
 
-        <div class="studio-grid" [class.palette-open]="paletteDrawerOpen()">
-          <!-- ===== Palette latérale persistante (#12) ===== -->
-          <aside class="palette-panel" [class.is-drawer-open]="paletteDrawerOpen()"
-                 [attr.aria-label]="'tutorial.lessonEditor.paletteTitle' | translate">
-            <div class="palette-panel-head">
-              <p class="palette-panel-title">{{ 'tutorial.lessonEditor.paletteTitle' | translate }}</p>
-              <button type="button" class="icon-btn palette-close"
+        <div class="field">
+          <label>{{ 'tutorial.lessonEditor.fieldDifficulty' | translate }}</label>
+          <div class="difficulty-picker">
+            <app-sun-picker
+              [value]="difficultyValue()"
+              [max]="3"
+              (valueChange)="onDifficultyPick($event)"></app-sun-picker>
+            @if (difficultyValue() > 0) {
+              <button type="button" class="btn btn-ghost btn-sm difficulty-clear" (click)="clearDifficulty()">
+                {{ 'tutorial.lessonEditor.difficultyNone' | translate }}
+              </button>
+            }
+          </div>
+        </div>
+      </div>
+
+      <!-- ============ Barre sticky : statut + outils studio ============ -->
+      <div class="filterbar is-sticky">
+        <span class="filter-label">{{ 'tutorial.lessonEditor.studioTitle' | translate }}</span>
+
+        @if (isEdit()) {
+          <div class="seg seg-leaf" role="group" [attr.aria-label]="'tutorial.lessonEditor.fieldStatus' | translate">
+            <button type="button" [class.active]="currentStatus() === 'draft'"
+                    [attr.aria-pressed]="currentStatus() === 'draft'" (click)="setStatus('draft')">
+              {{ 'tutorial.lessonEditor.statusDraft' | translate }}
+            </button>
+            <button type="button" [class.active]="currentStatus() === 'published'"
+                    [attr.aria-pressed]="currentStatus() === 'published'" (click)="setStatus('published')">
+              {{ 'tutorial.lessonEditor.statusPublished' | translate }}
+            </button>
+          </div>
+        }
+
+        <div class="filterbar-spacer"></div>
+
+        @if (isEdit() && editSlug) {
+          <a class="btn btn-ghost btn-sm studio-live-preview"
+             [routerLink]="('/tutorial/lecon/' + editSlug) | locLink">
+            {{ 'tutorial.lessonEditor.livePreview' | translate }}
+          </a>
+        }
+        <button type="button" class="btn btn-ghost btn-sm studio-palette-toggle"
+                [attr.aria-expanded]="paletteDrawerOpen()" (click)="togglePaletteDrawer()">
+          {{ 'tutorial.lessonEditor.openPalette' | translate }}
+        </button>
+        <button type="button" class="btn btn-ghost btn-sm studio-preview-toggle"
+                [attr.aria-pressed]="showPreview()" (click)="togglePreview()">
+          {{ (showPreview() ? 'tutorial.lessonEditor.previewHide' : 'tutorial.lessonEditor.previewShow') | translate }}
+        </button>
+      </div>
+
+      <p class="sr-only" role="status" aria-live="polite">{{ liveAnnounce() }}</p>
+
+      <!-- ============ Studio : palette + canvas (deux colonnes) ============ -->
+      <div class="editor-grid" [class.palette-open]="paletteDrawerOpen()">
+        <!-- ===== Palette latérale persistante (#12) ===== -->
+        <aside class="side editor-side">
+          <div class="side-panel palette-panel" [class.is-drawer-open]="paletteDrawerOpen()"
+               [attr.aria-label]="'tutorial.lessonEditor.paletteTitle' | translate">
+            <div class="sp-head">
+              <img src="assets/pvzf/panneau.png" alt="" aria-hidden="true" />
+              <span class="palette-panel-title">{{ 'tutorial.lessonEditor.paletteTitle' | translate }}</span>
+              <button type="button" class="palette-close"
                       [attr.aria-label]="'common.close' | translate" (click)="togglePaletteDrawer()">
                 <span aria-hidden="true">✕</span>
               </button>
             </div>
-            <p class="palette-hint">{{ 'tutorial.lessonEditor.paletteHint' | translate }}</p>
+            <div class="side-body">
+              <p class="palette-hint">{{ 'tutorial.lessonEditor.paletteHint' | translate }}</p>
 
-            @for (group of paletteGroups; track group.family) {
-              <section class="palette-family">
-                <button type="button" class="palette-fam-head"
-                        [attr.aria-expanded]="isFamilyOpen(group.family)"
-                        (click)="toggleFamily(group.family)">
-                  <span>{{ group.labelKey | translate }}</span>
-                  <span class="palette-chevron" aria-hidden="true">{{ isFamilyOpen(group.family) ? '▾' : '▸' }}</span>
-                </button>
-                @if (isFamilyOpen(group.family)) {
-                  <div class="palette-grid" cdkDropList [cdkDropListConnectedTo]="[canvasList]"
-                       [cdkDropListSortingDisabled]="true">
-                    @for (item of group.items; track item.id) {
-                      <button type="button" class="palette-item" cdkDrag [cdkDragData]="item"
-                              (click)="insertPaletteItem(item)">
-                        <img [src]="item.icon" alt="" aria-hidden="true" width="24" height="24" />
-                        <span>{{ item.nameKey | translate }}</span>
-                        <span class="palette-item-ghost" *cdkDragPreview>
-                          <img [src]="item.icon" alt="" aria-hidden="true" width="20" height="20" />
-                          {{ item.nameKey | translate }}
-                        </span>
-                      </button>
-                    }
-                  </div>
-                }
-              </section>
-            }
-          </aside>
+              @for (group of paletteGroups; track group.family) {
+                <section class="palette-family">
+                  <button type="button" class="pal-fam"
+                          [attr.aria-expanded]="isFamilyOpen(group.family)"
+                          (click)="toggleFamily(group.family)">
+                    <span>{{ group.labelKey | translate }}</span>
+                    <span class="palette-chevron" aria-hidden="true">{{ isFamilyOpen(group.family) ? '▾' : '▸' }}</span>
+                  </button>
+                  @if (isFamilyOpen(group.family)) {
+                    <div class="pal-items" cdkDropList [cdkDropListConnectedTo]="[canvasList, tailList]"
+                         [cdkDropListSortingDisabled]="true">
+                      @for (item of group.items; track item.id) {
+                        <button type="button" class="pal-item" cdkDrag [cdkDragData]="item"
+                                (click)="insertPaletteItem(item)">
+                          <span class="pi-ic"><img [src]="item.icon" alt="" aria-hidden="true" /></span>
+                          <span>{{ item.nameKey | translate }}</span>
+                          <span class="pi-plus" aria-hidden="true">＋</span>
+                          <span class="palette-item-ghost" *cdkDragPreview>
+                            <img [src]="item.icon" alt="" aria-hidden="true" width="20" height="20" />
+                            {{ item.nameKey | translate }}
+                          </span>
+                        </button>
+                      }
+                    </div>
+                  }
+                </section>
+              }
+            </div>
+          </div>
+        </aside>
 
-          <!-- Voile cliquable de fermeture du drawer (mobile) -->
-          @if (paletteDrawerOpen()) {
-            <div class="palette-scrim" (click)="togglePaletteDrawer()" aria-hidden="true"></div>
+        <!-- Voile cliquable de fermeture du drawer (mobile) -->
+        @if (paletteDrawerOpen()) {
+          <div class="palette-scrim" (click)="togglePaletteDrawer()" aria-hidden="true"></div>
+        }
+
+        <!-- ===== Canvas : liste des blocs ===== -->
+        <div class="editor-canvas">
+          @if (!hasBlocks()) {
+            <app-empty-state
+              mascot="idle"
+              [title]="'tutorial.lessonEditor.emptyCanvasTitle' | translate"
+              [message]="'tutorial.lessonEditor.emptyCanvasMessage' | translate"></app-empty-state>
           }
 
-          <!-- ===== Canvas : liste des blocs ===== -->
-          <div class="studio-canvas">
-            @if (!hasBlocks()) {
-              <p class="studio-empty">{{ 'tutorial.lessonEditor.noBlocks' | translate }}</p>
-            }
+          <div class="block-list" cdkDropList #canvasList="cdkDropList"
+               (cdkDropListDropped)="onCanvasDrop($event)">
+            @for (block of blocks(); track trackBlock($index, block); let i = $index; let count = $count) {
+              <article class="ed-block" [class.is-collapsed]="isCollapsed(block.uid)" cdkDrag [cdkDragData]="block">
+                <div class="block-placeholder" *cdkDragPlaceholder></div>
 
-            <div class="block-list" cdkDropList #canvasList="cdkDropList"
-                 (cdkDropListDropped)="onCanvasDrop($event)">
-          @for (block of blocks(); track trackBlock($index, block); let i = $index; let count = $count) {
-            <article class="block-card" [class.is-collapsed]="isCollapsed(block.uid)" cdkDrag [cdkDragData]="block">
-              <div class="block-placeholder" *cdkDragPlaceholder></div>
-
-              <header class="block-head">
-                <button type="button" class="block-handle" cdkDragHandle
+                <button type="button" class="ed-handle" cdkDragHandle
                         [attr.aria-label]="'tutorial.lessonEditor.dragHandle' | translate">
                   <img src="assets/pvzf/glove.png" alt="" aria-hidden="true" width="20" height="20" />
                 </button>
 
-                <button type="button" class="block-collapse"
-                        [attr.aria-expanded]="!isCollapsed(block.uid)"
-                        [attr.aria-label]="(isCollapsed(block.uid) ? 'tutorial.lessonEditor.expand' : 'tutorial.lessonEditor.collapse') | translate"
-                        (click)="toggleBlockCollapse(block.uid)">
-                  <span aria-hidden="true">{{ isCollapsed(block.uid) ? '▸' : '▾' }}</span>
-                </button>
+                <div class="ed-body">
+                  <div class="ed-head">
+                    <button type="button" class="block-collapse"
+                            [attr.aria-expanded]="!isCollapsed(block.uid)"
+                            [attr.aria-label]="(isCollapsed(block.uid) ? 'tutorial.lessonEditor.expand' : 'tutorial.lessonEditor.collapse') | translate"
+                            (click)="toggleBlockCollapse(block.uid)">
+                      <span aria-hidden="true">{{ isCollapsed(block.uid) ? '▸' : '▾' }}</span>
+                    </button>
 
-                <span class="block-type">{{ ('tutorial.lessonEditor.blockType.' + block.type) | translate }}</span>
-                @if (blockLabel(block); as label) {
-                  <span class="block-name" title="{{ label }}">{{ label }}</span>
-                }
+                    <span class="ed-type">{{ ('tutorial.lessonEditor.blockType.' + block.type) | translate }}</span>
+                    @if (blockLabel(block); as label) {
+                      <span class="block-name" title="{{ label }}">{{ label }}</span>
+                    }
+                  </div>
 
-                <div class="block-controls">
-                  <button type="button" class="icon-btn" [disabled]="i === 0"
+                  @if (!isCollapsed(block.uid)) {
+                  <div class="block-body">
+                    @switch (block.type) {
+                      @case ('markdown') {
+                        <app-markdown-editor [control]="block.markdown" [maxLength]="MARKDOWN_MAX" [rows]="12"
+                                             [placeholder]="'tutorial.lessonEditor.markdownPlaceholder' | translate"></app-markdown-editor>
+                      }
+                      @case ('code') {
+                        <div class="code-fields">
+                          <label class="field field-inline">
+                            <span>{{ 'tutorial.lessonEditor.codeLanguage' | translate }}</span>
+                            <select class="input-wood" [formControl]="block.language">
+                              @for (lang of languages; track lang.value) {
+                                <option [value]="lang.value">{{ lang.label }}</option>
+                              }
+                            </select>
+                          </label>
+                          <label class="field field-inline">
+                            <span>{{ 'tutorial.lessonEditor.codeFileName' | translate }}</span>
+                            <input type="text" class="input-wood" [formControl]="block.fileName"
+                                   [placeholder]="'tutorial.lessonEditor.codeFileNamePlaceholder' | translate" />
+                          </label>
+                        </div>
+                        <label class="field">
+                          <span class="sr-only">{{ 'tutorial.lessonEditor.codeContent' | translate }}</span>
+                          <textarea class="input-wood code-textarea" [formControl]="block.code" rows="10" spellcheck="false"
+                                    [maxlength]="CODE_MAX"
+                                    [placeholder]="'tutorial.lessonEditor.codePlaceholder' | translate"></textarea>
+                        </label>
+                      }
+                      @case ('video') {
+                        <label class="field">
+                          <span>{{ 'tutorial.lessonEditor.videoUrl' | translate }} <em>*</em></span>
+                          <input type="url" class="input-wood" [formControl]="block.videoUrl"
+                                 [placeholder]="'tutorial.lessonEditor.videoUrlPlaceholder' | translate" />
+                        </label>
+                        <label class="field">
+                          <span>{{ 'tutorial.lessonEditor.videoTitle' | translate }} <em>*</em></span>
+                          <input type="text" class="input-wood" [formControl]="block.videoTitle" [maxlength]="VIDEO_TITLE_MAX"
+                                 [placeholder]="'tutorial.lessonEditor.videoTitlePlaceholder' | translate" />
+                        </label>
+                        @if (block.videoUrl.value.trim()) {
+                          <div class="video-preview">
+                            <app-video-embed
+                              [provider]="videoPreview(block).videoProvider"
+                              [videoId]="videoPreview(block).videoId"
+                              [videoUrl]="videoPreview(block).videoUrl"
+                              [title]="videoPreview(block).videoTitle"></app-video-embed>
+                          </div>
+                        }
+                      }
+                      @case ('callout') {
+                        <label class="field">
+                          <span>{{ 'tutorial.lessonEditor.calloutHeading' | translate }}</span>
+                          <input type="text" class="input-wood" [formControl]="block.heading" [maxlength]="HEADING_MAX"
+                                 [placeholder]="'tutorial.lessonEditor.calloutHeadingPlaceholder' | translate" />
+                        </label>
+                        <app-markdown-editor [control]="block.markdown" [maxLength]="MARKDOWN_MAX" [rows]="6"
+                                             [placeholder]="'tutorial.lessonEditor.calloutBodyPlaceholder' | translate"></app-markdown-editor>
+                        @if (block.calloutVariant.value) {
+                          <div class="callout-preview" aria-hidden="true">
+                            <app-callout
+                              [variant]="calloutPreview(block).calloutVariant ?? ''"
+                              [heading]="calloutPreview(block).heading"
+                              [bodyMarkdown]="calloutPreview(block).markdown"
+                              mode="rich"></app-callout>
+                          </div>
+                        }
+                      }
+                      @case ('image') {
+                        @if (block.images()[0]; as row) {
+                          <div class="media-row media-row-single">
+                            <ng-container
+                              *ngTemplateOutlet="imageRow; context: { $implicit: row, block: block, index: 0, single: true }">
+                            </ng-container>
+                          </div>
+                          @if (row.url.value.trim()) {
+                            <div class="media-preview">
+                              <app-media-image [image]="imagePreview(row)"></app-media-image>
+                            </div>
+                          }
+                        }
+                      }
+                      @case ('gallery') {
+                        <div class="media-gallery-rows">
+                          @for (row of block.images(); track trackImage($index, row); let gi = $index; let gc = $count) {
+                            <div class="media-row">
+                              <ng-container
+                                *ngTemplateOutlet="imageRow; context: { $implicit: row, block: block, index: gi, single: false, count: gc }">
+                              </ng-container>
+                            </div>
+                          }
+                        </div>
+                        <button type="button" class="btn btn-ghost media-add" [disabled]="!canAddImage(block)"
+                                (click)="addImageRow(block)">
+                          {{ 'tutorial.lessonEditor.media.addImage' | translate }}
+                          <span class="media-count">({{ block.images().length }}/{{ GALLERY_MAX }})</span>
+                        </button>
+                      }
+                      @case ('compare') {
+                        <div class="media-compare-fields">
+                          <fieldset class="media-side">
+                            <legend>{{ 'tutorial.lessonEditor.media.before' | translate }} <em>*</em></legend>
+                            <div class="media-upload-row">
+                              <label class="btn btn-ghost media-upload-btn" [class.is-busy]="block.beforeUploading()">
+                                <input type="file" accept="image/*" class="sr-only"
+                                       [disabled]="block.beforeUploading()"
+                                       (change)="onCompareFile(block, 'before', $event)" />
+                                {{ (block.beforeUploading() ? 'tutorial.lessonEditor.media.uploading' : 'tutorial.lessonEditor.media.upload') | translate }}
+                              </label>
+                              <input type="url" class="input-wood media-url" [formControl]="block.beforeUrl"
+                                     [placeholder]="'tutorial.lessonEditor.media.urlPlaceholder' | translate" />
+                            </div>
+                            <app-image-upload mode="tutorial" (uploaded)="onCompareUploaded(block, 'before', $event)"></app-image-upload>
+                            <label class="field">
+                              <span>{{ 'tutorial.lessonEditor.media.label' | translate }}</span>
+                              <input type="text" class="input-wood" [formControl]="block.beforeLabel" [maxlength]="LABEL_MAX"
+                                     [placeholder]="'tutorial.lessonEditor.media.beforeLabelPlaceholder' | translate" />
+                            </label>
+                          </fieldset>
+
+                          <fieldset class="media-side">
+                            <legend>{{ 'tutorial.lessonEditor.media.after' | translate }} <em>*</em></legend>
+                            <div class="media-upload-row">
+                              <label class="btn btn-ghost media-upload-btn" [class.is-busy]="block.afterUploading()">
+                                <input type="file" accept="image/*" class="sr-only"
+                                       [disabled]="block.afterUploading()"
+                                       (change)="onCompareFile(block, 'after', $event)" />
+                                {{ (block.afterUploading() ? 'tutorial.lessonEditor.media.uploading' : 'tutorial.lessonEditor.media.upload') | translate }}
+                              </label>
+                              <input type="url" class="input-wood media-url" [formControl]="block.afterUrl"
+                                     [placeholder]="'tutorial.lessonEditor.media.urlPlaceholder' | translate" />
+                            </div>
+                            <app-image-upload mode="tutorial" (uploaded)="onCompareUploaded(block, 'after', $event)"></app-image-upload>
+                            <label class="field">
+                              <span>{{ 'tutorial.lessonEditor.media.label' | translate }}</span>
+                              <input type="text" class="input-wood" [formControl]="block.afterLabel" [maxlength]="LABEL_MAX"
+                                     [placeholder]="'tutorial.lessonEditor.media.afterLabelPlaceholder' | translate" />
+                            </label>
+                          </fieldset>
+                        </div>
+                        @if (comparePreview(block); as cmp) {
+                          <div class="media-preview">
+                            <app-media-compare [compare]="cmp"></app-media-compare>
+                          </div>
+                        }
+                      }
+                    }
+
+                    @if (blockHasError(block)) {
+                      <small class="field-error">{{ ('tutorial.lessonEditor.blockError.' + block.type) | translate }}</small>
+                    }
+                  </div>
+                  }
+                </div>
+
+                <div class="ed-tools">
+                  <button type="button" [disabled]="i === 0"
                           [attr.aria-label]="'tutorial.lessonEditor.moveUp' | translate" (click)="moveUp(i)">
-                    <span aria-hidden="true">↑</span>
+                    <span aria-hidden="true">▲</span>
                   </button>
-                  <button type="button" class="icon-btn" [disabled]="i === count - 1"
+                  <button type="button" [disabled]="i === count - 1"
                           [attr.aria-label]="'tutorial.lessonEditor.moveDown' | translate" (click)="moveDown(i)">
-                    <span aria-hidden="true">↓</span>
+                    <span aria-hidden="true">▼</span>
                   </button>
-                  <button type="button" class="icon-btn icon-btn-danger"
+                  <button type="button" class="del"
                           [attr.aria-label]="'tutorial.lessonEditor.deleteBlock' | translate" (click)="removeBlock(block.uid)">
                     <span aria-hidden="true">✕</span>
                   </button>
                 </div>
-              </header>
+              </article>
+            }
+          </div>
 
-              @if (!isCollapsed(block.uid)) {
-              <div class="block-body">
-                @switch (block.type) {
-                  @case ('markdown') {
-                    <app-markdown-editor [control]="block.markdown" [maxLength]="MARKDOWN_MAX" [rows]="12"
-                                         [placeholder]="'tutorial.lessonEditor.markdownPlaceholder' | translate"></app-markdown-editor>
-                  }
-                  @case ('code') {
-                    <div class="code-fields">
-                      <label class="field field-inline">
-                        <span>{{ 'tutorial.lessonEditor.codeLanguage' | translate }}</span>
-                        <select [formControl]="block.language">
-                          @for (lang of languages; track lang.value) {
-                            <option [value]="lang.value">{{ lang.label }}</option>
-                          }
-                        </select>
-                      </label>
-                      <label class="field field-inline">
-                        <span>{{ 'tutorial.lessonEditor.codeFileName' | translate }}</span>
-                        <input type="text" [formControl]="block.fileName"
-                               [placeholder]="'tutorial.lessonEditor.codeFileNamePlaceholder' | translate" />
-                      </label>
-                    </div>
-                    <label class="field">
-                      <span class="sr-only">{{ 'tutorial.lessonEditor.codeContent' | translate }}</span>
-                      <textarea class="code-textarea" [formControl]="block.code" rows="10" spellcheck="false"
-                                [maxlength]="CODE_MAX"
-                                [placeholder]="'tutorial.lessonEditor.codePlaceholder' | translate"></textarea>
-                    </label>
-                  }
-                  @case ('video') {
-                    <label class="field">
-                      <span>{{ 'tutorial.lessonEditor.videoUrl' | translate }} <em>*</em></span>
-                      <input type="url" [formControl]="block.videoUrl"
-                             [placeholder]="'tutorial.lessonEditor.videoUrlPlaceholder' | translate" />
-                    </label>
-                    <label class="field">
-                      <span>{{ 'tutorial.lessonEditor.videoTitle' | translate }} <em>*</em></span>
-                      <input type="text" [formControl]="block.videoTitle" [maxlength]="VIDEO_TITLE_MAX"
-                             [placeholder]="'tutorial.lessonEditor.videoTitlePlaceholder' | translate" />
-                    </label>
-                    @if (block.videoUrl.value.trim()) {
-                      <div class="video-preview">
-                        <app-video-embed
-                          [provider]="videoPreview(block).videoProvider"
-                          [videoId]="videoPreview(block).videoId"
-                          [videoUrl]="videoPreview(block).videoUrl"
-                          [title]="videoPreview(block).videoTitle"></app-video-embed>
-                      </div>
-                    }
-                  }
-                  @case ('callout') {
-                    <label class="field">
-                      <span>{{ 'tutorial.lessonEditor.calloutHeading' | translate }}</span>
-                      <input type="text" [formControl]="block.heading" [maxlength]="HEADING_MAX"
-                             [placeholder]="'tutorial.lessonEditor.calloutHeadingPlaceholder' | translate" />
-                    </label>
-                    <app-markdown-editor [control]="block.markdown" [maxLength]="MARKDOWN_MAX" [rows]="6"
-                                         [placeholder]="'tutorial.lessonEditor.calloutBodyPlaceholder' | translate"></app-markdown-editor>
-                    @if (block.calloutVariant.value) {
-                      <div class="callout-preview" aria-hidden="true">
-                        <app-callout
-                          [variant]="calloutPreview(block).calloutVariant ?? ''"
-                          [heading]="calloutPreview(block).heading"
-                          [bodyMarkdown]="calloutPreview(block).markdown"
-                          mode="rich"></app-callout>
-                      </div>
-                    }
-                  }
-                  @case ('image') {
-                    @if (block.images()[0]; as row) {
-                      <div class="media-row media-row-single">
-                        <ng-container
-                          *ngTemplateOutlet="imageRow; context: { $implicit: row, block: block, index: 0, single: true }">
-                        </ng-container>
-                      </div>
-                      @if (row.url.value.trim()) {
-                        <div class="media-preview">
-                          <app-media-image [image]="imagePreview(row)"></app-media-image>
-                        </div>
-                      }
-                    }
-                  }
-                  @case ('gallery') {
-                    <div class="media-gallery-rows">
-                      @for (row of block.images(); track trackImage($index, row); let gi = $index; let gc = $count) {
-                        <div class="media-row">
-                          <ng-container
-                            *ngTemplateOutlet="imageRow; context: { $implicit: row, block: block, index: gi, single: false, count: gc }">
-                          </ng-container>
-                        </div>
-                      }
-                    </div>
-                    <button type="button" class="btn btn-ghost media-add" [disabled]="!canAddImage(block)"
-                            (click)="addImageRow(block)">
-                      {{ 'tutorial.lessonEditor.media.addImage' | translate }}
-                      <span class="media-count">({{ block.images().length }}/{{ GALLERY_MAX }})</span>
-                    </button>
-                  }
-                  @case ('compare') {
-                    <div class="media-compare-fields">
-                      <fieldset class="media-side">
-                        <legend>{{ 'tutorial.lessonEditor.media.before' | translate }} <em>*</em></legend>
-                        <div class="media-upload-row">
-                          <label class="btn btn-ghost media-upload-btn" [class.is-busy]="block.beforeUploading()">
-                            <input type="file" accept="image/*" class="sr-only"
-                                   [disabled]="block.beforeUploading()"
-                                   (change)="onCompareFile(block, 'before', $event)" />
-                            {{ (block.beforeUploading() ? 'tutorial.lessonEditor.media.uploading' : 'tutorial.lessonEditor.media.upload') | translate }}
-                          </label>
-                          <input type="url" class="media-url" [formControl]="block.beforeUrl"
-                                 [placeholder]="'tutorial.lessonEditor.media.urlPlaceholder' | translate" />
-                        </div>
-                        <app-image-upload mode="tutorial" (uploaded)="onCompareUploaded(block, 'before', $event)"></app-image-upload>
-                        <label class="field">
-                          <span>{{ 'tutorial.lessonEditor.media.label' | translate }}</span>
-                          <input type="text" [formControl]="block.beforeLabel" [maxlength]="LABEL_MAX"
-                                 [placeholder]="'tutorial.lessonEditor.media.beforeLabelPlaceholder' | translate" />
-                        </label>
-                      </fieldset>
-
-                      <fieldset class="media-side">
-                        <legend>{{ 'tutorial.lessonEditor.media.after' | translate }} <em>*</em></legend>
-                        <div class="media-upload-row">
-                          <label class="btn btn-ghost media-upload-btn" [class.is-busy]="block.afterUploading()">
-                            <input type="file" accept="image/*" class="sr-only"
-                                   [disabled]="block.afterUploading()"
-                                   (change)="onCompareFile(block, 'after', $event)" />
-                            {{ (block.afterUploading() ? 'tutorial.lessonEditor.media.uploading' : 'tutorial.lessonEditor.media.upload') | translate }}
-                          </label>
-                          <input type="url" class="media-url" [formControl]="block.afterUrl"
-                                 [placeholder]="'tutorial.lessonEditor.media.urlPlaceholder' | translate" />
-                        </div>
-                        <app-image-upload mode="tutorial" (uploaded)="onCompareUploaded(block, 'after', $event)"></app-image-upload>
-                        <label class="field">
-                          <span>{{ 'tutorial.lessonEditor.media.label' | translate }}</span>
-                          <input type="text" [formControl]="block.afterLabel" [maxlength]="LABEL_MAX"
-                                 [placeholder]="'tutorial.lessonEditor.media.afterLabelPlaceholder' | translate" />
-                        </label>
-                      </fieldset>
-                    </div>
-                    @if (comparePreview(block); as cmp) {
-                      <div class="media-preview">
-                        <app-media-compare [compare]="cmp"></app-media-compare>
-                      </div>
-                    }
-                  }
-                }
-
-                @if (blockHasError(block)) {
-                  <small class="field-error">{{ ('tutorial.lessonEditor.blockError.' + block.type) | translate }}</small>
-                }
-              </div>
-              }
-            </article>
-          }
-            </div>
+          <!-- Drop-zone de fin explicite (#29) : découvrabilité + ajout en queue. -->
+          <div class="ed-droptail" cdkDropList #tailList="cdkDropList"
+               [cdkDropListSortingDisabled]="true"
+               (cdkDropListDropped)="onTailDrop($event)">
+            <span aria-hidden="true">＋</span> {{ 'tutorial.lessonEditor.dropTail' | translate }}
           </div>
         </div>
       </div>
@@ -388,7 +444,7 @@
       } @else {
         <label class="field">
           <span>{{ 'tutorial.lessonEditor.fieldStatus' | translate }}</span>
-          <select formControlName="status">
+          <select class="input-wood" formControlName="status">
             @for (s of statuses; track s.value) {
               <option [value]="s.value">{{ s.labelKey | translate }}</option>
             }
@@ -396,8 +452,8 @@
         </label>
       }
 
-      <div class="editor-actions">
-        <button class="btn btn-primary" type="submit" [disabled]="submitting()">
+      <div class="editor-actions is-sticky-bottom">
+        <button class="btn btn-seed" type="submit" [disabled]="submitting()">
           {{ (isEdit() ? 'common.save' : 'tutorial.lessonEditor.create') | translate }}
         </button>
         <a class="btn btn-ghost" [routerLink]="'/tutorial' | locLink">{{ 'common.cancel' | translate }}</a>
@@ -422,7 +478,7 @@
                (change)="onImageFile(block, row, $event)" />
         {{ (row.uploading() ? 'tutorial.lessonEditor.media.uploading' : 'tutorial.lessonEditor.media.upload') | translate }}
       </label>
-      <input type="url" class="media-url" [formControl]="row.url"
+      <input type="url" class="input-wood media-url" [formControl]="row.url"
              [placeholder]="'tutorial.lessonEditor.media.urlPlaceholder' | translate" />
 
       <app-image-upload mode="tutorial" (uploaded)="onImageUploaded(row, $event)"></app-image-upload>
@@ -445,12 +501,12 @@
     <div class="media-meta">
       <label class="field field-inline">
         <span>{{ 'tutorial.lessonEditor.media.alt' | translate }} <em>*</em></span>
-        <input type="text" [formControl]="row.alt" [maxlength]="ALT_MAX"
+        <input type="text" class="input-wood" [formControl]="row.alt" [maxlength]="ALT_MAX"
                [placeholder]="'tutorial.lessonEditor.media.altPlaceholder' | translate" />
       </label>
       <label class="field field-inline">
         <span>{{ 'tutorial.lessonEditor.media.caption' | translate }}</span>
-        <input type="text" [formControl]="row.caption" [maxlength]="CAPTION_MAX"
+        <input type="text" class="input-wood" [formControl]="row.caption" [maxlength]="CAPTION_MAX"
                [placeholder]="'tutorial.lessonEditor.media.captionPlaceholder' | translate" />
       </label>
     </div>

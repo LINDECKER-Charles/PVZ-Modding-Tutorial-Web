@@ -24,7 +24,7 @@
 
     @if (showUntranslatedBanner()) {
       <p class="ts-banner ts-banner-warn" role="note">
-        <span class="ts-banner-icon" aria-hidden="true">🌐</span>
+        <span class="ts-banner-icon" aria-hidden="true"><app-icon name="globe" /></span>
         <span class="ts-banner-text">
           {{ 'tutorial.translations.notYetTranslated' | translate:{ language: nativeName(contentLanguage()) } }}
         </span>

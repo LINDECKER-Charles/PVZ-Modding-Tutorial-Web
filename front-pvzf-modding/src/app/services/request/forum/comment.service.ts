@@ -6,6 +6,7 @@ import { ServiceResult } from '../../../models/user/friend.model';
 import { PagedResult } from '../../../models/interface/paged';
 import {
   CommentDto,
+  CommentSort,
   CreateCommentRequest,
   UpdateCommentRequest,
 } from '../../../models/forum/forum.model';
@@ -19,13 +20,20 @@ export class CommentService extends AbstractRequestService {
    * Fils de commentaires racines paginés pour un topic.
    * `items` = commentaires racines de la page (chacun avec ses `replies`),
    * `total` = nombre total de fils racines. Défauts back : limit 20 / offset 0.
+   *
+   * `sort` (Top | Newest) est optionnel : tant que le back ne le prend pas en
+   * charge, le paramètre est ignoré côté serveur et l'ordre reste celui par
+   * défaut (l'UI de tri dégrade proprement sans casser le listing).
    */
   public listForTopic(
     topicId: number,
     limit = 20,
     offset = 0,
+    sort?: CommentSort,
   ): Observable<PagedResult<CommentDto>> {
-    return this.httpGet<PagedResult<CommentDto>>(API.topics.comments(topicId), { limit, offset });
+    const params: Record<string, string | number> = { limit, offset };
+    if (sort) params['sort'] = sort;
+    return this.httpGet<PagedResult<CommentDto>>(API.topics.comments(topicId), params);
   }
 
   public create(topicId: number, req: CreateCommentRequest): Observable<ServiceResult> {

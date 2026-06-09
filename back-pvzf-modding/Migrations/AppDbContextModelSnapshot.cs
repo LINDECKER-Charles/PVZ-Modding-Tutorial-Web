@@ -325,6 +325,62 @@ namespace backboilerauth.Migrations
                         });
                 });
 
+            modelBuilder.Entity("BoilerplateJWT.Domain.Entities.Forum.Report", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Reason")
+                        .IsRequired()
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)");
+
+                    b.Property<int>("ReporterUserId")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("ResolutionNote")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.Property<DateTime?>("ResolvedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int?>("ResolvedByUserId")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.Property<int>("TargetId")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("TargetType")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ResolvedByUserId");
+
+                    b.HasIndex("Status", "CreatedAt")
+                        .IsDescending(false, true);
+
+                    b.HasIndex("ReporterUserId", "TargetType", "TargetId")
+                        .IsUnique()
+                        .HasFilter("\"Status\" = 'open'");
+
+                    b.ToTable("Reports");
+                });
+
             modelBuilder.Entity("BoilerplateJWT.Domain.Entities.Forum.Tag", b =>
                 {
                     b.Property<int>("Id")
@@ -460,6 +516,33 @@ namespace backboilerauth.Migrations
                     b.HasIndex("Language", "Status", "Type", "CreatedAt");
 
                     b.ToTable("Topics");
+                });
+
+            modelBuilder.Entity("BoilerplateJWT.Domain.Entities.Forum.TopicBookmark", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("TopicId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TopicId");
+
+                    b.HasIndex("UserId", "TopicId")
+                        .IsUnique();
+
+                    b.ToTable("TopicBookmarks");
                 });
 
             modelBuilder.Entity("BoilerplateJWT.Domain.Entities.Forum.TopicTag", b =>
@@ -986,11 +1069,26 @@ namespace backboilerauth.Migrations
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<string>("ImageUrl")
+                        .HasMaxLength(512)
+                        .HasColumnType("character varying(512)");
+
                     b.Property<DateTime?>("ReadAt")
                         .HasColumnType("timestamp with time zone");
 
                     b.Property<int>("SenderId")
                         .HasColumnType("integer");
+
+                    b.Property<string>("Srcset")
+                        .HasMaxLength(4000)
+                        .HasColumnType("character varying(4000)");
+
+                    b.Property<string>("Type")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasDefaultValue("text");
 
                     b.HasKey("Id");
 
@@ -1074,6 +1172,9 @@ namespace backboilerauth.Migrations
 
                     b.Property<bool>("IsVerified")
                         .HasColumnType("boolean");
+
+                    b.Property<DateTime?>("LastSeenAt")
+                        .HasColumnType("timestamp with time zone");
 
                     b.Property<DateTime>("NextDaily")
                         .HasColumnType("timestamp with time zone");
@@ -1236,6 +1337,24 @@ namespace backboilerauth.Migrations
                     b.Navigation("User");
                 });
 
+            modelBuilder.Entity("BoilerplateJWT.Domain.Entities.Forum.Report", b =>
+                {
+                    b.HasOne("BoilerplateJWT.Domain.Entities.Users.User", "ReporterUser")
+                        .WithMany()
+                        .HasForeignKey("ReporterUserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("BoilerplateJWT.Domain.Entities.Users.User", "ResolvedByUser")
+                        .WithMany()
+                        .HasForeignKey("ResolvedByUserId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.Navigation("ReporterUser");
+
+                    b.Navigation("ResolvedByUser");
+                });
+
             modelBuilder.Entity("BoilerplateJWT.Domain.Entities.Forum.Topic", b =>
                 {
                     b.HasOne("BoilerplateJWT.Domain.Entities.Users.User", "Author")
@@ -1259,6 +1378,25 @@ namespace backboilerauth.Migrations
                     b.Navigation("Category");
 
                     b.Navigation("HiddenByUser");
+                });
+
+            modelBuilder.Entity("BoilerplateJWT.Domain.Entities.Forum.TopicBookmark", b =>
+                {
+                    b.HasOne("BoilerplateJWT.Domain.Entities.Forum.Topic", "Topic")
+                        .WithMany()
+                        .HasForeignKey("TopicId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("BoilerplateJWT.Domain.Entities.Users.User", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Topic");
+
+                    b.Navigation("User");
                 });
 
             modelBuilder.Entity("BoilerplateJWT.Domain.Entities.Forum.TopicTag", b =>

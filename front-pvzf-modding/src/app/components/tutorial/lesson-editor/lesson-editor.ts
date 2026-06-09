@@ -2,12 +2,14 @@ import {
   ChangeDetectionStrategy,
   ChangeDetectorRef,
   Component,
+  DestroyRef,
   OnInit,
   WritableSignal,
   computed,
   inject,
   signal,
 } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import {
   FormBuilder,
   FormControl,
@@ -30,6 +32,7 @@ import { AuthService } from '../../../services/request/auth.service';
 import { ToastService } from '../../../services/toaster/toast.service';
 import { MarkdownEditorComponent } from '../../shared/markdown-editor/markdown-editor';
 import { BlockRendererComponent } from '../../shared/block-renderer/block-renderer';
+import { IconComponent } from '../../shared/icon/icon.component';
 import { LessonVersionHistoryComponent } from '../lesson-version-history/lesson-version-history';
 import { VideoEmbedComponent } from '../../shared/video-embed/video-embed';
 import { MediaImageComponent } from '../../shared/media-image/media-image';
@@ -52,6 +55,9 @@ import {
 import { NATIVE_NAMES, SUPPORTED_LANGUAGES } from '../../../models/i18n/i18n.model';
 import { CalloutComponent } from '../../shared/callout/callout';
 import { CheckboxComponent } from '../../shared/checkbox/checkbox.component';
+import { PageHeadComponent } from '../../shared/page-head/page-head';
+import { SunPickerComponent } from '../../shared/sun-picker/sun-picker';
+import { EmptyStateComponent } from '../../shared/empty-state/empty-state';
 import { LocLinkPipe } from '../../../pipes/loc-link.pipe';
 import { LanguageService } from '../../../services/core/language';
 import {
@@ -204,6 +210,10 @@ let nextImageUid = 0;
     MediaCompareComponent,
     ImageUploadComponent,
     CheckboxComponent,
+    PageHeadComponent,
+    SunPickerComponent,
+    EmptyStateComponent,
+    IconComponent,
     TranslateModule, LocLinkPipe],
   templateUrl: './lesson-editor.html',
   styleUrl: './lesson-editor.css',
@@ -220,6 +230,7 @@ export class LessonEditorComponent implements OnInit {
   private readonly toaster = inject(ToastService);
   private readonly cdr = inject(ChangeDetectorRef);
   private readonly translate = inject(TranslateService);
+  private readonly destroyRef = inject(DestroyRef);
 
   public readonly TITLE_MIN = TITLE_MIN;
   public readonly TITLE_MAX = TITLE_MAX;
@@ -314,7 +325,8 @@ export class LessonEditorComponent implements OnInit {
 
   private editId: number | null = null;
   private moduleId: number | null = null;
-  private editSlug: string | null = null;
+  /** Slug en édition (lien « Live preview » vers la leçon réelle). */
+  protected editSlug: string | null = null;
 
   /** Id de la leçon en édition, exposé au template (historique de versions). */
   protected readonly lessonId = signal<number | null>(null);
@@ -348,13 +360,6 @@ export class LessonEditorComponent implements OnInit {
     difficulty: this.fb.control<'' | '1' | '2' | '3'>('', { nonNullable: true }),
   });
 
-  protected readonly difficultyOptions = [
-    { value: '' as const, labelKey: 'tutorial.lessonEditor.difficultyNone' },
-    { value: '1' as const, labelKey: 'tutorial.lessonEditor.difficultyEasy' },
-    { value: '2' as const, labelKey: 'tutorial.lessonEditor.difficultyMedium' },
-    { value: '3' as const, labelKey: 'tutorial.lessonEditor.difficultyHard' },
-  ];
-
   protected readonly statuses = [
     { value: 'draft' as const, labelKey: 'tutorial.lessonEditor.statusDraft' },
     { value: 'published' as const, labelKey: 'tutorial.lessonEditor.statusPublished' },
@@ -368,11 +373,74 @@ export class LessonEditorComponent implements OnInit {
 
   protected readonly hasBlocks = computed(() => this.blocks().length > 0);
 
+  /** Valeur live du titre (réagit aux frappes) pour le hero « Editing: … ». */
+  protected readonly liveTitle = signal<string>('');
+
+  /** Statut courant (signal) pour le badge permanent + la barre segmentée. */
+  protected readonly currentStatus = signal<'draft' | 'published' | 'archived'>('draft');
+
+  /**
+   * En-tête hero : « Editing: {titre} » en édition (ou si un titre est saisi),
+   * sinon le libellé « New mini-course ». Résolu i18n côté template via la clé.
+   */
+  protected readonly heroTitleKey = computed<string>(() =>
+    this.liveTitle().trim() ? 'tutorial.lessonEditor.heroEditing' : 'tutorial.lessonEditor.heroNew',
+  );
+
+  /** Vrai si la leçon est publiée (badge plein vs pointillé). */
+  protected readonly isPublished = computed(() => this.currentStatus() === 'published');
+
   public get titleCtrl(): FormControl<string> {
     return this.form.get('title') as FormControl<string>;
   }
 
+  /**
+   * Pont SunPicker (1..max) ↔ contrôle `difficulty` (''|'1'|'2'|'3').
+   * Signal (et non computed) car un FormControl n'est pas réactif : alimenté par
+   * `valueChanges` + les setters. 0 = aucune difficulté (exposée via `clearDifficulty`).
+   */
+  protected readonly difficultyValue = signal<number>(0);
+
+  protected get difficultyCtrl(): FormControl<'' | '1' | '2' | '3'> {
+    return this.form.get('difficulty') as FormControl<'' | '1' | '2' | '3'>;
+  }
+
+  /** Sélection d'une difficulté via les soleils (1..3). */
+  protected onDifficultyPick(value: number): void {
+    const clamped = Math.max(1, Math.min(3, Math.round(value)));
+    this.difficultyCtrl.setValue(String(clamped) as '1' | '2' | '3');
+  }
+
+  /** Remise à « aucune difficulté » (le SunPicker ne peut pas l'exprimer seul). */
+  protected clearDifficulty(): void {
+    this.difficultyCtrl.setValue('');
+  }
+
+  /** Bascule le statut depuis la barre segmentée (édition uniquement). */
+  protected setStatus(status: 'draft' | 'published'): void {
+    if (!this.isEdit()) return;
+    this.form.get('status')!.setValue(status);
+    this.currentStatus.set(status);
+  }
+
   async ngOnInit(): Promise<void> {
+    // Synchronise le hero (titre live), le badge de statut et la difficulté avec le formulaire.
+    this.liveTitle.set(this.titleCtrl.value);
+    this.titleCtrl.valueChanges
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((value) => this.liveTitle.set(value ?? ''));
+
+    const statusCtrl = this.form.get('status')!;
+    this.currentStatus.set(statusCtrl.value);
+    statusCtrl.valueChanges
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((value) => this.currentStatus.set(value));
+
+    this.difficultyValue.set(this.difficultyCtrl.value ? Number(this.difficultyCtrl.value) : 0);
+    this.difficultyCtrl.valueChanges
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((value) => this.difficultyValue.set(value ? Number(value) : 0));
+
     const slug = this.route.snapshot.paramMap.get('slug');
     const moduleIdParam = this.route.snapshot.paramMap.get('moduleId');
 
@@ -768,6 +836,16 @@ export class LessonEditorComponent implements OnInit {
     moveItemInArray(reordered, event.previousIndex, event.currentIndex);
     this.blocks.set(reordered);
     this.announcePosition(event.currentIndex);
+  }
+
+  /**
+   * Drop sur la zone de queue : insère un item de palette en fin de canvas. Un
+   * réordonnancement interne déposé ici retombe en fin de liste également.
+   */
+  protected onTailDrop(event: CdkDragDrop<unknown>): void {
+    if (event.previousContainer === event.container) return;
+    const item = event.item.data as PaletteItem;
+    if (item?.kind) this.insertPaletteItemAt(item, this.blocks().length);
   }
 
   protected moveUp(index: number): void {

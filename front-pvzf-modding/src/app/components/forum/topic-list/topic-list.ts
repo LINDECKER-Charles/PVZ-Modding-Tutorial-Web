@@ -16,6 +16,10 @@ import { TranslateModule } from '@ngx-translate/core';
 
 import { TopicCardComponent } from '../topic-card/topic-card';
 import { CheckboxComponent } from '../../shared/checkbox/checkbox.component';
+import { PageHeadComponent } from '../../shared/page-head/page-head';
+import { EmptyStateComponent } from '../../shared/empty-state/empty-state';
+import { SkeletonCardComponent } from '../../shared/skeleton/skeleton-card';
+import { PaginationComponent } from '../../shared/pagination/pagination';
 import { TopicService } from '../../../services/request/forum/topic.service';
 import { ForumCategoryService } from '../../../services/request/forum/forum-category.service';
 import { AuthService } from '../../../services/request/auth.service';
@@ -43,7 +47,17 @@ interface SortOption {
 @Component({
   selector: 'app-topic-list',
   standalone: true,
-  imports: [RouterLink, TranslateModule, TopicCardComponent, CheckboxComponent, LocLinkPipe],
+  imports: [
+    RouterLink,
+    TranslateModule,
+    TopicCardComponent,
+    CheckboxComponent,
+    LocLinkPipe,
+    PageHeadComponent,
+    EmptyStateComponent,
+    SkeletonCardComponent,
+    PaginationComponent,
+  ],
   templateUrl: './topic-list.html',
   styleUrl: './topic-list.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -131,6 +145,19 @@ export class TopicListComponent implements OnInit, OnDestroy {
     const count = this.draftsCount();
     return count > 0 ? count : null;
   });
+
+  /**
+   * Vrai si un filtre restreint la liste (recherche, tag, categorie, langue ciblee,
+   * masquage des resolues). Distingue le « vide global » (aucun sujet) du « vide
+   * pour ces filtres » : choisit la mascotte et le message de l'etat vide.
+   */
+  public readonly hasActiveFilters = computed<boolean>(() =>
+    this.search().trim().length > 0 ||
+    this.tag() !== undefined ||
+    this.category() !== undefined ||
+    this.hideResolved() ||
+    this.languageFilter() !== TopicListComponent.ALL_LANGUAGES
+  );
 
   public readonly currentPage = computed(() =>
     Math.floor(this.offset() / this.limit()) + 1
@@ -410,6 +437,23 @@ export class TopicListComponent implements OnInit, OnDestroy {
     if (!this.canNext()) return;
     this.offset.set(this.offset() + this.limit());
     await this.loadTopics();
+  }
+
+  /** Saut direct vers une page (1-based) depuis la pagination numerotee. */
+  public async goToPage(page: number): Promise<void> {
+    const target = Math.max(1, page);
+    const nextOffset = (target - 1) * this.limit();
+    if (nextOffset === this.offset()) return;
+    this.offset.set(nextOffset);
+    await this.loadTopics();
+  }
+
+  /** Efface la recherche (bouton ✕) et recharge si un terme etait actif. */
+  public clearSearch(): void {
+    if (this.search().length === 0) return;
+    this.search.set('');
+    this.clearSearchDebounce();
+    void this.reloadFromStart();
   }
 
   private async reloadFromStart(): Promise<void> {

@@ -1,0 +1,26 @@
+<div class="sun-picker" [class.is-disabled]="disabled()">
+  <div
+    class="sp-suns"
+    role="radiogroup"
+    [attr.aria-label]="'shared.ui.sunPicker.label' | translate"
+    [attr.aria-disabled]="disabled() || null"
+    (keydown)="onKey($event)"
+  >
+    @for (n of scale(); track n) {
+      <button
+        type="button"
+        role="radio"
+        class="sp-sun"
+        [class.on]="n <= value()"
+        [attr.aria-checked]="n === value()"
+        [tabindex]="n === value() ? 0 : -1"
+        [disabled]="disabled()"
+        [attr.aria-label]="levelKey(n) | translate"
+        (click)="select(n)"
+      >
+        <img src="/assets/pvzf/sun.png" alt="" width="22" height="22" />
+      </button>
+    }
+  </div>
+  <span class="sp-label">{{ levelKey(value()) | translate }}</span>
+</div>

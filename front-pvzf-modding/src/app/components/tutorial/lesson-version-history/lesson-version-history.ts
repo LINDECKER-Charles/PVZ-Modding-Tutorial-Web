@@ -19,6 +19,7 @@ import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { LessonService } from '../../../services/request/tutorial/lesson.service';
 import { ToastService } from '../../../services/toaster/toast.service';
 import { BlockRendererComponent } from '../../shared/block-renderer/block-renderer';
+import { IconComponent } from '../../shared/icon/icon.component';
 import { RoleBadgeComponent } from '../../shared/role-badge/role-badge.component';
 import {
   LessonVersionDetail,
@@ -35,7 +36,7 @@ import {
 @Component({
   selector: 'app-lesson-version-history',
   standalone: true,
-  imports: [DatePipe, TranslateModule, BlockRendererComponent, RoleBadgeComponent],
+  imports: [DatePipe, TranslateModule, BlockRendererComponent, RoleBadgeComponent, IconComponent],
   templateUrl: './lesson-version-history.html',
   styleUrl: './lesson-version-history.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

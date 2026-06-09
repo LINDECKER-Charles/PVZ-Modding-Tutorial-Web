@@ -1,0 +1,91 @@
+:host {
+  display: block;
+}
+
+.state-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 1rem;
+  padding: 3rem 1.25rem;
+  background:
+    repeating-linear-gradient(
+      45deg,
+      rgba(215, 53, 43, 0.04) 0 14px,
+      rgba(215, 53, 43, 0.07) 14px 28px
+    ),
+    var(--surface-card);
+  border: 3px dashed var(--danger-border);
+  border-radius: var(--radius-lg);
+}
+
+.state-mascot {
+  width: 148px;
+  height: auto;
+  filter: drop-shadow(0 10px 10px rgba(43, 33, 23, 0.22));
+  animation: state-bob 2.8s ease-in-out infinite;
+}
+
+.state-title {
+  font-family: var(--font-head);
+  font-weight: 700;
+  font-size: var(--fs-h3);
+  color: var(--danger);
+  margin: 0;
+}
+
+.state-message {
+  color: var(--ink-muted);
+  max-width: 420px;
+  line-height: 1.55;
+  margin: 0;
+}
+
+.btn-retry {
+  font-family: var(--font-head);
+  font-weight: 700;
+  font-size: var(--fs-small);
+  color: var(--ink);
+  background: var(--sun);
+  border: 2px solid var(--sun-deep);
+  border-radius: var(--radius-sm);
+  box-shadow: 0 3px 0 var(--sun-deep);
+  padding: 0.5rem 1.1rem;
+  cursor: pointer;
+  transition: transform var(--duration-fast) var(--ease-bounce),
+    box-shadow var(--duration-fast) ease;
+}
+
+.btn-retry:hover {
+  transform: translateY(-2px);
+}
+
+.btn-retry:active {
+  transform: translateY(1px);
+  box-shadow: 0 1px 0 var(--sun-deep);
+}
+
+.btn-retry:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+@keyframes state-bob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-8px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .state-mascot {
+    animation: none;
+  }
+  .btn-retry {
+    transition: none;
+  }
+}

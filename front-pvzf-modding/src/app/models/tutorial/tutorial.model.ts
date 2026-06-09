@@ -134,6 +134,17 @@ export interface ContentTranslation {
 }
 
 /**
+ * Module candidat à lier comme traduction (GET .../search-for-translation) :
+ * liste simple (non paginée), filtrée langue cible et hors groupe courant.
+ */
+export interface ModuleTranslationCandidate {
+  id: number;
+  slug: string;
+  title: string;
+  language: string;
+}
+
+/**
  * Brouillon de traduction amorcé par `POST .../translations` : nouvelle entité
  * (titre/résumé copiés du source) partageant le `TranslationGroupId` du module source.
  */

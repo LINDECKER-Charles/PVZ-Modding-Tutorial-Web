@@ -30,7 +30,7 @@
         <div class="public-name-row">
           <h1>{{ profileData.username || profileData.slug }}</h1>
           <app-supporter-badge [since]="profileData.supporterSince" size="md"></app-supporter-badge>
-          @if (isModder()) {
+          @if (isModdeur()) {
             <app-role-badge [role]="profileData.role"></app-role-badge>
           } @else {
             <span class="role-badge-neutral">{{ 'common.role.USER' | translate }}</span>
@@ -54,7 +54,7 @@
       </div>
     </header>
 
-    @if (isModder()) {
+    @if (isModdeur()) {
       <section class="public-section" aria-labelledby="public-modules-title">
         <h2 id="public-modules-title" class="public-section-title">
           {{ 'profile.publicProfile.modulesTitle' | translate }}

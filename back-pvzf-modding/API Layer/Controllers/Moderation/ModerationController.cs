@@ -14,7 +14,7 @@ namespace BoilerplateJWT.API_Layer.Controllers.Moderation
     /// </summary>
     [ApiController]
     [Route("api/moderation")]
-    [Authorize(Roles = Roles.ModderPolicy)]
+    [Authorize(Roles = Roles.ModerationPolicy)]
     [RateLimit(60, 1)]
     public class ModerationController : ControllerBase
     {

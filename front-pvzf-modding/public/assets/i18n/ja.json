@@ -11,10 +11,13 @@
     "optional": "任意",
     "role": {
       "USER": "User",
-      "MODDER": "Modder",
+      "MODDEUR": "Modder",
+      "MODERATEUR": "モデレーター",
       "ADMIN": "Admin",
       "SUPER_ADMIN": "Super admin"
-    }
+    },
+    "empty": "まだ何もありません",
+    "showingRange": "{{total}} 件中 {{from}}–{{to}} 件を表示"
   },
   "nav": {
     "home": "ホーム",
@@ -141,7 +144,23 @@
       "unpinned": "トピックのピンを解除しました。",
       "lockedSuccess": "トピックをロックしました。",
       "unlocked": "トピックのロックを解除しました。",
-      "errorGeneric": "エラーが発生しました。"
+      "errorGeneric": "エラーが発生しました。",
+      "breadcrumbLabel": "パンくずリスト",
+      "breadcrumbRoot": "フォーラム",
+      "viewsLabel": "回閲覧",
+      "hiddenVeilHint": "このトピックはモデレーターのみが閲覧できます。再表示されるまで、メンバーには「見つかりません」ページが表示されます。",
+      "modToolsLabel": "モデレーションツール",
+      "save": "保存",
+      "unsave": "保存済み",
+      "saved": "トピックを保存しました",
+      "unsaved": "保存から削除しました",
+      "report": "通報",
+      "reportTitle": "このトピックを通報",
+      "reportMessage": "このトピックの問題点をモデレーターに伝えてください。通報内容は非公開です。",
+      "reportSuccess": "モデレーターに通報を送信しました。ご協力ありがとうございます。",
+      "reportError": "通報を送信できませんでした。もう一度お試しください。",
+      "signInHint": "このトピックを保存または通報するにはログインしてください。",
+      "reactPrompt": "この投稿にリアクション"
     },
     "comments": {
       "title": "コメント",
@@ -168,7 +187,18 @@
       "deleteError": "コメントを削除できません。",
       "acceptAnswerSuccess": "返信を解決策としてマークしました。",
       "acceptAnswerError": "解決策としてマークできません。",
-      "emptyBody": "コメントを入力してください。"
+      "emptyBody": "コメントを入力してください。",
+      "sortLabel": "返信を並べ替え",
+      "sortTop": "人気順",
+      "sortNewest": "新着順",
+      "lockedBannerTitle": "このトピックはロックされています",
+      "lockedBannerDesc": "モデレーターが返信を締め切りました。リアクションや保存は引き続き可能で、既存の返信は下に表示されたままです。",
+      "kindReminder": "やさしく接しましょう。どんな modder も最初は初心者でした 🌱",
+      "report": "通報",
+      "reportTitle": "このコメントを通報",
+      "reportMessage": "通報の理由を入力してください。モデレーションチームが確認します。",
+      "reportSuccess": "コメントを通報しました。ありがとうございます。",
+      "reportError": "このコメントを通報できませんでした。"
     },
     "reactions": {
       "groupLabel": "リアクション",
@@ -192,12 +222,14 @@
     "stats": {
       "comments": "コメント",
       "reactions": "リアクション",
-      "upvotes": "投票"
+      "upvotes": "投票",
+      "views": "回閲覧"
     },
     "empty": {
       "title": "トピックがありません",
       "hint": "フィルターに一致するトピックがありません。",
-      "subtitle": "まだ何もありません。最初のトピックを投稿しましょう！"
+      "subtitle": "まだ何もありません。最初のトピックを投稿しましょう！",
+      "cta": "最初のトピックを植える"
     },
     "error": {
       "title": "エラーが発生しました",
@@ -237,6 +269,19 @@
       "up": "高評価",
       "down": "低評価",
       "score": "スコア: {{count}}"
+    },
+    "kicker": "🪧 コミュニティ",
+    "locked": "ロック中",
+    "hot": "人気",
+    "clearSearch": "検索をクリア",
+    "emptyFiltered": {
+      "title": "これらのフィルターに一致するトピックはありません",
+      "subtitle": "言語・カテゴリー・検索のフィルターを広げてみてください。"
+    },
+    "emptyDrafts": {
+      "title": "下書きはまだありません",
+      "subtitle": "公開せずに保存したトピックはここに表示されます。",
+      "cta": "トピックを始める"
     }
   },
   "auth": {
@@ -362,7 +407,8 @@
       "role": {
         "SUPER_ADMIN": "スーパー管理者",
         "ADMIN": "管理者",
-        "MODDER": "Modder",
+        "MODDEUR": "Modder",
+        "MODERATEUR": "モデレーター",
         "BANNED": "BANされたアカウント",
         "USER": "ユーザー"
       },
@@ -601,7 +647,10 @@
       "auditLog": "監査ログ",
       "activeSession": "アクティブセッション",
       "devTest": "開発テスト",
-      "moderation": "モデレーション"
+      "moderation": "モデレーション",
+      "logsDownload": "ログのエクスポート",
+      "storage": "ストレージ",
+      "reports": "通報"
     },
     "users": {
       "eyebrow": "管理",
@@ -654,7 +703,9 @@
       "promoteAdmin": "管理者に昇格",
       "demoteUser": "ユーザーに降格",
       "promoteModder": "モダーに昇格",
+      "promoteModerator": "モデレーターに昇格",
       "revokeModder": "モダー権限を解除",
+      "revokeModerator": "モデレーター権限を取消",
       "forbiddenAction": "この操作を行う権限がありません。",
       "confirmDelete": "{{email}} を完全に削除しますか？この操作は取り消せません。",
       "confirmChangeRole": "{{email}} のロールを {{role}} に変更しますか？",
@@ -766,23 +817,76 @@
       "typeLesson": "レッスン",
       "typeTopic": "トピック",
       "view": "表示",
-      "edit": "編集"
+      "edit": "編集",
+      "privacyNotice": "機密データ — 読み取り専用アクセスはモデレーターに限定されます。すべての閲覧は監査ログに記録されます（GDPR）。",
+      "messages": {
+        "tab": "メッセージ",
+        "title": "プライベートメッセージ",
+        "lead": "このユーザーが送信したプライベートメッセージ（新しい順）。",
+        "loading": "メッセージを読み込み中…",
+        "loadError": "プライベートメッセージを読み込めませんでした。",
+        "empty": "このユーザーはプライベートメッセージを送信していません。",
+        "typeText": "テキスト",
+        "typeImage": "画像",
+        "imageAlt": "プライベートメッセージに添付された画像",
+        "recipient": "宛先: {{name}}",
+        "unknownUser": "削除されたユーザー",
+        "viewInterlocutor": "プロフィールを表示"
+      },
+      "media": {
+        "tab": "メディア",
+        "title": "アップロードされたメディア",
+        "lead": "このユーザーがアップロードしたすべての画像（フォーラム、チュートリアル、プライベートメッセージ、アバター）。",
+        "loading": "メディアを読み込み中…",
+        "loadError": "メディアを読み込めませんでした。",
+        "empty": "このユーザーは画像をアップロードしていません。",
+        "imageAlt": "ユーザーがアップロードした画像",
+        "viewResource": "ソースを表示",
+        "source": {
+          "forum": "フォーラム",
+          "tutorial": "チュートリアル",
+          "message": "プライベートメッセージ",
+          "avatar": "アバター"
+        }
+      },
+      "conversations": {
+        "tab": "会話",
+        "title": "プライベートな会話",
+        "lead": "このユーザーのプライベートな会話です。会話をクリックするとやり取りされたメッセージが表示されます。",
+        "loading": "会話を読み込み中…",
+        "loadError": "会話を読み込めませんでした。",
+        "empty": "このユーザーにはプライベートな会話がありません。",
+        "withLabel": "{{name}} との会話",
+        "messageCount": "{{count}} 件のメッセージ",
+        "noMessages": "メッセージなし",
+        "lastMessageAt": "最後のメッセージ：{{date}}",
+        "open": "会話を開く",
+        "back": "会話一覧に戻る",
+        "detailTitle": "{{name}} との会話",
+        "messagesLoading": "メッセージを読み込み中…",
+        "messagesLoadError": "この会話のメッセージを読み込めませんでした。",
+        "messagesEmpty": "この会話にはメッセージがありません。",
+        "sentByUser": "対象ユーザーが送信",
+        "receivedFromOther": "{{name}} から受信",
+        "imageAlt": "プライベートメッセージに添付された画像",
+        "unknownUser": "削除されたユーザー"
+      }
     },
     "userContent": {
-      "tab": "メッセージ",
+      "tab": "質問",
       "tabDetails": "詳細",
       "tabsAriaLabel": "ユーザー詳細セクション",
-      "title": "メッセージ",
+      "title": "質問とコメント",
       "lead": "このユーザーが投稿したトピックとコメント（新しい順）。",
-      "loading": "メッセージを読み込み中…",
+      "loading": "質問とコメントを読み込み中…",
       "loadError": "このユーザーのコンテンツを読み込めません。",
-      "empty": "このユーザーはコンテンツを投稿していません。",
+      "empty": "このユーザーは質問やコメントを投稿していません。",
       "typeTopic": "トピック",
       "typeComment": "コメント",
       "view": "表示",
       "delete": "削除",
       "confirmDelete": "確認",
-      "confirmDeletePrompt": "このメッセージを削除しますか？",
+      "confirmDeletePrompt": "このコンテンツを削除しますか？",
       "cancel": "キャンセル",
       "deleted": "削除済み",
       "deleteError": "このコンテンツを削除できません。",
@@ -791,6 +895,95 @@
       "paginationAriaLabel": "コンテンツのページ送り",
       "previousPage": "前のページ",
       "nextPage": "次のページ"
+    },
+    "logsDownload": {
+      "eyebrow": "メンテナンス",
+      "title": "アプリケーションログのエクスポート",
+      "lead": "システムログと監査ログを 1 つの ZIP アーカイブとしてダウンロードします。日付範囲で絞り込むこともできます。",
+      "from": "開始日",
+      "to": "終了日",
+      "hint": "日付を空のままにすると、利用可能なすべてのログをエクスポートします。ダウンロードは監査ログに記録されます。",
+      "downloadButton": "ログをダウンロード",
+      "downloading": "アーカイブを準備中…",
+      "reset": "リセット",
+      "invalidRange": "開始日は終了日より前にする必要があります。",
+      "error": "ログのエクスポートに失敗しました。"
+    },
+    "storage": {
+      "eyebrow": "メンテナンス",
+      "title": "wwwroot ストレージ",
+      "summary": "{{files}} 件のファイル",
+      "cached": "キャッシュ済みの結果",
+      "recalculate": "再計算",
+      "recalculating": "再計算中…",
+      "loading": "ストレージ使用量を計算中…",
+      "loadError": "ストレージ統計を読み込めませんでした。",
+      "byFolder": "フォルダー別",
+      "byExtension": "ファイル種類別",
+      "topFiles": "サイズの大きいファイル",
+      "filesCount": "{{count}} 件のファイル",
+      "noExtension": "（拡張子なし）",
+      "empty": "データがありません。",
+      "colFile": "ファイル",
+      "colSize": "サイズ",
+      "images": {
+        "view": "画像を表示",
+        "hide": "画像を非表示",
+        "title": "{{folder}} の画像",
+        "loading": "画像を読み込み中…",
+        "loadError": "このフォルダーの画像を読み込めませんでした。",
+        "empty": "このフォルダーには画像がありません。",
+        "imageAlt": "保存された画像",
+        "fullSize": "フルサイズで開く",
+        "rangeInfo": "{{total}} 件中 {{from}}–{{to}}",
+        "pageInfo": "ページ {{page}} / {{total}}",
+        "previousPage": "前のページ",
+        "nextPage": "次のページ",
+        "paginationAriaLabel": "画像のページネーション"
+      }
+    },
+    "reports": {
+      "eyebrow": "モデレーション",
+      "title": "通報",
+      "subtitle": "通報されたコンテンツの統合キュー（トピック、コメント、プライベートメッセージ）。",
+      "refresh": "更新",
+      "filterType": "種類",
+      "filterStatus": "ステータス",
+      "type": {
+        "all": "すべて",
+        "topic": "トピック",
+        "comment": "コメント",
+        "message": "メッセージ"
+      },
+      "status": {
+        "all": "すべて",
+        "open": "未対応",
+        "resolved": "解決済み",
+        "rejected": "却下"
+      },
+      "reasonLabel": "理由",
+      "noExcerpt": "プレビューはありません。",
+      "view": "対象を表示",
+      "resolve": "解決",
+      "reject": "却下",
+      "resolvedBy": "対応者：{{name}}",
+      "resolveTitle": "通報を解決",
+      "rejectTitle": "通報を却下",
+      "noteLabel": "メモ（任意）",
+      "notePlaceholder": "対応メモを追加…",
+      "noteHint": "判断を記録するための任意のメモです。",
+      "resolveSuccess": "通報を解決しました。",
+      "rejectSuccess": "通報を却下しました。",
+      "actionError": "この通報を処理できませんでした。",
+      "loadError": "通報を読み込めませんでした。",
+      "loading": "通報を読み込み中…",
+      "emptyTitle": "通報はありません",
+      "emptyHint": "このフィルターでは対応する項目がありません。",
+      "rangeInfo": "{{total}} 件中 {{from}}–{{to}} 件を表示",
+      "paginationAriaLabel": "ページネーション",
+      "previousPage": "前へ",
+      "nextPage": "次へ",
+      "pageInfo": "{{total}} ページ中 {{page}} ページ"
     }
   },
   "payment": {
@@ -1029,6 +1222,30 @@
       "errorType": "Unsupported file type. Allowed: PNG, JPG, WEBP, GIF.",
       "errorSize": "Image is too large (max {{max}} MB).",
       "errorUpload": "Upload failed. Please try again."
+    },
+    "ui": {
+      "errorState": {
+        "title": "おっと、ゾンビが侵入しました",
+        "message": "読み込みに失敗しました。もう一度お試しください。"
+      },
+      "pagination": {
+        "label": "ページ送り",
+        "previous": "前のページ",
+        "next": "次のページ",
+        "page": "{{page}} ページ"
+      },
+      "sunRating": {
+        "label": "難易度 {{value}}/{{max}}"
+      },
+      "sunPicker": {
+        "label": "難易度",
+        "level1": "初級",
+        "level2": "中級",
+        "level3": "上級"
+      },
+      "progBar": {
+        "label": "進捗 {{value}}%"
+      }
     }
   },
   "tutorial": {
@@ -1056,7 +1273,14 @@
       "orderLessonsSaved": "レッスンの順序を保存しました。",
       "errorReorder": "並び替えに失敗しました。",
       "blockLibrary": "Block library",
-      "allLanguages": "すべての言語"
+      "allLanguages": "すべての言語",
+      "kicker": "🌱 学習パス",
+      "fused": "融合済み",
+      "addMiniCourse": "ミニコースを追加",
+      "resumePosition": "モジュール {{module}} · レッスン {{lesson}}",
+      "errorTitle": "ゾンビがカリキュラムをかじってしまいました",
+      "emptyTitle": "まだレッスンが植えられていません",
+      "availableLanguages": "利用可能な言語"
     },
     "lesson": {
       "breadcrumbRoot": "チュートリアル",
@@ -1184,7 +1408,16 @@
         "Alert": "警告",
         "Media": "メディア",
         "Lore": "ロア"
-      }
+      },
+      "heroKicker": "✎ MODDER スタジオ",
+      "heroEditing": "編集中：{{title}}",
+      "heroNew": "新しいミニコース",
+      "statusBadgePublished": "公開済み",
+      "statusBadgeDraft": "下書き",
+      "livePreview": "👁 ライブプレビュー",
+      "dropTail": "ここにブロックをドロップ",
+      "emptyCanvasTitle": "空のキャンバス",
+      "emptyCanvasMessage": "パレットからブロックを選んで、このミニコースを作り始めましょう。"
     },
     "moduleEditor": {
       "backToCurriculum": "← カリキュラムに戻る",
@@ -1353,7 +1586,21 @@
       "chooseLanguage": "Choose a language…",
       "create": "Create draft",
       "createSuccess": "Translation draft created.",
-      "createError": "Could not create the translation."
+      "createError": "Could not create the translation.",
+      "currentLanguageLabel": "このモジュールの言語",
+      "groupBadge": "翻訳グループ",
+      "linkedVersions": "リンクされたバージョン",
+      "noneTitle": "リンクされたバージョンはありません",
+      "noneHint": "他の言語で下書きを作成して翻訳を始めましょう。",
+      "searchLabel": "既存のモジュールを翻訳としてリンク",
+      "searchPlaceholder": "タイトルでモジュールを検索…",
+      "searching": "検索中…",
+      "noResults": "この検索に一致するモジュールはありません。",
+      "linkCandidate": "リンク",
+      "viewModule": "モジュールを見る",
+      "errorAlreadyTranslated": "この言語の翻訳はすでに存在します。",
+      "errorSameLanguage": "リンク先は現在のモジュールと異なる言語である必要があります。",
+      "errorNotFound": "モジュールが見つかりません。"
     },
     "versions": {
       "openHistory": "History",
@@ -1397,6 +1644,56 @@
       "importAnother": "Import another module",
       "importSuccess": "Module imported successfully.",
       "errorGeneric": "An error occurred during transfer."
+    },
+    "module": {
+      "kicker": "モジュール {{order}}",
+      "breadcrumbLabel": "パンくずリスト",
+      "breadcrumbRoot": "チュートリアル",
+      "status": {
+        "draft": "下書き",
+        "published": "公開済み",
+        "archived": "アーカイブ済み"
+      },
+      "tocTitle": "このモジュールの内容",
+      "availableIn": "対応言語",
+      "sourceLang": "原文",
+      "noLessons": "まだミニコースがありません。",
+      "modBar": "このモジュールを編集できます",
+      "addLesson": "ミニコースを追加",
+      "editModule": "モジュールを編集",
+      "progressTitle": "モジュールの進捗",
+      "progressBarLabel": "モジュール達成度",
+      "fusedCount": "{{total}} 個中 {{done}} 個のミニコースを融合済み",
+      "resumeTitle": "前回の続きから再開",
+      "startTitle": "モジュールを始める",
+      "continue": "続ける",
+      "start": "開始",
+      "review": "復習",
+      "reviewFirst": "最初から復習",
+      "allDoneTitle": "モジュール完了",
+      "allDoneMessage": "このモジュールのすべてのミニコースを融合しました。",
+      "byAuthor": "作成者：",
+      "unknownAuthor": "作成者不明",
+      "lessonCount": "{{count}} 個のミニコース",
+      "totalMinutes": "≈ 合計 {{count}} 分",
+      "readingMinutes": "読了 {{count}} 分",
+      "maxDifficulty": "上級まで",
+      "updated": "更新日",
+      "lessonsTitle": "ミニコース",
+      "fused": "融合済み",
+      "locked": "ロック中",
+      "stateLocked": "ロックされたミニコース",
+      "discussTitle": "このモジュールについて質問は？",
+      "discussMessage": "フォーラムに参加しよう——modder たちがあなたの成長を喜んで手助けします。",
+      "discussCta": "フォーラムを開く",
+      "emptyTitle": "まだミニコースがありません",
+      "emptyMessage": "このモジュールにはまだ公開済みのミニコースがありません。またのぞいてみてください。",
+      "notFoundTitle": "モジュールが見つかりません",
+      "notFoundMessage": "このモジュールは存在しないか、利用できません。",
+      "backToPath": "学習パスに戻る",
+      "errorTitle": "このモジュールを読み込めませんでした",
+      "errorMessage": "問題が発生しました。少し待ってから再試行してください。",
+      "errorLoad": "このモジュールを読み込めませんでした。"
     }
   },
   "categories": {
@@ -1482,9 +1779,42 @@
       "content_hidden": "Your content was hidden by moderation: {{reason}}",
       "account_frozen": "Your account has been frozen: {{reason}}",
       "account_unfrozen": "Your account has been unfrozen"
+    },
+    "kicker": "🔔 アクティビティ",
+    "lead": "芝生中の返信・リアクション・メンション・モデレーションを——すべて一か所に。",
+    "markRead": "既読にする",
+    "delete": "削除",
+    "filters": {
+      "label": "通知を絞り込む",
+      "all": "すべて",
+      "unread": "未読",
+      "mentions": "メンション",
+      "replies": "返信",
+      "reactions": "リアクション",
+      "messages": "メッセージ",
+      "moderation": "モデレーション",
+      "announcements": "お知らせ"
+    },
+    "groups": {
+      "today": "今日",
+      "yesterday": "昨日",
+      "earlier": "それ以前"
+    },
+    "emptyAll": {
+      "title": "すべて確認済みです！",
+      "message": "今は通知がありません。トピックを植えたり何かにリアクションすれば、芝生がまた賑わいます。"
+    },
+    "emptyFilter": {
+      "title": "このフィルターには何もありません",
+      "message": "別のタブを試してみて——あなたのアクティビティはどこか他に隠れています。"
+    },
+    "error": {
+      "title": "通知を読み込めませんでした",
+      "message": "ゾンビがケーブルにつまずきました——もう一度お試しください。"
     }
   },
   "messaging": {
+    "imagePreviewLabel": "[画像]",
     "title": "Messages",
     "conversationsTitle": "Conversations",
     "emptyConversations": "No conversations yet.",
@@ -1498,6 +1828,33 @@
     "messageBtn": "Message",
     "bellAria": "Messages ({{count}} unread)",
     "errorSend": "Unable to send your message.",
-    "errorOpen": "Unable to open the conversation."
+    "errorOpen": "Unable to open the conversation.",
+    "attachImage": "写真を添付",
+    "openImage": "画像を開く",
+    "imageAlt": "共有された写真",
+    "imageUploading": "写真をアップロード中…",
+    "imageSendError": "写真を送信できませんでした。",
+    "imageInvalidType": "対応していない画像形式です（PNG、JPG、WebP、GIF のみ）。",
+    "imageTooLarge": "画像が大きすぎます（最大 10 MB）。",
+    "searchPlaceholder": "会話を検索…",
+    "searchClear": "検索をクリア",
+    "searchNoResult": "「{{query}}」に一致する会話はありません。",
+    "online": "オンライン",
+    "onlineNow": "● オンライン",
+    "offline": "オフライン",
+    "youPrefix": "あなた:",
+    "dayToday": "今日",
+    "dayYesterday": "昨日",
+    "viewProfile": "プロフィールを表示",
+    "lastSeen": "最終ログイン {{time}}",
+    "lastSeenJustNow": "たった今",
+    "lastSeenMinutes": "{{n}} 分前",
+    "lastSeenHours": "{{n}} 時間前",
+    "lastSeenDays": "{{n}} 日前",
+    "report": "通報",
+    "reportTitle": "このメッセージを通報",
+    "reportMessage": "通報の理由を入力してください。モデレーションチームが確認します。",
+    "reportSuccess": "メッセージを通報しました。ありがとうございます。",
+    "reportError": "このメッセージを通報できませんでした。"
   }
 }

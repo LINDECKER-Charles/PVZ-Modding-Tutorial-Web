@@ -13,6 +13,18 @@ export interface ConversationUser {
   id: number;
   username: string;
   slug: string;
+  /** Rôle public (`USER`/`MODDER`/`ADMIN`/`SUPER_ADMIN`) -> pastille `app-role-badge`. */
+  role: string;
+  /**
+   * Présence : instantané serveur (registre in-memory du hub via `IPresenceTracker`)
+   * au chargement, puis mis à jour en direct par l'event `presence_changed` du hub.
+   */
+  isOnline: boolean;
+  /**
+   * Dernier vu (ISO string UTC) de l'interlocuteur. `null` quand il est en ligne
+   * (la présence prime) ou s'il ne s'est jamais connecté. Alimente le « vu il y a X ».
+   */
+  lastSeenAt: string | null;
 }
 
 /** Aperçu d'une conversation (liste de gauche). */
@@ -25,12 +37,24 @@ export interface ConversationDto {
   updatedAt: string;
 }
 
+/** Nature d'un message : texte brut ou photo (aligné sur le back, snake_case). */
+export type MessageType = 'text' | 'image';
+
 /** Message persistant d'une conversation. */
 export interface MessageDto {
   id: number;
   conversationId: number;
   senderId: number;
+  /** `'text'` (défaut) ou `'image'`. Pour une image, `body` est vide. */
+  type: MessageType;
   body: string;
+  /**
+   * URL ABSOLUE de l'endpoint média gaté (WebP pleine taille), consommable dans `<img src>`.
+   * Le navigateur envoie le cookie d'auth (même origine API). `null` hors message image.
+   */
+  imageUrl: string | null;
+  /** Chaîne `srcset` responsive (variantes WebP), URLs déjà gatées. `null` hors image / variantes absentes. */
+  srcset: string | null;
   createdAt: string;
   readAt: string | null;
 }
@@ -45,7 +69,13 @@ export interface IncomingMessagePayload {
   conversationId: number;
   senderId: number;
   senderName: string;
+  /** `'text'` ou `'image'`. Absent des anciens payloads -> traité comme `'text'`. */
+  type?: MessageType;
   body: string;
+  /** URL média gatée (message image). `null`/absent hors image. */
+  imageUrl?: string | null;
+  /** `srcset` responsive (message image). `null`/absent hors image. */
+  srcset?: string | null;
   createdAt: string;
   /**
    * Total AUTORITATIF de non-lus du destinataire, calculé côté serveur après persistance.
@@ -63,4 +93,17 @@ export interface MarkReadResult {
 /** Réponse de `GET /api/messages/unread-count`. */
 export interface UnreadCountResult {
   count: number;
+}
+
+/**
+ * Changement de présence temps réel poussé sur le hub partagé (`presence_changed`),
+ * diffusé aux interlocuteurs de conversation de l'utilisateur concerné.
+ */
+export interface PresenceChangedPayload {
+  /** Id de l'utilisateur dont la présence a changé (l'interlocuteur, jamais soi-même). */
+  userId: number;
+  /** Nouvel état de présence. */
+  isOnline: boolean;
+  /** Dernier vu (ISO UTC) quand `isOnline` est `false` ; `null` à la mise en ligne. */
+  lastSeenAt: string | null;
 }

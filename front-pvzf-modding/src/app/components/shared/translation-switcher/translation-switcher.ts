@@ -12,6 +12,7 @@ import { LanguageService } from '../../../services/core/language';
 import { localizeCommands } from '../../../pipes/loc-link.pipe';
 import { ContentTranslation } from '../../../models/tutorial/tutorial.model';
 import { NATIVE_NAMES } from '../../../models/i18n/i18n.model';
+import { IconComponent } from '../icon/icon.component';
 
 /** Type de contenu : détermine la route de destination des variantes. */
 export type TranslatableContentType = 'lesson' | 'topic' | 'module';
@@ -36,7 +37,7 @@ interface SwitcherLink {
 @Component({
   selector: 'app-translation-switcher',
   standalone: true,
-  imports: [RouterLink, TranslateModule],
+  imports: [RouterLink, TranslateModule, IconComponent],
   templateUrl: './translation-switcher.html',
   styleUrl: './translation-switcher.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

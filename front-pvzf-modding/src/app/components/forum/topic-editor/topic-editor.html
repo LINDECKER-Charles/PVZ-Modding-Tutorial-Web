@@ -207,7 +207,7 @@
                 <span class="type-desc">Demander de l'aide à la communauté.</span>
               </button>
 
-              @if (isModder()) {
+              @if (isModdeur()) {
                 <button
                   type="button"
                   class="type-option"
@@ -251,7 +251,7 @@
         </section>
 
         <!-- Traductions liées (MODDER+, édition, tutoriels uniquement) -->
-        @if (isEdit() && isModder() && type() === 'tutorial') {
+        @if (isEdit() && isModdeur() && type() === 'tutorial') {
           <section class="panel">
             <div class="panel-title">
               <h2>{{ 'tutorial.translations.panelTitle' | translate }}</h2>

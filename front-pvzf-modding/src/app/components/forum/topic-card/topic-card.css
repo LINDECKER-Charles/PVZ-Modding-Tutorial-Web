@@ -2,96 +2,122 @@
   display: block;
 }
 
-.topic-row {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 1rem;
-  padding: 1rem 1.15rem;
-  border-radius: var(--radius-md);
-  border: 1px solid var(--border);
-  background: var(--surface-2);
-  transition:
-    border-color var(--duration-base) var(--ease-out),
-    transform var(--duration-base) var(--ease-out),
-    box-shadow var(--duration-base) var(--ease-out);
-}
-
-.topic-row:hover {
-  transform: translateY(-1px);
-  border-color: var(--accent-strong);
-  box-shadow: var(--shadow-xs);
-}
-
-.topic-row.is-pinned {
-  border-color: var(--accent-strong);
-  background: var(--accent-soft);
-}
-
-.topic-row-main {
+/* ================================================================
+   Topic card — "almanac sheet" reading surface.
+   Surface/text/border/shadow are THEME-AWARE (flip light <-> dark).
+   The left type-stripe and pinned sun-ring are SCENIC (fixed daylight).
+================================================================ */
+.topic-card {
+  position: relative;
   display: flex;
   flex-direction: column;
-  gap: 0.4rem;
-  min-width: 0;
+  gap: 0.7rem;
+  padding: 1.15rem 1.3rem 1.15rem 1.55rem;
+  border-radius: var(--radius-lg);
+  /* Reading surface: theme-aware + chunky strong border for relief. */
+  border: 3px solid var(--border-strong);
+  background: var(--surface-card);
+  box-shadow: var(--shadow-md);
+  overflow: hidden;
+  transition:
+    transform var(--duration-base) var(--ease-bounce),
+    box-shadow var(--duration-base) var(--ease-out),
+    border-color var(--duration-base) var(--ease-out);
 }
 
-.topic-row-heading {
+/* Left type-stripe — SCENIC daylight colours by topic type. */
+.topic-card::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 7px;
+  background: var(--leaf);
+}
+
+.topic-card.is-question::before {
+  background: var(--info);
+}
+
+.topic-card.is-tutorial::before {
+  background: var(--gold-fusion);
+}
+
+.topic-card:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-md), var(--glow-fusion);
+}
+
+/* Pinned: scenic sun-glow ring (fixed daylight). */
+.topic-card.is-pinned {
+  box-shadow: var(--shadow-md), 0 0 0 3px var(--sun-glow);
+}
+
+.topic-card.is-pinned:hover {
+  box-shadow: var(--shadow-md), 0 0 0 3px var(--sun-glow), var(--glow-fusion);
+}
+
+.topic-card.is-locked {
+  opacity: 0.92;
+}
+
+/* --- Top row: type pill + category chip + state badges --- */
+.tc-top {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
   flex-wrap: wrap;
+  gap: 0.5rem;
 }
 
-.status-icon {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 0.85rem;
-  line-height: 1;
-}
-
-.status-icon img {
-  display: block;
-  object-fit: contain;
-}
-
-.status-resolved {
-  width: 1.25rem;
-  height: 1.25rem;
-  border-radius: 50%;
-  background: var(--success-bg);
-  border: 1px solid var(--success-border);
-  color: var(--success);
-  font-weight: 700;
-}
-
-.type-badge {
-  display: inline-flex;
-  align-items: center;
-  padding: 0.2rem 0.6rem;
-  border-radius: var(--radius-pill);
-  font-size: 0.68rem;
-  font-weight: 700;
+/* Type pill — built on foundation .pill; question = info, tutorial = scenic gold. */
+.type-pill {
   text-transform: uppercase;
-  letter-spacing: 0.06em;
-  border: 1px solid transparent;
-  flex-shrink: 0;
+  letter-spacing: 0.05em;
+  font-size: 0.7rem;
+  font-weight: 700;
 }
 
-.type-badge-question {
+.type-pill-question {
   background: var(--info-bg);
   border-color: var(--info-border);
   color: var(--info);
 }
 
-.type-badge-tutorial {
-  background: var(--success-bg);
-  border-color: var(--success-border);
-  color: var(--success);
+/* Tutorial = scenic gold (fixed daylight, brand identity). */
+.type-pill-tutorial {
+  background: var(--sun-glow);
+  border-color: var(--sun-deep);
+  color: var(--wood-dark);
 }
 
-.topic-title {
-  font-size: 1.05rem;
+/* Category chip (icon + name). Theme-aware sunk surface. */
+.cat-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+  font-family: var(--font-head);
+  font-weight: 700;
+  font-size: 0.75rem;
+  line-height: 1.2;
+  border-radius: var(--radius-pill);
+  padding: 4px 11px;
+  border: 2px solid var(--border-strong);
+  background: var(--surface-sunk);
+  color: var(--ink-muted);
+}
+
+.cat-chip img {
+  height: 14px;
+  width: 14px;
+  object-fit: contain;
+}
+
+/* --- Title + excerpt --- */
+.tc-title {
+  font-family: var(--font-head);
+  font-size: 1.18rem;
   font-weight: 700;
   color: var(--ink-strong);
   line-height: 1.25;
@@ -99,122 +125,159 @@
   transition: color var(--duration-fast) var(--ease-out);
 }
 
-.topic-title:hover {
+.tc-title:hover {
   color: var(--accent);
 }
 
-.topic-title:focus-visible {
+.tc-title:focus-visible {
   outline: 2px solid var(--accent-strong);
   outline-offset: 2px;
   border-radius: var(--radius-xs);
 }
 
-.topic-excerpt {
+.tc-excerpt {
   margin: 0;
-  font-size: 0.88rem;
+  font-size: 0.9rem;
   color: var(--ink-muted);
-  line-height: 1.4;
+  line-height: 1.5;
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
 
-.topic-row-meta {
+/* --- Tags (foundation .tag — mono, auto "#" prefix) --- */
+.tc-tags {
   display: flex;
-  align-items: center;
+  flex-wrap: wrap;
   gap: 0.4rem;
-  flex-wrap: wrap;
-  font-size: 0.8rem;
-  color: var(--ink-muted);
 }
 
-.meta-author {
-  font-weight: 600;
-  color: var(--ink);
-}
-
-.meta-sep {
-  color: var(--ink-subtle);
-}
-
-.topic-tags {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.35rem;
-  margin-top: 0.15rem;
-}
-
-.tag-chip {
-  padding: 0.2rem 0.55rem;
-  border-radius: var(--radius-pill);
-  border: 1px solid var(--border);
-  background: var(--muted);
-  color: var(--ink-muted);
-  font-size: 0.75rem;
-  font-weight: 600;
+/* Interactive tag keeps .tag look, adds button affordances. */
+button.tag-btn {
   cursor: pointer;
   transition:
     border-color var(--duration-fast) var(--ease-out),
-    color var(--duration-fast) var(--ease-out);
+    color var(--duration-fast) var(--ease-out),
+    background var(--duration-fast) var(--ease-out);
 }
 
-button.tag-chip:hover {
+button.tag-btn:hover {
   border-color: var(--accent-strong);
   color: var(--accent);
 }
 
-button.tag-chip:focus-visible {
+button.tag-btn:focus-visible {
   outline: 2px solid var(--accent-strong);
   outline-offset: 2px;
 }
 
-.tag-chip-static {
-  cursor: default;
-}
-
-.topic-row-stats {
+/* --- Footer: author + counters --- */
+.tc-foot {
   display: flex;
-  gap: 0.85rem;
-  flex-shrink: 0;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  margin-top: auto;
+  padding-top: 0.7rem;
+  /* Dashed divider, theme-aware. */
+  border-top: 2px dashed var(--divider);
 }
 
-.stat {
+.tc-author {
+  min-width: 0;
+}
+
+.author-lines {
   display: flex;
   flex-direction: column;
-  align-items: center;
-  gap: 0.1rem;
-  min-width: 2.75rem;
+  gap: 1px;
+  min-width: 0;
 }
 
-.stat-value {
-  font-size: 1.05rem;
+.author-date {
+  white-space: nowrap;
+}
+
+/* Counters row — head font, theme-aware muted ink. */
+.tc-counters {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  flex-shrink: 0;
+  font-family: var(--font-head);
   font-weight: 700;
-  color: var(--ink-strong);
-  line-height: 1;
+  font-size: 0.82rem;
+  color: var(--ink-muted);
   font-variant-numeric: tabular-nums;
 }
 
-.stat-label {
-  font-size: 0.65rem;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
+.tc-counters > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.tc-counters img {
+  height: 16px;
+  width: 16px;
+  object-fit: contain;
+}
+
+.counter-icon {
+  display: inline-flex;
+  align-items: center;
+  line-height: 1;
+}
+
+/* Language flag — theme-aware sunk chip. */
+.lang-flag {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.1rem 0.4rem;
+  border-radius: var(--radius-xs);
+  border: 1.5px solid var(--border-strong);
+  background: var(--surface-sunk);
+  color: var(--ink-muted);
+  font-size: 0.66rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+}
+
+/* Inline upvote — foundation .up-inline; static when vote not wired. */
+.counter-vote {
+  font-size: 0.82rem;
+}
+
+.counter-vote.is-static {
+  cursor: default;
+}
+
+.counter-vote:focus-visible {
+  outline: 2px solid var(--accent-strong);
+  outline-offset: 2px;
+}
+
+.counter-views {
   color: var(--ink-subtle);
 }
 
 @media (max-width: 640px) {
-  .topic-row {
-    grid-template-columns: 1fr;
+  .tc-foot {
+    flex-direction: column;
+    align-items: flex-start;
   }
 
-  .topic-row-stats {
-    justify-content: flex-start;
-    gap: 1.5rem;
+  .tc-counters {
+    flex-wrap: wrap;
   }
+}
 
-  .stat {
-    flex-direction: row;
-    align-items: baseline;
-    gap: 0.3rem;
+@media (prefers-reduced-motion: reduce) {
+  .topic-card,
+  .topic-card:hover {
+    transition: none;
+    transform: none;
   }
 }

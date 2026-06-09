@@ -1,0 +1,78 @@
+:host {
+  display: block;
+}
+
+.pager {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  flex-wrap: wrap;
+  margin-top: 1.75rem;
+}
+
+.pg-btn {
+  min-width: 42px;
+  height: 42px;
+  padding: 0 12px;
+  font-family: var(--font-head);
+  font-weight: 700;
+  font-size: 15px;
+  color: var(--ink);
+  background: var(--surface-card);
+  border: 2px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-xs);
+  cursor: pointer;
+  transition: transform var(--duration-fast) var(--ease-bounce),
+    box-shadow var(--duration-fast) ease, background var(--duration-fast) ease;
+}
+
+.pg-btn:hover:not(:disabled) {
+  transform: translateY(-2px);
+  background: var(--accent-soft);
+}
+
+.pg-btn.is-active {
+  background: var(--sun);
+  border-color: var(--sun-deep);
+  color: var(--outline);
+  box-shadow: 0 3px 0 var(--sun-deep);
+}
+
+.pg-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.pg-btn:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.pg-edge {
+  font-size: 18px;
+}
+
+.pg-gap {
+  font-family: var(--font-head);
+  font-weight: 700;
+  color: var(--ink-muted);
+  padding: 0 2px;
+}
+
+.pager-info {
+  text-align: center;
+  font-size: 13px;
+  color: var(--ink-muted);
+  font-family: var(--font-head);
+  font-weight: 600;
+  margin-top: 10px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pg-btn {
+    transition: none;
+  }
+}

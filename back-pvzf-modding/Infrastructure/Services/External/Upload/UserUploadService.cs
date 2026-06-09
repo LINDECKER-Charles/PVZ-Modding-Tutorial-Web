@@ -2,29 +2,71 @@ using BoilerplateJWT.Domain.Entities.Users;
 
 namespace BoilerplateJWT.Infrastructure.Services.External.Upload
 {
+    /// <summary>
+    /// Upload des avatars (photos de profil). Réutilise <see cref="IFileUploadService"/> (validation
+    /// extension + signature + MIME) puis <see cref="IImageProcessingService"/> pour générer des
+    /// dérivés WebP aux tailles d'affichage avatar (cf. <see cref="AvatarWidths"/>). L'avatar n'est
+    /// PAS servi en statique : il transite par l'endpoint blob par slug (cf. UserController), c'est
+    /// pourquoi on stocke le WebP pleine taille dans <c>PdpPath</c> et on renvoie seulement les
+    /// largeurs générées (le srcset slug-based est reconstruit côté front).
+    /// </summary>
     public class UserUploadService : IUserUploadService
     {
-        private readonly IFileUploadService _fileUploadService;
+        private const string TargetFolder = "uploads/profile-pictures";
+        private const long MaxSizeBytes = 5 * 1024 * 1024; // 5 Mo
+        private static readonly string[] AllowedExtensions = { ".jpg", ".jpeg", ".png" };
 
-        public UserUploadService(IFileUploadService fileUploadService)
+        // Tailles d'affichage des avatars (rendu 1x jusqu'au gros profil, marge HiDPI incluse).
+        // Volontairement réduit : les avatars sont petits et fréquents (cf. feature 18).
+        private static readonly int[] AvatarWidths = { 32, 64, 128, 256 };
+
+        private readonly IFileUploadService _fileUploadService;
+        private readonly IImageProcessingService _imageProcessingService;
+
+        public UserUploadService(
+            IFileUploadService fileUploadService,
+            IImageProcessingService imageProcessingService)
         {
             _fileUploadService = fileUploadService;
+            _imageProcessingService = imageProcessingService;
         }
 
-        public async Task<string> UpdatePdpAsync(IFormFile file, User user)
+        public async Task<AvatarUploadResult> UpdatePdpAsync(IFormFile file, User user)
         {
-            string[] allowedExtensions = new[] { ".jpg", ".jpeg", ".png" };
-            long maxSizeBytes = 5 * 1024 * 1024; // 5MB
-            string targetFolder = "uploads/profile-pictures";
-            string fileName = ParsePdpFile(file.FileName, user.Id.ToString());
+            // 1) Nettoyage de l'avatar précédent + ses dérivés AVANT d'écrire le nouveau, pour ne
+            // pas laisser d'orphelins. Borné à wwwroot/uploads (cf. DeleteWithDerivativesAsync) :
+            // l'éventuel placeholder par défaut (public/assets/...) est ignoré sans risque.
+            if (!string.IsNullOrWhiteSpace(user.PdpPath))
+                await _fileUploadService.DeleteWithDerivativesAsync(user.PdpPath);
 
-            return await _fileUploadService.UploadAsync(file, targetFolder, allowedExtensions, maxSizeBytes, fileName);
+            // 2) Écriture du nouvel original ({userId}_pdp.<ext>) après validation.
+            string fileName = ParsePdpFile(file.FileName, user.Id.ToString());
+            string originalPath = await _fileUploadService.UploadAsync(
+                file, TargetFolder, AllowedExtensions, MaxSizeBytes, fileName);
+
+            // 3) Génération des dérivés WebP avatar. Résilient : un échec retombe sur l'original
+            // (PrimaryUrl == original, srcset vide) sans faire échouer l'upload.
+            ImageDerivativesResult derivatives =
+                await _imageProcessingService.GenerateDerivativesAsync(originalPath, AvatarWidths);
+
+            // Chemin stocké : le WebP pleine taille si la conversion a réussi, sinon l'original.
+            string storedPath = derivatives.PrimaryUrl;
+            IReadOnlyList<int> generatedWidths = AvatarWidths
+                .Where(w => derivatives.Width >= w)
+                .ToArray();
+
+            // Pas de variante générée (image plus petite que la plus petite cible, ou repli sur
+            // original) => srcset vide côté front.
+            if (string.IsNullOrEmpty(derivatives.Srcset))
+                generatedWidths = Array.Empty<int>();
+
+            return new AvatarUploadResult(storedPath, generatedWidths, derivatives.Width, derivatives.Height);
         }
 
-        private string ParsePdpFile(string fileName, string userName)
+        private static string ParsePdpFile(string fileName, string userId)
         {
             string extension = Path.GetExtension(fileName);
-            return $"{userName}_pdp{extension}";
+            return $"{userId}_pdp{extension}";
         }
     }
-} 
+}

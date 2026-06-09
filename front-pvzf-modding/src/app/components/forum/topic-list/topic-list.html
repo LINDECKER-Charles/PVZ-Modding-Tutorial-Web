@@ -1,21 +1,18 @@
 <section class="topic-shell">
 
-  <header class="topic-hero">
-    <div class="hero-copy">
-      <p class="eyebrow">{{ 'forum.eyebrow' | translate }}</p>
-      <h1 class="hero-title">{{ 'forum.title' | translate }}</h1>
-      <p class="hero-lead">
-        {{ 'forum.subtitle' | translate }}
-      </p>
-    </div>
-
+  <app-page-head
+    [kicker]="'forum.kicker' | translate"
+    [heading]="'forum.title' | translate"
+    [lead]="'forum.subtitle' | translate"
+  >
     @if (canCreate()) {
-      <a class="primary-btn new-topic-btn" [routerLink]="(['/forum', 'new']) | locLink">
+      <a actions class="primary-btn new-topic-btn" [routerLink]="(['/forum', 'new']) | locLink">
         {{ 'forum.newTopic' | translate }}
       </a>
     }
-  </header>
+  </app-page-head>
 
+  <div class="topic-body">
   <section class="topic-toolbar">
     <div class="type-tabs" role="tablist" [attr.aria-label]="'forum.filterByType' | translate">
       <button
@@ -28,6 +25,9 @@
       >
         <img class="tab-icon" src="assets/pvzf/brain.png" alt="" aria-hidden="true" width="18" height="18" />
         {{ 'forum.types.questions' | translate }}
+        @if (!myDraftsOnly() && !loading()) {
+          <span class="tab-badge" aria-hidden="true">{{ total() }}</span>
+        }
       </button>
 
       @if (isLogged()) {
@@ -62,6 +62,17 @@
           [value]="search()"
           (input)="onSearchInput($event)"
         />
+        @if (search().length > 0) {
+          <button
+            type="button"
+            class="search-clear"
+            [attr.aria-label]="'forum.clearSearch' | translate"
+            [title]="'forum.clearSearch' | translate"
+            (click)="clearSearch()"
+          >
+            ×
+          </button>
+        }
       </label>
 
       <label class="select-field">
@@ -168,22 +179,51 @@
     @if (skeleton() && topics().length === 0) {
       <div class="topic-skeleton-list" aria-busy="true">
         @for (i of [1, 2, 3, 4, 5]; track i) {
-          <div class="skeleton skeleton-row" aria-hidden="true"></div>
+          <app-skeleton-card />
         }
       </div>
     } @else if (hasError()) {
-      <div class="empty-state">
-        <img class="empty-mascot" src="assets/pvzf/mascotte-warning.png" alt="" aria-hidden="true" />
-        <p class="empty-title">{{ 'forum.error.title' | translate }}</p>
-        <p class="empty-hint">{{ 'forum.error.hint' | translate }}</p>
-        <button type="button" class="primary-btn" (click)="loadTopics()">{{ 'common.retry' | translate }}</button>
-      </div>
+      <app-empty-state
+        mascot="thinking"
+        [title]="'forum.error.title' | translate"
+        [message]="'forum.error.hint' | translate"
+      >
+        <button type="button" class="primary-btn" (click)="loadTopics()">
+          {{ 'common.retry' | translate }}
+        </button>
+      </app-empty-state>
     } @else if (!loading() && topics().length === 0) {
-      <div class="empty-state">
-        <img class="empty-mascot" src="assets/pvzf/mascotte-thinking.png" alt="" aria-hidden="true" />
-        <p class="empty-title">{{ 'forum.empty.title' | translate }}</p>
-        <p class="empty-hint">{{ 'forum.empty.subtitle' | translate }}</p>
-      </div>
+      @if (myDraftsOnly()) {
+        <app-empty-state
+          mascot="idle"
+          [title]="'forum.emptyDrafts.title' | translate"
+          [message]="'forum.emptyDrafts.subtitle' | translate"
+        >
+          @if (canCreate()) {
+            <a class="primary-btn" [routerLink]="(['/forum', 'new']) | locLink">
+              {{ 'forum.emptyDrafts.cta' | translate }}
+            </a>
+          }
+        </app-empty-state>
+      } @else if (hasActiveFilters()) {
+        <app-empty-state
+          mascot="thinking"
+          [title]="'forum.emptyFiltered.title' | translate"
+          [message]="'forum.emptyFiltered.subtitle' | translate"
+        ></app-empty-state>
+      } @else {
+        <app-empty-state
+          mascot="idle"
+          [title]="'forum.empty.title' | translate"
+          [message]="'forum.empty.subtitle' | translate"
+        >
+          @if (canCreate()) {
+            <a class="primary-btn" [routerLink]="(['/forum', 'new']) | locLink">
+              {{ 'forum.empty.cta' | translate }}
+            </a>
+          }
+        </app-empty-state>
+      }
     } @else {
       @for (topic of topics(); track trackBySlug($index, topic)) {
         <app-topic-card [topic]="topic" (tagClick)="selectTag($event)" />
@@ -192,28 +232,12 @@
   </section>
 
   @if (!loading() && !hasError() && total() > limit()) {
-    <nav class="topic-pagination" [attr.aria-label]="'forum.title' | translate">
-      <button
-        type="button"
-        class="page-btn"
-        [disabled]="!canPrev()"
-        (click)="prevPage()"
-      >
-        ← {{ 'forum.pagination.prev' | translate }}
-      </button>
-
-      <span class="page-status">
-        {{ 'forum.pagination.page' | translate:{ current: currentPage(), total: pageCount() } }}
-      </span>
-
-      <button
-        type="button"
-        class="page-btn"
-        [disabled]="!canNext()"
-        (click)="nextPage()"
-      >
-        {{ 'forum.pagination.next' | translate }} →
-      </button>
-    </nav>
+    <app-pagination
+      [page]="currentPage()"
+      [pageSize]="limit()"
+      [total]="total()"
+      (pageChange)="goToPage($event)"
+    ></app-pagination>
   }
+  </div>
 </section>

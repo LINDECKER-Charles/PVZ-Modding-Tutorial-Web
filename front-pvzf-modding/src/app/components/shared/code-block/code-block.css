@@ -1,15 +1,19 @@
 /*
- * Bloc de code charte PvZ. Le fond bois sombre (#241B12) vient de styles/code.css
- * (cible .code-block-pre via le sélecteur pre[class*="language-"]). Le chrome (en-tête,
- * bouton copier) reste theme-aware via les tokens de surface.
+ * Bloc de code charte PvZ (réf. pvzf-core.css .code-block ~166-184).
+ * Le fond bois sombre (#241B12) vient de styles/code.css (cible .code-block-pre).
+ *
+ * Le CHROME (cadre bois, en-tête, bouton soleil) est un décor scénique FIXE
+ * (jour permanent) : identique en thème clair comme sombre, à l'image du fond
+ * espresso du `pre`. On consomme donc les primitives charte (--grad-wood,
+ * --wood-dark, --sun, --cream…) plutôt que les tokens de surface theme-aware.
  */
 .code-block {
-  margin: 0;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
-  background: var(--surface-2);
+  margin: var(--space-4, 1rem) 0;
+  border: 3px solid var(--wood-dark);
+  border-radius: var(--radius-md);
+  background: var(--surface-inverse-2);
   overflow: hidden;
-  box-shadow: var(--shadow-xs);
+  box-shadow: var(--shadow-md);
 }
 
 .code-block-head {
@@ -17,9 +21,9 @@
   align-items: center;
   justify-content: space-between;
   gap: 0.75rem;
-  padding: 0.6rem 0.9rem;
-  border-bottom: 1px solid var(--divider);
-  background: var(--surface-1);
+  padding: 0.5rem 0.75rem;
+  border-bottom: 2px solid var(--wood-dark);
+  background: var(--grad-wood);
 }
 
 .code-block-titles {
@@ -33,42 +37,52 @@
 .code-block-file {
   font-family: var(--font-mono);
   font-size: 0.8rem;
-  color: var(--ink-muted);
+  color: var(--cream);
 }
 
 .code-block-lang {
   flex-shrink: 0;
-  padding: 0.15rem 0.55rem;
+  padding: 0.1rem 0.55rem;
   border-radius: var(--radius-sm);
-  background: var(--muted);
-  color: var(--ink-muted);
+  background: rgba(0, 0, 0, 0.25);
+  color: var(--sun-core);
+  font-family: var(--font-head);
   font-size: 0.72rem;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.05em;
 }
 
+/* Bouton « Copier » soleil + relief sticker (réf. .code-block .copy). */
 .copy-btn {
   flex-shrink: 0;
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
   min-height: 44px;
-  padding: 0.35rem 0.7rem;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-pill);
-  background: var(--surface-2);
-  color: var(--ink);
-  font-size: 0.8rem;
-  font-weight: 600;
+  padding: 0.3rem 0.75rem;
+  border: 2px solid var(--sun-deep);
+  border-radius: var(--radius-sm);
+  background: var(--sun);
+  color: var(--ink-base);
+  font-family: var(--font-head);
+  font-size: 0.78rem;
+  font-weight: 700;
   cursor: pointer;
-  transition: border-color var(--duration-base) var(--ease-out),
+  box-shadow: 0 2px 0 var(--sun-deep);
+  transition: transform var(--duration-fast) var(--ease-bounce),
+    box-shadow var(--duration-fast) var(--ease-out),
     background-color var(--duration-base) var(--ease-out);
 }
 
 .copy-btn:hover {
-  border-color: var(--sun-deep);
-  background: var(--surface-1);
+  transform: translateY(-1px);
+  box-shadow: 0 3px 0 var(--sun-deep);
+}
+
+.copy-btn:active {
+  transform: translateY(2px);
+  box-shadow: none;
 }
 
 .copy-btn:focus-visible {
@@ -77,9 +91,10 @@
 }
 
 .copy-btn.is-copied {
-  border-color: var(--sun-deep);
-  background: var(--sun-glow);
-  color: var(--ink-strong);
+  background: var(--leaf-bright);
+  border-color: var(--leaf-deep);
+  box-shadow: 0 2px 0 var(--leaf-deep);
+  color: var(--ink-base);
 }
 
 .copy-btn img {

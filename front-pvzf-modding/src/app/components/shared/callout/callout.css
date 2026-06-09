@@ -6,12 +6,12 @@
   display: flex;
   gap: 0.9rem;
   align-items: flex-start;
-  padding: 1rem 1.1rem;
-  border: 2px solid var(--co-border, var(--border-strong));
+  padding: 0.95rem 1.1rem;
+  border: 2.5px solid var(--co-border, var(--border-strong));
   border-left-width: 6px;
   border-radius: var(--radius-md, 16px);
   background: var(--co-bg, var(--surface-card));
-  box-shadow: var(--shadow-xs);
+  box-shadow: var(--shadow-sm);
 }
 
 /* Mascotte plein cadre (tip / idea / warning / danger / recap). */
@@ -32,9 +32,9 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 44px;
-  height: 44px;
-  border: 2px solid var(--co-border, var(--border-strong));
+  width: 46px;
+  height: 46px;
+  border: 2.5px solid var(--co-border, var(--border-strong));
   border-radius: var(--radius-pill, 999px);
   background: var(--cream);
   box-shadow: var(--shadow-xs);
@@ -69,6 +69,17 @@
   height: auto;
   object-fit: contain;
   filter: drop-shadow(0 8px 8px rgba(43, 33, 23, 0.28));
+  animation: co-bob 2.8s ease-in-out infinite;
+}
+
+@keyframes co-bob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-8px);
+  }
 }
 
 /* ---- Contenu ---- */
@@ -154,5 +165,6 @@
 @media (prefers-reduced-motion: reduce) {
   .co-mascot img {
     filter: none;
+    animation: none;
   }
 }

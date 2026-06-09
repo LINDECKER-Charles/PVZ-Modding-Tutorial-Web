@@ -104,4 +104,20 @@ export class TopicService extends AbstractRequestService {
   public linkTranslation(id: number, targetSlug: string): Observable<ServiceResult> {
     return this.httpPost<ServiceResult>(API.topics.linkTranslation(id), { targetSlug });
   }
+
+  /**
+   * Bascule l'état « enregistré » (bookmark/favori) du sujet pour l'appelant.
+   * Endpoint toggle côté back : le corps est ignoré, l'état renvoyé (`data.isSaved`)
+   * fait foi. Tant que le DTO n'expose pas `isSaved`, l'UI masque le bouton.
+   */
+  public toggleSave(id: number, saved: boolean): Observable<ServiceResultData<{ isSaved: boolean }>> {
+    return this.httpPost<ServiceResultData<{ isSaved: boolean }>>(API.topics.save(id), { saved });
+  }
+
+  /**
+   * Signale un sujet à la modération (alimente la file, cf. feature 05/26).
+   */
+  public report(id: number, reason: string): Observable<ServiceResult> {
+    return this.httpPost<ServiceResult>(API.topics.report(id), { reason });
+  }
 }

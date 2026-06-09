@@ -1,40 +1,55 @@
 @import "tailwindcss";
 
 @layer components {
+  /*
+   * Éditeur Markdown charte PvZ (réf. pvzf-app.css .md-editor ~211-223).
+   * Le cadre et les barres bois (onglets + outils) sont du décor scénique FIXE
+   * (jour permanent) : primitives charte --grad-wood / --wood-dark / --cream /
+   * --sun. La zone de saisie et l'aperçu restent theme-aware (surface/ink tokens).
+   */
   .md-editor {
     display: flex;
     flex-direction: column;
-    border: 1px solid var(--border);
-    border-radius: var(--radius-lg, 0.75rem);
+    border: 2.5px solid var(--wood-dark);
+    border-radius: var(--radius-md, 0.75rem);
     background: var(--surface-1);
     overflow: hidden;
+    box-shadow: var(--shadow-sm);
   }
 
-  /* --- Onglets « Écrire / Aperçu » (toutes largeurs) --- */
+  /* --- Onglets « Écrire / Aperçu » : ruban bois sombre + pastilles --- */
   .md-tabs {
     display: flex;
     gap: 0.25rem;
     padding: 0.35rem;
-    border-bottom: 1px solid var(--border);
-    background: var(--surface-2);
+    border-bottom: 2px solid var(--wood-dark);
+    background: var(--grad-wood);
   }
 
   .md-tab {
     flex: 1 1 0;
     min-height: 44px;
     padding: 0.4rem 0.75rem;
-    border: 1px solid transparent;
-    border-radius: var(--radius-md, 0.5rem);
-    background: transparent;
-    color: var(--ink-muted, var(--ink));
-    font-weight: 600;
+    border: 2px solid transparent;
+    border-radius: var(--radius-sm, 0.5rem);
+    background: rgba(255, 248, 231, 0.1);
+    color: var(--cream);
+    font-family: var(--font-head);
+    font-weight: 700;
     cursor: pointer;
+    transition: background-color var(--duration-fast, 0.15s) var(--ease-out, ease),
+      color var(--duration-fast, 0.15s) var(--ease-out, ease);
+  }
+
+  .md-tab:hover {
+    background: var(--sun);
+    color: var(--ink-base);
   }
 
   .md-tab.is-active {
-    background: var(--surface-1);
-    border-color: var(--border);
-    color: var(--ink);
+    background: var(--cream);
+    border-color: var(--outline);
+    color: var(--ink-base);
   }
 
   .md-tab:focus-visible,
@@ -59,14 +74,14 @@
     display: none;
   }
 
-  /* --- Barre d'outils --- */
+  /* --- Barre d'outils : ruban bois, boutons crème -> soleil au survol --- */
   .md-toolbar {
     display: flex;
     flex-wrap: wrap;
     gap: 0.2rem;
     padding: 0.4rem;
-    border-bottom: 1px solid var(--border);
-    background: var(--surface-2);
+    border-bottom: 2px solid var(--wood-dark);
+    background: var(--grad-wood);
   }
 
   .md-tool {
@@ -76,20 +91,32 @@
     min-width: 44px;
     min-height: 44px;
     padding: 0 0.5rem;
-    border: 1px solid transparent;
-    border-radius: var(--radius-md, 0.5rem);
-    background: transparent;
-    color: var(--ink);
-    font-family: var(--font-mono);
-    font-size: 0.9rem;
+    border: 2px solid transparent;
+    border-radius: var(--radius-sm, 0.5rem);
+    background: rgba(255, 248, 231, 0.1);
+    color: var(--cream);
+    font-family: var(--font-head);
+    font-size: 0.95rem;
     font-weight: 700;
     cursor: pointer;
-    transition: background-color var(--duration-base, 0.15s) var(--ease-out, ease);
+    transition: background-color var(--duration-fast, 0.15s) var(--ease-out, ease),
+      color var(--duration-fast, 0.15s) var(--ease-out, ease);
   }
 
   .md-tool:hover {
-    background: var(--surface-1);
-    border-color: var(--border);
+    background: var(--sun);
+    color: var(--ink-base);
+  }
+
+  .md-tool-icon {
+    display: inline-flex;
+    width: 1.1em;
+    height: 1.1em;
+  }
+
+  .md-tool-icon svg {
+    width: 100%;
+    height: 100%;
   }
 
   /* --- Textarea --- */
@@ -213,7 +240,8 @@
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .md-tool {
+    .md-tool,
+    .md-tab {
       transition: none;
     }
   }

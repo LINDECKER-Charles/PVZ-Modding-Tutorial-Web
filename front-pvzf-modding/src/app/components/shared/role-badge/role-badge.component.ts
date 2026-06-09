@@ -10,7 +10,7 @@ import { TranslateModule } from '@ngx-translate/core';
 import { Roles } from '../../../models/user/roles';
 
 /** Familles visuelles exposées au template (classe CSS + clé i18n). */
-type RoleTier = 'modder' | 'admin' | 'super-admin';
+type RoleTier = 'moddeur' | 'moderator' | 'admin' | 'super-admin';
 
 /**
  * Pastille de rôle réutilisable (leçon, forum, curriculum).
@@ -40,8 +40,10 @@ export class RoleBadgeComponent {
         return 'super-admin';
       case Roles.Admin:
         return 'admin';
-      case Roles.Modder:
-        return 'modder';
+      case Roles.Moderateur:
+        return 'moderator';
+      case Roles.Moddeur:
+        return 'moddeur';
       default:
         return null;
     }

@@ -29,7 +29,7 @@ const ACCEPT = '.zip,.json';
  * (schéma/compatibilité/modules/médias) -> choix du mode -> import -> rapport.
  *
  * Signal-first + OnPush. `FormState` fourni au niveau composant (instance isolée).
- * L'accès MODDER est garanti par le guard de route ; un repli `isModderSignal()`
+ * L'accès MODDER est garanti par le guard de route ; un repli `isModdeurSignal()`
  * masque l'écran si la garde était contournée.
  */
 @Component({
@@ -63,7 +63,7 @@ export class ModuleImportComponent {
   /** Mode d'import sélectionné (défaut : mise à jour par slug). */
   protected readonly mode = signal<ImportMode>('upsert');
 
-  protected readonly isModder = computed(() => this.auth.isModderSignal());
+  protected readonly isModdeur = computed(() => this.auth.isModdeurSignal());
 
   /** Import autorisé : un aperçu compatible et aucun import en cours. */
   protected readonly canImport = computed(

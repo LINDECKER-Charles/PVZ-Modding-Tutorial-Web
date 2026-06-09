@@ -1,0 +1,311 @@
+<section class="module-detail">
+  @if (loading()) {
+    <!-- Squelette de chargement -->
+    <div class="md-skeleton" aria-busy="true">
+      <app-skeleton-lines [lines]="3"></app-skeleton-lines>
+      <div class="md-skeleton-grid">
+        <app-skeleton-card></app-skeleton-card>
+        <app-skeleton-card></app-skeleton-card>
+      </div>
+      <app-skeleton-card></app-skeleton-card>
+    </div>
+  } @else if (notFound()) {
+    <app-empty-state
+      mascot="thinking"
+      [title]="'tutorial.module.notFoundTitle' | translate"
+      [message]="'tutorial.module.notFoundMessage' | translate"
+    >
+      <a class="btn btn-primary" [routerLink]="'/tutorial' | locLink">
+        {{ 'tutorial.module.backToPath' | translate }}
+      </a>
+    </app-empty-state>
+  } @else if (hasError()) {
+    <app-error-state
+      [title]="'tutorial.module.errorTitle' | translate"
+      [message]="'tutorial.module.errorMessage' | translate"
+      [retryable]="true"
+      (retry)="load()"
+    ></app-error-state>
+  } @else if (module(); as m) {
+    <app-page-head
+      [kicker]="('tutorial.module.kicker' | translate:{ order: m.order }) + (m.status !== 'published' ? ' · ' + (('tutorial.module.status.' + m.status) | translate) : '')"
+      [heading]="m.title"
+      [lead]="m.summary || null"
+    >
+      <div class="md-head-aside" actions>
+        <nav class="md-breadcrumb" [attr.aria-label]="'tutorial.module.breadcrumbLabel' | translate">
+          <a [routerLink]="'/tutorial' | locLink">{{ 'tutorial.module.breadcrumbRoot' | translate }}</a>
+          <span class="md-crumb-sep" aria-hidden="true">›</span>
+          <span aria-current="page">{{ 'tutorial.module.kicker' | translate:{ order: m.order } }}</span>
+        </nav>
+        <!-- Embleme module : sticker scenique encadre cream (chrome fixe diurne) -->
+        <div class="md-emblem">
+          <span class="md-emblem-num">{{ m.order }}</span>
+          @if (stats().difficulty > 0) {
+            <app-sun-rating [value]="stats().difficulty"></app-sun-rating>
+          }
+        </div>
+      </div>
+    </app-page-head>
+
+    <div class="md-layout">
+      <!-- Sidebar repliable (<1024px) -->
+      <aside class="md-side">
+        <button
+          type="button"
+          class="md-side-toggle"
+          [attr.aria-expanded]="sideOpen()"
+          aria-controls="md-side-panels"
+          (click)="toggleSide()"
+        >
+          {{ 'tutorial.module.tocTitle' | translate }}
+          <span class="md-side-chevron" aria-hidden="true">{{ sideOpen() ? '▾' : '▸' }}</span>
+        </button>
+
+        <div id="md-side-panels" class="md-side-panels" [class.is-open]="sideOpen()">
+          <!-- Sommaire des mini-cours -->
+          <div class="md-panel">
+            <div class="md-panel-head">
+              <img src="/assets/pvzf/book.png" alt="" aria-hidden="true" width="18" height="18" />
+              {{ 'tutorial.module.tocTitle' | translate }}
+            </div>
+            @if (sequence().length > 0) {
+              <ul class="md-toc">
+                @for (lesson of sequence(); track lesson.slug) {
+                  <li>
+                    @if (stateOf(lesson) === 'locked') {
+                      <span class="md-toc-link is-locked">
+                        <span class="md-tick s-locked" aria-hidden="true">
+                          <img src="/assets/pvzf/silver-lock.png" alt="" width="14" height="14" />
+                        </span>
+                        {{ lesson.title }}
+                      </span>
+                    } @else {
+                      <a
+                        class="md-toc-link s-{{ stateOf(lesson) }}"
+                        [class.is-current]="stateOf(lesson) === 'current'"
+                        [routerLink]="(['/tutorial/lecon', lesson.slug]) | locLink"
+                      >
+                        <span class="md-tick s-{{ stateOf(lesson) }}" aria-hidden="true">
+                          @switch (stateOf(lesson)) {
+                            @case ('done') { <img src="/assets/pvzf/check.png" alt="" width="14" height="14" /> }
+                            @default { <img src="/assets/pvzf/plant.png" alt="" width="14" height="14" /> }
+                          }
+                        </span>
+                        {{ lesson.title }}
+                      </a>
+                    }
+                  </li>
+                }
+              </ul>
+            } @else {
+              <p class="md-panel-empty">{{ 'tutorial.module.noLessons' | translate }}</p>
+            }
+          </div>
+
+          <!-- Langues disponibles -->
+          @if (languageChips().length > 0) {
+            <div class="md-panel">
+              <div class="md-panel-head">
+                <span aria-hidden="true"><app-icon name="globe" /></span>
+                {{ 'tutorial.module.availableIn' | translate }}
+              </div>
+              <div class="md-lang-chips">
+                @for (chip of languageChips(); track chip.code) {
+                  <a class="md-lang-chip" [class.is-source]="chip.source" [routerLink]="(['/tutorial/module', chip.slug]) | locLink" [attr.lang]="chip.code">
+                    {{ chip.label }}
+                    @if (chip.source) {
+                      <span class="md-lang-src">{{ 'tutorial.module.sourceLang' | translate }}</span>
+                    }
+                  </a>
+                }
+              </div>
+            </div>
+          }
+        </div>
+      </aside>
+
+      <!-- Colonne principale -->
+      <div class="md-main">
+        <!-- Barre moderateur (MODDER+) -->
+        @if (isModdeur()) {
+          <div class="md-modbar">
+            <img class="md-modbar-sign" src="/assets/pvzf/panneau.png" alt="" aria-hidden="true" width="34" height="34" />
+            <span class="md-modbar-text">{{ 'tutorial.module.modBar' | translate }}</span>
+            <span class="md-modbar-spacer"></span>
+            <a class="btn-wood" [routerLink]="(['/tutorial/module', m.id, 'lecon', 'new']) | locLink">
+              {{ 'tutorial.module.addLesson' | translate }}
+            </a>
+            <a class="btn-leaf" [routerLink]="(['/tutorial/module', m.slug, 'edit']) | locLink">
+              {{ 'tutorial.module.editModule' | translate }}
+            </a>
+          </div>
+        }
+
+        @if (isEmpty()) {
+          <app-empty-state
+            mascot="idle"
+            [title]="'tutorial.module.emptyTitle' | translate"
+            [message]="'tutorial.module.emptyMessage' | translate"
+          ></app-empty-state>
+        } @else {
+          <!-- Progression + reprise -->
+          <div class="md-hero">
+            <div class="md-prog-card" [class.is-complete]="stats().complete">
+              <div class="md-prog-top">
+                <div>
+                  <span class="md-prog-kicker">{{ 'tutorial.module.progressTitle' | translate }}</span>
+                  <span class="md-prog-pct">{{ stats().pct }}%</span>
+                  <span class="md-prog-count">
+                    {{ 'tutorial.module.fusedCount' | translate:{ done: stats().done, total: stats().total } }}
+                  </span>
+                </div>
+                <img
+                  class="md-prog-badge"
+                  [src]="stats().complete ? '/assets/pvzf/gold-badge.png' : '/assets/pvzf/golden-bean.png'"
+                  alt=""
+                  aria-hidden="true"
+                  width="60"
+                  height="60"
+                />
+              </div>
+              <app-prog-bar [value]="stats().pct" [label]="'tutorial.module.progressBarLabel' | translate"></app-prog-bar>
+            </div>
+
+            @if (resume(); as r) {
+              <div class="md-resume-card">
+                <span class="md-resume-kicker">
+                  {{ (stats().done > 0 ? 'tutorial.module.resumeTitle' : 'tutorial.module.startTitle') | translate }}
+                </span>
+                <h3 class="md-resume-name">{{ r.title }}</h3>
+                <p class="md-resume-meta">
+                  @if (difficultyOf(r); as diff) {
+                    <app-sun-rating [value]="diff"></app-sun-rating>
+                  }
+                  @if (r.readingMinutes) {
+                    <span>{{ 'tutorial.module.readingMinutes' | translate:{ count: r.readingMinutes } }}</span>
+                  }
+                </p>
+                <a class="btn-seed md-resume-cta" [routerLink]="(['/tutorial/lecon', r.slug]) | locLink">
+                  <span aria-hidden="true">▸</span>
+                  {{ (stats().done > 0 ? 'tutorial.module.continue' : 'tutorial.module.start') | translate }}
+                </a>
+              </div>
+            } @else {
+              <div class="md-resume-card is-complete">
+                <span class="md-resume-kicker">
+                  <img src="/assets/pvzf/gold-badge.png" alt="" width="22" height="22" />
+                  {{ 'tutorial.module.allDoneTitle' | translate }}
+                </span>
+                <p class="md-resume-meta">{{ 'tutorial.module.allDoneMessage' | translate }}</p>
+                @if (sequence().length > 0) {
+                  <a class="btn-wood md-resume-cta" [routerLink]="(['/tutorial/lecon', sequence()[0].slug]) | locLink">
+                    {{ 'tutorial.module.reviewFirst' | translate }}
+                  </a>
+                }
+              </div>
+            }
+          </div>
+
+          <!-- Bandeau meta -->
+          <div class="md-meta-strip">
+            <span class="md-meta-item">
+              <app-avatar [slug]="m.author.slug" [username]="m.author.username" [size]="24"></app-avatar>
+              {{ 'tutorial.module.byAuthor' | translate }}
+              <b>{{ authorName(m.author) }}</b>
+              @if (m.author.role) {
+                <app-role-badge [role]="m.author.role"></app-role-badge>
+              }
+            </span>
+            <span class="md-meta-item">
+              <img src="/assets/pvzf/book.png" alt="" aria-hidden="true" width="16" height="16" />
+              {{ 'tutorial.module.lessonCount' | translate:{ count: stats().total } }}
+            </span>
+            <span class="md-meta-item">
+              {{ 'tutorial.module.totalMinutes' | translate:{ count: stats().minutes } }}
+            </span>
+            @if (stats().difficulty > 0) {
+              <span class="md-meta-item">
+                <app-sun-rating [value]="stats().difficulty"></app-sun-rating>
+                {{ 'tutorial.module.maxDifficulty' | translate }}
+              </span>
+            }
+            @if (m.updatedAt) {
+              <span class="md-meta-item">{{ 'tutorial.module.updated' | translate }} {{ m.updatedAt | date:'mediumDate' }}</span>
+            }
+          </div>
+
+          <!-- Liste des mini-cours -->
+          <h2 class="md-section-title">
+            <img src="/assets/pvzf/plant.png" alt="" aria-hidden="true" width="22" height="22" />
+            {{ 'tutorial.module.lessonsTitle' | translate }}
+          </h2>
+          <ol class="md-list">
+            @for (lesson of sequence(); track trackBySlug($index, lesson); let i = $index) {
+              <li class="md-row s-{{ stateOf(lesson) }}" [class.is-locked]="stateOf(lesson) === 'locked'">
+                <span class="md-idx" aria-hidden="true">{{ i + 1 }}</span>
+                <span class="md-row-state s-{{ stateOf(lesson) }}" aria-hidden="true">
+                  @switch (stateOf(lesson)) {
+                    @case ('done') { <img src="/assets/pvzf/check.png" alt="" width="18" height="18" /> }
+                    @case ('locked') { <img src="/assets/pvzf/silver-lock.png" alt="" width="16" height="16" /> }
+                    @default { <img src="/assets/pvzf/plant.png" alt="" width="16" height="16" /> }
+                  }
+                </span>
+
+                <div class="md-row-body">
+                  <span class="md-row-title">
+                    {{ lesson.title }}
+                    @if (stateOf(lesson) === 'done') {
+                      <span class="md-fused">☯ {{ 'tutorial.module.fused' | translate }}</span>
+                    }
+                  </span>
+                  @if (lesson.summary) {
+                    <span class="md-row-sum">{{ lesson.summary }}</span>
+                  }
+                  <span class="md-row-sub">
+                    @if (difficultyOf(lesson); as diff) {
+                      <app-sun-rating [value]="diff"></app-sun-rating>
+                    }
+                    @if (lesson.readingMinutes) {
+                      <span>{{ 'tutorial.module.readingMinutes' | translate:{ count: lesson.readingMinutes } }}</span>
+                    }
+                  </span>
+                </div>
+
+                @if (stateOf(lesson) === 'locked') {
+                  <span class="md-row-go is-locked">
+                    <span class="sr-only">{{ 'tutorial.module.stateLocked' | translate }}</span>
+                    {{ 'tutorial.module.locked' | translate }}
+                  </span>
+                } @else {
+                  <a class="md-row-go" [routerLink]="(['/tutorial/lecon', lesson.slug]) | locLink">
+                    @switch (stateOf(lesson)) {
+                      @case ('current') { {{ 'tutorial.module.continue' | translate }} }
+                      @case ('done') { {{ 'tutorial.module.review' | translate }} }
+                      @default { {{ 'tutorial.module.start' | translate }} }
+                    }
+                    <span aria-hidden="true">→</span>
+                  </a>
+                }
+              </li>
+            }
+          </ol>
+
+          <!-- Pont forum -->
+          <app-fusion-sep></app-fusion-sep>
+          <div class="form-card md-forum-bridge">
+            <img src="/assets/pvzf/bubble.png" alt="" aria-hidden="true" width="44" height="44" />
+            <div class="md-forum-text">
+              <h3>{{ 'tutorial.module.discussTitle' | translate }}</h3>
+              <p>{{ 'tutorial.module.discussMessage' | translate }}</p>
+            </div>
+            <a class="btn-leaf" [routerLink]="'/forum' | locLink">
+              {{ 'tutorial.module.discussCta' | translate }}
+              <span aria-hidden="true">→</span>
+            </a>
+          </div>
+        }
+      </div>
+    </div>
+  }
+</section>

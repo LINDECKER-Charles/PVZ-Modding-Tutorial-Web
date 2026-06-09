@@ -26,11 +26,12 @@ import { ModerationModalComponent } from '../../shared/moderation-modal/moderati
 import { LocLinkPipe } from '../../../pipes/loc-link.pipe';
 import { LanguageService } from '../../../services/core/language';
 import { AvatarComponent } from '../../shared/avatar/avatar.component';
+import { IconComponent } from '../../shared/icon/icon.component';
 
 @Component({
   selector: 'app-topic-detail',
   standalone: true,
-  imports: [RouterLink, DatePipe, ReactionBarComponent, CommentThreadComponent, TranslateModule, TranslationSwitcherComponent, ModerationModalComponent, LocLinkPipe, AvatarComponent],
+  imports: [RouterLink, DatePipe, ReactionBarComponent, CommentThreadComponent, TranslateModule, TranslationSwitcherComponent, ModerationModalComponent, LocLinkPipe, AvatarComponent, IconComponent],
   templateUrl: './topic-detail.html',
   styleUrl: './topic-detail.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -100,15 +101,36 @@ export class TopicDetailComponent implements OnInit, OnDestroy {
   // --- Gating des actions ---------------------------------------------------
   protected readonly canManage = computed(() => this.isOwner() || this.auth.isAdmin());
   protected readonly canPublish = computed(() => this.topic()?.status === 'draft' && this.isOwner());
-  /** Pin/lock/masquage : MODDER+ (et plus seulement ADMIN). */
-  protected readonly canModerate = computed(() => this.auth.isModderSignal());
+  /** Pin/lock/masquage : MODÉRATEUR+ (réservé à la modération). */
+  protected readonly canModerate = computed(() => this.auth.isModeratorSignal());
 
   /** Le contenu réel masqué reste visible pour le staff (le back l'envoie). */
-  protected readonly isStaff = computed(() => this.auth.isModderSignal());
+  protected readonly isStaff = computed(() => this.auth.isModeratorSignal());
   protected readonly isHidden = computed(() => !!this.topic()?.isHidden);
+
+  /** Sujet « chaud » (badge Hot). Masqué tant que le back ne projette pas `isHot`. */
+  protected readonly isHot = computed(() => !!this.topic()?.isHot);
+
+  /**
+   * Actions Save/Report réservées aux non-modérateurs connectés.
+   * (Le staff dispose déjà du panneau « Outils de modération ».)
+   */
+  protected readonly showMemberActions = computed(() => this.isLogged() && !this.canModerate());
+
+  /**
+   * État local optimiste du bookmark. `null` = endpoint indisponible (champ
+   * `isSaved` absent du DTO) -> bouton « Save » masqué (UI dégradée proprement).
+   */
+  protected readonly saved = signal<boolean | null>(null);
+  protected readonly savingBookmark = signal<boolean>(false);
+  protected readonly canSave = computed(() => this.saved() !== null);
 
   // --- Modale de masquage ---------------------------------------------------
   protected readonly hideModalOpen = signal<boolean>(false);
+
+  // --- Modale de signalement ------------------------------------------------
+  protected readonly reportModalOpen = signal<boolean>(false);
+  protected readonly reporting = signal<boolean>(false);
 
   async ngOnInit(): Promise<void> {
     if (this.auth.isLogged()) {
@@ -144,6 +166,8 @@ export class TopicDetailComponent implements OnInit, OnDestroy {
       this.topic.set(topic);
       this.score.set(topic.score ?? 0);
       this.myVote.set(topic.myVote ?? null);
+      // `isSaved` absent (endpoint favori non livré) => bookmark indisponible (null).
+      this.saved.set(topic.isSaved ?? null);
     } catch (error: any) {
       console.error(error);
       if (error?.status === 404) {
@@ -241,6 +265,75 @@ export class TopicDetailComponent implements OnInit, OnDestroy {
       this.toaster.error(error?.error?.message ?? this.translate.instant('forum.topicDetail.errorGeneric'));
     } finally {
       this.voting.set(false);
+      this.cdr.markForCheck();
+    }
+  }
+
+  // --- Bookmark (favori) ----------------------------------------------------
+
+  /**
+   * Bascule le bookmark (optimiste + rollback). No-op si l'endpoint favori n'est
+   * pas encore disponible (`saved() === null`), auquel cas le bouton est masqué.
+   */
+  protected async toggleSave(): Promise<void> {
+    const t = this.topic();
+    const current = this.saved();
+    if (!t || current === null) return;
+
+    if (!this.isLogged()) {
+      this.goToLogin();
+      return;
+    }
+    if (this.savingBookmark()) return;
+
+    const next = !current;
+    this.saved.set(next);
+    this.savingBookmark.set(true);
+
+    try {
+      const result = await firstValueFrom(this.topicService.toggleSave(t.id, next));
+      const confirmed = result.data?.isSaved;
+      if (typeof confirmed === 'boolean') this.saved.set(confirmed);
+      this.toaster.success(
+        this.translate.instant(next ? 'forum.topicDetail.saved' : 'forum.topicDetail.unsaved'),
+      );
+    } catch (error: any) {
+      this.saved.set(current);
+      console.error(error);
+      this.toaster.error(error?.error?.message ?? this.translate.instant('forum.topicDetail.errorGeneric'));
+    } finally {
+      this.savingBookmark.set(false);
+      this.cdr.markForCheck();
+    }
+  }
+
+  // --- Signalement ----------------------------------------------------------
+
+  protected openReport(): void {
+    if (!this.isLogged()) {
+      this.goToLogin();
+      return;
+    }
+    this.reportModalOpen.set(true);
+  }
+
+  protected cancelReport(): void {
+    this.reportModalOpen.set(false);
+  }
+
+  protected async confirmReport(reason: string): Promise<void> {
+    const t = this.topic();
+    if (!t) return;
+    this.reporting.set(true);
+    try {
+      await firstValueFrom(this.topicService.report(t.id, reason));
+      this.toaster.success(this.translate.instant('forum.topicDetail.reportSuccess'));
+      this.reportModalOpen.set(false);
+    } catch (error: any) {
+      console.error(error);
+      this.toaster.error(error?.error?.message ?? this.translate.instant('forum.topicDetail.reportError'));
+    } finally {
+      this.reporting.set(false);
       this.cdr.markForCheck();
     }
   }

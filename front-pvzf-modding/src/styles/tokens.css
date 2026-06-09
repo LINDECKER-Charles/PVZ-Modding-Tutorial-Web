@@ -95,6 +95,21 @@
   --fs-small: 14px;
   --fs-code: 15px;
 
+  /* Spacing scale (4px base) + layout — charter §14.
+     Consumed by tutorial/forum/messaging surfaces; without these the
+     ported `var(--space-*)` paddings/gaps collapse to 0. */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 64px;
+  --space-9: 96px;
+  --gutter: 24px;
+  --nav-h: 60px;
+
   --ease-bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
 
   /* ===================================================================

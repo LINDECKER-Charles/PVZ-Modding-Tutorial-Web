@@ -13,125 +13,28 @@
     </div>
   } @else if (topic(); as t) {
 
-    <a class="back-link" [routerLink]="(['/forum']) | locLink">← {{ 'forum.topicDetail.backToForum' | translate }}</a>
+    <!-- ============ Breadcrumb ============ -->
+    <nav class="topic-breadcrumb" [attr.aria-label]="'forum.topicDetail.breadcrumbLabel' | translate">
+      <a [routerLink]="(['/forum']) | locLink">{{ 'forum.topicDetail.breadcrumbRoot' | translate }}</a>
+      @if (t.categoryName) {
+        <span class="crumb-sep" aria-hidden="true">›</span>
+        <span class="crumb-current">{{ t.categoryName }}</span>
+      }
+    </nav>
 
-    <!-- ============ Header ============ -->
-    <header class="topic-header">
-      <div class="header-badges">
-        <span class="type-badge" [class.type-question]="t.type === 'question'">
-          {{ (t.type === 'question' ? 'forum.types.question' : 'forum.types.tutorial') | translate }}
-        </span>
-        @if (t.isPinned) { <span class="flag-badge flag-pin"><img class="flag-icon" src="assets/pvzf/ruban.png" alt="" aria-hidden="true" width="14" height="14" /> {{ 'forum.pinned' | translate }}</span> }
-        @if (t.isLocked) { <span class="flag-badge flag-lock"><img class="flag-icon" src="assets/pvzf/silver-lock.png" alt="" aria-hidden="true" width="14" height="14" /> {{ 'forum.topicDetail.locked' | translate }}</span> }
-        @if (isResolved()) { <span class="flag-badge flag-resolved"><img class="flag-icon" src="assets/pvzf/check.png" alt="" aria-hidden="true" width="14" height="14" /> {{ 'forum.resolved' | translate }}</span> }
-        @if (t.status === 'draft') { <span class="flag-badge flag-draft">{{ 'forum.topicDetail.draft' | translate }}</span> }
-        @if (t.status === 'archived') { <span class="flag-badge flag-draft">{{ 'forum.topicDetail.archived' | translate }}</span> }
-      </div>
-
-      <div class="title-row">
-        @if (showVote()) {
-          <div
-            class="vote-control"
-            role="group"
-            [attr.aria-label]="'forum.vote.label' | translate"
-          >
-            <button
-              type="button"
-              class="vote-btn vote-up"
-              [class.is-active]="myVote() === 1"
-              [attr.aria-pressed]="myVote() === 1"
-              [attr.aria-label]="'forum.vote.up' | translate"
-              [disabled]="voting()"
-              (click)="vote(1)"
-            >
-              <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                <polyline points="6 14 12 8 18 14"></polyline>
-              </svg>
-            </button>
-            <span class="vote-score" aria-live="polite" [attr.aria-label]="'forum.vote.score' | translate:{ count: score() }">
-              {{ score() }}
-            </span>
-            <button
-              type="button"
-              class="vote-btn vote-down"
-              [class.is-active]="myVote() === -1"
-              [attr.aria-pressed]="myVote() === -1"
-              [attr.aria-label]="'forum.vote.down' | translate"
-              [disabled]="voting()"
-              (click)="vote(-1)"
-            >
-              <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                <polyline points="6 10 12 16 18 10"></polyline>
-              </svg>
-            </button>
-          </div>
-        }
-
-        <h1 class="topic-title">{{ t.title }}</h1>
-      </div>
-
-      <div class="topic-meta">
-        <a class="author-link" [routerLink]="(['/profil', t.author.slug]) | locLink">
-          <app-avatar [slug]="t.author.slug" [username]="displayName(t.author)" [size]="32" />
-          <span class="author-name">{{ displayName(t.author) }}</span>
-        </a>
-        @if (t.categoryName) {
-          <span class="meta-chip">{{ t.categoryName }}</span>
-        }
-        <span class="meta-dot">•</span>
-        <time class="meta-text">{{ t.createdAt | date:'medium' }}</time>
-        <span class="meta-dot">•</span>
-        <span class="meta-text">{{ 'forum.topicDetail.views' | translate:{ count: t.viewCount } }}</span>
-      </div>
-
-      @if (t.tags.length > 0) {
-        <div class="tag-list">
-          @for (tag of t.tags; track tag) {
-            <span class="tag">#{{ tag }}</span>
+    <!-- ============ Voile « masqué » (staff uniquement) ============ -->
+    @if (isHidden() && isStaff()) {
+      <div class="hidden-veil" role="note">
+        <span class="hidden-veil-emoji" aria-hidden="true"><app-icon name="eye-off" /></span>
+        <div class="hidden-veil-text">
+          <b>{{ 'moderation.hiddenByMod' | translate }}</b>
+          <span>{{ 'forum.topicDetail.hiddenVeilHint' | translate }}</span>
+          @if (t.hiddenReason) {
+            <span class="hidden-veil-reason">{{ 'moderation.hiddenReason' | translate:{ reason: t.hiddenReason } }}</span>
           }
         </div>
-      }
-
-      @if (t.type === 'tutorial') {
-        <app-translation-switcher
-          contentType="topic"
-          [contentLanguage]="t.language"
-          [contentSlug]="t.slug"
-          [translations]="t.translations ?? []"
-        ></app-translation-switcher>
-      }
-
-      <!-- ============ Actions conditionnelles ============ -->
-      @if (canManage() || canPublish() || canModerate()) {
-        <div class="topic-actions">
-          @if (canPublish()) {
-            <button type="button" class="primary-btn compact-btn" [disabled]="mutating()" (click)="publish()">
-              {{ 'forum.topicDetail.publish' | translate }}
-            </button>
-          }
-          @if (canManage()) {
-            <a class="ghost-btn compact-btn" [routerLink]="(['/forum', t.slug, 'edit']) | locLink">{{ 'forum.topicDetail.edit' | translate }}</a>
-            <button type="button" class="danger-btn compact-btn" [disabled]="mutating()" (click)="remove()">
-              {{ 'forum.topicDetail.delete' | translate }}
-            </button>
-          }
-          @if (canModerate()) {
-            <button type="button" class="ghost-btn compact-btn" [disabled]="mutating()" (click)="togglePin()">
-              {{ (t.isPinned ? 'forum.topicDetail.unpin' : 'forum.topicDetail.pin') | translate }}
-            </button>
-            <button type="button" class="ghost-btn compact-btn" [disabled]="mutating()" (click)="toggleLock()">
-              {{ (t.isLocked ? 'forum.topicDetail.unlock' : 'forum.topicDetail.lock') | translate }}
-            </button>
-            <button type="button" class="danger-btn compact-btn" [disabled]="mutating()" (click)="toggleHide()">
-              {{ (t.isHidden ? 'moderation.unhide' : 'moderation.hide') | translate }}
-            </button>
-          }
-        </div>
-      }
-    </header>
-
-    <!-- ============ Masquage modération ============ -->
-    @if (isHidden()) {
+      </div>
+    } @else if (isHidden()) {
       <div class="mod-hidden-notice" role="note">
         <p class="mod-hidden-title">{{ 'moderation.hiddenByMod' | translate }}</p>
         @if (t.hiddenReason) {
@@ -139,6 +42,161 @@
         }
       </div>
     }
+
+    <!-- ============ Header ============ -->
+    <header class="topic-header">
+      <div class="td-layout">
+
+        <!-- Rail de vote vertical + puce de vues (questions uniquement) -->
+        @if (showVote()) {
+          <div class="td-vote-rail">
+            <div
+              class="vote-control"
+              role="group"
+              [attr.aria-label]="'forum.vote.label' | translate"
+            >
+              <button
+                type="button"
+                class="vote-btn vote-up"
+                [class.is-active]="myVote() === 1"
+                [attr.aria-pressed]="myVote() === 1"
+                [attr.aria-label]="'forum.vote.up' | translate"
+                [disabled]="voting()"
+                (click)="vote(1)"
+              >
+                <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="6 14 12 8 18 14"></polyline>
+                </svg>
+              </button>
+              <span class="vote-score" aria-live="polite" [attr.aria-label]="'forum.vote.score' | translate:{ count: score() }">
+                {{ score() }}
+              </span>
+              <button
+                type="button"
+                class="vote-btn vote-down"
+                [class.is-active]="myVote() === -1"
+                [attr.aria-pressed]="myVote() === -1"
+                [attr.aria-label]="'forum.vote.down' | translate"
+                [disabled]="voting()"
+                (click)="vote(-1)"
+              >
+                <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="6 10 12 16 18 10"></polyline>
+                </svg>
+              </button>
+            </div>
+            <div class="views-chip" [attr.aria-label]="'forum.topicDetail.views' | translate:{ count: t.viewCount }">
+              <span class="views-num" aria-hidden="true"><app-icon name="eye" /> {{ t.viewCount }}</span>
+              <span class="views-lbl" aria-hidden="true">{{ 'forum.topicDetail.viewsLabel' | translate }}</span>
+            </div>
+          </div>
+        }
+
+        <div class="td-main">
+          <div class="header-badges">
+            <span class="type-badge" [class.type-question]="t.type === 'question'">
+              {{ (t.type === 'question' ? 'forum.types.question' : 'forum.types.tutorial') | translate }}
+            </span>
+            @if (t.categoryName) {
+              <span class="cat-chip"><img class="cat-icon" src="assets/pvzf/panneau.png" alt="" aria-hidden="true" width="14" height="14" /> {{ t.categoryName }}</span>
+            }
+            @if (t.isPinned) { <span class="flag-badge flag-pin"><img class="flag-icon" src="assets/pvzf/ruban.png" alt="" aria-hidden="true" width="14" height="14" /> {{ 'forum.pinned' | translate }}</span> }
+            @if (t.isLocked) { <span class="flag-badge flag-lock"><img class="flag-icon" src="assets/pvzf/silver-lock.png" alt="" aria-hidden="true" width="14" height="14" /> {{ 'forum.topicDetail.locked' | translate }}</span> }
+            @if (isResolved()) { <span class="flag-badge flag-resolved"><img class="flag-icon" src="assets/pvzf/check.png" alt="" aria-hidden="true" width="14" height="14" /> {{ 'forum.resolved' | translate }}</span> }
+            @if (isHidden()) { <span class="flag-badge flag-hidden"><app-icon name="eye-off" /> {{ 'moderation.hiddenBadge' | translate }}</span> }
+            @if (isHot()) { <span class="flag-badge flag-hot">{{ 'forum.hot' | translate }}</span> }
+            @if (t.status === 'draft') { <span class="flag-badge flag-draft">{{ 'forum.topicDetail.draft' | translate }}</span> }
+            @if (t.status === 'archived') { <span class="flag-badge flag-draft">{{ 'forum.topicDetail.archived' | translate }}</span> }
+          </div>
+
+          <h1 class="topic-title">{{ t.title }}</h1>
+
+          <div class="topic-meta">
+            <a class="author-link" [routerLink]="(['/profil', t.author.slug]) | locLink">
+              <app-avatar [slug]="t.author.slug" [username]="displayName(t.author)" [size]="32" />
+              <span class="author-name">{{ displayName(t.author) }}</span>
+            </a>
+            <span class="meta-dot">•</span>
+            <time class="meta-text">{{ t.createdAt | date:'medium' }}</time>
+            @if (t.categoryName) {
+              <span class="meta-dot">•</span>
+              <span class="meta-text"><img class="cat-icon" src="assets/pvzf/panneau.png" alt="" aria-hidden="true" width="14" height="14" /> {{ t.categoryName }}</span>
+            }
+            <span class="meta-dot">•</span>
+            <span class="meta-text">{{ 'forum.topicDetail.views' | translate:{ count: t.viewCount } }}</span>
+          </div>
+
+          @if (t.tags.length > 0) {
+            <div class="tag-list">
+              @for (tag of t.tags; track tag) {
+                <span class="tag">#{{ tag }}</span>
+              }
+            </div>
+          }
+
+          @if (t.type === 'tutorial') {
+            <app-translation-switcher
+              contentType="topic"
+              [contentLanguage]="t.language"
+              [contentSlug]="t.slug"
+              [translations]="t.translations ?? []"
+            ></app-translation-switcher>
+          }
+
+          <!-- ============ Outils de modération / owner ============ -->
+          @if (canManage() || canPublish() || canModerate()) {
+            <div class="topic-actions mod-actions">
+              <span class="mod-label">{{ 'forum.topicDetail.modToolsLabel' | translate }}</span>
+              @if (canPublish()) {
+                <button type="button" class="primary-btn compact-btn" [disabled]="mutating()" (click)="publish()">
+                  {{ 'forum.topicDetail.publish' | translate }}
+                </button>
+              }
+              @if (canManage()) {
+                <a class="ghost-btn compact-btn" [routerLink]="(['/forum', t.slug, 'edit']) | locLink">{{ 'forum.topicDetail.edit' | translate }}</a>
+                <button type="button" class="danger-btn compact-btn" [disabled]="mutating()" (click)="remove()">
+                  {{ 'forum.topicDetail.delete' | translate }}
+                </button>
+              }
+              @if (canModerate()) {
+                <button type="button" class="ghost-btn compact-btn" [class.is-on]="t.isPinned" [disabled]="mutating()" (click)="togglePin()">
+                  {{ (t.isPinned ? 'forum.topicDetail.unpin' : 'forum.topicDetail.pin') | translate }}
+                </button>
+                <button type="button" class="ghost-btn compact-btn" [class.is-on]="t.isLocked" [disabled]="mutating()" (click)="toggleLock()">
+                  {{ (t.isLocked ? 'forum.topicDetail.unlock' : 'forum.topicDetail.lock') | translate }}
+                </button>
+                <button type="button" class="danger-btn compact-btn" [disabled]="mutating()" (click)="toggleHide()">
+                  {{ (t.isHidden ? 'moderation.unhide' : 'moderation.hide') | translate }}
+                </button>
+              }
+            </div>
+          } @else {
+            <!-- ============ Actions membre (Save / Report) ============ -->
+            <div class="topic-actions member-actions">
+              @if (canSave()) {
+                <button
+                  type="button"
+                  class="ghost-btn compact-btn"
+                  [class.is-on]="saved()"
+                  [attr.aria-pressed]="saved()"
+                  [disabled]="savingBookmark()"
+                  (click)="toggleSave()"
+                >
+                  <app-icon name="bookmark" /> {{ (saved() ? 'forum.topicDetail.unsave' : 'forum.topicDetail.save') | translate }}
+                </button>
+              }
+              @if (showMemberActions()) {
+                <button type="button" class="ghost-btn compact-btn" [disabled]="reporting()" (click)="openReport()">
+                  <app-icon name="flag" /> {{ 'forum.topicDetail.report' | translate }}
+                </button>
+              } @else if (!isLogged()) {
+                <span class="member-hint">{{ 'forum.topicDetail.signInHint' | translate }}</span>
+              }
+            </div>
+          }
+        </div>
+      </div>
+    </header>
 
     <!-- ============ Corps Markdown ============ -->
     @if (!isHidden() || isStaff()) {
@@ -182,15 +240,19 @@
       </section>
     }
 
-    <!-- ============ Réactions du topic ============ -->
-    <section class="topic-reactions">
-      <app-reaction-bar
-        [target]="'topic'"
-        [targetId]="t.id"
-        [reactions]="t.reactions"
-        (changed)="reloadTopic()"
-      ></app-reaction-bar>
-    </section>
+    <!-- ============ Réactions du topic (« big ») ============ -->
+    @if (!isHidden() || isStaff()) {
+      <section class="topic-reactions">
+        <p class="reactions-label">{{ 'forum.topicDetail.reactPrompt' | translate }}</p>
+        <app-reaction-bar
+          class="reaction-bar-big"
+          [target]="'topic'"
+          [targetId]="t.id"
+          [reactions]="t.reactions"
+          (changed)="reloadTopic()"
+        ></app-reaction-bar>
+      </section>
+    }
 
     <!-- ============ Fil de commentaires ============ -->
     <app-comment-thread [topic]="t" (changed)="reloadTopic()"></app-comment-thread>
@@ -206,6 +268,19 @@
       [confirmLabel]="'moderation.hide' | translate"
       (confirm)="confirmHide($event)"
       (cancel)="cancelHide()"
+    ></app-moderation-modal>
+
+    <!-- ============ Modale de signalement ============ -->
+    <app-moderation-modal
+      [open]="reportModalOpen()"
+      [title]="'forum.topicDetail.reportTitle' | translate"
+      [message]="'forum.topicDetail.reportMessage' | translate"
+      [requireReason]="true"
+      [danger]="false"
+      [pending]="reporting()"
+      [confirmLabel]="'forum.topicDetail.report' | translate"
+      (confirm)="confirmReport($event)"
+      (cancel)="cancelReport()"
     ></app-moderation-modal>
 
   }

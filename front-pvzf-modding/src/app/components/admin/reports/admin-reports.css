@@ -1,0 +1,331 @@
+@import "tailwindcss";
+
+@layer components {
+  .reports-page {
+    @apply py-4 md:py-6 flex flex-col gap-4;
+  }
+
+  /* ============ Header ============ */
+  .reports-page .page-header {
+    @apply p-5 md:p-6 flex flex-col lg:flex-row lg:items-end lg:justify-between gap-3;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-xl);
+    background: var(--gradient-panel);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .reports-page .eyebrow {
+    @apply text-xs uppercase tracking-[0.16em] font-medium;
+    color: var(--ink-muted);
+  }
+
+  .reports-page h1 {
+    @apply text-2xl md:text-3xl font-semibold mt-2 leading-tight;
+    color: var(--ink-strong);
+  }
+
+  .reports-page .hero-lead {
+    @apply mt-2 text-sm;
+    color: var(--ink);
+  }
+
+  .reports-page .btn-compact {
+    @apply px-3 py-1.5 text-xs;
+    min-height: 44px;
+    cursor: pointer;
+  }
+
+  .reports-page .panel {
+    @apply p-4 flex flex-col gap-3;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    background: var(--surface-2);
+    box-shadow: var(--shadow-xs);
+  }
+
+  /* ============ Filtres ============ */
+  .reports-page .filters-bar {
+    @apply flex-row flex-wrap items-center gap-x-6 gap-y-3;
+  }
+
+  .reports-page .filter-group {
+    @apply flex items-center gap-2 flex-wrap;
+  }
+
+  .reports-page .filter-label {
+    @apply text-[0.7rem] uppercase tracking-[0.12em] font-medium;
+    color: var(--ink-muted);
+  }
+
+  .reports-page .segment {
+    @apply inline-flex items-center gap-1 p-1;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-pill);
+    background: var(--surface-1);
+  }
+
+  .reports-page .segment-btn {
+    @apply px-3 py-1 text-xs font-medium;
+    min-height: 36px;
+    border: none;
+    border-radius: var(--radius-pill);
+    background: transparent;
+    color: var(--ink-muted);
+    cursor: pointer;
+    transition: background var(--duration-base) var(--ease-out), color var(--duration-base) var(--ease-out);
+  }
+
+  .reports-page .segment-btn:hover {
+    color: var(--ink-strong);
+  }
+
+  .reports-page .segment-btn.is-active {
+    background: var(--accent-soft);
+    color: var(--accent);
+  }
+
+  .reports-page .segment-btn:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 1px;
+  }
+
+  /* ============ State alerts ============ */
+  .reports-page .state-alert {
+    @apply inline-flex items-center gap-2 px-3 py-2 text-sm;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    background: var(--surface-1);
+    color: var(--ink);
+  }
+
+  .reports-page .state-alert-danger {
+    border-color: var(--danger-border);
+    background: var(--danger-bg);
+    color: var(--danger);
+  }
+
+  .reports-page .range-info {
+    @apply text-xs;
+    color: var(--ink-muted);
+  }
+
+  /* ============ Liste ============ */
+  .reports-page .report-list {
+    @apply flex flex-col gap-2;
+  }
+
+  .reports-page .report-item {
+    @apply flex flex-col lg:flex-row lg:items-start gap-3 p-4;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    background: var(--surface-1);
+    transition: border-color var(--duration-base) var(--ease-out);
+  }
+
+  .reports-page .report-item:hover {
+    border-color: var(--accent-strong);
+  }
+
+  .reports-page .report-main {
+    @apply flex flex-col gap-2 flex-1 min-w-0;
+  }
+
+  .reports-page .report-meta-row {
+    @apply flex items-center gap-2 flex-wrap;
+  }
+
+  .reports-page .report-date {
+    @apply text-xs;
+    color: var(--ink-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .reports-page .report-excerpt {
+    @apply text-sm leading-snug line-clamp-3;
+    color: var(--ink);
+  }
+
+  .reports-page .report-excerpt.is-muted {
+    @apply italic;
+    color: var(--ink-muted);
+  }
+
+  .reports-page .report-reason {
+    @apply text-sm leading-snug;
+    color: var(--ink-strong);
+  }
+
+  .reports-page .reason-label {
+    @apply text-[0.7rem] uppercase tracking-[0.1em] font-semibold mr-1;
+    color: var(--ink-muted);
+  }
+
+  .reports-page .report-reporter {
+    @apply flex items-center gap-2 mt-1;
+  }
+
+  .reports-page .reporter-name {
+    @apply text-sm font-medium;
+    color: var(--accent);
+    text-decoration: none;
+  }
+
+  .reports-page .reporter-name:hover {
+    text-decoration: underline;
+  }
+
+  /* ============ Badges ============ */
+  .reports-page .type-tag {
+    @apply inline-flex items-center px-2 py-0.5 text-[0.65rem] font-semibold uppercase tracking-wide w-fit;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--border-strong);
+    background: var(--surface-2);
+    color: var(--ink-muted);
+  }
+
+  .reports-page .type-tag[data-type="topic"] {
+    border-color: var(--accent-strong);
+    background: var(--accent-soft);
+    color: var(--accent);
+  }
+
+  .reports-page .type-tag[data-type="comment"] {
+    border-color: var(--info-border);
+    background: var(--info-bg);
+    color: var(--info);
+  }
+
+  .reports-page .type-tag[data-type="message"] {
+    border-color: var(--warning-border);
+    background: var(--warning-bg);
+    color: var(--warning);
+  }
+
+  .reports-page .status-pill {
+    @apply inline-flex items-center px-2.5 py-0.5 text-xs font-medium w-fit whitespace-nowrap;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-pill);
+    background: var(--surface-2);
+    color: var(--ink-muted);
+  }
+
+  .reports-page .status-pill[data-status="open"] {
+    border-color: var(--warning-border);
+    background: var(--warning-bg);
+    color: var(--warning);
+  }
+
+  .reports-page .status-pill[data-status="resolved"] {
+    border-color: var(--success-border);
+    background: var(--success-bg);
+    color: var(--success);
+  }
+
+  .reports-page .status-pill[data-status="rejected"] {
+    border-color: var(--border-strong);
+    background: var(--surface-2);
+    color: var(--ink-muted);
+  }
+
+  /* ============ Actions ============ */
+  .reports-page .report-actions {
+    @apply flex flex-row lg:flex-col items-stretch gap-2 flex-shrink-0;
+  }
+
+  .reports-page .report-actions a {
+    text-decoration: none;
+    @apply text-center;
+  }
+
+  .reports-page .btn-danger {
+    @apply px-3 py-1.5 text-xs font-semibold text-center;
+    min-height: 44px;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--danger-border);
+    background: var(--danger-bg);
+    color: var(--danger);
+    cursor: pointer;
+  }
+
+  .reports-page .resolved-by {
+    @apply text-xs italic;
+    color: var(--ink-muted);
+  }
+
+  /* ============ Pagination ============ */
+  .reports-page .pagination {
+    @apply flex items-center justify-center gap-3 mt-2;
+  }
+
+  .reports-page .page-info {
+    @apply text-sm;
+    color: var(--ink-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* ============ Empty state ============ */
+  .reports-page .empty-state {
+    @apply p-8 text-center text-sm flex flex-col items-center gap-1;
+    border: 1px dashed var(--border-strong);
+    border-radius: var(--radius-md);
+    background: var(--surface-1);
+    color: var(--ink-muted);
+  }
+
+  .reports-page .empty-icon {
+    @apply inline-flex items-center justify-center mb-2;
+    font-size: 2rem;
+    color: var(--ink-muted);
+  }
+
+  .reports-page .empty-title {
+    @apply text-base font-semibold;
+    color: var(--ink-strong);
+  }
+
+  /* ============ Skeleton ============ */
+  .reports-page .report-item.is-skeleton {
+    @apply flex-row items-center gap-3;
+  }
+
+  .reports-page .skeleton-block {
+    @apply flex flex-col gap-2 flex-1;
+  }
+
+  .reports-page .skeleton-line {
+    @apply h-3 rounded;
+    background: var(--surface-2);
+    animation: reports-pulse 1.4s ease-in-out infinite;
+  }
+
+  .reports-page .skeleton-badge {
+    @apply w-16 h-5 flex-shrink-0;
+  }
+
+  .reports-page .skeleton-line.w-60 {
+    width: 60%;
+  }
+
+  .reports-page .skeleton-line.w-40 {
+    width: 40%;
+  }
+
+  @keyframes reports-pulse {
+    0%,
+    100% {
+      opacity: 1;
+    }
+    50% {
+      opacity: 0.5;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .reports-page .report-item {
+      transition: none;
+    }
+    .reports-page .skeleton-line {
+      animation: none;
+    }
+  }
+}

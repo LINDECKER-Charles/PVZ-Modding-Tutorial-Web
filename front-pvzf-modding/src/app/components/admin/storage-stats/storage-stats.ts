@@ -1,0 +1,171 @@
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  DestroyRef,
+  inject,
+  OnInit,
+  PLATFORM_ID,
+  signal,
+} from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { CommonModule, isPlatformBrowser } from '@angular/common';
+import { HttpErrorResponse } from '@angular/common/http';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { finalize } from 'rxjs/operators';
+import { AdminRequest } from '../../../services/request/admin/admin-request';
+import { StorageImageItem, StorageStats } from '../../../models/admin/storage-stats.model';
+import { RevealDirective } from '../../../directives/reveal.directive';
+
+@Component({
+  selector: 'app-admin-storage-stats',
+  standalone: true,
+  imports: [CommonModule, TranslateModule, RevealDirective],
+  templateUrl: './storage-stats.html',
+  styleUrl: './storage-stats.css',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class AdminStorageStats implements OnInit {
+  public readonly stats = signal<StorageStats | null>(null);
+  public readonly loading = signal(true);
+  public readonly recalculating = signal(false);
+  public readonly error = signal<string | null>(null);
+
+  // ===== FIX-4 : visualisation des images d'un dossier =====
+  /** Dossier dont les images sont affichées (null = panneau fermé). */
+  public readonly imagesFolder = signal<string | null>(null);
+  public readonly images = signal<StorageImageItem[]>([]);
+  public readonly imagesTotal = signal(0);
+  public readonly imagesPage = signal(1);
+  public readonly imagesPageSize = 24;
+  public readonly imagesLoading = signal(false);
+  public readonly imagesError = signal<string | null>(null);
+
+  public readonly imagesTotalPages = computed(() =>
+    Math.max(1, Math.ceil(this.imagesTotal() / this.imagesPageSize)),
+  );
+  public readonly imagesRangeFrom = computed(() =>
+    this.imagesTotal() === 0 ? 0 : (this.imagesPage() - 1) * this.imagesPageSize + 1,
+  );
+  public readonly imagesRangeTo = computed(() =>
+    Math.min(this.imagesPage() * this.imagesPageSize, this.imagesTotal()),
+  );
+
+  private readonly platformId = inject(PLATFORM_ID);
+  private readonly adminRequest = inject(AdminRequest);
+  private readonly translate = inject(TranslateService);
+  private readonly destroyRef = inject(DestroyRef);
+
+  public ngOnInit(): void {
+    if (!isPlatformBrowser(this.platformId)) return;
+    this.fetch();
+  }
+
+  public recalculate(): void {
+    if (this.recalculating()) return;
+    this.recalculating.set(true);
+    this.error.set(null);
+
+    this.adminRequest
+      .recalculateStorage()
+      .pipe(
+        finalize(() => this.recalculating.set(false)),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe({
+        next: (stats) => this.stats.set(stats),
+        error: (err: HttpErrorResponse) => this.setError(err),
+      });
+  }
+
+  /** Pourcentage d'une portion sur le total (0 si total nul), pour la barre de répartition. */
+  public percent(bytes: number): number {
+    const total = this.stats()?.totalBytes ?? 0;
+    return total > 0 ? Math.round((bytes / total) * 1000) / 10 : 0;
+  }
+
+  /** Format humain Ko/Mo/Go (base 1024), arrondi à 1 décimale. */
+  public formatBytes(bytes: number): string {
+    if (bytes <= 0) return '0 o';
+    const units = ['o', 'Ko', 'Mo', 'Go', 'To'];
+    const i = Math.min(Math.floor(Math.log(bytes) / Math.log(1024)), units.length - 1);
+    const value = bytes / Math.pow(1024, i);
+    return `${i === 0 ? value : value.toFixed(1)} ${units[i]}`;
+  }
+
+  // ===== FIX-4 : navigation des images d'un dossier =====
+
+  /** Bascule l'affichage des images d'un dossier (toggle ouvert/fermé). */
+  public toggleImages(folder: string): void {
+    if (this.imagesFolder() === folder) {
+      this.closeImages();
+      return;
+    }
+    this.imagesFolder.set(folder);
+    this.images.set([]);
+    this.imagesTotal.set(0);
+    this.imagesError.set(null);
+    this.loadImages(1);
+  }
+
+  public closeImages(): void {
+    this.imagesFolder.set(null);
+    this.images.set([]);
+    this.imagesTotal.set(0);
+    this.imagesError.set(null);
+  }
+
+  public goToImagesPage(target: number): void {
+    const bounded = Math.min(Math.max(1, target), this.imagesTotalPages());
+    if (bounded === this.imagesPage()) return;
+    this.loadImages(bounded);
+  }
+  public previousImages(): void { this.goToImagesPage(this.imagesPage() - 1); }
+  public nextImages(): void { this.goToImagesPage(this.imagesPage() + 1); }
+
+  private loadImages(page: number): void {
+    const folder = this.imagesFolder();
+    if (folder == null) return;
+    this.imagesLoading.set(true);
+    this.imagesError.set(null);
+    this.imagesPage.set(page);
+
+    this.adminRequest
+      .getStorageImages(folder, page, this.imagesPageSize)
+      .pipe(
+        finalize(() => this.imagesLoading.set(false)),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe({
+        next: (res) => {
+          this.images.set(res.items);
+          this.imagesTotal.set(res.total);
+        },
+        error: (err: HttpErrorResponse) => {
+          const payload = err.error as { message?: string } | null;
+          this.imagesError.set(payload?.message ?? this.translate.instant('admin.storage.images.loadError'));
+        },
+      });
+  }
+
+  private fetch(): void {
+    this.loading.set(true);
+    this.error.set(null);
+
+    this.adminRequest
+      .getStorageStats()
+      .pipe(
+        finalize(() => this.loading.set(false)),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe({
+        next: (stats) => this.stats.set(stats),
+        error: (err: HttpErrorResponse) => this.setError(err),
+      });
+  }
+
+  private setError(err: HttpErrorResponse): void {
+    const payload = err.error as { message?: string } | null;
+    this.error.set(payload?.message ?? this.translate.instant('admin.storage.loadError'));
+  }
+}

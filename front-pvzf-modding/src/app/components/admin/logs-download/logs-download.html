@@ -1,0 +1,45 @@
+<main class="logs-dl-page" [attr.aria-labelledby]="'logs-dl-title'" appReveal="stagger">
+  <section class="logs-dl-hero">
+    <p class="eyebrow">{{ 'admin.logsDownload.eyebrow' | translate }}</p>
+    <h1 id="logs-dl-title">{{ 'admin.logsDownload.title' | translate }}</h1>
+    <p class="hero-lead">{{ 'admin.logsDownload.lead' | translate }}</p>
+  </section>
+
+  <section class="logs-dl-panel">
+    <div class="filters">
+      <label class="field">
+        <span class="field-label">{{ 'admin.logsDownload.from' | translate }}</span>
+        <input class="input-admin" type="date" [(ngModel)]="fromFilter" [max]="toFilter || null">
+      </label>
+      <label class="field">
+        <span class="field-label">{{ 'admin.logsDownload.to' | translate }}</span>
+        <input class="input-admin" type="date" [(ngModel)]="toFilter" [min]="fromFilter || null">
+      </label>
+    </div>
+
+    <p class="hint">{{ 'admin.logsDownload.hint' | translate }}</p>
+
+    @if (error()) {
+      <div class="state-alert state-alert-danger" role="alert">{{ error() }}</div>
+    }
+
+    <div class="actions">
+      <button
+        class="btn-primary"
+        type="button"
+        [disabled]="downloading()"
+        (click)="download()"
+      >
+        @if (downloading()) {
+          <span class="spinner" aria-hidden="true"></span>
+          {{ 'admin.logsDownload.downloading' | translate }}
+        } @else {
+          {{ 'admin.logsDownload.downloadButton' | translate }}
+        }
+      </button>
+      <button class="btn-secondary" type="button" [disabled]="downloading()" (click)="reset()">
+        {{ 'admin.logsDownload.reset' | translate }}
+      </button>
+    </div>
+  </section>
+</main>

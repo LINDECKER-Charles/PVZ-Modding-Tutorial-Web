@@ -11,10 +11,13 @@
     "optional": "可选",
     "role": {
       "USER": "User",
-      "MODDER": "Modder",
+      "MODDEUR": "Modder",
+      "MODERATEUR": "版主",
       "ADMIN": "Admin",
       "SUPER_ADMIN": "Super admin"
-    }
+    },
+    "empty": "这里还什么都没有",
+    "showingRange": "显示第 {{from}}–{{to}} 项，共 {{total}} 项"
   },
   "nav": {
     "home": "首页",
@@ -141,7 +144,23 @@
       "unpinned": "主题已取消置顶。",
       "lockedSuccess": "主题已锁定。",
       "unlocked": "主题已解锁。",
-      "errorGeneric": "发生了错误。"
+      "errorGeneric": "发生了错误。",
+      "breadcrumbLabel": "面包屑导航",
+      "breadcrumbRoot": "论坛",
+      "viewsLabel": "次浏览",
+      "hiddenVeilHint": "只有版主才能看到此主题。在重新显示之前，普通成员只会看到“未找到”页面。",
+      "modToolsLabel": "版主工具",
+      "save": "收藏",
+      "unsave": "已收藏",
+      "saved": "已收藏主题",
+      "unsaved": "已从收藏中移除",
+      "report": "举报",
+      "reportTitle": "举报此主题",
+      "reportMessage": "请告诉版主此主题存在什么问题。你的举报将保密。",
+      "reportSuccess": "举报已发送给版主。感谢你的帮助。",
+      "reportError": "无法发送你的举报，请重试。",
+      "signInHint": "登录后即可收藏或举报此主题。",
+      "reactPrompt": "对这条帖子作出回应"
     },
     "comments": {
       "title": "评论",
@@ -168,7 +187,18 @@
       "deleteError": "无法删除评论。",
       "acceptAnswerSuccess": "回复已标记为解决方案。",
       "acceptAnswerError": "无法标记解决方案。",
-      "emptyBody": "评论不能为空。"
+      "emptyBody": "评论不能为空。",
+      "sortLabel": "排序回复",
+      "sortTop": "最热",
+      "sortNewest": "最新",
+      "lockedBannerTitle": "此主题已锁定",
+      "lockedBannerDesc": "版主已关闭回复。你仍然可以回应并收藏它——现有回复依然显示在下方。",
+      "kindReminder": "请友善对待他人——每位 modder 都是从零开始的 🌱",
+      "report": "举报",
+      "reportTitle": "举报此评论",
+      "reportMessage": "请说明举报原因，我们的审核团队将进行审查。",
+      "reportSuccess": "已举报评论，谢谢。",
+      "reportError": "无法举报此评论。"
     },
     "reactions": {
       "groupLabel": "反应",
@@ -192,12 +222,14 @@
     "stats": {
       "comments": "评论",
       "reactions": "反应",
-      "upvotes": "赞同"
+      "upvotes": "赞同",
+      "views": "次浏览"
     },
     "empty": {
       "title": "暂无主题",
       "hint": "没有符合筛选条件的主题。",
-      "subtitle": "这里还没有内容。来发布第一个主题吧！"
+      "subtitle": "这里还没有内容。来发布第一个主题吧！",
+      "cta": "种下第一个主题"
     },
     "error": {
       "title": "发生错误",
@@ -237,6 +269,19 @@
       "up": "赞成",
       "down": "反对",
       "score": "得分：{{count}}"
+    },
+    "kicker": "🪧 社区",
+    "locked": "已锁定",
+    "hot": "热门",
+    "clearSearch": "清除搜索",
+    "emptyFiltered": {
+      "title": "没有主题符合这些筛选条件",
+      "subtitle": "试着放宽语言、分类或搜索筛选条件。"
+    },
+    "emptyDrafts": {
+      "title": "暂无草稿",
+      "subtitle": "你保存但未发布的主题会出现在这里。",
+      "cta": "发起主题"
     }
   },
   "auth": {
@@ -362,7 +407,8 @@
       "role": {
         "SUPER_ADMIN": "超级管理员",
         "ADMIN": "管理员",
-        "MODDER": "模组制作者",
+        "MODDEUR": "模组制作者",
+        "MODERATEUR": "版主",
         "BANNED": "已封禁账户",
         "USER": "用户"
       },
@@ -601,7 +647,10 @@
       "auditLog": "审计日志",
       "activeSession": "当前会话",
       "devTest": "开发测试",
-      "moderation": "审核"
+      "moderation": "审核",
+      "logsDownload": "导出日志",
+      "storage": "存储",
+      "reports": "举报"
     },
     "users": {
       "eyebrow": "管理后台",
@@ -654,7 +703,9 @@
       "promoteAdmin": "提升为管理员",
       "demoteUser": "降级为普通用户",
       "promoteModder": "提升为模组作者",
+      "promoteModerator": "提升为版主",
       "revokeModder": "撤销模组作者",
+      "revokeModerator": "撤销版主",
       "forbiddenAction": "您没有权限执行此操作。",
       "confirmDelete": "永久删除 {{email}}？此操作无法撤销。",
       "confirmChangeRole": "将 {{email}} 的角色更改为 {{role}}？",
@@ -766,23 +817,76 @@
       "typeLesson": "课程",
       "typeTopic": "主题",
       "view": "查看",
-      "edit": "编辑"
+      "edit": "编辑",
+      "privacyNotice": "敏感数据 — 只读访问权限仅限审核人员。每次查看都会记录在审计日志中（GDPR）。",
+      "messages": {
+        "tab": "消息",
+        "title": "私信",
+        "lead": "该用户发送的私信，最新的在前。",
+        "loading": "正在加载消息…",
+        "loadError": "无法加载私信。",
+        "empty": "该用户尚未发送任何私信。",
+        "typeText": "文本",
+        "typeImage": "图片",
+        "imageAlt": "私信中附带的图片",
+        "recipient": "发送给 {{name}}",
+        "unknownUser": "已删除的用户",
+        "viewInterlocutor": "查看资料"
+      },
+      "media": {
+        "tab": "媒体",
+        "title": "已上传的媒体",
+        "lead": "该用户上传的所有图片（论坛、教程、私信、头像）。",
+        "loading": "正在加载媒体…",
+        "loadError": "无法加载媒体。",
+        "empty": "该用户尚未上传任何图片。",
+        "imageAlt": "用户上传的图片",
+        "viewResource": "查看来源",
+        "source": {
+          "forum": "论坛",
+          "tutorial": "教程",
+          "message": "私信",
+          "avatar": "头像"
+        }
+      },
+      "conversations": {
+        "tab": "会话",
+        "title": "私信会话",
+        "lead": "该用户的私信会话。点击某个会话可查看往来消息。",
+        "loading": "正在加载会话…",
+        "loadError": "无法加载会话。",
+        "empty": "该用户没有任何私信会话。",
+        "withLabel": "与 {{name}} 的会话",
+        "messageCount": "{{count}} 条消息",
+        "noMessages": "暂无消息",
+        "lastMessageAt": "最后消息于 {{date}}",
+        "open": "打开会话",
+        "back": "返回会话列表",
+        "detailTitle": "与 {{name}} 的会话",
+        "messagesLoading": "正在加载消息…",
+        "messagesLoadError": "无法加载该会话的消息。",
+        "messagesEmpty": "该会话中没有消息。",
+        "sentByUser": "由被检查用户发送",
+        "receivedFromOther": "来自 {{name}}",
+        "imageAlt": "私信中附带的图片",
+        "unknownUser": "已删除的用户"
+      }
     },
     "userContent": {
-      "tab": "消息",
+      "tab": "提问",
       "tabDetails": "详情",
       "tabsAriaLabel": "用户详情分区",
-      "title": "消息",
+      "title": "提问与评论",
       "lead": "该用户发布的主题和评论，最新在前。",
-      "loading": "正在加载消息…",
+      "loading": "正在加载提问与评论…",
       "loadError": "无法加载该用户的内容。",
-      "empty": "该用户尚未发布任何内容。",
+      "empty": "该用户尚未发布任何提问或评论。",
       "typeTopic": "主题",
       "typeComment": "评论",
       "view": "查看",
       "delete": "删除",
       "confirmDelete": "确认",
-      "confirmDeletePrompt": "删除这条消息？",
+      "confirmDeletePrompt": "删除此内容？",
       "cancel": "取消",
       "deleted": "已删除",
       "deleteError": "无法删除该内容。",
@@ -791,6 +895,95 @@
       "paginationAriaLabel": "内容分页",
       "previousPage": "上一页",
       "nextPage": "下一页"
+    },
+    "logsDownload": {
+      "eyebrow": "维护",
+      "title": "导出应用日志",
+      "lead": "将系统日志和审计日志下载为单个 ZIP 压缩包，可按日期范围筛选。",
+      "from": "开始",
+      "to": "结束",
+      "hint": "留空日期可导出所有可用日志。下载操作会记录在审计日志中。",
+      "downloadButton": "下载日志",
+      "downloading": "正在准备压缩包…",
+      "reset": "重置",
+      "invalidRange": "开始日期必须早于结束日期。",
+      "error": "日志导出失败。"
+    },
+    "storage": {
+      "eyebrow": "维护",
+      "title": "wwwroot 存储",
+      "summary": "{{files}} 个文件",
+      "cached": "缓存结果",
+      "recalculate": "重新计算",
+      "recalculating": "正在重新计算…",
+      "loading": "正在计算存储用量…",
+      "loadError": "无法加载存储统计信息。",
+      "byFolder": "按文件夹",
+      "byExtension": "按文件类型",
+      "topFiles": "最大的文件",
+      "filesCount": "{{count}} 个文件",
+      "noExtension": "（无扩展名）",
+      "empty": "暂无数据。",
+      "colFile": "文件",
+      "colSize": "大小",
+      "images": {
+        "view": "查看图片",
+        "hide": "隐藏图片",
+        "title": "{{folder}} 中的图片",
+        "loading": "正在加载图片…",
+        "loadError": "无法加载该文件夹的图片。",
+        "empty": "该文件夹中没有图片。",
+        "imageAlt": "已存储的图片",
+        "fullSize": "打开原图",
+        "rangeInfo": "第 {{from}}–{{to}} 张，共 {{total}} 张",
+        "pageInfo": "第 {{page}} / {{total}} 页",
+        "previousPage": "上一页",
+        "nextPage": "下一页",
+        "paginationAriaLabel": "图片分页"
+      }
+    },
+    "reports": {
+      "eyebrow": "审核",
+      "title": "举报",
+      "subtitle": "被举报内容的统一队列（主题、评论、私信）。",
+      "refresh": "刷新",
+      "filterType": "类型",
+      "filterStatus": "状态",
+      "type": {
+        "all": "全部",
+        "topic": "主题",
+        "comment": "评论",
+        "message": "消息"
+      },
+      "status": {
+        "all": "全部",
+        "open": "待处理",
+        "resolved": "已解决",
+        "rejected": "已驳回"
+      },
+      "reasonLabel": "原因",
+      "noExcerpt": "无可用预览。",
+      "view": "查看目标",
+      "resolve": "解决",
+      "reject": "驳回",
+      "resolvedBy": "由 {{name}} 处理",
+      "resolveTitle": "解决举报",
+      "rejectTitle": "驳回举报",
+      "noteLabel": "备注（可选）",
+      "notePlaceholder": "添加处理备注…",
+      "noteHint": "用于记录决定的可选备注。",
+      "resolveSuccess": "举报已解决。",
+      "rejectSuccess": "举报已驳回。",
+      "actionError": "无法处理此举报。",
+      "loadError": "无法加载举报。",
+      "loading": "正在加载举报…",
+      "emptyTitle": "没有举报",
+      "emptyHint": "在此筛选条件下没有需要处理的内容。",
+      "rangeInfo": "显示第 {{from}}–{{to}} 条，共 {{total}} 条",
+      "paginationAriaLabel": "分页",
+      "previousPage": "上一页",
+      "nextPage": "下一页",
+      "pageInfo": "第 {{page}} 页，共 {{total}} 页"
     }
   },
   "payment": {
@@ -1029,6 +1222,30 @@
       "errorType": "Unsupported file type. Allowed: PNG, JPG, WEBP, GIF.",
       "errorSize": "Image is too large (max {{max}} MB).",
       "errorUpload": "Upload failed. Please try again."
+    },
+    "ui": {
+      "errorState": {
+        "title": "糟糕，僵尸闯进来了",
+        "message": "加载失败，请重试。"
+      },
+      "pagination": {
+        "label": "分页",
+        "previous": "上一页",
+        "next": "下一页",
+        "page": "第 {{page}} 页"
+      },
+      "sunRating": {
+        "label": "难度 {{value}}/{{max}}"
+      },
+      "sunPicker": {
+        "label": "难度",
+        "level1": "初级",
+        "level2": "中级",
+        "level3": "高级"
+      },
+      "progBar": {
+        "label": "进度 {{value}}%"
+      }
     }
   },
   "tutorial": {
@@ -1056,7 +1273,14 @@
       "orderLessonsSaved": "课时顺序已保存。",
       "errorReorder": "重新排序失败。",
       "blockLibrary": "Block library",
-      "allLanguages": "所有语言"
+      "allLanguages": "所有语言",
+      "kicker": "🌱 学习路径",
+      "fused": "已融合",
+      "addMiniCourse": "添加小课程",
+      "resumePosition": "模块 {{module}} · 课程 {{lesson}}",
+      "errorTitle": "一只僵尸啃掉了课程表",
+      "emptyTitle": "还没有种下任何课程",
+      "availableLanguages": "可用语言"
     },
     "lesson": {
       "breadcrumbRoot": "教程",
@@ -1184,7 +1408,16 @@
         "Alert": "提醒",
         "Media": "媒体",
         "Lore": "设定"
-      }
+      },
+      "heroKicker": "✎ MODDER 工作室",
+      "heroEditing": "正在编辑：{{title}}",
+      "heroNew": "新建小课程",
+      "statusBadgePublished": "已发布",
+      "statusBadgeDraft": "草稿",
+      "livePreview": "👁 实时预览",
+      "dropTail": "将区块拖放到此处",
+      "emptyCanvasTitle": "空白画布",
+      "emptyCanvasMessage": "从调色板中选择一个区块，开始构建这个小课程。"
     },
     "moduleEditor": {
       "backToCurriculum": "← 返回课程",
@@ -1353,7 +1586,21 @@
       "chooseLanguage": "Choose a language…",
       "create": "Create draft",
       "createSuccess": "Translation draft created.",
-      "createError": "Could not create the translation."
+      "createError": "Could not create the translation.",
+      "currentLanguageLabel": "本模块的语言",
+      "groupBadge": "翻译组",
+      "linkedVersions": "已关联的版本",
+      "noneTitle": "没有已关联的版本",
+      "noneHint": "用另一种语言创建草稿即可开始翻译。",
+      "searchLabel": "关联一个现有模块作为翻译",
+      "searchPlaceholder": "按标题搜索模块…",
+      "searching": "搜索中…",
+      "noResults": "未找到匹配此搜索的模块。",
+      "linkCandidate": "关联",
+      "viewModule": "查看模块",
+      "errorAlreadyTranslated": "该语言已存在翻译。",
+      "errorSameLanguage": "目标必须与当前模块使用不同的语言。",
+      "errorNotFound": "未找到模块。"
     },
     "versions": {
       "openHistory": "History",
@@ -1397,6 +1644,56 @@
       "importAnother": "Import another module",
       "importSuccess": "Module imported successfully.",
       "errorGeneric": "An error occurred during transfer."
+    },
+    "module": {
+      "kicker": "模块 {{order}}",
+      "breadcrumbLabel": "面包屑导航",
+      "breadcrumbRoot": "教程",
+      "status": {
+        "draft": "草稿",
+        "published": "已发布",
+        "archived": "已归档"
+      },
+      "tocTitle": "本模块内容",
+      "availableIn": "可用语言",
+      "sourceLang": "原文",
+      "noLessons": "暂无小课程。",
+      "modBar": "你可以编辑此模块",
+      "addLesson": "添加小课程",
+      "editModule": "编辑模块",
+      "progressTitle": "模块进度",
+      "progressBarLabel": "模块完成度",
+      "fusedCount": "已融合 {{total}} 个小课程中的 {{done}} 个",
+      "resumeTitle": "从上次中断的地方继续",
+      "startTitle": "开始本模块",
+      "continue": "继续",
+      "start": "开始",
+      "review": "复习",
+      "reviewFirst": "从头复习",
+      "allDoneTitle": "模块已完成",
+      "allDoneMessage": "你已融合本模块的所有小课程。",
+      "byAuthor": "作者：",
+      "unknownAuthor": "未知作者",
+      "lessonCount": "{{count}} 个小课程",
+      "totalMinutes": "≈ 共 {{count}} 分钟",
+      "readingMinutes": "阅读 {{count}} 分钟",
+      "maxDifficulty": "最高至进阶",
+      "updated": "更新于",
+      "lessonsTitle": "小课程",
+      "fused": "已融合",
+      "locked": "已锁定",
+      "stateLocked": "已锁定的小课程",
+      "discussTitle": "对本模块有疑问？",
+      "discussMessage": "加入论坛吧——modder 们很乐意助你成长。",
+      "discussCta": "打开论坛",
+      "emptyTitle": "暂无小课程",
+      "emptyMessage": "本模块还没有已发布的小课程。请稍后再来。",
+      "notFoundTitle": "未找到模块",
+      "notFoundMessage": "此模块不存在或不可用。",
+      "backToPath": "返回学习路径",
+      "errorTitle": "无法加载此模块",
+      "errorMessage": "出了点问题。请稍后重试。",
+      "errorLoad": "无法加载此模块。"
     }
   },
   "categories": {
@@ -1482,9 +1779,42 @@
       "content_hidden": "Your content was hidden by moderation: {{reason}}",
       "account_frozen": "Your account has been frozen: {{reason}}",
       "account_unfrozen": "Your account has been unfrozen"
+    },
+    "kicker": "🔔 动态",
+    "lead": "草坪上的回复、反应、提及与管理——尽在一处。",
+    "markRead": "标记为已读",
+    "delete": "删除",
+    "filters": {
+      "label": "筛选通知",
+      "all": "全部",
+      "unread": "未读",
+      "mentions": "提及",
+      "replies": "回复",
+      "reactions": "反应",
+      "messages": "私信",
+      "moderation": "管理",
+      "announcements": "公告"
+    },
+    "groups": {
+      "today": "今天",
+      "yesterday": "昨天",
+      "earlier": "更早"
+    },
+    "emptyAll": {
+      "title": "你已全部看完！",
+      "message": "目前没有通知。种下一个主题或做点反应，草坪就会再次热闹起来。"
+    },
+    "emptyFilter": {
+      "title": "此筛选条件下没有内容",
+      "message": "试试其他标签页——你的动态藏在别处。"
+    },
+    "error": {
+      "title": "通知加载失败",
+      "message": "一只僵尸绊到了线缆——请重试。"
     }
   },
   "messaging": {
+    "imagePreviewLabel": "[图片]",
     "title": "Messages",
     "conversationsTitle": "Conversations",
     "emptyConversations": "No conversations yet.",
@@ -1498,6 +1828,33 @@
     "messageBtn": "Message",
     "bellAria": "Messages ({{count}} unread)",
     "errorSend": "Unable to send your message.",
-    "errorOpen": "Unable to open the conversation."
+    "errorOpen": "Unable to open the conversation.",
+    "attachImage": "添加照片",
+    "openImage": "打开图片",
+    "imageAlt": "分享的照片",
+    "imageUploading": "正在上传照片…",
+    "imageSendError": "无法发送照片。",
+    "imageInvalidType": "不支持的图片格式（仅支持 PNG、JPG、WebP 或 GIF）。",
+    "imageTooLarge": "图片过大（最大 10 MB）。",
+    "searchPlaceholder": "搜索会话…",
+    "searchClear": "清除搜索",
+    "searchNoResult": "没有与“{{query}}”匹配的会话。",
+    "online": "在线",
+    "onlineNow": "● 当前在线",
+    "offline": "离线",
+    "youPrefix": "你:",
+    "dayToday": "今天",
+    "dayYesterday": "昨天",
+    "viewProfile": "查看资料",
+    "lastSeen": "最后上线 {{time}}",
+    "lastSeenJustNow": "刚刚",
+    "lastSeenMinutes": "{{n}} 分钟前",
+    "lastSeenHours": "{{n}} 小时前",
+    "lastSeenDays": "{{n}} 天前",
+    "report": "举报",
+    "reportTitle": "举报此消息",
+    "reportMessage": "请说明举报原因，我们的审核团队将进行审查。",
+    "reportSuccess": "已举报消息，谢谢。",
+    "reportError": "无法举报此消息。"
   }
 }

@@ -1,0 +1,10 @@
+<div
+  class="progbar"
+  role="progressbar"
+  [attr.aria-valuenow]="pct()"
+  aria-valuemin="0"
+  aria-valuemax="100"
+  [attr.aria-label]="label() ?? ('shared.ui.progBar.label' | translate: { value: pct() })"
+>
+  <span class="progbar-fill" [style.width.%]="pct()"></span>
+</div>

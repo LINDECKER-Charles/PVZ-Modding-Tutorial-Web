@@ -1,0 +1,435 @@
+@layer components {
+  /* ================================================================
+     PvZ Fusion — EDITOR primitives (lesson-editor + module-editor)
+     Ported from design/styles/pvzf-app.css + pvzf-tutorial.css.
+
+     Dark-mode-safe adaptation:
+       - Panels / canvas / blocks / form-card are READING surfaces ->
+         theme-aware (--surface-card/-sunk, --border-strong, --ink-*,
+         --shadow-*). Diagonal stripe patterns use translucent ink so
+         they read on both parchment and night.
+       - WOOD HEADERS (.sp-head) are SCENIC chrome -> fixed daylight
+         wood gradient + cream text in both themes.
+       - .input-wood / .form-field reuse the field primitive in
+         input.css; .md-editor is intentionally NOT defined here
+         (owned by the shared markdown-editor component).
+  ================================================================ */
+
+  /* ----------------------------------------------------------------
+     Side panel + wood header (palette / TOC container)
+     Panel body = theme-aware surface; header = scenic wood.
+  ---------------------------------------------------------------- */
+  .side-panel {
+    overflow: hidden;
+    background: var(--surface-card);
+    border: 3px solid var(--border-strong);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-md);
+  }
+
+  .side-panel .sp-head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    white-space: nowrap;
+    padding: 12px 16px;
+    font-family: var(--font-head);
+    font-weight: 700;
+    font-size: 15px;
+    /* SCENIC: wood chrome stays daylight in dark mode */
+    background: var(--grad-wood);
+    color: var(--cream);
+    border-bottom: 3px solid var(--wood-dark);
+  }
+
+  .side-panel .sp-head img {
+    height: 20px;
+  }
+
+  .side-body {
+    padding: 10px;
+  }
+
+  /* ----------------------------------------------------------------
+     Palette (block library — families + draggable items)
+  ---------------------------------------------------------------- */
+  .pal-fam {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    padding: 8px 12px;
+    cursor: pointer;
+    font-family: var(--font-head);
+    font-weight: 700;
+    font-size: 13px;
+    color: var(--ink-strong);
+    background: var(--surface-sunk);
+    border: 2px solid var(--border-strong);
+    border-radius: var(--radius-xs);
+    transition: border-color var(--duration-fast) var(--ease-out);
+  }
+
+  .pal-fam:hover {
+    border-color: var(--wood);
+  }
+
+  .pal-items {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 6px 2px 2px;
+  }
+
+  .pal-item {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    text-align: left;
+    cursor: grab;
+    padding: 7px 10px;
+    font-family: var(--font-body);
+    font-weight: 700;
+    font-size: 13px;
+    color: var(--ink-strong);
+    background: var(--surface-card);
+    border: 2px solid var(--border-strong);
+    border-radius: var(--radius-xs);
+    transition:
+      background-color var(--duration-fast) var(--ease-out),
+      border-color var(--duration-fast) var(--ease-out),
+      transform var(--duration-fast) var(--ease-bounce);
+  }
+
+  .pal-item:hover {
+    background: var(--accent-soft);
+    border-color: var(--sun-deep);
+    transform: translateX(2px);
+  }
+
+  .pal-item:active {
+    cursor: grabbing;
+  }
+
+  .pal-item .pi-ic {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    overflow: hidden;
+    /* small scenic seed token chip */
+    background: var(--sun-glow);
+    border: 2px solid var(--outline);
+  }
+
+  .pal-item .pi-ic img {
+    width: 16px;
+    height: 16px;
+    object-fit: contain;
+  }
+
+  .pal-item .pi-plus {
+    margin-left: auto;
+    font-weight: 800;
+    color: var(--accent);
+  }
+
+  /* ----------------------------------------------------------------
+     Editor canvas (drop zone) + blocks
+     Diagonal-stripe pattern over a theme-aware sunk surface, dashed
+     chunky border.
+  ---------------------------------------------------------------- */
+  .editor-canvas {
+    min-height: 400px;
+    padding: 16px;
+    border: 3px dashed var(--border-strong);
+    border-radius: var(--radius-lg);
+    background:
+      repeating-linear-gradient(
+        45deg,
+        rgba(74, 139, 44, 0.06) 0 16px,
+        rgba(126, 217, 87, 0.09) 16px 32px
+      ),
+      var(--surface-sunk);
+  }
+
+  .ed-block {
+    display: flex;
+    align-items: stretch;
+    gap: 10px;
+    padding: 10px;
+    margin-bottom: 12px;
+    background: var(--surface-card);
+    border: 2.5px solid var(--border-strong);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-sm);
+    transition:
+      box-shadow var(--duration-fast) var(--ease-out),
+      transform var(--duration-fast) var(--ease-out);
+  }
+
+  .ed-block.drag-over {
+    box-shadow: 0 0 0 3px var(--sun-glow), var(--shadow-md);
+    transform: scale(1.005);
+  }
+
+  .ed-handle {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 34px;
+    cursor: grab;
+    background: var(--surface-sunk);
+    border: 2px solid var(--border-strong);
+    border-radius: var(--radius-xs);
+  }
+
+  .ed-handle:active {
+    cursor: grabbing;
+  }
+
+  .ed-handle img {
+    width: 22px;
+    height: 22px;
+    object-fit: contain;
+  }
+
+  .ed-body {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .ed-type {
+    margin-bottom: 7px;
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    color: var(--ink-muted);
+  }
+
+  .ed-tools {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    flex-shrink: 0;
+  }
+
+  .ed-tools button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    cursor: pointer;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--ink-muted);
+    background: var(--surface-card);
+    border: 2px solid var(--border-strong);
+    border-radius: var(--radius-xs);
+    transition:
+      background-color var(--duration-fast) var(--ease-out),
+      border-color var(--duration-fast) var(--ease-out),
+      color var(--duration-fast) var(--ease-out);
+  }
+
+  .ed-tools button:hover:not(:disabled) {
+    background: var(--accent-soft);
+    border-color: var(--sun-deep);
+    color: var(--ink-strong);
+  }
+
+  .ed-tools button:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+  }
+
+  .ed-tools button.del:hover:not(:disabled) {
+    background: var(--danger-bg);
+    border-color: var(--danger);
+    color: var(--danger);
+  }
+
+  .ed-droptail {
+    padding: 16px;
+    text-align: center;
+    font-family: var(--font-head);
+    font-weight: 700;
+    font-size: 14px;
+    color: var(--ink-muted);
+    background: var(--surface-sunk);
+    border: 2.5px dashed var(--border-strong);
+    border-radius: var(--radius-md);
+  }
+
+  .ed-droptail.drag-over {
+    border-color: var(--sun-deep);
+    background: var(--sun-glow);
+    color: var(--wood-dark);
+  }
+
+  /* ----------------------------------------------------------------
+     Form card (editor form container) + fields
+     Sibling of .action-card but generic for the editors; theme-aware.
+  ---------------------------------------------------------------- */
+  .form-card {
+    padding: 22px 24px;
+    background: var(--surface-card);
+    border: 3px solid var(--border-strong);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-md);
+    color: var(--ink-strong);
+  }
+
+  .form-card .field {
+    margin-bottom: 24px;
+  }
+
+  .form-card .field:last-child {
+    margin-bottom: 0;
+  }
+
+  .form-card .field > label {
+    display: block;
+    margin-bottom: 7px;
+    font-family: var(--font-head);
+    font-weight: 700;
+    font-size: 14px;
+    color: var(--ink-strong);
+  }
+
+  .form-card .field > label .req {
+    color: var(--danger);
+  }
+
+  .form-card .field .hint {
+    margin-top: 5px;
+    font-size: 12.5px;
+    color: var(--ink-muted);
+  }
+
+  /* ----------------------------------------------------------------
+     Filter bar + segmented control
+     Bar = theme-aware sticker surface; .seg track theme-aware, active
+     thumb = scenic sun/leaf fill.
+  ---------------------------------------------------------------- */
+  .filterbar {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    padding: 14px 16px;
+    background: var(--surface-card);
+    border: 3px solid var(--border-strong);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .seg {
+    display: inline-flex;
+    gap: 2px;
+    padding: 3px;
+    background: var(--surface-sunk);
+    border: 2.5px solid var(--border-strong);
+    border-radius: var(--radius-pill);
+  }
+
+  .seg button {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
+    padding: 6px 14px;
+    cursor: pointer;
+    font-family: var(--font-head);
+    font-weight: 700;
+    font-size: 13px;
+    color: var(--ink-muted);
+    background: none;
+    border: none;
+    border-radius: var(--radius-pill);
+    transition:
+      background-color var(--duration-fast) var(--ease-out),
+      color var(--duration-fast) var(--ease-out);
+  }
+
+  .seg button img {
+    height: 15px;
+    width: 15px;
+    object-fit: contain;
+  }
+
+  /* Active thumb = scenic sun (fixed daylight) */
+  .seg button.active {
+    background: var(--sun);
+    color: var(--ink-base);
+    box-shadow: 0 2px 0 var(--sun-deep);
+  }
+
+  .seg.seg-leaf button.active {
+    background: var(--leaf);
+    color: var(--cream);
+    box-shadow: 0 2px 0 var(--leaf-deep);
+  }
+
+  /* ----------------------------------------------------------------
+     Wooden toggle switch
+     Track/knob relief theme-aware; ON state = scenic leaf + sun knob.
+  ---------------------------------------------------------------- */
+  .switch {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    padding: 0;
+    cursor: pointer;
+    font-family: var(--font-head);
+    font-weight: 700;
+    font-size: 13px;
+    color: var(--ink-strong);
+    background: none;
+    border: none;
+  }
+
+  .switch .sw-track {
+    position: relative;
+    width: 46px;
+    height: 26px;
+    border-radius: var(--radius-pill);
+    background: var(--silver);
+    border: 2.5px solid var(--outline);
+    box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.18);
+    transition: background-color var(--duration-base) var(--ease-out);
+  }
+
+  .switch .sw-knob {
+    position: absolute;
+    top: 1px;
+    left: 1px;
+    width: 19px;
+    height: 19px;
+    border-radius: 50%;
+    background: var(--cream);
+    border: 2px solid var(--outline);
+    box-shadow: 0 2px 0 rgba(43, 33, 23, 0.3);
+    transition: transform var(--duration-base) var(--ease-bounce);
+  }
+
+  /* ON = scenic leaf track + sun knob (fixed daylight) */
+  .switch.is-on .sw-track {
+    background: var(--leaf-bright);
+  }
+
+  .switch.is-on .sw-knob {
+    transform: translateX(20px);
+    background: var(--sun);
+  }
+
+  .switch:focus-visible .sw-track {
+    box-shadow: 0 0 0 3px var(--sun-glow);
+  }
+}

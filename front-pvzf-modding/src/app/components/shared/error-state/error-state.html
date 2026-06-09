@@ -1,0 +1,22 @@
+<div class="state-box" role="alert">
+  <img class="state-mascot" src="/assets/pvzf/goodzombies.png" alt="" aria-hidden="true" width="148" height="148" />
+  <h3 class="state-title">
+    @if (title(); as t) {
+      {{ t }}
+    } @else {
+      {{ 'shared.ui.errorState.title' | translate }}
+    }
+  </h3>
+  <p class="state-message">
+    @if (message(); as m) {
+      {{ m }}
+    } @else {
+      {{ 'shared.ui.errorState.message' | translate }}
+    }
+  </p>
+  @if (retryable()) {
+    <button type="button" class="btn-retry" (click)="retry.emit()">
+      <span aria-hidden="true">↻</span> {{ 'common.retry' | translate }}
+    </button>
+  }
+</div>

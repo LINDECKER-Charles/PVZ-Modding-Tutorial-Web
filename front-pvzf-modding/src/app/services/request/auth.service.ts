@@ -8,7 +8,7 @@ import { catchError, map, switchMap, tap } from 'rxjs/operators';
 
 import { environment } from '../../../environments/environment';
 import type { NotificationSignalRService } from '../user/notification-signalr.service';
-import { isAdminRole, isModderRole, isSuperAdmin, Roles } from '../../models/user/roles';
+import { isAdminRole, isModdeurRole, isModeratorRole, isSuperAdmin, Roles } from '../../models/user/roles';
 import { LanguageService } from '../core/language';
 import { API } from './api-endpoints';
 
@@ -58,7 +58,9 @@ export class AuthService {
   public readonly statusSignal = computed(() => this.statusState());
   public readonly isLoggedSignal = computed(() => this.statusState() === 'authenticated');
   public readonly isAdminSignal = computed(() => isAdminRole(this.userState()?.role));
-  public readonly isModderSignal = computed(() => isModderRole(this.userState()?.role));
+  public readonly isModdeurSignal = computed(() => isModdeurRole(this.userState()?.role));
+  /** Modération (masquage, gel, signalements) : rang ≥ MODERATEUR. */
+  public readonly isModeratorSignal = computed(() => isModeratorRole(this.userState()?.role));
   public readonly isSuperAdminSignal = computed(() => isSuperAdmin(this.userState()?.role));
   /** Compte gelé : rôle BANNED. Désactive les actions d'écriture côté front. */
   public readonly isFrozenSignal = computed(() => this.userState()?.role === Roles.Banned);
@@ -72,7 +74,8 @@ export class AuthService {
   public readonly user$ = toObservable(this.userSignal, { injector: this.injector });
   public readonly isLogged$ = toObservable(this.isLoggedSignal, { injector: this.injector });
   public readonly isAdmin$ = toObservable(this.isAdminSignal, { injector: this.injector });
-  public readonly isModder$ = toObservable(this.isModderSignal, { injector: this.injector });
+  public readonly isModdeur$ = toObservable(this.isModdeurSignal, { injector: this.injector });
+  public readonly isModerator$ = toObservable(this.isModeratorSignal, { injector: this.injector });
   public readonly isSuperAdmin$ = toObservable(this.isSuperAdminSignal, { injector: this.injector });
 
   constructor(
@@ -176,8 +179,12 @@ export class AuthService {
     return this.isAdminSignal();
   }
 
-  public isModder(): boolean {
-    return this.isModderSignal();
+  public isModdeur(): boolean {
+    return this.isModdeurSignal();
+  }
+
+  public isModerator(): boolean {
+    return this.isModeratorSignal();
   }
 
   public isSuperAdmin(): boolean {

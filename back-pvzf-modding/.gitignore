@@ -2,7 +2,7 @@ bin/
 obj/
 .idea/
 uploads/
-logs/
+/logs/
 appsettings.json
 appsettings.Test.json
 appsettings.Production.json
