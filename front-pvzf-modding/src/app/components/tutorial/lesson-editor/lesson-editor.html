@@ -1,9 +1,17 @@
+<app-page-head
+  [kicker]="'tutorial.lessonEditor.heroKicker' | translate"
+  [heading]="heroTitleKey() | translate:{ title: liveTitle().trim() }">
+  <div actions class="editor-hero-actions">
+    <span class="status-badge" [class.is-published]="isPublished()">
+      {{ (isPublished() ? 'tutorial.lessonEditor.statusBadgePublished' : 'tutorial.lessonEditor.statusBadgeDraft') | translate }}
+    </span>
+  </div>
+</app-page-head>
+
 <section class="editor">
   <nav class="editor-breadcrumb">
     <a [routerLink]="'/tutorial' | locLink">{{ 'tutorial.lessonEditor.backToCurriculum' | translate }}</a>
   </nav>
-
-  <h1 class="editor-title">{{ (isEdit() ? 'tutorial.lessonEditor.titleEdit' : 'tutorial.lessonEditor.titleNew') | translate }}</h1>
 
   @if (isEdit() && lessonId() !== null) {
     <div class="editor-tools">
@@ -95,20 +103,49 @@
                   [placeholder]="'tutorial.lessonEditor.summaryPlaceholder' | translate"></textarea>
       </label>
 
-      <label class="field">
-        <span>{{ 'tutorial.lessonEditor.fieldDifficulty' | translate }}</span>
-        <select formControlName="difficulty">
-          @for (opt of difficultyOptions; track opt.value) {
-            <option [value]="opt.value">{{ opt.labelKey | translate }}</option>
+      <div class="field">
+        <span class="field-label">{{ 'tutorial.lessonEditor.fieldDifficulty' | translate }}</span>
+        <div class="difficulty-picker">
+          <app-sun-picker
+            [value]="difficultyValue()"
+            [max]="3"
+            (valueChange)="onDifficultyPick($event)"></app-sun-picker>
+          @if (difficultyValue() > 0) {
+            <button type="button" class="btn btn-ghost btn-sm difficulty-clear" (click)="clearDifficulty()">
+              {{ 'tutorial.lessonEditor.difficultyNone' | translate }}
+            </button>
           }
-        </select>
-      </label>
+        </div>
+      </div>
+
+      <app-fusion-sep></app-fusion-sep>
 
       <!-- ============ Studio : blocs de contenu ============ -->
       <div class="studio">
-        <div class="studio-bar">
+        <!-- Barre d'actions sticky (#29) : titre studio + statut segmenté + outils. -->
+        <div class="studio-bar is-sticky">
           <span class="studio-label">{{ 'tutorial.lessonEditor.studioTitle' | translate }}</span>
+
+          @if (isEdit()) {
+            <div class="status-seg" role="group" [attr.aria-label]="'tutorial.lessonEditor.fieldStatus' | translate">
+              <button type="button" [class.active]="currentStatus() === 'draft'"
+                      [attr.aria-pressed]="currentStatus() === 'draft'" (click)="setStatus('draft')">
+                {{ 'tutorial.lessonEditor.statusDraft' | translate }}
+              </button>
+              <button type="button" [class.active]="currentStatus() === 'published'"
+                      [attr.aria-pressed]="currentStatus() === 'published'" (click)="setStatus('published')">
+                {{ 'tutorial.lessonEditor.statusPublished' | translate }}
+              </button>
+            </div>
+          }
+
           <div class="studio-bar-actions">
+            @if (isEdit() && editSlug) {
+              <a class="btn btn-ghost btn-sm studio-live-preview"
+                 [routerLink]="('/tutorial/lecon/' + editSlug) | locLink">
+                {{ 'tutorial.lessonEditor.livePreview' | translate }}
+              </a>
+            }
             <button type="button" class="btn btn-ghost studio-palette-toggle"
                     [attr.aria-expanded]="paletteDrawerOpen()" (click)="togglePaletteDrawer()">
               {{ 'tutorial.lessonEditor.openPalette' | translate }}
@@ -144,7 +181,7 @@
                   <span class="palette-chevron" aria-hidden="true">{{ isFamilyOpen(group.family) ? '▾' : '▸' }}</span>
                 </button>
                 @if (isFamilyOpen(group.family)) {
-                  <div class="palette-grid" cdkDropList [cdkDropListConnectedTo]="[canvasList]"
+                  <div class="palette-grid" cdkDropList [cdkDropListConnectedTo]="[canvasList, tailList]"
                        [cdkDropListSortingDisabled]="true">
                     @for (item of group.items; track item.id) {
                       <button type="button" class="palette-item" cdkDrag [cdkDragData]="item"
@@ -171,7 +208,10 @@
           <!-- ===== Canvas : liste des blocs ===== -->
           <div class="studio-canvas">
             @if (!hasBlocks()) {
-              <p class="studio-empty">{{ 'tutorial.lessonEditor.noBlocks' | translate }}</p>
+              <app-empty-state
+                mascot="idle"
+                [title]="'tutorial.lessonEditor.emptyCanvasTitle' | translate"
+                [message]="'tutorial.lessonEditor.emptyCanvasMessage' | translate"></app-empty-state>
             }
 
             <div class="block-list" cdkDropList #canvasList="cdkDropList"
@@ -371,6 +411,13 @@
             </article>
           }
             </div>
+
+            <!-- Drop-zone de fin explicite (#29) : découvrabilité + ajout en queue. -->
+            <div class="ed-droptail" cdkDropList #tailList="cdkDropList"
+                 [cdkDropListSortingDisabled]="true"
+                 (cdkDropListDropped)="onTailDrop($event)">
+              <span aria-hidden="true">＋</span> {{ 'tutorial.lessonEditor.dropTail' | translate }}
+            </div>
           </div>
         </div>
       </div>
@@ -396,7 +443,7 @@
         </label>
       }
 
-      <div class="editor-actions">
+      <div class="editor-actions is-sticky-bottom">
         <button class="btn btn-primary" type="submit" [disabled]="submitting()">
           {{ (isEdit() ? 'common.save' : 'tutorial.lessonEditor.create') | translate }}
         </button>

@@ -1,289 +1,339 @@
 <section class="curriculum">
-  <header class="curriculum-head">
-    <div>
-      <h1 class="curriculum-title">{{ 'tutorial.curriculum.title' | translate }}</h1>
-      <p class="curriculum-sub">{{ 'tutorial.curriculum.subtitle' | translate }}</p>
-    </div>
-
-    <div class="curriculum-head-actions">
+  <app-page-head
+    [kicker]="'tutorial.curriculum.kicker' | translate"
+    [heading]="'tutorial.curriculum.title' | translate"
+    [lead]="'tutorial.curriculum.subtitle' | translate"
+  >
+    <div class="curriculum-head-actions" actions>
       <a class="btn btn-ghost" [routerLink]="'/tutorial/blocks' | locLink">{{ 'tutorial.curriculum.blockLibrary' | translate }}</a>
       @if (isModder()) {
         <a class="btn btn-ghost" [routerLink]="'/tutorial/import' | locLink">{{ 'tutorial.transfer.import' | translate }}</a>
         <a class="btn btn-primary" [routerLink]="'/tutorial/module/new' | locLink">{{ 'tutorial.curriculum.newModule' | translate }}</a>
       }
     </div>
-  </header>
+  </app-page-head>
 
-  @if (!loading() && !hasError() && !isEmpty()) {
-    <!-- Carte héros de progression Argent -> Or -->
-    <div class="prog-hero" [class.prog-hero-complete]="allComplete()">
-      <div class="prog-hero-main">
-        <div class="prog-summary">
-          <span class="prog-percent">{{ percentDone() }}%</span>
-          <span class="prog-counter">
-            {{ 'tutorial.progress.doneOfTotal' | translate:{ done: doneCount(), total: totalPublished() } }}
-          </span>
-        </div>
+  <div class="curriculum-body">
+    @if (!loading() && !hasError() && !isEmpty()) {
+      <!-- Carte héros de progression Argent -> Or -->
+      <div class="prog-hero" [class.prog-hero-complete]="allComplete()">
+        <div class="prog-hero-main">
+          <div class="prog-summary">
+            <span class="prog-percent">{{ percentDone() }}%</span>
+            <span class="prog-counter">
+              {{ 'tutorial.progress.doneOfTotal' | translate:{ done: doneCount(), total: totalPublished() } }}
+            </span>
+          </div>
 
-        <div
-          class="prog-bar"
-          role="progressbar"
-          [attr.aria-valuenow]="percentDone()"
-          aria-valuemin="0"
-          aria-valuemax="100"
-          [attr.aria-label]="'tutorial.progress.barLabel' | translate"
-        >
-          <span class="prog-bar-fill" [style.width.%]="percentDone()"></span>
-        </div>
+          <app-prog-bar [value]="percentDone()" [label]="'tutorial.progress.barLabel' | translate"></app-prog-bar>
 
-        <!-- Stepper Setup -> Build -> Ship (Argent jusqu'à complétion en Or) -->
-        <ol class="prog-stepper" [attr.aria-label]="'tutorial.progress.stepperLabel' | translate">
-          @for (stage of stages(); track stage.key; let last = $last) {
-            <li class="prog-stage" [class.is-reached]="stage.reached" [class.is-gold]="allComplete()">
-              <span class="prog-stage-dot" aria-hidden="true">
-                @if (stage.reached) {
-                  <img src="/assets/pvzf/check.png" alt="" width="16" height="16" />
-                }
-              </span>
-              <span class="prog-stage-label">{{ ('tutorial.progress.stage.' + stage.key) | translate }}</span>
-              @if (!last) { <span class="prog-stage-link" aria-hidden="true"></span> }
-            </li>
-          }
-        </ol>
-      </div>
-
-      @if (allComplete()) {
-        <p class="prog-complete-note">
-          <img src="/assets/pvzf/gold-badge.png" alt="" width="28" height="28" />
-          {{ 'tutorial.progress.allComplete' | translate }}
-        </p>
-      } @else if (!isLogged()) {
-        <p class="prog-anon-note">
-          <a [routerLink]="'/login' | locLink">{{ 'tutorial.progress.signInToTrack' | translate }}</a>
-        </p>
-      }
-    </div>
-
-    <!-- Carte reprise -->
-    @if (isLogged() && resumeLesson(); as resume) {
-      <div class="resume-card">
-        <div class="resume-text">
-          <span class="resume-kicker">
-            <img src="/assets/pvzf/plant.png" alt="" aria-hidden="true" width="16" height="16" />
-            {{ 'tutorial.progress.resumeKicker' | translate }}
-          </span>
-          <span class="resume-title">{{ resume.title }}</span>
-        </div>
-        <div class="resume-actions">
-          <a class="btn btn-primary" [routerLink]="(['/tutorial/lecon', resume.slug]) | locLink">
-            {{ 'tutorial.progress.resumeCta' | translate }}
-          </a>
-          <a class="btn btn-ghost resume-skip" [routerLink]="(['/tutorial/lecon', resume.slug]) | locLink">
-            {{ 'tutorial.progress.skip' | translate }}
-          </a>
-        </div>
-      </div>
-    }
-  }
-
-  <div class="curriculum-toolbar">
-    <label class="field">
-      <span>{{ 'tutorial.curriculum.languageLabel' | translate }}</span>
-      <select (change)="onLanguageChange($event)">
-        <option [value]="ALL_LANGUAGES" [selected]="languageFilter() === ALL_LANGUAGES">
-          {{ 'tutorial.curriculum.allLanguages' | translate }}
-        </option>
-        @for (lang of languageOptions(); track lang.code) {
-          <option [value]="lang.code" [selected]="languageFilter() === lang.code" lang="{{ lang.code }}">
-            {{ lang.nativeName }}
-          </option>
-        }
-      </select>
-    </label>
-
-    @if (isModder()) {
-      <pvz-checkbox
-        class="curriculum-drafts-check"
-        [checked]="includeDrafts()"
-        (checkedChange)="toggleDrafts($event)"
-        [label]="'tutorial.curriculum.showDrafts' | translate"
-      ></pvz-checkbox>
-
-      <button type="button" class="btn btn-ghost reorder-toggle" (click)="toggleReorder()">
-        {{ (reorderMode() ? 'tutorial.curriculum.reorderDone' : 'tutorial.curriculum.reorderStart') | translate }}
-      </button>
-    }
-  </div>
-
-  @if (loading()) {
-    <p class="curriculum-state">{{ 'tutorial.curriculum.loading' | translate }}</p>
-  } @else if (hasError()) {
-    <p class="curriculum-state curriculum-error">{{ 'tutorial.curriculum.error' | translate }}</p>
-  } @else if (isEmpty()) {
-    <p class="curriculum-state">{{ 'tutorial.curriculum.empty' | translate }}</p>
-  } @else {
-    <div class="curriculum-layout">
-      <!-- Sommaire latéral repliable (<1024px) -->
-      <aside class="curriculum-toc">
-        <button
-          type="button"
-          class="toc-toggle"
-          [attr.aria-expanded]="tocOpen()"
-          aria-controls="curriculum-toc-list"
-          (click)="toggleToc()"
-        >
-          {{ 'tutorial.progress.tocTitle' | translate }}
-          <span class="toc-chevron" aria-hidden="true">{{ tocOpen() ? '▾' : '▸' }}</span>
-        </button>
-        <nav id="curriculum-toc-list" class="toc-nav" [class.is-open]="tocOpen()" [attr.aria-label]="'tutorial.progress.tocTitle' | translate">
-          <ol class="toc-list">
-            @for (module of modules(); track module.slug; let i = $index) {
-              <li class="toc-module">
-                <span class="toc-module-name">
-                  {{ i + 1 }}. {{ module.title }}
-                  @if (moduleProgress(module).total > 0) {
-                    <span class="toc-module-count">{{ moduleProgress(module).done }}/{{ moduleProgress(module).total }}</span>
+          <!-- Stepper Setup -> Build -> Ship (Argent jusqu'à complétion en Or) -->
+          <ol class="prog-stepper" [attr.aria-label]="'tutorial.progress.stepperLabel' | translate">
+            @for (stage of stages(); track stage.key; let last = $last) {
+              <li class="prog-stage" [class.is-reached]="stage.reached" [class.is-gold]="allComplete()">
+                <span class="prog-stage-dot" aria-hidden="true">
+                  @if (stage.reached) {
+                    <img src="/assets/pvzf/check.png" alt="" width="16" height="16" />
                   }
                 </span>
-                @if (module.lessons.length > 0) {
-                  <ol class="toc-lessons">
-                    @for (lesson of module.lessons; track lesson.slug) {
-                      <li>
-                        <a [routerLink]="(['/tutorial/lecon', lesson.slug]) | locLink" class="toc-lesson-link toc-state-{{ lessonState(lesson) }}">
-                          {{ lesson.title }}
-                        </a>
-                      </li>
-                    }
-                  </ol>
-                }
+                <span class="prog-stage-label">{{ ('tutorial.progress.stage.' + stage.key) | translate }}</span>
+                @if (!last) { <span class="prog-stage-link" aria-hidden="true"></span> }
               </li>
             }
           </ol>
-        </nav>
-      </aside>
+        </div>
 
-      <ol class="module-list" cdkDropList (cdkDropListDropped)="dropModule($event)">
-        @for (module of modules(); track module.slug; let i = $index) {
-          <li class="module-card" cdkDrag [cdkDragDisabled]="!reorderMode()">
-            <div class="module-head">
-              <div class="module-heading">
-                @if (reorderMode()) {
-                  <button type="button" class="drag-handle" cdkDragHandle [attr.aria-label]="'tutorial.curriculum.moveModule' | translate">⠿</button>
+        @if (allComplete()) {
+          <p class="prog-complete-note">
+            <img src="/assets/pvzf/gold-badge.png" alt="" width="28" height="28" />
+            {{ 'tutorial.progress.allComplete' | translate }}
+          </p>
+        } @else if (!isLogged()) {
+          <p class="prog-anon-note">
+            <a [routerLink]="'/login' | locLink">{{ 'tutorial.progress.signInToTrack' | translate }}</a>
+          </p>
+        }
+      </div>
+
+      <!-- Carte reprise enrichie -->
+      @if (isLogged() && resumeLesson(); as resume) {
+        <div class="resume-card">
+          <div class="resume-text">
+            <span class="resume-kicker">
+              <img src="/assets/pvzf/plant.png" alt="" aria-hidden="true" width="16" height="16" />
+              {{ 'tutorial.progress.resumeKicker' | translate }}
+            </span>
+            <span class="resume-title">{{ resume.title }}</span>
+            @if (resumeMeta(); as meta) {
+              <span class="resume-meta">
+                <span class="resume-meta-item">
+                  {{ 'tutorial.curriculum.resumePosition' | translate:{ module: meta.moduleIndex, lesson: meta.lessonIndex } }}
+                </span>
+                @if (meta.readingMinutes) {
+                  <span class="resume-meta-sep" aria-hidden="true">·</span>
+                  <span class="resume-meta-item">{{ 'tutorial.lesson.readingMinutes' | translate:{ count: meta.readingMinutes } }}</span>
                 }
-                <span class="module-index">{{ i + 1 }}</span>
-                <div>
-                  <h2 class="module-name">
-                    {{ module.title }}
-                    @if (module.status !== 'published') {
-                      <span class="badge badge-draft">{{ (module.status === 'draft' ? 'tutorial.curriculum.statusDraft' : 'tutorial.curriculum.statusArchived') | translate }}</span>
+                @if (meta.difficulty; as diff) {
+                  <span class="resume-meta-sep" aria-hidden="true">·</span>
+                  <app-sun-rating class="resume-meta-suns" [value]="diff" [max]="3"></app-sun-rating>
+                }
+              </span>
+            }
+          </div>
+          <div class="resume-actions">
+            <a class="btn btn-primary" [routerLink]="(['/tutorial/lecon', resume.slug]) | locLink">
+              {{ 'tutorial.progress.resumeCta' | translate }}
+            </a>
+            <a class="btn btn-ghost resume-skip" [routerLink]="(['/tutorial/lecon', resume.slug]) | locLink">
+              {{ 'tutorial.progress.skip' | translate }}
+            </a>
+          </div>
+        </div>
+      }
+    }
+
+    <div class="curriculum-toolbar">
+      <label class="field">
+        <span>{{ 'tutorial.curriculum.languageLabel' | translate }}</span>
+        <select (change)="onLanguageChange($event)">
+          <option [value]="ALL_LANGUAGES" [selected]="languageFilter() === ALL_LANGUAGES">
+            {{ 'tutorial.curriculum.allLanguages' | translate }}
+          </option>
+          @for (lang of languageOptions(); track lang.code) {
+            <option [value]="lang.code" [selected]="languageFilter() === lang.code" lang="{{ lang.code }}">
+              {{ lang.nativeName }}
+            </option>
+          }
+        </select>
+      </label>
+
+      @if (isModder()) {
+        <pvz-checkbox
+          class="curriculum-drafts-check"
+          [checked]="includeDrafts()"
+          (checkedChange)="toggleDrafts($event)"
+          [label]="'tutorial.curriculum.showDrafts' | translate"
+        ></pvz-checkbox>
+
+        <button type="button" class="btn btn-ghost reorder-toggle" (click)="toggleReorder()">
+          {{ (reorderMode() ? 'tutorial.curriculum.reorderDone' : 'tutorial.curriculum.reorderStart') | translate }}
+        </button>
+      }
+    </div>
+
+    @if (loading()) {
+      <!-- Squelette de chargement -->
+      <div class="curriculum-layout" aria-busy="true">
+        <aside class="curriculum-toc curriculum-toc-skeleton" aria-hidden="true">
+          <div class="toc-nav">
+            <app-skeleton-lines [lines]="8"></app-skeleton-lines>
+          </div>
+        </aside>
+        <div class="curriculum-skeleton-main">
+          @for (card of [1, 2, 3]; track card) {
+            <app-skeleton-card></app-skeleton-card>
+          }
+        </div>
+      </div>
+    } @else if (hasError()) {
+      <!-- État erreur mascotté + retry -->
+      <app-empty-state
+        mascot="thinking"
+        [title]="'tutorial.curriculum.errorTitle' | translate"
+        [message]="'tutorial.curriculum.error' | translate"
+      >
+        <button type="button" class="btn btn-primary" (click)="load()">{{ 'common.retry' | translate }}</button>
+      </app-empty-state>
+    } @else if (isEmpty()) {
+      <!-- État vide global mascotté -->
+      <app-empty-state
+        mascot="idle"
+        [title]="'tutorial.curriculum.emptyTitle' | translate"
+        [message]="'tutorial.curriculum.empty' | translate"
+      >
+        @if (isModder()) {
+          <a class="btn btn-primary" [routerLink]="'/tutorial/module/new' | locLink">{{ 'tutorial.curriculum.newModule' | translate }}</a>
+        }
+      </app-empty-state>
+    } @else {
+      <div class="curriculum-layout">
+        <!-- Sommaire latéral repliable (<1024px) -->
+        <aside class="curriculum-toc">
+          <button
+            type="button"
+            class="toc-toggle"
+            [attr.aria-expanded]="tocOpen()"
+            aria-controls="curriculum-toc-list"
+            (click)="toggleToc()"
+          >
+            {{ 'tutorial.progress.tocTitle' | translate }}
+            <span class="toc-chevron" aria-hidden="true">{{ tocOpen() ? '▾' : '▸' }}</span>
+          </button>
+          <nav id="curriculum-toc-list" class="toc-nav" [class.is-open]="tocOpen()" [attr.aria-label]="'tutorial.progress.tocTitle' | translate">
+            <ol class="toc-list">
+              @for (module of modules(); track module.slug; let i = $index) {
+                <li class="toc-module">
+                  <span class="toc-module-name">
+                    {{ i + 1 }}. {{ module.title }}
+                    @if (moduleProgress(module).total > 0) {
+                      <span class="toc-module-count">{{ moduleProgress(module).done }}/{{ moduleProgress(module).total }}</span>
                     }
-                  </h2>
-                  @if (module.summary) {
-                    <p class="module-summary">{{ module.summary }}</p>
+                  </span>
+                  @if (module.lessons.length > 0) {
+                    <ol class="toc-lessons">
+                      @for (lesson of module.lessons; track lesson.slug) {
+                        <li>
+                          <a [routerLink]="(['/tutorial/lecon', lesson.slug]) | locLink" class="toc-lesson-link toc-state-{{ lessonState(lesson) }}">
+                            {{ lesson.title }}
+                          </a>
+                        </li>
+                      }
+                    </ol>
                   }
-                  @if (isModder() && (module.translations?.length ?? 0) > 0) {
-                    <app-translation-switcher
-                      contentType="module"
-                      [contentLanguage]="module.language"
-                      [contentSlug]="module.slug"
-                      [translations]="module.translations ?? []"
-                    ></app-translation-switcher>
+                </li>
+              }
+            </ol>
+          </nav>
+        </aside>
+
+        <ol class="module-list" cdkDropList (cdkDropListDropped)="dropModule($event)">
+          @for (module of modules(); track module.slug; let i = $index) {
+            <li class="module-card" [class.module-card-done]="moduleProgress(module).complete" cdkDrag [cdkDragDisabled]="!reorderMode()">
+              <div class="module-head">
+                <div class="module-heading">
+                  @if (reorderMode()) {
+                    <button type="button" class="drag-handle" cdkDragHandle [attr.aria-label]="'tutorial.curriculum.moveModule' | translate">⠿</button>
+                  }
+                  <span class="module-index">{{ i + 1 }}</span>
+                  <div>
+                    <h2 class="module-name">
+                      {{ module.title }}
+                      @if (module.status !== 'published') {
+                        <span class="badge badge-draft">{{ (module.status === 'draft' ? 'tutorial.curriculum.statusDraft' : 'tutorial.curriculum.statusArchived') | translate }}</span>
+                      }
+                    </h2>
+                    @if (module.summary) {
+                      <p class="module-summary">{{ module.summary }}</p>
+                    }
+                    @if (translationLabels(module).length > 0) {
+                      <ul class="module-langs" [attr.aria-label]="'tutorial.curriculum.availableLanguages' | translate">
+                        @for (label of translationLabels(module); track label) {
+                          <li class="module-lang">{{ label }}</li>
+                        }
+                      </ul>
+                    }
+                    @if (isModder() && (module.translations?.length ?? 0) > 0) {
+                      <app-translation-switcher
+                        contentType="module"
+                        [contentLanguage]="module.language"
+                        [contentSlug]="module.slug"
+                        [translations]="module.translations ?? []"
+                      ></app-translation-switcher>
+                    }
+                  </div>
+                </div>
+
+                <div class="module-side">
+                  @if (moduleProgress(module).total > 0) {
+                    @if (moduleProgress(module).complete) {
+                      <span class="module-badge module-badge-fused" [attr.title]="'tutorial.progress.moduleComplete' | translate">
+                        <img src="/assets/pvzf/gold-badge.png" alt="" width="22" height="22" />
+                        <span class="module-badge-fused-text">{{ 'tutorial.curriculum.fused' | translate }}</span>
+                        <span class="module-badge-count">{{ moduleProgress(module).done }}/{{ moduleProgress(module).total }}</span>
+                      </span>
+                    } @else {
+                      <span class="module-badge">
+                        {{ moduleProgress(module).done }}/{{ moduleProgress(module).total }}
+                      </span>
+                    }
+                  }
+
+                  @if (isModder()) {
+                    <div class="module-actions">
+                      <a
+                        class="icon-btn"
+                        [routerLink]="(['/tutorial/module', module.slug, 'edit']) | locLink"
+                        [attr.title]="'tutorial.curriculum.edit' | translate"
+                        [attr.aria-label]="'tutorial.curriculum.edit' | translate"
+                      >✎</a>
+                      <a
+                        class="icon-btn icon-btn-add"
+                        [routerLink]="(['/tutorial/module', module.id, 'lecon', 'new']) | locLink"
+                        [attr.title]="'tutorial.curriculum.newLesson' | translate"
+                        [attr.aria-label]="'tutorial.curriculum.newLesson' | translate"
+                      >＋</a>
+                    </div>
                   }
                 </div>
               </div>
 
-              <div class="module-side">
-                @if (moduleProgress(module).total > 0) {
-                  @if (moduleProgress(module).complete) {
-                    <span class="module-badge module-badge-done" [attr.title]="'tutorial.progress.moduleComplete' | translate">
-                      <img src="/assets/pvzf/gold-badge.png" alt="" width="22" height="22" />
-                      <span>{{ moduleProgress(module).done }}/{{ moduleProgress(module).total }}</span>
-                    </span>
-                  } @else {
-                    <span class="module-badge">
-                      {{ moduleProgress(module).done }}/{{ moduleProgress(module).total }}
-                    </span>
-                  }
-                }
-
-                @if (isModder()) {
-                  <div class="module-actions">
-                    <a class="btn btn-ghost" [routerLink]="(['/tutorial/module', module.slug, 'edit']) | locLink">{{ 'tutorial.curriculum.edit' | translate }}</a>
-                    <a class="btn btn-ghost" [routerLink]="(['/tutorial/module', module.id, 'lecon', 'new']) | locLink">{{ 'tutorial.curriculum.newLesson' | translate }}</a>
-                  </div>
-                }
-              </div>
-            </div>
-
-            @if (module.lessons.length > 0) {
-              <ol class="lesson-list" cdkDropList (cdkDropListDropped)="dropLesson($event, module.id)">
-                @for (lesson of module.lessons; track lesson.slug; let j = $index) {
-                  <li class="lesson-row lesson-state-{{ lessonState(lesson) }}" cdkDrag [cdkDragDisabled]="!reorderMode()">
-                    @if (reorderMode()) {
-                      <button type="button" class="drag-handle" cdkDragHandle [attr.aria-label]="'tutorial.curriculum.moveLesson' | translate">⠿</button>
-                    }
-
-                    <span class="lesson-state-icon" aria-hidden="true">
-                      @switch (lessonState(lesson)) {
-                        @case ('done') { <img src="/assets/pvzf/check.png" alt="" width="18" height="18" /> }
-                        @case ('current') { <img class="lesson-current-mark" src="/assets/pvzf/plant.png" alt="" aria-hidden="true" width="16" height="16" /> }
-                        @case ('locked') { <img src="/assets/pvzf/silver-lock.png" alt="" width="16" height="16" /> }
-                        @default { <span class="lesson-dot"></span> }
+              @if (module.lessons.length > 0) {
+                <ol class="lesson-list" cdkDropList (cdkDropListDropped)="dropLesson($event, module.id)">
+                  @for (lesson of module.lessons; track lesson.slug; let j = $index) {
+                    <li class="lesson-row lesson-state-{{ lessonState(lesson) }}" cdkDrag [cdkDragDisabled]="!reorderMode()">
+                      @if (reorderMode()) {
+                        <button type="button" class="drag-handle" cdkDragHandle [attr.aria-label]="'tutorial.curriculum.moveLesson' | translate">⠿</button>
                       }
-                    </span>
 
-                    @if (lessonState(lesson) === 'locked') {
-                      <span class="lesson-link lesson-link-locked" [attr.aria-disabled]="true">
-                        <span class="lesson-num">{{ i + 1 }}.{{ j + 1 }}</span>
-                        <span class="lesson-title">{{ lesson.title }}</span>
-                        <span class="sr-only">{{ 'tutorial.progress.stateLocked' | translate }}</span>
-                      </span>
-                    } @else {
-                      <a class="lesson-link" [routerLink]="(['/tutorial/lecon', lesson.slug]) | locLink">
-                        <span class="lesson-num">{{ i + 1 }}.{{ j + 1 }}</span>
-                        <span class="lesson-title">{{ lesson.title }}</span>
-                        @if (lessonState(lesson) === 'done') {
-                          <span class="sr-only">{{ 'tutorial.progress.stateDone' | translate }}</span>
-                        } @else if (lessonState(lesson) === 'current') {
-                          <span class="sr-only">{{ 'tutorial.progress.stateCurrent' | translate }}</span>
+                      <span class="lesson-state-icon" aria-hidden="true">
+                        @switch (lessonState(lesson)) {
+                          @case ('done') { <img src="/assets/pvzf/check.png" alt="" width="18" height="18" /> }
+                          @case ('current') { <img class="lesson-current-mark" src="/assets/pvzf/plant.png" alt="" aria-hidden="true" width="16" height="16" /> }
+                          @case ('locked') { <img src="/assets/pvzf/silver-lock.png" alt="" width="16" height="16" /> }
+                          @default { <span class="lesson-dot"></span> }
                         }
-                      </a>
-                    }
+                      </span>
 
-                    <span class="lesson-meta">
-                      @if (lesson.status !== 'published') {
-                        <span class="badge badge-draft">{{ 'tutorial.curriculum.statusDraft' | translate }}</span>
-                      }
-                      @if (difficultyOf(lesson); as diff) {
-                        <span
-                          class="lesson-difficulty"
-                          [attr.aria-label]="'tutorial.reading.difficultyLabel' | translate:{ value: diff, max: 3 }"
-                        >
-                          @for (step of difficultyScale; track step) {
-                            <img
-                              class="difficulty-sun"
-                              [class.is-off]="step > diff"
-                              src="/assets/pvzf/sun.png"
-                              alt=""
-                              width="13"
-                              height="13"
-                            />
-                          }
+                      @if (lessonState(lesson) === 'locked') {
+                        <span class="lesson-link lesson-link-locked" [attr.aria-disabled]="true">
+                          <span class="lesson-num">{{ i + 1 }}.{{ j + 1 }}</span>
+                          <span class="lesson-title">{{ lesson.title }}</span>
+                          <span class="sr-only">{{ 'tutorial.progress.stateLocked' | translate }}</span>
                         </span>
+                      } @else {
+                        <a class="lesson-link" [routerLink]="(['/tutorial/lecon', lesson.slug]) | locLink">
+                          <span class="lesson-num">{{ i + 1 }}.{{ j + 1 }}</span>
+                          <span class="lesson-title">{{ lesson.title }}</span>
+                          @if (lessonState(lesson) === 'done') {
+                            <span class="sr-only">{{ 'tutorial.progress.stateDone' | translate }}</span>
+                          } @else if (lessonState(lesson) === 'current') {
+                            <span class="sr-only">{{ 'tutorial.progress.stateCurrent' | translate }}</span>
+                          }
+                        </a>
                       }
-                      @if (lesson.readingMinutes) {
-                        <span class="lesson-time">{{ 'tutorial.curriculum.readingMinutes' | translate:{ count: lesson.readingMinutes } }}</span>
-                      }
-                    </span>
-                  </li>
-                }
-              </ol>
-            } @else {
-              <p class="lesson-empty">{{ 'tutorial.curriculum.noLessons' | translate }}</p>
-            }
-          </li>
-        }
-      </ol>
-    </div>
-  }
+
+                      <span class="lesson-meta">
+                        @if (lesson.status !== 'published') {
+                          <span class="badge badge-draft">{{ 'tutorial.curriculum.statusDraft' | translate }}</span>
+                        }
+                        @if (lessonState(lesson) === 'done') {
+                          <span class="lesson-fused" [attr.title]="'tutorial.progress.stateDone' | translate">☯ {{ 'tutorial.curriculum.fused' | translate }}</span>
+                        }
+                        @if (difficultyOf(lesson); as diff) {
+                          <app-sun-rating class="lesson-cost" [value]="diff" [max]="3"></app-sun-rating>
+                        }
+                        @if (lesson.readingMinutes) {
+                          <span class="lesson-time">{{ 'tutorial.curriculum.readingMinutes' | translate:{ count: lesson.readingMinutes } }}</span>
+                        }
+                      </span>
+                    </li>
+                  }
+                </ol>
+              } @else {
+                <p class="lesson-empty">{{ 'tutorial.curriculum.noLessons' | translate }}</p>
+              }
+
+              <!-- Ligne inline « + Add a mini-course » (MODDER) -->
+              @if (isModder()) {
+                <a class="lesson-add" [routerLink]="(['/tutorial/module', module.id, 'lecon', 'new']) | locLink">
+                  <span class="lesson-add-ic" aria-hidden="true">＋</span>
+                  <span class="lesson-add-text">{{ 'tutorial.curriculum.addMiniCourse' | translate }}</span>
+                </a>
+              }
+            </li>
+          }
+        </ol>
+      </div>
+    }
+  </div>
 </section>

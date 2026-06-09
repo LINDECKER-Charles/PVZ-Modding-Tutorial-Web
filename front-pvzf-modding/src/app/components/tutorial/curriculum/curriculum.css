@@ -1,4 +1,9 @@
 .curriculum {
+  display: block;
+}
+
+/* Le PageHead est plein cadre ; le corps reprend la largeur lisible. */
+.curriculum-body {
   max-width: 1100px;
   margin: 0 auto;
   padding: 2rem 1.25rem 4rem;
@@ -61,28 +66,9 @@
   font-size: 0.9rem;
 }
 
-.prog-bar {
-  position: relative;
-  height: 12px;
-  border-radius: var(--radius-pill, 999px);
-  background: var(--surface-sunk, rgba(0, 0, 0, 0.08));
-  overflow: hidden;
-}
-
-.prog-bar-fill {
+/* Barre de progression : factorisée vers app-prog-bar. */
+.prog-hero app-prog-bar {
   display: block;
-  height: 100%;
-  border-radius: inherit;
-  background: var(--accent-strong, #4a8b2c);
-  transition: width var(--duration-base, 250ms) var(--ease-out, ease);
-}
-
-.prog-hero-complete .prog-bar-fill {
-  background: var(--grad-fusion, var(--gold-fusion, #e8a317));
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .prog-bar-fill { transition: none; }
 }
 
 /* Stepper Setup -> Build -> Ship */
@@ -212,6 +198,25 @@
 .resume-title {
   font-weight: 700;
   font-size: 1.05rem;
+}
+
+.resume-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+  margin-top: 0.25rem;
+  font-size: 0.82rem;
+  color: var(--ink-muted, #6b7280);
+}
+
+.resume-meta-sep {
+  color: var(--ink-muted, #9ca3af);
+}
+
+.resume-meta-suns {
+  display: inline-flex;
+  align-items: center;
 }
 
 .resume-actions {
@@ -364,9 +369,24 @@
   white-space: nowrap;
 }
 
-.module-badge-done {
+.module-badge-fused {
   background: var(--accent-soft, rgba(253, 184, 39, 0.2));
   color: var(--gold-fusion, #b5710f);
+  border: 1px solid var(--gold-fusion, #e8a317);
+}
+
+.module-badge-fused-text {
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.module-badge-count {
+  font-variant-numeric: tabular-nums;
+  opacity: 0.8;
+}
+
+.module-card-done {
+  border-color: var(--gold-fusion, #e8a317);
 }
 
 @media (max-width: 1024px) {
@@ -382,31 +402,10 @@
   .toc-nav.is-open { display: block; }
 }
 
-.curriculum-head {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-end;
-  gap: 1rem;
-  flex-wrap: wrap;
-  margin-bottom: 1.5rem;
-}
-
 .curriculum-head-actions {
   display: flex;
   gap: 0.6rem;
   flex-wrap: wrap;
-}
-
-.curriculum-title {
-  margin: 0;
-  font-size: clamp(1.8rem, 3vw, 2.4rem);
-  font-weight: 800;
-}
-
-.curriculum-sub {
-  margin: 0.35rem 0 0;
-  color: var(--text-muted, #6b7280);
-  max-width: 60ch;
 }
 
 .curriculum-toolbar {
@@ -440,14 +439,15 @@
   font-size: 0.9rem;
 }
 
-.curriculum-state {
-  text-align: center;
-  color: var(--text-muted, #6b7280);
-  padding: 2.5rem 0;
+/* Squelette de chargement (colonne principale). */
+.curriculum-skeleton-main {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
 }
 
-.curriculum-error {
-  color: var(--danger, #dc2626);
+.curriculum-toc-skeleton .toc-nav {
+  padding: 1rem;
 }
 
 .module-list {
@@ -509,8 +509,83 @@
 
 .module-actions {
   display: flex;
-  gap: 0.5rem;
+  gap: 0.4rem;
   flex-wrap: wrap;
+}
+
+/* Boutons-icônes du module (édition / nouvelle leçon). */
+.icon-btn {
+  display: inline-grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 0.5rem;
+  border: 1px solid var(--border, #d1d5db);
+  background: var(--surface-card, #fff);
+  color: inherit;
+  text-decoration: none;
+  font-size: 1rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.icon-btn:hover {
+  background: var(--surface-sunk, rgba(0, 0, 0, 0.05));
+}
+
+.icon-btn-add {
+  color: var(--accent, #16a34a);
+  font-weight: 700;
+}
+
+/* Drapeaux/codes de langues disponibles (complément du TranslationSwitcher). */
+.module-langs {
+  list-style: none;
+  margin: 0.4rem 0 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+}
+
+.module-lang {
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 0.05rem 0.45rem;
+  border-radius: var(--radius-pill, 999px);
+  background: var(--surface-sunk, rgba(0, 0, 0, 0.05));
+  color: var(--ink-muted, #6b7280);
+  white-space: nowrap;
+}
+
+/* Ligne inline « + Add a mini-course » (MODDER). */
+.lesson-add {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin-top: 0.4rem;
+  padding: 0.5rem 0.4rem;
+  border-radius: 0.5rem;
+  border: 1px dashed var(--border, #d1d5db);
+  text-decoration: none;
+  color: var(--ink-muted, #6b7280);
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.lesson-add:hover {
+  border-color: var(--accent, #16a34a);
+  color: var(--accent, #16a34a);
+  background: var(--surface-sunk, rgba(0, 0, 0, 0.03));
+}
+
+.lesson-add-ic {
+  display: inline-grid;
+  place-items: center;
+  width: 20px;
+  flex: 0 0 auto;
+  font-size: 1.05rem;
+  line-height: 1;
 }
 
 .lesson-list {
@@ -570,21 +645,21 @@
   color: var(--text-muted, #9ca3af);
 }
 
-.lesson-difficulty {
+/* Coût en soleils : factorisé vers app-sun-rating. */
+.lesson-cost {
   display: inline-flex;
   align-items: center;
-  gap: 0.1rem;
 }
 
-.lesson-difficulty .difficulty-sun {
-  width: 13px;
-  height: 13px;
-  display: block;
-}
-
-.lesson-difficulty .difficulty-sun.is-off {
-  opacity: 0.28;
-  filter: grayscale(0.6);
+/* Badge « Fused ☯ » sur les leçons terminées. */
+.lesson-fused {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2rem;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--gold-fusion, #b5710f);
+  white-space: nowrap;
 }
 
 .lesson-empty {
