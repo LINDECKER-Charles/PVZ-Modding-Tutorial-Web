@@ -4,6 +4,8 @@ import DOMPurify from 'dompurify';
 import MarkdownIt from 'markdown-it';
 import Prism from 'prismjs';
 
+import { environment } from '../../../environments/environment';
+
 // Prism est du JS pur : importer les grammaires augmente l'objet `Prism` global
 // et fonctionne aussi côté serveur (aucune dépendance au DOM ici).
 // `prism-clike` est la base requise par csharp/cpp/etc., il doit être chargé en premier.
@@ -44,6 +46,42 @@ export class MarkdownService {
       breaks: false,
       highlight: (str, lang): string => this.renderCodeBlock(str, lang),
     });
+
+    this.absolutizeMediaSrc();
+  }
+
+  /**
+   * Les images uploadées (forum-media) sont stockées dans le markdown sous forme de
+   * chemin RELATIF (`uploads/forum-media/x.webp`) — portable entre environnements.
+   * À l'affichage, ce chemin doit être résolu vers l'origine qui sert les médias
+   * (`environment.apiUrl`), faute de quoi le navigateur le résout relativement à la
+   * route courante du front (origine ≠ back en dev) → 404 silencieux.
+   *
+   * Hook au niveau du renderer markdown-it : s'applique côté SSR ET navigateur, et
+   * la sortie absolue est ensuite validée par DOMPurify.
+   */
+  private absolutizeMediaSrc(): void {
+    const defaultImage =
+      this.md.renderer.rules.image ??
+      ((tokens, idx, options, _env, self) => self.renderToken(tokens, idx, options));
+
+    this.md.renderer.rules.image = (tokens, idx, options, env, self) => {
+      const token = tokens[idx];
+      const srcIndex = token.attrIndex('src');
+      if (srcIndex >= 0 && token.attrs) {
+        token.attrs[srcIndex][1] = this.resolveMediaUrl(token.attrs[srcIndex][1]);
+      }
+      return defaultImage(tokens, idx, options, env, self);
+    };
+  }
+
+  /** Préfixe les chemins `uploads/…` relatifs par `apiUrl` ; laisse intact le reste. */
+  private resolveMediaUrl(src: string): string {
+    if (/^(https?:)?\/\//i.test(src) || src.startsWith('data:')) {
+      return src;
+    }
+    const path = src.replace(/^\/+/, '');
+    return path.startsWith('uploads/') ? `${environment.apiUrl}/${path}` : src;
   }
 
   /**

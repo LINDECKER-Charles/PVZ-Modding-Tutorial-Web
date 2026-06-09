@@ -6,6 +6,7 @@ using Microsoft.AspNetCore.Localization;
 using Serilog;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.HttpOverrides;
+using Microsoft.Extensions.FileProviders;
 using Microsoft.IdentityModel.Tokens;
 using System.Text.Json;
 using System.Text.Json.Serialization;
@@ -232,6 +233,23 @@ app.Use(async (context, next) =>
     }
     await next();
 });
+
+// Médias publics embarqués dans le markdown (forum + tutoriels) : servis en statique,
+// directement consommables dans un <img src>. Scope STRICT aux sous-dossiers concernés
+// pour NE PAS exposer les autres uploads (avatars, médias privés) qui restent gatés par
+// leurs endpoints contrôleurs dédiés (cf. UserController).
+var webRoot = app.Environment.WebRootPath
+    ?? Path.Combine(app.Environment.ContentRootPath, "wwwroot");
+foreach (var mediaFolder in new[] { "forum-media", "lesson-media" })
+{
+    var mediaPath = Path.Combine(webRoot, "uploads", mediaFolder);
+    Directory.CreateDirectory(mediaPath);
+    app.UseStaticFiles(new StaticFileOptions
+    {
+        FileProvider = new PhysicalFileProvider(mediaPath),
+        RequestPath = $"/uploads/{mediaFolder}",
+    });
+}
 
 app.UseCors("AllowAngular");
 
