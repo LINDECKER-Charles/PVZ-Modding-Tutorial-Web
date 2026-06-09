@@ -38,6 +38,11 @@ testem.log
 /typings
 __screenshots__/
 
+# Test artifacts (Playwright / Lighthouse CI)
+/playwright-report
+/test-results
+/.lighthouseci
+
 # System files
 .DS_Store
 Thumbs.db
