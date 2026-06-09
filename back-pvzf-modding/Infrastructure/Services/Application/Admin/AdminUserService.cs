@@ -33,6 +33,13 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Admin
         public Task<bool> ExistsAsync(int userId, CancellationToken ct = default) =>
             _context.Users.AsNoTracking().AnyAsync(u => u.Id == userId, ct);
 
+        public Task<string?> GetRoleAsync(int userId, CancellationToken ct = default) =>
+            _context.Users
+                .AsNoTracking()
+                .Where(u => u.Id == userId)
+                .Select(u => u.Role)
+                .FirstOrDefaultAsync(ct);
+
         public Task<List<int>> GetSuperAdminIdsAsync(CancellationToken ct = default) =>
             _context.Users
                 .AsNoTracking()

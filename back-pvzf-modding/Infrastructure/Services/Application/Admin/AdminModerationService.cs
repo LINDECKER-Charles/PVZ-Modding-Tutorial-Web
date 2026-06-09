@@ -1,0 +1,322 @@
+using BoilerplateJWT.API_Layer.Dtos;
+using BoilerplateJWT.API_Layer.Dtos.Admin;
+using BoilerplateJWT.Domain.Entities.Users;
+using BoilerplateJWT.Infrastructure.Data;
+using BoilerplateJWT.Infrastructure.Services.External.Upload;
+using Microsoft.AspNetCore.Http;
+using Microsoft.EntityFrameworkCore;
+
+namespace BoilerplateJWT.Infrastructure.Services.Application.Admin
+{
+    /// <summary>
+    /// Agrégation en lecture seule des données sensibles d'un utilisateur pour la modération
+    /// (feature 20). Aucune entité ni table de tracking : tout est dérivé des tables existantes.
+    /// <para>
+    /// Les médias forum/tuto ne sont pas stockés en colonnes dédiées : ils sont EMBARQUÉS dans
+    /// du texte libre (markdown d'un topic/commentaire, JSON/URLs des blocs de leçon). On charge
+    /// donc les colonnes textuelles bornées (AsNoTracking) puis on en extrait les chemins
+    /// <c>uploads/...</c> via <see cref="UploadReferenceScanner"/> en mémoire. Le volume par
+    /// utilisateur est borné ; voir NOTES de la feature pour les limites.
+    /// </para>
+    /// </summary>
+    public class AdminModerationService : IAdminModerationService
+    {
+        private const int DefaultPageSize = 20;
+        private const int MaxPageSize = 100;
+        private const string MessageMediaRootFolder = "uploads/messages";
+
+        private readonly AppDbContext _context;
+        private readonly IHttpContextAccessor _httpContext;
+
+        public AdminModerationService(AppDbContext context, IHttpContextAccessor httpContext)
+        {
+            _context = context;
+            _httpContext = httpContext;
+        }
+
+        public async Task<PagedResult<AdminUserMessageItem>> GetUserMessages(int userId, int page, int pageSize)
+        {
+            (page, pageSize) = Normalize(page, pageSize);
+            int offset = (page - 1) * pageSize;
+
+            int total = await _context.Messages
+                .AsNoTracking()
+                .CountAsync(m => m.SenderId == userId);
+
+            // L'interlocuteur = l'autre participant de la conversation que l'expéditeur inspecté.
+            List<MessageRow> rows = await _context.Messages
+                .AsNoTracking()
+                .Where(m => m.SenderId == userId)
+                .OrderByDescending(m => m.CreatedAt)
+                .Skip(offset)
+                .Take(pageSize)
+                .Select(m => new MessageRow(
+                    m.Id,
+                    m.ConversationId,
+                    m.Type,
+                    m.Body,
+                    m.ImageUrl,
+                    m.Srcset,
+                    m.CreatedAt,
+                    m.ReadAt,
+                    m.Conversation.ParticipantAId == userId
+                        ? m.Conversation.ParticipantBId
+                        : m.Conversation.ParticipantAId,
+                    m.Conversation.ParticipantAId == userId
+                        ? m.Conversation.ParticipantB.Username
+                        : m.Conversation.ParticipantA.Username,
+                    m.Conversation.ParticipantAId == userId
+                        ? m.Conversation.ParticipantB.Slug
+                        : m.Conversation.ParticipantA.Slug))
+                .ToListAsync();
+
+            List<AdminUserMessageItem> items = rows
+                .Select(r => new AdminUserMessageItem(
+                    r.Id,
+                    r.ConversationId,
+                    TypeToken(r.Type),
+                    r.Body,
+                    MessageMediaUrl(r.ImageUrl),
+                    RewriteMessageSrcset(r.Srcset),
+                    r.CreatedAt,
+                    r.ReadAt,
+                    r.OtherParticipantId,
+                    r.OtherParticipantUsername,
+                    r.OtherParticipantSlug))
+                .ToList();
+
+            return new PagedResult<AdminUserMessageItem>(items, total, pageSize, offset);
+        }
+
+        public async Task<PagedResult<AdminUserMediaItem>> GetUserMedia(int userId, int page, int pageSize)
+        {
+            (page, pageSize) = Normalize(page, pageSize);
+            int offset = (page - 1) * pageSize;
+
+            // Agrégation toutes sources puis tri global + pagination en mémoire : le volume de
+            // médias par utilisateur est borné, et les sources forum/tuto exigent un scan texte
+            // non traduisible en SQL. On matérialise donc l'ensemble une fois, trié par date desc.
+            var all = new List<AdminUserMediaItem>();
+
+            all.AddRange(await CollectForumMedia(userId));
+            all.AddRange(await CollectTutorialMedia(userId));
+            all.AddRange(await CollectMessageMedia(userId));
+            all.AddRange(await CollectAvatarMedia(userId));
+
+            List<AdminUserMediaItem> ordered = all
+                .OrderByDescending(m => m.CreatedAt)
+                .ToList();
+
+            int total = ordered.Count;
+
+            List<AdminUserMediaItem> items = ordered
+                .Skip(offset)
+                .Take(pageSize)
+                .ToList();
+
+            return new PagedResult<AdminUserMediaItem>(items, total, pageSize, offset);
+        }
+
+        // ------------------------- collecte média par source -------------------------
+
+        // Forum : images embarquées dans le markdown des topics + commentaires de l'utilisateur.
+        // On scanne le texte (uploads/forum-media/...) faute de colonne média dédiée.
+        private async Task<IEnumerable<AdminUserMediaItem>> CollectForumMedia(int userId)
+        {
+            var media = new List<AdminUserMediaItem>();
+
+            var topics = await _context.Topics
+                .AsNoTracking()
+                .Where(t => t.AuthorId == userId)
+                .Select(t => new { t.BodyMarkdown, t.Slug, t.Title, t.CreatedAt })
+                .ToListAsync();
+
+            foreach (var t in topics)
+            {
+                foreach (string path in UploadReferenceScanner.Scan(t.BodyMarkdown))
+                    media.Add(new AdminUserMediaItem(
+                        AdminMediaSource.Forum, StaticUrl(path), null, t.CreatedAt, t.Slug, t.Title));
+            }
+
+            var comments = await _context.Comments
+                .AsNoTracking()
+                .Where(c => c.AuthorId == userId)
+                .Select(c => new { c.BodyMarkdown, TopicSlug = c.Topic.Slug, c.CreatedAt })
+                .ToListAsync();
+
+            foreach (var c in comments)
+            {
+                foreach (string path in UploadReferenceScanner.Scan(c.BodyMarkdown))
+                    media.Add(new AdminUserMediaItem(
+                        AdminMediaSource.Forum, StaticUrl(path), null, c.CreatedAt, c.TopicSlug, null));
+            }
+
+            return media;
+        }
+
+        // Tutoriel : images embarquées dans les blocs de contenu des leçons rédigées par l'utilisateur
+        // (markdown, ImagesJson de bloc image/gallery, URLs compare avant/après).
+        private async Task<IEnumerable<AdminUserMediaItem>> CollectTutorialMedia(int userId)
+        {
+            var media = new List<AdminUserMediaItem>();
+
+            var blocks = await _context.ContentBlocks
+                .AsNoTracking()
+                .Where(b => b.Lesson.AuthorId == userId)
+                .Select(b => new
+                {
+                    b.Markdown,
+                    b.ImagesJson,
+                    b.CompareBeforeUrl,
+                    b.CompareAfterUrl,
+                    LessonSlug = b.Lesson.Slug,
+                    LessonTitle = b.Lesson.Title,
+                    // Le bloc n'a pas de date propre ; on rattache la date de la leçon.
+                    Created = b.Lesson.UpdatedAt ?? b.Lesson.CreatedAt
+                })
+                .ToListAsync();
+
+            foreach (var b in blocks)
+            {
+                foreach (string path in UploadReferenceScanner.Scan(
+                    b.Markdown, b.ImagesJson, b.CompareBeforeUrl, b.CompareAfterUrl))
+                {
+                    media.Add(new AdminUserMediaItem(
+                        AdminMediaSource.Tutorial, StaticUrl(path), null, b.Created, b.LessonSlug, b.LessonTitle));
+                }
+            }
+
+            return media;
+        }
+
+        // Messages privés : images jointes (feature 16). URL via l'endpoint média gaté.
+        private async Task<IEnumerable<AdminUserMediaItem>> CollectMessageMedia(int userId)
+        {
+            var rows = await _context.Messages
+                .AsNoTracking()
+                .Where(m => m.SenderId == userId
+                    && m.Type == MessageType.Image
+                    && m.ImageUrl != null)
+                .Select(m => new { m.ConversationId, m.ImageUrl, m.Srcset, m.CreatedAt })
+                .ToListAsync();
+
+            return rows
+                .Select(m =>
+                {
+                    string? url = MessageMediaUrl(m.ImageUrl);
+                    return url == null
+                        ? null
+                        : new AdminUserMediaItem(
+                            AdminMediaSource.Message,
+                            url,
+                            RewriteMessageSrcset(m.Srcset),
+                            m.CreatedAt,
+                            null,
+                            m.ConversationId.ToString());
+                })
+                .Where(x => x != null)
+                .Select(x => x!)
+                .ToList();
+        }
+
+        // Avatar : photo de profil courante (User.PdpPath), hors placeholder par défaut.
+        private async Task<IEnumerable<AdminUserMediaItem>> CollectAvatarMedia(int userId)
+        {
+            var user = await _context.Users
+                .AsNoTracking()
+                .Where(u => u.Id == userId)
+                .Select(u => new { u.PdpPath, u.CreatedAt })
+                .FirstOrDefaultAsync();
+
+            if (user == null
+                || string.IsNullOrWhiteSpace(user.PdpPath)
+                || !user.PdpPath.Contains("uploads/profile-pictures", StringComparison.OrdinalIgnoreCase))
+            {
+                return Array.Empty<AdminUserMediaItem>();
+            }
+
+            return new[]
+            {
+                new AdminUserMediaItem(
+                    AdminMediaSource.Avatar, StaticUrl(user.PdpPath), null, user.CreatedAt, null, null)
+            };
+        }
+
+        // ------------------------- helpers URL -------------------------
+
+        // forum/tuto/avatar : chemins servis statiquement -> URL absolue directe.
+        private string StaticUrl(string relativePath)
+        {
+            string normalized = relativePath.Replace('\\', '/').TrimStart('/');
+            return $"{BaseUrl()}/{normalized}";
+        }
+
+        // Médias de message : transforme uploads/messages/{convId}/{file} en endpoint gaté
+        // /api/messages/media/{convId}/{file}. Aligné sur MessagingService (jamais d'URL statique).
+        private string? MessageMediaUrl(string? relativePath)
+        {
+            if (string.IsNullOrWhiteSpace(relativePath))
+                return null;
+
+            string normalized = relativePath.Replace('\\', '/').TrimStart('/');
+            string prefix = MessageMediaRootFolder + "/";
+            if (!normalized.StartsWith(prefix, StringComparison.OrdinalIgnoreCase))
+                return null;
+
+            string rest = normalized.Substring(prefix.Length);
+            return $"{BaseUrl()}/api/messages/media/{rest}";
+        }
+
+        private string? RewriteMessageSrcset(string? srcset)
+        {
+            if (string.IsNullOrWhiteSpace(srcset))
+                return null;
+
+            IEnumerable<string> rewritten = srcset
+                .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+                .Select(entry =>
+                {
+                    int sep = entry.LastIndexOf(' ');
+                    if (sep < 0)
+                        return MessageMediaUrl(entry) ?? entry;
+                    string url = entry[..sep];
+                    string descriptor = entry[sep..];
+                    return (MessageMediaUrl(url) ?? url) + descriptor;
+                });
+
+            string result = string.Join(", ", rewritten);
+            return string.IsNullOrEmpty(result) ? null : result;
+        }
+
+        private string BaseUrl()
+        {
+            HttpRequest? req = _httpContext.HttpContext?.Request;
+            if (req == null)
+                return string.Empty;
+            return $"{req.Scheme}://{req.Host}{req.PathBase}";
+        }
+
+        private static string TypeToken(MessageType type) =>
+            type == MessageType.Image ? "image" : "text";
+
+        private static (int page, int pageSize) Normalize(int page, int pageSize)
+        {
+            page = page < 1 ? 1 : page;
+            pageSize = pageSize <= 0 ? DefaultPageSize : Math.Min(pageSize, MaxPageSize);
+            return (page, pageSize);
+        }
+
+        private sealed record MessageRow(
+            int Id,
+            int ConversationId,
+            MessageType Type,
+            string Body,
+            string? ImageUrl,
+            string? Srcset,
+            DateTime CreatedAt,
+            DateTime? ReadAt,
+            int OtherParticipantId,
+            string? OtherParticipantUsername,
+            string? OtherParticipantSlug);
+    }
+}
