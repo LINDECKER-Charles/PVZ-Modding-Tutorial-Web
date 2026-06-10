@@ -76,8 +76,7 @@ jobs:
         run: dotnet publish -c Release -o publish
 
       - name: Run back tests
-        working-directory: ${{ env.BACK_DIR }}
-        run: dotnet test --no-build --verbosity normal
+        run: dotnet test back-pvzf-modding.Tests/back-pvzf-modding.Tests.csproj -c Release --verbosity normal
 
       - name: Upload published app
         uses: actions/upload-artifact@v5
