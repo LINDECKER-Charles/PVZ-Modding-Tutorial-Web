@@ -326,6 +326,9 @@ namespace BoilerplateJWT.Tests.Admin
 
             public Task<StorageStats> RecalculateAsync(CancellationToken ct = default) => GetAsync(ct);
 
+            public Task<UserStorageStat?> GetUserStorageAsync(int userId, CancellationToken ct = default) =>
+                Task.FromResult<UserStorageStat?>(null);
+
             public Task<PagedResult<StorageImageItem>?> ListImagesAsync(
                 string? folder, int page, int pageSize, CancellationToken ct = default) =>
                 Task.FromResult<PagedResult<StorageImageItem>?>(null);

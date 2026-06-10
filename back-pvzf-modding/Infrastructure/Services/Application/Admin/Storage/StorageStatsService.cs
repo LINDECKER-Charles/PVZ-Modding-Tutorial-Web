@@ -1,5 +1,6 @@
 using BoilerplateJWT.API_Layer.Dtos;
 using BoilerplateJWT.API_Layer.Dtos.Admin;
+using BoilerplateJWT.Infrastructure.Services.External.Upload;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.StaticFiles;
@@ -34,8 +35,14 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Admin.Storage
         // Médias de message : stockés sous wwwroot mais NON servis statiquement (accès via l'endpoint
         // gaté GET /api/messages/media/...). On les exclut de la visualisation : leurs URL statiques
         // ne sont pas exploitables, et ils relèvent de la modération MP (panneau dédié, gaté).
+        // Couvre l'ancien schéma (uploads/messages/...) ET le schéma par utilisateur
+        // (uploads/users/{id}/messages/..., feature 40).
         private static readonly string MessageMediaPrefix =
             "uploads/messages".Replace('/', Path.DirectorySeparatorChar);
+
+        private static readonly System.Text.RegularExpressions.Regex UserScopedMessageMedia =
+            new(@"^uploads/users/\d+/messages/",
+                System.Text.RegularExpressions.RegexOptions.Compiled | System.Text.RegularExpressions.RegexOptions.IgnoreCase);
 
         private readonly string _root;
         private readonly IMemoryCache _cache;
@@ -61,6 +68,60 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Admin.Storage
 
         public Task<StorageStats> RecalculateAsync(CancellationToken ct = default) =>
             ComputeAndCacheAsync(ct);
+
+        public Task<UserStorageStat?> GetUserStorageAsync(int userId, CancellationToken ct = default)
+        {
+            if (userId <= 0)
+                return Task.FromResult<UserStorageStat?>(null);
+
+            // Anti-path-traversal centralisé (userId est un entier, donc sûr ; on réutilise quand même
+            // le garde-fou wwwroot pour la cohérence et le refus des reparse points).
+            string rel = $"{UserUploadPaths.Root}/{userId}";
+            if (!TryResolveSafePath(rel, out string targetFull, out _))
+                return Task.FromResult<UserStorageStat?>(null);
+
+            return Task.Run(() => ComputeUserStorage(userId, targetFull, ct), ct);
+        }
+
+        private static UserStorageStat? ComputeUserStorage(int userId, string targetFull, CancellationToken ct)
+        {
+            if (!Directory.Exists(targetFull))
+                return null;
+
+            var options = new EnumerationOptions
+            {
+                RecurseSubdirectories = true,
+                IgnoreInaccessible = true,
+                AttributesToSkip = FileAttributes.ReparsePoint
+            };
+
+            long total = 0;
+            int fileCount = 0;
+            var categories = new Dictionary<string, (long Bytes, int Files)>(StringComparer.OrdinalIgnoreCase);
+
+            foreach (string path in Directory.EnumerateFiles(targetFull, "*", options))
+            {
+                ct.ThrowIfCancellationRequested();
+
+                long size;
+                try { size = new FileInfo(path).Length; }
+                catch (IOException) { continue; }
+                catch (UnauthorizedAccessException) { continue; }
+
+                total += size;
+                fileCount++;
+
+                string relative = Path.GetRelativePath(targetFull, path).Replace('\\', '/');
+                Accumulate(categories, FirstSegment(relative), size);
+            }
+
+            List<StorageFolderStat> cats = categories
+                .Select(kv => new StorageFolderStat(kv.Key, kv.Value.Bytes, kv.Value.Files))
+                .OrderByDescending(c => c.Bytes)
+                .ToList();
+
+            return new UserStorageStat(userId, total, fileCount, cats);
+        }
 
         public long InlinePreviewMaxBytes => InlinePreviewMaxBytesValue;
 
@@ -279,8 +340,10 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Admin.Storage
                     continue;
 
                 string relativeOs = Path.GetRelativePath(rootFull, path);
-                // Exclut les médias de message (non servis statiquement -> URL inexploitable).
-                if (relativeOs.StartsWith(MessageMediaPrefix, StringComparison.OrdinalIgnoreCase))
+                // Exclut les médias de message (non servis statiquement -> URL inexploitable),
+                // ancien schéma comme schéma par utilisateur.
+                if (relativeOs.StartsWith(MessageMediaPrefix, StringComparison.OrdinalIgnoreCase)
+                    || UserScopedMessageMedia.IsMatch(relativeOs.Replace(Path.DirectorySeparatorChar, '/')))
                     continue;
 
                 FileInfo info;

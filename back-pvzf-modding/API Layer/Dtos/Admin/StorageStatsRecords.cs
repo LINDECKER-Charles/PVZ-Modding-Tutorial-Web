@@ -17,6 +17,17 @@ namespace BoilerplateJWT.API_Layer.Dtos.Admin
     /// <summary>Agrégat d'un dossier de premier niveau de <c>wwwroot</c> (ex. <c>uploads/forum</c>).</summary>
     public record StorageFolderStat(string Path, long Bytes, int Files);
 
+    /// <summary>
+    /// Poids de stockage d'un utilisateur (feature 40) : inventaire de <c>uploads/users/{id}/</c>,
+    /// total + répartition par catégorie (<c>avatar</c>/<c>forum</c>/<c>lesson</c>/<c>messages</c>),
+    /// pour l'audit d'un compte d'un coup d'œil. <c>Categories[].Path</c> = nom de catégorie.
+    /// </summary>
+    public record UserStorageStat(
+        int UserId,
+        long TotalBytes,
+        int TotalFiles,
+        IReadOnlyList<StorageFolderStat> Categories);
+
     /// <summary>Agrégat par extension de fichier (sans le point, minuscule ; vide = sans extension).</summary>
     public record StorageExtensionStat(string Extension, long Bytes, int Files);
 

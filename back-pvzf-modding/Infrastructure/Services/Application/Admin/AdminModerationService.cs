@@ -24,7 +24,6 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Admin
         private const int DefaultPageSize = 20;
         private const int MaxPageSize = 100;
         private const int PreviewLength = 140;
-        private const string MessageMediaRootFolder = "uploads/messages";
 
         private readonly AppDbContext _context;
         private readonly IHttpContextAccessor _httpContext;
@@ -337,9 +336,11 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Admin
                 .Select(u => new { u.PdpPath, u.CreatedAt })
                 .FirstOrDefaultAsync();
 
+            // Avatar auto-hébergé : schéma hérité (uploads/profile-pictures) OU par utilisateur
+            // (uploads/users/{id}/avatar, feature 40). Le placeholder par défaut est exclu.
             if (user == null
                 || string.IsNullOrWhiteSpace(user.PdpPath)
-                || !user.PdpPath.Contains("uploads/profile-pictures", StringComparison.OrdinalIgnoreCase))
+                || !IsUploadedAvatar(user.PdpPath))
             {
                 return Array.Empty<AdminUserMediaItem>();
             }
@@ -360,20 +361,13 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Admin
             return $"{BaseUrl()}/{normalized}";
         }
 
-        // Médias de message : transforme uploads/messages/{convId}/{file} en endpoint gaté
-        // /api/messages/media/{convId}/{file}. Aligné sur MessagingService (jamais d'URL statique).
+        // Médias de message : transforme un chemin de stockage relatif (schéma par utilisateur ou
+        // hérité) en URL de l'endpoint gaté. Logique partagée avec MessagingService via
+        // MessageMediaPath (jamais d'URL statique exploitable).
         private string? MessageMediaUrl(string? relativePath)
         {
-            if (string.IsNullOrWhiteSpace(relativePath))
-                return null;
-
-            string normalized = relativePath.Replace('\\', '/').TrimStart('/');
-            string prefix = MessageMediaRootFolder + "/";
-            if (!normalized.StartsWith(prefix, StringComparison.OrdinalIgnoreCase))
-                return null;
-
-            string rest = normalized.Substring(prefix.Length);
-            return $"{BaseUrl()}/api/messages/media/{rest}";
+            string? gatedPath = MessageMediaPath.ToGatedUrlPath(relativePath);
+            return gatedPath == null ? null : $"{BaseUrl()}/{gatedPath}";
         }
 
         private string? RewriteMessageSrcset(string? srcset)
@@ -404,6 +398,13 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Admin
                 return string.Empty;
             return $"{req.Scheme}://{req.Host}{req.PathBase}";
         }
+
+        // Avatar effectivement uploadé (hérité OU rangé par utilisateur), hors placeholder par défaut.
+        private static bool IsUploadedAvatar(string path) =>
+            path.Contains("uploads/profile-pictures", StringComparison.OrdinalIgnoreCase)
+            || System.Text.RegularExpressions.Regex.IsMatch(
+                path.Replace('\\', '/'), @"uploads/users/\d+/avatar/",
+                System.Text.RegularExpressions.RegexOptions.IgnoreCase);
 
         private static string TypeToken(MessageType type) =>
             type == MessageType.Image ? "image" : "text";

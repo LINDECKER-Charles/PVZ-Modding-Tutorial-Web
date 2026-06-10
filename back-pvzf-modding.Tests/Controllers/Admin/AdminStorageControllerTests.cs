@@ -21,6 +21,7 @@ namespace BoilerplateJWT.Tests.Controllers.Admin
                 new(new List<StorageBrowseEntry>(), 0, string.Empty,
                     new List<StorageBreadcrumb> { new("wwwroot", string.Empty) });
             public StorageFileResolved? FileResult;
+            public UserStorageStat? UserStorageResult = new(7, 0, 0, new List<StorageFolderStat>());
             public bool RecalculateCalled;
             public long InlinePreviewMaxBytes => 512 * 1024;
 
@@ -41,11 +42,29 @@ namespace BoilerplateJWT.Tests.Controllers.Admin
                 resolved = FileResult!;
                 return FileResult != null;
             }
+
+            public Task<UserStorageStat?> GetUserStorageAsync(int userId, CancellationToken ct = default)
+                => Task.FromResult(UserStorageResult);
         }
 
-        private static AdminStorageController Make(FakeStorageStatsService svc, RecordingAuditLogger? audit = null)
+        private sealed class FakeUploadMigrationService : IUploadMigrationService
         {
-            AdminStorageController controller = new(svc, audit ?? new RecordingAuditLogger());
+            public bool Called;
+            public UploadMigrationReport Report =
+                new(0, 0, 0, 0, 0, 0, new List<string>());
+
+            public Task<UploadMigrationReport> MigrateAsync(CancellationToken ct = default)
+            {
+                Called = true;
+                return Task.FromResult(Report);
+            }
+        }
+
+        private static AdminStorageController Make(
+            FakeStorageStatsService svc, RecordingAuditLogger? audit = null, FakeUploadMigrationService? migration = null)
+        {
+            AdminStorageController controller = new(
+                svc, migration ?? new FakeUploadMigrationService(), audit ?? new RecordingAuditLogger());
             controller.WithUser(ControllerTestHelpers.MakePrincipal(2, Roles.Admin));
             return controller;
         }
@@ -163,6 +182,41 @@ namespace BoilerplateJWT.Tests.Controllers.Admin
             BadRequestObjectResult obj = Assert.IsType<BadRequestObjectResult>(result);
             Assert.Equal(StatusCodes.Status400BadRequest, obj.StatusCode);
             Assert.IsAssignableFrom<ProblemDetails>(obj.Value);
+        }
+
+        // ----------------------------- per-user storage (feature 40) -----------------------------
+
+        [Fact]
+        public async Task UserStorage_Found_ReturnsOk()
+        {
+            ControllerTestHelpers.OkValue<UserStorageStat>(
+                await Make(new FakeStorageStatsService()).UserStorage(7, default));
+        }
+
+        [Fact]
+        public async Task UserStorage_NoUploads_ReturnsNotFound()
+        {
+            FakeStorageStatsService svc = new() { UserStorageResult = null };
+            IActionResult result = await Make(svc).UserStorage(99, default);
+
+            NotFoundObjectResult obj = Assert.IsType<NotFoundObjectResult>(result);
+            Assert.IsAssignableFrom<ProblemDetails>(obj.Value);
+        }
+
+        // ----------------------------- migration (feature 40) -----------------------------
+
+        [Fact]
+        public async Task MigrateUploads_ReturnsOk_RunsMigration_AndAudits()
+        {
+            FakeStorageStatsService svc = new();
+            FakeUploadMigrationService migration = new();
+            RecordingAuditLogger audit = new();
+
+            ControllerTestHelpers.OkValue<UploadMigrationReport>(
+                await Make(svc, audit, migration).MigrateUploads(default));
+
+            Assert.True(migration.Called);
+            Assert.Contains(audit.Entries, e => e.action == "ADMIN_UPLOADS_MIGRATED");
         }
     }
 }

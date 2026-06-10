@@ -17,6 +17,14 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Admin.Storage
         Task<StorageStats> RecalculateAsync(CancellationToken ct = default);
 
         /// <summary>
+        /// Poids de stockage d'un utilisateur (feature 40) : scanne <c>uploads/users/{userId}/</c>
+        /// et renvoie le total + la répartition par catégorie. Retourne null si l'identifiant est
+        /// invalide ou si le dossier de l'utilisateur n'existe pas (aucun upload). Non mémoïsé
+        /// (scan borné au sous-arbre d'un seul compte).
+        /// </summary>
+        Task<UserStorageStat?> GetUserStorageAsync(int userId, CancellationToken ct = default);
+
+        /// <summary>
         /// Énumère (récursivement) les fichiers image servis statiquement sous le sous-dossier
         /// <paramref name="folder"/> de <c>wwwroot</c>, triés par date de modification décroissante,
         /// paginés. <paramref name="folder"/> vide = racine de <c>wwwroot</c>. Anti-path-traversal :
