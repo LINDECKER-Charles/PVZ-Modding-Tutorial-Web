@@ -101,7 +101,8 @@
       "title": "Eliminar cuenta"
     },
     "publicProfile": {
-      "title": "Perfil público"
+      "title": "Perfil público",
+      "description": "Perfil de {{username}} en {{site}} — contribuciones, temas y tutoriales de modding."
     },
     "friends": {
       "title": "Amigos"
@@ -2251,6 +2252,7 @@
     "clearAllConfirm": "¿Eliminar todas tus notificaciones? Esta acción no se puede deshacer.",
     "seeAll": "Ver todas las notificaciones",
     "loadError": "No se pueden cargar las notificaciones.",
+    "actorFallback": "Alguien",
     "bell": {
       "aria": "Notificaciones ({{count}} sin leer)"
     },
@@ -2507,5 +2509,8 @@
       "warning": "aviso",
       "info": "info"
     }
+  },
+  "a11y": {
+    "skipToContent": "Saltar al contenido"
   }
 }

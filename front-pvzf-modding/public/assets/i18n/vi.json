@@ -101,7 +101,8 @@
       "title": "Xóa tài khoản"
     },
     "publicProfile": {
-      "title": "Hồ sơ công khai"
+      "title": "Hồ sơ công khai",
+      "description": "Hồ sơ của {{username}} trên {{site}} — đóng góp modding, chủ đề và hướng dẫn."
     },
     "friends": {
       "title": "Bạn bè"
@@ -2251,6 +2252,7 @@
     "clearAllConfirm": "Xóa tất cả thông báo của bạn? Hành động này không thể hoàn tác.",
     "seeAll": "Xem tất cả thông báo",
     "loadError": "Không thể tải thông báo.",
+    "actorFallback": "Ai đó",
     "bell": {
       "aria": "Thông báo ({{count}} chưa đọc)"
     },
@@ -2507,5 +2509,8 @@
       "warning": "cảnh báo",
       "info": "thông tin"
     }
+  },
+  "a11y": {
+    "skipToContent": "Chuyển đến nội dung"
   }
 }

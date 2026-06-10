@@ -101,7 +101,8 @@
       "title": "アカウント削除"
     },
     "publicProfile": {
-      "title": "公開プロフィール"
+      "title": "公開プロフィール",
+      "description": "{{site}} における {{username}} のプロフィール — modding の投稿、トピック、チュートリアル。"
     },
     "friends": {
       "title": "フレンド"
@@ -2251,6 +2252,7 @@
     "clearAllConfirm": "すべての通知を削除しますか？この操作は取り消せません。",
     "seeAll": "すべての通知を見る",
     "loadError": "通知を読み込めません。",
+    "actorFallback": "誰か",
     "bell": {
       "aria": "通知（未読 {{count}} 件）"
     },
@@ -2507,5 +2509,8 @@
       "warning": "警告",
       "info": "情報"
     }
+  },
+  "a11y": {
+    "skipToContent": "コンテンツにスキップ"
   }
 }

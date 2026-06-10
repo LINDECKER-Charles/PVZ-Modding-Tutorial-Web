@@ -101,7 +101,8 @@
       "title": "Delete account"
     },
     "publicProfile": {
-      "title": "Public profile"
+      "title": "Public profile",
+      "description": "{{username}}'s profile on {{site}} — modding contributions, topics and tutorials."
     },
     "friends": {
       "title": "Friends"
@@ -2251,6 +2252,7 @@
     "clearAllConfirm": "Delete all your notifications? This action cannot be undone.",
     "seeAll": "See all notifications",
     "loadError": "Unable to load notifications.",
+    "actorFallback": "Someone",
     "bell": {
       "aria": "Notifications ({{count}} unread)"
     },
@@ -2507,5 +2509,8 @@
       "warning": "warning",
       "info": "info"
     }
+  },
+  "a11y": {
+    "skipToContent": "Skip to content"
   }
 }
