@@ -42,17 +42,6 @@ jobs:
         working-directory: ${{ env.FRONT_DIR }}
         run: npm run lint:quotes
 
-      # Derives d'images statiques (WebP/AVIF) : regeneres par le prebuild npm,
-      # mis en cache pour eviter le re-encodage quand les sources n'ont pas change.
-      - name: Cache image derivatives
-        uses: actions/cache@v4
-        with:
-          path: |
-            ${{ env.FRONT_DIR }}/.cache
-            ${{ env.FRONT_DIR }}/public/assets/**/*.webp
-            ${{ env.FRONT_DIR }}/public/assets/**/*.avif
-          key: image-derivatives-${{ hashFiles('front-pvzf-modding/public/assets/**/*.png', 'front-pvzf-modding/public/assets/**/*.jpg', 'front-pvzf-modding/public/assets/**/*.jpeg', 'front-pvzf-modding/scripts/generate-image-derivatives.mjs') }}
-
       - name: Build front
         working-directory: ${{ env.FRONT_DIR }}
         run: npm run build
@@ -101,15 +90,6 @@ jobs:
       - name: Lint front
         working-directory: ${{ env.FRONT_DIR }}
         run: npm run lint --if-present
-
-      - name: Cache image derivatives
-        uses: actions/cache@v4
-        with:
-          path: |
-            ${{ env.FRONT_DIR }}/.cache
-            ${{ env.FRONT_DIR }}/public/assets/**/*.webp
-            ${{ env.FRONT_DIR }}/public/assets/**/*.avif
-          key: image-derivatives-${{ hashFiles('front-pvzf-modding/public/assets/**/*.png', 'front-pvzf-modding/public/assets/**/*.jpg', 'front-pvzf-modding/public/assets/**/*.jpeg', 'front-pvzf-modding/scripts/generate-image-derivatives.mjs') }}
 
       - name: Build front
         working-directory: ${{ env.FRONT_DIR }}
