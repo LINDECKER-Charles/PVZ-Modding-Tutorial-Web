@@ -46,13 +46,68 @@ export const PAGES: readonly AppPage[] = [
   { name: 'about', path: '/en/about', guaranteed: true },
   { name: 'login', path: '/en/login', guaranteed: true },
   { name: 'register', path: '/en/register', guaranteed: true },
+  // Legal pages are static compositions rendered from the i18n catalogue only.
+  { name: 'legal-notice', path: '/en/mentions-legales', guaranteed: true },
+  { name: 'privacy', path: '/en/confidentialite', guaranteed: true },
+  { name: 'terms', path: '/en/cgu', guaranteed: true },
+  // Contact and donation only call the API on form submission, never on load.
+  { name: 'contact', path: '/en/contact', guaranteed: true },
+  { name: 'donation', path: '/en/donation', guaranteed: true },
+  // Block library is a fully static showcase built from the callout catalogue.
+  { name: 'blocks', path: '/en/tutorial/blocks', guaranteed: true },
+  // These pages fetch their main content from the API during init.
   { name: 'forum', path: '/en/forum', guaranteed: false },
   { name: 'tutorial', path: '/en/tutorial', guaranteed: false },
+  { name: 'search', path: '/en/search', guaranteed: false },
 ];
 
 export const GUARANTEED_PAGES: readonly AppPage[] = PAGES.filter((p) => p.guaranteed);
 
+/** Public pages whose main content requires the backend API. */
+export const BACKEND_PAGES: readonly AppPage[] = PAGES.filter((p) => !p.guaranteed);
+
 const THEME_STORAGE_KEY = 'app-theme';
+
+/** Base URL of the .NET API the browser talks to in dev (CORS, no proxy). */
+export const API_BASE = process.env['PVZF_E2E_API'] ?? 'http://localhost:5050';
+
+let backendProbe: Promise<boolean> | undefined;
+
+/**
+ * Probes the backend once per worker process. Any HTTP response (including
+ * 401) counts as "up"; only network-level failures count as "down". Suites use
+ * this to skip backend-dependent scenarios instead of failing them.
+ */
+export function backendUp(): Promise<boolean> {
+  backendProbe ??= (async () => {
+    try {
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), 2_000);
+      const res = await fetch(`${API_BASE}/api/auth`, { signal: ctrl.signal });
+      clearTimeout(timer);
+      return res.status < 500;
+    } catch {
+      return false;
+    }
+  })();
+  return backendProbe;
+}
+
+export interface TestCredentials {
+  readonly email: string;
+  readonly password: string;
+}
+
+/**
+ * Credentials of a pre-verified test account, injected via environment
+ * (`PVZF_E2E_EMAIL` / `PVZF_E2E_PASSWORD`). Authenticated journeys skip when
+ * absent — email verification makes on-the-fly account creation insufficient.
+ */
+export function testCredentials(): TestCredentials | null {
+  const email = process.env['PVZF_E2E_EMAIL'];
+  const password = process.env['PVZF_E2E_PASSWORD'];
+  return email && password ? { email, password } : null;
+}
 
 /**
  * WCAG 2.1 Level A + AA tag set used across the a11y suite.
@@ -75,6 +130,15 @@ export async function forceTheme(page: Page, mode: ThemeMode): Promise<void> {
         window.localStorage.setItem(key, value);
       } catch {
         /* storage may be unavailable in some contexts; DOM fallback covers it */
+      }
+      // Apply the theme before first paint as well: the SSR HTML ships with the
+      // default (light) classes, and letting the Theme service flip them after
+      // hydration triggers the 450ms color transition — axe scans landing in
+      // that window measure interpolated colors and flake.
+      const root = document.documentElement;
+      if (root) {
+        root.setAttribute('data-theme', value);
+        root.classList.toggle('dark', value === 'dark');
       }
     },
     [THEME_STORAGE_KEY, mode] as const,
@@ -99,6 +163,43 @@ export async function forceTheme(page: Page, mode: ThemeMode): Promise<void> {
     .catch(() => {
       /* no document yet (page not navigated) — init script handles it */
     });
+}
+
+/**
+ * Selector matching every transient loading indicator used across the app:
+ * skeleton containers flagged `aria-busy`, inline spinners, the forum topic
+ * loader and the lesson loading paragraph. Components remove these nodes from
+ * the DOM once their data resolved, so zero matches means the page settled.
+ */
+export const LOADING_INDICATORS_SELECTOR =
+  '[aria-busy="true"], .spinner, .topic-loading, p.lesson-state';
+
+/**
+ * Waits until the current page has rendered its main content: the page heading
+ * becomes visible (the language guard delays route activation until the i18n
+ * catalogue is loaded, and every page renders an `h1` via its head component)
+ * and all transient loading indicators have been removed from the DOM (pages
+ * that fetch from the API render skeletons or spinners first).
+ */
+export async function waitForPageReady(page: Page, timeout = 15_000): Promise<void> {
+  await page.locator('h1').first().waitFor({ state: 'visible', timeout });
+  await page.waitForFunction(
+    (selector) => document.querySelectorAll(selector).length === 0,
+    LOADING_INDICATORS_SELECTOR,
+    { timeout },
+  );
+}
+
+/**
+ * Navigates to `path` and waits until the client application has finished
+ * hydrating (`data-app-hydrated` set on `<html>` by the root component via
+ * `afterNextRender`). Mandatory before any interaction (fill, click, select):
+ * the SSR HTML looks complete but is inert until hydration, and events fired
+ * before that point are silently lost (zoneless, no replay once expect polls).
+ */
+export async function gotoReady(page: Page, path: string, timeout = 30_000): Promise<void> {
+  await page.goto(path, { waitUntil: 'domcontentloaded' });
+  await page.locator('html[data-app-hydrated]').waitFor({ state: 'attached', timeout });
 }
 
 export interface RunAxeOptions {

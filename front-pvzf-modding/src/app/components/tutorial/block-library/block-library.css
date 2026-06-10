@@ -89,7 +89,9 @@
 
 .seg button.active {
   background: var(--accent, #16a34a);
-  color: var(--cream, #fff);
+  /* --ink-inverse tracks the accent fill across themes: cream on the light
+     green, dark ink on the dark-theme gold (cream on gold fails contrast). */
+  color: var(--ink-inverse, #fff);
 }
 
 .seg button:focus-visible {
@@ -111,7 +113,8 @@
 
 .btn-primary {
   background: var(--accent, #16a34a);
-  color: var(--cream, #fff);
+  color: var(--ink-inverse, #fff);
+  -webkit-text-stroke: 0;
 }
 
 .library-family {

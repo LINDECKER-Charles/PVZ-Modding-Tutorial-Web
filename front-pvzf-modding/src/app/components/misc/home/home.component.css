@@ -438,9 +438,12 @@
   border: 2px solid var(--outline);
 }
 
+/* Theme-aware via la palette callout (tokens.css) : la teinte claire codée en
+   dur se fondait en boue illisible (#837b69) sur le canvas nuit. Valeurs
+   light strictement identiques aux anciennes. */
 .co-tip {
-  background: rgba(255, 232, 154, 0.45);
-  border-color: var(--gold-fusion);
+  background: var(--co-tip-bg);
+  border-color: var(--co-tip-border);
 }
 
 .callout-icon {
@@ -525,6 +528,13 @@
   font-size: var(--fs-code);
   line-height: 1.6;
   color: #e9dcc4;
+}
+
+/* Pre scrollable rendu focusable (tabindex=0) : indicateur de focus visible,
+   inset car le figure parent clippe (overflow: hidden) — pattern shared/code-block. */
+.code-block pre:focus-visible {
+  outline: 3px solid var(--sun-deep);
+  outline-offset: -3px;
 }
 
 .code-block code {

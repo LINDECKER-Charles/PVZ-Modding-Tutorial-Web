@@ -373,9 +373,9 @@
   }
 
   .seg.seg-leaf button.active {
-    background: var(--leaf);
+    background: var(--leaf-deep);
     color: var(--cream);
-    box-shadow: 0 2px 0 var(--leaf-deep);
+    box-shadow: 0 2px 0 var(--outline);
   }
 
   /* ----------------------------------------------------------------

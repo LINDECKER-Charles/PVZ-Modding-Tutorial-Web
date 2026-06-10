@@ -373,6 +373,7 @@
       "comments": "com.",
       "reactions": "reacc.",
       "upvotes": "votos",
+      "upvotesLabel": "{{count}} votos",
       "views": "vistas"
     },
     "empty": {

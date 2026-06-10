@@ -132,11 +132,9 @@
     font-weight: 700;
     font-size: 0.95rem;
     border-radius: var(--radius-md);
-    background: var(--leaf);
+    background: var(--leaf-deep);
     color: var(--cream);
-    border: 3px solid var(--leaf-deep);
-    -webkit-text-stroke: 0.5px var(--outline);
-    paint-order: stroke fill;
+    border: 3px solid var(--outline);
     box-shadow: var(--shadow-sticker);
     transition:
       transform var(--duration-fast) var(--ease-bounce),
@@ -146,12 +144,12 @@
   .btn-leaf:not(:disabled):hover {
     @apply cursor-pointer;
     transform: translateY(-2px) scale(1.02);
-    box-shadow: 0 6px 0 var(--leaf-deep);
+    box-shadow: 0 6px 0 var(--outline);
   }
 
   .btn-leaf:not(:disabled):active {
     transform: translateY(3px);
-    box-shadow: 0 1px 0 var(--leaf-deep);
+    box-shadow: 0 1px 0 var(--outline);
   }
 
   /* ----------------------------------------------------------------

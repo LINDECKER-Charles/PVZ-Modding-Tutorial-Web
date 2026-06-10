@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { GUARANTEED_PAGES } from './helpers';
+import { GUARANTEED_PAGES, waitForPageReady } from './helpers';
 
 interface Viewport {
   readonly label: string;
@@ -28,8 +28,13 @@ test.describe('responsive layout (no horizontal overflow)', () => {
     for (const viewport of VIEWPORTS) {
       test(`${appPage.name} @ ${viewport.label} has no horizontal overflow`, async ({ page }) => {
         await page.setViewportSize({ width: viewport.width, height: viewport.height });
+        // Reduced motion keeps appReveal content untransformed: GSAP entrance
+        // offsets would otherwise register as fake horizontal overflow.
+        await page.emulateMedia({ reducedMotion: 'reduce' });
         await page.goto(appPage.path, { waitUntil: 'domcontentloaded' });
-        await expect(page.locator('main')).toBeVisible();
+        // Not every page exposes a `main` landmark; wait on the shared
+        // readiness signals (heading + loading indicators) instead.
+        await waitForPageReady(page);
 
         const report = await page.evaluate((tolerance): OverflowReport => {
           const scroller = document.scrollingElement ?? document.documentElement;

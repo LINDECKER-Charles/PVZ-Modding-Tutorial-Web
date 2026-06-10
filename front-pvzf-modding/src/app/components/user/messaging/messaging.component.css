@@ -74,8 +74,8 @@
     font-size: 0.74rem;
     font-weight: 700;
     color: var(--cream);
-    background: var(--leaf);
-    border: 2px solid var(--leaf-deep);
+    background: var(--leaf-deep);
+    border: 2px solid var(--outline);
     border-radius: var(--radius-pill);
   }
 
@@ -305,8 +305,8 @@
     font-size: 0.7rem;
     font-weight: 700;
     color: var(--cream);
-    background: var(--leaf);
-    border: 2px solid var(--leaf-deep);
+    background: var(--leaf-deep);
+    border: 2px solid var(--outline);
     border-radius: var(--radius-pill);
   }
 

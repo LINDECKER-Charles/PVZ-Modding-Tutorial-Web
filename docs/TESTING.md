@@ -21,6 +21,8 @@ test -Help                 :: aide detaillee
 `test.cmd` délègue à `test.ps1` (le moteur). On peut appeler directement
 `pwsh ./test.ps1 -All` sur un poste sans `cmd`.
 
+Raccourci dédié à la feature 12 : `test-e2e` (voir section ci-dessous).
+
 ### Comportement
 
 - **Sans flag** : seules les suites **rapides et sans dépendance externe** tournent
@@ -53,13 +55,41 @@ test -Help                 :: aide detaillee
   `test -CoverageThreshold 85` pour en faire un gate bloquant (CI).
 
 ### 12 — Accessibilité · E2E · Lighthouse
+
+Commande racine dédiée :
+
+```bat
+test-e2e          :: e2e + a11y + lighthouse (suites de la feature 12)
+test-e2e -Full    :: + responsive + contraste (toutes les suites navigateur)
+test-e2e -Help    :: aide detaillee
+```
+
+`test-e2e.cmd` délègue à `test-e2e.ps1`, wrapper mince sur `test.ps1 -E2e -A11y -Lighthouse`
+(même récap unifié, même code de sortie).
+
 - **Playwright** (`front-pvzf-modding/e2e/`, config `playwright.config.ts`) : le `webServer`
   démarre `npm start` (port 4200) automatiquement.
   - `smoke.spec.ts` : parcours e2e sans backend (accueil, navigation, langue).
-  - `a11y.spec.ts` : axe-core (WCAG 2.1 A/AA), zéro violation critical/serious.
-- **Lighthouse** (`.lighthouserc.json`) : budgets `a11y/best-practices ≥ 0.90` (error),
-  `seo ≥ 0.95` (error), `performance ≥ 0.90` (warn sur dev build — voir
-  `.lighthouserc.README.md` pour un run perf représentatif sur build prod).
+  - `journeys.spec.ts` : parcours critiques (forum, tuto, parcours authentifiés),
+    rejoués en ≥ 2 langues.
+  - `a11y.spec.ts` : axe-core (WCAG 2.1 A/AA) sur les pages clés (accueil, about,
+    forum, tuto, légal…), zéro violation critical/serious.
+- **Lighthouse** (`.lighthouserc.json`) : pages mesurées `/en`, `/en/about`, `/en/forum`,
+  `/en/tutorial` ; budgets `a11y/best-practices ≥ 0.90` (error), `seo ≥ 0.95` (error),
+  `performance ≥ 0.90` (warn sur dev build — voir `.lighthouserc.README.md` pour un
+  run perf représentatif sur build prod).
+
+**Backend et identifiants (optionnels).** Les parcours qui exigent l'API
+(`localhost:5050`) sont marqués SKIP si elle n'est pas joignable — jamais un échec.
+Variables d'environnement :
+
+| Variable | Rôle |
+|----------|------|
+| `PVZF_E2E_EMAIL` / `PVZF_E2E_PASSWORD` | compte de test pré-vérifié pour les parcours authentifiés (SKIP si absents) |
+| `PVZF_E2E_API` | surcharge de l'URL de l'API (défaut `http://localhost:5050`) |
+
+**Artefacts.** `front-pvzf-modding/playwright-report/` (rapport HTML, traces, captures)
+et `front-pvzf-modding/.lighthouseci/` (rapports Lighthouse par URL).
 
 ### 22 — Responsive
 - `responsive.spec.ts` : matrice 360×640 / 768×1024 / 1280×800 / 1920×1080, détection

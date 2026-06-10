@@ -114,7 +114,7 @@
         [class.mine]="hasUpvoted()"
         [class.is-static]="!interactiveVote"
         [attr.aria-pressed]="interactiveVote ? hasUpvoted() : null"
-        [attr.aria-label]="'forum.stats.upvotes' | translate"
+        [attr.aria-label]="'forum.stats.upvotesLabel' | translate:{ count: topic.score }"
         [disabled]="!interactiveVote"
         (click)="onVote($event)"
       >

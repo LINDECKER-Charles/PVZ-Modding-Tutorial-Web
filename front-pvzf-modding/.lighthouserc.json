@@ -6,7 +6,9 @@
       "startServerReadyTimeout": 120000,
       "url": [
         "http://localhost:4200/en",
-        "http://localhost:4200/en/about"
+        "http://localhost:4200/en/about",
+        "http://localhost:4200/en/forum",
+        "http://localhost:4200/en/tutorial"
       ],
       "numberOfRuns": 1
     },
