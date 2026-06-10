@@ -252,6 +252,104 @@
     object-fit: cover;
   }
 
+  /* Vignette cliquable (ouvre la lightbox) : reset bouton + état chargement/erreur. */
+  .storage-page .media-thumb-btn {
+    width: 100%;
+    padding: 0;
+    border: none;
+    cursor: zoom-in;
+  }
+
+  .storage-page .media-thumb-btn[disabled] {
+    cursor: default;
+  }
+
+  .storage-page .media-thumb-state {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+    color: var(--ink-muted);
+  }
+
+  .storage-page .media-thumb-state .adm-ic {
+    width: 28px;
+    height: 28px;
+  }
+
+  /* ===== Lightbox (aperçu plein format) ===== */
+  .stor-lightbox-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    background: color-mix(in srgb, var(--ink-strong) 55%, transparent);
+  }
+
+  .stor-lightbox {
+    position: fixed;
+    z-index: 61;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    display: flex;
+    flex-direction: column;
+    width: min(960px, 94vw);
+    max-height: 90vh;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    background: var(--surface-card);
+    box-shadow: var(--shadow-lg, 0 20px 60px rgba(0, 0, 0, 0.35));
+    overflow: hidden;
+  }
+
+  .stor-lightbox-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    padding: var(--space-3) var(--space-4);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .stor-lightbox-title {
+    margin: 0;
+    font-family: var(--font-head);
+    font-weight: 700;
+    font-size: 14px;
+    color: var(--ink-strong);
+  }
+
+  .stor-lightbox-close {
+    flex-shrink: 0;
+    min-width: 32px;
+    min-height: 32px;
+    padding: 6px;
+    font-size: 16px;
+    line-height: 1;
+    color: var(--ink-muted);
+    background: none;
+    border: none;
+    cursor: pointer;
+  }
+
+  .stor-lightbox-close:hover {
+    color: var(--ink-strong);
+  }
+
+  .stor-lightbox-body {
+    padding: var(--space-4);
+    overflow: auto;
+  }
+
+  .stor-lightbox-body img {
+    display: block;
+    max-width: 100%;
+    max-height: 78vh;
+    margin: 0 auto;
+    object-fit: contain;
+  }
+
   .storage-page .media-info {
     display: flex;
     flex-direction: column;

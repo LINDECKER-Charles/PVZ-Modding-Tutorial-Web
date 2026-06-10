@@ -1186,7 +1186,8 @@
         "pageInfo": "Trang {{page}} / {{total}}",
         "previousPage": "Trang trước",
         "nextPage": "Trang sau",
-        "paginationAriaLabel": "Phân trang hình ảnh"
+        "paginationAriaLabel": "Phân trang hình ảnh",
+        "unavailable": "Không thể xem trước"
       },
       "totalCaption": "Tổng số tệp tải lên và tài nguyên do máy chủ phân phối.",
       "explorer": {

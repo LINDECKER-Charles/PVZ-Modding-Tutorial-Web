@@ -1186,7 +1186,8 @@
         "pageInfo": "Сторінка {{page}} / {{total}}",
         "previousPage": "Попередня сторінка",
         "nextPage": "Наступна сторінка",
-        "paginationAriaLabel": "Пагінація зображень"
+        "paginationAriaLabel": "Пагінація зображень",
+        "unavailable": "Попередній перегляд недоступний"
       },
       "totalCaption": "Загальний обсяг завантажень і ресурсів, які роздає сервер.",
       "explorer": {

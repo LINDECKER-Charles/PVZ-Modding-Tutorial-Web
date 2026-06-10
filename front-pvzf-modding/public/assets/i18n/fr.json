@@ -1194,7 +1194,8 @@
         "pageInfo": "Page {{page}} / {{total}}",
         "previousPage": "Page précédente",
         "nextPage": "Page suivante",
-        "paginationAriaLabel": "Pagination des images"
+        "paginationAriaLabel": "Pagination des images",
+        "unavailable": "Aperçu indisponible"
       },
       "totalCaption": "Total des uploads et ressources servies par le serveur.",
       "explorer": {
