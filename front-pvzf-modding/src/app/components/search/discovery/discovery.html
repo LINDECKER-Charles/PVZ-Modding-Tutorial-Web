@@ -82,9 +82,9 @@
   } @else if (hasError()) {
     <div class="state-card">
       <picture>
-        <source srcset="assets/pvzf/mascotte-warning.480.avif" type="image/avif" />
-        <source srcset="assets/pvzf/mascotte-warning.480.webp" type="image/webp" />
-        <img class="state-mascot" src="assets/pvzf/mascotte-warning.png" alt="" aria-hidden="true" />
+        <source srcset="assets/pvzf/mascotte-warning.192.avif 192w, assets/pvzf/mascotte-warning.288.avif 288w" sizes="104px" type="image/avif" />
+        <source srcset="assets/pvzf/mascotte-warning.192.webp 192w, assets/pvzf/mascotte-warning.288.webp 288w" sizes="104px" type="image/webp" />
+        <img class="state-mascot" src="assets/pvzf/mascotte-warning.png" alt="" aria-hidden="true" width="104" height="104" />
       </picture>
       <p class="state-title">{{ 'search.error.title' | translate }}</p>
       <p class="state-hint">{{ 'search.error.hint' | translate }}</p>
@@ -132,9 +132,9 @@
     @if (hotTopics().length === 0 && tags().length === 0) {
       <div class="state-card">
         <picture>
-          <source srcset="assets/pvzf/mascotte-idle.480.avif" type="image/avif" />
-          <source srcset="assets/pvzf/mascotte-idle.480.webp" type="image/webp" />
-          <img class="state-mascot" src="assets/pvzf/mascotte-idle.png" alt="" aria-hidden="true" />
+          <source srcset="assets/pvzf/mascotte-idle.192.avif 192w, assets/pvzf/mascotte-idle.288.avif 288w" sizes="104px" type="image/avif" />
+          <source srcset="assets/pvzf/mascotte-idle.192.webp 192w, assets/pvzf/mascotte-idle.288.webp 288w" sizes="104px" type="image/webp" />
+          <img class="state-mascot" src="assets/pvzf/mascotte-idle.png" alt="" aria-hidden="true" width="104" height="104" />
         </picture>
         <p class="state-title">{{ 'search.discoverEmpty.title' | translate }}</p>
         <p class="state-hint">{{ 'search.discoverEmpty.hint' | translate }}</p>
@@ -146,9 +146,9 @@
     <!-- Aucun résultat -->
     <div class="state-card">
       <picture>
-        <source srcset="assets/pvzf/mascotte-thinking.480.avif" type="image/avif" />
-        <source srcset="assets/pvzf/mascotte-thinking.480.webp" type="image/webp" />
-        <img class="state-mascot" src="assets/pvzf/mascotte-thinking.png" alt="" aria-hidden="true" />
+        <source srcset="assets/pvzf/mascotte-thinking.192.avif 192w, assets/pvzf/mascotte-thinking.288.avif 288w" sizes="104px" type="image/avif" />
+        <source srcset="assets/pvzf/mascotte-thinking.192.webp 192w, assets/pvzf/mascotte-thinking.288.webp 288w" sizes="104px" type="image/webp" />
+        <img class="state-mascot" src="assets/pvzf/mascotte-thinking.png" alt="" aria-hidden="true" width="104" height="104" />
       </picture>
       <p class="state-title">{{ 'search.empty.title' | translate:{ query: query() } }}</p>
       <p class="state-hint">{{ 'search.empty.hint' | translate }}</p>

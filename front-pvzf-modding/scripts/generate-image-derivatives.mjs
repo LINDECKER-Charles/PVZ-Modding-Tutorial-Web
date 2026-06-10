@@ -10,8 +10,10 @@
  * Penser ensuite a committer les nouveaux .webp/.avif ainsi que le manifest .cache/image-derivatives.json.
  *
  * Politique (alignee sur la feature 02 / ImageProcessingService cote .NET) :
- *   - WebP qualite 80 (meme valeur que `WebpQuality` back) ; AVIF qualite 60
- *     (equivalent visuel mesure, ~50 % plus leger que le WebP sur ces sprites).
+ *   - WebP qualite 80 (meme valeur que `WebpQuality` back) ; AVIF qualite 50,
+ *     effort 7, chroma 4:2:0 (sprites cartoon : contours portes par la luma,
+ *     -45 % mesure vs q60/effort 4 sans degradation visible, calibre Lighthouse
+ *     "Improve image delivery" juin 2026).
  *   - Nommage `{nom}.{w}.{ext}` pour les variantes de largeur, `{nom}.{ext}` pour la
  *     pleine taille (meme convention que `VariantName`/`FullSizeName` back).
  *   - Jamais d'upscale : une variante n'est produite que si la source est assez large.
@@ -46,19 +48,22 @@ const RASTER_EXTENSIONS = new Set(['.png', '.jpg', '.jpeg']);
 /** Tout chemin contenant un de ces segments est exclu (contenus utilisateurs, logs). */
 const EXCLUDED_SEGMENTS = new Set(['uploads', 'logs-app', 'node_modules']);
 
-// Qualites alignees sur la feature 02 (WebP 80 cote back) ; AVIF 60 mesure equivalent.
+// Qualites alignees sur la feature 02 (WebP 80 cote back) ; reglages AVIF mesures
+// sur les sprites du repo (voir en-tete).
 const WEBP_QUALITY = 80;
-const AVIF_QUALITY = 60;
+const AVIF_OPTIONS = { quality: 50, effort: 7, chromaSubsampling: '4:2:0' };
 
 /**
  * Largeurs cibles. 480 est toujours produit (borne a la largeur source, jamais d'upscale)
  * pour garantir une URL stable aux usages "sprite affiche dynamiquement". 96/192 couvrent
  * les sprites UI affiches petits (logo nav 32 px, icones 18-92 px) jusqu'en dpr 2-3 ;
- * 640 couvre la mascotte hero (380 px CSS) en dpr 1.5 ; 960 le meme usage en dpr 2.
- * Pas de tier 1440, aucun usage ne l'exige.
+ * 288 les mascottes decoratives 120-128 px en dpr 2 ; 384/576/640/768 couvrent la
+ * mascotte hero (380 px CSS desktop, 240 px mobile) en dpr 1 / 1.5 / 2.625 / 2-3 sans
+ * sur-livraison (paliers casses = Lighthouse "responsive images"). Pas de tier 960+,
+ * aucun usage ne l'exige.
  */
 const ALWAYS_WIDTH = 480;
-const CONDITIONAL_WIDTHS = [96, 192, 640, 960];
+const CONDITIONAL_WIDTHS = [96, 192, 288, 384, 576, 640, 768];
 
 const force = process.argv.includes('--force');
 
@@ -130,7 +135,7 @@ async function encode(sourcePath, output) {
   pipeline =
     output.ext === 'webp'
       ? pipeline.webp({ quality: WEBP_QUALITY })
-      : pipeline.avif({ quality: AVIF_QUALITY });
+      : pipeline.avif(AVIF_OPTIONS);
   await pipeline.toFile(output.path);
 }
 

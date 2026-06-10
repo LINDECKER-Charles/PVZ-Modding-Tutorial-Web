@@ -75,7 +75,7 @@ export class TopicDetailComponent implements OnInit, OnDestroy {
 
   protected readonly bodyHtml = computed(() => {
     const t = this.topic();
-    return t ? this.md.render(t.bodyMarkdown) : '';
+    return t ? this.md.renderTrusted(t.bodyMarkdown) : '';
   });
 
   /** Snippets triés par `order` croissant pour un rendu stable. */

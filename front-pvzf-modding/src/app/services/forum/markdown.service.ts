@@ -1,5 +1,6 @@
 import { inject, Injectable, PLATFORM_ID } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
+import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
 import DOMPurify from 'dompurify';
 import MarkdownIt from 'markdown-it';
 import Prism from 'prismjs';
@@ -34,6 +35,7 @@ import 'prismjs/components/prism-hlsl';
 @Injectable({ providedIn: 'root' })
 export class MarkdownService {
   private readonly isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
+  private readonly sanitizer = inject(DomSanitizer);
   private readonly md: MarkdownIt;
 
   /** Le hook DOMPurify (réécriture des liens) ne doit être enregistré qu'une fois. */
@@ -110,6 +112,17 @@ export class MarkdownService {
       ADD_ATTR: ['target', 'rel', 'class'],
       ALLOW_DATA_ATTR: false,
     });
+  }
+
+  /**
+   * Variante destinée au binding `[innerHTML]`. Le HTML produit par {@link render}
+   * est déjà sûr (DOMPurify en navigateur, `html:false` côté SSR) ; on le marque
+   * `SafeHtml` pour court-circuiter la sanitization d'Angular, dont l'allow-list
+   * retire sinon les attributs `loading`/`decoding` posés sur les images (optim
+   * lazy-load / anti-CLS de la feature 09) et déclenche un warning « stripped ».
+   */
+  renderTrusted(markdown: string | null | undefined): SafeHtml {
+    return this.sanitizer.bypassSecurityTrustHtml(this.render(markdown));
   }
 
   /**

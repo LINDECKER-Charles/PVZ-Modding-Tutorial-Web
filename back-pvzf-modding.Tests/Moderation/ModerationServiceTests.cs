@@ -226,6 +226,34 @@ namespace BoilerplateJWT.Tests.Moderation
         }
 
         [Fact]
+        public async Task HideTopic_AllowsSelfModeration_EvenWithoutOutranking()
+        {
+            // Self-modération : un ADMIN masque SON propre topic (CanActOn faux sur un pair),
+            // autorisé car actorId == authorId.
+            int topicId = SeedTopic(AdminId);
+
+            ServiceResult result = await _service.HideTopic(AdminId, Roles.Admin, topicId, "auto-masquage");
+
+            Assert.True(result.Success);
+            Topic topic = await _db.Topics.SingleAsync(t => t.Id == topicId);
+            Assert.NotNull(topic.HiddenAt);
+            Assert.Equal(AdminId, topic.HiddenByUserId);
+        }
+
+        [Fact]
+        public async Task HideComment_AllowsSelfModeration_EvenWithoutOutranking()
+        {
+            int topicId = SeedTopic(UserId);
+            int commentId = SeedComment(topicId, AdminId);
+
+            ServiceResult result = await _service.HideComment(AdminId, Roles.Admin, commentId, "auto-masquage");
+
+            Assert.True(result.Success);
+            Comment comment = await _db.Comments.SingleAsync(c => c.Id == commentId);
+            Assert.NotNull(comment.HiddenAt);
+        }
+
+        [Fact]
         public async Task HideTopic_SetsHiddenState_AuditsAndNotifiesAuthor()
         {
             int topicId = SeedTopic(UserId);

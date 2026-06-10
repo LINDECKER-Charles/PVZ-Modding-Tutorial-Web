@@ -1,4 +1,6 @@
 import { TestBed } from '@angular/core/testing';
+import { SecurityContext } from '@angular/core';
+import { DomSanitizer } from '@angular/platform-browser';
 
 import { MarkdownService } from './markdown.service';
 import { environment } from '../../../environments/environment';
@@ -58,6 +60,15 @@ describe('MarkdownService', () => {
     const html = service.render('```\n<x>\n```');
     expect(html).toContain('language-none');
     expect(html).toContain('&lt;x&gt;');
+  });
+
+  it('renderTrusted : SafeHtml marqué de confiance (échappe la re-sanitization Angular)', () => {
+    const sanitizer = TestBed.inject(DomSanitizer);
+    const safe = service.renderTrusted('![a](uploads/forum-media/x.webp)');
+    // bypassSecurityTrustHtml -> sanitize() restitue le HTML tel quel, attributs perf conservés.
+    const html = sanitizer.sanitize(SecurityContext.HTML, safe) ?? '';
+    expect(html).toContain('loading="lazy"');
+    expect(html).toContain('decoding="async"');
   });
 
   it('highlightCode : langage connu -> tokens Prism', () => {

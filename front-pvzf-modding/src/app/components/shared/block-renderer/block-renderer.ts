@@ -6,6 +6,7 @@ import {
   inject,
   signal,
 } from '@angular/core';
+import { SafeHtml } from '@angular/platform-browser';
 
 import { MarkdownService } from '../../../services/forum/markdown.service';
 import { ContentBlock } from '../../../models/tutorial/tutorial.model';
@@ -49,7 +50,7 @@ export class BlockRendererComponent {
     [...this.blocksSignal()].sort((a, b) => a.order - b.order),
   );
 
-  protected renderMarkdown(markdown: string | undefined): string {
-    return this.md.render(markdown);
+  protected renderMarkdown(markdown: string | undefined): SafeHtml {
+    return this.md.renderTrusted(markdown);
   }
 }

@@ -63,11 +63,11 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Admin.Storage
             if (_cache.TryGetValue(CacheKey, out StorageStats? cached) && cached is not null)
                 return cached with { FromCache = true };
 
-            return await ComputeAndCacheAsync(ct);
+            return await ComputeAndCacheAsync(force: false, ct);
         }
 
         public Task<StorageStats> RecalculateAsync(CancellationToken ct = default) =>
-            ComputeAndCacheAsync(ct);
+            ComputeAndCacheAsync(force: true, ct);
 
         public Task<UserStorageStat?> GetUserStorageAsync(int userId, CancellationToken ct = default)
         {
@@ -389,13 +389,15 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Admin.Storage
         private static string EnsureTrailingSeparator(string path) =>
             path.EndsWith(Path.DirectorySeparatorChar) ? path : path + Path.DirectorySeparatorChar;
 
-        private async Task<StorageStats> ComputeAndCacheAsync(CancellationToken ct)
+        private async Task<StorageStats> ComputeAndCacheAsync(bool force, CancellationToken ct)
         {
             await _gate.WaitAsync(ct);
             try
             {
-                // Un autre appelant a pu peupler le cache pendant l'attente du verrou.
-                if (_cache.TryGetValue(CacheKey, out StorageStats? cached) && cached is not null)
+                // Recalcul forcé : on ignore le cache pour rescanner le disque (sinon une
+                // suppression/ajout de fichiers ne serait pas reflété tant que le TTL court).
+                // Le double-check anti-stampede ne vaut que pour les lectures concurrentes (GetAsync).
+                if (!force && _cache.TryGetValue(CacheKey, out StorageStats? cached) && cached is not null)
                     return cached with { FromCache = true };
 
                 StorageStats stats = await Task.Run(() => Scan(ct), ct);

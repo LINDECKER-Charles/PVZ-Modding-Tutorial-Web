@@ -6,6 +6,7 @@ import {
   inject,
   signal,
 } from '@angular/core';
+import { SafeHtml } from '@angular/platform-browser';
 import { TranslateModule } from '@ngx-translate/core';
 
 import { MarkdownService } from '../../../services/forum/markdown.service';
@@ -91,7 +92,7 @@ export class CalloutComponent {
 
   protected readonly bodyHtml = computed(() => {
     if (this.compact()) return '';
-    return this.md.render(this.bodySignal());
+    return this.md.renderTrusted(this.bodySignal());
   });
 
   /** Inline style : injecte le triplet de couleurs charte de la variante. */

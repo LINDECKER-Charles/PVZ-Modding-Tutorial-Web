@@ -177,6 +177,33 @@ namespace BoilerplateJWT.Tests.Admin
             Assert.Equal(300, cached.TotalBytes);
         }
 
+        [Fact]
+        public async Task RecalculateAsync_WarmCache_IgnoresCacheAndRescansDisk()
+        {
+            WriteFile("uploads/a.png", 100);
+            WriteFile("uploads/b.png", 200);
+            StorageStatsService svc = NewService();
+
+            // Premier scan -> peuple le cache (TTL non expiré).
+            StorageStats first = await svc.GetAsync();
+            Assert.Equal(300, first.TotalBytes);
+            Assert.Equal(2, first.TotalFiles);
+
+            // Mutation disque : on vide le contenu de uploads.
+            Directory.Delete(Path.Combine(_root, "uploads"), recursive: true);
+
+            // Recalcul forcé : doit rescanner et refléter la suppression, PAS ressortir du cache.
+            StorageStats recalculated = await svc.RecalculateAsync();
+            Assert.False(recalculated.FromCache);
+            Assert.Equal(0, recalculated.TotalBytes);
+            Assert.Equal(0, recalculated.TotalFiles);
+
+            // Le nouveau résultat remplace l'ancien en cache.
+            StorageStats afterCache = await svc.GetAsync();
+            Assert.True(afterCache.FromCache);
+            Assert.Equal(0, afterCache.TotalFiles);
+        }
+
         // ----------------------------- ListImagesAsync -----------------------------
 
         [Fact]

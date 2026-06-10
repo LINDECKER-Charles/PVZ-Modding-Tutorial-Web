@@ -11,6 +11,7 @@ import {
   signal,
 } from '@angular/core';
 import { DatePipe, NgTemplateOutlet } from '@angular/common';
+import { SafeHtml } from '@angular/platform-browser';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
@@ -191,8 +192,8 @@ export class CommentThreadComponent implements OnInit {
     return author.username?.trim() || author.slug;
   }
 
-  protected renderBody(comment: CommentDto): string {
-    return this.md.render(comment.bodyMarkdown ?? '');
+  protected renderBody(comment: CommentDto): SafeHtml {
+    return this.md.renderTrusted(comment.bodyMarkdown ?? '');
   }
 
   protected isHidden(comment: CommentDto): boolean {

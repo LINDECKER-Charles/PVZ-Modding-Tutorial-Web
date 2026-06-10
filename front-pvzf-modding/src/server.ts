@@ -36,6 +36,29 @@ const sitemapLastModified = new Date().toISOString().split('T')[0];
  */
 const CSP_NONCE_PLACEHOLDER = 'NG_CSP_NONCE';
 
+/**
+ * Origine de l'API à autoriser dans `connect-src`. En prod/test l'API est
+ * same-origin (`apiUrl === siteUrl`) et retombe sur `'self'` ; en dev elle vit
+ * sur un port distinct (`localhost:5050`) et doit être déclarée explicitement,
+ * sinon les XHR cross-origin sont bloqués par la CSP.
+ */
+const apiOrigin = (() => {
+  try {
+    return new URL(environment.apiUrl).origin;
+  } catch {
+    return '';
+  }
+})();
+
+/**
+ * Origine WebSocket des hubs SignalR. En prod (HTTPS) c'est `wss://` déjà couvert
+ * par le `wss:` global ; en dev l'API HTTP négocie un transport `ws://` non chiffré
+ * qui doit être autorisé explicitement.
+ */
+const apiWsOrigin = apiOrigin.replace(/^http/, 'ws');
+
+const connectSources = ["'self'", 'wss:', apiOrigin, apiWsOrigin].filter(Boolean).join(' ');
+
 const buildContentSecurityPolicy = (nonce: string): string =>
   [
     "default-src 'self'",
@@ -43,9 +66,9 @@ const buildContentSecurityPolicy = (nonce: string): string =>
     "object-src 'none'",
     `script-src 'self' 'nonce-${nonce}'`,
     "style-src 'self' 'unsafe-inline'",
-    "img-src 'self' https: data: blob:",
+    `img-src 'self' https: data: blob:${apiOrigin ? ` ${apiOrigin}` : ''}`,
     "font-src 'self'",
-    "connect-src 'self' wss:",
+    `connect-src ${connectSources}`,
     'frame-src https://www.youtube-nocookie.com https://player.vimeo.com',
     "frame-ancestors 'none'",
     "form-action 'self'",
