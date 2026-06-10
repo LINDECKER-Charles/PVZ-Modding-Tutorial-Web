@@ -4,7 +4,7 @@ import { TranslateModule } from '@ngx-translate/core';
 
 import { CalloutComponent, CalloutMode } from './callout';
 import { MarkdownService } from '../../../services/forum/markdown.service';
-import { getCalloutVariant } from '../../../models/tutorial/callout-catalog';
+import { CalloutVariant, getCalloutVariant } from '../../../models/tutorial/callout-catalog';
 
 @Component({
   standalone: true,
@@ -17,7 +17,7 @@ import { getCalloutVariant } from '../../../models/tutorial/callout-catalog';
   />`,
 })
 class HostComponent {
-  variant: string = 'tip';
+  variant: string | CalloutVariant = 'tip';
   heading: string | null = null;
   body: string | null = null;
   mode: CalloutMode = 'rich';
@@ -47,28 +47,28 @@ describe('CalloutComponent', () => {
   });
 
   it('résout une variante par id', () => {
-    expect((cmp() as any).entry()).toEqual(getCalloutVariant('tip')!);
+    expect(cmp()['entry']()).toEqual(getCalloutVariant('tip')!);
   });
 
   it('accepte une entrée de catalogue complète', () => {
     const variant = getCalloutVariant('lore')!;
-    host.variant = variant as any;
+    host.variant = variant;
     fixture.detectChanges();
-    expect((cmp() as any).entry()?.id).toBe('lore');
+    expect(cmp()['entry']()?.id).toBe('lore');
   });
 
   it('met entry à null pour un id hors allowlist', () => {
     host.variant = 'inexistant';
     fixture.detectChanges();
-    expect((cmp() as any).entry()).toBeNull();
+    expect(cmp()['entry']()).toBeNull();
   });
 
   it('mode rich montre la mascotte pour kind mascot', () => {
     host.variant = 'tip'; // kind mascot
     host.mode = 'rich';
     fixture.detectChanges();
-    expect((cmp() as any).showMascot()).toBeTrue();
-    expect((cmp() as any).compact()).toBeFalse();
+    expect(cmp()['showMascot']()).toBeTrue();
+    expect(cmp()['compact']()).toBeFalse();
   });
 
   it('mode compact masque la mascotte et le corps', () => {
@@ -76,48 +76,48 @@ describe('CalloutComponent', () => {
     host.body = 'hello';
     host.mode = 'compact';
     fixture.detectChanges();
-    expect((cmp() as any).compact()).toBeTrue();
-    expect((cmp() as any).showMascot()).toBeFalse();
-    expect((cmp() as any).bodyHtml()).toBe('');
+    expect(cmp()['compact']()).toBeTrue();
+    expect(cmp()['showMascot']()).toBeFalse();
+    expect(cmp()['bodyHtml']()).toBe('');
   });
 
   it('kind icon ne montre jamais la mascotte', () => {
     host.variant = 'note'; // kind icon
     fixture.detectChanges();
-    expect((cmp() as any).showMascot()).toBeFalse();
+    expect(cmp()['showMascot']()).toBeFalse();
   });
 
   it('mascotSrc privilégie mascotImage puis icon', () => {
     host.variant = 'recap'; // a mascotImage distinct
     fixture.detectChanges();
-    expect((cmp() as any).mascotSrc()).toContain('mascotte-protips.png');
+    expect(cmp()['mascotSrc']()).toContain('mascotte-protips.png');
 
     host.variant = 'tip';
     fixture.detectChanges();
-    expect((cmp() as any).mascotSrc()).toContain('mascotte-protips.png');
+    expect(cmp()['mascotSrc']()).toContain('mascotte-protips.png');
   });
 
   it('rend le corps Markdown en mode rich', () => {
     host.body = '**x**';
     fixture.detectChanges();
-    expect((cmp() as any).bodyHtml()).toBe('<p>**x**</p>');
+    expect(cmp()['bodyHtml']()).toBe('<p>**x**</p>');
     expect(md.render).toHaveBeenCalledWith('**x**');
   });
 
   it('heading override : trim, vide -> null', () => {
     host.heading = '  Titre  ';
     fixture.detectChanges();
-    expect((cmp() as any).headingOverride()).toBe('Titre');
+    expect(cmp()['headingOverride']()).toBe('Titre');
 
     host.heading = '   ';
     fixture.detectChanges();
-    expect((cmp() as any).headingOverride()).toBeNull();
+    expect(cmp()['headingOverride']()).toBeNull();
   });
 
   it('styleVars injecte les variables de couleur de la variante', () => {
     host.variant = 'tip';
     fixture.detectChanges();
-    const vars = (cmp() as any).styleVars();
+    const vars = cmp()['styleVars']();
     expect(vars['--co-accent']).toBe('var(--co-tip-accent)');
     expect(vars['--co-bg']).toBe('var(--co-tip-bg)');
     expect(vars['--co-border']).toBe('var(--co-tip-border)');
@@ -126,6 +126,6 @@ describe('CalloutComponent', () => {
   it('styleVars vide si aucune variante', () => {
     host.variant = 'inexistant';
     fixture.detectChanges();
-    expect((cmp() as any).styleVars()).toEqual({});
+    expect(cmp()['styleVars']()).toEqual({});
   });
 });

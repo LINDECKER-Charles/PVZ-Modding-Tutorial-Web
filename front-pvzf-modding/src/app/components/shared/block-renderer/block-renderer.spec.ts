@@ -7,7 +7,7 @@ import { ContentBlock } from '../../../models/tutorial/tutorial.model';
 
 describe('BlockRendererComponent', () => {
   let fixture: ComponentFixture<BlockRendererComponent>;
-  let c: any;
+  let c: BlockRendererComponent;
   let md: jasmine.SpyObj<MarkdownService>;
 
   function set(blocks: ContentBlock[]) {
@@ -33,19 +33,19 @@ describe('BlockRendererComponent', () => {
       { id: 1, order: 2, type: 'markdown', markdown: 'b' },
       { id: 2, order: 1, type: 'markdown', markdown: 'a' },
     ]);
-    expect(c.ordered().map((b: ContentBlock) => b.id)).toEqual([2, 1]);
+    expect(c['ordered']().map((b: ContentBlock) => b.id)).toEqual([2, 1]);
   });
 
   it('renderMarkdown délègue au MarkdownService', () => {
     set([]);
-    expect(c.renderMarkdown('hi')).toBe('<p>hi</p>');
+    expect(c['renderMarkdown']('hi')).toBe('<p>hi</p>');
     expect(md.render).toHaveBeenCalledWith('hi');
   });
 
   it('blocks null -> liste vide', () => {
     fixture.componentRef.setInput('blocks', null as never);
     fixture.detectChanges();
-    expect(c.ordered()).toEqual([]);
+    expect(c['ordered']()).toEqual([]);
   });
 
   it('rend les différents types de blocs', () => {

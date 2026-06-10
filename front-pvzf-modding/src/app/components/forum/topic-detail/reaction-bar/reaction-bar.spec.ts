@@ -38,7 +38,7 @@ describe('ReactionBarComponent', () => {
     component.reactions = [{ type: 'heart', count: 3, reactedByMe: true }];
     fixture.detectChanges();
 
-    const views = (component as any).views() as Array<{
+    const views = component['views']() as Array<{
       type: string;
       icon: string;
       count: number;

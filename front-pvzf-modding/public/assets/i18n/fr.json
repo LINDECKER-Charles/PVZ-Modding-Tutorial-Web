@@ -101,7 +101,8 @@
       "title": "Supprimer le compte"
     },
     "publicProfile": {
-      "title": "Profil public"
+      "title": "Profil public",
+      "description": "Profil de {{username}} sur {{site}} — contributions, sujets et tutoriels de modding."
     },
     "friends": {
       "title": "Amis"
@@ -1483,7 +1484,8 @@
       "lead": "La défense de pelouse ensoleillée rencontre l'énergie de fusion dorée. Apprends à créer tes propres mods <strong>Plants vs. Zombies : Fusion</strong> avec BepInEx, CustomizeLib et C# — étape par étape.",
       "ctaWorkshop": "Retour à mon atelier",
       "ctaBrowse": "Explorer le parcours",
-      "ctaRegister": "Plante ton premier mod"
+      "ctaRegister": "Plante ton premier mod",
+      "scrollHint": "Faire défiler vers le contenu"
     },
     "mantra": "Pelouse ensoleillée + énergie de fusion dorée",
     "path": {
@@ -2250,6 +2252,7 @@
     "clearAllConfirm": "Supprimer toutes vos notifications ? Cette action est irréversible.",
     "seeAll": "Voir toutes les notifications",
     "loadError": "Impossible de charger les notifications.",
+    "actorFallback": "Quelqu'un",
     "bell": {
       "aria": "Notifications ({{count}} non lues)"
     },
@@ -2257,8 +2260,8 @@
       "topic_comment": "{{actorName}} a commenté votre sujet « {{topicTitle}} »",
       "comment_reply": "{{actorName}} a répondu à votre commentaire",
       "topic_vote": "Votre sujet « {{topicTitle}} » a reçu un nouveau vote",
-      "friend_request": "{{actorName}} vous a envoyé une demande d ami",
-      "friend_accept": "{{actorName}} a accepté votre demande d ami",
+      "friend_request": "{{actorName}} vous a envoyé une demande d'ami",
+      "friend_accept": "{{actorName}} a accepté votre demande d'ami",
       "new_message": "{{actorName}} vous a envoyé un message",
       "content_hidden": "Votre contenu a été masqué par la modération : {{reason}}",
       "account_frozen": "Votre compte a été gelé : {{reason}}",
@@ -2506,5 +2509,8 @@
       "warning": "alerte",
       "info": "info"
     }
+  },
+  "a11y": {
+    "skipToContent": "Aller au contenu"
   }
 }

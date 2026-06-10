@@ -101,7 +101,8 @@
       "title": "Eliminar cuenta"
     },
     "publicProfile": {
-      "title": "Perfil público"
+      "title": "Perfil público",
+      "description": "Perfil de {{username}} en {{site}} — contribuciones, temas y tutoriales de modding."
     },
     "friends": {
       "title": "Amigos"
@@ -1475,7 +1476,8 @@
       "lead": "La defensa del césped soleado se une a la energía de fusión dorada. Aprende a crear tus propios mods de <strong>Plants vs. Zombies: Fusion</strong> con BepInEx, CustomizeLib y C# — un paso claro a la vez.",
       "ctaWorkshop": "Volver a mi taller",
       "ctaBrowse": "Explorar el camino",
-      "ctaRegister": "Planta tu primer mod"
+      "ctaRegister": "Planta tu primer mod",
+      "scrollHint": "Desplazarse al contenido"
     },
     "mantra": "Césped soleado + energía de fusión dorada",
     "path": {
@@ -2250,6 +2252,7 @@
     "clearAllConfirm": "¿Eliminar todas tus notificaciones? Esta acción no se puede deshacer.",
     "seeAll": "Ver todas las notificaciones",
     "loadError": "No se pueden cargar las notificaciones.",
+    "actorFallback": "Alguien",
     "bell": {
       "aria": "Notificaciones ({{count}} sin leer)"
     },
@@ -2506,5 +2509,8 @@
       "warning": "aviso",
       "info": "info"
     }
+  },
+  "a11y": {
+    "skipToContent": "Saltar al contenido"
   }
 }

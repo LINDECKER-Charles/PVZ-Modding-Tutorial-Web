@@ -6,6 +6,7 @@ import {
   ElementRef,
   inject,
 } from '@angular/core';
+import { TranslateModule } from '@ngx-translate/core';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { ScrollToPlugin } from 'gsap/ScrollToPlugin';
@@ -15,7 +16,7 @@ gsap.registerPlugin(ScrollToPlugin);
 
 @Component({
   selector: 'app-hero-elem',
-  imports: [],
+  imports: [TranslateModule],
   templateUrl: './hero-elem.html',
   styleUrl: './hero-elem.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -62,7 +63,7 @@ export class HeroElem implements AfterViewInit {
       // 🌊 2. FLOAT (SANS toucher y)
       // =========================
 
-      gsap.utils.toArray('.layer').forEach((layer: any, i) => {
+      gsap.utils.toArray<Element>('.layer').forEach((layer, i) => {
         gsap.to(layer, {
           yPercent: 2 + i, // 🔥 IMPORTANT → pas y
           duration: 4 + i,

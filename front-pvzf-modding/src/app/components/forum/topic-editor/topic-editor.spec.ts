@@ -11,7 +11,7 @@ import { LanguageService } from '../../../services/core/language';
 import { ToastService } from '../../../services/toaster/toast.service';
 import { MarkdownService } from '../../../services/forum/markdown.service';
 import { commonTestProviders } from '../../../../testing/test-setup';
-import { TopicDetail, CategoryDto } from '../../../models/forum/forum.model';
+import { TopicDetail, CategoryDto, ServiceResult, ServiceResultData } from '../../../models/forum/forum.model';
 
 function makeCategory(over: Partial<CategoryDto> = {}): CategoryDto {
   return { id: 1, slug: 'cat', name: 'Cat', order: 0, ...over };
@@ -25,10 +25,10 @@ function makeTopic(over: Partial<TopicDetail> = {}): TopicDetail {
     type: 'question',
     status: 'published',
     bodyMarkdown: '# body',
-    author: { id: 1, username: 'a', slug: 'a', role: 'USER' } as any,
+    author: { id: 1, username: 'a', slug: 'a', role: 'USER' } as unknown as TopicDetail['author'],
     categoryName: 'Cat',
     tags: ['x', 'y'],
-    snippets: [{ title: 'S', fileName: 'f.cs', language: 'csharp', code: 'code', order: 0 } as any],
+    snippets: [{ title: 'S', fileName: 'f.cs', language: 'csharp', code: 'code', order: 0 } as unknown as TopicDetail['snippets'][number]],
     reactions: [],
     viewCount: 0,
     score: 0,
@@ -37,7 +37,7 @@ function makeTopic(over: Partial<TopicDetail> = {}): TopicDetail {
     isLocked: false,
     createdAt: '2026-01-01T00:00:00Z',
     language: 'fr',
-    translations: [{ language: 'en', slug: 'my-topic-en', title: 'My topic' } as any],
+    translations: [{ language: 'en', slug: 'my-topic-en', title: 'My topic' } as unknown as NonNullable<TopicDetail['translations']>[number]],
     ...over,
   };
 }
@@ -58,9 +58,9 @@ describe('TopicEditorComponent (logic)', () => {
       'getBySlug', 'create', 'update', 'linkTranslation',
     ]);
     topicService.getBySlug.and.returnValue(of(makeTopic()));
-    topicService.create.and.returnValue(of({ message: 'ok', data: 'new-slug' } as any));
-    topicService.update.and.returnValue(of({ message: 'upd' } as any));
-    topicService.linkTranslation.and.returnValue(of({} as any));
+    topicService.create.and.returnValue(of({ message: 'ok', data: 'new-slug' } as ServiceResultData<string>));
+    topicService.update.and.returnValue(of({ message: 'upd' } as ServiceResult));
+    topicService.linkTranslation.and.returnValue(of({} as ServiceResult));
 
     toaster = jasmine.createSpyObj<ToastService>('ToastService', ['success', 'error']);
     router = jasmine.createSpyObj<Router>('Router', ['navigate']);
@@ -115,7 +115,8 @@ describe('TopicEditorComponent (logic)', () => {
 
   it('toaste une erreur si le chargement des catégories échoue', async () => {
     const c = build();
-    (c as any)['categoryService'] = { list: () => throwError(() => ({ error: { message: 'cat-fail' } })) };
+    (c as unknown as { categoryService: Pick<ForumCategoryService, 'list'> }).categoryService =
+      { list: () => throwError(() => ({ error: { message: 'cat-fail' } })) };
     await c.ngOnInit();
     expect(toaster.error).toHaveBeenCalledWith('cat-fail');
   });
@@ -227,12 +228,12 @@ describe('TopicEditorComponent (logic)', () => {
   it('onImageUploaded insère le markdown image et nettoie l alt', () => {
     const c = build();
     c.bodyCtrl.setValue('');
-    c.onImageUploaded({ url: 'http://i/1.png', alt: '[wow]' } as any);
+    c.onImageUploaded({ url: 'http://i/1.png', alt: '[wow]' } as Parameters<TopicEditorComponent['onImageUploaded']>[0]);
     expect(c.bodyCtrl.value).toBe('![wow](http://i/1.png)');
     expect(c.imagePanelOpen()).toBeFalse();
 
     c.bodyCtrl.setValue('texte ');
-    c.onImageUploaded({ url: 'http://i/2.png', alt: 'b' } as any);
+    c.onImageUploaded({ url: 'http://i/2.png', alt: 'b' } as Parameters<TopicEditorComponent['onImageUploaded']>[0]);
     expect(c.bodyCtrl.value).toContain('texte\n\n![b](http://i/2.png)');
   });
 
@@ -286,7 +287,7 @@ describe('TopicEditorComponent (logic)', () => {
   it('submit (création sans slug renvoyé) retombe sur le forum', async () => {
     const c = build();
     await c.ngOnInit();
-    topicService.create.and.returnValue(of({ message: 'ok', data: null } as any));
+    topicService.create.and.returnValue(of({ message: 'ok', data: null } as ServiceResultData<string>));
     c.titleCtrl.setValue('Valid title');
     c.bodyCtrl.setValue('body');
     await c.submit();
@@ -379,7 +380,7 @@ describe('TopicEditorComponent (logic)', () => {
 
   it('onLinkTargetInput et toggleLinkPanel pilotent le panneau', () => {
     const c = build();
-    c.onLinkTargetInput({ target: { value: 'abc' } } as any);
+    c.onLinkTargetInput({ target: { value: 'abc' } } as unknown as Event);
     expect(c.linkTargetSlug()).toBe('abc');
     c.toggleLinkPanel();
     expect(c.linkPanelOpen()).toBeTrue();

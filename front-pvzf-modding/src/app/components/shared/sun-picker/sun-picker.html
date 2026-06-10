@@ -2,6 +2,7 @@
   <div
     class="sp-suns"
     role="radiogroup"
+    tabindex="-1"
     [attr.aria-label]="'shared.ui.sunPicker.label' | translate"
     [attr.aria-disabled]="disabled() || null"
     (keydown)="onKey($event)"
@@ -19,8 +20,8 @@
         (click)="select(n)"
       >
         <picture>
-          <source srcset="/assets/pvzf/sun.480.avif" type="image/avif" />
-          <source srcset="/assets/pvzf/sun.480.webp" type="image/webp" />
+          <source srcset="/assets/pvzf/sun.96.avif" type="image/avif" />
+          <source srcset="/assets/pvzf/sun.96.webp" type="image/webp" />
           <img src="/assets/pvzf/sun.png" alt="" width="22" height="22" />
         </picture>
       </button>

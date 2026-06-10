@@ -4,7 +4,7 @@
   (click)="toggle()"
   [attr.aria-label]="'notifications.bell.aria' | translate:{ count: unreadCount() }"
   [attr.aria-expanded]="open()"
-  aria-haspopup="true"
+  aria-haspopup="dialog"
 >
   <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
     <path
@@ -21,7 +21,7 @@
 </button>
 
 @if (open()) {
-  <div class="bell-panel" role="menu">
+  <div class="bell-panel">
     <header class="bell-panel-header">
       <span class="bell-panel-title">{{ 'notifications.title' | translate }}</span>
       @if (hasUnread()) {
@@ -62,7 +62,6 @@
       class="bell-see-all"
       [routerLink]="'/notifications' | locLink"
       (click)="close()"
-      role="menuitem"
     >
       {{ 'notifications.seeAll' | translate }}
     </a>

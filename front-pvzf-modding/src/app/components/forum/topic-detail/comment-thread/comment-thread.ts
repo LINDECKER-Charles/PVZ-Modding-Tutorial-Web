@@ -38,6 +38,7 @@ import { UploadedImage } from '../../../../services/request/forum/forum-media.se
 import { LocLinkPipe } from '../../../../pipes/loc-link.pipe';
 import { AvatarComponent } from '../../../shared/avatar/avatar.component';
 import { IconComponent } from '../../../shared/icon/icon.component';
+import { apiErrorMessage } from '../../../../core/api-error';
 
 @Component({
   selector: 'app-comment-thread',
@@ -146,9 +147,9 @@ export class CommentThreadComponent implements OnInit {
       this.comments.set(page.items);
       this.total.set(page.total);
       this.offset = page.items.length;
-    } catch (error: any) {
+    } catch (error) {
       console.error(error);
-      this.toaster.error(error?.error?.message ?? this.translate.instant('forum.comments.loadError'));
+      this.toaster.error(apiErrorMessage(error) ?? this.translate.instant('forum.comments.loadError'));
     } finally {
       this.loading.set(false);
       this.cdr.markForCheck();
@@ -167,9 +168,9 @@ export class CommentThreadComponent implements OnInit {
       this.comments.update((current) => [...current, ...page.items]);
       this.total.set(page.total);
       this.offset += page.items.length;
-    } catch (error: any) {
+    } catch (error) {
       console.error(error);
-      this.toaster.error(error?.error?.message ?? this.translate.instant('forum.comments.loadError'));
+      this.toaster.error(apiErrorMessage(error) ?? this.translate.instant('forum.comments.loadError'));
     } finally {
       this.loadingMore.set(false);
       this.cdr.markForCheck();
@@ -281,9 +282,9 @@ export class CommentThreadComponent implements OnInit {
       this.toaster.success(this.translate.instant('moderation.commentHidden'));
       await this.reload();
       this.changed.emit();
-    } catch (error: any) {
+    } catch (error) {
       console.error(error);
-      this.toaster.error(error?.error?.message ?? this.translate.instant('moderation.actionError'));
+      this.toaster.error(apiErrorMessage(error) ?? this.translate.instant('moderation.actionError'));
     } finally {
       this.hiding.set(false);
       this.hideTargetId.set(null);
@@ -309,9 +310,9 @@ export class CommentThreadComponent implements OnInit {
       await firstValueFrom(this.moderation.reportComment(id, reason));
       this.toaster.success(this.translate.instant('forum.comments.reportSuccess'));
       this.reportTargetId.set(null);
-    } catch (error: any) {
+    } catch (error) {
       console.error(error);
-      this.toaster.error(error?.error?.message ?? this.translate.instant('forum.comments.reportError'));
+      this.toaster.error(apiErrorMessage(error) ?? this.translate.instant('forum.comments.reportError'));
     } finally {
       this.reporting.set(false);
       this.cdr.markForCheck();
@@ -324,9 +325,9 @@ export class CommentThreadComponent implements OnInit {
       this.toaster.success(this.translate.instant('moderation.commentUnhidden'));
       await this.reload();
       this.changed.emit();
-    } catch (error: any) {
+    } catch (error) {
       console.error(error);
-      this.toaster.error(error?.error?.message ?? this.translate.instant('moderation.actionError'));
+      this.toaster.error(apiErrorMessage(error) ?? this.translate.instant('moderation.actionError'));
     }
   }
 
@@ -368,10 +369,10 @@ export class CommentThreadComponent implements OnInit {
           type: direction === 'up' ? 'thumbs_up' : 'thumbs_down',
         }),
       );
-    } catch (error: any) {
+    } catch (error) {
       console.error(error);
       this.patchComment(comment.id, previous); // rollback
-      this.toaster.error(error?.error?.message ?? this.translate.instant('forum.reactions.toggleError'));
+      this.toaster.error(apiErrorMessage(error) ?? this.translate.instant('forum.reactions.toggleError'));
     } finally {
       this.votingId.set(null);
       this.cdr.markForCheck();
@@ -438,7 +439,7 @@ export class CommentThreadComponent implements OnInit {
 
   /** Insère `![alt](url)` dans le brouillon racine ou de réponse ciblé. */
   protected onImageUploaded(target: 'root' | number, image: UploadedImage): void {
-    const alt = (image.alt ?? '').replace(/[\[\]]/g, '').trim();
+    const alt = (image.alt ?? '').replace(/[[\]]/g, '').trim();
     const snippet = `![${alt}](${image.url})`;
     if (target === 'root') {
       this.rootDraft.update((d) => this.appendSnippet(d, snippet));
@@ -487,9 +488,9 @@ export class CommentThreadComponent implements OnInit {
       onSuccess();
       await this.reload();
       this.changed.emit();
-    } catch (error: any) {
+    } catch (error) {
       console.error(error);
-      this.toaster.error(error?.error?.message ?? this.translate.instant('forum.comments.submitError'));
+      this.toaster.error(apiErrorMessage(error) ?? this.translate.instant('forum.comments.submitError'));
     } finally {
       this.submitting.set(false);
       this.cdr.markForCheck();
@@ -517,9 +518,9 @@ export class CommentThreadComponent implements OnInit {
       this.cancelEdit();
       await this.reload();
       this.changed.emit();
-    } catch (error: any) {
+    } catch (error) {
       console.error(error);
-      this.toaster.error(error?.error?.message ?? this.translate.instant('forum.comments.editError'));
+      this.toaster.error(apiErrorMessage(error) ?? this.translate.instant('forum.comments.editError'));
     } finally {
       this.submitting.set(false);
       this.cdr.markForCheck();
@@ -532,9 +533,9 @@ export class CommentThreadComponent implements OnInit {
       this.toaster.success(this.translate.instant('forum.comments.deleteSuccess'));
       await this.reload();
       this.changed.emit();
-    } catch (error: any) {
+    } catch (error) {
       console.error(error);
-      this.toaster.error(error?.error?.message ?? this.translate.instant('forum.comments.deleteError'));
+      this.toaster.error(apiErrorMessage(error) ?? this.translate.instant('forum.comments.deleteError'));
     }
   }
 
@@ -544,9 +545,9 @@ export class CommentThreadComponent implements OnInit {
       this.toaster.success(this.translate.instant('forum.comments.acceptAnswerSuccess'));
       await this.reload();
       this.changed.emit();
-    } catch (error: any) {
+    } catch (error) {
       console.error(error);
-      this.toaster.error(error?.error?.message ?? this.translate.instant('forum.comments.acceptAnswerError'));
+      this.toaster.error(apiErrorMessage(error) ?? this.translate.instant('forum.comments.acceptAnswerError'));
     }
   }
 

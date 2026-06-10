@@ -39,7 +39,7 @@ describe('AvatarComponent (logic)', () => {
   it('onError bascule sur le fallback', () => {
     setInputs({ slug: 'bob' });
     expect(c.showImage()).toBeTrue();
-    (c as any).onError();
+    c['onError']();
     expect(c.showImage()).toBeFalse();
   });
 

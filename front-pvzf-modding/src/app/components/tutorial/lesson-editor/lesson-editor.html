@@ -167,7 +167,7 @@
         </div>
 
         <div class="field">
-          <label>{{ 'tutorial.lessonEditor.fieldDifficulty' | translate }}</label>
+          <span class="field-label">{{ 'tutorial.lessonEditor.fieldDifficulty' | translate }}</span>
           <div class="difficulty-picker">
             <app-sun-picker
               [value]="difficultyValue()"
@@ -525,7 +525,7 @@
       }
 
       @if (!isEdit()) {
-        <pvz-checkbox formControlName="publish" [label]="'tutorial.lessonEditor.publishNow' | translate"></pvz-checkbox>
+        <app-checkbox formControlName="publish" [label]="'tutorial.lessonEditor.publishNow' | translate"></app-checkbox>
       } @else {
         <label class="field">
           <span>{{ 'tutorial.lessonEditor.fieldStatus' | translate }}</span>

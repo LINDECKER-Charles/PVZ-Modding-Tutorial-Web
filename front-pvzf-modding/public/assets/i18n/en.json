@@ -101,7 +101,8 @@
       "title": "Delete account"
     },
     "publicProfile": {
-      "title": "Public profile"
+      "title": "Public profile",
+      "description": "{{username}}'s profile on {{site}} — modding contributions, topics and tutorials."
     },
     "friends": {
       "title": "Friends"
@@ -1483,7 +1484,8 @@
       "lead": "Sunny lawn defense meets golden fusion energy. Learn to build your own <strong>Plants vs. Zombies: Fusion</strong> mods with BepInEx, CustomizeLib and C# — one clear step at a time.",
       "ctaWorkshop": "Back to my workshop",
       "ctaBrowse": "Browse the path",
-      "ctaRegister": "Plant your first mod"
+      "ctaRegister": "Plant your first mod",
+      "scrollHint": "Scroll to the content"
     },
     "mantra": "Sunny lawn + golden fusion energy",
     "path": {
@@ -2250,6 +2252,7 @@
     "clearAllConfirm": "Delete all your notifications? This action cannot be undone.",
     "seeAll": "See all notifications",
     "loadError": "Unable to load notifications.",
+    "actorFallback": "Someone",
     "bell": {
       "aria": "Notifications ({{count}} unread)"
     },
@@ -2506,5 +2509,8 @@
       "warning": "warning",
       "info": "info"
     }
+  },
+  "a11y": {
+    "skipToContent": "Skip to content"
   }
 }

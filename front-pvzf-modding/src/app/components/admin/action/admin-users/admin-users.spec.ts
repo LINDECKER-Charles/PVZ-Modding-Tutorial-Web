@@ -127,7 +127,7 @@ describe('AdminUsers', () => {
 
   it('initial produit le monogramme à partir du nom puis de l email', () => {
     expect(component.initial(makeUser({ username: 'bob' }))).toBe('B');
-    expect(component.initial(makeUser({ username: '', email: 'zoe@x' } as any))).toBe('Z');
+    expect(component.initial(makeUser({ username: '', email: 'zoe@x' } as Partial<UserModel>))).toBe('Z');
   });
 
   it('totalPages borne à au moins 1', () => {

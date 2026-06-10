@@ -29,6 +29,8 @@ export interface MediaImage {
   alt?: string;
   /** srcset des variantes WebP générées par Sharp (`url 480w, ...`). Rétrocompatible (optionnel). */
   srcset?: string;
+  /** srcset des variantes AVIF (`url 480w, ...`), si le back les génère. Rétrocompatible (optionnel). */
+  avifSrcset?: string;
   /** Dimensions intrinsèques du WebP pleine taille (anti-CLS). */
   width?: number;
   height?: number;

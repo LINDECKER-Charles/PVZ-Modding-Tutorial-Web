@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { PLATFORM_ID, signal } from '@angular/core';
-import { ActivatedRoute, Router, convertToParamMap } from '@angular/router';
+import { ActivatedRoute, ParamMap, Router, convertToParamMap } from '@angular/router';
 import { of, throwError, Subject } from 'rxjs';
 
 import { LessonDetailComponent } from './lesson-detail';
@@ -11,12 +11,12 @@ import { ToastService } from '../../../services/toaster/toast.service';
 import { MarkdownService } from '../../../services/forum/markdown.service';
 import { LanguageService } from '../../../services/core/language';
 import { commonTestProviders } from '../../../../testing/test-setup';
-import { LessonDetail } from '../../../models/tutorial/tutorial.model';
+import { LessonDetail, ServiceResult, UserPreview } from '../../../models/tutorial/tutorial.model';
 
 function makeLesson(over: Partial<LessonDetail> = {}): LessonDetail {
   return {
     id: 10, slug: 'l1', title: 'Lesson 1', moduleSlug: 'm', status: 'published',
-    author: { id: 1, username: 'Author', slug: 'author', role: 'MODDEUR' } as any,
+    author: { id: 1, username: 'Author', slug: 'author', role: 'MODDEUR' } as unknown as LessonDetail['author'],
     contentBlocks: [], bodyMarkdown: '', difficulty: 2,
     createdAt: '2026-01-01T00:00:00Z',
     ...over,
@@ -25,7 +25,7 @@ function makeLesson(over: Partial<LessonDetail> = {}): LessonDetail {
 
 describe('LessonDetailComponent (logic)', () => {
   let lessonService: jasmine.SpyObj<LessonService>;
-  let progress: any;
+  let progress: { progress: ReturnType<typeof signal<Map<number, 'done' | 'in_progress'>>>; getProgress: jasmine.Spy; setProgress: jasmine.Spy };
   let toaster: jasmine.SpyObj<ToastService>;
   let router: jasmine.SpyObj<Router>;
   let auth: {
@@ -33,22 +33,20 @@ describe('LessonDetailComponent (logic)', () => {
     admin: ReturnType<typeof signal<boolean>>;
     logged: ReturnType<typeof signal<boolean>>;
   };
-  let paramMap: Subject<any>;
+  let paramMap: Subject<ParamMap>;
 
-  const m = (c: LessonDetailComponent) => c as any;
-
-  function build(): LessonDetailComponent {
+    function build(): LessonDetailComponent {
     paramMap = new Subject();
     lessonService = jasmine.createSpyObj<LessonService>('LessonService', ['getBySlug', 'update', 'delete', 'startDiscussion']);
     lessonService.getBySlug.and.returnValue(of(makeLesson()));
-    lessonService.update.and.returnValue(of({} as any));
-    lessonService.delete.and.returnValue(of({} as any));
+    lessonService.update.and.returnValue(of({} as ServiceResult));
+    lessonService.delete.and.returnValue(of({} as ServiceResult));
     lessonService.startDiscussion.and.returnValue(of({ slug: 'topic-slug' }));
 
     progress = {
       progress: signal(new Map<number, 'done' | 'in_progress'>()),
       getProgress: jasmine.createSpy('getProgress').and.returnValue(of([])),
-      setProgress: jasmine.createSpy('setProgress').and.returnValue(of({} as any)),
+      setProgress: jasmine.createSpy('setProgress').and.returnValue(of({})),
     };
 
     toaster = jasmine.createSpyObj<ToastService>('ToastService', ['success', 'error']);
@@ -95,9 +93,9 @@ describe('LessonDetailComponent (logic)', () => {
     const c = build();
     await load(c);
     expect(lessonService.getBySlug).toHaveBeenCalledWith('l1', true); // modder => includeDrafts
-    expect(m(c).lesson()?.id).toBe(10);
+    expect(c['lesson']()?.id).toBe(10);
     expect(progress.getProgress).toHaveBeenCalledWith('m');
-    expect(m(c).loading()).toBeFalse();
+    expect(c['loading']()).toBeFalse();
   });
 
   it('ne charge pas la progression pour un anonyme', async () => {
@@ -111,7 +109,7 @@ describe('LessonDetailComponent (logic)', () => {
     const c = build();
     lessonService.getBySlug.and.returnValue(throwError(() => ({ status: 404 })));
     await load(c);
-    expect(m(c).notFound()).toBeTrue();
+    expect(c['notFound']()).toBeTrue();
   });
 
   it('erreur non-404 toaste', async () => {
@@ -125,58 +123,58 @@ describe('LessonDetailComponent (logic)', () => {
 
   it('blocks : contentBlocks prioritaire, sinon fallback markdown, sinon vide', async () => {
     const c = build();
-    lessonService.getBySlug.and.returnValue(of(makeLesson({ contentBlocks: [{ id: 1, order: 0, type: 'markdown', markdown: 'x' } as any] })));
+    lessonService.getBySlug.and.returnValue(of(makeLesson({ contentBlocks: [{ id: 1, order: 0, type: 'markdown', markdown: 'x' } as unknown as LessonDetail['contentBlocks'][number]] })));
     await load(c);
-    expect(m(c).blocks().length).toBe(1);
+    expect(c['blocks']().length).toBe(1);
 
     lessonService.getBySlug.and.returnValue(of(makeLesson({ contentBlocks: [], bodyMarkdown: 'legacy' })));
     paramMap.next(convertToParamMap({ slug: 'l2' }));
     await Promise.resolve(); await Promise.resolve();
-    const blocks = m(c).blocks();
+    const blocks = c['blocks']();
     expect(blocks[0].markdown).toBe('legacy');
   });
 
   it('isDone reflète la progression', async () => {
     const c = build();
     await load(c);
-    expect(m(c).isDone()).toBeFalse();
+    expect(c['isDone']()).toBeFalse();
     progress.progress.set(new Map([[10, 'done']]));
-    expect(m(c).isDone()).toBeTrue();
+    expect(c['isDone']()).toBeTrue();
   });
 
   it('difficulty borné 1..3, null si absent', async () => {
     const c = build();
     lessonService.getBySlug.and.returnValue(of(makeLesson({ difficulty: 5 })));
     await load(c);
-    expect(m(c).difficulty()).toBe(3);
+    expect(c['difficulty']()).toBe(3);
 
-    lessonService.getBySlug.and.returnValue(of(makeLesson({ difficulty: null as any })));
+    lessonService.getBySlug.and.returnValue(of(makeLesson({ difficulty: null as unknown as LessonDetail['difficulty'] })));
     paramMap.next(convertToParamMap({ slug: 'l2' }));
     await Promise.resolve(); await Promise.resolve();
-    expect(m(c).difficulty()).toBeNull();
+    expect(c['difficulty']()).toBeNull();
   });
 
   it('canPublish : modder + non publié', async () => {
     const c = build();
     lessonService.getBySlug.and.returnValue(of(makeLesson({ status: 'draft' })));
     await load(c);
-    expect(m(c).canPublish()).toBeTrue();
+    expect(c['canPublish']()).toBeTrue();
     auth.moddeur.set(false);
-    expect(m(c).canPublish()).toBeFalse();
+    expect(c['canPublish']()).toBeFalse();
   });
 
   it('modderCount défaut 0', async () => {
     const c = build();
     await load(c);
-    expect(m(c).modderCount()).toBe(0);
+    expect(c['modderCount']()).toBe(0);
   });
 
   // ===== displayName =====
 
   it('displayName', () => {
     const c = build();
-    expect(m(c).displayName(null)).toBe('tutorial.lesson.unknownAuthor');
-    expect(m(c).displayName({ username: ' ', slug: 's' })).toBe('s');
+    expect(c['displayName'](null)).toBe('tutorial.lesson.unknownAuthor');
+    expect(c['displayName']({ username: ' ', slug: 's' } as unknown as UserPreview)).toBe('s');
   });
 
   // ===== markComplete =====
@@ -184,7 +182,7 @@ describe('LessonDetailComponent (logic)', () => {
   it('markComplete enregistre la progression', async () => {
     const c = build();
     await load(c);
-    await m(c).markComplete();
+    await c['markComplete']();
     expect(progress.setProgress).toHaveBeenCalledWith(10, 'done');
     expect(toaster.success).toHaveBeenCalled();
   });
@@ -193,7 +191,7 @@ describe('LessonDetailComponent (logic)', () => {
     const c = build();
     await load(c);
     progress.setProgress.and.returnValue(throwError(() => ({ error: { message: 'p-fail' } })));
-    await m(c).markComplete();
+    await c['markComplete']();
     expect(toaster.error).toHaveBeenCalledWith('p-fail');
   });
 
@@ -201,9 +199,9 @@ describe('LessonDetailComponent (logic)', () => {
 
   it('discuss navigue vers le topic existant sans créer', async () => {
     const c = build();
-    lessonService.getBySlug.and.returnValue(of(makeLesson({ discussionTopicSlug: 'existing' } as any)));
+    lessonService.getBySlug.and.returnValue(of(makeLesson({ discussionTopicSlug: 'existing' } as Partial<LessonDetail>)));
     await load(c);
-    await m(c).discuss();
+    await c['discuss']();
     expect(lessonService.startDiscussion).not.toHaveBeenCalled();
     expect(router.navigate).toHaveBeenCalledWith(['/', 'en', 'forum', 'existing']);
   });
@@ -211,7 +209,7 @@ describe('LessonDetailComponent (logic)', () => {
   it('discuss crée la discussion puis navigue', async () => {
     const c = build();
     await load(c);
-    await m(c).discuss();
+    await c['discuss']();
     expect(lessonService.startDiscussion).toHaveBeenCalledWith(10);
     expect(router.navigate).toHaveBeenCalledWith(['/', 'en', 'forum', 'topic-slug']);
   });
@@ -220,7 +218,7 @@ describe('LessonDetailComponent (logic)', () => {
     const c = build();
     await load(c);
     lessonService.startDiscussion.and.returnValue(throwError(() => ({ error: { message: 'd-fail' } })));
-    await m(c).discuss();
+    await c['discuss']();
     expect(toaster.error).toHaveBeenCalledWith('d-fail');
   });
 
@@ -230,7 +228,7 @@ describe('LessonDetailComponent (logic)', () => {
     const c = build();
     await load(c);
     lessonService.getBySlug.calls.reset();
-    await m(c).publish();
+    await c['publish']();
     expect(lessonService.update).toHaveBeenCalledWith(10, { status: 'published' });
     expect(lessonService.getBySlug).toHaveBeenCalled();
   });
@@ -238,7 +236,7 @@ describe('LessonDetailComponent (logic)', () => {
   it('remove supprime puis navigue vers le tutoriel', async () => {
     const c = build();
     await load(c);
-    await m(c).remove();
+    await c['remove']();
     expect(lessonService.delete).toHaveBeenCalledWith(10);
     expect(router.navigate).toHaveBeenCalledWith(['/', 'en', 'tutorial']);
   });
@@ -247,16 +245,16 @@ describe('LessonDetailComponent (logic)', () => {
     const c = build();
     await load(c);
     lessonService.update.and.returnValue(throwError(() => ({ error: { message: 'u-fail' } })));
-    await m(c).publish();
+    await c['publish']();
     expect(toaster.error).toHaveBeenCalledWith('u-fail');
-    expect(m(c).mutating()).toBeFalse();
+    expect(c['mutating']()).toBeFalse();
   });
 
   it('scrollTo no-op côté serveur', () => {
     const c = build();
     const ev = new Event('click');
     spyOn(ev, 'preventDefault');
-    expect(() => m(c).scrollTo(ev, 'sec')).not.toThrow();
+    expect(() => c['scrollTo'](ev, 'sec')).not.toThrow();
     expect(ev.preventDefault).toHaveBeenCalled();
   });
 });

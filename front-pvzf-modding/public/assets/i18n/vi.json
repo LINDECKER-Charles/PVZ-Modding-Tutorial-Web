@@ -101,7 +101,8 @@
       "title": "Xóa tài khoản"
     },
     "publicProfile": {
-      "title": "Hồ sơ công khai"
+      "title": "Hồ sơ công khai",
+      "description": "Hồ sơ của {{username}} trên {{site}} — đóng góp modding, chủ đề và hướng dẫn."
     },
     "friends": {
       "title": "Bạn bè"
@@ -1475,7 +1476,8 @@
       "lead": "Phòng thủ bãi cỏ nắng gặp năng lượng hợp nhất vàng. Học cách tạo mod <strong>Plants vs. Zombies: Fusion</strong> của riêng bạn với BepInEx, CustomizeLib và C# — từng bước rõ ràng.",
       "ctaWorkshop": "Quay lại xưởng của tôi",
       "ctaBrowse": "Khám phá lộ trình",
-      "ctaRegister": "Trồng mod đầu tiên"
+      "ctaRegister": "Trồng mod đầu tiên",
+      "scrollHint": "Cuộn xuống nội dung"
     },
     "mantra": "Bãi cỏ nắng + năng lượng hợp nhất vàng",
     "path": {
@@ -2250,6 +2252,7 @@
     "clearAllConfirm": "Xóa tất cả thông báo của bạn? Hành động này không thể hoàn tác.",
     "seeAll": "Xem tất cả thông báo",
     "loadError": "Không thể tải thông báo.",
+    "actorFallback": "Ai đó",
     "bell": {
       "aria": "Thông báo ({{count}} chưa đọc)"
     },
@@ -2506,5 +2509,8 @@
       "warning": "cảnh báo",
       "info": "thông tin"
     }
+  },
+  "a11y": {
+    "skipToContent": "Chuyển đến nội dung"
   }
 }

@@ -13,7 +13,7 @@ import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
  * notifies the form via `onChange`.
  */
 @Component({
-  selector: 'pvz-checkbox',
+  selector: 'app-checkbox',
   standalone: true,
   templateUrl: './checkbox.component.html',
   styleUrl: './checkbox.component.css',

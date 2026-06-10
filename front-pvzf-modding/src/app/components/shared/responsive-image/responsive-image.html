@@ -1,5 +1,8 @@
 @if (hasSrcset()) {
   <picture>
+    @if (hasAvif()) {
+      <source type="image/avif" [srcset]="srcsetAvif()!" [attr.sizes]="sizes()" />
+    }
     <source type="image/webp" [srcset]="srcset()!" [attr.sizes]="sizes()" />
     <img
       [class]="imgClass()"

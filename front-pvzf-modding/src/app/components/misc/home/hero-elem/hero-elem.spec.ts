@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { TranslateModule } from '@ngx-translate/core';
 
 import { HeroElem } from './hero-elem';
 
@@ -8,7 +9,7 @@ describe('HeroElem', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [HeroElem]
+      imports: [HeroElem, TranslateModule.forRoot()]
     })
     .compileComponents();
 

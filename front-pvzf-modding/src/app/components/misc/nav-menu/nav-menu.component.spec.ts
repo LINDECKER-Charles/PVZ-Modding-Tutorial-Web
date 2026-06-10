@@ -20,7 +20,7 @@ describe('NavMenuComponent', () => {
 
   it('fermé par défaut', () => {
     expect(component.open()).toBeFalse();
-    expect((component as any).hostOpenClass).toBeFalse();
+    expect(component['hostOpenClass']).toBeFalse();
   });
 
   it('toggle bascule, close ferme', () => {
@@ -34,10 +34,10 @@ describe('NavMenuComponent', () => {
   });
 
   it('hostAlignClass selon align', () => {
-    expect((component as any).hostAlignClass).toBeFalse();
+    expect(component['hostAlignClass']).toBeFalse();
     fixture.componentRef.setInput('align', 'end');
     fixture.detectChanges();
-    expect((component as any).hostAlignClass).toBeTrue();
+    expect(component['hostAlignClass']).toBeTrue();
   });
 
   it('clic extérieur ferme quand ouvert', () => {

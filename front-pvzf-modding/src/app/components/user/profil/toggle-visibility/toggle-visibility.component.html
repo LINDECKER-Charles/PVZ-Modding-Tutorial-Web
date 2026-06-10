@@ -38,13 +38,13 @@
                 {{ (isPublic() ? 'profile.visibility.descPublic' : 'profile.visibility.descPrivate') | translate }}
               </small>
             </span>
-            <pvz-checkbox
+            <app-checkbox
               [switch]="true"
               [checked]="isPublic()"
               (checkedChange)="toggle()"
               [disabled]="isLoading()"
               [ariaLabel]="(isPublic() ? 'profile.visibility.statusPublic' : 'profile.visibility.statusPrivate') | translate"
-            ></pvz-checkbox>
+            ></app-checkbox>
           </div>
         </div>
       </div>

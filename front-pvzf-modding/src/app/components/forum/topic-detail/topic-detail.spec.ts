@@ -12,13 +12,14 @@ import { ToastService } from '../../../services/toaster/toast.service';
 import { MarkdownService } from '../../../services/forum/markdown.service';
 import { LanguageService } from '../../../services/core/language';
 import { commonTestProviders } from '../../../../testing/test-setup';
-import { TopicDetail } from '../../../models/forum/forum.model';
+import { ServiceResult, ServiceResultData, TopicDetail, UserPreview, VoteResult } from '../../../models/forum/forum.model';
+import { UserModel } from '../../../models/user/user.model';
 
 function makeTopic(over: Partial<TopicDetail> = {}): TopicDetail {
   return {
     id: 5, slug: 'my-topic', title: 'My topic', type: 'question', status: 'published',
     bodyMarkdown: '# hi',
-    author: { id: 1, username: 'Author', slug: 'author', role: 'USER' } as any,
+    author: { id: 1, username: 'Author', slug: 'author', role: 'USER' } as unknown as TopicDetail['author'],
     tags: [], snippets: [], reactions: [], viewCount: 0, score: 3, myVote: null,
     isPinned: false, isLocked: false, createdAt: '2026-01-01T00:00:00Z', language: 'en',
     ...over,
@@ -37,27 +38,25 @@ describe('TopicDetailComponent (logic)', () => {
     moderator: ReturnType<typeof signal<boolean>>;
   };
 
-  const m = (c: TopicDetailComponent) => c as any;
-
-  function build(opts: { topic?: Partial<TopicDetail> } = {}): TopicDetailComponent {
+    function build(opts: { topic?: Partial<TopicDetail> } = {}): TopicDetailComponent {
     topicService = jasmine.createSpyObj<TopicService>('TopicService', [
       'getBySlug', 'vote', 'toggleSave', 'report', 'publish', 'delete', 'pin', 'lock',
     ]);
     topicService.getBySlug.and.returnValue(of(makeTopic(opts.topic)));
-    topicService.vote.and.returnValue(of({ data: { score: 4, myVote: 1 } } as any));
-    topicService.toggleSave.and.returnValue(of({ data: { isSaved: true } } as any));
-    topicService.report.and.returnValue(of({} as any));
-    topicService.publish.and.returnValue(of({} as any));
-    topicService.delete.and.returnValue(of({} as any));
-    topicService.pin.and.returnValue(of({} as any));
-    topicService.lock.and.returnValue(of({} as any));
+    topicService.vote.and.returnValue(of({ data: { score: 4, myVote: 1 } } as unknown as ServiceResultData<VoteResult>));
+    topicService.toggleSave.and.returnValue(of({ data: { isSaved: true } } as ServiceResultData<{ isSaved: boolean }>));
+    topicService.report.and.returnValue(of({} as ServiceResult));
+    topicService.publish.and.returnValue(of({} as ServiceResult));
+    topicService.delete.and.returnValue(of({} as ServiceResult));
+    topicService.pin.and.returnValue(of({} as ServiceResult));
+    topicService.lock.and.returnValue(of({} as ServiceResult));
 
     moderation = jasmine.createSpyObj<ModerationService>('ModerationService', ['hideTopic', 'unhideTopic']);
-    moderation.hideTopic.and.returnValue(of({} as any));
-    moderation.unhideTopic.and.returnValue(of({} as any));
+    moderation.hideTopic.and.returnValue(of({} as ServiceResult));
+    moderation.unhideTopic.and.returnValue(of({} as ServiceResult));
 
     userRequest = jasmine.createSpyObj<UserRequestService>('UserRequestService', ['getUser']);
-    userRequest.getUser.and.returnValue(of({ slug: 'viewer' } as any));
+    userRequest.getUser.and.returnValue(of({ slug: 'viewer' } as unknown as UserModel));
 
     toaster = jasmine.createSpyObj<ToastService>('ToastService', ['success', 'error']);
     router = jasmine.createSpyObj<Router>('Router', ['navigate'], { url: '/en/forum/my-topic' });
@@ -99,33 +98,33 @@ describe('TopicDetailComponent (logic)', () => {
   it('charge le topic et initialise vote/score/bookmark', async () => {
     const c = build({ topic: { score: 7, myVote: 1, isSaved: true } });
     await c.ngOnInit();
-    expect(m(c).topic()?.id).toBe(5);
-    expect(m(c).score()).toBe(7);
-    expect(m(c).myVote()).toBe(1);
-    expect(m(c).saved()).toBeTrue();
-    expect(m(c).currentUserSlug()).toBe('viewer');
-    expect(m(c).loading()).toBeFalse();
+    expect(c['topic']()?.id).toBe(5);
+    expect(c['score']()).toBe(7);
+    expect(c['myVote']()).toBe(1);
+    expect(c['saved']()).toBeTrue();
+    expect(c['currentUserSlug']()).toBe('viewer');
+    expect(c['loading']()).toBeFalse();
   });
 
   it('bookmark indisponible (isSaved absent) => saved null', async () => {
     const c = build();
     await c.ngOnInit();
-    expect(m(c).saved()).toBeNull();
-    expect(m(c).canSave()).toBeFalse();
+    expect(c['saved']()).toBeNull();
+    expect(c['canSave']()).toBeFalse();
   });
 
   it('404 marque notFound', async () => {
     const c = build();
     topicService.getBySlug.and.returnValue(throwError(() => ({ status: 404 })));
     await c.ngOnInit();
-    expect(m(c).notFound()).toBeTrue();
+    expect(c['notFound']()).toBeTrue();
   });
 
   it('erreur non-404 toaste', async () => {
     const c = build();
     topicService.getBySlug.and.returnValue(throwError(() => ({ status: 500, error: { message: 'boom' } })));
     await c.ngOnInit();
-    expect(m(c).notFound()).toBeFalse();
+    expect(c['notFound']()).toBeFalse();
     expect(toaster.error).toHaveBeenCalledWith('boom');
   });
 
@@ -133,47 +132,47 @@ describe('TopicDetailComponent (logic)', () => {
 
   it('bodyHtml et sortedSnippets', async () => {
     const c = build({ topic: { bodyMarkdown: 'x', snippets: [
-      { id: 1, language: 'cs', code: 'b', order: 2 } as any,
-      { id: 2, language: 'cs', code: 'a', order: 1 } as any,
+      { id: 1, language: 'cs', code: 'b', order: 2 } as unknown as TopicDetail['snippets'][number],
+      { id: 2, language: 'cs', code: 'a', order: 1 } as unknown as TopicDetail['snippets'][number],
     ] } });
     await c.ngOnInit();
-    expect(m(c).bodyHtml()).toBe('<p>x</p>');
-    expect(m(c).sortedSnippets().map((s: any) => s.order)).toEqual([1, 2]);
+    expect(c['bodyHtml']()).toBe('<p>x</p>');
+    expect(c['sortedSnippets']().map((s: { order: number }) => s.order)).toEqual([1, 2]);
   });
 
   it('showVote / isResolved / isOwner / canManage / canPublish', async () => {
-    const c = build({ topic: { type: 'question', acceptedAnswerId: 9, author: { slug: 'viewer' } as any, status: 'draft' } });
+    const c = build({ topic: { type: 'question', acceptedAnswerId: 9, author: { slug: 'viewer' } as unknown as TopicDetail['author'], status: 'draft' } });
     await c.ngOnInit();
-    expect(m(c).showVote()).toBeTrue();
-    expect(m(c).isResolved()).toBeTrue();
-    expect(m(c).isOwner()).toBeTrue();
-    expect(m(c).canManage()).toBeTrue();
-    expect(m(c).canPublish()).toBeTrue();
+    expect(c['showVote']()).toBeTrue();
+    expect(c['isResolved']()).toBeTrue();
+    expect(c['isOwner']()).toBeTrue();
+    expect(c['canManage']()).toBeTrue();
+    expect(c['canPublish']()).toBeTrue();
   });
 
   it('canManage via admin même sans ownership', async () => {
-    const c = build({ topic: { author: { slug: 'someone' } as any } });
+    const c = build({ topic: { author: { slug: 'someone' } as unknown as TopicDetail['author'] } });
     await c.ngOnInit();
-    expect(m(c).isOwner()).toBeFalse();
-    expect(m(c).canManage()).toBeFalse();
+    expect(c['isOwner']()).toBeFalse();
+    expect(c['canManage']()).toBeFalse();
     auth.admin.set(true);
-    expect(m(c).canManage()).toBeTrue();
+    expect(c['canManage']()).toBeTrue();
   });
 
   it('showMemberActions caché pour le staff', async () => {
     const c = build();
     await c.ngOnInit();
-    expect(m(c).showMemberActions()).toBeTrue();
+    expect(c['showMemberActions']()).toBeTrue();
     auth.moderator.set(true);
-    expect(m(c).showMemberActions()).toBeFalse();
+    expect(c['showMemberActions']()).toBeFalse();
   });
 
   // ===== displayName =====
 
   it('displayName', () => {
     const c = build();
-    expect(m(c).displayName(null)).toBe('forum.topicDetail.unknownUser');
-    expect(m(c).displayName({ username: ' ', slug: 's' })).toBe('s');
+    expect(c['displayName'](null)).toBe('forum.topicDetail.unknownUser');
+    expect(c['displayName']({ username: ' ', slug: 's' } as unknown as UserPreview)).toBe('s');
   });
 
   // ===== vote optimiste =====
@@ -181,19 +180,19 @@ describe('TopicDetailComponent (logic)', () => {
   it('vote applique l état optimiste puis confirme par le back', async () => {
     const c = build();
     await c.ngOnInit(); // score 3, myVote null
-    await m(c).vote(1);
+    await c['vote'](1);
     expect(topicService.vote).toHaveBeenCalledWith(5, 1);
-    expect(m(c).score()).toBe(4);
-    expect(m(c).myVote()).toBe(1);
+    expect(c['score']()).toBe(4);
+    expect(c['myVote']()).toBe(1);
   });
 
   it('vote rollback en cas d erreur', async () => {
     const c = build();
     await c.ngOnInit();
     topicService.vote.and.returnValue(throwError(() => ({ error: { message: 'v-fail' } })));
-    await m(c).vote(1);
-    expect(m(c).score()).toBe(3);
-    expect(m(c).myVote()).toBeNull();
+    await c['vote'](1);
+    expect(c['score']()).toBe(3);
+    expect(c['myVote']()).toBeNull();
     expect(toaster.error).toHaveBeenCalledWith('v-fail');
   });
 
@@ -201,7 +200,7 @@ describe('TopicDetailComponent (logic)', () => {
     const c = build();
     await c.ngOnInit();
     auth.logged.set(false);
-    await m(c).vote(1);
+    await c['vote'](1);
     expect(topicService.vote).not.toHaveBeenCalled();
     expect(router.navigate).toHaveBeenCalledWith(['/', 'en', 'login'], { queryParams: { redirect: '/en/forum/my-topic' } });
   });
@@ -211,16 +210,16 @@ describe('TopicDetailComponent (logic)', () => {
   it('toggleSave no-op si endpoint indisponible', async () => {
     const c = build();
     await c.ngOnInit(); // saved null
-    await m(c).toggleSave();
+    await c['toggleSave']();
     expect(topicService.toggleSave).not.toHaveBeenCalled();
   });
 
   it('toggleSave bascule et confirme', async () => {
     const c = build({ topic: { isSaved: false } });
     await c.ngOnInit();
-    await m(c).toggleSave();
+    await c['toggleSave']();
     expect(topicService.toggleSave).toHaveBeenCalledWith(5, true);
-    expect(m(c).saved()).toBeTrue();
+    expect(c['saved']()).toBeTrue();
     expect(toaster.success).toHaveBeenCalled();
   });
 
@@ -228,8 +227,8 @@ describe('TopicDetailComponent (logic)', () => {
     const c = build({ topic: { isSaved: false } });
     await c.ngOnInit();
     topicService.toggleSave.and.returnValue(throwError(() => ({ error: { message: 's-fail' } })));
-    await m(c).toggleSave();
-    expect(m(c).saved()).toBeFalse();
+    await c['toggleSave']();
+    expect(c['saved']()).toBeFalse();
     expect(toaster.error).toHaveBeenCalledWith('s-fail');
   });
 
@@ -238,31 +237,31 @@ describe('TopicDetailComponent (logic)', () => {
   it('openReport ouvre la modale (connecté) sinon redirige', async () => {
     const c = build();
     await c.ngOnInit();
-    m(c).openReport();
-    expect(m(c).reportModalOpen()).toBeTrue();
-    m(c).cancelReport();
-    expect(m(c).reportModalOpen()).toBeFalse();
+    c['openReport']();
+    expect(c['reportModalOpen']()).toBeTrue();
+    c['cancelReport']();
+    expect(c['reportModalOpen']()).toBeFalse();
     auth.logged.set(false);
-    m(c).openReport();
+    c['openReport']();
     expect(router.navigate).toHaveBeenCalled();
   });
 
   it('confirmReport signale puis ferme la modale', async () => {
     const c = build();
     await c.ngOnInit();
-    await m(c).confirmReport('abuse');
+    await c['confirmReport']('abuse');
     expect(topicService.report).toHaveBeenCalledWith(5, 'abuse');
-    expect(m(c).reportModalOpen()).toBeFalse();
+    expect(c['reportModalOpen']()).toBeFalse();
     expect(toaster.success).toHaveBeenCalled();
   });
 
   // ===== actions admin/modération =====
 
   it('publish publie et recharge', async () => {
-    const c = build({ topic: { status: 'draft', author: { slug: 'viewer' } as any } });
+    const c = build({ topic: { status: 'draft', author: { slug: 'viewer' } as unknown as TopicDetail['author'] } });
     await c.ngOnInit();
     topicService.getBySlug.calls.reset();
-    await m(c).publish();
+    await c['publish']();
     expect(topicService.publish).toHaveBeenCalledWith(5);
     expect(topicService.getBySlug).toHaveBeenCalled();
   });
@@ -270,7 +269,7 @@ describe('TopicDetailComponent (logic)', () => {
   it('remove supprime puis navigue vers le forum', async () => {
     const c = build();
     await c.ngOnInit();
-    await m(c).remove();
+    await c['remove']();
     expect(topicService.delete).toHaveBeenCalledWith(5);
     expect(router.navigate).toHaveBeenCalledWith(['/', 'en', 'forum']);
   });
@@ -278,9 +277,9 @@ describe('TopicDetailComponent (logic)', () => {
   it('togglePin / toggleLock inversent l état', async () => {
     const c = build({ topic: { isPinned: false, isLocked: true } });
     await c.ngOnInit();
-    await m(c).togglePin();
+    await c['togglePin']();
     expect(topicService.pin).toHaveBeenCalledWith(5, true);
-    await m(c).toggleLock();
+    await c['toggleLock']();
     expect(topicService.lock).toHaveBeenCalledWith(5, false);
   });
 
@@ -288,9 +287,9 @@ describe('TopicDetailComponent (logic)', () => {
     const c = build();
     await c.ngOnInit();
     topicService.publish.and.returnValue(throwError(() => ({ error: { message: 'pub-fail' } })));
-    await m(c).publish();
+    await c['publish']();
     expect(toaster.error).toHaveBeenCalledWith('pub-fail');
-    expect(m(c).mutating()).toBeFalse();
+    expect(c['mutating']()).toBeFalse();
   });
 
   // ===== masquage =====
@@ -298,16 +297,16 @@ describe('TopicDetailComponent (logic)', () => {
   it('toggleHide ouvre la modale quand non masqué', async () => {
     const c = build();
     await c.ngOnInit();
-    m(c).toggleHide();
-    expect(m(c).hideModalOpen()).toBeTrue();
-    m(c).cancelHide();
-    expect(m(c).hideModalOpen()).toBeFalse();
+    c['toggleHide']();
+    expect(c['hideModalOpen']()).toBeTrue();
+    c['cancelHide']();
+    expect(c['hideModalOpen']()).toBeFalse();
   });
 
   it('toggleHide réaffiche immédiatement quand masqué', async () => {
     const c = build({ topic: { isHidden: true } });
     await c.ngOnInit();
-    m(c).toggleHide();
+    c['toggleHide']();
     await Promise.resolve();
     expect(moderation.unhideTopic).toHaveBeenCalledWith(5);
   });
@@ -315,10 +314,10 @@ describe('TopicDetailComponent (logic)', () => {
   it('confirmHide masque puis ferme la modale', async () => {
     const c = build();
     await c.ngOnInit();
-    m(c).hideModalOpen.set(true);
-    await m(c).confirmHide('spam');
+    c['hideModalOpen'].set(true);
+    await c['confirmHide']('spam');
     expect(moderation.hideTopic).toHaveBeenCalledWith(5, 'spam');
-    expect(m(c).hideModalOpen()).toBeFalse();
+    expect(c['hideModalOpen']()).toBeFalse();
   });
 
   // ===== copie snippet =====
@@ -327,20 +326,20 @@ describe('TopicDetailComponent (logic)', () => {
     const c = build();
     await c.ngOnInit();
     const writeText = jasmine.createSpy('writeText').and.resolveTo(undefined);
-    const original = (navigator as any).clipboard;
+    const original = (navigator as { clipboard?: Clipboard }).clipboard;
     Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
-    await m(c).copySnippet('code', 9, 'f.cs');
+    await c['copySnippet']('code', 9, 'f.cs');
     expect(writeText).toHaveBeenCalledWith('code');
-    expect(m(c).copiedId()).toBe(9);
+    expect(c['copiedId']()).toBe(9);
     Object.defineProperty(navigator, 'clipboard', { value: original, configurable: true });
   });
 
   it('copySnippet sans clipboard toaste une erreur', async () => {
     const c = build();
     await c.ngOnInit();
-    const original = (navigator as any).clipboard;
+    const original = (navigator as { clipboard?: Clipboard }).clipboard;
     Object.defineProperty(navigator, 'clipboard', { value: undefined, configurable: true });
-    await m(c).copySnippet('code', 9);
+    await c['copySnippet']('code', 9);
     expect(toaster.error).toHaveBeenCalled();
     Object.defineProperty(navigator, 'clipboard', { value: original, configurable: true });
   });

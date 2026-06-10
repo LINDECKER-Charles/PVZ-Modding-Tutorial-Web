@@ -28,6 +28,7 @@ import { LanguageService } from '../../../services/core/language';
 import { ContentSeoService } from '../../../services/meta/content-seo.service';
 import { AvatarComponent } from '../../shared/avatar/avatar.component';
 import { IconComponent } from '../../shared/icon/icon.component';
+import { apiErrorMessage, apiErrorStatus } from '../../../core/api-error';
 
 @Component({
   selector: 'app-topic-detail',
@@ -183,19 +184,21 @@ export class TopicDetailComponent implements OnInit, OnDestroy {
         updatedAt: topic.updatedAt,
         breadcrumbSectionKey: 'nav.forum',
         breadcrumbSectionPath: 'forum',
+        score: topic.score ?? null,
+        acceptedAnswerId: topic.acceptedAnswerId ?? null,
       });
 
       this.score.set(topic.score ?? 0);
       this.myVote.set(topic.myVote ?? null);
       // `isSaved` absent (endpoint favori non livré) => bookmark indisponible (null).
       this.saved.set(topic.isSaved ?? null);
-    } catch (error: any) {
+    } catch (error) {
       console.error(error);
-      if (error?.status === 404) {
+      if (apiErrorStatus(error) === 404) {
         this.notFound.set(true);
         this.contentSeo.applyNotFound();
       } else {
-        this.toaster.error(error?.error?.message ?? this.translate.instant('forum.topicDetail.loadError'));
+        this.toaster.error(apiErrorMessage(error) ?? this.translate.instant('forum.topicDetail.loadError'));
       }
     } finally {
       this.loading.set(false);
@@ -280,11 +283,11 @@ export class TopicDetailComponent implements OnInit, OnDestroy {
         this.score.set(state.score);
         this.myVote.set(state.myVote);
       }
-    } catch (error: any) {
+    } catch (error) {
       this.myVote.set(prevVote);
       this.score.set(prevScore);
       console.error(error);
-      this.toaster.error(error?.error?.message ?? this.translate.instant('forum.topicDetail.errorGeneric'));
+      this.toaster.error(apiErrorMessage(error) ?? this.translate.instant('forum.topicDetail.errorGeneric'));
     } finally {
       this.voting.set(false);
       this.cdr.markForCheck();
@@ -319,10 +322,10 @@ export class TopicDetailComponent implements OnInit, OnDestroy {
       this.toaster.success(
         this.translate.instant(next ? 'forum.topicDetail.saved' : 'forum.topicDetail.unsaved'),
       );
-    } catch (error: any) {
+    } catch (error) {
       this.saved.set(current);
       console.error(error);
-      this.toaster.error(error?.error?.message ?? this.translate.instant('forum.topicDetail.errorGeneric'));
+      this.toaster.error(apiErrorMessage(error) ?? this.translate.instant('forum.topicDetail.errorGeneric'));
     } finally {
       this.savingBookmark.set(false);
       this.cdr.markForCheck();
@@ -351,9 +354,9 @@ export class TopicDetailComponent implements OnInit, OnDestroy {
       await firstValueFrom(this.topicService.report(t.id, reason));
       this.toaster.success(this.translate.instant('forum.topicDetail.reportSuccess'));
       this.reportModalOpen.set(false);
-    } catch (error: any) {
+    } catch (error) {
       console.error(error);
-      this.toaster.error(error?.error?.message ?? this.translate.instant('forum.topicDetail.reportError'));
+      this.toaster.error(apiErrorMessage(error) ?? this.translate.instant('forum.topicDetail.reportError'));
     } finally {
       this.reporting.set(false);
       this.cdr.markForCheck();
@@ -456,9 +459,9 @@ export class TopicDetailComponent implements OnInit, OnDestroy {
       await firstValueFrom(action());
       this.toaster.success(successMessage);
       await onSuccess();
-    } catch (error: any) {
+    } catch (error) {
       console.error(error);
-      this.toaster.error(error?.error?.message ?? this.translate.instant('forum.topicDetail.errorGeneric'));
+      this.toaster.error(apiErrorMessage(error) ?? this.translate.instant('forum.topicDetail.errorGeneric'));
     } finally {
       this.mutating.set(false);
       this.cdr.markForCheck();

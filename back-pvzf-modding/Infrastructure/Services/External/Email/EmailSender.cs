@@ -1,9 +1,17 @@
+using System.Diagnostics.CodeAnalysis;
 using MailKit.Net.Smtp;
 using MailKit.Security;
 using MimeKit;
 
 namespace BoilerplateJWT.Infrastructure.Services.External.Email
 {
+    /// <summary>
+    /// Envoi SMTP réel via MailKit. Exclu de la couverture : la méthode est de l'I/O réseau pur
+    /// (connexion, auth, envoi) sans logique métier propre — la composition des emails est testée
+    /// via <c>EmailFormateur</c>, et abstraire <c>SmtpClient</c> uniquement pour la métrique de
+    /// couverture n'apporterait aucune garantie supplémentaire (le comportement dépend du serveur).
+    /// </summary>
+    [ExcludeFromCodeCoverage]
     public class EmailSender : IMailSender
     {
         private readonly IConfiguration _config;

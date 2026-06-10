@@ -6,34 +6,73 @@ import {
   DestroyRef,
   ElementRef,
   inject,
+  OnInit,
   PLATFORM_ID,
 } from '@angular/core';
 import { RouterModule } from '@angular/router';
 import { TranslateModule } from '@ngx-translate/core';
-import { siteConfig } from '../../../site.config';
+import { buildSiteUrl, siteConfig } from '../../../site.config';
 import { AuthService } from '../../../services/request/auth.service';
 import { LocLinkPipe } from '../../../pipes/loc-link.pipe';
+import { MetaService } from '../../../services/meta/meta.service';
+import { LanguageService } from '../../../services/core/language';
 
 @Component({
   selector: 'app-home',
   standalone: true,
-  imports: [CommonModule, RouterModule, TranslateModule,  LocLinkPipe],
+  imports: [CommonModule, RouterModule, TranslateModule, LocLinkPipe],
   templateUrl: './home.component.html',
   styleUrl: './home.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class HomeComponent implements AfterViewInit {
+export class HomeComponent implements OnInit, AfterViewInit {
   protected readonly appName = siteConfig.name;
   protected readonly auth = inject(AuthService);
 
   private readonly platformId = inject(PLATFORM_ID);
   private readonly host = inject(ElementRef<HTMLElement>);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly metaService = inject(MetaService);
+  private readonly languageService = inject(LanguageService);
 
   private cleanup: (() => void) | null = null;
 
   constructor() {
     this.destroyRef.onDestroy(() => this.cleanup?.());
+  }
+
+  ngOnInit(): void {
+    const lang = this.languageService.current();
+    const siteUrl = buildSiteUrl('/');
+    const langUrl = buildSiteUrl(`/${lang}`);
+    const logoUrl = buildSiteUrl(siteConfig.defaultOgImagePath);
+
+    this.metaService.setJsonLd('home-website', {
+      '@context': 'https://schema.org',
+      '@type': 'WebSite',
+      name: siteConfig.name,
+      url: siteUrl,
+      inLanguage: lang,
+      potentialAction: {
+        '@type': 'SearchAction',
+        target: {
+          '@type': 'EntryPoint',
+          urlTemplate: `${langUrl}/search?q={search_term_string}`,
+        },
+        'query-input': 'required name=search_term_string',
+      },
+    });
+
+    this.metaService.setJsonLd('home-organization', {
+      '@context': 'https://schema.org',
+      '@type': 'Organization',
+      name: siteConfig.name,
+      url: siteUrl,
+      logo: {
+        '@type': 'ImageObject',
+        url: logoUrl,
+      },
+    });
   }
 
   public async ngAfterViewInit(): Promise<void> {

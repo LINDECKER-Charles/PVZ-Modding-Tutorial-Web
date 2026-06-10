@@ -47,8 +47,7 @@ __screenshots__/
 .DS_Store
 Thumbs.db
 
-# Derives d'images statiques (WebP/AVIF) generes au build par
-# scripts/generate-image-derivatives.mjs — ne pas committer.
-/public/assets/**/*.webp
-/public/assets/**/*.avif
+# Derives d'images statiques (WebP/AVIF) : generes par
+# scripts/generate-image-derivatives.mjs (npm run assets:images) et COMMITES
+# en statique avec les sources. Seul le cache de generation est ignore.
 /.cache/

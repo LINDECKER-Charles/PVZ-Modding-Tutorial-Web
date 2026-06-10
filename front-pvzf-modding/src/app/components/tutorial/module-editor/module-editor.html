@@ -47,11 +47,11 @@
           </div>
 
           <div class="field field-toggle">
-            <pvz-checkbox
+            <app-checkbox
               [checked]="isTranslation()"
               (checkedChange)="onIsTranslationChange($event)"
               [label]="'tutorial.moduleEditor.isTranslationLabel' | translate"
-            ></pvz-checkbox>
+            ></app-checkbox>
             <small class="field-hint">{{ 'tutorial.moduleEditor.isTranslationHint' | translate }}</small>
           </div>
 
@@ -78,7 +78,7 @@
             </div>
           } @else {
             <div class="field field-toggle">
-              <pvz-checkbox formControlName="publish" [label]="'tutorial.moduleEditor.publishNow' | translate"></pvz-checkbox>
+              <app-checkbox formControlName="publish" [label]="'tutorial.moduleEditor.publishNow' | translate"></app-checkbox>
             </div>
           }
         } @else {
@@ -119,11 +119,11 @@
         <header class="panel-head">
           <h2 class="panel-title">{{ 'tutorial.transfer.export' | translate }}</h2>
         </header>
-        <pvz-checkbox
+        <app-checkbox
           [checked]="exportWithTranslations()"
           (checkedChange)="exportWithTranslations.set($event)"
           [label]="'tutorial.transfer.includeTranslations' | translate"
-        ></pvz-checkbox>
+        ></app-checkbox>
         <button class="btn-wood" type="button" [disabled]="exporting()" (click)="exportModule()">
           {{ (exporting() ? 'common.loading' : 'tutorial.transfer.export') | translate }}
         </button>
@@ -165,6 +165,6 @@
     [open]="sourceModalOpen()"
     [targetLanguage]="targetLanguage()"
     (selected)="onSourceSelected($event)"
-    (cancel)="onSourceCancel()"
+    (dismissed)="onSourceCancel()"
   ></app-translation-source-modal>
 </section>

@@ -531,6 +531,52 @@ namespace BoilerplateJWT.Tests.Admin
             Assert.False(NewService().TryResolveFile(rooted, out _));
         }
 
+        // ----------------------------- GetUserStorageAsync (feature 40) -----------------------------
+
+        [Theory]
+        [InlineData(0)]
+        [InlineData(-3)]
+        public async Task UserStorage_NonPositiveUserId_ReturnsNull(int userId)
+        {
+            Assert.Null(await NewService().GetUserStorageAsync(userId));
+        }
+
+        [Fact]
+        public async Task UserStorage_NoFolderForUser_ReturnsNull()
+        {
+            Assert.Null(await NewService().GetUserStorageAsync(42));
+        }
+
+        [Fact]
+        public async Task UserStorage_AggregatesPerCategory_OrderedByBytesDesc()
+        {
+            WriteFile("uploads/users/7/avatar/pp.png", 10);
+            WriteFile("uploads/users/7/forum/a.png", 100);
+            WriteFile("uploads/users/7/forum/b.png", 50);
+            WriteFile("uploads/users/8/forum/other.png", 999); // autre utilisateur : exclu
+
+            UserStorageStat? stat = await NewService().GetUserStorageAsync(7);
+
+            Assert.NotNull(stat);
+            Assert.Equal(7, stat!.UserId);
+            Assert.Equal(160, stat.TotalBytes);
+            Assert.Equal(3, stat.TotalFiles);
+
+            // Catégories = premier segment sous uploads/users/7, triées par poids décroissant.
+            Assert.Equal(2, stat.Categories.Count);
+            Assert.Equal("forum", stat.Categories[0].Path);
+            Assert.Equal(150, stat.Categories[0].Bytes);
+            Assert.Equal(2, stat.Categories[0].Files);
+            Assert.Equal("avatar", stat.Categories[1].Path);
+            Assert.Equal(10, stat.Categories[1].Bytes);
+        }
+
+        [Fact]
+        public void InlinePreviewMaxBytes_IsBoundedAt512Ko()
+        {
+            Assert.Equal(512 * 1024, NewService().InlinePreviewMaxBytes);
+        }
+
         private sealed class FakeEnv : IWebHostEnvironment
         {
             public FakeEnv(string webRoot)

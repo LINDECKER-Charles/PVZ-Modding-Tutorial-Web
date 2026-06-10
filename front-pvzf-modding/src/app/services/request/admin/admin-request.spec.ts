@@ -191,10 +191,10 @@ describe('AdminRequest', () => {
   describe('downloadLogs (browser)', () => {
     it('télécharge le blob et déclenche le download avec le nom du Content-Disposition', () => {
       const click = jasmine.createSpy('click');
-      const anchor = { href: '', download: '', rel: '', click, remove: jasmine.createSpy('remove') } as any;
-      const doc = (service as any).document as Document;
+      const anchor = { href: '', download: '', rel: '', click, remove: jasmine.createSpy('remove') } as unknown as HTMLAnchorElement;
+      const doc = service['document'] as Document;
       spyOn(doc, 'createElement').and.returnValue(anchor);
-      spyOn(doc.body, 'appendChild').and.callFake((n: any) => n);
+      spyOn(doc.body, 'appendChild').and.callFake(<T extends Node>(n: T) => n);
       spyOn(URL, 'createObjectURL').and.returnValue('blob:1');
       spyOn(URL, 'revokeObjectURL');
 
@@ -212,10 +212,10 @@ describe('AdminRequest', () => {
     });
 
     it('nom de repli si pas de Content-Disposition', () => {
-      const anchor = { href: '', download: '', rel: '', click: () => {}, remove: () => {} } as any;
-      const doc = (service as any).document as Document;
+      const anchor = { href: '', download: '', rel: '', click: () => {}, remove: () => {} } as unknown as HTMLAnchorElement;
+      const doc = service['document'] as Document;
       spyOn(doc, 'createElement').and.returnValue(anchor);
-      spyOn(doc.body, 'appendChild').and.callFake((n: any) => n);
+      spyOn(doc.body, 'appendChild').and.callFake(<T extends Node>(n: T) => n);
       spyOn(URL, 'createObjectURL').and.returnValue('blob:1');
       spyOn(URL, 'revokeObjectURL');
 
@@ -226,7 +226,7 @@ describe('AdminRequest', () => {
     });
 
     it('corps vide => pas de download déclenché', () => {
-      const doc = (service as any).document as Document;
+      const doc = service['document'] as Document;
       const create = spyOn(doc, 'createElement');
       service.downloadLogs().subscribe();
       const req = http.expectOne(`${BASE}/admin/logs/download`);

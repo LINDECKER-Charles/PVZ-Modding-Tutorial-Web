@@ -265,6 +265,13 @@ export class MessagingComponent implements OnInit {
     this.lightboxSrc.set(null);
   }
 
+  /** Ferme la lightbox uniquement sur clic direct du fond (pas sur l'image ni le bouton). */
+  public onLightboxBackdrop(event: MouseEvent): void {
+    if (event.target === event.currentTarget) {
+      this.closeLightbox();
+    }
+  }
+
   public async loadOlder(): Promise<void> {
     await this.store.loadOlderMessages();
   }

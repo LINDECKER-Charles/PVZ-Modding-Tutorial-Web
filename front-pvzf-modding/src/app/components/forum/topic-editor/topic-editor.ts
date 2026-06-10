@@ -34,6 +34,7 @@ import { ImageUploadComponent } from '../../shared/image-upload/image-upload';
 import { UploadedImage } from '../../../services/request/forum/forum-media.service';
 import { CheckboxComponent } from '../../shared/checkbox/checkbox.component';
 import { LocLinkPipe } from '../../../pipes/loc-link.pipe';
+import { apiErrorMessage } from '../../../core/api-error';
 import {
   CategoryDto,
   CodeSnippetInput,
@@ -190,7 +191,7 @@ export class TopicEditorComponent implements OnInit {
 
   /** Insère `![alt](url)` en fin de corps après un upload réussi. */
   public onImageUploaded(image: UploadedImage): void {
-    const alt = (image.alt ?? '').replace(/[\[\]]/g, '').trim();
+    const alt = (image.alt ?? '').replace(/[[\]]/g, '').trim();
     const snippet = `![${alt}](${image.url})`;
     const current = this.bodyCtrl.value ?? '';
     const next = current.trim().length === 0 ? snippet : `${current.replace(/\s*$/, '')}\n\n${snippet}\n`;
@@ -239,9 +240,9 @@ export class TopicEditorComponent implements OnInit {
     try {
       const categories = await firstValueFrom(this.categoryService.list());
       this.categories.set(categories);
-    } catch (error: any) {
+    } catch (error) {
       console.error(error);
-      this.toaster.error(error?.error?.message ?? this.translate.instant('forum.error.loadCategories'));
+      this.toaster.error(apiErrorMessage(error) ?? this.translate.instant('forum.error.loadCategories'));
     }
   }
 
@@ -250,9 +251,9 @@ export class TopicEditorComponent implements OnInit {
       const topic = await firstValueFrom(this.topicService.getBySlug(slug));
       this.applyTopic(topic);
       this.isEdit.set(true);
-    } catch (error: any) {
+    } catch (error) {
       console.error(error);
-      this.toaster.error(error?.error?.message ?? this.translate.instant('forum.editor.notFound'));
+      this.toaster.error(apiErrorMessage(error) ?? this.translate.instant('forum.editor.notFound'));
       await this.router.navigate(['/', this.language.current(), 'forum']);
     }
   }
@@ -317,9 +318,9 @@ export class TopicEditorComponent implements OnInit {
       this.linkTargetSlug.set('');
       this.linkPanelOpen.set(false);
       if (this.editSlug) await this.loadForEdit(this.editSlug);
-    } catch (error: any) {
+    } catch (error) {
       console.error(error);
-      this.toaster.error(error?.error?.message ?? this.translate.instant('tutorial.translations.linkError'));
+      this.toaster.error(apiErrorMessage(error) ?? this.translate.instant('tutorial.translations.linkError'));
     } finally {
       this.linking.set(false);
       this.cdr.markForCheck();
@@ -432,9 +433,9 @@ export class TopicEditorComponent implements OnInit {
       } else {
         await this.submitCreate();
       }
-    } catch (error: any) {
+    } catch (error) {
       console.error(error);
-      this.toaster.error(error?.error?.message ?? this.translate.instant('forum.editor.genericError'));
+      this.toaster.error(apiErrorMessage(error) ?? this.translate.instant('forum.editor.genericError'));
     } finally {
       this.submitting.set(false);
       this.cdr.markForCheck();

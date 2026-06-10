@@ -1,15 +1,16 @@
 <!--
-  overflow-x-clip (et non -hidden) : garde anti-débordement horizontal qui
-  NE crée PAS de conteneur de scroll. `overflow-x: hidden` force overflow-y
-  à `auto` et piège tout `position: sticky` descendant (palette éditeur,
-  barres). `clip` clippe l'axe X sans coercer l'axe Y -> sticky OK.
+  overflow-x-clip (et non -hidden) : garde anti-debordement horizontal qui
+  NE cree PAS de conteneur de scroll. overflow-x:hidden force overflow-y
+  a auto et piege tout position:sticky descendant (palette editeur, barres).
+  clip clippe l axe X sans coercer l axe Y -> sticky OK.
 -->
+<a class="skip-link" href="#main-content">{{ 'a11y.skipToContent' | translate }}</a>
 <div id="base" class="app-container flex flex-col min-h-screen overflow-x-clip" [ngClass]="theme.themeModeSignal()">
   <header class="app-header sticky top-0 z-50">
     <app-nav-bar></app-nav-bar>
   </header>
 
-  <div class="app-main flex-grow justify-center flex flex-col">
+  <div class="app-main flex-grow justify-center flex flex-col" id="main-content" tabindex="-1">
     <router-outlet></router-outlet>
   </div>
 

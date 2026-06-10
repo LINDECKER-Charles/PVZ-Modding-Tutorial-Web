@@ -20,7 +20,7 @@ describe('ResponsiveImageComponent', () => {
     const img = fixture.nativeElement.querySelector('img') as HTMLImageElement;
     expect(img.getAttribute('src')).toBe('a.webp');
     expect(img.getAttribute('alt')).toBe('Alt');
-    expect((component as any).hasSrcset()).toBeFalse();
+    expect(component['hasSrcset']()).toBeFalse();
   });
 
   it('rend un <picture> + source quand srcset fourni', () => {
@@ -28,7 +28,7 @@ describe('ResponsiveImageComponent', () => {
     fixture.componentRef.setInput('width', 960);
     fixture.componentRef.setInput('height', 540);
     fixture.detectChanges();
-    expect((component as any).hasSrcset()).toBeTrue();
+    expect(component['hasSrcset']()).toBeTrue();
     expect(fixture.nativeElement.querySelector('picture source')).not.toBeNull();
     const img = fixture.nativeElement.querySelector('img') as HTMLImageElement;
     expect(img.getAttribute('width')).toBe('960');
@@ -38,6 +38,6 @@ describe('ResponsiveImageComponent', () => {
   it('srcset vide (espaces) traité comme absent', () => {
     fixture.componentRef.setInput('srcset', '   ');
     fixture.detectChanges();
-    expect((component as any).hasSrcset()).toBeFalse();
+    expect(component['hasSrcset']()).toBeFalse();
   });
 });

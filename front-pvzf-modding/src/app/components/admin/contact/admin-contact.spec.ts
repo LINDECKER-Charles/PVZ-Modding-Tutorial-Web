@@ -7,6 +7,8 @@ import { ContactService } from '../../../services/request/support/contact.servic
 import { ToastService } from '../../../services/toaster/toast.service';
 import { commonTestProviders } from '../../../../testing/test-setup';
 import { ContactRequestItem } from '../../../models/support/contact.model';
+import { PagedResult } from '../../../models/interface/paged';
+import { ServiceResult } from '../../../models/user/friend.model';
 
 function makeRequest(over: Partial<ContactRequestItem> = {}): ContactRequestItem {
   return {
@@ -29,8 +31,8 @@ describe('AdminContact (logic)', () => {
 
   function build(browser = true): AdminContact {
     contact = jasmine.createSpyObj<ContactService>('ContactService', ['getRequests', 'setStatus']);
-    contact.getRequests.and.returnValue(of({ items: [makeRequest()], total: 1 } as any));
-    contact.setStatus.and.returnValue(of({} as any));
+    contact.getRequests.and.returnValue(of({ items: [makeRequest()], total: 1 } as unknown as PagedResult<ContactRequestItem>));
+    contact.setStatus.and.returnValue(of({} as ServiceResult));
 
     toaster = jasmine.createSpyObj<ToastService>('ToastService', ['success', 'error']);
 
@@ -89,7 +91,7 @@ describe('AdminContact (logic)', () => {
 
   it('goToPage borne la navigation', () => {
     const c = build();
-    contact.getRequests.and.returnValue(of({ items: [makeRequest()], total: 60 } as any));
+    contact.getRequests.and.returnValue(of({ items: [makeRequest()], total: 60 } as unknown as PagedResult<ContactRequestItem>));
     c.ngOnInit();
     contact.getRequests.calls.reset();
 

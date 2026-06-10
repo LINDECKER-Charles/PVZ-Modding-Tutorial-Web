@@ -7,6 +7,30 @@ body {
   height: 100%;
 }
 
+/*
+ * WCAG 2.4.1 - Skip link : masque hors focus, visible et ancre au clavier.
+ */
+.skip-link {
+  position: absolute;
+  top: -9999px;
+  left: 0;
+  z-index: 9999;
+  padding: 0.5rem 1rem;
+  background-color: var(--surface-0);
+  color: var(--accent-strong);
+  font-weight: 600;
+  text-decoration: underline;
+  border-radius: var(--radius-xs);
+  white-space: nowrap;
+}
+
+.skip-link:focus-visible {
+  top: 0.5rem;
+  left: 0.5rem;
+  outline: 2px solid var(--accent-strong);
+  outline-offset: 2px;
+}
+
 body {
   margin: 0;
   font-family: var(--font-body);
@@ -31,7 +55,7 @@ h4 {
 /*
  * Les <img> de sprites sont enveloppes dans <picture> (sources WebP/AVIF + fallback).
  * display: contents efface la boite du <picture> : l'<img> reste l'enfant direct percu
- * par les layouts parents (flex/grid) et les selecteurs existants — zero impact CSS.
+ * par les layouts parents (flex/grid) et les selecteurs existants -- zero impact CSS.
  */
 picture {
   display: contents;

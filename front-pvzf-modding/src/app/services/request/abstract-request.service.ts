@@ -25,22 +25,22 @@ export abstract class AbstractRequestService {
   protected request<T>(
     method: string,
     url: string,
-    body?: any
+    body?: unknown
   ): Observable<T>;
 
     protected request(
       method: string,
       url: string,
-      body: any,
+      body: unknown,
       responseType: 'blob'
     ): Observable<Blob>;
 
-    protected request<T>(
+    protected request(
       method: string,
       url: string,
-      body?: any,
+      body?: unknown,
       responseType: 'json' | 'blob' = 'json'
-    ): Observable<any> {
+    ): Observable<unknown> {
 
       return this.http.request(method, url, {
         body,
@@ -52,7 +52,7 @@ export abstract class AbstractRequestService {
     protected requestNoAuth<T>(
       method: string,
       url: string,
-      body?: any
+      body?: unknown
     ): Observable<T> {
 
       if (!isPlatformBrowser(this.platformId)) {

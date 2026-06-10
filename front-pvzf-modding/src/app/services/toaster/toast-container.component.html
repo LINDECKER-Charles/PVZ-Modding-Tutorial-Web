@@ -7,7 +7,11 @@
       [class.warning]="item.type === 'warning'"
       [class.info]="item.type === 'info'"
       [class.clickable]="!!item.link"
-      (click)="handleClick(item)">
+      [attr.role]="item.link ? 'button' : null"
+      [attr.tabindex]="item.link ? 0 : null"
+      (click)="handleClick(item)"
+      (keydown.enter)="item.link && handleClick(item)"
+      (keydown.space)="item.link && handleClick(item)">
 
       <div class="toast-content">
         <span class="toast-badge">{{ 'toast.type.' + item.type | translate }}</span>
@@ -18,7 +22,7 @@
         }
       </div>
 
-      <button class="toast-close" [attr.aria-label]="'common.close' | translate" (click)="$event.stopPropagation(); dismiss(item.id)">✕</button>
+      <button class="toast-close" [attr.aria-label]="'common.close' | translate" (click)="$event.stopPropagation(); dismiss(item.id)">x</button>
     </article>
   }
 </section>

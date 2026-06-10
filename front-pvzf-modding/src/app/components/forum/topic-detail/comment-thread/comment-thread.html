@@ -181,7 +181,7 @@
   [pending]="hiding()"
   [confirmLabel]="'moderation.hide' | translate"
   (confirm)="confirmHide($event)"
-  (cancel)="cancelHide()"
+  (dismissed)="cancelHide()"
 ></app-moderation-modal>
 
 <!-- Modale de signalement de commentaire -->
@@ -194,7 +194,7 @@
   [pending]="reporting()"
   [confirmLabel]="'forum.comments.report' | translate"
   (confirm)="confirmReport($event)"
-  (cancel)="cancelReport()"
+  (dismissed)="cancelReport()"
 ></app-moderation-modal>
 
 <!-- ====================================================================== -->
@@ -219,8 +219,8 @@
 
       @if (comment.isAcceptedAnswer) {
         <span class="solution-badge"><picture>
-  <source srcset="assets/pvzf/golden-bean.480.avif" type="image/avif" />
-  <source srcset="assets/pvzf/golden-bean.480.webp" type="image/webp" />
+  <source srcset="assets/pvzf/golden-bean.96.avif" type="image/avif" />
+  <source srcset="assets/pvzf/golden-bean.96.webp" type="image/webp" />
   <img class="solution-badge-icon" src="assets/pvzf/golden-bean.png" alt="" aria-hidden="true" width="16" height="16" />
 </picture>{{ 'forum.comments.solution' | translate }}</span>
       }

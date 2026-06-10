@@ -10,6 +10,7 @@ import { AuthService } from '../../../services/request/auth.service';
 import { ToastService } from '../../../services/toaster/toast.service';
 import { RevealDirective } from '../../../directives/reveal.directive';
 import { DonationType } from '../../../models/payment/donation.model';
+import { apiErrorMessage } from '../../../core/api-error';
 import {
   DonationPreset,
   MONTHLY_PRESETS,
@@ -99,9 +100,9 @@ export class DonationComponent {
         })
       );
       window.location.href = response.url;
-    } catch (err: any) {
+    } catch (err) {
       this.isLoading.set(false);
-      this.toaster.error(err?.error?.message ?? this.translate.instant('payment.donation.checkoutError'));
+      this.toaster.error(apiErrorMessage(err) ?? this.translate.instant('payment.donation.checkoutError'));
     }
   }
 }

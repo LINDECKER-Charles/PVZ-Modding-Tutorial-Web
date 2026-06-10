@@ -23,6 +23,7 @@ import {
 } from '../../../models/search/search.model';
 import { TopicListItem } from '../../../models/forum/forum.model';
 import { LocLinkPipe } from '../../../pipes/loc-link.pipe';
+import { spriteAvif, spriteWebp } from '../../../services/utils/sprite-derivatives';
 
 interface ScopeOption {
   value: SearchScope;
@@ -229,6 +230,21 @@ export class DiscoveryComponent implements OnInit, OnDestroy {
       clearTimeout(this.debounceHandle);
       this.debounceHandle = null;
     }
+  }
+
+  /** Source PNG (fallback `<img>`) de l'icône de scope. */
+  public iconSrc(option: ScopeOption): string {
+    return `assets/pvzf/${option.icon}`;
+  }
+
+  /** Dérivé AVIF pré-généré de l'icône de scope (ou null si pas un PNG). */
+  public iconAvif(option: ScopeOption): string | null {
+    return spriteAvif(this.iconSrc(option));
+  }
+
+  /** Dérivé WebP pré-généré de l'icône de scope (ou null si pas un PNG). */
+  public iconWebp(option: ScopeOption): string | null {
+    return spriteWebp(this.iconSrc(option));
   }
 
   public trackTag(_index: number, tag: SizedTag): string {

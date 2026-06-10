@@ -20,6 +20,7 @@ import { ReactionService } from '../../../../services/request/forum/reaction.ser
 import { AuthService } from '../../../../services/request/auth.service';
 import { ToastService } from '../../../../services/toaster/toast.service';
 import { spriteAvif, spriteWebp } from '../../../../services/utils/sprite-derivatives';
+import { apiErrorMessage } from '../../../../core/api-error';
 
 interface ReactionView {
   type: ReactionType;
@@ -111,9 +112,9 @@ export class ReactionBarComponent {
         })
       );
       this.changed.emit();
-    } catch (error: any) {
+    } catch (error) {
       console.error(error);
-      this.toaster.error(error?.error?.message ?? this.translate.instant('forum.reactions.toggleError'));
+      this.toaster.error(apiErrorMessage(error) ?? this.translate.instant('forum.reactions.toggleError'));
     } finally {
       this.pending.set(null);
       this.cdr.markForCheck();

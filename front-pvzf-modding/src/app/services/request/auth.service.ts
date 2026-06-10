@@ -1,4 +1,4 @@
-import { Inject, Injectable, Injector, PLATFORM_ID, computed, inject, signal } from '@angular/core';
+import { Injectable, Injector, PLATFORM_ID, computed, inject, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { isPlatformBrowser } from '@angular/common';
 import { Router } from '@angular/router';
@@ -33,7 +33,9 @@ export class AuthService {
 
   /** Racine API (équivalent de `AbstractRequestService.baseUrl`) ; chemins via `API.auth.*`. */
   private readonly apiRoot = `${environment.apiUrl}/api`;
-  private readonly isBrowser: boolean;
+  private readonly http = inject(HttpClient);
+  private readonly router = inject(Router);
+  private readonly isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
   private readonly injector = inject(Injector);
   private signalRRef: NotificationSignalRService | null = null;
 
@@ -77,14 +79,6 @@ export class AuthService {
   public readonly isModdeur$ = toObservable(this.isModdeurSignal, { injector: this.injector });
   public readonly isModerator$ = toObservable(this.isModeratorSignal, { injector: this.injector });
   public readonly isSuperAdmin$ = toObservable(this.isSuperAdminSignal, { injector: this.injector });
-
-  constructor(
-    private readonly http: HttpClient,
-    private readonly router: Router,
-    @Inject(PLATFORM_ID) platformId: object
-  ) {
-    this.isBrowser = isPlatformBrowser(platformId);
-  }
 
   public init(force = false): Observable<AuthUser | false> {
     if (!this.isBrowser) {

@@ -7,12 +7,14 @@ import { ModerationService } from '../../../services/request/moderation/moderati
 import { ToastService } from '../../../services/toaster/toast.service';
 import { commonTestProviders } from '../../../../testing/test-setup';
 import { ReportItem } from '../../../models/moderation/moderation.model';
+import { PagedResult } from '../../../models/interface/paged';
+import { ServiceResult } from '../../../models/user/friend.model';
 
 function makeReport(over: Partial<ReportItem> = {}): ReportItem {
   return {
     id: 1, targetType: 'topic', targetId: 10, targetLink: 'topic-slug',
     reason: 'spam', status: 'open',
-    reporter: { id: 2, username: 'Rep', slug: 'rep', role: 'USER' } as any,
+    reporter: { id: 2, username: 'Rep', slug: 'rep', role: 'USER' } as unknown as ReportItem['reporter'],
     createdAt: '2026-01-01T00:00:00Z',
     ...over,
   } as ReportItem;
@@ -26,9 +28,9 @@ describe('AdminReports (logic)', () => {
     moderation = jasmine.createSpyObj<ModerationService>('ModerationService', [
       'getReports', 'resolveReport', 'rejectReport',
     ]);
-    moderation.getReports.and.returnValue(of({ items: [makeReport()], total: 1 } as any));
-    moderation.resolveReport.and.returnValue(of({} as any));
-    moderation.rejectReport.and.returnValue(of({} as any));
+    moderation.getReports.and.returnValue(of({ items: [makeReport()], total: 1 } as unknown as PagedResult<ReportItem>));
+    moderation.resolveReport.and.returnValue(of({} as ServiceResult));
+    moderation.rejectReport.and.returnValue(of({} as ServiceResult));
 
     toaster = jasmine.createSpyObj<ToastService>('ToastService', ['success', 'error']);
 
@@ -129,7 +131,7 @@ describe('AdminReports (logic)', () => {
     expect(c.targetCommands(makeReport({ targetType: 'topic', targetLink: 'slug' }))).toEqual(['/forum', 'slug']);
     expect(c.targetCommands(makeReport({ targetType: 'comment', targetLink: 'slug#comment-3' }))).toEqual(['/forum', 'slug']);
     expect(c.targetCommands(makeReport({ targetType: 'message', targetLink: '7' }))).toEqual(['/messages', '7']);
-    expect(c.targetCommands(makeReport({ targetLink: null as any }))).toBeNull();
+    expect(c.targetCommands(makeReport({ targetLink: null }))).toBeNull();
   });
 
   it('targetFragment extrait l ancre commentaire', () => {
@@ -212,8 +214,8 @@ describe('AdminReports (logic)', () => {
 
   it('reporterName retombe sur slug', () => {
     const c = build();
-    expect(c.reporterName({ username: ' ', slug: 's' } as any)).toBe('s');
-    expect(c.reporterName({ username: 'U', slug: 's' } as any)).toBe('U');
+    expect(c.reporterName({ username: ' ', slug: 's' } as unknown as ReportItem['reporter'])).toBe('s');
+    expect(c.reporterName({ username: 'U', slug: 's' } as unknown as ReportItem['reporter'])).toBe('U');
   });
 
   it('trackReport renvoie l id', () => {

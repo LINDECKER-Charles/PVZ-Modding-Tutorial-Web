@@ -28,6 +28,7 @@ import { TranslationSwitcherComponent } from '../../shared/translation-switcher/
 import { LocLinkPipe } from '../../../pipes/loc-link.pipe';
 import { LanguageService } from '../../../services/core/language';
 import { ContentSeoService } from '../../../services/meta/content-seo.service';
+import { apiErrorMessage, apiErrorStatus } from '../../../core/api-error';
 
 interface TocEntry {
   id: string;
@@ -138,19 +139,22 @@ export class LessonDetailComponent implements OnInit {
         updatedAt: lesson.updatedAt,
         breadcrumbSectionKey: 'nav.tutorial',
         breadcrumbSectionPath: 'tutorial',
+        readingMinutes: lesson.readingMinutes ?? null,
+        difficulty: lesson.difficulty ?? null,
+        moduleSlug: lesson.moduleSlug ?? null,
       });
 
       // Progression du module pour refléter l'état « terminé » (connectés uniquement).
       if (this.isLogged()) {
         await firstValueFrom(this.progressService.getProgress(lesson.moduleSlug));
       }
-    } catch (error: any) {
+    } catch (error) {
       console.error(error);
-      if (error?.status === 404) {
+      if (apiErrorStatus(error) === 404) {
         this.notFound.set(true);
         this.contentSeo.applyNotFound();
       } else {
-        this.toaster.error(error?.error?.message ?? this.translate.instant('tutorial.lesson.errorLoad'));
+        this.toaster.error(apiErrorMessage(error) ?? this.translate.instant('tutorial.lesson.errorLoad'));
       }
     } finally {
       this.loading.set(false);
@@ -232,9 +236,9 @@ export class LessonDetailComponent implements OnInit {
     try {
       await firstValueFrom(this.progressService.setProgress(l.id, 'done'));
       this.toaster.success(this.translate.instant('tutorial.progress.markedDone'));
-    } catch (error: any) {
+    } catch (error) {
       console.error(error);
-      this.toaster.error(error?.error?.message ?? this.translate.instant('tutorial.lesson.errorGeneric'));
+      this.toaster.error(apiErrorMessage(error) ?? this.translate.instant('tutorial.lesson.errorGeneric'));
     } finally {
       this.mutating.set(false);
       this.cdr.markForCheck();
@@ -261,9 +265,9 @@ export class LessonDetailComponent implements OnInit {
     try {
       const res = await firstValueFrom(this.lessonService.startDiscussion(l.id));
       await this.router.navigate(['/', lang, 'forum', res.slug]);
-    } catch (error: any) {
+    } catch (error) {
       console.error(error);
-      this.toaster.error(error?.error?.message ?? this.translate.instant('tutorial.lesson.errorGeneric'));
+      this.toaster.error(apiErrorMessage(error) ?? this.translate.instant('tutorial.lesson.errorGeneric'));
     } finally {
       this.discussing.set(false);
       this.cdr.markForCheck();
@@ -302,9 +306,9 @@ export class LessonDetailComponent implements OnInit {
       await firstValueFrom(action());
       this.toaster.success(successMessage);
       await onSuccess();
-    } catch (error: any) {
+    } catch (error) {
       console.error(error);
-      this.toaster.error(error?.error?.message ?? this.translate.instant('tutorial.lesson.errorGeneric'));
+      this.toaster.error(apiErrorMessage(error) ?? this.translate.instant('tutorial.lesson.errorGeneric'));
     } finally {
       this.mutating.set(false);
       this.cdr.markForCheck();

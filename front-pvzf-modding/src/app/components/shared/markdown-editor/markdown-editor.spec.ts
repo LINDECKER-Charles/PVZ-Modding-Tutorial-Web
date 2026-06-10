@@ -83,7 +83,7 @@ describe('MarkdownEditorComponent', () => {
     previewTab.click();
     fixture.detectChanges();
 
-    expect((component as any).mode()).toBe('preview');
+    expect(component['mode']()).toBe('preview');
   });
 
   it("rend l'aperçu HTML à partir du markdown saisi", async () => {

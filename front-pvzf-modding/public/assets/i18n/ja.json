@@ -101,7 +101,8 @@
       "title": "アカウント削除"
     },
     "publicProfile": {
-      "title": "公開プロフィール"
+      "title": "公開プロフィール",
+      "description": "{{site}} における {{username}} のプロフィール — modding の投稿、トピック、チュートリアル。"
     },
     "friends": {
       "title": "フレンド"
@@ -1475,7 +1476,8 @@
       "lead": "晴れた芝生の防衛と黄金の融合エネルギーが出会う。BepInEx、CustomizeLib、C# を使って自分だけの <strong>Plants vs. Zombies: Fusion</strong> モッドを作ろう — 一歩一歩、わかりやすく。",
       "ctaWorkshop": "ワークショップに戻る",
       "ctaBrowse": "パスを探索する",
-      "ctaRegister": "最初のモッドを植える"
+      "ctaRegister": "最初のモッドを植える",
+      "scrollHint": "コンテンツへスクロール"
     },
     "mantra": "晴れた芝生 + 黄金の融合エネルギー",
     "path": {
@@ -2250,6 +2252,7 @@
     "clearAllConfirm": "すべての通知を削除しますか？この操作は取り消せません。",
     "seeAll": "すべての通知を見る",
     "loadError": "通知を読み込めません。",
+    "actorFallback": "誰か",
     "bell": {
       "aria": "通知（未読 {{count}} 件）"
     },
@@ -2506,5 +2509,8 @@
       "warning": "警告",
       "info": "情報"
     }
+  },
+  "a11y": {
+    "skipToContent": "コンテンツにスキップ"
   }
 }

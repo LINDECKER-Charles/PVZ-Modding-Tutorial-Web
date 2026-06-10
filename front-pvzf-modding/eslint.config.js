@@ -60,6 +60,11 @@ module.exports = tseslint.config(
       ...angular.configs.templateRecommended,
       ...angular.configs.templateAccessibility,
     ],
-    rules: {},
+    rules: {
+      // `x != null` est l'idiome volontaire "ni null ni undefined" : le convertir
+      // en `!== null` changerait le comportement (undefined passerait), et le
+      // doubler (`!== null && !== undefined`) alourdirait les templates.
+      '@angular-eslint/template/eqeqeq': ['error', { allowNullOrUndefined: true }],
+    },
   }
 );

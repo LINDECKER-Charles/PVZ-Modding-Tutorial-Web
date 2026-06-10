@@ -158,13 +158,22 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Admin.Storage
             fullPath = string.Empty;
             normalizedRelative = string.Empty;
 
-            string rel = (relative ?? string.Empty).Replace('\\', '/').Trim().Trim('/');
+            string raw = (relative ?? string.Empty).Replace('\\', '/').Trim();
 
-            if (rel.Length > 0
-                && (Path.IsPathRooted(rel) || rel.Split('/').Any(seg => seg == "..")))
+            // Rejet du rooted AVANT le trim des '/' : sinon "/etc" devient "etc" et passe
+            // pour un sous-dossier relatif. Le test lecteur Windows ("C:") est explicite car
+            // Path.IsPathRooted ne le détecte pas sur Unix.
+            if (raw.StartsWith('/')
+                || Path.IsPathRooted(raw)
+                || (raw.Length >= 2 && raw[1] == ':' && char.IsAsciiLetter(raw[0])))
             {
                 return false;
             }
+
+            string rel = raw.Trim('/');
+
+            if (rel.Split('/').Any(seg => seg == ".."))
+                return false;
 
             string rootFull = Path.GetFullPath(_root);
             string rootWithSep = EnsureTrailingSeparator(rootFull);

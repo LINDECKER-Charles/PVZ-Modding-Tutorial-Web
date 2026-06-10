@@ -5,6 +5,7 @@ import { of, throwError } from 'rxjs';
 
 import { AdminAuditLogs } from './admin-audit-logs';
 import { AdminRequest } from '../../../services/request/admin/admin-request';
+import { AuditLogPage } from '../../../models/audit/audit-log.model';
 import { commonTestProviders } from '../../../../testing/test-setup';
 
 describe('AdminAuditLogs (logic)', () => {
@@ -13,7 +14,7 @@ describe('AdminAuditLogs (logic)', () => {
   function build(opts: { browser?: boolean; userId?: string } = {}): AdminAuditLogs {
     const { browser = true, userId } = opts;
     admin = jasmine.createSpyObj<AdminRequest>('AdminRequest', ['getAuditLogs']);
-    admin.getAuditLogs.and.returnValue(of({ entries: [{ id: 1 }], hasMore: true } as any));
+    admin.getAuditLogs.and.returnValue(of({ entries: [{ id: 1 }], hasMore: true } as unknown as AuditLogPage));
 
     TestBed.configureTestingModule({
       imports: [AdminAuditLogs],
@@ -107,7 +108,7 @@ describe('AdminAuditLogs (logic)', () => {
 
   it('nextPage no-op si pas de page suivante', () => {
     const c = build();
-    admin.getAuditLogs.and.returnValue(of({ entries: [], hasMore: false } as any));
+    admin.getAuditLogs.and.returnValue(of({ entries: [], hasMore: false } as unknown as AuditLogPage));
     c.ngOnInit();
     c.nextPage();
     expect(c.pageIndex).toBe(0);

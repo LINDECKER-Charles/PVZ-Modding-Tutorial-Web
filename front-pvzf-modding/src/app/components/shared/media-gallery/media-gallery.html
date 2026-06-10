@@ -36,8 +36,9 @@
       aria-modal="true"
       [attr.aria-label]="'shared.media.lightboxLabel' | translate"
       (click)="close()"
+      (keydown.escape)="close()"
     >
-      <div class="lightbox-panel" (click)="$event.stopPropagation()">
+      <div class="lightbox-panel" role="presentation" (click)="$event.stopPropagation()">
         <button
           type="button"
           class="lightbox-btn lightbox-close"

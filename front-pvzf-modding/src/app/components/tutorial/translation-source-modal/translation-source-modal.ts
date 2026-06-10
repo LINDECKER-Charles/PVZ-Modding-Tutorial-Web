@@ -61,7 +61,7 @@ export class TranslationSourceModalComponent {
   @Input({ required: true }) targetLanguage = '';
 
   @Output() readonly selected = new EventEmitter<ModuleTranslationCandidate>();
-  @Output() readonly cancel = new EventEmitter<void>();
+  @Output() readonly dismissed = new EventEmitter<void>();
 
   protected readonly term = signal('');
   protected readonly results = signal<ModuleTranslationCandidate[]>([]);
@@ -143,7 +143,7 @@ export class TranslationSourceModalComponent {
   }
 
   protected onCancel(): void {
-    this.cancel.emit();
+    this.dismissed.emit();
   }
 
   protected onBackdrop(event: MouseEvent): void {

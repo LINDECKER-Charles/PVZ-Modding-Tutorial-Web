@@ -23,7 +23,7 @@ describe('ToastContainerComponent', () => {
 
   beforeEach(async () => {
     toast = jasmine.createSpyObj<ToastService>('ToastService', ['dismiss']) as never;
-    (toast as any).toasts = signal<ToastItem[]>([]);
+    toast['toasts'] = signal<ToastItem[]>([]);
 
     await TestBed.configureTestingModule({
       imports: [ToastContainerComponent],

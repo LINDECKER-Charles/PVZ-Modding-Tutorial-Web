@@ -343,7 +343,8 @@
       role="dialog"
       aria-modal="true"
       [attr.aria-label]="'messaging.imageAlt' | translate"
-      (click)="closeLightbox()"
+      (click)="onLightboxBackdrop($event)"
+      (keydown.escape)="closeLightbox()"
     >
       <button
         type="button"
@@ -355,7 +356,7 @@
           <path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
         </svg>
       </button>
-      <img class="msg-lightbox-img" [src]="src" [alt]="'messaging.imageAlt' | translate" (click)="$event.stopPropagation()" />
+      <img class="msg-lightbox-img" [src]="src" [alt]="'messaging.imageAlt' | translate" />
     </div>
   }
 
@@ -371,5 +372,5 @@
   [pending]="reporting()"
   [confirmLabel]="'messaging.report' | translate"
   (confirm)="confirmReport($event)"
-  (cancel)="cancelReport()"
+  (dismissed)="cancelReport()"
 ></app-moderation-modal>

@@ -52,7 +52,11 @@
           (click)="setScope(option.value)"
         >
           @if (option.icon) {
-            <img class="scope-icon" src="assets/pvzf/{{ option.icon }}" alt="" aria-hidden="true" />
+            <picture>
+              <source type="image/avif" [srcset]="iconAvif(option)!" />
+              <source type="image/webp" [srcset]="iconWebp(option)!" />
+              <img class="scope-icon" [src]="iconSrc(option)" alt="" aria-hidden="true" />
+            </picture>
           }
           {{ option.labelKey | translate }}
         </button>

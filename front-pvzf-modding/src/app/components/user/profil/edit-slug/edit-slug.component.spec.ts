@@ -76,7 +76,7 @@ describe('EditSlugComponent', () => {
     await setup(user({}));
     component.newSlug = '!!';
     component.updateSlug();
-    expect((component as any).state.error()).toBe('profile.editSlug.errorInvalidSlug');
+    expect(component['state'].error()).toBe('profile.editSlug.errorInvalidSlug');
     expect(userSvc.patchUserSlug).not.toHaveBeenCalled();
   });
 
@@ -84,7 +84,7 @@ describe('EditSlugComponent', () => {
     await setup(user({ slug: 'john' }));
     component.newSlug = 'john';
     component.updateSlug();
-    expect((component as any).state.error()).toBe('profile.editSlug.errorSameSlug');
+    expect(component['state'].error()).toBe('profile.editSlug.errorSameSlug');
     expect(userSvc.patchUserSlug).not.toHaveBeenCalled();
   });
 
@@ -103,6 +103,6 @@ describe('EditSlugComponent', () => {
     userSvc.patchUserSlug.and.returnValue(throwError(() => ({ error: { message: 'pris' } })));
     component.newSlug = 'taken';
     component.updateSlug();
-    expect((component as any).state.error()).toBe('pris');
+    expect(component['state'].error()).toBe('pris');
   });
 });

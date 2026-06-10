@@ -45,7 +45,7 @@ describe('NoAuthGuard', () => {
 
   it('redirects after restoring the session on a guest-only page', async () => {
     authService.isLogged.and.returnValue(false);
-    authService.ensureSession.and.returnValue(of({ email: 'test@example.com', role: 'USER' }) as any);
+    authService.ensureSession.and.returnValue(of({ email: 'test@example.com', role: 'USER' }));
 
     const result = await firstValueFrom(
       executeGuard({} as never, {} as never) as Observable<boolean | UrlTree>
@@ -58,7 +58,7 @@ describe('NoAuthGuard', () => {
 
   it('allows access when no session can be restored', async () => {
     authService.isLogged.and.returnValue(false);
-    authService.ensureSession.and.returnValue(of(false) as any);
+    authService.ensureSession.and.returnValue(of(false));
 
     const result = await firstValueFrom(
       executeGuard({} as never, {} as never) as Observable<boolean | UrlTree>

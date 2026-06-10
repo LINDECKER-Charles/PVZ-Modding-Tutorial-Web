@@ -42,17 +42,6 @@ jobs:
         working-directory: ${{ env.FRONT_DIR }}
         run: npm run lint:quotes
 
-      # Derives d'images statiques (WebP/AVIF) : regeneres par le prebuild npm,
-      # mis en cache pour eviter le re-encodage quand les sources n'ont pas change.
-      - name: Cache image derivatives
-        uses: actions/cache@v4
-        with:
-          path: |
-            ${{ env.FRONT_DIR }}/.cache
-            ${{ env.FRONT_DIR }}/public/assets/**/*.webp
-            ${{ env.FRONT_DIR }}/public/assets/**/*.avif
-          key: image-derivatives-${{ hashFiles('front-pvzf-modding/public/assets/**/*.png', 'front-pvzf-modding/public/assets/**/*.jpg', 'front-pvzf-modding/public/assets/**/*.jpeg', 'front-pvzf-modding/scripts/generate-image-derivatives.mjs') }}
-
       - name: Build front
         working-directory: ${{ env.FRONT_DIR }}
         run: npm run build
@@ -65,6 +54,19 @@ jobs:
       - name: Build back
         working-directory: ${{ env.BACK_DIR }}
         run: dotnet build
+
+      # Tests unitaires + gate de couverture (feature 11) : la couverture globale
+      # lignes (back + front) doit rester >= 85%, sinon le job echoue.
+      - name: Back unit tests (coverage)
+        run: dotnet test back-pvzf-modding.Tests/back-pvzf-modding.Tests.csproj -c Release --settings coverlet.runsettings --collect:"XPlat Code Coverage" --results-directory .coverage/back
+
+      - name: Front unit tests (coverage)
+        working-directory: ${{ env.FRONT_DIR }}
+        run: npm run test:ci
+
+      - name: Coverage gate 85%
+        shell: pwsh
+        run: ./coverage-summary.ps1 -BackCovDir .coverage/back -FrontCovFile ${{ env.FRONT_DIR }}/coverage/cobertura-coverage.xml -FailUnder 85
 
   build-test:
     needs: build-guardrails
@@ -88,15 +90,6 @@ jobs:
       - name: Lint front
         working-directory: ${{ env.FRONT_DIR }}
         run: npm run lint --if-present
-
-      - name: Cache image derivatives
-        uses: actions/cache@v4
-        with:
-          path: |
-            ${{ env.FRONT_DIR }}/.cache
-            ${{ env.FRONT_DIR }}/public/assets/**/*.webp
-            ${{ env.FRONT_DIR }}/public/assets/**/*.avif
-          key: image-derivatives-${{ hashFiles('front-pvzf-modding/public/assets/**/*.png', 'front-pvzf-modding/public/assets/**/*.jpg', 'front-pvzf-modding/public/assets/**/*.jpeg', 'front-pvzf-modding/scripts/generate-image-derivatives.mjs') }}
 
       - name: Build front
         working-directory: ${{ env.FRONT_DIR }}
@@ -129,8 +122,7 @@ jobs:
         run: dotnet publish -c Release -o publish
 
       - name: Run back tests
-        working-directory: ${{ env.BACK_DIR }}
-        run: dotnet test --no-build --verbosity normal
+        run: dotnet test back-pvzf-modding.Tests/back-pvzf-modding.Tests.csproj -c Release --verbosity normal
 
       - name: Upload published app
         uses: actions/upload-artifact@v5

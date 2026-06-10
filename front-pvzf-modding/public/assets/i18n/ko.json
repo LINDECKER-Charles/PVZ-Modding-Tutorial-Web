@@ -101,7 +101,8 @@
       "title": "계정 삭제"
     },
     "publicProfile": {
-      "title": "공개 프로필"
+      "title": "공개 프로필",
+      "description": "{{site}}의 {{username}} 프로필 — 모딩 기여, 토픽 및 튜토리얼."
     },
     "friends": {
       "title": "친구"
@@ -1475,7 +1476,8 @@
       "lead": "햇살 가득한 잔디 방어와 황금 융합 에너지가 만나다. BepInEx, CustomizeLib, C#으로 자신만의 <strong>Plants vs. Zombies: Fusion</strong> 모드를 만들어보세요 — 명확한 단계별로.",
       "ctaWorkshop": "내 작업실로 돌아가기",
       "ctaBrowse": "경로 탐색",
-      "ctaRegister": "첫 번째 모드 심기"
+      "ctaRegister": "첫 번째 모드 심기",
+      "scrollHint": "콘텐츠로 스크롤"
     },
     "mantra": "햇살 잔디 + 황금 융합 에너지",
     "path": {
@@ -2250,6 +2252,7 @@
     "clearAllConfirm": "모든 알림을 삭제할까요? 이 작업은 되돌릴 수 없습니다.",
     "seeAll": "모든 알림 보기",
     "loadError": "알림을 불러올 수 없습니다.",
+    "actorFallback": "누군가",
     "bell": {
       "aria": "알림(읽지 않음 {{count}}개)"
     },
@@ -2506,5 +2509,8 @@
       "warning": "경고",
       "info": "정보"
     }
+  },
+  "a11y": {
+    "skipToContent": "콘텐츠로 건너뛰기"
   }
 }

@@ -145,12 +145,12 @@
       </label>
 
       @if (isModdeur()) {
-        <pvz-checkbox
+        <app-checkbox
           class="curriculum-drafts-check"
           [checked]="includeDrafts()"
           (checkedChange)="toggleDrafts($event)"
           [label]="'tutorial.curriculum.showDrafts' | translate"
-        ></pvz-checkbox>
+        ></app-checkbox>
 
         <button type="button" class="btn btn-ghost reorder-toggle" (click)="toggleReorder()">
           {{ (reorderMode() ? 'tutorial.curriculum.reorderDone' : 'tutorial.curriculum.reorderStart') | translate }}

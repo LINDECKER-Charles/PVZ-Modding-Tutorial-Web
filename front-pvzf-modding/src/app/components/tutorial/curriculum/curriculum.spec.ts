@@ -11,7 +11,8 @@ import { ProgressService } from '../../../services/request/tutorial/progress.ser
 import { AuthService } from '../../../services/request/auth.service';
 import { ToastService } from '../../../services/toaster/toast.service';
 import { LanguageService } from '../../../services/core/language';
-import { ModuleDetail } from '../../../models/tutorial/tutorial.model';
+import { CdkDragDrop } from '@angular/cdk/drag-drop';
+import { LessonListItem, ModuleDetail, ModuleListItem, ServiceResult } from '../../../models/tutorial/tutorial.model';
 
 /** Fabrique un module détail minimal pour les tests de rendu. */
 function makeModule(over: Partial<ModuleDetail> = {}): ModuleDetail {
@@ -23,7 +24,7 @@ function makeModule(over: Partial<ModuleDetail> = {}): ModuleDetail {
     order: 0,
     language: 'en',
     status: 'published',
-    author: { id: 1, username: 'mod', slug: 'mod', role: 'MODDER' } as any,
+    author: { id: 1, username: 'mod', slug: 'mod', role: 'MODDER' } as unknown as ModuleDetail['author'],
     createdAt: '2026-01-01T00:00:00Z',
     lessons: [
       { id: 10, slug: 'l1', title: 'Lesson 1', order: 0, status: 'published', readingMinutes: 12, difficulty: 2, language: 'en' },
@@ -49,9 +50,9 @@ describe('CurriculumComponent', () => {
     progressSig.set(new Map());
 
     moduleStub = {
-      listCurriculum: () => of(modules.map((m) => ({ slug: m.slug }) as any)),
+      listCurriculum: () => of(modules.map((m) => ({ slug: m.slug } as unknown as ModuleListItem))),
       getBySlug: (slug: string) => of(modules.find((m) => m.slug === slug)!),
-      reorder: () => of({ success: true } as any),
+      reorder: () => of({ success: true } as unknown as ServiceResult),
     };
 
     TestBed.configureTestingModule({
@@ -59,7 +60,7 @@ describe('CurriculumComponent', () => {
       providers: [
         provideRouter([]),
         { provide: ModuleService, useValue: moduleStub },
-        { provide: LessonService, useValue: { reorder: () => of({ success: true } as any) } },
+        { provide: LessonService, useValue: { reorder: () => of({ success: true } as unknown as ServiceResult) } },
         {
           provide: ProgressService,
           useValue: {
@@ -189,26 +190,26 @@ describe('CurriculumComponent', () => {
 
   // --- Logique : chargement / erreurs / dérivés ------------------------------
   describe('logique interne', () => {
-    function instance(): any {
-      return fixture.componentInstance as any;
+    function instance(): CurriculumComponent {
+      return fixture.componentInstance;
     }
 
     it('hasError + toast quand listCurriculum rejette', async () => {
       configure([makeModule()]);
       const errorSpy = spyOn(TestBed.inject(ToastService), 'error');
-      (TestBed.inject(ModuleService) as any).listCurriculum = () =>
+      (TestBed.inject(ModuleService) as Partial<ModuleService>).listCurriculum = () =>
         throwError(() => ({ error: { message: 'load-fail' } }));
       await ready();
-      expect(instance().hasError()).toBeTrue();
+      expect(instance()['hasError']()).toBeTrue();
       expect(errorSpy).toHaveBeenCalledWith('load-fail');
-      expect(instance().loading()).toBeFalse();
+      expect(instance()['loading']()).toBeFalse();
     });
 
     it('connecté : charge la progression', async () => {
       isLoggedSig.set(true);
       configure([makeModule()]);
       const getProgress = jasmine.createSpy('getProgress').and.returnValue(of([]));
-      (TestBed.inject(ProgressService) as any).getProgress = getProgress;
+      (TestBed.inject(ProgressService) as unknown as { getProgress: jasmine.Spy }).getProgress = getProgress;
       await ready();
       expect(getProgress).toHaveBeenCalled();
     });
@@ -216,7 +217,7 @@ describe('CurriculumComponent', () => {
     it('anonyme : reset de la progression', async () => {
       configure([makeModule()]);
       const reset = jasmine.createSpy('reset');
-      (TestBed.inject(ProgressService) as any).reset = reset;
+      (TestBed.inject(ProgressService) as unknown as { reset: jasmine.Spy }).reset = reset;
       await ready();
       expect(reset).toHaveBeenCalled();
     });
@@ -225,98 +226,98 @@ describe('CurriculumComponent', () => {
       configure([makeModule()]);
       progressSig.set(new Map([[10, 'done'], [11, 'done']]));
       await ready();
-      expect(instance().doneCount()).toBe(2);
-      expect(instance().percentDone()).toBe(100);
-      expect(instance().allComplete()).toBeTrue();
-      expect(instance().resumeLesson()).toBeNull();
+      expect(instance()['doneCount']()).toBe(2);
+      expect(instance()['percentDone']()).toBe(100);
+      expect(instance()['allComplete']()).toBeTrue();
+      expect(instance()['resumeLesson']()).toBeNull();
     });
 
     it('stages : setup atteint à >0%, build à 34%, ship à 67%', async () => {
       configure([makeModule()]);
       progressSig.set(new Map([[10, 'done']])); // 1/2 = 50%
       await ready();
-      const stages = instance().stages();
-      expect(stages.find((s: any) => s.key === 'setup').reached).toBeTrue();
-      expect(stages.find((s: any) => s.key === 'build').reached).toBeTrue();
-      expect(stages.find((s: any) => s.key === 'ship').reached).toBeFalse();
+      const stages = instance()['stages']();
+      expect(stages.find((s) => s.key === 'setup')!.reached).toBeTrue();
+      expect(stages.find((s) => s.key === 'build')!.reached).toBeTrue();
+      expect(stages.find((s) => s.key === 'ship')!.reached).toBeFalse();
     });
 
     it('moduleProgress et lessonState', async () => {
       configure([makeModule()]);
       progressSig.set(new Map([[10, 'done']]));
       await ready();
-      const mod = instance().modules()[0];
-      const prog = instance().moduleProgress(mod);
+      const mod = instance()['modules']()[0];
+      const prog = instance()['moduleProgress'](mod);
       expect(prog.done).toBe(1);
       expect(prog.total).toBe(2);
-      expect(instance().lessonState(mod.lessons[0])).toBe('done');
-      expect(instance().lessonState(mod.lessons[1])).toBe('current'); // déverrouillé car précédent done
+      expect(instance()['lessonState'](mod.lessons[0])).toBe('done');
+      expect(instance()['lessonState'](mod.lessons[1])).toBe('current'); // déverrouillé car précédent done
     });
 
     it('difficultyOf borne 1..3 et null', async () => {
       configure([makeModule()]);
       await ready();
-      expect(instance().difficultyOf({ difficulty: 5 } as any)).toBe(3);
-      expect(instance().difficultyOf({ difficulty: 0 } as any)).toBe(1);
-      expect(instance().difficultyOf({ difficulty: null } as any)).toBeNull();
+      expect(instance()['difficultyOf']({ difficulty: 5 } as LessonListItem)).toBe(3);
+      expect(instance()['difficultyOf']({ difficulty: 0 } as LessonListItem)).toBe(1);
+      expect(instance()['difficultyOf']({ difficulty: null } as LessonListItem)).toBeNull();
     });
 
     it('onLanguageChange met à jour le filtre et recharge', async () => {
       configure([makeModule()]);
       await ready();
       const listSpy = spyOn(TestBed.inject(ModuleService), 'listCurriculum').and.callThrough();
-      instance().onLanguageChange({ target: { value: 'fr' } });
+      instance()['onLanguageChange']({ target: { value: 'fr' } } as unknown as Event);
       await fixture.whenStable();
-      expect(instance().languageFilter()).toBe('fr');
+      expect(instance()['languageFilter']()).toBe('fr');
       expect(listSpy).toHaveBeenCalled();
     });
 
     it('toggleDrafts ignoré si non MODDER', async () => {
       configure([makeModule()]);
       await ready();
-      await instance().toggleDrafts(true);
-      expect(instance().includeDrafts()).toBeFalse();
+      await instance()['toggleDrafts'](true);
+      expect(instance()['includeDrafts']()).toBeFalse();
     });
 
     it('toggleDrafts actif pour MODDER recharge', async () => {
       isModdeurSig.set(true);
       configure([makeModule()]);
       await ready();
-      await instance().toggleDrafts(true);
-      expect(instance().includeDrafts()).toBeTrue();
+      await instance()['toggleDrafts'](true);
+      expect(instance()['includeDrafts']()).toBeTrue();
     });
 
     it('toggleReorder / toggleToc gating', async () => {
       configure([makeModule()]);
       await ready();
-      instance().toggleToc();
-      expect(instance().tocOpen()).toBeTrue();
-      instance().toggleReorder(); // non MODDER => inerte
-      expect(instance().reorderMode()).toBeFalse();
+      instance()['toggleToc']();
+      expect(instance()['tocOpen']()).toBeTrue();
+      instance()['toggleReorder'](); // non MODDER => inerte
+      expect(instance()['reorderMode']()).toBeFalse();
       isModdeurSig.set(true);
-      instance().toggleReorder();
-      expect(instance().reorderMode()).toBeTrue();
+      instance()['toggleReorder']();
+      expect(instance()['reorderMode']()).toBeTrue();
     });
 
     it('trackBySlug retourne le slug', async () => {
       configure([makeModule()]);
       await ready();
-      expect(instance().trackBySlug(0, { slug: 'x' })).toBe('x');
+      expect(instance()['trackBySlug'](0, { slug: 'x' })).toBe('x');
     });
   });
 
   // --- Drag and drop ---------------------------------------------------------
   describe('réorganisation', () => {
-    function instance(): any {
-      return fixture.componentInstance as any;
+    function instance(): CurriculumComponent {
+      return fixture.componentInstance;
     }
 
     it('dropModule sans déplacement est inerte', async () => {
       isModdeurSig.set(true);
       configure([makeModule(), makeModule({ id: 2, slug: 'mod2' })]);
       await ready();
-      const reorder = spyOn(TestBed.inject(ModuleService), 'reorder').and.returnValue(of({} as any));
-      await instance().dropModule({ previousIndex: 1, currentIndex: 1 });
+      const reorder = spyOn(TestBed.inject(ModuleService), 'reorder').and.returnValue(of({} as ServiceResult));
+      await instance()['dropModule']({ previousIndex: 1, currentIndex: 1 } as CdkDragDrop<ModuleDetail[]>);
       expect(reorder).not.toHaveBeenCalled();
     });
 
@@ -324,9 +325,9 @@ describe('CurriculumComponent', () => {
       isModdeurSig.set(true);
       configure([makeModule({ id: 1, slug: 'a' }), makeModule({ id: 2, slug: 'b' })]);
       await ready();
-      const reorder = spyOn(TestBed.inject(ModuleService), 'reorder').and.returnValue(of({} as any));
+      const reorder = spyOn(TestBed.inject(ModuleService), 'reorder').and.returnValue(of({} as ServiceResult));
       const success = spyOn(TestBed.inject(ToastService), 'success');
-      await instance().dropModule({ previousIndex: 0, currentIndex: 1 });
+      await instance()['dropModule']({ previousIndex: 0, currentIndex: 1 } as CdkDragDrop<ModuleDetail[]>);
       expect(reorder).toHaveBeenCalledWith([2, 1]);
       expect(success).toHaveBeenCalled();
     });
@@ -335,8 +336,8 @@ describe('CurriculumComponent', () => {
       isModdeurSig.set(true);
       configure([makeModule()]);
       await ready();
-      const reorder = spyOn(TestBed.inject(LessonService), 'reorder').and.returnValue(of({} as any));
-      await instance().dropLesson({ previousIndex: 0, currentIndex: 1 }, 1);
+      const reorder = spyOn(TestBed.inject(LessonService), 'reorder').and.returnValue(of({} as ServiceResult));
+      await instance()['dropLesson']({ previousIndex: 0, currentIndex: 1 } as CdkDragDrop<LessonListItem[]>, 1);
       expect(reorder).toHaveBeenCalledWith(1, [11, 10]);
     });
 
@@ -345,7 +346,7 @@ describe('CurriculumComponent', () => {
       configure([makeModule()]);
       await ready();
       const reorder = spyOn(TestBed.inject(LessonService), 'reorder');
-      await instance().dropLesson({ previousIndex: 0, currentIndex: 1 }, 999);
+      await instance()['dropLesson']({ previousIndex: 0, currentIndex: 1 } as CdkDragDrop<LessonListItem[]>, 999);
       expect(reorder).not.toHaveBeenCalled();
     });
 
@@ -357,7 +358,7 @@ describe('CurriculumComponent', () => {
         throwError(() => ({ error: { message: 'reorder-fail' } })),
       );
       const error = spyOn(TestBed.inject(ToastService), 'error');
-      await instance().dropModule({ previousIndex: 0, currentIndex: 1 });
+      await instance()['dropModule']({ previousIndex: 0, currentIndex: 1 } as CdkDragDrop<ModuleDetail[]>);
       expect(error).toHaveBeenCalledWith('reorder-fail');
     });
   });

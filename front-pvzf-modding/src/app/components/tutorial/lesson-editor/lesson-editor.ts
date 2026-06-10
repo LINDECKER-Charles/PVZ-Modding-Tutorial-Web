@@ -52,7 +52,6 @@ import {
   LessonDetail,
   MediaImage,
   UpdateLessonRequest,
-  VideoProvider,
 } from '../../../models/tutorial/tutorial.model';
 import { canonicalLanguage, DEFAULT_LANGUAGE, NATIVE_NAMES, SUPPORTED_LANGUAGES } from '../../../models/i18n/i18n.model';
 import { CalloutComponent } from '../../shared/callout/callout';
@@ -62,6 +61,7 @@ import { SunPickerComponent } from '../../shared/sun-picker/sun-picker';
 import { EmptyStateComponent } from '../../shared/empty-state/empty-state';
 import { LocLinkPipe } from '../../../pipes/loc-link.pipe';
 import { LanguageService } from '../../../services/core/language';
+import { apiErrorMessage } from '../../../core/api-error';
 import {
   CALLOUT_FAMILIES,
   CalloutFamily,
@@ -502,9 +502,9 @@ export class LessonEditorComponent implements OnInit {
     try {
       const lesson = await firstValueFrom(this.lessonService.getBySlug(slug, true));
       this.fillForm(lesson);
-    } catch (error: any) {
+    } catch (error) {
       console.error(error);
-      this.toaster.error(error?.error?.message ?? this.translate.instant('tutorial.lessonEditor.errorNotFound'));
+      this.toaster.error(apiErrorMessage(error) ?? this.translate.instant('tutorial.lessonEditor.errorNotFound'));
       await this.router.navigate(['/', this.language.current(), 'tutorial']);
     } finally {
       this.loading.set(false);
@@ -1030,8 +1030,8 @@ export class LessonEditorComponent implements OnInit {
     try {
       const { url } = await firstValueFrom(this.lessonService.uploadMedia(file));
       row.url.setValue(url);
-    } catch (error: any) {
-      this.toaster.error(error?.error?.message ?? this.translate.instant('tutorial.lessonEditor.media.uploadFailed'));
+    } catch (error) {
+      this.toaster.error(apiErrorMessage(error) ?? this.translate.instant('tutorial.lessonEditor.media.uploadFailed'));
     } finally {
       row.uploading.set(false);
       this.cdr.markForCheck();
@@ -1064,8 +1064,8 @@ export class LessonEditorComponent implements OnInit {
     try {
       const { url } = await firstValueFrom(this.lessonService.uploadMedia(file));
       control.setValue(url);
-    } catch (error: any) {
-      this.toaster.error(error?.error?.message ?? this.translate.instant('tutorial.lessonEditor.media.uploadFailed'));
+    } catch (error) {
+      this.toaster.error(apiErrorMessage(error) ?? this.translate.instant('tutorial.lessonEditor.media.uploadFailed'));
     } finally {
       flag.set(false);
       this.cdr.markForCheck();
@@ -1152,9 +1152,9 @@ export class LessonEditorComponent implements OnInit {
         this.toaster.success(this.translate.instant('tutorial.lessonEditor.created'));
         await this.router.navigate(res.data ? ['/', this.language.current(), 'tutorial', 'lecon', res.data] : ['/', this.language.current(), 'tutorial']);
       }
-    } catch (error: any) {
+    } catch (error) {
       console.error(error);
-      this.toaster.error(error?.error?.message ?? this.translate.instant('tutorial.lessonEditor.errorGeneric'));
+      this.toaster.error(apiErrorMessage(error) ?? this.translate.instant('tutorial.lessonEditor.errorGeneric'));
     } finally {
       this.submitting.set(false);
       this.cdr.markForCheck();
@@ -1168,9 +1168,9 @@ export class LessonEditorComponent implements OnInit {
       await firstValueFrom(this.lessonService.delete(this.editId));
       this.toaster.success(this.translate.instant('tutorial.lessonEditor.deleted'));
       await this.router.navigate(['/', this.language.current(), 'tutorial']);
-    } catch (error: any) {
+    } catch (error) {
       console.error(error);
-      this.toaster.error(error?.error?.message ?? this.translate.instant('tutorial.lessonEditor.errorDelete'));
+      this.toaster.error(apiErrorMessage(error) ?? this.translate.instant('tutorial.lessonEditor.errorDelete'));
     } finally {
       this.submitting.set(false);
       this.cdr.markForCheck();
@@ -1207,9 +1207,9 @@ export class LessonEditorComponent implements OnInit {
       this.linkTargetSlug.set('');
       this.linkPanelOpen.set(false);
       await this.reloadLesson();
-    } catch (error: any) {
+    } catch (error) {
       console.error(error);
-      this.toaster.error(error?.error?.message ?? this.translate.instant('tutorial.translations.linkError'));
+      this.toaster.error(apiErrorMessage(error) ?? this.translate.instant('tutorial.translations.linkError'));
     } finally {
       this.linking.set(false);
       this.cdr.markForCheck();
@@ -1254,9 +1254,9 @@ export class LessonEditorComponent implements OnInit {
       } else {
         await this.reloadLesson();
       }
-    } catch (error: any) {
+    } catch (error) {
       console.error(error);
-      this.toaster.error(error?.error?.message ?? this.translate.instant('tutorial.translations.translateError'));
+      this.toaster.error(apiErrorMessage(error) ?? this.translate.instant('tutorial.translations.translateError'));
     } finally {
       this.translating.set(false);
       this.cdr.markForCheck();

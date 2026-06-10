@@ -116,7 +116,8 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Admin.Storage
             {
                 ct.ThrowIfCancellationRequested();
                 t.BodyMarkdown = await MoveAndRewriteTextAsync(
-                    t.BodyMarkdown, t.AuthorId, UploadCategory.Forum, c, isForumFiles: true);
+                    t.BodyMarkdown, t.AuthorId, UploadCategory.Forum, c, isForumFiles: true)
+                    ?? t.BodyMarkdown;
             }
 
             List<Comment> comments = await _context.Comments
@@ -127,7 +128,8 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Admin.Storage
             {
                 ct.ThrowIfCancellationRequested();
                 cm.BodyMarkdown = await MoveAndRewriteTextAsync(
-                    cm.BodyMarkdown, cm.AuthorId, UploadCategory.Forum, c, isForumFiles: true);
+                    cm.BodyMarkdown, cm.AuthorId, UploadCategory.Forum, c, isForumFiles: true)
+                    ?? cm.BodyMarkdown;
             }
 
             await _context.SaveChangesAsync(ct);

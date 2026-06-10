@@ -13,13 +13,13 @@ import { AuthService } from './services/request/auth.service';
 import { Theme } from './services/core/theme';
 
 describe('App', () => {
-  let events$: Subject<any>;
-  let routeData: Record<string, any>;
+  let events$: Subject<unknown>;
+  let routeData: Record<string, unknown>;
   let meta: jasmine.SpyObj<MetaService>;
-  let auth: any;
+  let auth: { ensureSession: jasmine.Spy };
 
   function leafRoute() {
-    return { outlet: 'primary', firstChild: null as any, get data() { return of(routeData); } };
+    return { outlet: 'primary', firstChild: null, get data() { return of(routeData); } };
   }
 
   function configure(url = '/en/tutorial'): void {
