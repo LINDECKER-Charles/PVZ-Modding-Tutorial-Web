@@ -11,7 +11,9 @@ namespace BoilerplateJWT.API_Layer.Dtos.Tutorial
     public record CreateLessonRequest(
         string Title, string? Summary, bool Publish,
         string? BodyMarkdown = null,
-        List<ContentBlockInput>? Blocks = null, int? Difficulty = null);
+        List<ContentBlockInput>? Blocks = null, int? Difficulty = null,
+        // PP-T3 : langue du mini-cours. Absent -> défaut = langue du module porteur.
+        string? Language = null);
 
     public record UpdateLessonRequest(
         string? Title, string? Summary, string? BodyMarkdown, ContentStatus? Status,
@@ -67,6 +69,15 @@ namespace BoilerplateJWT.API_Layer.Dtos.Tutorial
     public record LinkTranslationRequest(string TargetSlug);
 
     /// <summary>
+    /// Demande de duplication d'un mini-cours dans <c>TargetLanguage</c> (PP-T3) : crée une copie
+    /// brouillon (blocs inclus) dans la langue cible, rattachée au même groupe de traduction.
+    /// </summary>
+    public record CreateLessonTranslationRequest(string TargetLanguage);
+
+    /// <summary>Mini-cours traduit fraîchement dupliqué (brouillon), de quoi ouvrir son édition.</summary>
+    public record CreatedLessonTranslation(int Id, string Slug, string Language);
+
+    /// <summary>
     /// Demande de création d'une version traduite (clone d'amorçage) dans <c>Language</c>
     /// (code BCP-47 ∈ SupportedLanguages). Le contenu profond n'est pas dupliqué (cf. feature 14).
     /// </summary>
@@ -95,15 +106,22 @@ namespace BoilerplateJWT.API_Layer.Dtos.Tutorial
 
     // --- Sorties ---
 
+    /// <summary>
+    /// <c>Language</c> = langue par défaut du module (PP-T3, pré-remplissage). <c>Languages</c> =
+    /// langues réellement couvertes = DISTINCT(lessons.Language) visibles par l'appelant.
+    /// </summary>
     public record ModuleListItem(
         int Id, string Slug, string Title, string? Summary, int Order,
-        string Language, int LessonCount, ContentStatus Status);
+        string Language, int LessonCount, ContentStatus Status,
+        IReadOnlyList<string> Languages);
 
     public record ModuleDetail(
         int Id, string Slug, string Title, string? Summary, int Order, string Language,
         ContentStatus Status, UserPreview Author, DateTime CreatedAt, DateTime? UpdatedAt,
         IReadOnlyList<LessonListItem> Lessons,
-        Guid? TranslationGroupId, IReadOnlyList<TranslationLink> Translations);
+        Guid? TranslationGroupId, IReadOnlyList<TranslationLink> Translations,
+        // PP-T3 : langues dérivées des mini-cours (DISTINCT), pour les badges côté front.
+        IReadOnlyList<string> Languages);
 
     /// <summary>Autre version publiée d'un même groupe de traduction (hors soi-même).</summary>
     public record TranslationLink(string Language, string Slug, string Title);
@@ -116,7 +134,9 @@ namespace BoilerplateJWT.API_Layer.Dtos.Tutorial
 
     public record LessonListItem(
         int Id, string Slug, string Title, string? Summary, int Order,
-        int? ReadingMinutes, int? Difficulty, ContentStatus Status);
+        int? ReadingMinutes, int? Difficulty, ContentStatus Status,
+        // PP-T3 : langue propre du mini-cours (badge/filtrage côté front).
+        string Language);
 
     public record LessonDetail(
         int Id, string Slug, int ModuleId, string ModuleSlug, string Title, string? Summary,

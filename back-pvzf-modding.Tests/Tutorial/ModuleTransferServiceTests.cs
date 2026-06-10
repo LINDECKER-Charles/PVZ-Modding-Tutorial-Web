@@ -71,7 +71,7 @@ namespace BoilerplateJWT.Tests.Tutorial
             ResetDb();
             ImportReport report = await ImportAsync(zip, "import.zip", "upsert");
 
-            Assert.Equal("1.0", report.SchemaVersion);
+            Assert.Equal("2.0", report.SchemaVersion);
             ModuleImportResult m = Assert.Single(report.Modules);
             Assert.Equal("created", m.Action);
             Assert.Equal(2, m.Lessons);
@@ -186,7 +186,8 @@ namespace BoilerplateJWT.Tests.Tutorial
         [Fact]
         public async Task Import_IncompatibleSchemaVersion_IsRejected()
         {
-            byte[] json = BuildJsonArchive(schemaVersion: "2.0", slug: "x", lang: "fr");
+            // 2.0 et 1.0 sont supportées (rétro-compat PP-T3) : on teste une version réellement inconnue.
+            byte[] json = BuildJsonArchive(schemaVersion: "9.9", slug: "x", lang: "fr");
             ServiceResult<ImportReport> res = await _svc.ImportAsync(
                 ModderId, Roles.Moddeur, new MemoryStream(json), "x.json", "upsert");
 
@@ -294,7 +295,7 @@ namespace BoilerplateJWT.Tests.Tutorial
                 {
                     new()
                     {
-                        Slug = "intro", Title = "Intro", BodyMarkdown = "", Order = 0,
+                        Slug = "intro", Title = "Intro", BodyMarkdown = "", Order = 0, Language = lang,
                         Status = ContentStatus.Draft, AuthorId = ModderId, CreatedAt = DateTime.UtcNow,
                         ContentBlocks = new List<ContentBlock>
                         {
@@ -304,7 +305,7 @@ namespace BoilerplateJWT.Tests.Tutorial
                     },
                     new()
                     {
-                        Slug = "suite", Title = "Suite", BodyMarkdown = "", Order = 1,
+                        Slug = "suite", Title = "Suite", BodyMarkdown = "", Order = 1, Language = lang,
                         Status = ContentStatus.Draft, AuthorId = ModderId, CreatedAt = DateTime.UtcNow
                     }
                 }
@@ -339,6 +340,9 @@ namespace BoilerplateJWT.Tests.Tutorial
 
         private static byte[] BuildJsonArchive(string schemaVersion, string slug, string lang, string blockType = "Markdown")
         {
+            // Archive 1.x : langue au niveau module, leçon SANS langue (propagée à l'import).
+            // Archive 2.0+ : langue portée par la leçon (nouveau modèle PP-T3).
+            bool legacy = schemaVersion == "1.0";
             ModuleExport export = new(
                 schemaVersion,
                 new ExportMetadata(DateTime.UtcNow, null, null),
@@ -349,7 +353,7 @@ namespace BoilerplateJWT.Tests.Tutorial
                         new LessonNode("l", "Leçon", null, "", 0, "Draft", null, null, null, new[]
                         {
                             new BlockNode(blockType, 0, Markdown: "x")
-                        })
+                        }, legacy ? null : lang)
                     })
                 });
 

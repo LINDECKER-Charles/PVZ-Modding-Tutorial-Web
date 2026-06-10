@@ -161,11 +161,23 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Tutorial
             if (module.Status != ContentStatus.Published && !canSeeDrafts)
                 return null;
 
-            List<LessonListItem> lessons = module.Lessons
+            List<Lesson> visibleLessons = module.Lessons
                 .Where(l => canSeeDrafts || l.Status == ContentStatus.Published)
+                .ToList();
+
+            List<LessonListItem> lessons = visibleLessons
                 .OrderBy(l => l.Order)
                 .Select(l => new LessonListItem(
-                    l.Id, l.Slug, l.Title, l.Summary, l.Order, l.ReadingMinutes, l.Difficulty, l.Status))
+                    l.Id, l.Slug, l.Title, l.Summary, l.Order, l.ReadingMinutes, l.Difficulty, l.Status,
+                    l.Language))
+                .ToList();
+
+            // PP-T3 : langues réellement couvertes = DISTINCT(langues des leçons visibles).
+            IReadOnlyList<string> languages = visibleLessons
+                .Select(l => l.Language)
+                .Where(lang => !string.IsNullOrEmpty(lang))
+                .Distinct(StringComparer.OrdinalIgnoreCase)
+                .OrderBy(lang => lang, StringComparer.OrdinalIgnoreCase)
                 .ToList();
 
             IReadOnlyList<TranslationLink> translations = await GetModuleTranslations(module.TranslationGroupId, module.Id);
@@ -173,7 +185,7 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Tutorial
             return new ModuleDetail(
                 module.Id, module.Slug, module.Title, module.Summary, module.Order, module.Language,
                 module.Status, ToPreview(module.Author), module.CreatedAt, module.UpdatedAt, lessons,
-                module.TranslationGroupId, translations);
+                module.TranslationGroupId, translations, languages);
         }
 
         public async Task<IReadOnlyList<ModuleListItem>> ListCurriculum(TutorialQuery query, string? actorRole)
@@ -191,13 +203,27 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Tutorial
                 q = q.Where(m => m.Language == language);
             }
 
-            return await q
+            // PP-T3 : agrège DISTINCT(langues) des leçons visibles par module (sous-requête corrélée,
+            // pas de N+1 : un seul aller-retour). Tri/distinct affinés en mémoire (volume borné).
+            var rows = await q
                 .OrderBy(m => m.Order)
-                .Select(m => new ModuleListItem(
-                    m.Id, m.Slug, m.Title, m.Summary, m.Order, m.Language,
-                    m.Lessons.Count(l => canSeeDrafts || l.Status == ContentStatus.Published),
-                    m.Status))
+                .Select(m => new
+                {
+                    m.Id, m.Slug, m.Title, m.Summary, m.Order, m.Language, m.Status,
+                    LessonCount = m.Lessons.Count(l => canSeeDrafts || l.Status == ContentStatus.Published),
+                    Languages = m.Lessons
+                        .Where(l => canSeeDrafts || l.Status == ContentStatus.Published)
+                        .Select(l => l.Language)
+                        .Distinct()
+                        .ToList()
+                })
                 .ToListAsync();
+
+            return rows
+                .Select(m => new ModuleListItem(
+                    m.Id, m.Slug, m.Title, m.Summary, m.Order, m.Language, m.LessonCount, m.Status,
+                    m.Languages.OrderBy(l => l, StringComparer.OrdinalIgnoreCase).ToList()))
+                .ToList();
         }
 
         public async Task<IReadOnlyList<ModuleListItem>> ListByAuthor(string authorSlug)
@@ -208,15 +234,27 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Tutorial
 
             // Vue publique : uniquement les modules publiés (et leurs leçons publiées comptées).
             // Pas de filtre de langue : on agrège les contributions de l'auteur toutes langues.
-            return await _context.Modules
+            var rows = await _context.Modules
                 .AsNoTracking()
                 .Where(m => m.Status == ContentStatus.Published && m.Author.Slug == slug)
                 .OrderByDescending(m => m.CreatedAt)
-                .Select(m => new ModuleListItem(
-                    m.Id, m.Slug, m.Title, m.Summary, m.Order, m.Language,
-                    m.Lessons.Count(l => l.Status == ContentStatus.Published),
-                    m.Status))
+                .Select(m => new
+                {
+                    m.Id, m.Slug, m.Title, m.Summary, m.Order, m.Language, m.Status,
+                    LessonCount = m.Lessons.Count(l => l.Status == ContentStatus.Published),
+                    Languages = m.Lessons
+                        .Where(l => l.Status == ContentStatus.Published)
+                        .Select(l => l.Language)
+                        .Distinct()
+                        .ToList()
+                })
                 .ToListAsync();
+
+            return rows
+                .Select(m => new ModuleListItem(
+                    m.Id, m.Slug, m.Title, m.Summary, m.Order, m.Language, m.LessonCount, m.Status,
+                    m.Languages.OrderBy(l => l, StringComparer.OrdinalIgnoreCase).ToList()))
+                .ToList();
         }
 
         public async Task<ServiceResult> LinkTranslation(int actorId, string? actorRole, int moduleId, LinkTranslationRequest req)

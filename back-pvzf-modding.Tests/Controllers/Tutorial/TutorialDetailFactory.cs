@@ -21,6 +21,7 @@ namespace BoilerplateJWT.Tests.Controllers.Tutorial
 
         public static ModuleDetail Empty() => new(
             1, "slug", "Title", "summary", 0, "en", ContentStatus.Published, Author(),
-            DateTime.UtcNow, null, new List<LessonListItem>(), null, new List<TranslationLink>());
+            DateTime.UtcNow, null, new List<LessonListItem>(), null, new List<TranslationLink>(),
+            new List<string>());
     }
 }

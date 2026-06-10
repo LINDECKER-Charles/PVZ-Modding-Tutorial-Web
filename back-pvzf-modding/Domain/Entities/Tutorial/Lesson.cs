@@ -5,7 +5,8 @@ namespace BoilerplateJWT.Domain.Entities.Tutorial
 {
     /// <summary>
     /// Mini-cours : l'unité pédagogique (un article Markdown ordonné dans un module).
-    /// Hérite de la langue de son <see cref="Module"/>. Voir docs/tutorial-system.md §3.4.
+    /// Porte sa propre langue (PP-T3) ; le <see cref="Module"/> agrège DISTINCT(lessons.Language).
+    /// Voir docs/tutorial-system.md §3.4.
     /// </summary>
     public class Lesson
     {
@@ -23,6 +24,11 @@ namespace BoilerplateJWT.Domain.Entities.Tutorial
 
         [MaxLength(300)]
         public string? Summary { get; set; }
+
+        // i18n : langue du mini-cours (PP-T3). Source de vérité du filtrage/agrégation par langue.
+        // Défaut de pré-remplissage = Module.Language à la création (non contraignant).
+        [Required, MaxLength(10)]
+        public required string Language { get; set; }
 
         // [Déprécié] Corps Markdown legacy mono-champ. Conservé en base pour sécurité après
         // migration des données vers <see cref="ContentBlocks"/> (Lot B). Ne plus écrire/lire

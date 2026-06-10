@@ -23,6 +23,8 @@ namespace BoilerplateJWT.Tests.Controllers.Tutorial
                 ServiceResult<IReadOnlyList<LessonVersionListItem>>.Ok("ok", new List<LessonVersionListItem>());
             public ServiceResult<LessonVersionDetail> VersionResult =
                 ServiceResult<LessonVersionDetail>.Fail("none");
+            public ServiceResult<CreatedLessonTranslation> TranslateResult =
+                ServiceResult<CreatedLessonTranslation>.Ok("ok", new CreatedLessonTranslation(2, "slug-en", "en"));
 
             public Task<ServiceResult<string>> Create(int actorId, string? actorRole, int moduleId, CreateLessonRequest req) => Task.FromResult(StringResult);
             public Task<ServiceResult> Update(int actorId, string? actorRole, int lessonId, UpdateLessonRequest req) => Task.FromResult(MutationResult);
@@ -32,6 +34,7 @@ namespace BoilerplateJWT.Tests.Controllers.Tutorial
             public Task<LessonDetail?> GetBySlug(string slug, string? actorRole, bool includeDrafts) => Task.FromResult(Detail);
             public Task<ServiceResult> LinkTranslation(int actorId, string? actorRole, int lessonId, LinkTranslationRequest req) => Task.FromResult(MutationResult);
             public Task<IReadOnlyList<TranslationLink>?> ListTranslations(string slug, int? actorId, string? actorRole) => Task.FromResult(Translations);
+            public Task<ServiceResult<CreatedLessonTranslation>> Translate(int actorId, string? actorRole, int lessonId, string? targetLanguage) => Task.FromResult(TranslateResult);
             public Task<ServiceResult<IReadOnlyList<LessonVersionListItem>>> GetVersions(string? actorRole, int lessonId) => Task.FromResult(VersionsResult);
             public Task<ServiceResult<LessonVersionDetail>> GetVersion(string? actorRole, int lessonId, int versionNumber) => Task.FromResult(VersionResult);
             public Task<ServiceResult> RestoreVersion(int actorId, string? actorRole, int lessonId, int versionNumber) => Task.FromResult(MutationResult);

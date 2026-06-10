@@ -27,17 +27,27 @@ namespace BoilerplateJWT.API_Layer.Dtos.Tutorial
     /// <c>TranslationGroupId</c> en string) servant UNIQUEMENT à re-lier les modules d'un même
     /// groupe au sein de l'archive ; l'ancien Guid n'est jamais réinjecté tel quel en base.
     /// </summary>
+    /// <summary>
+    /// Module sérialisé. Depuis SchemaVersion 2.0 (PP-T3), la langue n'est plus portée ici mais
+    /// sur chaque <see cref="LessonNode"/> ; <see cref="Language"/> est conservé en lecture pour
+    /// la rétro-compat des archives 1.x (langue propagée à chaque leçon à l'import). En écriture il
+    /// reflète <c>Module.Language</c> (langue par défaut) à titre informatif.
+    /// </summary>
     public record ModuleNode(
         string Slug,
         string Title,
         string? Summary,
         int Order,
         string Status,
-        string Language,
+        string? Language,
         string? TranslationKey,
         IReadOnlyList<LessonNode> Lessons);
 
-    /// <summary>Mini-cours sérialisé avec ses blocs ordonnés.</summary>
+    /// <summary>
+    /// Mini-cours sérialisé avec ses blocs ordonnés. <see cref="Language"/> (PP-T3, SchemaVersion 2.0)
+    /// porte la langue du mini-cours ; nullable pour ingérer les archives 1.x (langue alors héritée
+    /// du module à l'import).
+    /// </summary>
     public record LessonNode(
         string Slug,
         string Title,
@@ -48,7 +58,8 @@ namespace BoilerplateJWT.API_Layer.Dtos.Tutorial
         int? ReadingMinutes,
         int? Difficulty,
         string? TranslationKey,
-        IReadOnlyList<BlockNode> Blocks);
+        IReadOnlyList<BlockNode> Blocks,
+        string? Language = null);
 
     /// <summary>
     /// Bloc de contenu sérialisé : reflet fidèle des colonnes de <c>ContentBlock</c>. Les URLs
