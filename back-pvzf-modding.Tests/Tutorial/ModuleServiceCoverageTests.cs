@@ -1,4 +1,3 @@
-using BoilerplateJWT.API_Layer.Dtos;
 using BoilerplateJWT.API_Layer.Dtos.Tutorial;
 using BoilerplateJWT.Domain.Authorization;
 using BoilerplateJWT.Domain.Entities.Tutorial;
@@ -8,10 +7,10 @@ using Xunit;
 namespace BoilerplateJWT.Tests.Tutorial
 {
     /// <summary>
-    /// Complète la couverture de <c>ModuleService</c> sur les méthodes traduction/listing non
-    /// exercées ailleurs : <c>ListByAuthor</c>, <c>LinkTranslation</c> (gardes + lien),
-    /// <c>CreateTranslation</c> (amorce brouillon, unicité de langue), <c>ListTranslations</c>
-    /// et <c>SearchModulesForTranslation</c> (sans terme, ILike non requis).
+    /// Complète la couverture de <c>ModuleService</c> sur les méthodes listing/traduction non
+    /// exercées ailleurs : <c>ListByAuthor</c>, <c>ListTranslations</c> et
+    /// <c>SearchModulesForTranslation</c>. Le clonage par copie liée (feature 37) est couvert par
+    /// ModuleTransferServiceTests.
     /// </summary>
     public sealed class ModuleServiceCoverageTests : TutorialTestBase
     {
@@ -22,6 +21,17 @@ namespace BoilerplateJWT.Tests.Tutorial
                 new CreateModuleRequest(title, "résumé", lang, publish))).Data!;
             int id = (await Db.Modules.SingleAsync(m => m.Slug == slug)).Id;
             return (id, slug);
+        }
+
+        /// <summary>Rattache deux modules au même groupe de traduction (sans passer par l'API supprimée).</summary>
+        private async Task GroupAsync(string slugA, string slugB)
+        {
+            Guid group = Guid.NewGuid();
+            Module a = await Db.Modules.SingleAsync(m => m.Slug == slugA);
+            Module b = await Db.Modules.SingleAsync(m => m.Slug == slugB);
+            a.TranslationGroupId = group;
+            b.TranslationGroupId = group;
+            await Db.SaveChangesAsync();
         }
 
         // ----------------------------- ListByAuthor -----------------------------
@@ -50,133 +60,6 @@ namespace BoilerplateJWT.Tests.Tutorial
         {
             await NewModuleAsync();
             Assert.Empty(await Modules.ListByAuthor("ghost"));
-        }
-
-        // ----------------------------- LinkTranslation -----------------------------
-
-        [Fact]
-        public async Task LinkTranslation_UnknownSource_Fails()
-        {
-            Assert.False((await Modules.LinkTranslation(ModderId, Roles.Moddeur, 99999,
-                new LinkTranslationRequest("x"))).Success);
-        }
-
-        [Fact]
-        public async Task LinkTranslation_NonContributorNonAuthor_Fails()
-        {
-            (int id, _) = await NewModuleAsync(authorId: ModderId);
-            ServiceResult res = await Modules.LinkTranslation(UserId, Roles.User, id, new LinkTranslationRequest("x"));
-            Assert.False(res.Success);
-            Assert.Equal("Action non autorisée.", res.Message);
-        }
-
-        [Fact]
-        public async Task LinkTranslation_BlankTarget_Fails()
-        {
-            (int id, _) = await NewModuleAsync();
-            Assert.False((await Modules.LinkTranslation(ModderId, Roles.Moddeur, id,
-                new LinkTranslationRequest("   "))).Success);
-        }
-
-        [Fact]
-        public async Task LinkTranslation_UnknownTarget_Fails()
-        {
-            (int id, _) = await NewModuleAsync();
-            ServiceResult res = await Modules.LinkTranslation(ModderId, Roles.Moddeur, id,
-                new LinkTranslationRequest("ghost"));
-            Assert.Equal("Module cible introuvable.", res.Message);
-        }
-
-        [Fact]
-        public async Task LinkTranslation_SelfTarget_Fails()
-        {
-            (int id, string slug) = await NewModuleAsync();
-            Assert.False((await Modules.LinkTranslation(ModderId, Roles.Moddeur, id,
-                new LinkTranslationRequest(slug))).Success);
-        }
-
-        [Fact]
-        public async Task LinkTranslation_SameLanguage_Fails()
-        {
-            (int a, _) = await NewModuleAsync("Module A", "fr");
-            (_, string bSlug) = await NewModuleAsync("Module B", "fr");
-
-            ServiceResult res = await Modules.LinkTranslation(ModderId, Roles.Moddeur, a,
-                new LinkTranslationRequest(bSlug));
-            Assert.False(res.Success);
-        }
-
-        [Fact]
-        public async Task LinkTranslation_DifferentLanguages_GroupsBoth()
-        {
-            (int fr, string frSlug) = await NewModuleAsync("Module FR", "fr");
-            (_, string enSlug) = await NewModuleAsync("Module EN", "en");
-
-            ServiceResult res = await Modules.LinkTranslation(ModderId, Roles.Moddeur, fr,
-                new LinkTranslationRequest(enSlug));
-
-            Assert.True(res.Success);
-            Module frMod = await Db.Modules.SingleAsync(m => m.Slug == frSlug);
-            Module enMod = await Db.Modules.SingleAsync(m => m.Slug == enSlug);
-            Assert.NotNull(frMod.TranslationGroupId);
-            Assert.Equal(frMod.TranslationGroupId, enMod.TranslationGroupId);
-        }
-
-        // ----------------------------- CreateTranslation -----------------------------
-
-        [Fact]
-        public async Task CreateTranslation_UnknownSource_Fails()
-        {
-            Assert.False((await Modules.CreateTranslation(ModderId, Roles.Moddeur, 99999, "en")).Success);
-        }
-
-        [Fact]
-        public async Task CreateTranslation_Unauthorized_Fails()
-        {
-            (int id, _) = await NewModuleAsync(authorId: ModderId);
-            ServiceResult<CreatedTranslation> res = await Modules.CreateTranslation(UserId, Roles.User, id, "en");
-            Assert.False(res.Success);
-        }
-
-        [Fact]
-        public async Task CreateTranslation_UnsupportedLanguage_Fails()
-        {
-            (int id, _) = await NewModuleAsync();
-            Assert.False((await Modules.CreateTranslation(ModderId, Roles.Moddeur, id, "klingon")).Success);
-        }
-
-        [Fact]
-        public async Task CreateTranslation_SameLanguageAsSource_Fails()
-        {
-            (int id, _) = await NewModuleAsync(lang: "fr");
-            ServiceResult<CreatedTranslation> res = await Modules.CreateTranslation(ModderId, Roles.Moddeur, id, "fr");
-            Assert.False(res.Success);
-        }
-
-        [Fact]
-        public async Task CreateTranslation_CreatesDraftCopy_InTargetLanguage()
-        {
-            (int id, _) = await NewModuleAsync("Prise en main", "fr");
-
-            ServiceResult<CreatedTranslation> res = await Modules.CreateTranslation(ModderId, Roles.Moddeur, id, "en");
-
-            Assert.True(res.Success);
-            Assert.Equal("en", res.Data!.Language);
-            Module created = await Db.Modules.SingleAsync(m => m.Id == res.Data.Id);
-            Assert.Equal(ContentStatus.Draft, created.Status);
-            Assert.Equal("Prise en main", created.Title); // amorce copiée du source
-            Assert.NotNull(created.TranslationGroupId);
-        }
-
-        [Fact]
-        public async Task CreateTranslation_DuplicateLanguageInGroup_Fails()
-        {
-            (int id, _) = await NewModuleAsync("Prise en main", "fr");
-            await Modules.CreateTranslation(ModderId, Roles.Moddeur, id, "en");
-
-            // Une 2e EN dans le même groupe -> refusée.
-            ServiceResult<CreatedTranslation> second = await Modules.CreateTranslation(ModderId, Roles.Moddeur, id, "en");
-            Assert.False(second.Success);
         }
 
         // ----------------------------- ListTranslations -----------------------------
@@ -208,9 +91,9 @@ namespace BoilerplateJWT.Tests.Tutorial
         [Fact]
         public async Task ListTranslations_PublishedWithLinkedVersion_ReturnsIt()
         {
-            (int fr, string frSlug) = await NewModuleAsync("Module FR", "fr");
+            (_, string frSlug) = await NewModuleAsync("Module FR", "fr");
             (_, string enSlug) = await NewModuleAsync("Module EN", "en");
-            await Modules.LinkTranslation(ModderId, Roles.Moddeur, fr, new LinkTranslationRequest(enSlug));
+            await GroupAsync(frSlug, enSlug);
 
             IReadOnlyList<TranslationLink>? links = await Modules.ListTranslations(frSlug, null, null);
             TranslationLink link = Assert.Single(links!);
@@ -257,10 +140,10 @@ namespace BoilerplateJWT.Tests.Tutorial
         [Fact]
         public async Task SearchForTranslation_ExcludesAlreadyLinkedGroup()
         {
-            (int fr, _) = await NewModuleAsync("Source FR", "fr");
+            (int fr, string frSlug) = await NewModuleAsync("Source FR", "fr");
             (_, string enSlug) = await NewModuleAsync("Déjà liée EN", "en");
             await NewModuleAsync("Libre EN", "en");
-            await Modules.LinkTranslation(ModderId, Roles.Moddeur, fr, new LinkTranslationRequest(enSlug));
+            await GroupAsync(frSlug, enSlug);
 
             IReadOnlyList<ModuleTranslationCandidate> candidates =
                 await Modules.SearchModulesForTranslation(fr, "en", null);

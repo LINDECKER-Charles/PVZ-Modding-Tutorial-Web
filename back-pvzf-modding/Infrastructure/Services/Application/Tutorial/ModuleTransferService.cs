@@ -29,12 +29,18 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Tutorial
     /// </summary>
     public class ModuleTransferService : IModuleTransferService
     {
-        // Version courante du schéma. PP-T3 (2.0) : la langue passe du module au mini-cours
-        // (LessonNode.Language). Les archives 1.x restent importables (langue du module propagée
-        // à chaque leçon) ; cf. SupportedImportVersions / NormalizeLegacy.
+        // Version courante du schéma.
+        // - 1.0 : langue portée par le module (ModuleNode.Language), leçons sans langue propre.
+        // - 2.0 (PP-T3) : langue portée par chaque mini-cours (LessonNode.Language).
+        // Feature 37 (mono-langue par module) : Module.Language redevient autoritative ; l'export
+        // continue d'émettre la version 2.0 (langue du module reflétée sur chaque LessonNode, donc
+        // structurellement identique) et l'import force la langue de chaque leçon = langue du module.
+        // Les archives 1.x ET 2.x restent importables (cf. SupportedImportVersions / NormalizeLegacy).
         public const string SchemaVersion = "2.0";
 
-        // Versions d'archive acceptées à l'import (rétro-compat). 1.0 = langue au niveau module.
+        // Versions d'archive acceptées à l'import (rétro-compat). 1.0 = langue au niveau module ;
+        // 2.0 = langue au niveau leçon. Dans les deux cas la langue du module est résolue puis
+        // appliquée à toutes ses leçons (modèle mono-langue, feature 37).
         private static readonly string[] SupportedImportVersions = { "2.0", "1.0" };
 
         private const string LegacyLanguageSchemaVersion = "1.0";
@@ -310,6 +316,210 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Tutorial
             }
         }
 
+        // =========================================================================================
+        // CLONAGE / TRADUCTION PAR COPIE (feature 37)
+        // =========================================================================================
+
+        public async Task<ServiceResult<string>> TranslateModuleAsync(
+            int actorId, string? actorRole, int sourceModuleId, string? targetLanguage, CancellationToken ct = default)
+        {
+            // Charge la source (suivie : on assigne éventuellement son TranslationGroupId) avec ses
+            // leçons + blocs ordonnés.
+            Module? source = await _context.Modules
+                .Include(m => m.Lessons)
+                    .ThenInclude(l => l.ContentBlocks)
+                .FirstOrDefaultAsync(m => m.Id == sourceModuleId, ct);
+            if (source == null)
+                return ServiceResult<string>.Fail("Module introuvable.");
+
+            // Garde alignée sur l'ancien CreateTranslation : MODDER+ ou auteur de la source.
+            if (!TutorialContent.CanContribute(actorRole) && source.AuthorId != actorId)
+                return ServiceResult<string>.Fail("Action non autorisée.");
+
+            string? language = SupportedLanguages.Canonical(targetLanguage);
+            if (language == null)
+                return ServiceResult<string>.Fail("Langue cible non supportée.");
+
+            if (string.Equals(source.Language, language, StringComparison.OrdinalIgnoreCase))
+                return ServiceResult<string>.Fail("La version source est déjà dans cette langue.");
+
+            // Unicité par langue au sein du groupe : refuse si une version existe déjà dans la cible.
+            if (source.TranslationGroupId is { } existingGroup &&
+                await _context.Modules.AnyAsync(
+                    m => m.TranslationGroupId == existingGroup && m.Language == language, ct))
+                return ServiceResult<string>.Fail("Une version existe déjà dans cette langue.");
+
+            // Groupe : créé sur la source si absent (et assigné AUSSI à la source), sinon réutilisé.
+            Guid group = source.TranslationGroupId ?? Guid.NewGuid();
+
+            string slug = await _slugService.GenerateUniqueModuleSlugAsync(source.Title);
+            int nextOrder = await _context.Modules
+                .Where(m => m.Language == language)
+                .Select(m => (int?)m.Order)
+                .MaxAsync(ct) ?? -1;
+
+            var writtenMedia = new List<string>(); // chemins copiés (rollback best-effort)
+
+            await using var tx = await _context.Database.BeginTransactionAsync(ct);
+            try
+            {
+                // 1) Copie physique des fichiers médias référencés par la source -> table de remappage
+                //    ancien chemin relatif -> nouveau chemin servi.
+                Dictionary<string, string> mediaMap = await CloneModuleMediaAsync(source, writtenMedia);
+
+                // 2) Construit le module traduit (Draft forcé, langue cible, auteur = appelant) avec
+                //    ses leçons + blocs (URLs médias réécrites via mediaMap).
+                Module translation = new()
+                {
+                    Slug = slug,
+                    Title = source.Title,
+                    Summary = source.Summary,
+                    Language = language,
+                    Order = nextOrder + 1,
+                    Status = ContentStatus.Draft, // forcé, non contournable
+                    TranslationGroupId = group,
+                    AuthorId = actorId,
+                    CreatedAt = DateTime.UtcNow
+                };
+
+                // Slugs régénérés. GenerateUniqueLessonSlugAsync ne voit pas les leçons de ce même
+                // batch non encore persistées : on dédoublonne localement (deux leçons de même titre).
+                var usedSlugs = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+                foreach (Lesson sourceLesson in source.Lessons.OrderBy(l => l.Order))
+                {
+                    string lessonSlug = await _slugService.GenerateUniqueLessonSlugAsync(sourceLesson.Title, ct);
+                    while (!usedSlugs.Add(lessonSlug))
+                        lessonSlug = $"{lessonSlug}-{Guid.NewGuid():N}".Substring(0, Math.Min(90, lessonSlug.Length + 9));
+                    translation.Lessons.Add(
+                        CloneLessonEntity(actorId, sourceLesson, lessonSlug, language, mediaMap));
+                }
+
+                _context.Modules.Add(translation);
+
+                // Assigne le groupe à la source si elle n'en avait pas (lien bidirectionnel).
+                source.TranslationGroupId = group;
+
+                await _context.SaveChangesAsync(ct);
+                await tx.CommitAsync(ct);
+
+                await _audit.LogAsync("MODULE_TRANSLATION_CLONED", actorId,
+                    $"Module #{translation.Id} '{slug}' ({language}) cloné depuis #{source.Id} '{source.Slug}' " +
+                    $"(groupe {group}, {translation.Lessons.Count} leçon(s), {writtenMedia.Count} média(s)).");
+
+                return ServiceResult<string>.Ok("Traduction créée.", slug);
+            }
+            catch (TransferException ex)
+            {
+                await tx.RollbackAsync(ct);
+                await DeleteMediaBestEffortAsync(writtenMedia);
+                return ServiceResult<string>.Fail(ex.Message);
+            }
+            catch (Exception)
+            {
+                await tx.RollbackAsync(ct);
+                await DeleteMediaBestEffortAsync(writtenMedia);
+                throw;
+            }
+        }
+
+        /// <summary>
+        /// Copie physiquement chaque fichier média auto-hébergé référencé par les blocs de la source
+        /// (lus depuis <c>wwwroot</c>) et construit la table de remappage ancien chemin relatif ->
+        /// nouveau chemin servi. Les médias introuvables sur disque sont ignorés (l'URL d'origine
+        /// reste alors inchangée dans la copie : pas de référence cassée nouvelle). Indépendance des
+        /// modules : chaque version possède ses propres fichiers.
+        /// </summary>
+        private async Task<Dictionary<string, string>> CloneModuleMediaAsync(
+            Module source, List<string> writtenMedia)
+        {
+            var map = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+
+            // Chemins relatifs uniques (uploads/lesson-media/...) référencés par tous les blocs.
+            IReadOnlyCollection<string> references = UploadReferenceScanner.Scan(
+                source.Lessons
+                    .SelectMany(l => l.ContentBlocks)
+                    .SelectMany(b => new[] { b.ImagesJson, b.CompareBeforeUrl, b.CompareAfterUrl }));
+
+            foreach (string relativePath in references)
+            {
+                if (map.ContainsKey(relativePath))
+                    continue;
+
+                string fileName = Path.GetFileName(relativePath);
+                string ext = Path.GetExtension(fileName).ToLowerInvariant();
+                if (string.IsNullOrEmpty(fileName) || !AllowedMediaExtensions.Contains(ext))
+                    continue;
+
+                string fullPath = Path.GetFullPath(Path.Combine(_env.WebRootPath, relativePath));
+                if (!File.Exists(fullPath))
+                    continue; // fichier source absent : on laisse l'URL d'origine telle quelle
+
+                byte[] content = await File.ReadAllBytesAsync(fullPath);
+                string servedPath = await CopyMediaBytesAsync(content, fileName, writtenMedia);
+                map[relativePath] = servedPath;
+            }
+
+            return map;
+        }
+
+        /// <summary>
+        /// Clone une leçon DB en leçon neuve (brouillon, langue cible, slug régénéré, auteur =
+        /// appelant) avec ses blocs ordonnés (URLs médias réécrites via <paramref name="mediaMap"/>).
+        /// </summary>
+        private static Lesson CloneLessonEntity(
+            int actorId, Lesson source, string slug, string language, IReadOnlyDictionary<string, string> mediaMap)
+        {
+            Lesson copy = new()
+            {
+                Slug = slug,
+                Title = source.Title,
+                Summary = source.Summary,
+                Language = language,
+                BodyMarkdown = source.BodyMarkdown,
+                Order = source.Order,
+                Status = ContentStatus.Draft, // forcé
+                ReadingMinutes = source.ReadingMinutes,
+                Difficulty = source.Difficulty,
+                // Mono-langue par module (feature 37) : pas de groupe de traduction au niveau leçon.
+                TranslationGroupId = null,
+                AuthorId = actorId,
+                CreatedAt = DateTime.UtcNow
+            };
+
+            foreach (ContentBlock block in source.ContentBlocks.OrderBy(b => b.Order))
+                copy.ContentBlocks.Add(CloneBlockEntity(block, mediaMap));
+
+            return copy;
+        }
+
+        /// <summary>
+        /// Clone un <see cref="ContentBlock"/> DB en bloc neuf (sans Id/LessonId) en réécrivant les
+        /// URLs médias via <paramref name="mediaMap"/> (même logique que <see cref="BuildBlock"/>
+        /// côté import, mais source = entité DB plutôt que node d'export).
+        /// </summary>
+        private static ContentBlock CloneBlockEntity(ContentBlock b, IReadOnlyDictionary<string, string> mediaMap) => new()
+        {
+            Order = b.Order,
+            Type = b.Type,
+            Markdown = b.Markdown,
+            Code = b.Code,
+            Language = b.Language,
+            FileName = b.FileName,
+            ImagesJson = b.ImagesJson != null ? RewriteMediaUrls(b.ImagesJson, mediaMap) : null,
+            VideoProvider = b.VideoProvider,
+            VideoUrl = b.VideoUrl,
+            VideoId = b.VideoId,
+            VideoTitle = b.VideoTitle,
+            CalloutVariant = b.CalloutVariant,
+            Heading = b.Heading,
+            CompareBeforeUrl = RewriteSingleUrl(b.CompareBeforeUrl, mediaMap),
+            CompareAfterUrl = RewriteSingleUrl(b.CompareAfterUrl, mediaMap),
+            CompareBeforeLabel = b.CompareBeforeLabel,
+            CompareAfterLabel = b.CompareAfterLabel,
+            CompareBeforeAlt = b.CompareBeforeAlt,
+            CompareAfterAlt = b.CompareAfterAlt
+        };
+
         // --- Médias ---
 
         private async Task<Dictionary<string, string>> ImportMediaAsync(
@@ -327,30 +537,60 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Tutorial
                     continue;
                 }
 
-                IFormFile form = ToFormFile(entry.Content, entry.FileName, MimeFor(ext));
-                string newPath;
-                try
-                {
-                    newPath = await _fileUpload.UploadAsync(
-                        form, TargetFolder, AllowedMediaExtensions, MaxMediaBytes);
-                }
-                catch (ArgumentException ex)
-                {
-                    // Validation magic-number/MIME a rejeté le média : on échoue net l'import.
-                    throw new TransferException($"Média invalide '{entry.FileName}' : {ex.Message}");
-                }
+                string servedPath = await CopyMediaBytesAsync(
+                    entry.Content, entry.FileName, writtenMedia);
 
-                writtenMedia.Add(newPath);
-
-                // Régénère les dérivés WebP pour cohérence (best-effort, non bloquant).
-                try { await _imageProcessing.GenerateDerivativesAsync(newPath); }
-                catch { /* dérivés optionnels */ }
-
-                map[$"{MediaFolder}/{entry.FileName}"] = newPath;
-                map[$"{UploadPrefix}{entry.FileName}"] = newPath;
+                map[$"{MediaFolder}/{entry.FileName}"] = servedPath;
+                map[$"{UploadPrefix}{entry.FileName}"] = servedPath;
             }
 
             return map;
+        }
+
+        /// <summary>
+        /// Écrit un média (octets bruts) dans le dossier cible via <see cref="IFileUploadService"/>
+        /// (validation magic-number réutilisée), régénère ses dérivés WebP (best-effort) et retourne
+        /// le chemin SERVI (PrimaryUrl WebP pleine taille, ou repli sur l'original si la conversion a
+        /// échoué / cas .gif conservé). Le chemin écrit est ajouté à <paramref name="writtenMedia"/>
+        /// pour le rollback best-effort. Partagé par l'import d'archive et le clonage de traduction
+        /// (feature 37). Lève <see cref="TransferException"/> si le média est rejeté à la validation.
+        /// </summary>
+        private async Task<string> CopyMediaBytesAsync(
+            byte[] content, string fileName, List<string> writtenMedia)
+        {
+            string ext = Path.GetExtension(fileName).ToLowerInvariant();
+            IFormFile form = ToFormFile(content, fileName, MimeFor(ext));
+
+            string newPath;
+            try
+            {
+                newPath = await _fileUpload.UploadAsync(
+                    form, TargetFolder, AllowedMediaExtensions, MaxMediaBytes);
+            }
+            catch (ArgumentException ex)
+            {
+                // Validation magic-number/MIME a rejeté le média : on échoue net l'opération.
+                throw new TransferException($"Média invalide '{fileName}' : {ex.Message}");
+            }
+
+            writtenMedia.Add(newPath);
+
+            // Régénère les dérivés WebP pour cohérence (best-effort, non bloquant). Le pipeline
+            // supprime l'original brut une fois la pleine taille WebP produite : on doit donc
+            // remapper les URLs vers le chemin SERVI (PrimaryUrl = WebP pleine taille, ou repli
+            // sur l'original si la conversion a échoué / cas .gif/.webp conservés), jamais vers un
+            // original potentiellement supprimé.
+            string servedPath = newPath;
+            try
+            {
+                ImageDerivativesResult derivatives =
+                    await _imageProcessing.GenerateDerivativesAsync(newPath);
+                if (!string.IsNullOrEmpty(derivatives.PrimaryUrl))
+                    servedPath = derivatives.PrimaryUrl;
+            }
+            catch { /* dérivés optionnels : on conserve newPath comme chemin servi */ }
+
+            return servedPath;
         }
 
         private static string RewriteMediaUrls(string? value, IReadOnlyDictionary<string, string> map)
@@ -508,8 +748,11 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Tutorial
                 Slug = node.Slug,
                 Title = node.Title,
                 Summary = node.Summary,
-                // PP-T3 : langue portée par le mini-cours (normalisée depuis le module pour les archives 1.x).
-                Language = node.Language ?? string.Empty,
+                // Feature 37 (mono-langue par module) : Module.Language redevient autoritative et est
+                // synchronisée sur chaque leçon. LessonNode.Language des archives 2.x reste lu pour la
+                // résolution de la langue du module (cf. UpsertModuleAsync) mais n'est plus appliqué
+                // tel quel à la leçon : on force la langue du module porteur.
+                Language = module.Language,
                 BodyMarkdown = node.BodyMarkdown ?? string.Empty,
                 Order = node.Order,
                 Status = ParseStatus(node.Status),

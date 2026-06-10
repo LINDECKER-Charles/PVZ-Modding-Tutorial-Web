@@ -96,16 +96,6 @@ namespace BoilerplateJWT.API_Layer.Controllers.Tutorial
             return result.Success ? Ok(result) : BadRequest(result);
         }
 
-        // PP-T3 : duplique un mini-cours dans une langue cible (brouillon, blocs copiés, même groupe).
-        [HttpPost("lessons/{id}/translations")]
-        [Authorize(Roles = Roles.ModdeurPolicy)]
-        [RateLimit(20, 1)]
-        public async Task<IActionResult> Translate(int id, [FromBody] CreateLessonTranslationRequest req)
-        {
-            var result = await _lessonService.Translate(User.GetUserId(), Roles.RoleOf(User), id, req.TargetLanguage);
-            return result.Success ? Ok(result) : BadRequest(result);
-        }
-
         [HttpGet("lessons/{slug}/translations")]
         [AllowAnonymous]
         [RateLimit(120, 1)]

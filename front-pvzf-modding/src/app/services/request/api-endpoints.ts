@@ -116,9 +116,8 @@ export const API = {
     byAuthor: (slug: string) => `/tutorial/modules/by-author/${slug}`,
     bySlug: (slug: string) => `/tutorial/modules/${slug}`,
     byId: (id: number) => `/tutorial/modules/${id}`,
-    linkTranslation: (id: number) => `/tutorial/modules/${id}/translations/link`,
-    /** POST : amorce une traduction du module dans une langue (même TranslationGroupId). */
-    createTranslation: (id: number) => `/tutorial/modules/${id}/translations`,
+    /** POST : crée une traduction par copie liée (clone Draft dans la langue cible, même TranslationGroupId). */
+    translate: (id: number) => `/tutorial/modules/${id}/translate`,
     /** GET : variantes du groupe de traductions (brouillons inclus si auteur/MODDER). */
     translations: (slug: string) => `/tutorial/modules/${slug}/translations`,
     /** GET : modules candidats à lier comme traduction (par titre, langue cible, hors groupe). */
@@ -203,6 +202,10 @@ export const API = {
     storageImages: '/admin/storage/images',
     /** POST : force le recalcul des statistiques de stockage. */
     storageRecalculate: '/admin/storage/recalculate',
+    /** GET : parcours paginé d'un répertoire de wwwroot (dossiers + fichiers). */
+    storageBrowse: '/admin/storage/browse',
+    /** GET (blob streaming) : flux d'un fichier de wwwroot (aperçu inline / téléchargement). */
+    storageFile: '/admin/storage/file',
   },
 
   /** Dons / Stripe. */

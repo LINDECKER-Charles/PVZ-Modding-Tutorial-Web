@@ -23,6 +23,9 @@ namespace BoilerplateJWT.Tests.Controllers.Tutorial
             public Task<ServiceResult<ModuleExportFile>> ExportAsync(int actorId, string? actorRole, int moduleId, bool withTranslations) => Task.FromResult(ExportResult);
             public Task<ServiceResult<ImportPreview>> PreviewAsync(string? actorRole, Stream fileStream, string fileName) => Task.FromResult(PreviewResult);
             public Task<ServiceResult<ImportReport>> ImportAsync(int actorId, string? actorRole, Stream fileStream, string fileName, string mode) => Task.FromResult(ImportResult);
+
+            public ServiceResult<string> TranslateResult = ServiceResult<string>.Ok("ok", "translated-slug");
+            public Task<ServiceResult<string>> TranslateModuleAsync(int actorId, string? actorRole, int sourceModuleId, string? targetLanguage, CancellationToken ct = default) => Task.FromResult(TranslateResult);
         }
 
         private static ModuleTransferController Make(FakeTransferService svc)

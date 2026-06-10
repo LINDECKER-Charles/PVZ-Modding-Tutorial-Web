@@ -37,7 +37,8 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Tutorial
             if (!TutorialContent.CanContribute(actorRole))
                 return ServiceResult<string>.Fail("Réservé aux modeurs.");
 
-            // Langue par défaut du module = pré-remplissage si la requête ne précise pas de langue.
+            // Feature 37 (mono-langue par module) : Module.Language est autoritative. La langue de la
+            // leçon est TOUJOURS celle du module porteur ; req.Language (PP-T3) est ignoré.
             string? moduleLanguage = await _context.Modules
                 .Where(m => m.Id == moduleId)
                 .Select(m => m.Language)
@@ -45,12 +46,7 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Tutorial
             if (moduleLanguage == null)
                 return ServiceResult<string>.Fail("Module introuvable.");
 
-            // PP-T3 : langue portée par le mini-cours. Absente -> défaut = langue du module.
-            string language = req.Language is { } reqLang
-                ? SupportedLanguages.Canonical(reqLang) ?? string.Empty
-                : (SupportedLanguages.Canonical(moduleLanguage) ?? SupportedLanguages.Default);
-            if (string.IsNullOrEmpty(language))
-                return ServiceResult<string>.Fail("Langue non supportée.");
+            string language = SupportedLanguages.Canonical(moduleLanguage) ?? SupportedLanguages.Default;
 
             string title = (req.Title ?? string.Empty).Trim();
             string? metaError = ValidateLessonMeta(title, req.Summary, out string? summary);
@@ -139,6 +135,15 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Tutorial
 
             // Snapshot de l'état COURANT avant application du nouvel état (historique des versions).
             await SnapshotLesson(lesson, actorId);
+
+            // Feature 37 (mono-langue par module) : re-synchronise la langue de la leçon sur celle du
+            // module porteur (Module.Language autoritative) à chaque écriture.
+            string? moduleLanguage = await _context.Modules
+                .Where(m => m.Id == lesson.ModuleId)
+                .Select(m => m.Language)
+                .FirstOrDefaultAsync();
+            if (moduleLanguage != null)
+                lesson.Language = moduleLanguage;
 
             lesson.Title = title;
             lesson.Summary = summary;
@@ -462,82 +467,6 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Tutorial
         }
 
         /// <summary>
-        /// Duplique le mini-cours <paramref name="lessonId"/> dans <paramref name="targetLanguage"/>
-        /// (PP-T3) : nouvelle leçon brouillon, même groupe de traduction (créé sur la source si
-        /// absent), blocs copiés dans l'ordre, slug régénéré, auteur = appelant. Refuse si une
-        /// version existe déjà dans la langue cible. MODDER+ ou auteur de la source.
-        /// </summary>
-        public async Task<ServiceResult<CreatedLessonTranslation>> Translate(
-            int actorId, string? actorRole, int lessonId, string? targetLanguage)
-        {
-            Lesson? source = await _context.Lessons
-                .Include(l => l.ContentBlocks)
-                .FirstOrDefaultAsync(l => l.Id == lessonId);
-            if (source == null)
-                return ServiceResult<CreatedLessonTranslation>.Fail("Mini-cours introuvable.");
-
-            if (!TutorialContent.CanContribute(actorRole) && source.AuthorId != actorId)
-                return ServiceResult<CreatedLessonTranslation>.Fail("Action non autorisée.");
-
-            string? language = SupportedLanguages.Canonical(targetLanguage);
-            if (language == null)
-                return ServiceResult<CreatedLessonTranslation>.Fail("Langue cible non supportée.");
-
-            if (string.Equals(source.Language, language, StringComparison.OrdinalIgnoreCase))
-                return ServiceResult<CreatedLessonTranslation>.Fail("Le mini-cours est déjà dans cette langue.");
-
-            // Unicité par langue dans le groupe : refuse si une version existe déjà dans la cible.
-            if (source.TranslationGroupId is { } existingGroup &&
-                await _context.Lessons.AnyAsync(l =>
-                    l.TranslationGroupId == existingGroup && l.Language == language))
-                return ServiceResult<CreatedLessonTranslation>.Fail("Une version existe déjà dans cette langue.");
-
-            // Crée le groupe sur la source si absent (et l'assigne aussi à la source).
-            Guid group = source.TranslationGroupId ?? Guid.NewGuid();
-            source.TranslationGroupId = group;
-
-            string slug = await _slugService.GenerateUniqueLessonSlugAsync(source.Title);
-
-            int nextOrder = await _context.Lessons
-                .Where(l => l.ModuleId == source.ModuleId)
-                .Select(l => (int?)l.Order)
-                .MaxAsync() ?? -1;
-
-            // Copie ordonnée des blocs (nouvelles entités, sans Id ni LessonId : EF les rattache).
-            List<ContentBlock> copiedBlocks = source.ContentBlocks
-                .OrderBy(b => b.Order)
-                .Select((b, idx) => CloneBlock(b, idx))
-                .ToList();
-
-            Lesson copy = new()
-            {
-                ModuleId = source.ModuleId,
-                Slug = slug,
-                Title = source.Title,
-                Summary = source.Summary,
-                Language = language,
-                BodyMarkdown = source.BodyMarkdown,
-                Order = nextOrder + 1,
-                Status = ContentStatus.Draft,
-                ReadingMinutes = source.ReadingMinutes,
-                Difficulty = source.Difficulty,
-                TranslationGroupId = group,
-                AuthorId = actorId,
-                CreatedAt = DateTime.UtcNow,
-                ContentBlocks = copiedBlocks
-            };
-
-            _context.Lessons.Add(copy);
-            await _context.SaveChangesAsync();
-
-            await _auditLogger.LogAsync("LESSON_TRANSLATION_CREATED", actorId,
-                $"Mini-cours #{copy.Id} '{slug}' ({language}) dupliqué depuis #{source.Id} '{source.Slug}' (groupe {group}).");
-
-            return ServiceResult<CreatedLessonTranslation>.Ok("Traduction créée.",
-                new CreatedLessonTranslation(copy.Id, copy.Slug, copy.Language));
-        }
-
-        /// <summary>
         /// Cherche une langue déjà présente (hors <paramref name="a"/>/<paramref name="b"/>) dans le
         /// groupe fusionné qui entrerait en collision avec la langue de <paramref name="a"/> ou
         /// <paramref name="b"/>. Retourne le code en conflit, ou null si le groupe reste cohérent.
@@ -557,30 +486,6 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Tutorial
 
             return null;
         }
-
-        /// <summary>Copie un <see cref="ContentBlock"/> en bloc neuf (sans Id/LessonId) pour duplication.</summary>
-        private static ContentBlock CloneBlock(ContentBlock b, int order) => new()
-        {
-            Order = order,
-            Type = b.Type,
-            Markdown = b.Markdown,
-            Code = b.Code,
-            Language = b.Language,
-            FileName = b.FileName,
-            ImagesJson = b.ImagesJson,
-            VideoProvider = b.VideoProvider,
-            VideoUrl = b.VideoUrl,
-            VideoId = b.VideoId,
-            VideoTitle = b.VideoTitle,
-            CalloutVariant = b.CalloutVariant,
-            Heading = b.Heading,
-            CompareBeforeUrl = b.CompareBeforeUrl,
-            CompareAfterUrl = b.CompareAfterUrl,
-            CompareBeforeLabel = b.CompareBeforeLabel,
-            CompareAfterLabel = b.CompareAfterLabel,
-            CompareBeforeAlt = b.CompareBeforeAlt,
-            CompareAfterAlt = b.CompareAfterAlt
-        };
 
         // --- Versions ---
 

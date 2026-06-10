@@ -151,16 +151,6 @@ export interface ModuleTranslationCandidate {
   language: string;
 }
 
-/**
- * Brouillon de traduction amorcé par `POST .../translations` : nouvelle entité
- * (titre/résumé copiés du source) partageant le `TranslationGroupId` du module source.
- */
-export interface CreatedTranslation {
-  id: number;
-  slug: string;
-  language: string;
-}
-
 export interface LessonDetail {
   id: number;
   slug: string;
