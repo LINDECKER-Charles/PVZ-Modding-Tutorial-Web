@@ -373,6 +373,7 @@
       "comments": "комент.",
       "reactions": "реакц.",
       "upvotes": "голоси",
+      "upvotesLabel": "{{count}} голосів",
       "views": "переглядів"
     },
     "empty": {

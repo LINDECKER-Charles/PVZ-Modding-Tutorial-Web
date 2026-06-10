@@ -325,9 +325,9 @@
 
   /* Active sort = scenic leaf fill with relief (matches .seg-leaf). */
   .sort-option.is-active {
-    background: var(--leaf);
+    background: var(--leaf-deep);
     color: var(--cream);
-    box-shadow: 0 2px 0 var(--leaf-deep);
+    box-shadow: 0 2px 0 var(--outline);
   }
 
   .sort-option:focus-visible {

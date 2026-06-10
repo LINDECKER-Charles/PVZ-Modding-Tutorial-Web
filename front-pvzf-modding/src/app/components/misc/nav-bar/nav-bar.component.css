@@ -181,7 +181,10 @@
 
   .nav-desktop .nav-link:hover,
   .nav-desktop .nav-link.nav-link-active {
-    color: var(--ink-strong);
+    /* Chrome scénique fixe (pastille --sun) : encre primitive fixe assortie.
+       --ink-strong devenait crème en dark (1.57:1 sur le jaune) ;
+       --ink-base donne 7.9:1 dans les deux thèmes (identique en clair). */
+    color: var(--ink-base);
     background: var(--sun);
     border-color: var(--sun-deep);
   }

@@ -373,6 +373,7 @@
       "comments": "コメント",
       "reactions": "リアクション",
       "upvotes": "投票",
+      "upvotesLabel": "{{count}} 投票",
       "views": "回閲覧"
     },
     "empty": {

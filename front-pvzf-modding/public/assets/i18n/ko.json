@@ -373,6 +373,7 @@
       "comments": "댓글",
       "reactions": "반응",
       "upvotes": "투표",
+      "upvotesLabel": "{{count}} 투표",
       "views": "조회"
     },
     "empty": {

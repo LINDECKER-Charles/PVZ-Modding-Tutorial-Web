@@ -132,13 +132,13 @@
   --ink-strong: var(--ink-base);
   --ink: #463422;
   --ink-muted: var(--ink-softer);
-  --ink-subtle: #8a795f;
+  --ink-subtle: #75634b;
   --ink-inverse: var(--cream);
   --ink-inverse-muted: #e3d2ae;
 
   /* Accent — green reads as content/links, gold soft as highlight */
   --accent: var(--leaf-deep);
-  --accent-strong: var(--leaf);
+  --accent-strong: var(--leaf-deep);
   --accent-soft: rgba(253, 184, 39, 0.2);
   --secondary: #2c6e91;
   --secondary-soft: rgba(127, 203, 238, 0.22);
@@ -153,7 +153,7 @@
   --success-bg: rgba(126, 217, 87, 0.18);
   --success-border: rgba(53, 107, 30, 0.35);
 
-  --warning: #b5710f;
+  --warning: #8a5a08;
   --warning-bg: rgba(245, 158, 27, 0.16);
   --warning-border: rgba(245, 158, 27, 0.4);
 
@@ -174,34 +174,34 @@
   --co-objectives-accent: var(--leaf-deep);
   --co-objectives-bg: rgba(126, 217, 87, 0.16);
   --co-objectives-border: var(--leaf-deep);
-  --co-prereq-accent: var(--silver-deep);
+  --co-prereq-accent: #565e66;
   --co-prereq-bg: rgba(199, 205, 212, 0.28);
   --co-prereq-border: var(--silver-deep);
-  --co-steps-accent: var(--info);
+  --co-steps-accent: #255d7b;
   --co-steps-bg: rgba(62, 124, 177, 0.12);
   --co-steps-border: var(--info);
   /* Pedagogy */
-  --co-tip-accent: var(--gold-fusion);
+  --co-tip-accent: #8a5a08;
   --co-tip-bg: rgba(255, 232, 154, 0.45);
   --co-tip-border: var(--gold-fusion);
-  --co-idea-accent: var(--brain);
+  --co-idea-accent: #9d3f63;
   --co-idea-bg: rgba(217, 138, 168, 0.16);
   --co-idea-border: var(--brain);
   --co-note-accent: var(--wood);
   --co-note-bg: var(--parchment-deep);
   --co-note-border: var(--wood);
-  --co-example-accent: var(--leaf);
+  --co-example-accent: var(--leaf-deep);
   --co-example-bg: rgba(74, 139, 44, 0.1);
   --co-example-border: var(--leaf);
   /* Alert */
-  --co-warning-accent: var(--sun-deep);
+  --co-warning-accent: #8a5a08;
   --co-warning-bg: var(--cream);
   --co-warning-border: var(--sun-deep);
-  --co-danger-accent: var(--danger-bright);
+  --co-danger-accent: var(--danger-deep);
   --co-danger-bg: rgba(215, 53, 43, 0.1);
   --co-danger-border: var(--danger-bright);
   /* Lore */
-  --co-lore-accent: var(--wood-tan);
+  --co-lore-accent: var(--wood);
   --co-lore-bg: rgba(201, 160, 107, 0.16);
   --co-lore-border: var(--wood);
   --co-recap-accent: var(--cream);
@@ -272,7 +272,7 @@
   --ink-strong: #fbf3df;
   --ink: #e6dcc4;
   --ink-muted: #b7b9c9;
-  --ink-subtle: #8a8da3;
+  --ink-subtle: #a4a7ba; /* 4.9:1 sur --surface-card #2f3560 (AA texte normal) */
   --ink-inverse: var(--ink-base);
   --ink-inverse-muted: #5e5247;
 

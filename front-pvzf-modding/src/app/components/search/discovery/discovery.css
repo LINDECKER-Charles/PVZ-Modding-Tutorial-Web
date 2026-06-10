@@ -29,7 +29,10 @@
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.16em;
-    color: var(--accent);
+    /* La pastille .eyebrow globale garde son fond fixe --sun-glow dans les
+       deux thèmes : encre primitive fixe assortie (5.27:1). --accent devenait
+       --sun en dark (1.43:1 sur --sun-glow). Identique en clair. */
+    color: var(--leaf-deep);
   }
 
   .hero-title {

@@ -373,6 +373,7 @@
       "comments": "评论",
       "reactions": "反应",
       "upvotes": "赞同",
+      "upvotesLabel": "{{count}} 赞同",
       "views": "次浏览"
     },
     "empty": {

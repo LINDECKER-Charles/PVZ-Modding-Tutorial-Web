@@ -85,9 +85,9 @@
                 </svg>
               </button>
             </div>
-            <div class="views-chip" [attr.aria-label]="'forum.topicDetail.views' | translate:{ count: t.viewCount }">
-              <span class="views-num" aria-hidden="true"><app-icon name="eye" /> {{ t.viewCount }}</span>
-              <span class="views-lbl" aria-hidden="true">{{ 'forum.topicDetail.viewsLabel' | translate }}</span>
+            <div class="views-chip">
+              <span class="views-num"><app-icon name="eye" /> {{ t.viewCount }}</span>
+              <span class="views-lbl">{{ 'forum.topicDetail.viewsLabel' | translate }}</span>
             </div>
           </div>
         }
