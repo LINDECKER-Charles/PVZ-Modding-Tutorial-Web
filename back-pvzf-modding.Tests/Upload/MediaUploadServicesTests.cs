@@ -21,16 +21,17 @@ namespace BoilerplateJWT.Tests.Upload
         [Fact]
         public async Task Forum_DelegatesToForumMediaFolder_AndMapsDerivatives()
         {
-            RecordingUpload upload = new("uploads/forum-media/x.webp");
-            RecordingImageProcessing img = new(new ImageDerivativesResult("uploads/forum-media/x.webp", "srcset", 800, 600));
+            RecordingUpload upload = new("uploads/users/7/forum/x.webp");
+            RecordingImageProcessing img = new(new ImageDerivativesResult("uploads/users/7/forum/x.webp", "srcset", 800, 600));
             ForumMediaUploadService service = new(upload, img);
 
-            ForumMediaUploadResult result = await service.UploadAsync(DummyFile());
+            ForumMediaUploadResult result = await service.UploadAsync(DummyFile(), userId: 7);
 
-            Assert.Equal("uploads/forum-media", upload.LastTargetFolder);
+            // Rangé sous le dossier forum de l'auteur (feature 40).
+            Assert.Equal("uploads/users/7/forum", upload.LastTargetFolder);
             Assert.Equal(8 * 1024 * 1024, upload.LastMaxSize);
             Assert.Contains(".gif", upload.LastAllowedExtensions!);
-            Assert.Equal("uploads/forum-media/x.webp", result.Url);
+            Assert.Equal("uploads/users/7/forum/x.webp", result.Url);
             Assert.Equal("srcset", result.Srcset);
             Assert.Equal(800, result.Width);
             Assert.Equal(600, result.Height);
@@ -41,14 +42,15 @@ namespace BoilerplateJWT.Tests.Upload
         [Fact]
         public async Task Tutorial_DelegatesToLessonMediaFolder_AndMapsDerivatives()
         {
-            RecordingUpload upload = new("uploads/lesson-media/x.webp");
-            RecordingImageProcessing img = new(new ImageDerivativesResult("uploads/lesson-media/x.webp", "ss", 1, 2));
+            RecordingUpload upload = new("uploads/users/9/lesson/x.webp");
+            RecordingImageProcessing img = new(new ImageDerivativesResult("uploads/users/9/lesson/x.webp", "ss", 1, 2));
             TutorialMediaUploadService service = new(upload, img);
 
-            TutorialMediaUploadResult result = await service.UploadAsync(DummyFile());
+            TutorialMediaUploadResult result = await service.UploadAsync(DummyFile(), userId: 9);
 
-            Assert.Equal("uploads/lesson-media", upload.LastTargetFolder);
-            Assert.Equal("uploads/lesson-media/x.webp", result.Url);
+            // Rangé sous le dossier lesson de l'auteur (feature 40).
+            Assert.Equal("uploads/users/9/lesson", upload.LastTargetFolder);
+            Assert.Equal("uploads/users/9/lesson/x.webp", result.Url);
             Assert.Equal("ss", result.Srcset);
         }
 
@@ -57,8 +59,8 @@ namespace BoilerplateJWT.Tests.Upload
         [Fact]
         public async Task Avatar_CleansPreviousDerivatives_AndStoresPrimary()
         {
-            RecordingUpload upload = new("uploads/profile-pictures/1_pdp.png");
-            RecordingImageProcessing img = new(new ImageDerivativesResult("uploads/profile-pictures/1_pdp.webp", "32w 64w", 256, 256));
+            RecordingUpload upload = new("uploads/users/1/avatar/1_pdp.png");
+            RecordingImageProcessing img = new(new ImageDerivativesResult("uploads/users/1/avatar/1_pdp.webp", "32w 64w", 256, 256));
             UserUploadService service = new(upload, img);
 
             User user = new() { Id = 1, Email = "u@t", Slug = "u", Password = "x", Role = "USER", PdpPath = "uploads/profile-pictures/old.webp" };
@@ -67,10 +69,10 @@ namespace BoilerplateJWT.Tests.Upload
 
             // Ancien avatar nettoyé avant écriture du nouveau.
             Assert.Contains("uploads/profile-pictures/old.webp", upload.DeletedWithDerivatives);
-            // Nom déterministe {id}_pdp.{ext}.
+            // Nom déterministe {id}_pdp.{ext}, rangé sous le dossier avatar de l'utilisateur (feature 40).
             Assert.Equal("1_pdp.png", upload.LastFileName);
-            Assert.Equal("uploads/profile-pictures", upload.LastTargetFolder);
-            Assert.Equal("uploads/profile-pictures/1_pdp.webp", result.StoredPath);
+            Assert.Equal("uploads/users/1/avatar", upload.LastTargetFolder);
+            Assert.Equal("uploads/users/1/avatar/1_pdp.webp", result.StoredPath);
             // Largeurs générées bornées par la dimension réelle (256 >= toutes).
             Assert.Equal(new[] { 32, 64, 128, 256 }, result.VariantWidths);
         }
@@ -119,6 +121,9 @@ namespace BoilerplateJWT.Tests.Upload
                 DeletedWithDerivatives.Add(relativePath);
                 return Task.CompletedTask;
             }
+
+            public Task<string?> MoveWithDerivativesAsync(string sourceRelative, string destFolder) =>
+                Task.FromResult<string?>($"{destFolder.TrimEnd('/')}/{Path.GetFileName(sourceRelative)}");
         }
 
         private sealed class RecordingImageProcessing : IImageProcessingService

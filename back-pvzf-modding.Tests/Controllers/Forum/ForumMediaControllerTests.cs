@@ -14,7 +14,13 @@ namespace BoilerplateJWT.Tests.Controllers.Forum
         {
             public ForumMediaUploadResult Result = new("/media/x.webp", "srcset", 800, 600);
             public bool Called;
-            public Task<ForumMediaUploadResult> UploadAsync(IFormFile file) { Called = true; return Task.FromResult(Result); }
+            public int LastUserId;
+            public Task<ForumMediaUploadResult> UploadAsync(IFormFile file, int userId)
+            {
+                Called = true;
+                LastUserId = userId;
+                return Task.FromResult(Result);
+            }
         }
 
         private static IFormFile MakeFile()
@@ -50,6 +56,7 @@ namespace BoilerplateJWT.Tests.Controllers.Forum
             Assert.Equal("my alt", body.Alt);
             Assert.Equal(800, body.Width);
             Assert.True(svc.Called);
+            Assert.Equal(3, svc.LastUserId); // userId de l'auteur threadé (feature 40)
         }
     }
 }

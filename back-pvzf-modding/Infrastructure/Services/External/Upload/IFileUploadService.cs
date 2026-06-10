@@ -25,5 +25,21 @@ namespace BoilerplateJWT.Infrastructure.Services.External.Upload
         /// orphelins pour ne pas laisser traîner les variantes.
         /// </summary>
         Task DeleteWithDerivativesAsync(string relativePath);
+
+        /// <summary>
+        /// Déplace le fichier désigné par <paramref name="sourceRelative"/> ET tous ses fichiers
+        /// frères (original brut de même base + dérivés WebP <c>&lt;base&gt;.webp</c> /
+        /// <c>&lt;base&gt;.&lt;w&gt;.webp</c>) vers <paramref name="destFolder"/> (dossier relatif),
+        /// en conservant les noms de fichiers. Sert au script de migration de l'arborescence par
+        /// utilisateur (feature 40).
+        /// <para>
+        /// Garde-fous : source ET destination doivent rester sous <c>wwwroot/uploads</c> (anti
+        /// path-traversal), sinon retourne null. <b>Idempotent</b> : si la source a déjà été
+        /// déplacée (fichier source absent mais présent à destination), retourne le nouveau chemin
+        /// sans rien faire. Retourne le chemin relatif du fichier à destination, ou null si rien
+        /// n'a pu être déplacé/résolu.
+        /// </para>
+        /// </summary>
+        Task<string?> MoveWithDerivativesAsync(string sourceRelative, string destFolder);
     }
 } 

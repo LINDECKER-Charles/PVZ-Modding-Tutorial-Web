@@ -12,9 +12,11 @@ namespace BoilerplateJWT.Infrastructure.Services.External.Upload
         /// <summary>
         /// Stocke une image embarquée dans le forum (questions/commentaires, png/jpeg/webp/gif),
         /// génère ses dérivés WebP, et retourne l'URL primaire (WebP pleine taille) + srcset/dimensions.
-        /// Lève <see cref="ArgumentException"/> si le fichier est invalide (taille/extension/contenu).
-        /// La génération de dérivés est résiliente : si elle échoue, l'URL retombe sur l'original.
+        /// Le fichier est rangé sous le dossier de l'auteur (<c>uploads/users/{userId}/forum</c>,
+        /// feature 40). Lève <see cref="ArgumentException"/> si le fichier est invalide
+        /// (taille/extension/contenu). La génération de dérivés est résiliente : si elle échoue,
+        /// l'URL retombe sur l'original.
         /// </summary>
-        Task<ForumMediaUploadResult> UploadAsync(IFormFile file);
+        Task<ForumMediaUploadResult> UploadAsync(IFormFile file, int userId);
     }
 }

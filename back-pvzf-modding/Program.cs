@@ -195,6 +195,9 @@ builder.Services.AddSingleton<BoilerplateJWT.Infrastructure.Services.Application
     BoilerplateJWT.Infrastructure.Services.Application.Admin.Storage.StorageStatsService>();
 builder.Services.AddSingleton<BoilerplateJWT.Infrastructure.Services.Application.Admin.Logs.ILogArchiveService,
     BoilerplateJWT.Infrastructure.Services.Application.Admin.Logs.LogArchiveService>();
+// Migration one-shot des uploads vers le schéma par utilisateur (feature 40) : dépend d'AppDbContext -> Scoped.
+builder.Services.AddScoped<BoilerplateJWT.Infrastructure.Services.Application.Admin.Storage.IUploadMigrationService,
+    BoilerplateJWT.Infrastructure.Services.Application.Admin.Storage.UploadMigrationService>();
 
 // Analytics admin (feature 35) : dépend d'AppDbContext scoped -> Scoped. Cache trafic 60 s interne.
 builder.Services.AddScoped<BoilerplateJWT.Infrastructure.Services.Application.Admin.Stats.IAdminStatsService,
