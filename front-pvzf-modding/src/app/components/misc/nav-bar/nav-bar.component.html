@@ -51,6 +51,16 @@
            removed intentionally; submitSearch() + the /search route are kept
            in the component for future re-activation. -->
 
+      @if (auth.isModeratorSignal() && !auth.isAdminSignal()) {
+        <li>
+          <app-nav-menu [label]="'nav.moderation' | translate" align="end">
+            <a class="nav-menu-item" [routerLink]="'/admin/reports' | locLink" routerLinkActive="is-active">
+              {{ 'admin.nav.reports' | translate }}
+            </a>
+          </app-nav-menu>
+        </li>
+      }
+
       @if (auth.isAdminSignal()) {
         <li>
           <app-nav-menu [label]="'nav.admin' | translate" align="end">
@@ -239,6 +249,18 @@
     >
       {{ 'nav.support' | translate }}
     </a>
+
+    @if (auth.isModeratorSignal() && !auth.isAdminSignal()) {
+      <p class="drawer-section">{{ 'nav.moderation' | translate }}</p>
+      <a
+        [routerLink]="'/admin/reports' | locLink"
+        routerLinkActive="is-active"
+        class="drawer-link"
+        (click)="closeDrawer()"
+      >
+        {{ 'admin.nav.reports' | translate }}
+      </a>
+    }
 
     @if (auth.isAdminSignal()) {
       <p class="drawer-section">{{ 'nav.administration' | translate }}</p>

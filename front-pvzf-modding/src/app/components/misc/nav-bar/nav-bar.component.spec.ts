@@ -16,6 +16,7 @@ describe('NavBarComponent', () => {
     isFrozenSignal: ReturnType<typeof signal<boolean>>;
     frozenReasonSignal: ReturnType<typeof signal<string | null>>;
     isAdminSignal: ReturnType<typeof signal<boolean>>;
+    isModeratorSignal: ReturnType<typeof signal<boolean>>;
     isLoggedSignal: ReturnType<typeof signal<boolean>>;
     logout: jasmine.Spy;
   };
@@ -25,6 +26,7 @@ describe('NavBarComponent', () => {
       isFrozenSignal: signal(false),
       frozenReasonSignal: signal<string | null>(null),
       isAdminSignal: signal(false),
+      isModeratorSignal: signal(false),
       isLoggedSignal: signal(false),
       logout: jasmine.createSpy('logout'),
     };
@@ -57,6 +59,29 @@ describe('NavBarComponent', () => {
     expect(text).toContain('nav.login');
     expect(text).toContain('nav.register');
     expect(text).not.toContain('nav.logout');
+  });
+
+  it('expose l accès Signalements aux modérateurs purs (desktop + drawer)', () => {
+    expect(fixture.nativeElement.textContent as string).not.toContain('admin.nav.reports');
+
+    auth.isModeratorSignal.set(true);
+    fixture.detectChanges();
+
+    const reportLinks = Array.from(
+      (fixture.nativeElement as HTMLElement).querySelectorAll<HTMLAnchorElement>('a[href*="/admin/reports"]'),
+    );
+    expect(reportLinks.length).toBeGreaterThan(0);
+    expect(fixture.nativeElement.textContent as string).toContain('admin.nav.reports');
+  });
+
+  it('masque la nav Modération pour les admins (déjà couverte par leur dashboard)', () => {
+    auth.isModeratorSignal.set(true);
+    auth.isAdminSignal.set(true);
+    fixture.detectChanges();
+
+    const reportLinks = fixture.nativeElement.querySelectorAll('a[href*="/admin/reports"]');
+    expect(reportLinks.length).toBe(0);
+    expect(fixture.nativeElement.textContent as string).not.toContain('admin.nav.reports');
   });
 
   it('toggleDrawer ouvre puis ferme le tiroir et verrouille le scroll du body', () => {
