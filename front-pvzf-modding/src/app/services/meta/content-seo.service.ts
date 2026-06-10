@@ -5,13 +5,13 @@ import { MetaService } from './meta.service';
 import { buildSiteUrl, siteConfig } from '../../site.config';
 import { DEFAULT_LANGUAGE } from '../../models/i18n/i18n.model';
 
-/** Variante d'un contenu traduit : langue BCP-47 + slug réel dans cette langue. */
+/** Variante d'un contenu traduit : langue BCP-47 + slug reel dans cette langue. */
 export interface ContentVariant {
   language: string;
   slug: string;
 }
 
-/** Locale Open Graph (format `ll_CC`) par langue supportée. */
+/** Locale Open Graph (format `ll_CC`) par langue supportee. */
 export const OG_LOCALES: Readonly<Record<string, string>> = {
   'zh-Hans': 'zh_CN',
   en: 'en_US',
@@ -26,16 +26,15 @@ export const OG_LOCALES: Readonly<Record<string, string>> = {
 export const ogLocale = (language: string): string =>
   OG_LOCALES[language] ?? OG_LOCALES[DEFAULT_LANGUAGE];
 
-/** URL canonique d'un contenu : langue du contenu + slug réel. */
+/** URL canonique d'un contenu : langue du contenu + slug reel. */
 export const contentCanonicalUrl = (basePath: string, variant: ContentVariant): string =>
   buildSiteUrl(`/${variant.language}/${basePath}/${variant.slug}`);
 
 /**
- * Alternates hreflang d'un contenu traduit, à partir des VRAIES variantes du
- * groupe de traductions (slugs différents par langue — aucune substitution naïve
- * du préfixe). Réciproque : inclut la page elle-même. `x-default` pointe la
- * version en langue par défaut si elle existe (sinon omis : pas d'alternate vers
- * une page inexistante). Contenu sans traduction => aucune balise.
+ * Alternates hreflang d'un contenu traduit, a partir des VRAIES variantes du
+ * groupe de traductions (slugs differents par langue). Reciproque : inclut la page
+ * elle-meme. `x-default` pointe la version en langue par defaut si elle existe.
+ * Contenu sans traduction => aucune balise.
  */
 export const contentAlternates = (
   basePath: string,
@@ -63,7 +62,7 @@ export const contentAlternates = (
   return alternates;
 };
 
-/** Nettoie un markdown/texte libre en description meta (~160 caractères). */
+/** Nettoie un markdown/texte libre en description meta (~160 caracteres). */
 export const toMetaDescription = (raw: string | null | undefined, max = 160): string => {
   if (!raw) return '';
   const text = raw
@@ -78,7 +77,7 @@ export const toMetaDescription = (raw: string | null | undefined, max = 160): st
   return `${text.slice(0, max - 1).trimEnd()}…`;
 };
 
-/** Type de page de contenu : pilote `og:type` et le schéma JSON-LD. */
+/** Type de page de contenu : pilote `og:type` et le schema JSON-LD. */
 export type ContentSeoKind = 'module' | 'lesson' | 'topic-question' | 'topic-tutorial';
 
 export interface ContentSeoInput {
@@ -86,29 +85,53 @@ export interface ContentSeoInput {
   /** Chemin applicatif neutre de la section : 'tutorial/module', 'tutorial/lecon', 'forum'. */
   basePath: string;
   slug: string;
-  /** Langue (BCP-47) du CONTENU — peut différer de la langue d'UI de l'URL courante. */
+  /** Langue (BCP-47) du CONTENU. */
   language: string;
   /** Titre brut du contenu (sans le nom du site). */
   title: string;
   description?: string | null;
-  /** Autres variantes publiées du groupe de traductions (self exclu). */
+  /** Autres variantes publiees du groupe de traductions (self exclu). */
   translations?: readonly ContentVariant[];
-  /** false => brouillon/archivé/masqué : noindex, pas d'alternates. */
+  /** false => brouillon/archive/masque : noindex, pas d'alternates. */
   indexable: boolean;
   authorName?: string | null;
   createdAt?: string | null;
   updatedAt?: string | null;
-  /** Clé i18n du libellé de section pour le fil d'Ariane (ex. 'nav.forum'). */
+  /** Cle i18n du libelle de section pour le fil d'Ariane (ex. 'nav.forum'). */
   breadcrumbSectionKey: string;
   /** Chemin neutre de la section pour le fil d'Ariane (ex. 'forum', 'tutorial'). */
   breadcrumbSectionPath: string;
+
+  // --- Champs enrichis lecon (kind === 'lesson') ---
+  /** Duree de lecture en minutes (-> ISO 8601 PT#M pour timeRequired). */
+  readingMinutes?: number | null;
+  /** Difficulte 1..3 (-> educationalLevel). */
+  difficulty?: number | null;
+  /** Slug du module parent (-> isPartOf Course canonique). */
+  moduleSlug?: string | null;
+
+  // --- Champs enrichis module (kind === 'module') ---
+  /** Mini-cours du module (-> hasPart pour le schema Course). */
+  lessons?: ReadonlyArray<{ slug: string; title: string; language: string }>;
+
+  // --- Champs enrichis topic (kind === 'topic-question' | 'topic-tutorial') ---
+  /** Nombre de commentaires (-> answerCount / commentCount). */
+  commentCount?: number | null;
+  /** Score net (upvotes - downvotes) du topic. */
+  score?: number | null;
+  /** Id de la reponse acceptee (non nul => question resolue). */
+  acceptedAnswerId?: number | null;
+  /** Corps de la reponse acceptee (si disponible). */
+  acceptedAnswerBody?: string | null;
+  /** Auteur de la reponse acceptee. */
+  acceptedAnswerAuthor?: string | null;
 }
 
 /**
  * SEO des pages de contenu (module / mini-cours / sujet forum) : canonical propre
- * par langue, hreflang réciproques via le groupe de traductions, OG/Twitter,
- * og:locale(+alternates) et JSON-LD `inLanguage` — le tout via `MetaService`,
- * donc rendu côté serveur (SSR) comme côté client.
+ * par langue, hreflang reciproques via le groupe de traductions, OG/Twitter,
+ * og:locale(+alternates) et JSON-LD `inLanguage` -- le tout via `MetaService`,
+ * donc rendu cote serveur (SSR) comme cote client.
  */
 @Injectable({ providedIn: 'root' })
 export class ContentSeoService {
@@ -163,6 +186,12 @@ export class ContentSeoService {
     description: string,
     image: string,
   ): object {
+    const org = {
+      '@type': 'Organization',
+      name: siteConfig.name,
+      url: buildSiteUrl('/'),
+    };
+
     const common = {
       '@context': 'https://schema.org',
       inLanguage: input.language,
@@ -175,7 +204,11 @@ export class ContentSeoService {
     };
 
     switch (input.kind) {
-      case 'topic-question':
+      case 'topic-question': {
+        const commentCount = input.commentCount ?? null;
+        const score = input.score ?? null;
+        const hasAccepted =
+          input.acceptedAnswerId != null && input.acceptedAnswerBody != null;
         return {
           '@context': 'https://schema.org',
           '@type': 'QAPage',
@@ -188,9 +221,32 @@ export class ContentSeoService {
             inLanguage: input.language,
             ...(input.authorName ? { author: { '@type': 'Person', name: input.authorName } } : {}),
             ...(input.createdAt ? { dateCreated: input.createdAt } : {}),
+            ...(commentCount != null ? { answerCount: commentCount } : {}),
+            ...(score != null
+              ? {
+                  interactionStatistic: {
+                    '@type': 'InteractionCounter',
+                    interactionType: 'https://schema.org/VoteAction',
+                    userInteractionCount: score,
+                  },
+                }
+              : {}),
+            ...(hasAccepted
+              ? {
+                  acceptedAnswer: {
+                    '@type': 'Answer',
+                    text: input.acceptedAnswerBody,
+                    ...(input.acceptedAnswerAuthor
+                      ? { author: { '@type': 'Person', name: input.acceptedAnswerAuthor } }
+                      : {}),
+                  },
+                }
+              : {}),
           },
         };
-      case 'topic-tutorial':
+      }
+      case 'topic-tutorial': {
+        const commentCount = input.commentCount ?? null;
         return {
           ...common,
           '@type': 'DiscussionForumPosting',
@@ -198,8 +254,26 @@ export class ContentSeoService {
           description,
           image,
           mainEntityOfPage: canonical,
+          ...(commentCount != null ? { commentCount } : {}),
         };
-      case 'lesson':
+      }
+      case 'lesson': {
+        const moduleCanonical =
+          input.moduleSlug
+            ? buildSiteUrl(`/${input.language}/tutorial/module/${input.moduleSlug}`)
+            : null;
+        const timeRequired =
+          input.readingMinutes != null && input.readingMinutes > 0
+            ? `PT${input.readingMinutes}M`
+            : null;
+        const eduLevel =
+          input.difficulty != null
+            ? (input.difficulty === 1
+                ? 'Beginner'
+                : input.difficulty === 2
+                  ? 'Intermediate'
+                  : 'Advanced')
+            : null;
         return {
           ...common,
           '@type': 'TechArticle',
@@ -207,16 +281,35 @@ export class ContentSeoService {
           description,
           image,
           mainEntityOfPage: canonical,
+          ...(timeRequired ? { timeRequired } : {}),
+          ...(eduLevel ? { educationalLevel: eduLevel } : {}),
+          ...(moduleCanonical
+            ? { isPartOf: { '@type': 'Course', url: moduleCanonical } }
+            : {}),
         };
-      case 'module':
+      }
+      case 'module': {
+        const hasPart =
+          input.lessons && input.lessons.length > 0
+            ? input.lessons.map((l) => ({
+                '@type': 'LearningResource',
+                name: l.title,
+                url: buildSiteUrl(`/${l.language}/tutorial/lecon/${l.slug}`),
+                inLanguage: l.language,
+              }))
+            : undefined;
         return {
           ...common,
-          '@type': 'Article',
-          headline: input.title,
+          '@type': 'Course',
+          name: input.title,
           description,
           image,
-          mainEntityOfPage: canonical,
+          url: canonical,
+          inLanguage: input.language,
+          provider: org,
+          ...(hasPart ? { hasPart } : {}),
         };
+      }
     }
   }
 

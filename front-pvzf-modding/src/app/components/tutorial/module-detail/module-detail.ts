@@ -230,6 +230,9 @@ export class ModuleDetailComponent implements OnInit {
         updatedAt: module.updatedAt,
         breadcrumbSectionKey: 'nav.tutorial',
         breadcrumbSectionPath: 'tutorial',
+        lessons: module.lessons
+          .filter((l) => l.status === 'published')
+          .map((l) => ({ slug: l.slug, title: l.title, language: l.language })),
       });
 
       // Progression du module pour refleter les etats (connectes uniquement).

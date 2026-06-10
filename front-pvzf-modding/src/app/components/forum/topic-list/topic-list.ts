@@ -24,6 +24,8 @@ import { AuthService } from '../../../services/request/auth.service';
 import { LanguageService } from '../../../services/core/language';
 import { FilterPrefsService } from '../../../services/core/filter-prefs.service';
 import { ToastService } from '../../../services/toaster/toast.service';
+import { MetaService } from '../../../services/meta/meta.service';
+import { buildSiteUrl, siteConfig } from '../../../site.config';
 import {
   CategoryDto,
   TopicListItem,
@@ -93,6 +95,7 @@ export class TopicListComponent implements OnInit, OnDestroy {
   private readonly toaster = inject(ToastService);
   private readonly translate = inject(TranslateService);
   private readonly cdr = inject(ChangeDetectorRef);
+  private readonly metaService = inject(MetaService);
 
   private static readonly SEARCH_DEBOUNCE_MS = 300;
   /** Délai avant d'afficher le skeleton : sous ce seuil, le chargement reste invisible. */
@@ -322,6 +325,8 @@ export class TopicListComponent implements OnInit, OnDestroy {
       this.total.set(result.total);
       // En vue brouillons, le total reflète directement le compteur de l'onglet.
       if (mine) this.draftsCount.set(result.total);
+      // JSON-LD mis a jour apres chaque chargement (seulement en vue questions).
+      if (!mine) this.updateJsonLd(result.items);
     } catch (error) {
       console.error(error);
       this.hasError.set(true);
@@ -489,5 +494,47 @@ export class TopicListComponent implements OnInit, OnDestroy {
 
   public trackBySlug(_index: number, topic: TopicListItem): string {
     return topic.slug;
+  }
+
+  /** Emet les blocs JSON-LD BreadcrumbList + ItemList pour la page liste du forum. */
+  private updateJsonLd(topics: TopicListItem[]): void {
+    const lang = this.language.current();
+    const homeUrl = buildSiteUrl(`/${lang}`);
+    const forumUrl = buildSiteUrl(`/${lang}/forum`);
+
+    this.metaService.setJsonLd('forum-breadcrumb', {
+      '@context': 'https://schema.org',
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        {
+          '@type': 'ListItem',
+          position: 1,
+          name: this.translate.instant('nav.home'),
+          item: homeUrl,
+        },
+        {
+          '@type': 'ListItem',
+          position: 2,
+          name: this.translate.instant('nav.forum'),
+          item: forumUrl,
+        },
+      ],
+    });
+
+    if (topics.length > 0) {
+      this.metaService.setJsonLd('forum-itemlist', {
+        '@context': 'https://schema.org',
+        '@type': 'ItemList',
+        name: siteConfig.name + ' - ' + this.translate.instant('nav.forum'),
+        itemListElement: topics.map((t, index) => ({
+          '@type': 'ListItem',
+          position: this.offset() + index + 1,
+          name: t.title,
+          url: buildSiteUrl(`/${t.language}/forum/${t.slug}`),
+        })),
+      });
+    } else {
+      this.metaService.setJsonLd('forum-itemlist', null);
+    }
   }
 }

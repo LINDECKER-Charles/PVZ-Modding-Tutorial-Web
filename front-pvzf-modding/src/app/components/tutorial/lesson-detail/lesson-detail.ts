@@ -139,6 +139,9 @@ export class LessonDetailComponent implements OnInit {
         updatedAt: lesson.updatedAt,
         breadcrumbSectionKey: 'nav.tutorial',
         breadcrumbSectionPath: 'tutorial',
+        readingMinutes: lesson.readingMinutes ?? null,
+        difficulty: lesson.difficulty ?? null,
+        moduleSlug: lesson.moduleSlug ?? null,
       });
 
       // Progression du module pour refléter l'état « terminé » (connectés uniquement).

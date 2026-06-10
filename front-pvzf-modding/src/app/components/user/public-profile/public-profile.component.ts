@@ -3,10 +3,12 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { ChangeDetectionStrategy, Component, DestroyRef, OnInit, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterModule } from '@angular/router';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { UserRequestService } from '../../../services/request/user/user-request.service';
 import { TopicService } from '../../../services/request/forum/topic.service';
 import { ModuleService } from '../../../services/request/tutorial/module.service';
+import { MetaService } from '../../../services/meta/meta.service';
+import { buildSiteUrl, siteConfig } from '../../../site.config';
 import { PublicProfileModel } from '../../../models/user/user.model';
 import { TopicListItem } from '../../../models/forum/forum.model';
 import { ModuleListItem } from '../../../models/tutorial/tutorial.model';
@@ -62,6 +64,8 @@ export class PublicProfileComponent implements OnInit {
   private topicService = inject(TopicService);
   private moduleService = inject(ModuleService);
   private destroyRef = inject(DestroyRef);
+  private meta = inject(MetaService);
+  private translate = inject(TranslateService);
 
   public ngOnInit(): void {
     this.route.paramMap
@@ -72,6 +76,7 @@ export class PublicProfileComponent implements OnInit {
           this.isPrivate.set(false);
           this.notFound.set(true);
           this.loading.set(false);
+          this.applyNotFoundSeo();
           return;
         }
         this.loadProfile(slug);
@@ -91,6 +96,7 @@ export class PublicProfileComponent implements OnInit {
           this.profile.set(profile);
           this.loading.set(false);
           this.isModdeur.set(profile.role === Roles.Moddeur);
+          this.applyProfileSeo(profile, slug);
           this.loadTopics(slug);
           if (this.isModdeur())
             this.loadModules(slug);
@@ -102,8 +108,59 @@ export class PublicProfileComponent implements OnInit {
           this.isPrivate.set(isPrivate);
           this.notFound.set(!isPrivate);
           this.loading.set(false);
+          this.applyNotFoundSeo();
         }
       });
+  }
+
+  /**
+   * SEO du profil public : titre/description par utilisateur, carte de partage
+   * (OG/Twitter, type `profile`, image = avatar avec repli logo) et JSON-LD
+   * `ProfilePage`/`Person`. La route reste noindex (posée par App) ; on confirme
+   * ici le robots pour la cohérence. Objectif : un aperçu de partage social propre.
+   */
+  private applyProfileSeo(profile: PublicProfileModel, slug: string): void {
+    const name = profile.username?.trim() || slug;
+    const site = siteConfig.name;
+    const title = `${name} - ${site}`;
+    const description = this.translate.instant('seo.publicProfile.description', { username: name, site });
+    const url = buildSiteUrl(`/profil/${slug}`);
+    const image = buildSiteUrl(profile.pdpPath || siteConfig.defaultOgImagePath);
+    const imageAlt = `${name} - ${site}`;
+
+    this.meta.updateTitle(title);
+    this.meta.updateDescription(description);
+    this.meta.updateCanonical(url);
+    this.meta.updateRobots('noindex, nofollow');
+
+    this.meta.updateOgTitle(title);
+    this.meta.updateOgDescription(description);
+    this.meta.updateOgUrl(url);
+    this.meta.updateOgType('profile');
+    this.meta.updateOgImage(image, imageAlt);
+
+    this.meta.updateTwitterCard('summary');
+    this.meta.updateTwitterTitle(title);
+    this.meta.updateTwitterDescription(description);
+    this.meta.updateTwitterImage(image);
+
+    this.meta.setJsonLd('content', {
+      '@context': 'https://schema.org',
+      '@type': 'ProfilePage',
+      mainEntity: {
+        '@type': 'Person',
+        name,
+        url,
+        identifier: slug,
+        ...(profile.pdpPath ? { image } : {}),
+      },
+    });
+  }
+
+  /** Profil introuvable ou privé : pas d'indexation, pas de données structurées. */
+  private applyNotFoundSeo(): void {
+    this.meta.updateRobots('noindex, nofollow');
+    this.meta.clearJsonLd();
   }
 
   private loadTopics(slug: string): void {

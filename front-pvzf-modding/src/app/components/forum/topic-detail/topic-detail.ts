@@ -184,6 +184,8 @@ export class TopicDetailComponent implements OnInit, OnDestroy {
         updatedAt: topic.updatedAt,
         breadcrumbSectionKey: 'nav.forum',
         breadcrumbSectionPath: 'forum',
+        score: topic.score ?? null,
+        acceptedAnswerId: topic.acceptedAnswerId ?? null,
       });
 
       this.score.set(topic.score ?? 0);

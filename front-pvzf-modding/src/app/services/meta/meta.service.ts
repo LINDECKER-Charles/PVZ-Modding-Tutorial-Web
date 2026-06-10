@@ -1,6 +1,8 @@
 import { DOCUMENT, inject, Injectable } from '@angular/core';
 import { Meta, Title } from '@angular/platform-browser';
 
+import { siteConfig } from '../../site.config';
+
 @Injectable({
   providedIn: 'root',
 })
@@ -55,6 +57,8 @@ export class MetaService {
 
   updateOgTitle(value: string): void {
     this.meta.updateTag({ property: 'og:title', content: value });
+    // og:site_name accompagne systématiquement le bloc OG (posé sur chaque page).
+    this.meta.updateTag({ property: 'og:site_name', content: siteConfig.name });
   }
 
   updateOgDescription(value: string): void {
@@ -65,8 +69,18 @@ export class MetaService {
     this.meta.updateTag({ property: 'og:url', content: value });
   }
 
-  updateOgImage(value: string): void {
+  /** Pose `og:image` ; `og:image:alt` est toujours émis (repli sur le nom du site). */
+  updateOgImage(value: string, altText?: string): void {
     this.meta.updateTag({ property: 'og:image', content: value });
+    this.meta.updateTag({ property: 'og:image:alt', content: altText?.trim() || siteConfig.name });
+  }
+
+  updateOgImageAlt(value: string): void {
+    this.meta.updateTag({ property: 'og:image:alt', content: value });
+  }
+
+  updateOgSiteName(value: string): void {
+    this.meta.updateTag({ property: 'og:site_name', content: value });
   }
 
   updateOgType(value: string): void {
@@ -125,9 +139,22 @@ export class MetaService {
 
   updateTwitterCard(value: string): void {
     this.meta.updateTag({ name: 'twitter:card', content: value });
+    // Handles facultatifs : émis uniquement s'ils sont configurés.
+    if (siteConfig.twitterSiteHandle)
+      this.meta.updateTag({ name: 'twitter:site', content: siteConfig.twitterSiteHandle });
+    if (siteConfig.twitterCreatorHandle)
+      this.meta.updateTag({ name: 'twitter:creator', content: siteConfig.twitterCreatorHandle });
   }
 
   updateTwitterImage(value: string): void {
     this.meta.updateTag({ name: 'twitter:image', content: value });
+  }
+
+  updateTwitterSite(value: string): void {
+    if (value) this.meta.updateTag({ name: 'twitter:site', content: value });
+  }
+
+  updateTwitterCreator(value: string): void {
+    if (value) this.meta.updateTag({ name: 'twitter:creator', content: value });
   }
 }

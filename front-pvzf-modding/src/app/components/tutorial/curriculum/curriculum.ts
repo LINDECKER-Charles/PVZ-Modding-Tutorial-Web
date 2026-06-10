@@ -23,6 +23,8 @@ import { AuthService } from '../../../services/request/auth.service';
 import { ToastService } from '../../../services/toaster/toast.service';
 import { LanguageService } from '../../../services/core/language';
 import { FilterPrefsService } from '../../../services/core/filter-prefs.service';
+import { MetaService } from '../../../services/meta/meta.service';
+import { buildSiteUrl, siteConfig } from '../../../site.config';
 import {
   LessonListItem,
   ModuleDetail,
@@ -102,6 +104,7 @@ export class CurriculumComponent implements OnInit {
   private readonly translate = inject(TranslateService);
   private readonly languageService = inject(LanguageService);
   private readonly filterPrefs = inject(FilterPrefsService);
+  private readonly metaService = inject(MetaService);
 
   /** Scope de persistance des filtres (`pvzf.filters.tutorial`). */
   private static readonly PREFS_SCOPE = 'tutorial';
@@ -284,7 +287,11 @@ export class CurriculumComponent implements OnInit {
       // pour ne pas écraser l'état le plus à jour.
       if (token !== this.loadToken) return;
 
-      this.modules.set(details.filter((d): d is ModuleDetail => d != null));
+      const resolved = details.filter((d): d is ModuleDetail => d != null);
+      this.modules.set(resolved);
+
+      // JSON-LD BreadcrumbList + ItemList mis a jour apres chaque chargement du cursus.
+      this.updateJsonLd(resolved);
 
       // Progression chargée pour les connectés ; anonyme -> map vide (géré côté service).
       if (this.isLogged()) {
@@ -396,20 +403,63 @@ export class CurriculumComponent implements OnInit {
     }
   }
 
+  /** Emet les blocs JSON-LD BreadcrumbList + ItemList pour la page cursus. */
+  private updateJsonLd(modules: ModuleDetail[]): void {
+    const lang = this.languageService.current();
+    const homeUrl = buildSiteUrl(`/${lang}`);
+    const tutorialUrl = buildSiteUrl(`/${lang}/tutorial`);
+
+    this.metaService.setJsonLd('curriculum-breadcrumb', {
+      '@context': 'https://schema.org',
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        {
+          '@type': 'ListItem',
+          position: 1,
+          name: this.translate.instant('nav.home'),
+          item: homeUrl,
+        },
+        {
+          '@type': 'ListItem',
+          position: 2,
+          name: this.translate.instant('nav.tutorial'),
+          item: tutorialUrl,
+        },
+      ],
+    });
+
+    if (modules.length > 0) {
+      this.metaService.setJsonLd('curriculum-itemlist', {
+        '@context': 'https://schema.org',
+        '@type': 'ItemList',
+        name: siteConfig.name + ' - ' + this.translate.instant('nav.tutorial'),
+        itemListElement: modules
+          .filter((m) => m.status === 'published')
+          .map((m, index) => ({
+            '@type': 'ListItem',
+            position: index + 1,
+            name: m.title,
+            url: buildSiteUrl(`/${m.language}/tutorial/module/${m.slug}`),
+          })),
+      });
+    } else {
+      this.metaService.setJsonLd('curriculum-itemlist', null);
+    }
+  }
+
   protected trackBySlug(_index: number, item: { slug: string }): string {
     return item.slug;
   }
 
-  /** Difficulté normalisée 1..3 d'un mini-cours ; null si non renseignée. */
+  /** Difficulte normalisee 1..3 d'un mini-cours ; null si non renseignee. */
   protected difficultyOf(lesson: LessonListItem): number | null {
     const d = lesson.difficulty;
     return d == null ? null : Math.min(3, Math.max(1, d));
   }
 
   /**
-   * Libellés des langues disponibles d'un module (drapeaux/codes natifs).
-   * Sert d'indicateur sur la carte module en complément du `TranslationSwitcher`.
-   * Le module lui-même est inclus via sa propre `language`.
+   * Libelles des langues disponibles d'un module.
+   * Le module lui-meme est inclus via sa propre langue.
    */
   protected translationLabels(module: ModuleDetail): string[] {
     const codes = new Set<string>([module.language]);
