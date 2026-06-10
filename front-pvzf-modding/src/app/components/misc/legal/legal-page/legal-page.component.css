@@ -1,0 +1,62 @@
+@import "tailwindcss";
+
+@layer components {
+  .legal-container {
+    @apply flex justify-center px-6 py-16;
+    background-color: var(--surface-0);
+  }
+
+  .legal-card {
+    @apply w-full;
+  }
+
+  .legal-header {
+    @apply space-y-2;
+  }
+
+  .legal-title {
+    font-family: var(--font-head);
+    font-weight: 700;
+    font-size: clamp(1.9rem, 4vw, 2.6rem);
+    line-height: 1.1;
+    color: var(--ink-strong);
+  }
+
+  .legal-updated {
+    @apply text-sm;
+    color: var(--ink);
+    opacity: 0.75;
+  }
+
+  .legal-intro {
+    @apply pt-2 leading-relaxed;
+    color: var(--ink);
+  }
+
+  .legal-section {
+    @apply space-y-3 pt-4;
+    border-top: 1px solid var(--border);
+  }
+
+  .legal-section-title {
+    font-family: var(--font-head);
+    font-weight: 700;
+    font-size: 1.25rem;
+    color: var(--ink-strong);
+  }
+
+  .legal-paragraph {
+    @apply leading-relaxed text-[0.95rem];
+    color: var(--ink);
+    overflow-wrap: anywhere;
+  }
+
+  .legal-list {
+    @apply list-disc space-y-1.5 pl-6 text-[0.95rem] leading-relaxed;
+    color: var(--ink);
+  }
+
+  .legal-list li::marker {
+    color: var(--accent-strong, currentColor);
+  }
+}

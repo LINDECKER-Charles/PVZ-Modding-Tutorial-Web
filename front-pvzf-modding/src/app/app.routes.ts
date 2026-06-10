@@ -418,6 +418,43 @@ const localizedRoutes: Routes = [
       priority: 0.6,
     }),
   },
+  {
+    path: 'mentions-legales',
+    loadComponent: () =>
+      import('./components/misc/legal/legal-notice/legal-notice.component').then(
+        (m) => m.LegalNoticeComponent,
+      ),
+    ...seo(
+      `${siteConfig.name} - Mentions légales`,
+      'Mentions légales du site : éditeur, hébergeur, propriété intellectuelle.',
+      '/mentions-legales',
+      { changeFrequency: 'yearly', priority: 0.3 },
+    ),
+  },
+  {
+    path: 'confidentialite',
+    loadComponent: () =>
+      import('./components/misc/legal/privacy-policy/privacy-policy.component').then(
+        (m) => m.PrivacyPolicyComponent,
+      ),
+    ...seo(
+      `${siteConfig.name} - Confidentialité`,
+      'Politique de confidentialité (RGPD) et cookies.',
+      '/confidentialite',
+      { changeFrequency: 'yearly', priority: 0.3 },
+    ),
+  },
+  {
+    path: 'cgu',
+    loadComponent: () =>
+      import('./components/misc/legal/terms/terms.component').then((m) => m.TermsComponent),
+    ...seo(
+      `${siteConfig.name} - CGU`,
+      "Conditions générales d'utilisation du site.",
+      '/cgu',
+      { changeFrequency: 'yearly', priority: 0.3 },
+    ),
+  },
 ];
 
 /** Langue détectée (navigateur côté client, repli neutre côté SSR), via le service partagé. */

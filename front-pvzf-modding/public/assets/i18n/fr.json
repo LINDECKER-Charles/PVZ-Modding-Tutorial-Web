@@ -1329,7 +1329,14 @@
       "maintainerLabel": "Mainteneur",
       "emailLabel": "Email"
     },
-    "copyright": "© {{year}} Fusion Docs — projet fan, non affilié à PopCap Games ou Electronic Arts. Plants vs. Zombies™ appartient à ses propriétaires respectifs."
+    "copyright": "© {{year}} Fusion Docs — projet fan, non affilié à PopCap Games ou Electronic Arts. Plants vs. Zombies™ appartient à ses propriétaires respectifs.",
+    "legal": {
+      "ariaLabel": "Informations légales",
+      "title": "Légal",
+      "notice": "Mentions légales",
+      "privacy": "Politique de confidentialité",
+      "terms": "Conditions générales d'utilisation"
+    }
   },
   "about": {
     "title": "À propos de {{appName}}",
@@ -2082,5 +2089,160 @@
     "reportMessage": "Indiquez le motif de votre signalement. Notre équipe de modération l’examinera.",
     "reportSuccess": "Message signalé. Merci.",
     "reportError": "Impossible de signaler ce message."
+  },
+  "legal": {
+    "notice": {
+      "title": "Mentions légales",
+      "updated": "Dernière mise à jour : [DERNIERE_MAJ_DATE]",
+      "intro": "Conformément à la réglementation applicable à la publication en ligne, les utilisateurs de ce site sont informés de l'identité des intervenants dans sa création et son exploitation.",
+      "sections": {
+        "editor": {
+          "title": "Éditeur du site",
+          "p1": "Ce site est édité par [EDITEUR_NOM], [EDITEUR_STATUT], domicilié à [EDITEUR_ADRESSE].",
+          "p2": "Contact de publication : [CONTACT_EMAIL]."
+        },
+        "director": {
+          "title": "Directeur de la publication",
+          "p1": "Le directeur de la publication est [DIRECTEUR_PUBLICATION]."
+        },
+        "hosting": {
+          "title": "Hébergeur",
+          "p1": "Le site est hébergé par [HEBERGEUR_NOM], [HEBERGEUR_ADRESSE] — [HEBERGEUR_SITE]."
+        },
+        "contact": {
+          "title": "Contact",
+          "p1": "Pour toute question relative au site ou pour signaler un contenu, vous pouvez écrire à [CONTACT_EMAIL]."
+        },
+        "ip": {
+          "title": "Propriété intellectuelle",
+          "p1": "La structure du site, son code source, ses textes et éléments graphiques originaux sont protégés par le droit de la propriété intellectuelle. Toute reproduction ou rediffusion sans autorisation préalable est interdite, hors usage strictement privé.",
+          "p2": "Ce site est un projet de fans à but non commercial. Plants vs. Zombies et l'ensemble des éléments associés appartiennent à leurs propriétaires respectifs (PopCap Games / Electronic Arts). Le site n'est ni affilié, ni approuvé, ni sponsorisé par ces derniers."
+        },
+        "liability": {
+          "title": "Responsabilité",
+          "p1": "L'éditeur s'efforce de maintenir des informations exactes et à jour, sans pouvoir en garantir l'exhaustivité. Les tutoriels sont fournis à titre informatif ; leur mise en œuvre se fait sous la seule responsabilité de l'utilisateur.",
+          "p2": "Le site héberge des contenus publiés par ses utilisateurs (forum, tutoriels, images, messages). Ces contenus n'engagent que leurs auteurs ; tout contenu illicite signalé sera retiré dans les meilleurs délais. L'éditeur ne saurait être tenu responsable du contenu des sites externes accessibles par lien."
+        }
+      }
+    },
+    "privacy": {
+      "title": "Politique de confidentialité",
+      "updated": "Dernière mise à jour : [DERNIERE_MAJ_DATE]",
+      "intro": "Cette politique explique quelles données personnelles ce site collecte, pourquoi, et comment elles sont utilisées et protégées, conformément au Règlement général sur la protection des données (RGPD).",
+      "sections": {
+        "controller": {
+          "title": "Responsable du traitement",
+          "p1": "Le responsable du traitement est [EDITEUR_NOM], joignable à [CONTACT_EMAIL]."
+        },
+        "data": {
+          "title": "Données collectées",
+          "p1": "Les données suivantes sont collectées lors de l'utilisation du site :",
+          "items": {
+            "account": "données de compte : adresse email, pseudonyme, mot de passe (stocké haché) et slug de profil public ;",
+            "profile": "données de profil facultatives : avatar, visibilité du profil et préférence de langue ;",
+            "content": "contenus publiés : sujets et réponses du forum, tutoriels, messages privés et images téléversées ;",
+            "technical": "données techniques : adresse IP et identifiant de navigateur (user agent), enregistrés dans les journaux de sécurité et d'audit ;",
+            "donations": "données de don : historique des dons (montant, date, statut) ; les coordonnées bancaires sont traitées exclusivement par notre prestataire de paiement Stripe et ne transitent jamais par nos serveurs ;",
+            "prefs": "préférences locales (thème, langue, filtres de listes), stockées uniquement dans le stockage local de votre navigateur."
+          }
+        },
+        "purposes": {
+          "title": "Finalités",
+          "p1": "Ces données sont traitées afin de :",
+          "items": {
+            "service": "fournir le service : gestion du compte, publication de contenus, messagerie privée et notifications ;",
+            "security": "assurer la sécurité de la plateforme : authentification, limitation de débit, prévention des abus et de la fraude ;",
+            "moderation": "modérer les contenus publiés et faire respecter les conditions d'utilisation ;",
+            "communication": "envoyer les emails transactionnels (vérification du compte, réinitialisation du mot de passe) ;",
+            "legal": "respecter les obligations légales."
+          }
+        },
+        "bases": {
+          "title": "Bases légales",
+          "p1": "Les traitements reposent sur les bases légales suivantes :",
+          "items": {
+            "contract": "l'exécution du contrat (conditions d'utilisation) pour la gestion du compte, des contenus et de la messagerie ;",
+            "legitimate": "l'intérêt légitime pour la sécurité, les journaux d'audit et la modération ;",
+            "consent": "le consentement pour les données de profil facultatives (avatar, visibilité publique) ;",
+            "legal": "l'obligation légale pour les enregistrements liés aux dons."
+          }
+        },
+        "retention": {
+          "title": "Durées de conservation",
+          "p1": "Les données sont conservées pour les durées suivantes :",
+          "items": {
+            "account": "données de compte : pendant la durée de vie du compte, puis supprimées à la suppression du compte ;",
+            "content": "contenus publiés : tant qu'ils restent en ligne ou jusqu'à leur retrait ;",
+            "logs": "journaux de sécurité et d'audit (adresse IP, user agent) : [DUREE_CONSERVATION_LOGS] ;",
+            "donations": "enregistrements de dons : pendant la durée légale de conservation applicable aux documents comptables."
+          }
+        },
+        "rights": {
+          "title": "Vos droits",
+          "p1": "Vous disposez des droits d'accès, de rectification, d'effacement, de limitation, de portabilité et d'opposition sur vos données personnelles. Vous pouvez supprimer votre compte à tout moment depuis votre page de profil.",
+          "p2": "Pour exercer ces droits, contactez [CONTACT_EMAIL] (contact protection des données : [DPO_CONTACT]). Vous pouvez également introduire une réclamation auprès de votre autorité de contrôle (en France, la CNIL)."
+        },
+        "recipients": {
+          "title": "Destinataires",
+          "p1": "Les données personnelles ne sont accessibles qu'aux administrateurs et modérateurs du site, strictement dans la mesure requise par leur rôle. Elles ne sont jamais vendues ni partagées à des fins publicitaires.",
+          "p2": "Sous-traitants : [HEBERGEUR_NOM] (hébergement) et Stripe (traitement des paiements pour les dons). Ces prestataires traitent les données uniquement sur nos instructions."
+        },
+        "cookies": {
+          "title": "Cookies et stockage local",
+          "p1": "Le site n'utilise que des cookies et un stockage local strictement nécessaires à son fonctionnement : un cookie d'authentification HTTP-only (session) et des préférences locales (thème, langue, filtres de listes) stockées dans votre navigateur.",
+          "p2": "Aucun cookie publicitaire, d'analyse d'audience ou de suivi tiers n'est utilisé. C'est pourquoi aucune bannière de consentement aux cookies n'est affichée.",
+          "p3": "Si des traceurs non essentiels venaient à être introduits, votre consentement préalable serait recueilli conformément aux règles applicables."
+        },
+        "contact": {
+          "title": "Contact",
+          "p1": "Pour toute question sur cette politique ou sur vos données : [CONTACT_EMAIL]."
+        }
+      }
+    },
+    "terms": {
+      "title": "Conditions générales d'utilisation",
+      "updated": "Dernière mise à jour : [DERNIERE_MAJ_DATE]",
+      "intro": "Les présentes conditions régissent l'utilisation de ce site (tutoriels, forum, messagerie privée, comptes utilisateurs). En créant un compte ou en utilisant le site, vous les acceptez sans réserve.",
+      "sections": {
+        "object": {
+          "title": "Objet",
+          "p1": "Le site propose des tutoriels dédiés au modding du jeu Plants vs. Zombies: Fusion, un forum communautaire, une messagerie privée et des comptes utilisateurs. L'accès aux contenus publics est libre ; certaines fonctionnalités nécessitent un compte."
+        },
+        "account": {
+          "title": "Compte utilisateur",
+          "p1": "La création d'un compte nécessite une adresse email valide, un pseudonyme et un mot de passe. Vous vous engagez à fournir des informations exactes et à garder vos identifiants confidentiels ; toute activité réalisée depuis votre compte relève de votre responsabilité.",
+          "p2": "Vous pouvez modifier vos informations, changer la visibilité de votre profil ou supprimer votre compte à tout moment depuis votre page de profil."
+        },
+        "content": {
+          "title": "Contenu utilisateur et modération",
+          "p1": "Vous êtes seul responsable des contenus que vous publiez (sujets, réponses, tutoriels, images, messages). Vous garantissez détenir les droits nécessaires à leur publication.",
+          "p2": "L'équipe de modération peut retirer, modifier ou dépublier tout contenu contraire aux présentes conditions ou à la loi, et suspendre les comptes concernés. Les contenus peuvent être signalés via les outils mis à disposition sur le site."
+        },
+        "conduct": {
+          "title": "Règles de comportement",
+          "p1": "Dans le cadre de l'utilisation du site, vous vous engagez notamment à ne pas :",
+          "items": {
+            "illegal": "publier des contenus illicites, diffamatoires, haineux ou discriminatoires ;",
+            "harassment": "harceler, menacer ou usurper l'identité d'autres utilisateurs ;",
+            "infringement": "publier des contenus portant atteinte aux droits de tiers (droit d'auteur, marques), y compris des éléments du jeu que vous n'êtes pas autorisé à redistribuer ;",
+            "security": "porter atteinte à la sécurité ou à l'intégrité du service (tentatives d'intrusion, scraping abusif, contournement des limitations de débit) ;",
+            "spam": "diffuser du spam ou de la publicité non sollicitée."
+          }
+        },
+        "ownership": {
+          "title": "Propriété des contenus",
+          "p1": "Vous conservez l'intégralité de vos droits sur les contenus que vous publiez. En les publiant sur le site, vous accordez à l'éditeur une licence non exclusive et gratuite pour héberger, afficher et reproduire ces contenus aux fins du fonctionnement du service.",
+          "p2": "Le site, son nom et ses éléments originaux restent la propriété de l'éditeur. Les éléments de Plants vs. Zombies: Fusion appartiennent à leurs propriétaires respectifs ; le site est un projet de fans non affilié."
+        },
+        "termination": {
+          "title": "Résiliation",
+          "p1": "Vous pouvez supprimer votre compte à tout moment. L'éditeur peut suspendre ou supprimer un compte en cas de manquement grave ou répété aux présentes conditions, si possible après mise en demeure préalable. Les stipulations qui, par nature, survivent à la résiliation restent en vigueur."
+        },
+        "law": {
+          "title": "Droit applicable",
+          "p1": "Les présentes conditions sont régies par le droit de [DROIT_PAYS]. Tout litige n'ayant pu être résolu à l'amiable relève de la compétence de [TRIBUNAL_COMPETENT]."
+        }
+      }
+    }
   }
 }
