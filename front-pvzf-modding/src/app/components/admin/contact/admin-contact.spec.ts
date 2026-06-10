@@ -2,11 +2,6 @@ import { TestBed } from '@angular/core/testing';
 import { PLATFORM_ID } from '@angular/core';
 import { of, throwError } from 'rxjs';
 
-// IMPORTANT : initialise AuthService AVANT le composant (cycle ESM coeur
-// abstract-request -> auth -> language -> i18n.service -> abstract-request,
-// cf. commentaire dans contact.component.spec.ts).
-import '../../../services/request/auth.service';
-
 import { AdminContact } from './admin-contact';
 import { ContactService } from '../../../services/request/support/contact.service';
 import { ToastService } from '../../../services/toaster/toast.service';

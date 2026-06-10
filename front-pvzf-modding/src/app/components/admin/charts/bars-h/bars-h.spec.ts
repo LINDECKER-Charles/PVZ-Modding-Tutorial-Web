@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
 
 import { BarsH } from './bars-h';
 import { BarItem } from '../chart.types';
@@ -14,7 +15,16 @@ describe('BarsH', () => {
   ];
 
   beforeEach(async () => {
-    await TestBed.configureTestingModule({ imports: [BarsH] }).compileComponents();
+    await TestBed.configureTestingModule({
+      imports: [BarsH, TranslateModule.forRoot()],
+    }).compileComponents();
+
+    const translate = TestBed.inject(TranslateService);
+    translate.setTranslation('en', {
+      admin: { charts: { emptyBarsH: 'Horizontal bar chart, no data' } },
+    });
+    translate.use('en');
+
     fixture = TestBed.createComponent(BarsH);
     component = fixture.componentInstance;
   });
@@ -59,7 +69,7 @@ describe('BarsH', () => {
     fixture.detectChanges();
     expect(host().querySelectorAll('.bar-row').length).toBe(0);
     expect(host().querySelector('[role="img"]')!.getAttribute('aria-label')).toContain(
-      'aucune donnée',
+      'no data',
     );
   });
 });

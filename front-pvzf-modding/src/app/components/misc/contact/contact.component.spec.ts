@@ -1,12 +1,6 @@
 ﻿import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { HttpTestingController } from '@angular/common/http/testing';
 
-// IMPORTANT : initialise AuthService AVANT le composant. Le graphe coeur contient un
-// cycle ESM (abstract-request -> auth -> language -> i18n.service -> abstract-request) ;
-// si le premier module évalué du cycle est un service `extends AbstractRequestService`,
-// la classe de base n'est pas encore définie et tous les tokens du chunk restent undefined.
-import '../../../services/request/auth.service';
-
 import { ContactComponent } from './contact.component';
 import { FormState } from '../../../services/forms/form-state';
 import { commonTestProviders } from '../../../../testing/test-setup';

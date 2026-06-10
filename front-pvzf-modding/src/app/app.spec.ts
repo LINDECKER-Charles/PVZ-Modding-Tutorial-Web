@@ -3,7 +3,7 @@ import { provideZonelessChangeDetection } from '@angular/core';
 import { ActivatedRoute, NavigationEnd, Router } from '@angular/router';
 import { provideHttpClient } from '@angular/common/http';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { of, Subject, throwError } from 'rxjs';
 
 import { App } from './app';
@@ -28,7 +28,9 @@ describe('App', () => {
     meta = jasmine.createSpyObj<MetaService>('MetaService', [
       'updateTitle', 'updateDescription', 'updateCanonical', 'updateRobots',
       'updateOgTitle', 'updateOgDescription', 'updateOgImage', 'updateOgUrl',
-      'updateOgType', 'updateAlternates',
+      'updateOgType', 'updateOgLocale', 'updateOgLocaleAlternates', 'updateAlternates',
+      'updateTwitterTitle', 'updateTwitterDescription', 'updateTwitterCard',
+      'updateTwitterImage', 'setJsonLd', 'clearJsonLd',
     ]);
     auth = { ensureSession: jasmine.createSpy('ensureSession').and.returnValue(of(false)) };
 
@@ -48,6 +50,16 @@ describe('App', () => {
         { provide: Theme, useValue: { current: () => 'light' } },
       ],
     });
+
+    // Catalogue minimal pour les clés SEO consommées par App (titres/descriptions).
+    const translate = TestBed.inject(TranslateService);
+    translate.setTranslation('en', {
+      seo: {
+        tutorial: { title: 'Tuto', description: 'desc' },
+        default: { description: 'default-desc' },
+      },
+    });
+    translate.use('en');
   }
 
   it('crée le composant et expose le titre configuré', () => {
@@ -76,8 +88,8 @@ describe('App', () => {
   it('NavigationEnd page indexable : met à jour meta + alternates', async () => {
     configure('/en/tutorial');
     routeData = {
-      title: 'Tuto',
-      description: 'desc',
+      titleKey: 'seo.tutorial.title',
+      descriptionKey: 'seo.tutorial.description',
       canonical: `${siteConfig.siteUrl}/tutorial`,
       robots: 'index, follow',
     };
@@ -86,7 +98,8 @@ describe('App', () => {
 
     events$.next(new NavigationEnd(1, '/en/tutorial', '/en/tutorial'));
 
-    expect(meta.updateTitle).toHaveBeenCalledWith('Tuto');
+    expect(meta.clearJsonLd).toHaveBeenCalled();
+    expect(meta.updateTitle).toHaveBeenCalledWith(`Tuto - ${siteConfig.name}`);
     expect(meta.updateDescription).toHaveBeenCalledWith('desc');
     expect(meta.updateCanonical).toHaveBeenCalled();
     const canonicalArg = meta.updateCanonical.calls.mostRecent().args[0];
@@ -98,7 +111,7 @@ describe('App', () => {
 
   it('page noindex : purge les alternates', async () => {
     configure('/en/admin');
-    routeData = { title: 'Admin', robots: 'noindex, nofollow' };
+    routeData = { titleKey: 'seo.admin.title', robots: 'noindex, nofollow' };
     const fixture = TestBed.createComponent(App);
     await fixture.componentInstance.ngOnInit();
 

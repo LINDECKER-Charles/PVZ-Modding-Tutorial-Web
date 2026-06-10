@@ -67,9 +67,10 @@ describe('AdminDashboard', () => {
   });
 
   it('passe en erreur si une requête échoue', () => {
-    httpMock.match(() => true).forEach((req) =>
-      req.flush('err', { status: 500, statusText: 'Server Error' }),
-    );
+    // forkJoin : la 1re erreur annule les autres requêtes en vol — on ne flushe
+    // que la première (flusher une requête annulée jette).
+    const [first] = httpMock.match(() => true);
+    first.flush('err', { status: 500, statusText: 'Server Error' });
     expect(component.error()).toBeTrue();
     expect(component.loading()).toBeFalse();
   });

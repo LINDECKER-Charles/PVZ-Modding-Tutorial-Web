@@ -59,7 +59,7 @@ Lots avant pré-prod             :  FIX-PREPROD (PP-*) puis FIX-PREPROD-2 (PP2-*
 | 21 | Formulaire de contact | Pré-prod | 07 | [fiche](./feature/21-preprod-formulaire-contact.md) | ☑ |
 | 08 | Sharp assets statiques | Pré-prod | 02 | [fiche](./feature/08-preprod-sharp-assets-statiques.md) | ☑ |
 | 09 | Mise en place SEO | Pré-prod | 01,02,06,07 | [fiche](./feature/09-preprod-seo.md) | ☑ |
-| 10 | Check final i18n | Pré-prod | toutes features | [fiche](./feature/10-preprod-check-i18n.md) | ☐ |
+| 10 | Check final i18n | Pré-prod | toutes features | [fiche](./feature/10-preprod-check-i18n.md) | ☑ |
 | 11 | Tests unitaires 85% | Test | toutes features | [fiche](./feature/11-test-unitaires-coverage.md) | ☐ |
 | 12 | A11y · Playwright · Lighthouse | Test | 11 + pré-prod | [fiche](./feature/12-test-accessibilite-e2e-lighthouse.md) | ☐ |
 | 22 | Vérif responsive | Test | 11, 12 | [fiche](./feature/22-test-responsive.md) | ☐ |

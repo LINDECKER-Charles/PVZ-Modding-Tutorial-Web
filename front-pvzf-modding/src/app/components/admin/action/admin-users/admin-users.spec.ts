@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
-import { provideHttpClient } from '@angular/common/http';
+import { HttpRequest, provideHttpClient } from '@angular/common/http';
 import { ActivatedRoute, provideRouter } from '@angular/router';
 import { provideTranslateService, TranslateLoader } from '@ngx-translate/core';
 import { of } from 'rxjs';
@@ -27,6 +27,14 @@ function configure(): void {
       }),
     ],
   });
+}
+
+/**
+ * Query param lu depuis l'URL : `AbstractRequestService.buildUrl` inline la
+ * query string dans l'URL (pas de `HttpParams`), donc `req.params` est vide.
+ */
+function urlParam(req: HttpRequest<unknown>, key: string): string | null {
+  return new URL(req.url).searchParams.get(key);
 }
 
 function makeUser(over: Partial<UserModel> = {}): UserModel {
@@ -66,8 +74,8 @@ describe('AdminUsers', () => {
 
   it('charge la première page au démarrage et alimente users/total', () => {
     component.ngOnInit();
-    const req = http.expectOne((r) => r.url.includes('admin') && r.params.get('limit') === '20');
-    expect(req.request.params.get('offset')).toBe('0');
+    const req = http.expectOne((r) => r.url.includes('admin') && urlParam(r, 'limit') === '20');
+    expect(urlParam(req.request, 'offset')).toBe('0');
     req.flush({ items: [makeUser()], total: 1, limit: 20, offset: 0 });
 
     expect(component.users().length).toBe(1);
@@ -77,7 +85,7 @@ describe('AdminUsers', () => {
 
   it('remonte une erreur de chargement', () => {
     component.ngOnInit();
-    const req = http.expectOne((r) => r.params.get('limit') === '20');
+    const req = http.expectOne((r) => urlParam(r, 'limit') === '20');
     req.flush('boom', { status: 500, statusText: 'Server Error' });
     expect(component.error()).toBeTruthy();
     expect(component.loading()).toBeFalse();
@@ -86,12 +94,12 @@ describe('AdminUsers', () => {
   it('recule d une page si la page demandée est vide', () => {
     component.ngOnInit();
     // page 1 -> total 60 (3 pages de 20)
-    http.expectOne((r) => r.params.get('offset') === '0').flush({ items: new Array(20).fill(makeUser()), total: 60, limit: 20, offset: 0 });
+    http.expectOne((r) => urlParam(r, 'offset') === '0').flush({ items: new Array(20).fill(makeUser()), total: 60, limit: 20, offset: 0 });
     // aller page 3
     component.goToPage(3);
-    http.expectOne((r) => r.params.get('offset') === '40').flush({ items: [], total: 40, limit: 20, offset: 40 });
+    http.expectOne((r) => urlParam(r, 'offset') === '40').flush({ items: [], total: 40, limit: 20, offset: 40 });
     // total tombe à 40 (2 pages) : on recule vers la dernière page peuplée
-    const back = http.expectOne((r) => r.params.get('offset') === '20');
+    const back = http.expectOne((r) => urlParam(r, 'offset') === '20');
     back.flush({ items: [makeUser()], total: 40, limit: 20, offset: 20 });
     expect(component.page()).toBe(2);
   });
@@ -132,6 +140,6 @@ describe('AdminUsers', () => {
   it('onPageSizeChange met à jour pageSize et recharge', () => {
     component.onPageSizeChange(50);
     expect(component.pageSize()).toBe(50);
-    http.expectOne((r) => r.params.get('limit') === '50').flush({ items: [], total: 0, limit: 50, offset: 0 });
+    http.expectOne((r) => urlParam(r, 'limit') === '50').flush({ items: [], total: 0, limit: 50, offset: 0 });
   });
 });

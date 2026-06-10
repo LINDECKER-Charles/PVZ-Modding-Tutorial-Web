@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
 
 import { Sparkline } from './sparkline';
 
@@ -7,7 +8,16 @@ describe('Sparkline', () => {
   let component: Sparkline;
 
   beforeEach(async () => {
-    await TestBed.configureTestingModule({ imports: [Sparkline] }).compileComponents();
+    await TestBed.configureTestingModule({
+      imports: [Sparkline, TranslateModule.forRoot()],
+    }).compileComponents();
+
+    const translate = TestBed.inject(TranslateService);
+    translate.setTranslation('en', {
+      admin: { charts: { trend: 'Trend', trendEmpty: 'Trend, no data' } },
+    });
+    translate.use('en');
+
     fixture = TestBed.createComponent(Sparkline);
     component = fixture.componentInstance;
   });
@@ -33,7 +43,7 @@ describe('Sparkline', () => {
     fixture.componentRef.setInput('values', []);
     fixture.detectChanges();
     expect(svg().querySelector('.line')).toBeNull();
-    expect(svg().getAttribute('aria-label')).toContain('aucune donnée');
+    expect(svg().getAttribute('aria-label')).toContain('no data');
   });
 
   it('max=0 (toutes valeurs nulles) → ligne au sol sans NaN', () => {

@@ -158,10 +158,11 @@ describe('TopicEditorComponent (logic)', () => {
     expect(c.type()).toBe('tutorial'); // verrouillé en édition
   });
 
-  it('typeLabel mappe les libellés', () => {
+  it('typeLabel mappe chaque type sur sa clé i18n', () => {
     const c = build();
-    expect(c.typeLabel('tutorial')).toBe('Tutoriel');
-    expect(c.typeLabel('question')).toBe('Question');
+    // Catalogue vide en test : `instant` rend la clé telle quelle (cf. test-setup).
+    expect(c.typeLabel('tutorial')).toBe('forum.types.tutorial');
+    expect(c.typeLabel('question')).toBe('forum.types.question');
   });
 
   // ===== tags =====

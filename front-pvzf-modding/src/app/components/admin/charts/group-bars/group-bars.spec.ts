@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
 
 import { GroupBars } from './group-bars';
 import { ChartSeriesDef, MultiSeriesPoint } from '../chart.types';
@@ -18,7 +19,16 @@ describe('GroupBars', () => {
   ];
 
   beforeEach(async () => {
-    await TestBed.configureTestingModule({ imports: [GroupBars] }).compileComponents();
+    await TestBed.configureTestingModule({
+      imports: [GroupBars, TranslateModule.forRoot()],
+    }).compileComponents();
+
+    const translate = TestBed.inject(TranslateService);
+    translate.setTranslation('en', {
+      admin: { charts: { emptyGroupBars: 'Grouped bar chart, no data' } },
+    });
+    translate.use('en');
+
     fixture = TestBed.createComponent(GroupBars);
     component = fixture.componentInstance;
   });
@@ -57,7 +67,7 @@ describe('GroupBars', () => {
     fixture.detectChanges();
     expect(host().querySelectorAll('.bar').length).toBe(0);
     expect(host().querySelector('[role="img"]')!.getAttribute('aria-label')).toContain(
-      'aucune donnée',
+      'no data',
     );
   });
 });
