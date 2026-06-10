@@ -95,7 +95,9 @@ Avant de cocher : **propre, ergonomique, charté, sans émoji** (SVG `currentCol
 
 **Acceptation** : la création d'un brouillon mène directement à la page détail du module.
 
-### PP-T3 · Refonte du modèle de traduction (langue portée par le mini-cours)
+### PP-T3 · ~~Refonte du modèle de traduction (langue portée par le mini-cours)~~ — OBSOLÈTE
+
+> ⚠️ **Remplacée par la [feature 37 · Traduction de module par copie liée](./37-traduction-module-par-copie.md)** (modèle mono-langue par module : une traduction = copie liée en brouillon). La description ci-dessous n'est plus retenue.
 
 **Demande** : le système de traduction au niveau **module** n'est pas pratique. Inverser le modèle.
 
@@ -188,7 +190,7 @@ Avant de cocher : **propre, ergonomique, charté, sans émoji** (SVG `currentCol
 | PP-F2 | Upvote/downvote des commentaires | Forum | back+front | moyenne | [fiche](./PP-F2-vote-commentaires.md) |
 | PP-T1 | Boutons sans style sur `/tutorial` | Tutoriel | front | basse | [fiche](./PP-T1-tutorial-boutons-style.md) |
 | PP-T2 | Redirection création brouillon → détail module | Tutoriel | front | basse | [fiche](./PP-T2-redirect-creation-module.md) |
-| PP-T3 | Modèle de traduction porté par le mini-cours (évolution DB) | Tutoriel | back+front | haute | [fiche](./PP-T3-traduction-mini-cours.md) |
+| ~~PP-T3~~ | **Obsolète** → remplacée par [feature 37](./37-traduction-module-par-copie.md) | Tutoriel | back+front | — | [fiche](./PP-T3-traduction-mini-cours.md) |
 | PP-T4 | Bibliothèque de blocs sticky (régression de 15) | Tutoriel | front | moyenne | [fiche](./PP-T4-bibliotheque-blocs-sticky.md) |
 | PP-M1 | Loading à l'envoi d'images en MP | Messagerie | front | basse | [fiche](./PP-M1-messagerie-loading-upload.md) |
 | PP-P1 | PDP manquante (tutoriels + profil public) | Photo de profil | front (+back léger) | haute | [fiche](./PP-P1-photo-profil-manquante.md) |

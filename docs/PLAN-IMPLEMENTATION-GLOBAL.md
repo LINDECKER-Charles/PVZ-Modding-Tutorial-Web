@@ -19,13 +19,14 @@ Ce document est l'**orchestrateur** des fonctionnalités à livrer après le ref
 Refacto terminé
   └─ Phase 1 (Features) :  01 → 02 → 18 → 04 → 03 → 16 → 05 → 20 → 06 → 14 → 15 → 17 → 19
   └─ Phase 2 (Pré-prod) :  07 → 21 → 08 → 09 → 10
-  └─ Phase 3 (Tests)    :  11 → 12 → 22 → 23 → 13
+  └─ Phase 3 (Tests)    :  11 → 12 → 22 → 23 → 13 → 39
 
 Refonte design (parallèle Phase 1) :  24 → 32 → (25, 26, 27, 28, 29, 30, 31)
 Refonte admin (parallèle Phase 1) :  35 → 36   (35 = back analytics ; 36 = front design)
 Modération & signalement        :  33 → 34   (étend 05)
+Tutoriel & admin (Phase 1)      :  37 (traduction module, remplace PP-T3) · 38 (explorateur fichiers wwwroot)
 Corrections                     :  FIX-backlog (FIX-1 critique d'abord)
-Dernier lot avant pré-prod      :  FIX-PREPROD (PP-*, à solder avant 07→10 et les tests)
+Lots avant pré-prod             :  FIX-PREPROD (PP-*) puis FIX-PREPROD-2 (PP2-*) puis FIX-PREPROD-3 (PP3-*), à solder avant 07→10 et les tests
 ```
 
 > Note d'ordre : **04 (notifications) avant 03 (messagerie)** car la messagerie réutilise le hub SignalR et le centre de notifications. **18** (avatars) suit **02** (Sharp), **16** (photos en MP) suit **03**, **20** (modération MP/images) suit **05**. Les items **15** (palette sticky), **17** (logs admin), **19** (poids wwwroot) sont **indépendants** (front/admin) et peuvent être avancés à tout moment. 06, 07 et 21 sont également indépendants.
@@ -51,6 +52,8 @@ Dernier lot avant pré-prod      :  FIX-PREPROD (PP-*, à solder avant 07→10 e
 | 34 | Système de signalement | Feature | 33 | [fiche](./feature/34-systeme-signalement.md) | ☑ |
 | 35 | Refonte admin — backend analytics/stats | Feature | 05, 33, 34, 19 | [fiche](./feature/35-refonte-admin-backend-analytics.md) | ☑ |
 | 36 | Refonte admin — application du design (front) | Feature | 24, 32, 35 | [fiche](./feature/36-refonte-admin-frontend-design.md) | ☑ |
+| 37 | Traduction de module par copie liée (remplace PP-T3) | Feature | 06, 14, 28 | [fiche](./feature/37-traduction-module-par-copie.md) | ☑ |
+| 38 | Admin — explorateur de fichiers wwwroot | Feature | 19, 35 | [fiche](./feature/38-storage-explorateur-fichiers.md) | ☑ |
 | 07 | Page mentions légales | Pré-prod | — | [fiche](./feature/07-preprod-mentions-legales.md) | ☐ |
 | 21 | Formulaire de contact | Pré-prod | 07 | [fiche](./feature/21-preprod-formulaire-contact.md) | ☐ |
 | 08 | Sharp assets statiques | Pré-prod | 02 | [fiche](./feature/08-preprod-sharp-assets-statiques.md) | ☐ |
@@ -61,6 +64,7 @@ Dernier lot avant pré-prod      :  FIX-PREPROD (PP-*, à solder avant 07→10 e
 | 22 | Vérif responsive | Test | 11, 12 | [fiche](./feature/22-test-responsive.md) | ☐ |
 | 23 | Contrast checker (clair + sombre) | Test | 11, 12 | [fiche](./feature/23-test-contraste-themes.md) | ☐ |
 | 13 | Tests de charge | Test | 11,03,04 | [fiche](./feature/13-test-charge.md) | ☐ |
+| 39 | Tests de sécurité | Test | 11, toutes features | [fiche](./feature/39-test-securite.md) | ☐ |
 
 ### Refonte design & complétion des pages (features 24–31)
 
@@ -117,12 +121,36 @@ Lot de correctifs **à solder avant de passer en pré-prod** (avant 07→10 et l
 | PP-F2 | Upvote/downvote des commentaires | Forum | back+front | [fiche](./feature/PP-F2-vote-commentaires.md) | ☑ |
 | PP-T1 | Boutons sans style sur `/tutorial` | Tutoriel | front | [fiche](./feature/PP-T1-tutorial-boutons-style.md) | ☑ |
 | PP-T2 | Redirection création brouillon → détail module | Tutoriel | front | [fiche](./feature/PP-T2-redirect-creation-module.md) | ☑ |
-| PP-T3 | Modèle de traduction porté par le mini-cours (évolution DB) | Tutoriel | back+front | [fiche](./feature/PP-T3-traduction-mini-cours.md) | ☑ |
+| ~~PP-T3~~ | **Obsolète** → repensée en [feature 37](./feature/37-traduction-module-par-copie.md) (traduction = copie liée) | Tutoriel | back+front | [fiche](./feature/PP-T3-traduction-mini-cours.md) | ⊘ |
 | PP-T4 | Bibliothèque de blocs sticky (régression de 15) | Tutoriel | front | [fiche](./feature/PP-T4-bibliotheque-blocs-sticky.md) | ☑ |
 | PP-M1 | Loading à l'envoi d'images en MP | Messagerie | front | [fiche](./feature/PP-M1-messagerie-loading-upload.md) | ☑ |
 | PP-P1 | PDP manquante (tutoriels + profil public) | Photo de profil | front (+back) | [fiche](./feature/PP-P1-photo-profil-manquante.md) | ☑ |
 | PP-S1 | Profil privé : message clair (≠ inexistant) | Interactions | front (+back) | [fiche](./feature/PP-S1-profil-prive-message.md) | ☑ |
 | PP-S2 | Pseudos cliquables (cards questions + tutoriel) | Interactions | front | [fiche](./feature/PP-S2-pseudos-cliquables.md) | ☑ |
+
+> Note : **PP-T3 est abandonnée** au profit de la [feature 37](./feature/37-traduction-module-par-copie.md) (un module = une langue ; une traduction = copie liée en brouillon). Si `Lesson.Language` / export 2.0 ont déjà été introduits par PP-T3, la feature 37 décrit la réconciliation.
+
+### 2ᵉ lot avant pré-prod (FIX-PREPROD-2)
+
+Deuxième vague de correctifs issue de la revue du dashboard et des fixes précédents. Index : [`feature/FIX-PREPROD-2-backlog.md`](./feature/FIX-PREPROD-2-backlog.md) — chaque `PP2-*` a sa fiche détaillée. (La grosse demande « traductions » et l'« explorateur de fichiers » de cette revue sont traitées en features [37](./feature/37-traduction-module-par-copie.md) et [38](./feature/38-storage-explorateur-fichiers.md).)
+
+| # | Fix | Domaine | Type | Fiche | État |
+|---|-----|---------|------|-------|------|
+| PP2-P1 | PDP absente sur le profil public (re-fix de PP-P1) | Photo de profil | front (+back) | [fiche](./feature/PP2-P1-pdp-profil-public.md) | ☑ |
+| PP2-U1 | Masquer la barre de recherche globale (nav) | UI / Nav | front | [fiche](./feature/PP2-U1-masquer-barre-recherche-nav.md) | ☑ |
+| PP2-F1 | Doublon de PDP sur la card de question | Forum | front | [fiche](./feature/PP2-F1-doublon-pdp-card-question.md) | ☑ |
+| PP2-F2 | Boutons commentaire (téléverser/annuler) sans style | Forum | front | [fiche](./feature/PP2-F2-boutons-commentaire-style.md) | ☑ |
+| PP2-I1 | Upload : suppression du format brut après conversion | Upload / Stockage | back | [fiche](./feature/PP2-I1-upload-suppression-format-brut.md) | ☑ |
+
+### 3ᵉ lot avant pré-prod (FIX-PREPROD-3)
+
+Troisième vague issue de la revue du **pipeline d'images serveur**. Re-fix de [PP2-I1](./feature/PP2-I1-upload-suppression-format-brut.md) et de la [feature 18](./feature/18-avatars-formats-alternatifs.md) : le format brut (`x.png`) n'est en pratique **pas supprimé** après conversion WebP, et les **photos de profil** ne reçoivent **pas** de formats alternatifs Sharp. Index : [`feature/FIX-PREPROD-3-backlog.md`](./feature/FIX-PREPROD-3-backlog.md). À solder avant la pré-prod (07→10) et les tests.
+
+| # | Fix | Domaine | Type | Fiche | État |
+|---|-----|---------|------|-------|------|
+| PP3-I1 | Suppression effective du format brut + Sharp sur avatars (formats alternatifs) | Upload / Stockage | back (+front léger) | [fiche](./feature/PP3-I1-upload-suppression-brute-avatars-sharp.md) | ☐ |
+
+> Contexte : le pipeline est en grande partie déjà câblé (suppression `TryDeleteRedundantOriginal`, avatars via `GenerateDerivativesAsync(…, AvatarWidths)`) mais n'aboutit pas. Pistes prioritaires (cf. fiche) : travail PP2-I1 **non commité** (absent de `HEAD`) et/ou **échec silencieux de Sharp** (le repli conserve l'original ET ne produit aucun dérivé — explique les deux symptômes).
 
 ## Comment lancer Claude Code sur un élément
 
