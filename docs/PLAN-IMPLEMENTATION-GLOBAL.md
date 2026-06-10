@@ -24,7 +24,7 @@ Refacto terminé
 Refonte design (parallèle Phase 1) :  24 → 32 → (25, 26, 27, 28, 29, 30, 31)
 Refonte admin (parallèle Phase 1) :  35 → 36   (35 = back analytics ; 36 = front design)
 Modération & signalement        :  33 → 34   (étend 05)
-Tutoriel & admin (Phase 1)      :  37 (traduction module, remplace PP-T3) · 38 (explorateur fichiers wwwroot)
+Tutoriel & admin (Phase 1)      :  37 (traduction module, remplace PP-T3) · 38 (explorateur fichiers wwwroot) · 40 (uploads rangés par utilisateur)
 Corrections                     :  FIX-backlog (FIX-1 critique d'abord)
 Lots avant pré-prod             :  FIX-PREPROD (PP-*) puis FIX-PREPROD-2 (PP2-*) puis FIX-PREPROD-3 (PP3-*), à solder avant 07→10 et les tests
 ```
@@ -54,6 +54,7 @@ Lots avant pré-prod             :  FIX-PREPROD (PP-*) puis FIX-PREPROD-2 (PP2-*
 | 36 | Refonte admin — application du design (front) | Feature | 24, 32, 35 | [fiche](./feature/36-refonte-admin-frontend-design.md) | ☑ |
 | 37 | Traduction de module par copie liée (remplace PP-T3) | Feature | 06, 14, 28 | [fiche](./feature/37-traduction-module-par-copie.md) | ☑ |
 | 38 | Admin — explorateur de fichiers wwwroot | Feature | 19, 35 | [fiche](./feature/38-storage-explorateur-fichiers.md) | ☑ |
+| 40 | Storage — organisation des uploads par utilisateur | Feature | 01, 16, 18, 20, 38 | [fiche](./feature/40-storage-organisation-par-utilisateur.md) | ☑ |
 | 07 | Page mentions légales | Pré-prod | — | [fiche](./feature/07-preprod-mentions-legales.md) | ☐ |
 | 21 | Formulaire de contact | Pré-prod | 07 | [fiche](./feature/21-preprod-formulaire-contact.md) | ☐ |
 | 08 | Sharp assets statiques | Pré-prod | 02 | [fiche](./feature/08-preprod-sharp-assets-statiques.md) | ☐ |
