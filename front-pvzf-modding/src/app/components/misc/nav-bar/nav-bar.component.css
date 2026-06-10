@@ -186,117 +186,9 @@
     border-color: var(--sun-deep);
   }
 
-  /* =====================================================
-     Desktop search field (#10)
-  ===================================================== */
-  .nav-search-item {
-    margin-inline-start: 0.5rem;
-    /* Search is the first thing to give up width when the row is tight. */
-    min-width: 0;
-    flex: 0 1 auto;
-  }
-
-  .nav-search {
-    position: relative;
-    display: inline-flex;
-    align-items: center;
-    min-width: 0;
-    max-width: 100%;
-  }
-
-  .nav-search-icon {
-    position: absolute;
-    left: 0.7rem;
-    display: inline-flex;
-    color: var(--wood-dark);
-    pointer-events: none;
-  }
-
-  .nav-search-icon svg {
-    width: 1.05rem;
-    height: 1.05rem;
-  }
-
-  .nav-search-input {
-    /* Lower floor (5rem) so the field can compress on narrow desktops; the
-       container query below shrinks it further / hides it before burger. */
-    width: clamp(5rem, 14vw, 14rem);
-    min-width: 0;
-    max-width: 100%;
-    min-height: 44px;
-    padding: 0.4rem 0.85rem 0.4rem 2.2rem;
-    border-radius: var(--radius-pill);
-    border: 2px solid var(--wood-tan);
-    background: var(--cream);
-    color: var(--wood-dark);
-    font-family: var(--font-head);
-    font-size: 0.9rem;
-    box-shadow: var(--shadow-sticker);
-    transition:
-      border-color var(--duration-fast) var(--ease-out),
-      box-shadow var(--duration-fast) var(--ease-out);
-  }
-
-  .nav-search-input::placeholder {
-    color: var(--wood-tan);
-  }
-
-  .nav-search-input:hover {
-    border-color: var(--sun-deep);
-  }
-
-  .nav-search-input:focus-visible {
-    outline: none;
-    border-color: var(--sun-deep);
-    box-shadow: 0 0 0 3px var(--sun-glow);
-  }
-
-  /* =====================================================
-     Drawer search field (#10, mobile)
-  ===================================================== */
-  .drawer-search {
-    position: relative;
-    display: flex;
-    align-items: center;
-    margin-bottom: 0.25rem;
-  }
-
-  .drawer-search-icon {
-    position: absolute;
-    left: 0.9rem;
-    display: inline-flex;
-    color: var(--ink-muted);
-    pointer-events: none;
-  }
-
-  .drawer-search-icon svg {
-    width: 1.05rem;
-    height: 1.05rem;
-  }
-
-  .drawer-search-input {
-    width: 100%;
-    min-height: 44px;
-    padding: 0.7rem 0.9rem 0.7rem 2.4rem;
-    border-radius: var(--radius-md);
-    border: 1px solid var(--border-strong);
-    background: var(--surface-1);
-    color: var(--ink-strong);
-    font-size: 0.95rem;
-    transition:
-      border-color var(--duration-base) var(--ease-out),
-      box-shadow var(--duration-base) var(--ease-out);
-  }
-
-  .drawer-search-input::placeholder {
-    color: var(--ink-subtle);
-  }
-
-  .drawer-search-input:focus-visible {
-    outline: none;
-    border-color: var(--accent-strong);
-    box-shadow: 0 0 0 3px var(--accent-soft);
-  }
+  /* PP2-U1: the global search field (desktop .nav-search* and mobile
+     .drawer-search*) was removed from the nav markup. Its dedicated styles
+     were dropped with it; re-add them alongside the markup when re-enabling. */
 
   /* =====================================================
      Right-side controls
@@ -602,8 +494,7 @@
 
      Stages (container inline-size):
        > 62rem  full desktop nav
-       <= 62rem tighten link gaps + paddings, compact the inline search
-       <= 52rem drop the inline search field (still present in the drawer)
+       <= 62rem tighten link gaps + paddings
        <= 42rem collapse desktop nav -> burger
 
      The language switcher is compacted to an icon by viewport @media in
@@ -620,18 +511,6 @@
 
     .nav-desktop .nav-link {
       padding-inline: 10px;
-    }
-
-    .nav-search-input {
-      width: clamp(4rem, 11vw, 9rem);
-    }
-  }
-
-  @container navbar (max-width: 52rem) {
-    /* The inline search duplicates the drawer search; drop it first to free
-       a large chunk of the center zone before touching the link labels. */
-    .nav-search-item {
-      display: none;
     }
   }
 
@@ -772,9 +651,7 @@
     .theme-icon,
     .burger-bars span,
     .nav-drawer,
-    .nav-backdrop,
-    .nav-search-input,
-    .drawer-search-input {
+    .nav-backdrop {
       transition: none;
     }
   }

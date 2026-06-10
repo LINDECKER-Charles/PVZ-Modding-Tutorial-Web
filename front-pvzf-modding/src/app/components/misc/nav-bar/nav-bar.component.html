@@ -43,25 +43,9 @@
         </a>
       </li>
 
-      <li class="nav-search-item">
-        <form class="nav-search" role="search" (submit)="submitSearch($event, desktopSearch)">
-          <span class="nav-search-icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2" />
-              <path d="M16.5 16.5L21 21" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
-            </svg>
-          </span>
-          <input
-            #desktopSearch
-            type="search"
-            class="nav-search-input"
-            name="q"
-            autocomplete="off"
-            [placeholder]="'nav.searchPlaceholder' | translate"
-            [attr.aria-label]="'nav.searchLabel' | translate"
-          />
-        </form>
-      </li>
+      <!-- PP2-U1: global search bar hidden from the nav (desktop). Markup
+           removed intentionally; submitSearch() + the /search route are kept
+           in the component for future re-activation. -->
 
       @if (auth.isAdminSignal()) {
         <li>
@@ -237,23 +221,8 @@
     >
       {{ 'nav.tutorial' | translate }}
     </a>
-    <form class="drawer-search" role="search" (submit)="submitSearch($event, drawerSearch)">
-      <span class="drawer-search-icon" aria-hidden="true">
-        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2" />
-          <path d="M16.5 16.5L21 21" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
-        </svg>
-      </span>
-      <input
-        #drawerSearch
-        type="search"
-        class="drawer-search-input"
-        name="q"
-        autocomplete="off"
-        [placeholder]="'nav.searchPlaceholder' | translate"
-        [attr.aria-label]="'nav.searchLabel' | translate"
-      />
-    </form>
+    <!-- PP2-U1: global search bar hidden from the nav (mobile drawer). Markup
+         removed intentionally; see component note. -->
     <a
       [routerLink]="'/donation' | locLink"
       routerLinkActive="is-active"
