@@ -39,7 +39,7 @@ namespace BoilerplateJWT.Tests.Controllers.Tutorial
 
         private sealed class FakeMediaUploadService : ITutorialMediaUploadService
         {
-            public Task<TutorialMediaUploadResult> UploadAsync(IFormFile file)
+            public Task<TutorialMediaUploadResult> UploadAsync(IFormFile file, int userId)
                 => Task.FromResult(new TutorialMediaUploadResult("/m/x.webp", "srcset", 100, 50));
         }
 

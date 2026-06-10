@@ -53,8 +53,6 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Tutorial
         private const int MaxMediaEntries = 500;
 
         private const string MediaFolder = "media";               // dossier dans le zip
-        private const string TargetFolder = "uploads/lesson-media"; // cible disque
-        private const string UploadPrefix = "uploads/lesson-media/";
 
         private static readonly string[] AllowedMediaExtensions =
             { ".png", ".jpg", ".jpeg", ".webp", ".gif" };
@@ -282,8 +280,9 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Tutorial
             await using var tx = await _context.Database.BeginTransactionAsync();
             try
             {
-                // 1) Médias : écriture + table de remappage ancien->nouveau chemin relatif.
-                Dictionary<string, string> mediaMap = await ImportMediaAsync(parsed.Media, writtenMedia, warnings);
+                // 1) Médias : écriture sous le dossier de l'importeur (uploads/users/{actorId}/lesson,
+                // feature 40) + table de remappage nom de fichier -> nouveau chemin servi.
+                Dictionary<string, string> mediaMap = await ImportMediaAsync(parsed.Media, actorId, writtenMedia, warnings);
 
                 // 2) Remappage des clés de traduction -> Guid.
                 Dictionary<string, Guid> groupMap = await BuildTranslationGroupMapAsync(export.Modules);
@@ -364,8 +363,8 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Tutorial
             try
             {
                 // 1) Copie physique des fichiers médias référencés par la source -> table de remappage
-                //    ancien chemin relatif -> nouveau chemin servi.
-                Dictionary<string, string> mediaMap = await CloneModuleMediaAsync(source, writtenMedia);
+                //    nom de fichier -> nouveau chemin servi (sous le dossier de l'auteur de la copie).
+                Dictionary<string, string> mediaMap = await CloneModuleMediaAsync(source, actorId, writtenMedia);
 
                 // 2) Construit le module traduit (Draft forcé, langue cible, auteur = appelant) avec
                 //    ses leçons + blocs (URLs médias réécrites via mediaMap).
@@ -430,11 +429,13 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Tutorial
         /// modules : chaque version possède ses propres fichiers.
         /// </summary>
         private async Task<Dictionary<string, string>> CloneModuleMediaAsync(
-            Module source, List<string> writtenMedia)
+            Module source, int actorId, List<string> writtenMedia)
         {
+            // Remappage par NOM DE FICHIER (indépendant du schéma de chemin, hérité ou par
+            // utilisateur, feature 40) : la réécriture des références retrouve un média via son nom.
             var map = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
 
-            // Chemins relatifs uniques (uploads/lesson-media/...) référencés par tous les blocs.
+            // Chemins relatifs uniques (forum/lesson, ancien ou nouveau schéma) référencés par les blocs.
             IReadOnlyCollection<string> references = UploadReferenceScanner.Scan(
                 source.Lessons
                     .SelectMany(l => l.ContentBlocks)
@@ -442,12 +443,9 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Tutorial
 
             foreach (string relativePath in references)
             {
-                if (map.ContainsKey(relativePath))
-                    continue;
-
                 string fileName = Path.GetFileName(relativePath);
                 string ext = Path.GetExtension(fileName).ToLowerInvariant();
-                if (string.IsNullOrEmpty(fileName) || !AllowedMediaExtensions.Contains(ext))
+                if (string.IsNullOrEmpty(fileName) || map.ContainsKey(fileName) || !AllowedMediaExtensions.Contains(ext))
                     continue;
 
                 string fullPath = Path.GetFullPath(Path.Combine(_env.WebRootPath, relativePath));
@@ -455,8 +453,8 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Tutorial
                     continue; // fichier source absent : on laisse l'URL d'origine telle quelle
 
                 byte[] content = await File.ReadAllBytesAsync(fullPath);
-                string servedPath = await CopyMediaBytesAsync(content, fileName, writtenMedia);
-                map[relativePath] = servedPath;
+                string servedPath = await CopyMediaBytesAsync(content, fileName, actorId, writtenMedia);
+                map[fileName] = servedPath;
             }
 
             return map;
@@ -523,9 +521,12 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Tutorial
         // --- Médias ---
 
         private async Task<Dictionary<string, string>> ImportMediaAsync(
-            IReadOnlyList<MediaEntry> media, List<string> writtenMedia, List<string> warnings)
+            IReadOnlyList<MediaEntry> media, int actorId, List<string> writtenMedia, List<string> warnings)
         {
-            // Clés possibles vers le nouveau chemin : "media/<file>" ET "uploads/lesson-media/<file>".
+            // Remappage par NOM DE FICHIER : la réécriture des références (ImagesJson / URLs compare)
+            // retrouve un média via le nom de fichier de son chemin d'origine, quel que soit le schéma
+            // embarqué dans l'archive (ancien "uploads/lesson-media/<file>" ou nouveau
+            // "uploads/users/{id}/lesson/<file>", feature 40).
             var map = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
 
             foreach (MediaEntry entry in media)
@@ -538,10 +539,9 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Tutorial
                 }
 
                 string servedPath = await CopyMediaBytesAsync(
-                    entry.Content, entry.FileName, writtenMedia);
+                    entry.Content, entry.FileName, actorId, writtenMedia);
 
-                map[$"{MediaFolder}/{entry.FileName}"] = servedPath;
-                map[$"{UploadPrefix}{entry.FileName}"] = servedPath;
+                map[entry.FileName] = servedPath;
             }
 
             return map;
@@ -556,16 +556,19 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Tutorial
         /// (feature 37). Lève <see cref="TransferException"/> si le média est rejeté à la validation.
         /// </summary>
         private async Task<string> CopyMediaBytesAsync(
-            byte[] content, string fileName, List<string> writtenMedia)
+            byte[] content, string fileName, int actorId, List<string> writtenMedia)
         {
             string ext = Path.GetExtension(fileName).ToLowerInvariant();
             IFormFile form = ToFormFile(content, fileName, MimeFor(ext));
+
+            // Cible disque = dossier leçon de l'auteur de l'import/clone (feature 40).
+            string targetFolder = UserUploadPaths.For(actorId, UploadCategory.Lesson);
 
             string newPath;
             try
             {
                 newPath = await _fileUpload.UploadAsync(
-                    form, TargetFolder, AllowedMediaExtensions, MaxMediaBytes);
+                    form, targetFolder, AllowedMediaExtensions, MaxMediaBytes);
             }
             catch (ArgumentException ex)
             {
@@ -593,35 +596,37 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Tutorial
             return servedPath;
         }
 
-        private static string RewriteMediaUrls(string? value, IReadOnlyDictionary<string, string> map)
+        // Réécriture par NOM DE FICHIER (feature 40) : on retrouve chaque référence d'upload
+        // embarquée (quel que soit son schéma de dossier) via le scanner, et si son nom de fichier
+        // figure dans la table <nom -> chemin servi>, on substitue le chemin complet.
+        private static string RewriteMediaUrls(string? value, IReadOnlyDictionary<string, string> fileNameToServed)
         {
-            if (string.IsNullOrEmpty(value) || map.Count == 0)
+            if (string.IsNullOrEmpty(value) || fileNameToServed.Count == 0)
                 return value ?? string.Empty;
 
-            // Remplace les clés les plus longues d'abord pour éviter qu'une clé courte
-            // ("media/x.png") ne morde dans une plus longue ("uploads/lesson-media/x.png").
             string result = value;
-            foreach ((string oldKey, string newPath) in map.OrderByDescending(kv => kv.Key.Length))
+            foreach (string reference in UploadReferenceScanner.Scan(value))
             {
-                if (result.Contains(oldKey, StringComparison.OrdinalIgnoreCase))
-                    result = result.Replace(oldKey, newPath, StringComparison.OrdinalIgnoreCase);
+                string fileName = Path.GetFileName(reference);
+                if (fileNameToServed.TryGetValue(fileName, out string? served)
+                    && !string.Equals(reference, served, StringComparison.OrdinalIgnoreCase))
+                    result = result.Replace(reference, served, StringComparison.OrdinalIgnoreCase);
             }
             return result;
         }
 
-        private static string? RewriteSingleUrl(string? url, IReadOnlyDictionary<string, string> map)
+        private static string? RewriteSingleUrl(string? url, IReadOnlyDictionary<string, string> fileNameToServed)
         {
-            if (string.IsNullOrEmpty(url))
+            if (string.IsNullOrEmpty(url) || fileNameToServed.Count == 0)
                 return url;
 
-            foreach ((string oldKey, string newPath) in map.OrderByDescending(kv => kv.Key.Length))
-            {
-                // URL relative directe ou absolue se terminant par la clé relative.
-                if (url.EndsWith(oldKey, StringComparison.OrdinalIgnoreCase) ||
-                    url.Contains(oldKey, StringComparison.OrdinalIgnoreCase))
-                    return newPath;
-            }
-            return url;
+            // Ne réécrit que les références d'upload auto-hébergées ; les URLs externes https
+            // (hôtes autorisés) sont laissées intactes.
+            if (!url.Contains("uploads/", StringComparison.OrdinalIgnoreCase))
+                return url;
+
+            string fileName = Path.GetFileName(url.Replace('\\', '/'));
+            return fileNameToServed.TryGetValue(fileName, out string? served) ? served : url;
         }
 
         private async Task DeleteMediaBestEffortAsync(IEnumerable<string> paths)

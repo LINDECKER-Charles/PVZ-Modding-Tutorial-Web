@@ -83,7 +83,7 @@ namespace BoilerplateJWT.API_Layer.Controllers.Tutorial
         [RateLimit(30, 1)]
         public async Task<IActionResult> UploadMedia([FromForm] IFormFile file)
         {
-            TutorialMediaUploadResult result = await _mediaUploadService.UploadAsync(file);
+            TutorialMediaUploadResult result = await _mediaUploadService.UploadAsync(file, User.GetUserId());
             return Ok(new MediaUploadResponse(result.Url, result.Srcset, result.Width, result.Height));
         }
 
