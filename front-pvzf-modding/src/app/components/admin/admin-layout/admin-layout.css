@@ -11,6 +11,48 @@
     @apply pt-16 lg:pt-0 px-4 md:px-6 xl:px-10 pb-10;
   }
 
+  /* ===== Topbar / fil d'Ariane ===== */
+  .admin-topbar {
+    @apply flex items-center;
+    min-height: 3.25rem;
+    padding: var(--space-3) 0;
+    margin-bottom: var(--space-2);
+    border-bottom: 1px solid var(--divider);
+  }
+
+  .admin-breadcrumb {
+    @apply flex items-center flex-wrap;
+    gap: var(--space-2);
+    font-family: var(--font-head);
+    font-weight: 700;
+    font-size: 13px;
+    color: var(--ink-muted);
+  }
+
+  .admin-breadcrumb li {
+    @apply inline-flex items-center;
+    gap: var(--space-2);
+  }
+
+  .admin-breadcrumb .crumb-home {
+    @apply inline-flex items-center justify-center;
+    color: var(--ink-muted);
+  }
+
+  .admin-breadcrumb .crumb-home svg {
+    width: 1rem;
+    height: 1rem;
+    display: block;
+  }
+
+  .admin-breadcrumb .crumb-sep {
+    color: var(--ink-subtle);
+  }
+
+  .admin-breadcrumb .crumb-current {
+    color: var(--ink-strong);
+  }
+
   .admin-content-inner {
     @apply w-full mx-auto;
     max-width: 1440px;

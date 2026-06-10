@@ -44,7 +44,7 @@ namespace BoilerplateJWT.Tests.Tutorial
             _db = new AppDbContext(options);
 
             _db.Users.AddRange(
-                NewUser(ModderId, "modder", Roles.Modder),
+                NewUser(ModderId, "modder", Roles.Moddeur),
                 NewUser(UserId, "user", Roles.User));
             _db.SaveChanges();
 
@@ -71,7 +71,7 @@ namespace BoilerplateJWT.Tests.Tutorial
             ResetDb();
             ImportReport report = await ImportAsync(zip, "import.zip", "upsert");
 
-            Assert.Equal("1.0", report.SchemaVersion);
+            Assert.Equal("2.0", report.SchemaVersion);
             ModuleImportResult m = Assert.Single(report.Modules);
             Assert.Equal("created", m.Action);
             Assert.Equal(2, m.Lessons);
@@ -186,9 +186,10 @@ namespace BoilerplateJWT.Tests.Tutorial
         [Fact]
         public async Task Import_IncompatibleSchemaVersion_IsRejected()
         {
-            byte[] json = BuildJsonArchive(schemaVersion: "2.0", slug: "x", lang: "fr");
+            // 2.0 et 1.0 sont supportées (rétro-compat PP-T3) : on teste une version réellement inconnue.
+            byte[] json = BuildJsonArchive(schemaVersion: "9.9", slug: "x", lang: "fr");
             ServiceResult<ImportReport> res = await _svc.ImportAsync(
-                ModderId, Roles.Modder, new MemoryStream(json), "x.json", "upsert");
+                ModderId, Roles.Moddeur, new MemoryStream(json), "x.json", "upsert");
 
             Assert.False(res.Success);
             Assert.Contains("schéma", res.Message, StringComparison.OrdinalIgnoreCase);
@@ -200,7 +201,7 @@ namespace BoilerplateJWT.Tests.Tutorial
         {
             byte[] json = BuildJsonArchive(schemaVersion: "9.9", slug: "p", lang: "fr");
             ServiceResult<ImportPreview> res = await _svc.PreviewAsync(
-                Roles.Modder, new MemoryStream(json), "p.json");
+                Roles.Moddeur, new MemoryStream(json), "p.json");
 
             Assert.True(res.Success);
             Assert.False(res.Data!.Compatible);
@@ -214,7 +215,7 @@ namespace BoilerplateJWT.Tests.Tutorial
         {
             byte[] json = BuildJsonArchive("1.0", "bad", "fr", blockType: "hologram");
             ServiceResult<ImportReport> res = await _svc.ImportAsync(
-                ModderId, Roles.Modder, new MemoryStream(json), "bad.json", "upsert");
+                ModderId, Roles.Moddeur, new MemoryStream(json), "bad.json", "upsert");
 
             Assert.False(res.Success);
             Assert.Contains("bloc", res.Message, StringComparison.OrdinalIgnoreCase);
@@ -294,7 +295,7 @@ namespace BoilerplateJWT.Tests.Tutorial
                 {
                     new()
                     {
-                        Slug = "intro", Title = "Intro", BodyMarkdown = "", Order = 0,
+                        Slug = "intro", Title = "Intro", BodyMarkdown = "", Order = 0, Language = lang,
                         Status = ContentStatus.Draft, AuthorId = ModderId, CreatedAt = DateTime.UtcNow,
                         ContentBlocks = new List<ContentBlock>
                         {
@@ -304,7 +305,7 @@ namespace BoilerplateJWT.Tests.Tutorial
                     },
                     new()
                     {
-                        Slug = "suite", Title = "Suite", BodyMarkdown = "", Order = 1,
+                        Slug = "suite", Title = "Suite", BodyMarkdown = "", Order = 1, Language = lang,
                         Status = ContentStatus.Draft, AuthorId = ModderId, CreatedAt = DateTime.UtcNow
                     }
                 }
@@ -316,7 +317,7 @@ namespace BoilerplateJWT.Tests.Tutorial
         private async Task<byte[]> ExportZipAsync(string slug)
         {
             int id = (await _db.Modules.AsNoTracking().SingleAsync(m => m.Slug == slug)).Id;
-            ServiceResult<ModuleExportFile> res = await _svc.ExportAsync(ModderId, Roles.Modder, id, false);
+            ServiceResult<ModuleExportFile> res = await _svc.ExportAsync(ModderId, Roles.Moddeur, id, false);
             Assert.True(res.Success, res.Message);
             return res.Data!.Bytes;
         }
@@ -324,7 +325,7 @@ namespace BoilerplateJWT.Tests.Tutorial
         private async Task<ImportReport> ImportAsync(byte[] bytes, string fileName, string mode)
         {
             ServiceResult<ImportReport> res = await _svc.ImportAsync(
-                ModderId, Roles.Modder, new MemoryStream(bytes), fileName, mode);
+                ModderId, Roles.Moddeur, new MemoryStream(bytes), fileName, mode);
             Assert.True(res.Success, res.Message);
             return res.Data!;
         }
@@ -339,6 +340,9 @@ namespace BoilerplateJWT.Tests.Tutorial
 
         private static byte[] BuildJsonArchive(string schemaVersion, string slug, string lang, string blockType = "Markdown")
         {
+            // Archive 1.x : langue au niveau module, leçon SANS langue (propagée à l'import).
+            // Archive 2.0+ : langue portée par la leçon (nouveau modèle PP-T3).
+            bool legacy = schemaVersion == "1.0";
             ModuleExport export = new(
                 schemaVersion,
                 new ExportMetadata(DateTime.UtcNow, null, null),
@@ -349,7 +353,7 @@ namespace BoilerplateJWT.Tests.Tutorial
                         new LessonNode("l", "Leçon", null, "", 0, "Draft", null, null, null, new[]
                         {
                             new BlockNode(blockType, 0, Markdown: "x")
-                        })
+                        }, legacy ? null : lang)
                     })
                 });
 
@@ -413,6 +417,9 @@ namespace BoilerplateJWT.Tests.Tutorial
         private sealed class NoOpImageProcessing : IImageProcessingService
         {
             public Task<ImageDerivativesResult> GenerateDerivativesAsync(string relativeOriginalPath) =>
+                Task.FromResult(new ImageDerivativesResult(relativeOriginalPath, "", 1, 1));
+
+            public Task<ImageDerivativesResult> GenerateDerivativesAsync(string relativeOriginalPath, IReadOnlyCollection<int> targetWidths) =>
                 Task.FromResult(new ImageDerivativesResult(relativeOriginalPath, "", 1, 1));
         }
 

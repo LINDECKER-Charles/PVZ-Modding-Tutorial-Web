@@ -11,13 +11,13 @@ namespace BoilerplateJWT.Tests.Tutorial
     {
         private async Task<int> NewModuleAsync(string title = "Module", string lang = "fr")
         {
-            await Modules.Create(ModderId, Roles.Modder, new CreateModuleRequest(title, null, lang, true));
+            await Modules.Create(ModderId, Roles.Moddeur, new CreateModuleRequest(title, null, lang, true));
             return (await Db.Modules.OrderByDescending(m => m.Id).FirstAsync()).Id;
         }
 
         private async Task<int> NewLessonAsync(int moduleId, string title = "Cours")
         {
-            await Lessons.Create(ModderId, Roles.Modder, moduleId,
+            await Lessons.Create(ModderId, Roles.Moddeur, moduleId,
                 new CreateLessonRequest(Title: title, Summary: null, Publish: true, BodyMarkdown: "corps"));
             return (await Db.Lessons.OrderByDescending(l => l.Id).FirstAsync()).Id;
         }

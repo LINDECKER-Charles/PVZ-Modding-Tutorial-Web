@@ -1,95 +1,168 @@
-<div class="ldt">
+<main class="i18n-diag" [attr.aria-labelledby]="'i18n-diag-title'">
+  <header class="i18n-diag__head">
+    <p class="adm-eyebrow">{{ 'admin.i18nDiag.eyebrow' | translate }}</p>
+    <h1 id="i18n-diag-title" class="i18n-diag__title">{{ 'admin.i18nDiag.title' | translate }}</h1>
+    <p class="i18n-diag__lead">{{ 'admin.i18nDiag.lead' | translate }}</p>
+  </header>
 
-  <!-- Langue d'interface effective -->
-  <div class="ldt-row ldt-row-highlight">
-    <span class="ldt-label">{{ 'admin.devTest.langModule.currentUi' | translate }}</span>
-    <span class="ldt-value">
-      <strong>{{ current() }}</strong>
-      <span class="ldt-native">{{ nativeName(current()) }}</span>
-    </span>
-  </div>
+  <!-- Chaîne de résolution -->
+  <section class="adm-panel">
+    <header class="adm-panel__head">
+      <svg class="adm-ic adm-ic--head" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="10" />
+        <line x1="2" y1="12" x2="22" y2="12" />
+        <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10Z" />
+      </svg>
+      <div>
+        <h2 class="adm-panel__title">{{ 'admin.devTest.langModule.title' | translate }}</h2>
+        <p class="adm-panel__sub">{{ 'admin.devTest.langModule.subtitle' | translate }}</p>
+      </div>
+    </header>
 
-  <!-- Résolution serveur -->
-  <div class="ldt-row">
-    <span class="ldt-label">{{ 'admin.devTest.langModule.serverDetected' | translate }}</span>
-    <span class="ldt-value">
-      @if (serverLoading()) {
-        <span class="ldt-muted">{{ 'common.loading' | translate }}</span>
-      } @else if (serverError()) {
-        <span class="ldt-error">{{ 'admin.devTest.langModule.serverError' | translate }}</span>
-      } @else {
-        <strong>{{ serverDetected() }}</strong>
-        <button type="button" class="ldt-btn-mini" (click)="refreshServer()">
-          {{ 'common.retry' | translate }}
-        </button>
-      }
-    </span>
-  </div>
-  <p class="ldt-hint">{{ 'admin.devTest.langModule.serverHint' | translate }}</p>
+    <div class="adm-panel__body">
+      <div class="diag-grid">
+        <div class="diag-card">
+          <span class="diag-label">{{ 'admin.devTest.langModule.currentUi' | translate }}</span>
+          <div class="diag-value">
+            <span class="diag-flag">{{ current() }}</span>
+            <div>
+              <div class="diag-nm">{{ nativeName(current()) }}</div>
+              <div class="diag-sub">{{ 'admin.devTest.langModule.currentUiSource' | translate }}</div>
+            </div>
+          </div>
+        </div>
 
-  <!-- Navigateur -->
-  <div class="ldt-row">
-    <span class="ldt-label">navigator.languages</span>
-    <span class="ldt-value ldt-mono">{{ navigatorLanguages().join(', ') || '—' }}</span>
-  </div>
-  <div class="ldt-row">
-    <span class="ldt-label">{{ 'admin.devTest.langModule.navigatorMatch' | translate }}</span>
-    <span class="ldt-value"><strong>{{ navigatorMatch() }}</strong></span>
-  </div>
+        <div class="diag-card is-match">
+          <span class="diag-label">{{ 'admin.devTest.langModule.serverDetected' | translate }}</span>
+          <div class="diag-value">
+            @if (serverLoading()) {
+              <span class="diag-muted">{{ 'common.loading' | translate }}</span>
+            } @else if (serverError()) {
+              <span class="diag-flag is-error">!</span>
+              <div>
+                <div class="diag-nm is-error">{{ 'admin.devTest.langModule.serverError' | translate }}</div>
+                <button type="button" class="diag-retry" (click)="refreshServer()">{{ 'common.retry' | translate }}</button>
+              </div>
+            } @else {
+              <span class="diag-flag is-gold">{{ serverDetected() }}</span>
+              <div>
+                <div class="diag-nm">
+                  {{ nativeName(serverDetected() ?? '') }}
+                  <span class="status-pill st-resolved">match</span>
+                </div>
+                <div class="diag-sub mono">GET /api/i18n/detect</div>
+              </div>
+            }
+          </div>
+        </div>
 
-  <!-- Stockage local -->
-  <div class="ldt-row">
-    <span class="ldt-label">localStorage.lang</span>
-    <span class="ldt-value ldt-mono">{{ storedLang() ?? '—' }}</span>
-  </div>
-  <div class="ldt-row">
-    <span class="ldt-label">{{ 'admin.devTest.langModule.explicitChoice' | translate }}</span>
-    <span class="ldt-value">{{ (explicitChoice() ? 'admin.devTest.langModule.yes' : 'admin.devTest.langModule.no') | translate }}</span>
-  </div>
+        <div class="diag-card">
+          <span class="diag-label">{{ 'admin.devTest.langModule.navigatorMatch' | translate }}</span>
+          <div class="diag-value">
+            <span class="diag-flag is-info">{{ navigatorMatch() }}</span>
+            <div>
+              <div class="diag-nm">{{ nativeName(navigatorMatch()) }}</div>
+              <div class="diag-sub">{{ 'admin.devTest.langModule.navigatorMatchSource' | translate }}</div>
+            </div>
+          </div>
+        </div>
 
-  <!-- Simulateur navigator.languages -->
-  <div class="ldt-sim">
-    <label class="ldt-sim-label" for="ldt-sim-input">
-      {{ 'admin.devTest.langModule.simulatorLabel' | translate }}
-    </label>
-    <input
-      id="ldt-sim-input"
-      type="text"
-      class="ldt-input"
-      [value]="customInput()"
-      (input)="onCustomInput($event)"
-      spellcheck="false"
-      autocomplete="off"
-    />
-    <p class="ldt-sim-result">
-      {{ 'admin.devTest.langModule.simulatorResult' | translate }}
-      <strong>{{ customResult() }}</strong>
-    </p>
-    <p class="ldt-hint">{{ 'admin.devTest.langModule.simulatorHint' | translate }}</p>
-  </div>
+        <div class="diag-card">
+          <span class="diag-label">{{ 'admin.devTest.langModule.explicitChoice' | translate }}</span>
+          <div class="diag-value">
+            <span class="diag-flag is-wood">{{ storedLang() ?? '—' }}</span>
+            <div>
+              <div class="diag-nm">{{ (explicitChoice() ? 'admin.devTest.langModule.yes' : 'admin.devTest.langModule.no') | translate }}</div>
+              <div class="diag-sub mono">localStorage.lang</div>
+            </div>
+          </div>
+        </div>
+      </div>
 
-  <!-- Bascule rapide -->
-  <div class="ldt-switch">
-    <p class="ldt-sim-label">{{ 'admin.devTest.langModule.switchLabel' | translate }}</p>
-    <div class="ldt-switch-grid">
-      @for (code of supported; track code) {
-        <button
-          type="button"
-          class="ldt-lang-btn"
-          [class.is-active]="current() === code"
-          (click)="switchTo(code)"
-        >
-          <span class="ldt-lang-code">{{ code }}</span>
-          <span class="ldt-lang-native">{{ nativeName(code) }}</span>
-        </button>
-      }
+      <div class="diag-chain-box">
+        <span class="diag-label">navigator.languages</span>
+        <div class="diag-chain">
+          @for (l of navigatorLanguages(); track $index) {
+            @if ($index > 0) {
+              <span class="diag-arr" aria-hidden="true">›</span>
+            }
+            <span class="diag-tok" [class.is-hit]="l.toLowerCase().split('-')[0] === navigatorMatch()">{{ l }}</span>
+          }
+          @if (!navigatorLanguages().length) {
+            <span class="diag-muted">—</span>
+          }
+        </div>
+        <p class="diag-hint">{{ 'admin.devTest.langModule.serverHint' | translate }}</p>
+      </div>
     </div>
-  </div>
+  </section>
 
-  <!-- Langues exposées par l'API -->
-  <div class="ldt-row">
-    <span class="ldt-label">{{ 'admin.devTest.langModule.apiLanguages' | translate }}</span>
-    <span class="ldt-value ldt-mono">{{ apiLanguages().length }} — {{ apiLanguages().length ? '/api/i18n/languages' : '—' }}</span>
-  </div>
+  <div class="adm-grid-2">
+    <!-- Simulateur navigator.languages -->
+    <section class="adm-panel">
+      <header class="adm-panel__head">
+        <svg class="adm-ic adm-ic--head" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+          stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M9 2h6v2l-4 6v4l-2 4H7l2-4v-4L5 4V2Z" />
+          <line x1="6" y1="2" x2="18" y2="2" />
+        </svg>
+        <div>
+          <h2 class="adm-panel__title">{{ 'admin.devTest.langModule.simulatorTitle' | translate }}</h2>
+          <p class="adm-panel__sub">{{ 'admin.devTest.langModule.simulatorSub' | translate }}</p>
+        </div>
+      </header>
+      <div class="adm-panel__body">
+        <label class="adm-field__label" for="ldt-sim-input">{{ 'admin.devTest.langModule.simulatorLabel' | translate }}</label>
+        <input
+          id="ldt-sim-input"
+          type="text"
+          class="adm-input diag-sim-input"
+          [value]="customInput()"
+          (input)="onCustomInput($event)"
+          spellcheck="false"
+          autocomplete="off"
+        />
+        <div class="diag-sim-result">
+          <span class="diag-label">{{ 'admin.devTest.langModule.simulatorResult' | translate }}</span>
+          <span class="diag-flag is-leaf">{{ customResult() }}</span>
+        </div>
+        <p class="diag-hint">{{ 'admin.devTest.langModule.simulatorHint' | translate }}</p>
+      </div>
+    </section>
 
-</div>
+    <!-- Langues de l'API -->
+    <section class="adm-panel">
+      <header class="adm-panel__head">
+        <svg class="adm-ic adm-ic--head" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+          stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="m5 8 6 6" />
+          <path d="m4 14 6-6 2-3" />
+          <path d="M2 5h12" />
+          <path d="M7 2h1" />
+          <path d="m22 22-5-10-5 10" />
+          <path d="M14 18h6" />
+        </svg>
+        <div>
+          <h2 class="adm-panel__title">{{ 'admin.devTest.langModule.apiLanguages' | translate }}</h2>
+          <p class="adm-panel__sub mono">{{ apiLanguages().length }} — /api/i18n/languages</p>
+        </div>
+      </header>
+      <div class="adm-panel__body">
+        <div class="adm-pill-row">
+          @for (code of supported; track code) {
+            <button
+              type="button"
+              class="diag-lang-btn"
+              [class.is-active]="current() === code"
+              (click)="switchTo(code)"
+            >
+              <span class="diag-lang-code mono">{{ code }}</span>
+              {{ nativeName(code) }}
+            </button>
+          }
+        </div>
+      </div>
+    </section>
+  </div>
+</main>

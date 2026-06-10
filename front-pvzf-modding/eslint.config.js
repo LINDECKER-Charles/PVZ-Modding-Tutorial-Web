@@ -1,0 +1,65 @@
+// @ts-check
+const eslint = require('@eslint/js');
+const tseslint = require('typescript-eslint');
+const angular = require('angular-eslint');
+
+/**
+ * ESLint 9 flat config for Angular 20.
+ *
+ * - TypeScript: eslint:recommended + typescript-eslint:recommended +
+ *   angular-eslint:recommended. We rely on angular-eslint v20 `projectService`
+ *   for the type-aware bits it needs without forcing a heavy type-checked
+ *   ruleset that would produce noisy false positives.
+ * - Templates: angular-eslint template:recommended + template:accessibility
+ *   (a11y is a first-class requirement for this project).
+ *
+ * Run via the npm script `lint:eslint`, which lints the src TS and HTML globs.
+ */
+module.exports = tseslint.config(
+  {
+    ignores: [
+      'dist/**',
+      'coverage/**',
+      'node_modules/**',
+      '.angular/**',
+      'playwright-report/**',
+      'e2e/**',
+      'out-tsc/**',
+    ],
+  },
+  {
+    files: ['**/*.ts'],
+    languageOptions: {
+      parserOptions: {
+        // angular-eslint v20: lets typescript-eslint resolve the program
+        // from tsconfig automatically, no explicit `project` array to maintain.
+        projectService: true,
+        tsconfigRootDir: __dirname,
+      },
+    },
+    extends: [
+      eslint.configs.recommended,
+      ...tseslint.configs.recommended,
+      ...angular.configs.tsRecommended,
+    ],
+    processor: angular.processInlineTemplates,
+    rules: {
+      '@angular-eslint/directive-selector': [
+        'error',
+        { type: 'attribute', prefix: 'app', style: 'camelCase' },
+      ],
+      '@angular-eslint/component-selector': [
+        'error',
+        { type: 'element', prefix: 'app', style: 'kebab-case' },
+      ],
+    },
+  },
+  {
+    files: ['**/*.html'],
+    extends: [
+      ...angular.configs.templateRecommended,
+      ...angular.configs.templateAccessibility,
+    ],
+    rules: {},
+  }
+);

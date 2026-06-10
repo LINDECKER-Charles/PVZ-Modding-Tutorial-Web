@@ -307,6 +307,85 @@
     flex-wrap: wrap;
   }
 
+  /* ---- Vote up/down par commentaire (PP-F2) ---- */
+  .comment-vote {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.2rem;
+    flex-shrink: 0;
+    padding: 0.15rem 0.3rem;
+    border: 2px solid var(--wood-tan);
+    border-radius: var(--radius-md);
+    background: var(--cream);
+  }
+
+  .comment-vote .vote-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 28px;
+    padding: 0;
+    border: 2px solid transparent;
+    border-radius: var(--radius-sm);
+    background: transparent;
+    color: var(--leaf-deep);
+    cursor: pointer;
+    transition:
+      background-color var(--duration-base) var(--ease-out),
+      color var(--duration-base) var(--ease-out),
+      border-color var(--duration-base) var(--ease-out),
+      transform var(--duration-base) var(--ease-bounce);
+  }
+
+  .comment-vote .vote-btn:hover:not(:disabled) {
+    color: var(--wood-dark);
+    background: var(--sun-glow);
+    transform: translateY(-1px);
+  }
+
+  .comment-vote .vote-btn:focus-visible {
+    outline: 3px solid var(--sun-deep);
+    outline-offset: 2px;
+  }
+
+  .comment-vote .vote-btn:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+
+  .comment-vote .vote-up.is-active {
+    color: var(--wood-dark);
+    background: var(--sun);
+    border-color: var(--sun-deep);
+  }
+
+  .comment-vote .vote-down.is-active {
+    color: var(--ink-inverse);
+    background: var(--danger);
+    border-color: var(--danger-deep);
+  }
+
+  .comment-vote .vote-btn.is-active svg {
+    fill: currentColor;
+  }
+
+  .comment-vote .vote-score {
+    min-width: 2ch;
+    font-family: var(--font-display);
+    font-size: 1rem;
+    font-weight: 400;
+    color: var(--wood-dark);
+    font-variant-numeric: tabular-nums;
+    text-align: center;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .comment-vote .vote-btn {
+      transition: none;
+    }
+  }
+
   /* ---- Forms ---- */
   .comment-form {
     display: flex;

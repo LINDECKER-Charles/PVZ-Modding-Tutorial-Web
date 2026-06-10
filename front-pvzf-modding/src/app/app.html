@@ -1,4 +1,10 @@
-<div id="base" class="app-container flex flex-col min-h-screen overflow-x-hidden" [ngClass]="theme.themeModeSignal()">
+<!--
+  overflow-x-clip (et non -hidden) : garde anti-débordement horizontal qui
+  NE crée PAS de conteneur de scroll. `overflow-x: hidden` force overflow-y
+  à `auto` et piège tout `position: sticky` descendant (palette éditeur,
+  barres). `clip` clippe l'axe X sans coercer l'axe Y -> sticky OK.
+-->
+<div id="base" class="app-container flex flex-col min-h-screen overflow-x-clip" [ngClass]="theme.themeModeSignal()">
   <header class="app-header sticky top-0 z-50">
     <app-nav-bar></app-nav-bar>
   </header>

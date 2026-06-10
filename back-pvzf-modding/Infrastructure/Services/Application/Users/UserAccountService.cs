@@ -164,18 +164,24 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Users
             return UpdateLanguageResult.Updated(code);
         }
 
-        public async Task<PublicProfileResponse?> GetPublicProfileAsync(string slug, CancellationToken ct = default)
+        public async Task<PublicProfileResult> GetPublicProfileAsync(string slug, CancellationToken ct = default)
         {
             string normalized = (slug ?? string.Empty).Trim().ToLowerInvariant();
             if (string.IsNullOrEmpty(normalized))
-                return null;
+                return PublicProfileResult.NotFound();
 
             User? user = await _context.Users
                 .AsNoTracking()
-                .FirstOrDefaultAsync(u => u.Slug == normalized && u.IsPublic, ct);
+                .FirstOrDefaultAsync(u => u.Slug == normalized, ct);
 
+            // Tri-état : on distingue slug inexistant (404) du compte privé (403). Pour un
+            // profil privé on ne charge AUCUNE donnée sensible (ni username, ni avatar, ni
+            // réputation) : seul l'état « privé » fuit, ce qui est le comportement demandé.
             if (user == null)
-                return null;
+                return PublicProfileResult.NotFound();
+
+            if (!user.IsPublic)
+                return PublicProfileResult.Private();
 
             // Réputation = réactions reçues sur les topics et commentaires de l'utilisateur.
             // Deux comptes paramétrés (pas de N+1), agrégés côté base.
@@ -184,14 +190,14 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Users
             int commentReactions = await _context.Reactions
                 .CountAsync(r => r.Comment != null && r.Comment.AuthorId == user.Id, ct);
 
-            return new PublicProfileResponse(
+            return PublicProfileResult.Found(new PublicProfileResponse(
                 user.Slug,
                 user.Username,
                 user.PdpPath,
                 user.CreatedAt,
                 user.SupporterSince,
                 topicReactions + commentReactions,
-                Roles.PublicRole(user.Role));
+                Roles.PublicRole(user.Role)));
         }
 
         public async Task<User?> GetPublicUserAsync(string slug, CancellationToken ct = default)

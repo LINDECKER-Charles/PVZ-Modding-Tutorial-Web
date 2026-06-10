@@ -5,10 +5,8 @@ import {
   OnDestroy,
   OnInit,
   computed,
-  effect,
   inject,
   signal,
-  untracked,
 } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import { RouterLink } from '@angular/router';
@@ -24,6 +22,7 @@ import { TopicService } from '../../../services/request/forum/topic.service';
 import { ForumCategoryService } from '../../../services/request/forum/forum-category.service';
 import { AuthService } from '../../../services/request/auth.service';
 import { LanguageService } from '../../../services/core/language';
+import { FilterPrefsService } from '../../../services/core/filter-prefs.service';
 import { ToastService } from '../../../services/toaster/toast.service';
 import {
   CategoryDto,
@@ -38,10 +37,31 @@ import { LocLinkPipe } from '../../../pipes/loc-link.pipe';
 type TypeFilter = TopicType | undefined;
 /** Valeur du filtre langue : un code BCP-47, ou 'all' pour « toutes les langues ». */
 type LanguageFilter = string;
+/**
+ * Onglet actif de la liste forum, modélisé explicitement (PP-F1) plutôt qu'un
+ * booléen ambigu : `'questions'` (publiées) vs `'drafts'` (brouillons de l'appelant).
+ */
+type ForumTab = 'questions' | 'drafts';
 
 interface SortOption {
   value: TopicSort;
   labelKey: string;
+}
+
+/**
+ * Préférences persistées du forum (`pvzf.filters.forum`).
+ * Forme volontairement plate et extensible : PP-F1 ajoutera `status`
+ * ('questions' | 'drafts') sans refonte du service de prefs.
+ */
+interface ForumFilterPrefs {
+  /** Langue de filtrage du contenu : code BCP-47 ou ALL_LANGUAGES. */
+  lang: LanguageFilter;
+  /** Tri courant (segments/menu « plus »). */
+  sort: TopicSort;
+  /** Taille de page. */
+  perPage: number;
+  /** Onglet actif (PP-F1) : questions publiées vs brouillons de l'appelant. */
+  status: ForumTab;
 }
 
 @Component({
@@ -68,13 +88,15 @@ export class TopicListComponent implements OnInit, OnDestroy {
   private readonly categoryService = inject(ForumCategoryService);
   private readonly auth = inject(AuthService);
   private readonly language = inject(LanguageService);
+  private readonly filterPrefs = inject(FilterPrefsService);
   private readonly toaster = inject(ToastService);
   private readonly cdr = inject(ChangeDetectorRef);
 
   private static readonly SEARCH_DEBOUNCE_MS = 300;
   /** Délai avant d'afficher le skeleton : sous ce seuil, le chargement reste invisible. */
   private static readonly SKELETON_DELAY_MS = 180;
-  private static readonly LANG_FILTER_KEY = 'topic-lang-filter';
+  /** Scope de persistance des filtres (`pvzf.filters.forum`). */
+  private static readonly PREFS_SCOPE = 'forum';
   /** Sentinelle « toutes langues » du sélecteur de langue de contenu. */
   public static readonly ALL_LANGUAGES = 'all';
 
@@ -120,8 +142,15 @@ export class TopicListComponent implements OnInit, OnDestroy {
   public readonly sort = signal<TopicSort>('Recent');
   public readonly limit = signal<number>(20);
   public readonly offset = signal<number>(0);
-  /** Bascule « Mes brouillons » : n'affiche que les brouillons de l'utilisateur courant. */
-  public readonly myDraftsOnly = signal<boolean>(false);
+  /**
+   * Onglet actif (PP-F1) : `'questions'` (publiées) ou `'drafts'` (brouillons de
+   * l'appelant). État explicite et exclusif — jamais de fusion des deux jeux de
+   * données : changer d'onglet réinitialise la pagination et relance une requête
+   * dédiée avec les bons paramètres serveur.
+   */
+  public readonly activeTab = signal<ForumTab>('questions');
+  /** Vue brouillons active ET utilisateur connecté (l'onglet est masqué sinon). */
+  public readonly isDraftsTab = computed(() => this.activeTab() === 'drafts' && this.isLogged());
   /** Nombre de brouillons de l'utilisateur (badge de l'onglet), -1 tant qu'inconnu. */
   public readonly draftsCount = signal<number>(-1);
   /** Filtre par langue du contenu : code BCP-47 ou ALL_LANGUAGES. */
@@ -184,33 +213,31 @@ export class TopicListComponent implements OnInit, OnDestroy {
 
   private searchDebounce: ReturnType<typeof setTimeout> | null = null;
   private skeletonTimer: ReturnType<typeof setTimeout> | null = null;
-  /** Suivi de la langue d'UI pour ne réagir qu'aux vrais changements (pas au run initial). */
-  private trackedLanguage: string | null = null;
-
-  constructor() {
-    // Changer la langue d'UI (nav bar) aligne le filtre de contenu, sauf si l'utilisateur
-    // a explicitement choisi « toutes langues » (échappatoire volontaire à préserver).
-    effect(() => {
-      const lang = this.language.current();
-      untracked(() => {
-        if (this.trackedLanguage === null) {
-          this.trackedLanguage = lang; // run initial : ngOnInit gère déjà le filtre de départ
-          return;
-        }
-        if (this.trackedLanguage === lang) return;
-        this.trackedLanguage = lang;
-
-        const filter = this.languageFilter();
-        if (filter === TopicListComponent.ALL_LANGUAGES || filter === lang) return;
-
-        void this.changeLanguageFilter(lang);
-      });
-    });
-  }
 
   async ngOnInit(): Promise<void> {
-    this.languageFilter.set(this.initialLanguageFilter());
+    this.restorePrefs();
     await Promise.all([this.loadCategories(), this.loadTopics(), this.refreshDraftsCount()]);
+  }
+
+  /**
+   * Restaure langue de filtrage / tri / pagination depuis `pvzf.filters.forum`.
+   * Défaut de la langue de filtrage = langue détectée à la 1re visite (figée),
+   * désormais découplée de la langue d'interface : changer l'UI n'altère plus
+   * ce filtre.
+   */
+  private restorePrefs(): void {
+    const prefs = this.filterPrefs.get<ForumFilterPrefs>(TopicListComponent.PREFS_SCOPE, {
+      lang: this.language.detectedLang() || TopicListComponent.ALL_LANGUAGES,
+      sort: 'Recent',
+      perPage: 20,
+      status: 'questions',
+    });
+    this.languageFilter.set(prefs.lang);
+    this.sort.set(prefs.sort);
+    this.limit.set(prefs.perPage);
+    // Onglet brouillons restauré uniquement pour un utilisateur connecté : une pref
+    // 'drafts' persistée retombe sur 'questions' tant qu'on n'est pas authentifié.
+    this.activeTab.set(prefs.status === 'drafts' && this.isLogged() ? 'drafts' : 'questions');
   }
 
   /**
@@ -244,24 +271,6 @@ export class TopicListComponent implements OnInit, OnDestroy {
     };
   }
 
-  /**
-   * Filtre langue initial : dernier choix persisté, sinon langue de l'utilisateur
-   * (pré-réglage demandé par la spec §6.5). Fallback : « toutes langues ».
-   */
-  private initialLanguageFilter(): LanguageFilter {
-    const stored = this.readStoredLanguageFilter();
-    if (stored) return stored;
-    return this.language.current() || TopicListComponent.ALL_LANGUAGES;
-  }
-
-  private readStoredLanguageFilter(): LanguageFilter | null {
-    try {
-      return localStorage.getItem(TopicListComponent.LANG_FILTER_KEY);
-    } catch {
-      return null;
-    }
-  }
-
   ngOnDestroy(): void {
     this.clearSearchDebounce();
     this.clearSkeletonTimer();
@@ -286,7 +295,11 @@ export class TopicListComponent implements OnInit, OnDestroy {
     // une réponse rapide ne fera pas clignoter les surfaces claires.
     this.scheduleSkeleton();
 
-    const mine = this.myDraftsOnly() && this.isLogged();
+    // Exclusivité stricte : la vue brouillons impose mine=true + status=draft
+    // (le back ne renvoie alors QUE les brouillons de l'appelant) ; toute autre
+    // vue laisse mine/status indéfinis et le serveur force Published. Aucune
+    // fusion en mémoire — un seul jeu de données par onglet.
+    const mine = this.isDraftsTab();
     const query: TopicQuery = {
       limit: this.limit(),
       offset: this.offset(),
@@ -344,12 +357,30 @@ export class TopicListComponent implements OnInit, OnDestroy {
 
   // --- Filtres (tout changement remet offset=0 et recharge) ---
 
-  /** Revient à la liste des questions (quitte la vue « Mes brouillons » si active). */
-  public async showQuestions(): Promise<void> {
-    if (!this.myDraftsOnly()) return;
-    this.myDraftsOnly.set(false);
+  /**
+   * Sélectionne un onglet (PP-F1). No-op si déjà actif. Le passage à `drafts`
+   * exige d'être connecté (l'onglet est masqué sinon). Réinitialise la pagination,
+   * persiste le choix et relance une requête dédiée — jamais de fusion des deux
+   * jeux de données.
+   */
+  public async selectTab(tab: ForumTab): Promise<void> {
+    if (tab === this.activeTab()) return;
+    if (tab === 'drafts' && !this.isLogged()) return;
+    this.activeTab.set(tab);
+    this.filterPrefs.patch<ForumFilterPrefs>(TopicListComponent.PREFS_SCOPE, { status: tab });
     await this.reloadFromStart();
-    await this.refreshDraftsCount();
+    // En quittant la vue brouillons, le total ne porte plus le compteur : on rafraîchit.
+    if (tab === 'questions') await this.refreshDraftsCount();
+  }
+
+  /** Revient à l'onglet des questions publiées. */
+  public showQuestions(): Promise<void> {
+    return this.selectTab('questions');
+  }
+
+  /** Bascule vers l'onglet « Mes brouillons » (utilisateur connecté requis). */
+  public showDrafts(): Promise<void> {
+    return this.selectTab('drafts');
   }
 
   public onCategoryChange(event: Event): void {
@@ -361,6 +392,7 @@ export class TopicListComponent implements OnInit, OnDestroy {
   public async setSort(value: TopicSort): Promise<void> {
     if (this.sort() === value) return;
     this.sort.set(value);
+    this.filterPrefs.patch<ForumFilterPrefs>(TopicListComponent.PREFS_SCOPE, { sort: value });
     await this.reloadFromStart();
   }
 
@@ -376,17 +408,9 @@ export class TopicListComponent implements OnInit, OnDestroy {
    */
   private async changeLanguageFilter(value: string): Promise<void> {
     this.languageFilter.set(value);
-    this.persistLanguageFilter(value);
+    this.filterPrefs.patch<ForumFilterPrefs>(TopicListComponent.PREFS_SCOPE, { lang: value });
     await this.reloadFromStart();
-    if (!this.myDraftsOnly()) await this.refreshDraftsCount();
-  }
-
-  private persistLanguageFilter(value: string): void {
-    try {
-      localStorage.setItem(TopicListComponent.LANG_FILTER_KEY, value);
-    } catch {
-      /* stockage indisponible : on ignore */
-    }
+    if (!this.isDraftsTab()) await this.refreshDraftsCount();
   }
 
   public onSearchInput(event: Event): void {
@@ -414,15 +438,6 @@ export class TopicListComponent implements OnInit, OnDestroy {
     if (this.hideResolved() === checked) return;
     this.hideResolved.set(checked);
     await this.reloadFromStart();
-  }
-
-  public async toggleMyDrafts(): Promise<void> {
-    if (!this.isLogged()) return;
-    const next = !this.myDraftsOnly();
-    this.myDraftsOnly.set(next);
-    await this.reloadFromStart();
-    // En quittant la vue brouillons, le total ne porte plus le compteur : on rafraîchit.
-    if (!next) await this.refreshDraftsCount();
   }
 
   // --- Pagination ---

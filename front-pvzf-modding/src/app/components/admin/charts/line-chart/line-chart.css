@@ -1,0 +1,44 @@
+@import "../chart-tones.css";
+
+:host {
+  display: block;
+  width: 100%;
+}
+
+.line-chart {
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.grid line {
+  stroke: var(--border);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+
+.area {
+  fill: var(--chart-fill);
+  stroke: none;
+}
+
+.line {
+  fill: none;
+  stroke: var(--chart-stroke);
+  stroke-width: 2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.dot {
+  fill: var(--surface-card);
+  stroke: var(--chart-stroke);
+  stroke-width: 1.5;
+  vector-effect: non-scaling-stroke;
+  transition: r var(--duration-fast) var(--ease-out);
+}
+
+.dot:hover {
+  r: 4;
+}

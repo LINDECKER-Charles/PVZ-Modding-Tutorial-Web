@@ -19,7 +19,7 @@ namespace BoilerplateJWT.Tests.Tutorial
 
         private async Task<int> NewModuleAsync(string title = "Module", string lang = "fr", bool publish = true)
         {
-            await Modules.Create(ModderId, Roles.Modder, new CreateModuleRequest(title, null, lang, publish));
+            await Modules.Create(ModderId, Roles.Moddeur, new CreateModuleRequest(title, null, lang, publish));
             return (await Db.Modules.OrderByDescending(m => m.Id).FirstAsync()).Id;
         }
 
@@ -35,9 +35,9 @@ namespace BoilerplateJWT.Tests.Tutorial
             ContentBlockInput input = new(0, 0, ContentBlockType.Image,
                 Images: new[] { new MediaImage(AllowedUploadUrl, "légende", "alt") });
 
-            string slug = (await Lessons.Create(ModderId, Roles.Modder, moduleId, LessonWithBlocks(input))).Data!;
+            string slug = (await Lessons.Create(ModderId, Roles.Moddeur, moduleId, LessonWithBlocks(input))).Data!;
 
-            LessonDetail? detail = await Lessons.GetBySlug(slug, Roles.Modder, includeDrafts: true);
+            LessonDetail? detail = await Lessons.GetBySlug(slug, Roles.Moddeur, includeDrafts: true);
             ContentBlockDto block = Assert.Single(detail!.ContentBlocks);
             Assert.Equal(ContentBlockType.Image, block.Type);
             MediaImage image = Assert.Single(block.Images!);
@@ -52,7 +52,7 @@ namespace BoilerplateJWT.Tests.Tutorial
             ContentBlockInput input = new(0, 0, ContentBlockType.Image,
                 Images: new[] { new MediaImage("https://evil.example.com/x.png", null, "alt") });
 
-            ServiceResult<string> res = await Lessons.Create(ModderId, Roles.Modder, moduleId, LessonWithBlocks(input));
+            ServiceResult<string> res = await Lessons.Create(ModderId, Roles.Moddeur, moduleId, LessonWithBlocks(input));
             Assert.False(res.Success);
         }
 
@@ -63,7 +63,7 @@ namespace BoilerplateJWT.Tests.Tutorial
             ContentBlockInput input = new(0, 0, ContentBlockType.Image,
                 Images: new[] { new MediaImage("http://i.imgur.com/x.png", null, "alt") });
 
-            Assert.False((await Lessons.Create(ModderId, Roles.Modder, moduleId, LessonWithBlocks(input))).Success);
+            Assert.False((await Lessons.Create(ModderId, Roles.Moddeur, moduleId, LessonWithBlocks(input))).Success);
         }
 
         [Fact]
@@ -74,7 +74,7 @@ namespace BoilerplateJWT.Tests.Tutorial
             ContentBlockInput input = new(0, 0, ContentBlockType.Image,
                 Images: new[] { new MediaImage(AllowedHostUrl, "ma légende", "   ") });
 
-            Assert.False((await Lessons.Create(ModderId, Roles.Modder, moduleId, LessonWithBlocks(input))).Success);
+            Assert.False((await Lessons.Create(ModderId, Roles.Moddeur, moduleId, LessonWithBlocks(input))).Success);
         }
 
         [Fact]
@@ -84,7 +84,7 @@ namespace BoilerplateJWT.Tests.Tutorial
             ContentBlockInput input = new(0, 0, ContentBlockType.Image,
                 Images: new[] { new MediaImage(AllowedHostUrl, "ma légende", null) });
 
-            Assert.False((await Lessons.Create(ModderId, Roles.Modder, moduleId, LessonWithBlocks(input))).Success);
+            Assert.False((await Lessons.Create(ModderId, Roles.Moddeur, moduleId, LessonWithBlocks(input))).Success);
         }
 
         [Fact]
@@ -98,7 +98,7 @@ namespace BoilerplateJWT.Tests.Tutorial
                     new MediaImage(AllowedHostUrl, null, "b")
                 });
 
-            Assert.False((await Lessons.Create(ModderId, Roles.Modder, moduleId, LessonWithBlocks(input))).Success);
+            Assert.False((await Lessons.Create(ModderId, Roles.Moddeur, moduleId, LessonWithBlocks(input))).Success);
         }
 
         [Fact]
@@ -109,7 +109,7 @@ namespace BoilerplateJWT.Tests.Tutorial
                 .Select(_ => new MediaImage(AllowedHostUrl, null, "alt")).ToArray();
             ContentBlockInput input = new(0, 0, ContentBlockType.Gallery, Images: images);
 
-            Assert.False((await Lessons.Create(ModderId, Roles.Modder, moduleId, LessonWithBlocks(input))).Success);
+            Assert.False((await Lessons.Create(ModderId, Roles.Moddeur, moduleId, LessonWithBlocks(input))).Success);
         }
 
         [Fact]
@@ -119,8 +119,8 @@ namespace BoilerplateJWT.Tests.Tutorial
             ContentBlockInput input = new(0, 0, ContentBlockType.Compare,
                 Compare: new CompareMedia(AllowedUploadUrl, AllowedHostUrl, "Avant", "Après", "alt avant", "alt après"));
 
-            string slug = (await Lessons.Create(ModderId, Roles.Modder, moduleId, LessonWithBlocks(input))).Data!;
-            LessonDetail? detail = await Lessons.GetBySlug(slug, Roles.Modder, true);
+            string slug = (await Lessons.Create(ModderId, Roles.Moddeur, moduleId, LessonWithBlocks(input))).Data!;
+            LessonDetail? detail = await Lessons.GetBySlug(slug, Roles.Moddeur, true);
             ContentBlockDto block = Assert.Single(detail!.ContentBlocks);
             Assert.Equal(AllowedUploadUrl, block.Compare!.BeforeUrl);
             Assert.Equal("Après", block.Compare.AfterLabel);
@@ -135,7 +135,7 @@ namespace BoilerplateJWT.Tests.Tutorial
             ContentBlockInput input = new(0, 0, ContentBlockType.Compare,
                 Compare: new CompareMedia(AllowedHostUrl, "https://nope.example.com/a.png", BeforeAlt: "a", AfterAlt: "b"));
 
-            Assert.False((await Lessons.Create(ModderId, Roles.Modder, moduleId, LessonWithBlocks(input))).Success);
+            Assert.False((await Lessons.Create(ModderId, Roles.Moddeur, moduleId, LessonWithBlocks(input))).Success);
         }
 
         [Fact]
@@ -146,7 +146,7 @@ namespace BoilerplateJWT.Tests.Tutorial
             ContentBlockInput input = new(0, 0, ContentBlockType.Compare,
                 Compare: new CompareMedia(AllowedUploadUrl, AllowedHostUrl, "Avant", "Après"));
 
-            Assert.False((await Lessons.Create(ModderId, Roles.Modder, moduleId, LessonWithBlocks(input))).Success);
+            Assert.False((await Lessons.Create(ModderId, Roles.Moddeur, moduleId, LessonWithBlocks(input))).Success);
         }
 
         // --- Part 4 : versions ---
@@ -155,13 +155,13 @@ namespace BoilerplateJWT.Tests.Tutorial
         public async Task Update_SnapshotsCurrentStateAsVersion()
         {
             int moduleId = await NewModuleAsync();
-            string slug = (await Lessons.Create(ModderId, Roles.Modder, moduleId,
+            string slug = (await Lessons.Create(ModderId, Roles.Moddeur, moduleId,
                 new CreateLessonRequest(Title: "Titre A", Summary: null, Publish: true, BodyMarkdown: "corps A"))).Data!;
             int id = (await Db.Lessons.SingleAsync()).Id;
 
             Assert.Equal(0, await Db.LessonVersions.CountAsync()); // pas de snapshot à la création
 
-            await Lessons.Update(ModderId, Roles.Modder, id, new UpdateLessonRequest("Titre B", null, "corps B", null));
+            await Lessons.Update(ModderId, Roles.Moddeur, id, new UpdateLessonRequest("Titre B", null, "corps B", null));
 
             LessonVersion version = await Db.LessonVersions.SingleAsync();
             Assert.Equal(1, version.VersionNumber);
@@ -172,7 +172,7 @@ namespace BoilerplateJWT.Tests.Tutorial
         public async Task GetVersions_RequiresModder()
         {
             int moduleId = await NewModuleAsync();
-            string slug = (await Lessons.Create(ModderId, Roles.Modder, moduleId,
+            string slug = (await Lessons.Create(ModderId, Roles.Moddeur, moduleId,
                 new CreateLessonRequest(Title: "Cours", Summary: null, Publish: true, BodyMarkdown: "corps"))).Data!;
             int id = (await Db.Lessons.SingleAsync()).Id;
 
@@ -183,16 +183,16 @@ namespace BoilerplateJWT.Tests.Tutorial
         public async Task RestoreVersion_ReappliesSnapshot_AndSnapshotsCurrent()
         {
             int moduleId = await NewModuleAsync();
-            await Lessons.Create(ModderId, Roles.Modder, moduleId,
+            await Lessons.Create(ModderId, Roles.Moddeur, moduleId,
                 new CreateLessonRequest(Title: "Version un", Summary: null, Publish: true, BodyMarkdown: "corps un"));
             int id = (await Db.Lessons.SingleAsync()).Id;
 
             // Update -> snapshot v1 (= "Version un"), état courant devient "Version deux".
-            await Lessons.Update(ModderId, Roles.Modder, id, new UpdateLessonRequest("Version deux", null, "corps deux", null));
+            await Lessons.Update(ModderId, Roles.Moddeur, id, new UpdateLessonRequest("Version deux", null, "corps deux", null));
             Assert.Equal("Version deux", (await Db.Lessons.SingleAsync()).Title);
 
             // Restore v1 : snapshot v2 puis réapplication de "Version un".
-            ServiceResult restore = await Lessons.RestoreVersion(ModderId, Roles.Modder, id, 1);
+            ServiceResult restore = await Lessons.RestoreVersion(ModderId, Roles.Moddeur, id, 1);
             Assert.True(restore.Success);
             Assert.Equal("Version un", (await Db.Lessons.SingleAsync()).Title);
             Assert.Equal(2, await Db.LessonVersions.CountAsync());
@@ -204,13 +204,13 @@ namespace BoilerplateJWT.Tests.Tutorial
             int moduleId = await NewModuleAsync();
             ContentBlockInput img = new(0, 0, ContentBlockType.Image,
                 Images: new[] { new MediaImage(AllowedUploadUrl, null, "alt") });
-            await Lessons.Create(ModderId, Roles.Modder, moduleId, LessonWithBlocks(img));
+            await Lessons.Create(ModderId, Roles.Moddeur, moduleId, LessonWithBlocks(img));
             int id = (await Db.Lessons.SingleAsync()).Id;
 
-            await Lessons.Update(ModderId, Roles.Modder, id,
+            await Lessons.Update(ModderId, Roles.Moddeur, id,
                 new UpdateLessonRequest(null, null, "remplacé", null));
 
-            ServiceResult<LessonVersionDetail> res = await Lessons.GetVersion(Roles.Modder, id, 1);
+            ServiceResult<LessonVersionDetail> res = await Lessons.GetVersion(Roles.Moddeur, id, 1);
             Assert.True(res.Success);
             ContentBlockDto block = Assert.Single(res.Data!.Blocks);
             Assert.Equal(ContentBlockType.Image, block.Type);
@@ -224,13 +224,13 @@ namespace BoilerplateJWT.Tests.Tutorial
         {
             int frModule = await NewModuleAsync("Module FR", "fr");
             int enModule = await NewModuleAsync("Module EN", "en");
-            string frSlug = (await Lessons.Create(ModderId, Roles.Modder, frModule,
+            string frSlug = (await Lessons.Create(ModderId, Roles.Moddeur, frModule,
                 new CreateLessonRequest(Title: "Bonjour", Summary: null, Publish: true, BodyMarkdown: "x"))).Data!;
-            string enSlug = (await Lessons.Create(ModderId, Roles.Modder, enModule,
+            string enSlug = (await Lessons.Create(ModderId, Roles.Moddeur, enModule,
                 new CreateLessonRequest(Title: "Hello", Summary: null, Publish: true, BodyMarkdown: "x"))).Data!;
             int frId = (await Db.Lessons.SingleAsync(l => l.Slug == frSlug)).Id;
 
-            ServiceResult res = await Lessons.LinkTranslation(ModderId, Roles.Modder, frId,
+            ServiceResult res = await Lessons.LinkTranslation(ModderId, Roles.Moddeur, frId,
                 new LinkTranslationRequest(enSlug));
             Assert.True(res.Success);
 
@@ -245,13 +245,13 @@ namespace BoilerplateJWT.Tests.Tutorial
         public async Task LinkTranslation_RejectsSameLanguage()
         {
             int moduleId = await NewModuleAsync("Module FR", "fr");
-            string a = (await Lessons.Create(ModderId, Roles.Modder, moduleId,
+            string a = (await Lessons.Create(ModderId, Roles.Moddeur, moduleId,
                 new CreateLessonRequest(Title: "Cours A", Summary: null, Publish: true, BodyMarkdown: "x"))).Data!;
-            string b = (await Lessons.Create(ModderId, Roles.Modder, moduleId,
+            string b = (await Lessons.Create(ModderId, Roles.Moddeur, moduleId,
                 new CreateLessonRequest(Title: "Cours B", Summary: null, Publish: true, BodyMarkdown: "x"))).Data!;
             int aId = (await Db.Lessons.SingleAsync(l => l.Slug == a)).Id;
 
-            Assert.False((await Lessons.LinkTranslation(ModderId, Roles.Modder, aId,
+            Assert.False((await Lessons.LinkTranslation(ModderId, Roles.Moddeur, aId,
                 new LinkTranslationRequest(b))).Success);
         }
 
@@ -259,7 +259,7 @@ namespace BoilerplateJWT.Tests.Tutorial
         public async Task LinkTranslation_NullGroup_YieldsEmptyTranslations()
         {
             int moduleId = await NewModuleAsync();
-            string slug = (await Lessons.Create(ModderId, Roles.Modder, moduleId,
+            string slug = (await Lessons.Create(ModderId, Roles.Moddeur, moduleId,
                 new CreateLessonRequest(Title: "Seul", Summary: null, Publish: true, BodyMarkdown: "x"))).Data!;
 
             LessonDetail? detail = await Lessons.GetBySlug(slug, null, false);

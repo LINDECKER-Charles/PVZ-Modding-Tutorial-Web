@@ -328,6 +328,23 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Forum
                     currentUserId != null && g.Any(r => r.UserId == currentUserId.Value)))
                 .ToList();
 
+            // Score = #ThumbsUp − #ThumbsDown, agrégé sur les réactions déjà
+            // matérialisées pour la page (pas de requête supplémentaire / N+1).
+            int upCount = row.Reactions.Count(r => r.Type == ReactionType.ThumbsUp);
+            int downCount = row.Reactions.Count(r => r.Type == ReactionType.ThumbsDown);
+            int score = upCount - downCount;
+
+            // Vote up/down mutuellement exclusif (cf. ReactionService) → au plus
+            // l'un des deux est posé par l'utilisateur courant.
+            CommentVote myVote = CommentVote.None;
+            if (currentUserId is int uid)
+            {
+                if (row.Reactions.Any(r => r.Type == ReactionType.ThumbsUp && r.UserId == uid))
+                    myVote = CommentVote.Up;
+                else if (row.Reactions.Any(r => r.Type == ReactionType.ThumbsDown && r.UserId == uid))
+                    myVote = CommentVote.Down;
+            }
+
             return new CommentDto(
                 row.Id,
                 row.ParentCommentId,
@@ -339,6 +356,8 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Forum
                 row.CreatedAt,
                 row.UpdatedAt,
                 new List<CommentDto>(),
+                score,
+                myVote,
                 row.IsHidden,
                 row.HiddenReason);
         }

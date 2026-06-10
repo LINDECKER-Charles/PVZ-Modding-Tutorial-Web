@@ -11,22 +11,45 @@ import {TranslateModule, TranslateService} from '@ngx-translate/core';
 import {UserModel} from '../../../../models/user/user.model';
 import {AdminRequest} from '../../../../services/request/admin/admin-request';
 import {RevealDirective} from '../../../../directives/reveal.directive';
-import { LocLinkPipe } from '../../../../pipes/loc-link.pipe';
+import {LocLinkPipe} from '../../../../pipes/loc-link.pipe';
+import {EmptyStateComponent} from '../../../shared/empty-state/empty-state';
+import {PaginationComponent} from '../../../shared/pagination/pagination';
 
 type RoleFilter = 'ALL' | 'USER' | 'ADMIN' | 'SUPER_ADMIN' | 'BANNED';
 type VerificationFilter = 'ALL' | 'VERIFIED' | 'UNVERIFIED';
 
+/**
+ * Champs d'affichage seule renvoyés par l'endpoint liste (`UsersInfo`) mais non
+ * déclarés sur `UserModel` (lecture seule, modèles hors périmètre). Lus de façon
+ * défensive pour rester type-safe sans toucher au modèle partagé.
+ */
+type UserRow = UserModel & {
+  createdAt?: string | null;
+  topicsCount?: number | null;
+  commentsCount?: number | null;
+};
+
 @Component({
   selector: 'app-admin-users',
-  imports: [CommonModule, RouterModule, FormsModule, TranslateModule, RevealDirective,  LocLinkPipe],
+  standalone: true,
+  imports: [
+    CommonModule,
+    RouterModule,
+    FormsModule,
+    TranslateModule,
+    RevealDirective,
+    LocLinkPipe,
+    EmptyStateComponent,
+    PaginationComponent,
+  ],
   templateUrl: './admin-users.html',
   styleUrl: './admin-users.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AdminUsers implements OnInit {
-  public readonly users = signal<UserModel[]>([]);
+  public readonly users = signal<UserRow[]>([]);
 
-  public readonly pageSizeOptions = [10, 20, 50, 100] as const;
+  public readonly pageSizeOptions = [20, 50, 100] as const;
   public readonly pageSize = signal<number>(20);
   public readonly page = signal(1);
   public readonly total = signal(0);
@@ -50,25 +73,6 @@ export class AdminUsers implements OnInit {
     Math.max(1, Math.ceil(this.total() / this.pageSize()))
   );
 
-  public readonly rangeFrom = computed(() =>
-    this.total() === 0 ? 0 : (this.page() - 1) * this.pageSize() + 1
-  );
-
-  public readonly rangeTo = computed(() =>
-    Math.min(this.page() * this.pageSize(), this.total())
-  );
-
-  public readonly pageNumbers = computed<number[]>(() => {
-    const total = this.totalPages();
-    const current = this.page();
-    const span = 2;
-    const start = Math.max(1, current - span);
-    const end = Math.min(total, current + span);
-    const pages: number[] = [];
-    for (let p = start; p <= end; p++) pages.push(p);
-    return pages;
-  });
-
   public ngOnInit(): void {
     if (!isPlatformBrowser(this.platformId)) return;
 
@@ -87,7 +91,8 @@ export class AdminUsers implements OnInit {
     this.reload(1);
   }
 
-  public onPageSizeChange(): void {
+  public onPageSizeChange(size: number): void {
+    this.pageSize.set(size);
     this.reload(1);
   }
 
@@ -97,10 +102,37 @@ export class AdminUsers implements OnInit {
     this.reload(bounded);
   }
 
-  public previous(): void { this.goToPage(this.page() - 1); }
-  public next(): void { this.goToPage(this.page() + 1); }
-  public first(): void { this.goToPage(1); }
-  public last(): void { this.goToPage(this.totalPages()); }
+  // ===== Mapping charte (pills) =====
+
+  /** Classe de pill de rôle de la charte admin (`.role-*`). */
+  public rolePillClass(role: string): string {
+    switch (role) {
+      case 'ADMIN':
+      case 'SUPER_ADMIN':
+        return 'role-admin';
+      case 'MODDEUR':
+      case 'MODERATEUR':
+        return 'role-moddeur';
+      default:
+        return 'role-user';
+    }
+  }
+
+  /** Classe de pill de statut (actif / gelé / banni). */
+  public statusPillClass(role: string): string {
+    if (role === 'BANNED') return 'st-banned';
+    return 'st-active';
+  }
+
+  /** Libellé i18n du statut dérivé du rôle. */
+  public statusLabelKey(role: string): string {
+    return role === 'BANNED' ? 'admin.userDetail.banned' : 'admin.userDetail.active';
+  }
+
+  /** Initiale d'avatar (fallback monogramme). */
+  public initial(u: UserModel): string {
+    return (u.username || u.email || '?').charAt(0).toUpperCase();
+  }
 
   private reload(page: number): void {
     this.loading.set(true);
@@ -120,7 +152,7 @@ export class AdminUsers implements OnInit {
       .pipe(finalize(() => this.loading.set(false)), takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (res) => {
-          this.users.set(res.items);
+          this.users.set(res.items as UserRow[]);
           this.total.set(res.total);
 
           // Si la page demandée est vide (ex. suppression), on recule d'une

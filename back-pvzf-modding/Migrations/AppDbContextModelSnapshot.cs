@@ -804,6 +804,11 @@ namespace backboilerauth.Migrations
                     b.Property<int?>("DiscussionTopicId")
                         .HasColumnType("integer");
 
+                    b.Property<string>("Language")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("character varying(10)");
+
                     b.Property<int>("ModuleId")
                         .HasColumnType("integer");
 
@@ -850,6 +855,8 @@ namespace backboilerauth.Migrations
                     b.HasIndex("TranslationGroupId");
 
                     b.HasIndex("ModuleId", "Status", "Order");
+
+                    b.HasIndex("ModuleId", "Language", "Status", "Order");
 
                     b.ToTable("Lessons");
                 });

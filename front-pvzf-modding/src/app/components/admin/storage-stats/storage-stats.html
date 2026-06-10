@@ -1,37 +1,6 @@
 <main class="storage-page" [attr.aria-labelledby]="'storage-title'" appReveal="stagger">
-  <section class="storage-hero">
-    <div class="storage-hero-copy">
-      <p class="eyebrow">{{ 'admin.storage.eyebrow' | translate }}</p>
-      <h1 id="storage-title">{{ 'admin.storage.title' | translate }}</h1>
-      @if (stats(); as s) {
-        <p class="hero-total">{{ formatBytes(s.totalBytes) }}</p>
-        <p class="hero-lead">
-          {{ 'admin.storage.summary' | translate:{ files: s.totalFiles } }}
-          @if (s.fromCache) {
-            · <span class="cache-flag">{{ 'admin.storage.cached' | translate }}</span>
-          }
-        </p>
-      }
-    </div>
-    <div class="storage-hero-actions">
-      <button
-        class="btn-primary btn-compact"
-        type="button"
-        [disabled]="recalculating() || loading()"
-        (click)="recalculate()"
-      >
-        @if (recalculating()) {
-          <span class="spinner" aria-hidden="true"></span>
-          {{ 'admin.storage.recalculating' | translate }}
-        } @else {
-          {{ 'admin.storage.recalculate' | translate }}
-        }
-      </button>
-    </div>
-  </section>
-
   @if (error()) {
-    <div class="state-alert state-alert-danger" role="alert">{{ error() }}</div>
+    <div class="adm-readonly-note" role="alert">{{ error() }}</div>
   }
 
   @if (loading()) {
@@ -42,25 +11,55 @@
   }
 
   @if (!loading() && stats(); as s) {
-    <section class="storage-grid">
-      <article class="storage-card">
-        <h2 class="card-title">{{ 'admin.storage.byFolder' | translate }}</h2>
+    <div class="adm-grid-2-1">
+      <!-- Panneau total + par dossier -->
+      <app-admin-panel
+        sprite="paper"
+        [title]="'admin.storage.title' | translate"
+        [subtitle]="('admin.storage.summary' | translate:{ files: s.totalFiles }) + (s.fromCache ? ' · ' + ('admin.storage.cached' | translate) : '')"
+      >
+        <button
+          actions
+          class="btn-secondary btn-compact"
+          type="button"
+          [disabled]="recalculating() || loading()"
+          (click)="recalculate()"
+        >
+          @if (recalculating()) {
+            <span class="spinner" aria-hidden="true"></span>
+            {{ 'admin.storage.recalculating' | translate }}
+          } @else {
+            <svg class="adm-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 12a9 9 0 1 1-2.64-6.36" />
+              <polyline points="21 3 21 9 15 9" />
+            </svg>
+            {{ 'admin.storage.recalculate' | translate }}
+          }
+        </button>
+
+        <div class="stor-total" [attr.aria-label]="'admin.storage.title' | translate">
+          <span class="stor-total-val" id="storage-title">{{ formatBytes(s.totalBytes) }}</span>
+          <span class="stor-total-cap">{{ 'admin.storage.totalCaption' | translate }}</span>
+        </div>
+
+        <h3 class="stor-section-label">{{ 'admin.storage.byFolder' | translate }}</h3>
         @if (s.folders.length) {
-          <ul class="dist-list">
+          <ul class="stor-list">
             @for (f of s.folders; track f.path) {
-              <li class="dist-row">
-                <div class="dist-head">
-                  <span class="dist-label break-all">{{ f.path }}</span>
-                  <span class="dist-value">{{ formatBytes(f.bytes) }}</span>
+              <li class="stor-row">
+                <div class="stor-row-main">
+                  <span class="stor-name break-all">{{ f.path }}</span>
+                  <span class="stor-sub">{{ 'admin.storage.filesCount' | translate:{ count: f.files } }} · {{ percent(f.bytes) }}%</span>
+                  <div class="stor-bar" role="presentation">
+                    <span class="stor-bar-fill" [style.width.%]="percent(f.bytes)"></span>
+                  </div>
                 </div>
-                <div class="dist-bar" role="presentation">
-                  <span class="dist-bar-fill" [style.width.%]="percent(f.bytes)"></span>
-                </div>
-                <div class="dist-foot">
-                  <span class="dist-meta">{{ 'admin.storage.filesCount' | translate:{ count: f.files } }} · {{ percent(f.bytes) }}%</span>
+                <div class="stor-row-aside">
+                  <span class="stor-size mono">{{ formatBytes(f.bytes) }}</span>
                   <button
                     type="button"
-                    class="btn-secondary btn-compact dist-view-btn"
+                    class="stor-view-btn"
                     [class.is-active]="imagesFolder() === f.path"
                     [attr.aria-expanded]="imagesFolder() === f.path"
                     aria-controls="storage-images-panel"
@@ -73,119 +72,120 @@
             }
           </ul>
         } @else {
-          <p class="empty-hint">{{ 'admin.storage.empty' | translate }}</p>
+          <p class="stor-empty">{{ 'admin.storage.empty' | translate }}</p>
         }
-      </article>
+      </app-admin-panel>
 
-      <article class="storage-card">
-        <h2 class="card-title">{{ 'admin.storage.byExtension' | translate }}</h2>
+      <!-- Panneau par type de fichier (donut + légende) -->
+      <app-admin-panel sprite="cardre" [title]="'admin.storage.byExtension' | translate">
         @if (s.extensions.length) {
-          <ul class="dist-list">
-            @for (e of s.extensions; track e.extension) {
-              <li class="dist-row">
-                <div class="dist-head">
-                  <span class="dist-label">{{ e.extension || ('admin.storage.noExtension' | translate) }}</span>
-                  <span class="dist-value">{{ formatBytes(e.bytes) }}</span>
+          <div class="stor-donut">
+            <app-donut
+              [slices]="extensionSlices()"
+              [centerLabel]="formatBytes(s.totalBytes)"
+              [label]="'admin.storage.byExtension' | translate"
+            />
+          </div>
+          <ul class="stor-list">
+            @for (e of s.extensions; track e.extension; let i = $index) {
+              <li class="stor-row">
+                <span class="stor-swatch" [ngClass]="'tone-' + extensionTone(i)" aria-hidden="true"></span>
+                <div class="stor-row-main">
+                  <span class="stor-name">{{ e.extension || ('admin.storage.noExtension' | translate) }}</span>
+                  <span class="stor-sub">{{ 'admin.storage.filesCount' | translate:{ count: e.files } }} · {{ percent(e.bytes) }}%</span>
                 </div>
-                <div class="dist-bar" role="presentation">
-                  <span class="dist-bar-fill" [style.width.%]="percent(e.bytes)"></span>
-                </div>
-                <span class="dist-meta">{{ 'admin.storage.filesCount' | translate:{ count: e.files } }} · {{ percent(e.bytes) }}%</span>
+                <span class="stor-size mono">{{ formatBytes(e.bytes) }}</span>
               </li>
             }
           </ul>
         } @else {
-          <p class="empty-hint">{{ 'admin.storage.empty' | translate }}</p>
+          <p class="stor-empty">{{ 'admin.storage.empty' | translate }}</p>
         }
-      </article>
-    </section>
+      </app-admin-panel>
+    </div>
 
-    <section class="storage-card">
-      <h2 class="card-title">{{ 'admin.storage.topFiles' | translate }}</h2>
+    <!-- Plus gros fichiers -->
+    <app-admin-panel [title]="'admin.storage.topFiles' | translate" [flush]="true">
       @if (s.topFiles.length) {
-        <div class="top-table" role="table" [attr.aria-label]="'admin.storage.topFiles' | translate">
-          <article class="top-row top-row-head" role="row">
-            <span role="columnheader">{{ 'admin.storage.colFile' | translate }}</span>
-            <span role="columnheader">{{ 'admin.storage.colSize' | translate }}</span>
-          </article>
-          @for (file of s.topFiles; track file.path) {
-            <article class="top-row" role="row">
-              <span class="top-path break-all" role="cell">{{ file.path }}</span>
-              <span class="top-size" role="cell">{{ formatBytes(file.bytes) }}</span>
-            </article>
-          }
+        <div class="adm-table-wrap">
+          <table class="adm-table" [attr.aria-label]="'admin.storage.topFiles' | translate">
+            <thead>
+              <tr>
+                <th>{{ 'admin.storage.colFile' | translate }}</th>
+                <th class="ta-right">{{ 'admin.storage.colSize' | translate }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (file of s.topFiles; track file.path) {
+                <tr>
+                  <td class="mono break-all">{{ file.path }}</td>
+                  <td class="mono ta-right stor-size">{{ formatBytes(file.bytes) }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
         </div>
       } @else {
-        <p class="empty-hint">{{ 'admin.storage.empty' | translate }}</p>
+        <p class="stor-empty">{{ 'admin.storage.empty' | translate }}</p>
       }
-    </section>
+    </app-admin-panel>
 
+    <!-- FIX-4 : visualisation des images d'un dossier -->
     @if (imagesFolder(); as folder) {
-      <section id="storage-images-panel" class="storage-card storage-images" aria-live="polite">
-        <header class="storage-images-head">
-          <h2 class="card-title">{{ 'admin.storage.images.title' | translate:{ folder: folder } }}</h2>
-          <div class="storage-images-head-actions">
-            @if (imagesTotal() > 0) {
-              <span class="dist-meta">
-                {{ 'admin.storage.images.rangeInfo' | translate:{ from: imagesRangeFrom(), to: imagesRangeTo(), total: imagesTotal() } }}
-              </span>
-            }
-            <button type="button" class="btn-secondary btn-compact" (click)="closeImages()">
-              {{ 'admin.storage.images.hide' | translate }}
-            </button>
-          </div>
-        </header>
+      <section id="storage-images-panel" aria-live="polite">
+        <app-admin-panel
+          sprite="cardre"
+          [title]="'admin.storage.images.title' | translate:{ folder: folder }"
+          [subtitle]="imagesTotal() > 0 ? ('admin.storage.images.rangeInfo' | translate:{ from: imagesRangeFrom(), to: imagesRangeTo(), total: imagesTotal() }) : ''"
+        >
+          <button actions type="button" class="btn-secondary btn-compact" (click)="closeImages()">
+            {{ 'admin.storage.images.hide' | translate }}
+          </button>
 
-        @if (imagesError()) {
-          <div class="state-alert state-alert-danger" role="alert">{{ imagesError() }}</div>
-        }
-
-        @if (imagesLoading()) {
-          <div class="state-alert" aria-live="polite">
-            <span class="spinner" aria-hidden="true"></span>
-            {{ 'admin.storage.images.loading' | translate }}
-          </div>
-        }
-
-        @if (!imagesLoading() && images().length) {
-          <ul class="media-grid">
-            @for (img of images(); track img.relativePath) {
-              <li class="media-card">
-                <a class="media-thumb" [href]="img.url" target="_blank" rel="noopener"
-                   [attr.aria-label]="'admin.storage.images.fullSize' | translate">
-                  <img [src]="img.url" loading="lazy"
-                       [attr.alt]="'admin.storage.images.imageAlt' | translate">
-                </a>
-                <div class="media-info">
-                  <span class="media-name break-all" [title]="img.relativePath">{{ img.relativePath }}</span>
-                  <span class="dist-meta">
-                    {{ formatBytes(img.bytes) }} · {{ img.lastModifiedUtc | date:'yyyy-MM-dd HH:mm' : 'UTC' }}
-                  </span>
-                </div>
-              </li>
-            }
-          </ul>
-
-          @if (imagesTotalPages() > 1) {
-            <nav class="pagination" [attr.aria-label]="'admin.storage.images.paginationAriaLabel' | translate">
-              <button type="button" class="btn-secondary btn-compact"
-                [disabled]="imagesPage() === 1 || imagesLoading()"
-                (click)="previousImages()"
-                [attr.aria-label]="'admin.storage.images.previousPage' | translate">‹</button>
-              <span class="pagination-info">{{ 'admin.storage.images.pageInfo' | translate:{ page: imagesPage(), total: imagesTotalPages() } }}</span>
-              <button type="button" class="btn-secondary btn-compact"
-                [disabled]="imagesPage() === imagesTotalPages() || imagesLoading()"
-                (click)="nextImages()"
-                [attr.aria-label]="'admin.storage.images.nextPage' | translate">›</button>
-            </nav>
+          @if (imagesError()) {
+            <div class="adm-readonly-note" role="alert">{{ imagesError() }}</div>
           }
-        }
 
-        @if (!imagesLoading() && !images().length && !imagesError()) {
-          <div class="empty-state">
-            <p>{{ 'admin.storage.images.empty' | translate }}</p>
-          </div>
-        }
+          @if (imagesLoading()) {
+            <div class="state-alert" aria-live="polite">
+              <span class="spinner" aria-hidden="true"></span>
+              {{ 'admin.storage.images.loading' | translate }}
+            </div>
+          }
+
+          @if (!imagesLoading() && images().length) {
+            <ul class="media-grid">
+              @for (img of images(); track img.relativePath) {
+                <li class="media-card">
+                  <a class="media-thumb" [href]="img.url" target="_blank" rel="noopener"
+                     [attr.aria-label]="'admin.storage.images.fullSize' | translate">
+                    <img [src]="img.url" loading="lazy"
+                         [attr.alt]="'admin.storage.images.imageAlt' | translate">
+                  </a>
+                  <div class="media-info">
+                    <span class="media-name break-all" [title]="img.relativePath">{{ img.relativePath }}</span>
+                    <span class="stor-sub">
+                      {{ formatBytes(img.bytes) }} · {{ img.lastModifiedUtc | date:'yyyy-MM-dd HH:mm' : 'UTC' }}
+                    </span>
+                  </div>
+                </li>
+              }
+            </ul>
+
+            @if (imagesTotalPages() > 1) {
+              <app-pagination
+                [page]="imagesPage()"
+                [pageSize]="imagesPageSize"
+                [total]="imagesTotal()"
+                (pageChange)="goToImagesPage($event)"
+              />
+            }
+          }
+
+          @if (!imagesLoading() && !images().length && !imagesError()) {
+            <p class="stor-empty">{{ 'admin.storage.images.empty' | translate }}</p>
+          }
+        </app-admin-panel>
       </section>
     }
   }

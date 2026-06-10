@@ -18,11 +18,22 @@ import {AdminConversationMessageItem, AdminUserConversationItem, AdminUserMediaI
 import {LanguageService} from '../../../../services/core/language';
 import { LocLinkPipe } from '../../../../pipes/loc-link.pipe';
 import { ModerationModalComponent } from '../../../shared/moderation-modal/moderation-modal';
+import { EmptyStateComponent } from '../../../shared/empty-state/empty-state';
+import { PaginationComponent } from '../../../shared/pagination/pagination';
 
 @Component({
   selector: 'app-admin-user-detail',
   standalone: true,
-  imports: [CommonModule, RouterModule, TranslateModule, RevealDirective, ModerationModalComponent,  LocLinkPipe],
+  imports: [
+    CommonModule,
+    RouterModule,
+    TranslateModule,
+    RevealDirective,
+    ModerationModalComponent,
+    LocLinkPipe,
+    EmptyStateComponent,
+    PaginationComponent,
+  ],
   templateUrl: './admin-user-detail.html',
   styleUrl: './admin-user-detail.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -41,8 +52,9 @@ export class AdminUserDetail implements OnInit {
   private readonly recentActionsLimit = 20;
 
   // ===== Onglets fiche utilisateur =====
-  // details | content (contributions forum) | messages (MP, feature 20) | media (images, feature 20).
-  public readonly activeTab = signal<'details' | 'content' | 'messages' | 'media'>('details');
+  // details | content (questions/commentaires) | messages (conversations privées)
+  // | media (images) | activity (journal d'audit de l'utilisateur).
+  public readonly activeTab = signal<'details' | 'content' | 'messages' | 'media' | 'activity'>('details');
 
   public readonly content = signal<UserContentItem[]>([]);
   public readonly contentTotal = signal(0);
@@ -333,13 +345,56 @@ export class AdminUserDetail implements OnInit {
 
   // ===== Onglet Messages =====
 
-  public selectTab(tab: 'details' | 'content' | 'messages' | 'media'): void {
+  public selectTab(tab: 'details' | 'content' | 'messages' | 'media' | 'activity'): void {
     if (this.activeTab() === tab) return;
     this.activeTab.set(tab);
     if (this.user()?.id == null) return;
     if (tab === 'content' && !this.contentLoaded()) this.loadContent(1);
     if (tab === 'messages' && !this.conversationsLoaded()) this.loadConversations(1);
     if (tab === 'media' && !this.mediaLoaded()) this.loadMedia(1);
+    // L'onglet « Activité » réutilise `recentActions()` déjà chargé au démarrage
+    // (loadRecentActions dans ngOnInit) : aucun rechargement à l'activation.
+  }
+
+  /**
+   * Champs d'affichage seul renvoyés par l'entité `getUser` (langue, dates) mais
+   * non déclarés sur `UserModel` (modèles hors périmètre). Lecture défensive
+   * pour le bloc « Informations » sans modifier le modèle partagé.
+   */
+  public extra(key: 'language' | 'createdAt' | 'lastActivity'): string | null {
+    const u = this.user() as (UserModel & Record<string, unknown>) | null;
+    const v = u?.[key];
+    return typeof v === 'string' && v.length ? v : null;
+  }
+
+  /** Classe de pill de rôle de la charte (`.role-*`). */
+  public rolePillClass(role: string): string {
+    switch (role) {
+      case 'ADMIN':
+      case 'SUPER_ADMIN':
+        return 'role-admin';
+      case 'MODDEUR':
+      case 'MODERATEUR':
+        return 'role-moddeur';
+      default:
+        return 'role-user';
+    }
+  }
+
+  /** Classe de pill de statut (actif / gelé / banni) dérivée du rôle. */
+  public statusPillClass(role: string): string {
+    return role === 'BANNED' ? 'st-banned' : 'st-active';
+  }
+
+  /** Initiale d'avatar (fallback monogramme). */
+  public initial(u: UserModel): string {
+    return (u.username || u.email || '?').charAt(0).toUpperCase();
+  }
+
+  /** Méthode HTTP normalisée pour la classe de pill `.m-*` (GET par défaut). */
+  public methodClass(method?: string | null): string {
+    const m = (method || 'GET').toUpperCase();
+    return `m-${m}`;
   }
 
   public itemKey(item: UserContentItem): string {

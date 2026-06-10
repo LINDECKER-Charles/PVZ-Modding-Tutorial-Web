@@ -55,10 +55,21 @@
 
   /* =====================================================
      Container
+
+     The bar is a 3-zone flex row: brand (left) / desktop nav
+     (center, flex:1) / controls (right). Every elastic child gets
+     min-width:0 so it can shrink past its content instead of forcing
+     horizontal overflow. Fallback is purely CSS (media + container
+     queries) so SSR renders the right layout with no width JS.
   ===================================================== */
   .nav-container {
     @apply max-w-6xl mx-auto px-4 md:px-6 h-16 flex items-center justify-between gap-4;
     position: relative;
+    /* Establish an inline-size container so the controls/nav can react to
+       the bar's real available width, not just the viewport (handles
+       sidebars, zoom, and odd intermediate widths). */
+    container-type: inline-size;
+    container-name: navbar;
   }
 
   /* =====================================================
@@ -78,6 +89,21 @@
     text-shadow: 0 2px 0 var(--wood-dark);
     text-decoration: none;
     transition: transform var(--duration-fast) var(--ease-bounce);
+  }
+
+  /* Brand may shrink and ellipsis its wordmark before it ever shoves the
+     center/right zones; the logo image stays as a stable anchor. */
+  .nav-brand {
+    min-width: 0;
+    flex-shrink: 1;
+    overflow: hidden;
+    white-space: nowrap;
+  }
+
+  .nav-brand-name,
+  .nav-brand-accent {
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 
   .nav-brand:hover {
@@ -113,19 +139,25 @@
   .nav-desktop {
     display: inline-flex;
     align-items: center;
-    flex: 1;
+    flex: 1 1 auto;
+    /* Elastic center zone: must be allowed to shrink below content size so
+       the search input + verbose labels can compress before overflowing. */
+    min-width: 0;
     justify-content: center;
     /* #7: detach the menu from the thick text-stroke brand */
-    margin-inline-start: clamp(1.5rem, 4vw, 3rem);
+    margin-inline-start: clamp(1rem, 4vw, 3rem);
   }
 
   .nav-menu {
     display: flex;
     align-items: center;
-    gap: 1.5rem;
+    /* Gap is fluid so the link row breathes on wide screens and tightens on
+       narrow desktops instead of pushing into the controls. */
+    gap: clamp(0.5rem, 1.6vw, 1.5rem);
     list-style: none;
     margin: 0;
     padding: 0;
+    min-width: 0;
   }
 
   .nav-menu > li {
@@ -159,12 +191,17 @@
   ===================================================== */
   .nav-search-item {
     margin-inline-start: 0.5rem;
+    /* Search is the first thing to give up width when the row is tight. */
+    min-width: 0;
+    flex: 0 1 auto;
   }
 
   .nav-search {
     position: relative;
     display: inline-flex;
     align-items: center;
+    min-width: 0;
+    max-width: 100%;
   }
 
   .nav-search-icon {
@@ -181,7 +218,11 @@
   }
 
   .nav-search-input {
-    width: clamp(9rem, 14vw, 14rem);
+    /* Lower floor (5rem) so the field can compress on narrow desktops; the
+       container query below shrinks it further / hides it before burger. */
+    width: clamp(5rem, 14vw, 14rem);
+    min-width: 0;
+    max-width: 100%;
     min-height: 44px;
     padding: 0.4rem 0.85rem 0.4rem 2.2rem;
     border-radius: var(--radius-pill);
@@ -264,7 +305,32 @@
     display: inline-flex;
     align-items: center;
     gap: 0.5rem;
-    flex-shrink: 0;
+    /* The cluster keeps its items tappable, but it is allowed to shrink as a
+       whole (min-width:0) so its elastic child — the language switcher —
+       can compress instead of the whole bar overflowing. */
+    flex: 0 0 auto;
+    min-width: 0;
+  }
+
+  /* Every control except the language switcher is a fixed-size, tappable
+     target: lock them so flex never squashes them. */
+  .nav-controls > app-messaging-bell,
+  .nav-controls > app-notification-bell,
+  .nav-controls > .donate-icon-btn,
+  .nav-controls > .theme-toggle,
+  .nav-controls > .nav-burger {
+    flex: 0 0 auto;
+  }
+
+  /* The language switcher is the only width-greedy control (a <select> sized
+     to native language names like "Português brasileiro"). The host element
+     lives in this template so we can constrain it here; the inner .lang-select
+     width is overridden globally in layout.css (child view-encapsulation
+     prevents reaching it from here). It is the sole shrinkable control. */
+  .nav-controls > app-language-switcher {
+    min-width: 0;
+    display: inline-flex;
+    flex: 0 1 auto;
   }
 
   /* Theme toggle */
@@ -527,8 +593,63 @@
   }
 
   /* =====================================================
-     Responsive breakpoint: mobile = <= 768px
+     Progressive collapse — container-query driven
+
+     The bar reacts to its OWN available inline-size (container @navbar),
+     not just the viewport. This is what keeps the *intermediate* widths
+     (the ones that historically broke) safe: every step below removes a
+     bit of width pressure before the next, ending in the burger.
+
+     Stages (container inline-size):
+       > 62rem  full desktop nav
+       <= 62rem tighten link gaps + paddings, compact the inline search
+       <= 52rem drop the inline search field (still present in the drawer)
+       <= 42rem collapse desktop nav -> burger
+
+     The language switcher is compacted to an icon by viewport @media in
+     layout.css (it lives in a view-encapsulated child, unreachable here).
   ===================================================== */
+  @container navbar (max-width: 62rem) {
+    .nav-desktop {
+      margin-inline-start: clamp(0.75rem, 2.5vw, 1.5rem);
+    }
+
+    .nav-menu {
+      gap: clamp(0.4rem, 1.2vw, 0.9rem);
+    }
+
+    .nav-desktop .nav-link {
+      padding-inline: 10px;
+    }
+
+    .nav-search-input {
+      width: clamp(4rem, 11vw, 9rem);
+    }
+  }
+
+  @container navbar (max-width: 52rem) {
+    /* The inline search duplicates the drawer search; drop it first to free
+       a large chunk of the center zone before touching the link labels. */
+    .nav-search-item {
+      display: none;
+    }
+  }
+
+  @container navbar (max-width: 42rem) {
+    .nav-desktop {
+      display: none;
+    }
+
+    .nav-burger {
+      display: inline-flex;
+    }
+  }
+
+  /* Viewport-based chrome tuning (height, control footprint). These are
+     genuinely viewport concerns (touch targets, status-bar real estate) and
+     are safe to keep as @media. The burger visibility itself is governed by
+     the container query above, but as an SSR/legacy safety net we also force
+     it on under the same effective width. */
   @media (max-width: 768px) {
     .nav-desktop {
       display: none;
@@ -554,6 +675,17 @@
     .nav-brand {
       font-size: 1.2rem;
     }
+  }
+
+  /* Mid phones / large-phone landscape: bring the language switcher down to
+     an icon-sized control so the logged-in cluster (2 bells + lang + donate
+     + theme + burger) clears even the most verbose native language name. */
+  @media (max-width: 520px) {
+    .nav-controls {
+      gap: 0.3rem;
+    }
+    /* Language switcher -> icon-only width handled globally in layout.css
+       (child view-encapsulation prevents reaching .lang-select from here). */
   }
 
   /* Very small phones: prevent the control cluster from overflowing by
@@ -588,10 +720,11 @@
       width: 1.85rem;
       height: 1.85rem;
     }
+    /* Language switcher narrows further at this width via layout.css. */
   }
 
-  /* Sub-360px (e.g. 320px): last-resort compaction so brand + 6 controls
-     never push past the viewport edge. */
+  /* Sub-360px (e.g. 320px): last-resort compaction so brand + controls
+     never push past the viewport edge. The brand wordmark may ellipsis. */
   @media (max-width: 360px) {
     .nav-container {
       padding-inline: 0.5rem;
@@ -606,12 +739,31 @@
     .nav-brand-accent {
       font-size: 0.95rem;
     }
+
+    /* Hide the secondary donate heart here; it remains in the drawer. */
+    .donate-icon-btn {
+      display: none;
+    }
   }
 
   @media (min-width: 769px) {
     .nav-drawer,
     .nav-backdrop {
       display: none;
+    }
+  }
+
+  /* When the desktop nav is collapsed to burger via the container query but
+     the viewport is still > 768px (e.g. a narrow embedded column), the drawer
+     must still be reachable. Restore each element's base display so the
+     @media(min-width:769px) hide rule doesn't strand the burger. */
+  @container navbar (max-width: 42rem) {
+    .nav-drawer {
+      display: flex;
+    }
+
+    .nav-backdrop {
+      display: block;
     }
   }
 

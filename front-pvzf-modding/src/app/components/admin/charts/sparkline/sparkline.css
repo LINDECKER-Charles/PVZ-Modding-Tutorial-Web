@@ -1,0 +1,27 @@
+@import "../chart-tones.css";
+
+:host {
+  display: block;
+  width: 100%;
+}
+
+.sparkline {
+  width: 100%;
+  height: 1.75rem;
+  display: block;
+  overflow: visible;
+}
+
+.area {
+  fill: var(--chart-fill);
+  stroke: none;
+}
+
+.line {
+  fill: none;
+  stroke: var(--chart-stroke);
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}

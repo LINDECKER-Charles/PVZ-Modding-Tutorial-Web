@@ -1,6 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { AdminNav } from './admin-nav';
+import { commonTestProviders } from '../../../../testing/test-setup';
 
 describe('AdminNav', () => {
   let component: AdminNav;
@@ -8,7 +9,8 @@ describe('AdminNav', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [AdminNav]
+      imports: [AdminNav],
+      providers: [...commonTestProviders()],
     })
     .compileComponents();
 

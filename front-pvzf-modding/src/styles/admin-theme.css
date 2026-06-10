@@ -1,0 +1,516 @@
+/* ============================================================================
+   Admin back-office — charte thémable (clair/sombre).
+
+   Fondation partagée de la refonte admin (fiche 36). Porte la charte
+   `design/styles/pvzf-admin.css` sur les TOKENS SÉMANTIQUES de `tokens.css`
+   (--surface-*, --ink-*, --accent*, --border, --success/--warning/--danger/--info,
+   --radius-*, --shadow-*) : aucune palette parchemin claire en dur, donc clair ET
+   sombre fonctionnent sans réécriture par composant.
+
+   Tokens spécifiques à l'admin (pills de méthode HTTP, liserés KPI) définis ici
+   avec leurs overrides `.dark`.
+
+   ---------------------------------------------------------------------------
+   CLASSES UTILITAIRES EXPOSÉES (réutilisables par les vues admin) :
+
+   Cartes KPI :          .adm-kpi-grid > .adm-kpi (liseré accent via --kpi-accent
+                         ou modificateurs .is-success/.is-warning/.is-danger/.is-info)
+                         .adm-kpi__top .adm-kpi__label .adm-kpi__val .adm-kpi__sub
+                         .adm-delta (.up/.down)
+   Panels :              .adm-panel .adm-panel__head .adm-panel__title
+                         .adm-panel__sub .adm-panel__actions .adm-panel__body (.flush)
+   Toolbar/filtres :     .adm-toolbar .adm-field .adm-field__label
+                         .adm-input (.search) .adm-select .tb-spacer .tb-result
+   Tables :              .adm-table-wrap .adm-table (thead/tbody) .adm-table__user
+   Tabs :                .adm-tabs > button (.is-active) .adm-tab__count
+   Pills de rôle :       .role-pill + .role-user / .role-moddeur / .role-admin
+   Pills de statut :     .status-pill + .st-active / .st-frozen / .st-banned
+                         / .st-verified / .st-unverified / .st-open / .st-resolved
+                         / .st-rejected
+   Pills de méthode :    .method-pill + .m-GET / .m-POST / .m-PATCH / .m-PUT / .m-DELETE
+   Layout :              .adm-grid-2 .adm-grid-2-1
+   Divers :              .adm-readonly-note (bandeau lecture seule / RGPD)
+                         .adm-empty (état vide) .adm-pill-row
+   ============================================================================ */
+
+:root {
+  /* Liseré KPI par défaut (accent sémantique). */
+  --kpi-accent: var(--accent);
+
+  /* Pills de méthode HTTP — accent + fond + bordure par verbe (clair). */
+  --m-get: var(--info);
+  --m-get-bg: var(--info-bg);
+  --m-post: var(--success);
+  --m-post-bg: var(--success-bg);
+  --m-patch: var(--warning);
+  --m-patch-bg: var(--warning-bg);
+  --m-put: var(--secondary);
+  --m-put-bg: var(--secondary-soft);
+  --m-delete: var(--danger);
+  --m-delete-bg: var(--danger-bg);
+}
+
+.dark {
+  /* Les triplets dérivent des feedback tokens déjà surchargés en `.dark`,
+     donc les pills suivent automatiquement le thème nuit. */
+  --m-get: var(--info);
+  --m-get-bg: var(--info-bg);
+  --m-post: var(--success);
+  --m-post-bg: var(--success-bg);
+  --m-patch: var(--warning);
+  --m-patch-bg: var(--warning-bg);
+  --m-put: var(--secondary);
+  --m-put-bg: var(--secondary-soft);
+  --m-delete: var(--danger);
+  --m-delete-bg: var(--danger-bg);
+}
+
+/* ===== Layout helpers ===== */
+.adm-grid-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-5);
+  align-items: start;
+}
+.adm-grid-2-1 {
+  display: grid;
+  grid-template-columns: 1.6fr 1fr;
+  gap: var(--space-5);
+  align-items: start;
+}
+@media (max-width: 900px) {
+  .adm-grid-2,
+  .adm-grid-2-1 {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ===== KPI cards ===== */
+.adm-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(208px, 1fr));
+  gap: var(--space-4);
+  margin-bottom: var(--space-5);
+}
+.adm-kpi {
+  position: relative;
+  background: var(--surface-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  padding: var(--space-4) var(--space-5);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+.adm-kpi::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 6px;
+  background: var(--kpi-accent);
+}
+.adm-kpi.is-success { --kpi-accent: var(--success); }
+.adm-kpi.is-warning { --kpi-accent: var(--warning); }
+.adm-kpi.is-danger { --kpi-accent: var(--danger); }
+.adm-kpi.is-info { --kpi-accent: var(--info); }
+.adm-kpi__top {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+.adm-kpi__label {
+  font-family: var(--font-head);
+  font-weight: 700;
+  font-size: 12.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+  color: var(--ink-muted);
+}
+.adm-kpi__val {
+  font-family: var(--font-display);
+  font-size: 34px;
+  line-height: 1;
+  color: var(--ink-strong);
+  margin-top: 2px;
+}
+.adm-kpi__sub {
+  font-size: 12.5px;
+  color: var(--ink-muted);
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.adm-delta {
+  font-family: var(--font-head);
+  font-weight: 700;
+  font-size: 12px;
+  border-radius: var(--radius-pill);
+  padding: 1px 8px;
+  border: 1px solid transparent;
+}
+.adm-delta.up {
+  background: var(--success-bg);
+  border-color: var(--success-border);
+  color: var(--success);
+}
+.adm-delta.down {
+  background: var(--danger-bg);
+  border-color: var(--danger-border);
+  color: var(--danger);
+}
+
+/* ===== Panels / section cards ===== */
+.adm-panel {
+  background: var(--surface-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
+  margin-bottom: var(--space-5);
+}
+.adm-panel__head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-4) var(--space-5);
+  border-bottom: 1px solid var(--border);
+  background: var(--surface-sunk);
+  flex-wrap: wrap;
+}
+.adm-panel__title {
+  font-family: var(--font-head);
+  font-weight: 700;
+  font-size: 17px;
+  color: var(--ink-strong);
+}
+.adm-panel__sub {
+  font-size: 12.5px;
+  color: var(--ink-muted);
+}
+.adm-panel__actions {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+}
+.adm-panel__body {
+  padding: var(--space-5);
+}
+.adm-panel__body.flush {
+  padding: 0;
+}
+
+/* ===== Toolbar / filters ===== */
+.adm-toolbar {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+  margin-bottom: var(--space-4);
+  background: var(--surface-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-xs);
+  padding: var(--space-4);
+}
+.adm-field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.adm-field__label {
+  font-family: var(--font-head);
+  font-weight: 700;
+  font-size: 10.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+  color: var(--ink-muted);
+}
+.adm-input,
+.adm-select {
+  font-family: var(--font-body);
+  font-weight: 600;
+  font-size: 13.5px;
+  color: var(--ink);
+  background: var(--surface-2);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  padding: 8px 12px;
+  outline: none;
+  transition: border-color var(--duration-fast) var(--ease-out),
+    box-shadow var(--duration-fast) var(--ease-out);
+}
+.adm-input:focus,
+.adm-select:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+.adm-input.search {
+  min-width: 230px;
+}
+.adm-select {
+  cursor: pointer;
+  font-family: var(--font-head);
+  font-weight: 700;
+}
+.tb-spacer {
+  flex: 1;
+}
+.tb-result {
+  font-family: var(--font-head);
+  font-weight: 700;
+  font-size: 13px;
+  color: var(--ink-muted);
+  align-self: center;
+}
+
+/* ===== Tables ===== */
+.adm-table-wrap {
+  overflow-x: auto;
+}
+.adm-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13.5px;
+}
+.adm-table thead th {
+  font-family: var(--font-head);
+  font-weight: 700;
+  font-size: 11.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+  color: var(--ink-muted);
+  text-align: left;
+  padding: 11px 14px;
+  background: var(--surface-sunk);
+  border-bottom: 1px solid var(--border-strong);
+  white-space: nowrap;
+}
+.adm-table tbody td {
+  padding: 11px 14px;
+  border-bottom: 1px solid var(--border);
+  color: var(--ink);
+  vertical-align: middle;
+}
+.adm-table tbody tr {
+  transition: background var(--duration-fast) var(--ease-out);
+}
+.adm-table tbody tr:hover {
+  background: var(--surface-sunk);
+}
+.adm-table tbody tr.clickable {
+  cursor: pointer;
+}
+.adm-table .mono {
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+}
+.adm-table__user {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+.adm-table__user .nm {
+  font-family: var(--font-head);
+  font-weight: 700;
+  color: var(--ink-strong);
+}
+
+/* ===== Tabs ===== */
+.adm-tabs {
+  display: flex;
+  gap: 4px;
+  border-bottom: 1px solid var(--border-strong);
+  margin: var(--space-5) 0 0;
+  flex-wrap: wrap;
+}
+.adm-tabs button {
+  font-family: var(--font-head);
+  font-weight: 700;
+  font-size: 14px;
+  color: var(--ink-muted);
+  background: none;
+  border: none;
+  padding: 10px 16px;
+  border-bottom: 3px solid transparent;
+  margin-bottom: -1px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  cursor: pointer;
+}
+.adm-tabs button:hover {
+  color: var(--ink-strong);
+}
+.adm-tabs button.is-active {
+  color: var(--accent);
+  border-bottom-color: var(--accent);
+}
+.adm-tab__count {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  background: var(--surface-sunk);
+  border-radius: var(--radius-pill);
+  padding: 1px 7px;
+}
+.adm-tabs button.is-active .adm-tab__count {
+  background: var(--accent-soft);
+}
+
+/* ===== Pills : rôle / statut / méthode ===== */
+.role-pill,
+.status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-family: var(--font-head);
+  font-weight: 700;
+  font-size: 11.5px;
+  border-radius: var(--radius-pill);
+  padding: 2px 10px;
+  border: 1px solid transparent;
+  white-space: nowrap;
+  line-height: 1.4;
+}
+
+/* Rôles */
+.role-user {
+  background: var(--surface-sunk);
+  color: var(--ink-muted);
+  border-color: var(--border-strong);
+}
+.role-moddeur {
+  background: var(--info-bg);
+  color: var(--info);
+  border-color: var(--info-border);
+}
+.role-admin {
+  background: var(--accent-soft);
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
+/* Statuts */
+.st-active {
+  background: var(--success-bg);
+  color: var(--success);
+  border-color: var(--success-border);
+}
+.st-verified {
+  background: var(--warning-bg);
+  color: var(--warning);
+  border-color: var(--warning-border);
+}
+.st-unverified {
+  background: var(--surface-sunk);
+  color: var(--ink-muted);
+  border-color: var(--border-strong);
+  border-style: dashed;
+}
+.st-banned {
+  background: var(--danger-bg);
+  color: var(--danger);
+  border-color: var(--danger-border);
+}
+.st-frozen {
+  background: var(--surface-sunk);
+  color: var(--ink-subtle);
+  border-color: var(--border-strong);
+}
+.st-open {
+  background: var(--warning-bg);
+  color: var(--warning);
+  border-color: var(--warning-border);
+}
+.st-resolved {
+  background: var(--success-bg);
+  color: var(--success);
+  border-color: var(--success-border);
+}
+.st-rejected {
+  background: var(--surface-sunk);
+  color: var(--ink-muted);
+  border-color: var(--border-strong);
+}
+
+/* Méthodes HTTP */
+.method-pill {
+  display: inline-flex;
+  align-items: center;
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: 11px;
+  letter-spacing: 0.4px;
+  border-radius: var(--radius-sm);
+  padding: 2px 8px;
+  border: 1px solid transparent;
+  white-space: nowrap;
+}
+.m-GET {
+  background: var(--m-get-bg);
+  color: var(--m-get);
+  border-color: var(--m-get);
+}
+.m-POST {
+  background: var(--m-post-bg);
+  color: var(--m-post);
+  border-color: var(--m-post);
+}
+.m-PATCH {
+  background: var(--m-patch-bg);
+  color: var(--m-patch);
+  border-color: var(--m-patch);
+}
+.m-PUT {
+  background: var(--m-put-bg);
+  color: var(--m-put);
+  border-color: var(--m-put);
+}
+.m-DELETE {
+  background: var(--m-delete-bg);
+  color: var(--m-delete);
+  border-color: var(--m-delete);
+}
+
+/* ===== Bandeau lecture seule / RGPD ===== */
+.adm-readonly-note {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  background: var(--warning-bg);
+  border: 1px dashed var(--warning-border);
+  border-radius: var(--radius-md);
+  padding: 10px 14px;
+  font-size: 12.5px;
+  color: var(--warning);
+  font-weight: 700;
+  margin-bottom: var(--space-4);
+}
+
+/* ===== État vide ===== */
+.adm-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: var(--space-3);
+  padding: var(--space-7) var(--space-5);
+  color: var(--ink-muted);
+}
+.adm-empty h3 {
+  font-family: var(--font-head);
+  font-size: 19px;
+  color: var(--ink-strong);
+}
+
+.adm-pill-row {
+  display: flex;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+}

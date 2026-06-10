@@ -23,6 +23,7 @@ import { MarkdownService } from '../../../services/forum/markdown.service';
 import { ContentBlock, LessonDetail, UserPreview } from '../../../models/tutorial/tutorial.model';
 import { BlockRendererComponent } from '../../shared/block-renderer/block-renderer';
 import { RoleBadgeComponent } from '../../shared/role-badge/role-badge.component';
+import { AuthorLinkComponent } from '../../shared/author-link/author-link';
 import { TranslationSwitcherComponent } from '../../shared/translation-switcher/translation-switcher';
 import { LocLinkPipe } from '../../../pipes/loc-link.pipe';
 import { LanguageService } from '../../../services/core/language';
@@ -35,7 +36,7 @@ interface TocEntry {
 @Component({
   selector: 'app-tutorial-lesson-detail',
   standalone: true,
-  imports: [RouterLink, DatePipe, TranslateModule, BlockRendererComponent, RoleBadgeComponent, TranslationSwitcherComponent,  LocLinkPipe],
+  imports: [RouterLink, DatePipe, TranslateModule, BlockRendererComponent, RoleBadgeComponent, AuthorLinkComponent, TranslationSwitcherComponent,  LocLinkPipe],
   templateUrl: './lesson-detail.html',
   styleUrl: './lesson-detail.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

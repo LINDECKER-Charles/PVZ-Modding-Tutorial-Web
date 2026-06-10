@@ -1,6 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { AdminLayout } from './admin-layout';
+import { commonTestProviders } from '../../../../testing/test-setup';
 
 describe('AdminLayout', () => {
   let component: AdminLayout;
@@ -8,7 +9,8 @@ describe('AdminLayout', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [AdminLayout]
+      imports: [AdminLayout],
+      providers: [...commonTestProviders()],
     })
     .compileComponents();
 

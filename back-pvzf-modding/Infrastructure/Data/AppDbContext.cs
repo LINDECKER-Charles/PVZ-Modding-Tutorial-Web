@@ -373,9 +373,14 @@ namespace BoilerplateJWT.Infrastructure.Data
                 .HasForeignKey(l => l.DiscussionTopicId)
                 .OnDelete(DeleteBehavior.SetNull);
 
+            // --- Langue (PP-T3) : portée par le mini-cours, longueur bornée (code BCP-47) ---
+            modelBuilder.Entity<Lesson>().Property(l => l.Language).HasMaxLength(10);
+
             // --- Index de listing (cursus par langue ordonné/publié ; lessons d'un module) ---
             modelBuilder.Entity<Module>().HasIndex(m => new { m.Language, m.Status, m.Order });
             modelBuilder.Entity<Lesson>().HasIndex(l => new { l.ModuleId, l.Status, l.Order });
+            // Listing/agrégation des leçons d'un module par langue (DISTINCT(Language), filtrage PP-T3).
+            modelBuilder.Entity<Lesson>().HasIndex(l => new { l.ModuleId, l.Language, l.Status, l.Order });
 
             // --- ContentBlock : blocs ordonnés d'un mini-cours ---
             modelBuilder.Entity<ContentBlock>().Property(b => b.Type)

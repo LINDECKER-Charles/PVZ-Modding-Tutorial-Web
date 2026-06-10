@@ -1,4 +1,5 @@
 import { CommonModule } from '@angular/common';
+import { HttpErrorResponse } from '@angular/common/http';
 import { ChangeDetectionStrategy, Component, DestroyRef, OnInit, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterModule } from '@angular/router';
@@ -13,6 +14,7 @@ import { Roles } from '../../../models/user/roles';
 import { RevealDirective } from '../../../directives/reveal.directive';
 import { SupporterBadgeComponent } from '../../shared/supporter-badge/supporter-badge.component';
 import { RoleBadgeComponent } from '../../shared/role-badge/role-badge.component';
+import { EmptyStateComponent } from '../../shared/empty-state/empty-state';
 import { LocLinkPipe } from '../../../pipes/loc-link.pipe';
 
 /** État d'une section asynchrone (topics / modules) du profil public. */
@@ -27,6 +29,7 @@ type SectionState = 'loading' | 'ready' | 'error';
     RevealDirective,
     SupporterBadgeComponent,
     RoleBadgeComponent,
+    EmptyStateComponent,
     TranslateModule,
     LocLinkPipe,
   ],
@@ -40,6 +43,8 @@ export class PublicProfileComponent implements OnInit {
   public readonly pdpUrl = signal<string | null>(null);
   public readonly loading = signal<boolean>(true);
   public readonly notFound = signal<boolean>(false);
+  /** Vrai si l'API a répondu 403 : le profil existe mais est privé (≠ introuvable). */
+  public readonly isPrivate = signal<boolean>(false);
 
   public readonly topics = signal<TopicListItem[]>([]);
   public readonly topicsState = signal<SectionState>('loading');
@@ -67,6 +72,7 @@ export class PublicProfileComponent implements OnInit {
       .subscribe(params => {
         const slug = (params.get('slug') ?? '').toLowerCase();
         if (!slug) {
+          this.isPrivate.set(false);
           this.notFound.set(true);
           this.loading.set(false);
           return;
@@ -78,6 +84,7 @@ export class PublicProfileComponent implements OnInit {
   private loadProfile(slug: string): void {
     this.loading.set(true);
     this.notFound.set(false);
+    this.isPrivate.set(false);
     this.revokePdpUrl();
     this.resetSections();
 
@@ -93,9 +100,12 @@ export class PublicProfileComponent implements OnInit {
           if (this.isModdeur())
             this.loadModules(slug);
         },
-        error: () => {
+        error: (err: unknown) => {
+          // 403 = profil privé (existe mais non public) ; tout le reste = introuvable.
+          const isPrivate = err instanceof HttpErrorResponse && err.status === 403;
           this.profile.set(null);
-          this.notFound.set(true);
+          this.isPrivate.set(isPrivate);
+          this.notFound.set(!isPrivate);
           this.loading.set(false);
         }
       });

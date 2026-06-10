@@ -5,6 +5,7 @@ using BoilerplateJWT.API_Layer.Dtos;
 using BoilerplateJWT.API_Layer.Dtos.Tutorial;
 using BoilerplateJWT.Domain.Entities.Tutorial;
 using BoilerplateJWT.Infrastructure.Data;
+using BoilerplateJWT.Infrastructure.Services.Application.I18n;
 using BoilerplateJWT.Infrastructure.Services.Application.Users;
 using BoilerplateJWT.Infrastructure.Services.External.Logger;
 using BoilerplateJWT.Infrastructure.Services.External.Upload;
@@ -28,7 +29,15 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Tutorial
     /// </summary>
     public class ModuleTransferService : IModuleTransferService
     {
-        public const string SchemaVersion = "1.0";
+        // Version courante du schéma. PP-T3 (2.0) : la langue passe du module au mini-cours
+        // (LessonNode.Language). Les archives 1.x restent importables (langue du module propagée
+        // à chaque leçon) ; cf. SupportedImportVersions / NormalizeLegacy.
+        public const string SchemaVersion = "2.0";
+
+        // Versions d'archive acceptées à l'import (rétro-compat). 1.0 = langue au niveau module.
+        private static readonly string[] SupportedImportVersions = { "2.0", "1.0" };
+
+        private const string LegacyLanguageSchemaVersion = "1.0";
 
         // --- Bornes de sécurité (ne jamais faire confiance au fichier importé) ---
         private const long MaxJsonBytes = 16 * 1024 * 1024;       // module.json décompressé
@@ -128,7 +137,7 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Tutorial
                     lessonNodes.Add(new LessonNode(
                         lesson.Slug, lesson.Title, lesson.Summary, lesson.BodyMarkdown, lesson.Order,
                         lesson.Status.ToString(), lesson.ReadingMinutes, lesson.Difficulty,
-                        lesson.TranslationGroupId?.ToString(), blockNodes));
+                        lesson.TranslationGroupId?.ToString(), blockNodes, lesson.Language));
                 }
 
                 nodes.Add(new ModuleNode(
@@ -222,10 +231,10 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Tutorial
             }
 
             ModuleExport export = parsed.Export;
-            bool compatible = string.Equals(export.SchemaVersion, SchemaVersion, StringComparison.Ordinal);
+            bool compatible = SupportedImportVersions.Contains(export.SchemaVersion, StringComparer.Ordinal);
 
             var previews = export.Modules
-                .Select(m => new ModulePreview(m.Slug, m.Title, m.Language, m.Lessons?.Count ?? 0))
+                .Select(m => new ModulePreview(m.Slug, m.Title, m.Language ?? string.Empty, m.Lessons?.Count ?? 0))
                 .ToList();
 
             ImportPreview preview = new(export.SchemaVersion, compatible, previews, parsed.Media.Count);
@@ -252,6 +261,7 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Tutorial
             {
                 parsed = await ReadArchiveAsync(fileStream, fileName);
                 EnsureCompatible(parsed.Export);
+                parsed = parsed with { Export = NormalizeLegacy(parsed.Export) };
                 ValidatePayload(parsed.Export);
             }
             catch (TransferException ex)
@@ -414,7 +424,11 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Tutorial
             IReadOnlyDictionary<string, Guid> groupMap,
             List<string> warnings)
         {
-            string language = node.Language;
+            // PP-T3 : langue par défaut du module. Pour une archive 2.0 sans langue de module
+            // explicite, on retombe sur la langue de la 1re leçon (cohérent avec le nouveau modèle).
+            string language = node.Language
+                ?? node.Lessons?.OrderBy(l => l.Order).Select(l => l.Language).FirstOrDefault(l => !string.IsNullOrWhiteSpace(l))
+                ?? SupportedLanguages.Default;
             Module? existing = await _context.Modules
                 .Include(m => m.Lessons)
                     .ThenInclude(l => l.ContentBlocks)
@@ -494,6 +508,8 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Tutorial
                 Slug = node.Slug,
                 Title = node.Title,
                 Summary = node.Summary,
+                // PP-T3 : langue portée par le mini-cours (normalisée depuis le module pour les archives 1.x).
+                Language = node.Language ?? string.Empty,
                 BodyMarkdown = node.BodyMarkdown ?? string.Empty,
                 Order = node.Order,
                 Status = ParseStatus(node.Status),
@@ -647,12 +663,38 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Tutorial
             }
         }
 
-        /// <summary>Refuse net une version de schéma incompatible (avant toute persistance).</summary>
+        /// <summary>Refuse net une version de schéma non supportée (avant toute persistance).</summary>
         private static void EnsureCompatible(ModuleExport export)
         {
-            if (!string.Equals(export.SchemaVersion, SchemaVersion, StringComparison.Ordinal))
+            if (!SupportedImportVersions.Contains(export.SchemaVersion, StringComparer.Ordinal))
                 throw new TransferException(
-                    $"Version de schéma incompatible : '{export.SchemaVersion}' (attendu '{SchemaVersion}').");
+                    $"Version de schéma incompatible : '{export.SchemaVersion}' " +
+                    $"(supportées : {string.Join(", ", SupportedImportVersions)}).");
+        }
+
+        /// <summary>
+        /// Rétro-compat PP-T3 : pour une archive 1.x (langue au niveau module), propage la langue du
+        /// module à chaque mini-cours qui n'en porte pas, et renvoie un export normalisé. Après cet
+        /// appel, chaque LessonNode a une <c>Language</c> renseignée (validée par <see cref="ValidatePayload"/>).
+        /// Les archives 2.0 sont renvoyées telles quelles.
+        /// </summary>
+        private static ModuleExport NormalizeLegacy(ModuleExport export)
+        {
+            if (!string.Equals(export.SchemaVersion, LegacyLanguageSchemaVersion, StringComparison.Ordinal))
+                return export;
+
+            var modules = export.Modules
+                .Select(m =>
+                {
+                    string moduleLang = m.Language ?? string.Empty;
+                    var lessons = (m.Lessons ?? Array.Empty<LessonNode>())
+                        .Select(l => string.IsNullOrWhiteSpace(l.Language) ? l with { Language = moduleLang } : l)
+                        .ToList();
+                    return m with { Lessons = lessons };
+                })
+                .ToList();
+
+            return export with { Modules = modules };
         }
 
         /// <summary>Validation stricte des bornes et enums (anti contenu hostile).</summary>
@@ -667,6 +709,7 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Tutorial
                     throw new TransferException("Module sans slug.");
                 Require(m.Title, TutorialContent.ModuleTitleMaxLength, $"Titre de module '{m.Slug}'");
                 MaxLen(m.Summary, TutorialContent.ModuleSummaryMaxLength, $"Résumé de module '{m.Slug}'");
+                // PP-T3 : langue du module optionnelle (défaut de pré-remplissage), bornée si présente.
                 MaxLen(m.Language, 10, $"Langue de module '{m.Slug}'");
                 MaxLen(m.Slug, 80, $"Slug de module '{m.Slug}'");
                 _ = ParseStatus(m.Status);
@@ -682,6 +725,8 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Tutorial
                     Require(l.Title, TutorialContent.LessonTitleMaxLength, $"Titre de leçon '{l.Slug}'");
                     MaxLen(l.Summary, TutorialContent.LessonSummaryMaxLength, $"Résumé de leçon '{l.Slug}'");
                     MaxLen(l.Slug, 90, $"Slug de leçon '{l.Slug}'");
+                    // PP-T3 : langue du mini-cours requise (après normalisation des archives 1.x).
+                    Require(l.Language, 10, $"Langue de leçon '{l.Slug}'");
                     MaxLen(l.BodyMarkdown, TutorialContent.BodyMaxLength, $"Corps de leçon '{l.Slug}'");
                     _ = ParseStatus(l.Status);
                     if (l.Difficulty is { } d && (d < TutorialContent.MinDifficulty || d > TutorialContent.MaxDifficulty))

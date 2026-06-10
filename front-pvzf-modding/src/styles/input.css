@@ -154,6 +154,68 @@
     box-shadow: 0 1px 0 var(--leaf-deep);
   }
 
+  /* ----------------------------------------------------------------
+   * Base + ghost button utilities (theme-aware, charte commune).
+   * Promus en global : plusieurs composants tutoriel redéfinissaient
+   * localement `.btn`/`.btn-ghost`/`.btn-sm` (styles encapsulés Angular),
+   * laissant les boutons fantômes du curriculum sans style. Ces classes
+   * fournissent la variante neutre encadrée, en clair et sombre, avec
+   * états hover / active / focus-visible / disabled.
+   * ----------------------------------------------------------------*/
+  .btn {
+    @apply inline-flex items-center justify-center gap-2
+           px-5 py-3 text-center;
+    font-family: var(--font-head);
+    font-weight: 700;
+    font-size: 0.95rem;
+    text-decoration: none;
+    cursor: pointer;
+    border-radius: var(--radius-md);
+    border: 3px solid transparent;
+    transition:
+      background-color var(--duration-fast) var(--ease-out),
+      color var(--duration-fast) var(--ease-out),
+      border-color var(--duration-fast) var(--ease-out),
+      box-shadow var(--duration-fast) var(--ease-out),
+      transform var(--duration-fast) var(--ease-bounce);
+  }
+
+  .btn-ghost {
+    color: var(--ink-strong);
+    background: var(--surface-card);
+    border-color: var(--border-strong);
+    box-shadow: var(--shadow-xs);
+  }
+
+  .btn-ghost:not(:disabled):hover {
+    @apply cursor-pointer;
+    background: var(--surface-sunk);
+    border-color: var(--wood);
+    transform: translateY(-2px) scale(1.02);
+  }
+
+  .btn-ghost:not(:disabled):active {
+    transform: translateY(2px);
+    box-shadow: none;
+  }
+
+  .btn-ghost:focus-visible {
+    outline: 2px solid var(--accent-strong);
+    outline-offset: 2px;
+  }
+
+  .btn-ghost:disabled,
+  .btn.btn-ghost:disabled {
+    @apply cursor-not-allowed opacity-50;
+    transform: none;
+  }
+
+  /* Compact size modifier (toolbar / inline actions). */
+  .btn-sm {
+    @apply px-3 py-2;
+    font-size: 0.82rem;
+  }
+
   /* ================================================================
      Inputs
   =================================================================*/

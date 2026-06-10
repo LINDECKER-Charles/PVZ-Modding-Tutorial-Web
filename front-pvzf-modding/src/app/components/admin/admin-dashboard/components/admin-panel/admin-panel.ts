@@ -1,12 +1,27 @@
-import {ChangeDetectionStrategy, Component, Input} from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 
+/**
+ * Carte de section (charte `.adm-panel`) : en-tête (sprite + titre + sous-titre +
+ * slot d'actions) et corps projeté. Le corps peut être « flush » (sans padding)
+ * pour les tables pleine largeur.
+ */
 @Component({
   selector: 'app-admin-panel',
+  standalone: true,
   templateUrl: './admin-panel.html',
   styleUrl: './admin-panel.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AdminPanel {
-  @Input({required: true}) public title = '';
-  @Input() public subtitle = '';
+  public readonly title = input.required<string>();
+  public readonly subtitle = input('');
+  /** Sprite PvZ décoratif d'en-tête (nom sans extension, ex. `sun`). */
+  public readonly sprite = input<string | null>(null);
+  /** Supprime le padding du corps (tables pleine largeur). */
+  public readonly flush = input(false);
+
+  protected readonly spriteSrc = computed(() => {
+    const name = this.sprite();
+    return name ? `assets/pvzf/${name}.png` : null;
+  });
 }

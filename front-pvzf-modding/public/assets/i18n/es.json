@@ -549,8 +549,10 @@
       "errorAccessDenied": "Acceso denegado."
     },
     "publicProfile": {
-      "notFoundTitle": "Perfil privado o inexistente",
-      "notFoundDesc": "Este perfil no existe o es privado. Solo los perfiles públicos pueden verse sin ser amigo.",
+      "notFoundTitle": "Perfil no encontrado",
+      "notFoundDesc": "Ningún perfil corresponde a este enlace.",
+      "privateTitle": "Este perfil es privado",
+      "privateBody": "Este usuario decidió mantener su perfil privado. Su contenido solo es visible para sus amigos.",
       "backHome": "Volver al inicio",
       "eyebrow": "Perfil público",
       "avatarAlt": "{{name}} — perfil público",
@@ -602,7 +604,8 @@
       "errorSlugInvalid": "Slug inválido (3-30 caracteres, a-z, 0-9, guiones).",
       "errorSendRequest": "No se pudo enviar la solicitud.",
       "errorGeneric": "Ocurrió un error."
-    }
+    },
+    "viewProfileOf": "Ver el perfil de {{name}}"
   },
   "admin": {
     "dashboard": {
@@ -650,7 +653,14 @@
       "moderation": "Moderación",
       "logsDownload": "Exportar registros",
       "storage": "Almacenamiento",
-      "reports": "Denuncias"
+      "reports": "Denuncias",
+      "groupAnalysis": "Analysis",
+      "groupCommunity": "Community",
+      "groupSystem": "System",
+      "overview": "Overview",
+      "analytics": "Analytics",
+      "users": "Users",
+      "i18nDiagnostic": "i18n Diagnostic"
     },
     "users": {
       "eyebrow": "Administración",
@@ -679,7 +689,21 @@
       "pageInfo": "Página {{page}} de {{total}}",
       "emptyTitle": "Sin resultados",
       "emptyHint": "Intente ajustar su búsqueda o filtros.",
-      "loadError": "Error al cargar usuarios."
+      "loadError": "Error al cargar usuarios.",
+      "rangeTotal": "{{total}} result(s)",
+      "colContributions": "Contributions",
+      "colRegistered": "Registered",
+      "colContent": "Content",
+      "contributions": "{{topics}} topics · {{comments}} comments",
+      "tabActivity": "Activity",
+      "metaContributions": "contributions",
+      "metaConversations": "conversations",
+      "metaMedia": "media",
+      "metaRegistered": "registered on",
+      "infoTitle": "Information",
+      "infoId": "Identifier",
+      "infoLanguage": "Language",
+      "infoLastActivity": "Last activity"
     },
     "userDetail": {
       "eyebrow": "Administración",
@@ -761,7 +785,8 @@
       "pageIndicator": "Página {{page}}",
       "emptyTitle": "No se encontraron registros",
       "emptyHint": "Ajuste sus filtros o espere nueva actividad.",
-      "loadError": "Error al cargar los registros de auditoría."
+      "loadError": "Error al cargar los registros de auditoría.",
+      "exportJsonl": "Download .jsonl"
     },
     "allUsers": {
       "title": "Todos los usuarios",
@@ -795,7 +820,11 @@
         "simulatorResult": "Resuelto:",
         "simulatorHint": "Ejecuta el algoritmo de coincidencia del cliente; los pesos «;q=» se ignoran (orden = prioridad).",
         "switchLabel": "Cambiar el idioma de la interfaz",
-        "apiLanguages": "Idiomas de la API"
+        "apiLanguages": "Idiomas de la API",
+        "currentUiSource": "from the JWT \"lang\" claim",
+        "navigatorMatchSource": "client matching algorithm",
+        "simulatorTitle": "Simulate navigator.languages",
+        "simulatorSub": "Comma-separated, in priority order"
       }
     },
     "moderation": {
@@ -940,7 +969,8 @@
         "previousPage": "Página anterior",
         "nextPage": "Página siguiente",
         "paginationAriaLabel": "Paginación de imágenes"
-      }
+      },
+      "totalCaption": "Total uploads and resources served by the server."
     },
     "reports": {
       "eyebrow": "Moderación",
@@ -983,7 +1013,144 @@
       "paginationAriaLabel": "Paginación",
       "previousPage": "Anterior",
       "nextPage": "Siguiente",
-      "pageInfo": "Página {{page}} de {{total}}"
+      "pageInfo": "Página {{page}} de {{total}}",
+      "resultCount": "{{count}} report(s)",
+      "reporterLabel": "Reported by"
+    },
+    "overview": {
+      "eyebrow": "Administration",
+      "title": "Overview",
+      "lead": "Key indicators and recent platform activity.",
+      "refresh": "Refresh",
+      "loading": "Loading indicators…",
+      "loadError": "Unable to load the overview.",
+      "kpi": {
+        "totalUsers": "Users",
+        "totalUsersHint": "Registered accounts",
+        "newUsers7d": "New (7d)",
+        "newUsers7dHint": "Sign-ups in the last 7 days",
+        "verified": "Verified",
+        "verifiedHint": "Accounts with confirmed email",
+        "banned": "Banned",
+        "bannedHint": "Currently banned accounts",
+        "frozen": "Frozen",
+        "frozenHint": "Temporarily frozen accounts",
+        "staff": "Staff",
+        "staffHint": "Moderators + administrators",
+        "moddeurs": "Modders",
+        "moddeursHint": "Accounts with the Modder role",
+        "onlineNow": "Online",
+        "onlineNowHint": "Active sessions right now",
+        "topics": "Topics",
+        "topicsHint": "Published topics",
+        "comments": "Comments",
+        "commentsHint": "Published comments",
+        "reportsOpen": "Open reports",
+        "reportsOpenHint": "Awaiting handling",
+        "storage": "Storage",
+        "storageHint": "wwwroot usage",
+        "newUsers7dSub": "{{count}} this week",
+        "verifiedSub": "{{count}} accounts",
+        "bannedSub": "{{banned}} banned · {{frozen}} frozen",
+        "staffSub": "{{moddeurs}} modders"
+      },
+      "signupsTitle": "Sign-ups",
+      "signupsLead": "Sign-up trend over the period.",
+      "contentTitle": "Content activity",
+      "contentLead": "Topics and comments created per day.",
+      "reportsTitle": "Reports",
+      "reportsLead": "Open and resolved reports per day.",
+      "signupsDelta": "▲ {{count}} this week",
+      "rolesCenterCaption": "members",
+      "healthTitle": "Platform health",
+      "healthLead": "Quick back-end health snapshot.",
+      "health": {
+        "online": "Online now",
+        "topics": "Published topics",
+        "comments": "Comments",
+        "reportsOpen": "Open reports",
+        "storage": "wwwroot storage"
+      },
+      "recentTitle": "Recent accounts",
+      "recentLead": "Latest sign-ups."
+    },
+    "analytics": {
+      "eyebrow": "Administration",
+      "title": "Analytics",
+      "lead": "Detailed trends, population distributions and API traffic.",
+      "refresh": "Refresh",
+      "loading": "Loading analytics…",
+      "loadError": "Unable to load analytics.",
+      "placeholderTitle": "Analytics under construction",
+      "placeholderHint": "This view will soon be powered by platform statistics.",
+      "rangeLabel": "Period",
+      "range7d": "7 days",
+      "range14d": "14 days",
+      "range30d": "30 days",
+      "range90d": "90 days",
+      "distributionsTitle": "Distributions",
+      "rolesTitle": "Role distribution",
+      "statusesTitle": "Status distribution",
+      "languagesTitle": "Language distribution",
+      "trafficTitle": "API traffic",
+      "methodsTitle": "Requests by method",
+      "topEndpointsTitle": "Most requested endpoints",
+      "kpiSignups": "Sign-ups / 30d",
+      "kpiSignupsSub": "over the period",
+      "kpiContent": "Content / 14d",
+      "kpiContentSub": "topics + comments",
+      "kpiReports": "Reports / 14d",
+      "kpiReportsSub": "open + resolved",
+      "kpiLanguages": "Active languages",
+      "kpiLanguagesSub": "{{lang}} leads",
+      "contentTrendTitle": "Content created",
+      "reportsTrendTitle": "Reports",
+      "daysShort": "days"
+    },
+    "audit": {
+      "eyebrow": "System",
+      "title": "Audit Log",
+      "lead": "Timestamped history of sensitive actions performed on the platform."
+    },
+    "i18nDiag": {
+      "eyebrow": "System",
+      "title": "i18n Diagnostic",
+      "lead": "Inspect the language resolution chain (client and server)."
+    },
+    "charts": {
+      "signups": "Sign-ups",
+      "topics": "Topics",
+      "comments": "Comments",
+      "open": "Open",
+      "resolved": "Resolved",
+      "methods": "Methods",
+      "topEndpoints": "Top endpoints",
+      "hits": "Requests",
+      "status": {
+        "active": "Active",
+        "frozen": "Frozen",
+        "banned": "Banned"
+      },
+      "roles": {
+        "user": "Users",
+        "moddeur": "Modders",
+        "admin": "Administrators"
+      },
+      "noData": "No data to display."
+    },
+    "common": {
+      "readOnly": "Read-only",
+      "readOnlyNotice": "Read-only access. Each consultation is recorded in the audit log (GDPR).",
+      "emptyTitle": "Nothing to display",
+      "emptyHint": "No data available yet.",
+      "loading": "Loading…",
+      "loadError": "An error occurred while loading.",
+      "refresh": "Refresh",
+      "retry": "Retry",
+      "all": "All",
+      "search": "Search",
+      "close": "Close",
+      "back": "Back"
     }
   },
   "payment": {
@@ -1310,6 +1477,9 @@
       "titleError": "El título debe tener entre {{min}} y {{max}} caracteres.",
       "fieldSummary": "Resumen",
       "summaryPlaceholder": "Descripción corta (opcional)",
+      "fieldLanguage": "Idioma del minicurso",
+      "languageHint": "Idioma del contenido de este minicurso.",
+      "languageLocked": "bloqueado",
       "fieldBody": "Contenido (Markdown)",
       "bodyPlaceholder": "Escribe la lección en Markdown…",
       "bodyError": "El contenido es obligatorio (máx. {{max}} caracteres).",
@@ -1429,6 +1599,7 @@
       "fieldSummary": "Resumen",
       "summaryPlaceholder": "Descripción corta del módulo (opcional)",
       "fieldLanguage": "Idioma",
+      "languageDefaultHint": "Idioma predeterminado de los minicursos (modificable por minicurso).",
       "publishNow": "Publicar inmediatamente",
       "fieldStatus": "Estado",
       "statusDraft": "Borrador",
@@ -1565,6 +1736,14 @@
       "modderCount": "{{count}} modders discussing"
     },
     "translations": {
+      "translateAction": "Traducir",
+      "translateHint": "Duplicar este minicurso en otro idioma (borrador, bloques copiados).",
+      "translateLabel": "Idioma de destino",
+      "translatePlaceholder": "Elegir un idioma…",
+      "translateSubmit": "Crear la traducción",
+      "translateAllCovered": "Todos los idiomas ya están cubiertos.",
+      "translateSuccess": "Traducción creada.",
+      "translateError": "Error en la traducción.",
       "switcherLabel": "Available languages",
       "availableIn": "Available in",
       "notYetTranslated": "Not yet translated — viewing in {{language}}.",
@@ -1656,6 +1835,7 @@
       },
       "tocTitle": "En este módulo",
       "availableIn": "Disponible en",
+      "contentLanguages": "Idiomas de los minicursos",
       "sourceLang": "original",
       "noLessons": "Aún no hay minicursos.",
       "modBar": "Puedes editar este módulo",
@@ -1834,6 +2014,8 @@
     "imageAlt": "Foto compartida",
     "imageUploading": "Subiendo la foto…",
     "imageSendError": "No se pudo enviar la foto.",
+    "imageRetry": "Reintentar",
+    "imageDismiss": "Cancelar el envío",
     "imageInvalidType": "Formato de imagen no compatible (solo PNG, JPG, WebP o GIF).",
     "imageTooLarge": "La imagen es demasiado grande (10 MB máx.).",
     "searchPlaceholder": "Buscar conversaciones…",

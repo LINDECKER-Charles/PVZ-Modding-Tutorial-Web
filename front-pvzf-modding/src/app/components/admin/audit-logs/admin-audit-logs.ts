@@ -8,6 +8,7 @@ import {TranslateModule, TranslateService} from '@ngx-translate/core';
 import {AdminRequest} from '../../../services/request/admin/admin-request';
 import {AuditLogEntry, AuditLogQuery} from '../../../models/audit/audit-log.model';
 import {RevealDirective} from '../../../directives/reveal.directive';
+import {EmptyStateComponent} from '../../shared/empty-state/empty-state';
 import {finalize} from 'rxjs/operators';
 
 type HttpMethod = 'POST' | 'PUT' | 'PATCH' | 'DELETE';
@@ -15,7 +16,7 @@ type HttpMethod = 'POST' | 'PUT' | 'PATCH' | 'DELETE';
 @Component({
   selector: 'app-admin-audit-logs',
   standalone: true,
-  imports: [CommonModule, RouterModule, FormsModule, TranslateModule, RevealDirective],
+  imports: [CommonModule, RouterModule, FormsModule, TranslateModule, RevealDirective, EmptyStateComponent],
   templateUrl: './admin-audit-logs.html',
   styleUrl: './admin-audit-logs.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -108,6 +109,42 @@ export class AdminAuditLogs implements OnInit {
     if (status >= 500) return 'status-pill-danger';
     if (status >= 400) return 'status-pill-warning';
     return '';
+  }
+
+  /**
+   * Exporte les entrées actuellement chargées au format JSON Lines (.jsonl).
+   * Une ligne JSON par entrée ; nommage du fichier dérivé de l'intervalle filtré.
+   * Aucune relecture serveur : sérialisation client de la page courante.
+   */
+  public exportJsonl(): void {
+    if (!isPlatformBrowser(this.platformId)) return;
+    const rows = this.entries();
+    if (!rows.length) return;
+
+    const lines = rows
+      .map((e) =>
+        JSON.stringify({
+          ts: e.ts,
+          action: e.action,
+          userId: e.userId ?? null,
+          method: e.method ?? null,
+          path: e.path ?? null,
+          status: e.status ?? null,
+          ip: e.ip ?? null,
+        }),
+      )
+      .join('\n');
+
+    const blob = new Blob([lines], { type: 'application/x-ndjson' });
+    const url = URL.createObjectURL(blob);
+    const suffix = `${this.fromFilter ? '-' + this.fromFilter.slice(0, 10) : ''}${this.toFilter ? '_' + this.toFilter.slice(0, 10) : ''}`;
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `audit-export${suffix}.jsonl`;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(url);
   }
 
   private fetch(): void {

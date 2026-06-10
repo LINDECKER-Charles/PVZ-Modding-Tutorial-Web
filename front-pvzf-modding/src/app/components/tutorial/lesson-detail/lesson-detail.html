@@ -42,12 +42,11 @@
         <!-- Barre méta : auteur (avatar + badge), temps de lecture, mise à jour -->
         <div class="lesson-meta-bar">
           <span class="meta-author">
-            @if (l.author.pdpPath) {
-              <img class="meta-avatar" [src]="l.author.pdpPath" alt="" width="28" height="28" />
-            } @else {
-              <img class="meta-avatar" src="/assets/pvzf/mascotte-idle.png" alt="" width="28" height="28" />
-            }
-            <span class="meta-author-name">{{ displayName(l.author) }}</span>
+            <app-author-link
+              [slug]="l.author.slug"
+              [username]="displayName(l.author)"
+              [size]="28"
+            ></app-author-link>
             <app-role-badge [role]="l.author.role"></app-role-badge>
             @if (l.author.supporterSince) {
               <span class="meta-role" [attr.title]="'tutorial.reading.supporter' | translate">★</span>

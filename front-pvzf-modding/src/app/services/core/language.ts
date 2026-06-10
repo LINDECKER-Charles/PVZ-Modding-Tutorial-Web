@@ -24,8 +24,15 @@ import {
 })
 export class LanguageService {
 
+  // Clés héritées (langue d'interface). Conservées comme source de migration douce
+  // ET comme stockage canonique de l'interface : un seul point d'écriture (apply()).
   private static readonly STORAGE_KEY = 'lang';
   private static readonly EXPLICIT_KEY = 'lang-explicit';
+  /**
+   * Langue détectée à la 1re visite, figée ensuite. Sert UNIQUEMENT de défaut au
+   * filtre de langue de CONTENU (via FilterPrefsService) ; découplée de l'interface.
+   */
+  private static readonly DETECTED_KEY = 'pvzf.lang.detected';
 
   private readonly translate = inject(TranslateService);
   private readonly i18n = inject(I18nService);
@@ -39,6 +46,23 @@ export class LanguageService {
 
   private readonly languagesState = signal<LanguageDto[]>([]);
   public readonly languages = computed(() => this.languagesState());
+
+  /**
+   * Langue détectée à la première visite (navigateur), calculée une seule fois
+   * puis persistée et figée. Exposée pour servir de DÉFAUT au filtre de langue de
+   * contenu. Indépendante de l'interface : changer l'UI ne la modifie jamais.
+   */
+  public detectedLang(): string {
+    if (!this.isBrowser) return DEFAULT_LANGUAGE;
+
+    const stored = canonicalLanguage(this.read(LanguageService.DETECTED_KEY));
+    if (stored) return stored;
+
+    // 1re visite : on fige la langue détectée (navigateur) pour les filtres.
+    const detected = this.detect();
+    this.write(LanguageService.DETECTED_KEY, detected);
+    return detected;
+  }
 
   constructor() {
     this.translate.addLangs([...SUPPORTED_LANGUAGES]);
@@ -59,6 +83,10 @@ export class LanguageService {
       this.currentState.set(DEFAULT_LANGUAGE); // SSR : pas de HTTP, pas de translate.use
       return;
     }
+
+    // Fige la langue détectée dès le 1er passage (défaut des filtres de contenu),
+    // indépendamment du choix d'interface qui suit.
+    this.detectedLang();
 
     const stored = canonicalLanguage(this.read(LanguageService.STORAGE_KEY));
     const explicit = this.read(LanguageService.EXPLICIT_KEY) === '1';

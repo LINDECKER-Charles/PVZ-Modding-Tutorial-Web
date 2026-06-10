@@ -24,9 +24,9 @@ import {
 } from '../../../models/moderation/moderation.model';
 import { UserPreview } from '../../../models/user/friend.model';
 import { LocLinkPipe } from '../../../pipes/loc-link.pipe';
-import { AvatarComponent } from '../../shared/avatar/avatar.component';
-import { IconComponent } from '../../shared/icon/icon.component';
 import { ModerationModalComponent } from '../../shared/moderation-modal/moderation-modal';
+import { PaginationComponent } from '../../shared/pagination/pagination';
+import { EmptyStateComponent } from '../../shared/empty-state/empty-state';
 
 /** Valeur de filtre : un type/statut précis ou `'all'` (pas de filtre serveur). */
 type TypeFilter = ReportTargetType | 'all';
@@ -48,9 +48,9 @@ type PendingAction = { report: ReportItem; kind: 'resolve' | 'reject' } | null;
     RouterLink,
     TranslateModule,
     LocLinkPipe,
-    AvatarComponent,
-    IconComponent,
     ModerationModalComponent,
+    PaginationComponent,
+    EmptyStateComponent,
   ],
   templateUrl: './admin-reports.html',
   styleUrl: './admin-reports.css',

@@ -48,7 +48,7 @@ namespace BoilerplateJWT.Tests.Tutorial
         private void SeedUsers()
         {
             Db.Users.AddRange(
-                NewUser(ModderId, "modder", Roles.Modder),
+                NewUser(ModderId, "modder", Roles.Moddeur),
                 NewUser(AdminId, "admin", Roles.Admin),
                 NewUser(UserId, "user", Roles.User));
             Db.SaveChanges();
@@ -134,6 +134,7 @@ namespace BoilerplateJWT.Tests.Tutorial
             public Task<ServiceResult> AcceptAnswer(int actorId, string? actorRole, int topicId, int commentId) => throw new NotSupportedException();
             public Task IncrementView(string slug) => throw new NotSupportedException();
             public Task<ServiceResult> LinkTranslation(int actorId, string? actorRole, int topicId, string targetSlug) => throw new NotSupportedException();
+            public Task<ServiceResult<BookmarkState>> ToggleBookmark(int actorId, string? actorRole, int topicId) => throw new NotSupportedException();
         }
     }
 }

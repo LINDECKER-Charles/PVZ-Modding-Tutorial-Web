@@ -1,0 +1,45 @@
+<div class="donut" role="img" [attr.aria-label]="ariaLabel()">
+  <div class="donut-graphic">
+    <svg [attr.viewBox]="viewBox" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+      <g [attr.transform]="'rotate(-90 ' + center + ' ' + center + ')'">
+        <circle
+          class="track"
+          [attr.cx]="center"
+          [attr.cy]="center"
+          [attr.r]="radius"
+          [attr.stroke-width]="strokeWidth"
+        />
+        @for (s of renderSlices(); track $index) {
+          <circle
+            class="segment"
+            [class]="toneClass(s.tone)"
+            [attr.cx]="center"
+            [attr.cy]="center"
+            [attr.r]="radius"
+            [attr.stroke-width]="strokeWidth"
+            [attr.stroke-dasharray]="s.dash + ' ' + s.gap"
+            [attr.stroke-dashoffset]="s.offset"
+          />
+        }
+      </g>
+    </svg>
+    <div class="donut-center" aria-hidden="true">
+      <strong>{{ centerText() }}</strong>
+      @if (centerCaption()) {
+        <small>{{ centerCaption() }}</small>
+      }
+    </div>
+  </div>
+
+  @if (showLegend() && hasData()) {
+    <ul class="donut-legend">
+      @for (s of renderSlices(); track $index) {
+        <li>
+          <span class="swatch" [class]="toneClass(s.tone)" aria-hidden="true"></span>
+          <span class="legend-label">{{ s.label }}</span>
+          <span class="legend-value">{{ s.percent }}%</span>
+        </li>
+      }
+    </ul>
+  }
+</div>

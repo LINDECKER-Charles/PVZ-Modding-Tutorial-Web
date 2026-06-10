@@ -217,24 +217,73 @@
             </div>
           </article>
         }
+
+        <!-- Bulles d'envoi d'image optimistes (en cours / échec), toujours en fin de fil. -->
+        @for (upload of activeUploads(); track trackUpload($index, upload)) {
+          <article class="bubble-row is-mine">
+            <div
+              class="bubble is-image is-upload"
+              [class.is-error]="upload.status === 'error'"
+              [attr.aria-busy]="upload.status === 'uploading' ? 'true' : null"
+            >
+              <div class="upload-preview">
+                <img class="bubble-image" [src]="upload.previewUrl" [alt]="'messaging.imageAlt' | translate" />
+
+                @if (upload.status === 'uploading') {
+                  <span class="upload-overlay" role="status" [attr.aria-label]="'messaging.imageUploading' | translate">
+                    @if (upload.progress !== null) {
+                      <span
+                        class="upload-progress"
+                        role="progressbar"
+                        aria-valuemin="0"
+                        aria-valuemax="100"
+                        [attr.aria-valuenow]="upload.progress"
+                      >
+                        <span class="upload-progress-bar" [style.width.%]="upload.progress"></span>
+                      </span>
+                    } @else {
+                      <svg class="upload-spinner" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                        <circle class="upload-spinner-track" cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2.5" />
+                        <path class="upload-spinner-head" d="M21 12a9 9 0 0 0-9-9" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" />
+                      </svg>
+                    }
+                  </span>
+                }
+              </div>
+
+              @if (upload.status === 'uploading') {
+                <span class="bubble-meta upload-meta">{{ 'messaging.imageUploading' | translate }}</span>
+              } @else {
+                <p class="upload-error-text" role="alert">{{ 'messaging.imageSendError' | translate }}</p>
+                <div class="upload-actions">
+                  <button type="button" class="upload-retry" (click)="retryUpload(upload.tempId)">
+                    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                      <path d="M20 11a8 8 0 1 0-.5 4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                      <path d="M20 4v5h-5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                    </svg>
+                    {{ 'messaging.imageRetry' | translate }}
+                  </button>
+                  <button
+                    type="button"
+                    class="upload-dismiss"
+                    (click)="dismissUpload(upload.tempId)"
+                    [attr.aria-label]="'messaging.imageDismiss' | translate"
+                    [title]="'messaging.imageDismiss' | translate"
+                  >
+                    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                      <path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+                    </svg>
+                  </button>
+                </div>
+              }
+            </div>
+          </article>
+        }
       </div>
 
       @if (isFrozen()) {
         <p class="composer-frozen" role="note">{{ 'moderation.frozenComposerNotice' | translate }}</p>
       } @else {
-        @if (uploadProgress() !== null) {
-          <div
-            class="composer-progress"
-            role="progressbar"
-            aria-valuemin="0"
-            aria-valuemax="100"
-            [attr.aria-valuenow]="uploadProgress()"
-            [attr.aria-label]="'messaging.imageUploading' | translate"
-          >
-            <span class="composer-progress-bar" [style.width.%]="uploadProgress()"></span>
-          </div>
-        }
-
         <form class="composer" (submit)="$event.preventDefault(); send()">
           <input
             #fileInput

@@ -22,8 +22,10 @@ Refacto terminé
   └─ Phase 3 (Tests)    :  11 → 12 → 22 → 23 → 13
 
 Refonte design (parallèle Phase 1) :  24 → 32 → (25, 26, 27, 28, 29, 30, 31)
+Refonte admin (parallèle Phase 1) :  35 → 36   (35 = back analytics ; 36 = front design)
 Modération & signalement        :  33 → 34   (étend 05)
 Corrections                     :  FIX-backlog (FIX-1 critique d'abord)
+Dernier lot avant pré-prod      :  FIX-PREPROD (PP-*, à solder avant 07→10 et les tests)
 ```
 
 > Note d'ordre : **04 (notifications) avant 03 (messagerie)** car la messagerie réutilise le hub SignalR et le centre de notifications. **18** (avatars) suit **02** (Sharp), **16** (photos en MP) suit **03**, **20** (modération MP/images) suit **05**. Les items **15** (palette sticky), **17** (logs admin), **19** (poids wwwroot) sont **indépendants** (front/admin) et peuvent être avancés à tout moment. 06, 07 et 21 sont également indépendants.
@@ -47,6 +49,8 @@ Corrections                     :  FIX-backlog (FIX-1 critique d'abord)
 | 19 | Admin : poids wwwroot | Feature | Refacto (indép.) | [fiche](./feature/19-admin-poids-wwwroot.md) | ☑ |
 | 33 | Système de modération + rôles | Feature | 05 | [fiche](./feature/33-systeme-moderation-roles.md) | ☑ |
 | 34 | Système de signalement | Feature | 33 | [fiche](./feature/34-systeme-signalement.md) | ☑ |
+| 35 | Refonte admin — backend analytics/stats | Feature | 05, 33, 34, 19 | [fiche](./feature/35-refonte-admin-backend-analytics.md) | ☑ |
+| 36 | Refonte admin — application du design (front) | Feature | 24, 32, 35 | [fiche](./feature/36-refonte-admin-frontend-design.md) | ☑ |
 | 07 | Page mentions légales | Pré-prod | — | [fiche](./feature/07-preprod-mentions-legales.md) | ☐ |
 | 21 | Formulaire de contact | Pré-prod | 07 | [fiche](./feature/21-preprod-formulaire-contact.md) | ☐ |
 | 08 | Sharp assets statiques | Pré-prod | 02 | [fiche](./feature/08-preprod-sharp-assets-statiques.md) | ☐ |
@@ -78,6 +82,17 @@ Chantier issu de l'analyse d'écart maquettes Claude Design (`design/`) ↔ code
 
 > ⚠️ **Note d'état** : les cases 25→31 sont cochées dans ce tableau, mais l'analyse d'écart montre que le **design n'est en pratique pas/peu appliqué** (forum quasi inchangé, messagerie très minimale, notifications partielles). À re-statuer : les fiches 25→31 détaillent ce qui reste à appliquer pour que ces pages soient réellement « clean ».
 
+### Refonte du back-office admin (features 35–36)
+
+Nouveau chantier issu de l'analyse d'écart des maquettes admin (`design/admin/*`, `design/styles/pvzf-admin.css`, `design/Admin.html`) ↔ code. Découpé en **deux fiches** : le **backend** (couche analytique manquante : KPIs, séries, distributions, trafic depuis l'audit) puis le **frontend** (application de la charte et des 7 vues). **35 d'abord** (les agrégats), puis **36** qui les consomme. Parallélisable avec les autres chantiers de Phase 1.
+
+| # | Élément | Type | Dépend de | Fiche | État |
+|---|---------|------|-----------|-------|------|
+| 35 | Backend analytics & agrégats du dashboard | Back | 05, 33, 34, 19 | [fiche](./feature/35-refonte-admin-backend-analytics.md) | ☑ |
+| 36 | Application du design (layout, charts, overview/analytics, profil, i18n) | Front | 24, 32, 35 | [fiche](./feature/36-refonte-admin-frontend-design.md) | ☑ |
+
+> Le back-office expose déjà users/audit/reports/storage/modération ; ces deux fiches **complètent** (analytique manquante) et **habillent** (charte PvZ) sans réécrire la logique métier existante. Règles projet maintenues : **zéro émoji** (SVG `currentColor` / sprites PvZ), i18n systématique, a11y, thèmes clair/sombre.
+
 ### Backlog de corrections (FIX)
 
 Lot de fixes investigués, traité comme une feature. Détail : [`feature/FIX-backlog.md`](./feature/FIX-backlog.md).
@@ -89,6 +104,25 @@ Lot de fixes investigués, traité comme une feature. Détail : [`feature/FIX-ba
 | FIX-3 | Onglets « Questions »+« Messages » & conversations cliquables | front (+back) | moyenne | ☑ |
 | FIX-4 | Stockage : visualiser les images | back+front | moyenne | ☑ |
 | FIX-5 | Ergonomie édition module (slug, brouillons reliés, feedback, lien détail) | front (+back léger) | haute | ☑ |
+
+### Dernier lot avant pré-prod (FIX-PREPROD)
+
+Lot de correctifs **à solder avant de passer en pré-prod** (avant 07→10 et la phase de tests), traité comme une feature. Index du lot : [`feature/FIX-PREPROD-backlog.md`](./feature/FIX-PREPROD-backlog.md) — chaque `PP-*` a sa **fiche d'implémentation détaillée**.
+
+| # | Fix | Domaine | Type | Fiche | État |
+|---|-----|---------|------|-------|------|
+| PP-R1 | Nav bar responsive + revue layout (max breakpoints) | Responsive | front | [fiche](./feature/PP-R1-navbar-responsive.md) | ☑ |
+| PP-G1 | Langues : interface ≠ filtrage + persistance des filtres (localStorage) | Global | front | [fiche](./feature/PP-G1-gestion-langues-filtres.md) | ☑ |
+| PP-F1 | Brouillons/Questions : séparation stricte de l'affichage | Forum | front (+back) | [fiche](./feature/PP-F1-forum-brouillons-questions.md) | ☑ |
+| PP-F2 | Upvote/downvote des commentaires | Forum | back+front | [fiche](./feature/PP-F2-vote-commentaires.md) | ☑ |
+| PP-T1 | Boutons sans style sur `/tutorial` | Tutoriel | front | [fiche](./feature/PP-T1-tutorial-boutons-style.md) | ☑ |
+| PP-T2 | Redirection création brouillon → détail module | Tutoriel | front | [fiche](./feature/PP-T2-redirect-creation-module.md) | ☑ |
+| PP-T3 | Modèle de traduction porté par le mini-cours (évolution DB) | Tutoriel | back+front | [fiche](./feature/PP-T3-traduction-mini-cours.md) | ☑ |
+| PP-T4 | Bibliothèque de blocs sticky (régression de 15) | Tutoriel | front | [fiche](./feature/PP-T4-bibliotheque-blocs-sticky.md) | ☑ |
+| PP-M1 | Loading à l'envoi d'images en MP | Messagerie | front | [fiche](./feature/PP-M1-messagerie-loading-upload.md) | ☑ |
+| PP-P1 | PDP manquante (tutoriels + profil public) | Photo de profil | front (+back) | [fiche](./feature/PP-P1-photo-profil-manquante.md) | ☑ |
+| PP-S1 | Profil privé : message clair (≠ inexistant) | Interactions | front (+back) | [fiche](./feature/PP-S1-profil-prive-message.md) | ☑ |
+| PP-S2 | Pseudos cliquables (cards questions + tutoriel) | Interactions | front | [fiche](./feature/PP-S2-pseudos-cliquables.md) | ☑ |
 
 ## Comment lancer Claude Code sur un élément
 

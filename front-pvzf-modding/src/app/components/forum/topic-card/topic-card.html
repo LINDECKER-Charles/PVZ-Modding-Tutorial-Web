@@ -75,7 +75,12 @@
       ></app-avatar>
       <div class="author-lines">
         <span class="nm">
-          {{ authorName(topic.author) }}
+          <app-author-link
+            [slug]="topic.author.slug"
+            [username]="authorName(topic.author)"
+            [showName]="true"
+            [stopPropagation]="true"
+          ></app-author-link>
           @if (topic.author.role) {
             <app-role-badge [role]="topic.author.role"></app-role-badge>
           }

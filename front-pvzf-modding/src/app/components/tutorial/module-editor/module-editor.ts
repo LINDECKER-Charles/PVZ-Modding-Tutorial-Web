@@ -37,7 +37,7 @@ import {
 import { NATIVE_NAMES, SUPPORTED_LANGUAGES } from '../../../models/i18n/i18n.model';
 import { CheckboxComponent } from '../../shared/checkbox/checkbox.component';
 import { PageHeadComponent } from '../../shared/page-head/page-head';
-import { LocLinkPipe } from '../../../pipes/loc-link.pipe';
+import { LocLinkPipe, localizeCommands } from '../../../pipes/loc-link.pipe';
 import { LanguageService } from '../../../services/core/language';
 
 const TITLE_MIN = 3;
@@ -361,9 +361,17 @@ export class ModuleEditorComponent implements OnInit {
           language: raw.language,
           publish: raw.publish,
         };
-        await firstValueFrom(this.moduleService.create(req));
+        const res = await firstValueFrom(this.moduleService.create(req));
+        const slug = res.data;
+        if (!slug) {
+          // Cas anormal : succès HTTP sans slug exploitable -> on reste sur l'éditeur.
+          this.toaster.error(res.message || this.translate.instant('tutorial.moduleEditor.errorGeneric'));
+          return;
+        }
         this.toaster.success(this.translate.instant('tutorial.moduleEditor.created'));
-        await this.router.navigate(['/', this.language.current(), 'tutorial']);
+        await this.router.navigate(
+          localizeCommands(['/tutorial/module', slug], this.language.current()) as unknown[],
+        );
       }
     } catch (error: any) {
       console.error(error);

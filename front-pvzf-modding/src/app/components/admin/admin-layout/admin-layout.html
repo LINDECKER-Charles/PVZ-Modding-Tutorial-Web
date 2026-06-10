@@ -1,6 +1,25 @@
 <div class="admin-shell">
   <app-admin-nav></app-admin-nav>
   <div class="admin-content">
+    <nav class="admin-topbar" [attr.aria-label]="'admin.nav.ariaLabel' | translate">
+      <ol class="admin-breadcrumb">
+        <li>
+          <span class="crumb-home" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                 stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 9.5 12 3l9 6.5" />
+              <path d="M5 9.5V21h14V9.5" />
+              <path d="M9 21v-6h6v6" />
+            </svg>
+          </span>
+          <span>{{ 'admin.nav.backOffice' | translate }}</span>
+        </li>
+        @if (sectionLabel(); as label) {
+          <li aria-hidden="true" class="crumb-sep">/</li>
+          <li aria-current="page" class="crumb-current">{{ label | translate }}</li>
+        }
+      </ol>
+    </nav>
     <div class="admin-content-inner">
       <router-outlet></router-outlet>
     </div>

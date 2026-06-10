@@ -85,6 +85,33 @@ export interface IncomingMessagePayload {
   unreadTotal?: number;
 }
 
+/** Statut d'un envoi d'image optimiste (bulle locale en attente de confirmation serveur). */
+export type ImageUploadStatus = 'uploading' | 'error';
+
+/**
+ * Envoi d'image OPTIMISTE, vivant uniquement côté client jusqu'à confirmation serveur.
+ * Source de vérité de la bulle « envoi en cours / échec » : matérialisé dès la sélection
+ * du fichier, retiré du store dès que le `MessageDto` persisté est appendé au fil (succès),
+ * ou conservé en `error` (avec action Réessayer) tant que l'utilisateur ne l'a pas relancé.
+ *
+ * Le `previewUrl` est un `URL.createObjectURL(file)` (placeholder affiché pendant l'upload),
+ * révoqué à la résolution. `progress` est `null` quand l'API ne rapporte pas de progression
+ * (spinner indéterminé) ; sinon 0..100 (barre déterminée).
+ */
+export interface PendingImageUpload {
+  /** Id client-only (jamais persisté) : clé de suivi et de `track` dans le fil. */
+  tempId: string;
+  conversationId: number;
+  /** Fichier source, conservé pour permettre le Réessayer après échec. */
+  file: File;
+  /** Object URL local du fichier (aperçu/placeholder). À révoquer après usage. */
+  previewUrl: string;
+  status: ImageUploadStatus;
+  /** Progression 0..100, ou `null` si l'API n'en fournit pas (spinner indéterminé). */
+  progress: number | null;
+  createdAt: string;
+}
+
 /** Réponse de `POST /api/messages/conversations/{id}/read`. */
 export interface MarkReadResult {
   marked: number;

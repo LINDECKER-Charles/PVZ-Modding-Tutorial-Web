@@ -11,7 +11,9 @@ export interface ServiceResultData<T> extends ServiceResult {
 // --- Enums (sérialisés snake_case dans les bodys JSON) ---
 export type TopicType = 'tutorial' | 'question';
 export type TopicStatus = 'draft' | 'published' | 'archived';
-export type ReactionType = 'thumbs_up' | 'heart' | 'tada' | 'rocket' | 'eyes' | 'bug';
+export type ReactionType = 'thumbs_up' | 'thumbs_down' | 'heart' | 'tada' | 'rocket' | 'eyes' | 'bug';
+/** Vote up/down de l'utilisateur courant sur un commentaire (PP-F2). */
+export type CommentVote = 'up' | 'down' | 'none';
 export type ReactionTarget = 'topic' | 'comment';
 /** Bindé par nom en query string (insensible à la casse). */
 export type TopicSort = 'Recent' | 'Popular' | 'MostCommented' | 'Hot' | 'Top' | 'Unanswered';
@@ -138,6 +140,10 @@ export interface CommentDto {
   hiddenReason?: string | null;
   isAcceptedAnswer: boolean;
   reactions: ReactionSummary[];
+  /** Score net du commentaire = #thumbs_up − #thumbs_down (PP-F2). */
+  score: number;
+  /** Vote de l'utilisateur courant sur ce commentaire (PP-F2). */
+  myVote: CommentVote;
   createdAt: string;
   updatedAt?: string | null;
   replies: CommentDto[];

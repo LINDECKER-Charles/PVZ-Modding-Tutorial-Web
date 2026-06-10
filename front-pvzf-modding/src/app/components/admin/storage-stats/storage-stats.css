@@ -1,217 +1,239 @@
 @import "tailwindcss";
+@import "../charts/chart-tones.css";
+
+/* Charte admin globale : .adm-panel* / .adm-grid-2-1 / .adm-table* / .mono /
+   .adm-readonly-note proviennent de admin-theme.css ; le panel est rendu via
+   <app-admin-panel>. Ici : gros chiffre total, lignes dossier/type + barres,
+   pastilles de légende (tons charts), grille média (FIX-4) et états de chargement. */
 
 @layer components {
   .storage-page {
-    @apply py-4 md:py-6 flex flex-col gap-4;
+    @apply py-4 md:py-6 flex flex-col gap-1;
   }
 
-  .storage-hero {
-    @apply p-5 md:p-6 flex flex-col lg:flex-row lg:items-end lg:justify-between gap-4;
-    border: 1px solid var(--border);
-    border-radius: var(--radius-xl);
-    background: var(--gradient-panel);
-    box-shadow: var(--shadow-sm);
+  .storage-page .adm-ic {
+    width: 1em;
+    height: 1em;
+    flex-shrink: 0;
   }
 
-  .storage-hero .eyebrow {
-    @apply text-xs uppercase tracking-[0.16em] font-medium;
-    color: var(--ink-muted);
+  .storage-page .btn-compact {
+    @apply inline-flex items-center gap-1.5 px-3 py-1.5 text-xs;
+    min-height: 44px;
+    cursor: pointer;
   }
 
-  .storage-hero h1 {
-    @apply text-2xl md:text-3xl font-semibold mt-2 leading-tight;
+  .storage-page .btn-compact[disabled] {
+    cursor: not-allowed;
+    opacity: 0.6;
+  }
+
+  .storage-page .break-all {
+    word-break: break-all;
+  }
+
+  .storage-page .ta-right {
+    text-align: right;
+  }
+
+  /* ===== Total ===== */
+  .storage-page .stor-total {
+    display: flex;
+    flex-direction: column;
+    margin-bottom: var(--space-5);
+  }
+
+  .storage-page .stor-total-val {
+    font-family: var(--font-display);
+    font-size: 38px;
+    line-height: 1;
     color: var(--ink-strong);
   }
 
-  .storage-hero .hero-total {
-    @apply mt-3 text-3xl md:text-4xl font-bold;
-    color: var(--ink-strong);
-  }
-
-  .storage-hero .hero-lead {
-    @apply mt-1 text-sm;
+  .storage-page .stor-total-cap {
+    margin-top: var(--space-2);
+    font-size: 12.5px;
     color: var(--ink-muted);
   }
 
-  .cache-flag {
+  .storage-page .stor-section-label {
+    font-family: var(--font-head);
+    font-weight: 700;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--ink-muted);
+    margin-bottom: var(--space-3);
+  }
+
+  /* ===== Donut ===== */
+  .storage-page .stor-donut {
+    display: flex;
+    justify-content: center;
+    margin-bottom: var(--space-5);
+  }
+
+  .storage-page .stor-donut app-donut {
+    display: block;
+    width: 160px;
+    max-width: 100%;
+  }
+
+  /* ===== Lignes (dossier / type) ===== */
+  .storage-page .stor-list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+  }
+
+  .storage-page .stor-row {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-3);
+  }
+
+  .storage-page .stor-row-main {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    flex: 1;
+    min-width: 0;
+  }
+
+  .storage-page .stor-name {
+    font-family: var(--font-head);
+    font-weight: 700;
+    font-size: 13.5px;
+    color: var(--ink-strong);
+  }
+
+  .storage-page .stor-sub {
+    font-size: 12px;
+    color: var(--ink-muted);
+  }
+
+  .storage-page .stor-bar {
+    height: 6px;
+    border-radius: var(--radius-pill);
+    background: var(--surface-sunk);
+    overflow: hidden;
+    margin-top: 4px;
+  }
+
+  .storage-page .stor-bar-fill {
+    display: block;
+    height: 100%;
+    border-radius: var(--radius-pill);
+    background: var(--accent);
+  }
+
+  .storage-page .stor-row-aside {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 4px;
+    flex-shrink: 0;
+  }
+
+  .storage-page .stor-size {
+    font-size: 13px;
+    font-weight: 700;
     color: var(--ink);
-    font-style: italic;
   }
 
-  .storage-grid {
-    @apply grid grid-cols-1 lg:grid-cols-2 gap-4;
-  }
-
-  .storage-card {
-    @apply p-5 md:p-6 flex flex-col gap-4;
-    border: 1px solid var(--border);
-    border-radius: var(--radius-xl);
-    background: var(--surface-card);
-    box-shadow: var(--shadow-sm);
-  }
-
-  .storage-card .card-title {
-    @apply text-base md:text-lg font-semibold;
-    color: var(--ink-strong);
-  }
-
-  .dist-list {
-    @apply flex flex-col gap-3;
-  }
-
-  .dist-row {
-    @apply flex flex-col gap-1;
-  }
-
-  .dist-head {
-    @apply flex items-baseline justify-between gap-3;
-  }
-
-  .dist-label {
-    @apply text-sm font-medium;
-    color: var(--ink);
-  }
-
-  .dist-value {
-    @apply text-sm font-semibold tabular-nums;
-    color: var(--ink-strong);
-  }
-
-  .dist-bar {
-    @apply h-2 w-full overflow-hidden rounded-full;
-    background: var(--surface-2);
-  }
-
-  .dist-bar-fill {
-    @apply block h-full rounded-full;
-    background: var(--gradient-accent, var(--ink-strong));
-    transition: width 0.4s ease;
-  }
-
-  .dist-meta {
-    @apply text-xs;
-    color: var(--ink-muted);
-  }
-
-  .top-table {
-    @apply flex flex-col;
-  }
-
-  .top-row {
-    @apply grid items-center gap-3 py-2.5 px-1;
-    grid-template-columns: 1fr auto;
-    border-bottom: 1px solid var(--border);
-  }
-
-  .top-row-head {
-    @apply text-xs uppercase tracking-[0.12em] font-medium;
-    color: var(--ink-muted);
-  }
-
-  .top-row:last-child {
-    border-bottom: none;
-  }
-
-  .top-path {
-    @apply text-sm;
-    color: var(--ink);
-  }
-
-  .top-size {
-    @apply text-sm font-semibold tabular-nums;
-    color: var(--ink-strong);
-  }
-
-  .empty-hint {
-    @apply text-sm;
-    color: var(--ink-muted);
-  }
-
-  .spinner {
-    @apply inline-block w-4 h-4 mr-2 align-[-2px] rounded-full;
-    border: 2px solid color-mix(in srgb, var(--ink) 25%, transparent);
-    border-top-color: var(--ink-strong);
-    animation: storage-spin 0.7s linear infinite;
-  }
-
-  @keyframes storage-spin {
-    to { transform: rotate(360deg); }
-  }
-
-  /* FIX-4 : visualisation des images d'un dossier */
-  .dist-foot {
-    @apply flex items-center justify-between gap-3 flex-wrap;
-  }
-
-  .dist-view-btn.is-active {
-    border-color: var(--accent-strong);
+  .storage-page .stor-view-btn {
+    font-family: var(--font-head);
+    font-weight: 700;
+    font-size: 11.5px;
     color: var(--accent);
+    background: none;
+    border: none;
+    padding: 0;
+    cursor: pointer;
   }
 
-  .storage-images-head {
-    @apply flex items-start justify-between gap-3 flex-wrap;
+  .storage-page .stor-view-btn:hover,
+  .storage-page .stor-view-btn.is-active {
+    text-decoration: underline;
   }
 
-  .storage-images-head-actions {
-    @apply flex items-center gap-3 flex-wrap;
+  /* Pastille de légende colorée par ton de chart */
+  .storage-page .stor-swatch {
+    width: 12px;
+    height: 12px;
+    border-radius: 3px;
+    margin-top: 3px;
+    flex-shrink: 0;
+    background: var(--chart-stroke, var(--ink-muted));
   }
 
-  .state-alert {
-    @apply flex items-center gap-2 text-sm p-3 rounded-md;
+  .storage-page .stor-empty {
+    font-size: 13px;
+    color: var(--ink-muted);
+  }
+
+  /* ===== États de chargement ===== */
+  .storage-page .state-alert {
+    @apply inline-flex items-center gap-2 px-4 py-3 text-sm;
     border: 1px solid var(--border);
-    background: var(--surface-2);
+    border-radius: var(--radius-md);
+    background: var(--surface-sunk);
     color: var(--ink);
+    margin-bottom: var(--space-4);
   }
 
-  .state-alert-danger {
-    border-color: var(--danger-border, var(--border-strong));
-    background: var(--danger-bg, var(--surface-2));
-    color: var(--danger, var(--ink-strong));
+  .storage-page .spinner {
+    @apply inline-block w-4 h-4 rounded-full animate-spin;
+    border: 2px solid var(--border-strong);
+    border-top-color: var(--accent-strong);
   }
 
-  .media-grid {
-    @apply grid gap-4;
-    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  /* ===== FIX-4 : grille média ===== */
+  .storage-page .media-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: var(--space-4);
+    margin-bottom: var(--space-4);
   }
 
-  .media-card {
-    @apply flex flex-col gap-2 p-2;
-    border: 1px solid var(--border-strong);
-    border-radius: var(--radius-md, 0.5rem);
+  .storage-page .media-card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    background: var(--surface-sunk);
+    overflow: hidden;
+  }
+
+  .storage-page .media-thumb {
+    display: block;
+    aspect-ratio: 1 / 1;
     background: var(--surface-2);
   }
 
-  .media-thumb {
-    @apply block overflow-hidden rounded-md;
-    aspect-ratio: 4 / 3;
-    background: var(--surface-sunk, var(--surface-2));
-  }
-
-  .media-thumb img {
-    @apply w-full h-full;
+  .storage-page .media-thumb img {
+    width: 100%;
+    height: 100%;
     object-fit: cover;
   }
 
-  .media-info {
-    @apply flex flex-col gap-1 items-start;
+  .storage-page .media-info {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: var(--space-2) var(--space-3) var(--space-3);
   }
 
-  .media-name {
-    @apply text-xs font-medium;
-    color: var(--ink);
+  .storage-page .media-name {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--ink-strong);
   }
 
-  .empty-state {
-    @apply text-sm py-6 text-center;
-    color: var(--ink-muted);
-  }
-
-  .pagination {
-    @apply flex items-center justify-center gap-3 mt-4;
-  }
-
-  .pagination-info {
-    @apply text-sm tabular-nums;
-    color: var(--ink-muted);
+  @media (prefers-reduced-motion: reduce) {
+    .storage-page .spinner {
+      animation: none;
+    }
   }
 }

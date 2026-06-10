@@ -557,8 +557,10 @@
       "errorAccessDenied": "Accès refusé."
     },
     "publicProfile": {
-      "notFoundTitle": "Profil privé ou inexistant",
-      "notFoundDesc": "Ce profil n'existe pas ou est privé. Seuls les profils publics sont consultables sans être ami.",
+      "notFoundTitle": "Profil introuvable",
+      "notFoundDesc": "Aucun profil ne correspond à ce lien.",
+      "privateTitle": "Ce profil est privé",
+      "privateBody": "Cet utilisateur a choisi de garder son profil privé. Son contenu n'est visible que par ses amis.",
       "backHome": "Retour à l'accueil",
       "eyebrow": "Profil public",
       "avatarAlt": "{{name}} — profil public",
@@ -610,7 +612,8 @@
       "errorSlugInvalid": "Slug invalide (3-30 caractères, a-z, 0-9, tirets).",
       "errorSendRequest": "Impossible d'envoyer la demande.",
       "errorGeneric": "Une erreur est survenue."
-    }
+    },
+    "viewProfileOf": "Voir le profil de {{name}}"
   },
   "admin": {
     "dashboard": {
@@ -650,6 +653,13 @@
       "backOffice": "Back Office",
       "ariaLabel": "Navigation admin",
       "navigationSection": "Navigation",
+      "groupAnalysis": "Analyse",
+      "groupCommunity": "Communauté",
+      "groupSystem": "Système",
+      "overview": "Vue d'ensemble",
+      "analytics": "Analytics",
+      "users": "Utilisateurs",
+      "i18nDiagnostic": "Diagnostic i18n",
       "generalView": "Vue générale",
       "userManagement": "Gestion des utilisateurs",
       "auditLog": "Journal d'audit",
@@ -687,7 +697,21 @@
       "pageInfo": "Page {{page}} sur {{total}}",
       "emptyTitle": "Aucun résultat",
       "emptyHint": "Essayez d'ajuster votre recherche ou vos filtres.",
-      "loadError": "Impossible de charger les utilisateurs."
+      "loadError": "Impossible de charger les utilisateurs.",
+      "rangeTotal": "{{total}} résultat(s)",
+      "colContributions": "Contributions",
+      "colRegistered": "Inscrit",
+      "colContent": "Contenu",
+      "contributions": "{{topics}} sujets · {{comments}} comm.",
+      "tabActivity": "Activité",
+      "metaContributions": "contributions",
+      "metaConversations": "conversations",
+      "metaMedia": "médias",
+      "metaRegistered": "inscrit le",
+      "infoTitle": "Informations",
+      "infoId": "Identifiant",
+      "infoLanguage": "Langue",
+      "infoLastActivity": "Dernière activité"
     },
     "userDetail": {
       "eyebrow": "Administration",
@@ -769,7 +793,8 @@
       "pageIndicator": "Page {{page}}",
       "emptyTitle": "Aucun journal trouvé",
       "emptyHint": "Ajustez vos filtres ou attendez une nouvelle activité.",
-      "loadError": "Impossible de charger les journaux d'audit."
+      "loadError": "Impossible de charger les journaux d'audit.",
+      "exportJsonl": "Télécharger .jsonl"
     },
     "allUsers": {
       "title": "Tous les utilisateurs",
@@ -803,7 +828,11 @@
         "simulatorResult": "Résolu :",
         "simulatorHint": "Exécute l'algorithme de correspondance client ; les poids « ;q= » sont ignorés (ordre = priorité).",
         "switchLabel": "Changer la langue de l'interface",
-        "apiLanguages": "Langues de l'API"
+        "apiLanguages": "Langues de l'API",
+        "currentUiSource": "depuis le claim JWT « lang »",
+        "navigatorMatchSource": "algorithme de correspondance client",
+        "simulatorTitle": "Simuler navigator.languages",
+        "simulatorSub": "Séparé par des virgules, par ordre de priorité"
       }
     },
     "moderation": {
@@ -948,7 +977,8 @@
         "previousPage": "Page précédente",
         "nextPage": "Page suivante",
         "paginationAriaLabel": "Pagination des images"
-      }
+      },
+      "totalCaption": "Total des uploads et ressources servies par le serveur."
     },
     "reports": {
       "eyebrow": "Modération",
@@ -991,7 +1021,144 @@
       "paginationAriaLabel": "Pagination",
       "previousPage": "Précédent",
       "nextPage": "Suivant",
-      "pageInfo": "Page {{page}} sur {{total}}"
+      "pageInfo": "Page {{page}} sur {{total}}",
+      "resultCount": "{{count}} signalement(s)",
+      "reporterLabel": "Signalé par"
+    },
+    "overview": {
+      "eyebrow": "Administration",
+      "title": "Vue d'ensemble",
+      "lead": "Indicateurs clés et activité récente de la plateforme.",
+      "refresh": "Actualiser",
+      "loading": "Chargement des indicateurs…",
+      "loadError": "Impossible de charger la vue d'ensemble.",
+      "kpi": {
+        "totalUsers": "Utilisateurs",
+        "totalUsersHint": "Comptes enregistrés",
+        "newUsers7d": "Nouveaux (7 j)",
+        "newUsers7dHint": "Inscriptions des 7 derniers jours",
+        "verified": "Vérifiés",
+        "verifiedHint": "Comptes avec email confirmé",
+        "banned": "Bannis",
+        "bannedHint": "Comptes actuellement bannis",
+        "frozen": "Gelés",
+        "frozenHint": "Comptes temporairement gelés",
+        "staff": "Équipe",
+        "staffHint": "Modérateurs + administrateurs",
+        "moddeurs": "Moddeurs",
+        "moddeursHint": "Comptes avec le rôle Moddeur",
+        "onlineNow": "En ligne",
+        "onlineNowHint": "Sessions actives à l'instant",
+        "topics": "Sujets",
+        "topicsHint": "Sujets publiés",
+        "comments": "Commentaires",
+        "commentsHint": "Commentaires publiés",
+        "reportsOpen": "Signalements ouverts",
+        "reportsOpenHint": "En attente de traitement",
+        "storage": "Stockage",
+        "storageHint": "Occupation de wwwroot",
+        "newUsers7dSub": "{{count}} cette semaine",
+        "verifiedSub": "{{count}} comptes",
+        "bannedSub": "{{banned}} bannis · {{frozen}} gelés",
+        "staffSub": "{{moddeurs}} moddeurs"
+      },
+      "signupsTitle": "Inscriptions",
+      "signupsLead": "Évolution des inscriptions sur la période.",
+      "contentTitle": "Activité de contenu",
+      "contentLead": "Sujets et commentaires créés par jour.",
+      "reportsTitle": "Signalements",
+      "reportsLead": "Signalements ouverts et résolus par jour.",
+      "signupsDelta": "▲ {{count}} cette semaine",
+      "rolesCenterCaption": "membres",
+      "healthTitle": "État de la plateforme",
+      "healthLead": "Vue rapide de la santé du back-end.",
+      "health": {
+        "online": "En ligne maintenant",
+        "topics": "Sujets publiés",
+        "comments": "Commentaires",
+        "reportsOpen": "Signalements ouverts",
+        "storage": "Stockage wwwroot"
+      },
+      "recentTitle": "Comptes récents",
+      "recentLead": "Dernières inscriptions."
+    },
+    "analytics": {
+      "eyebrow": "Administration",
+      "title": "Analytics",
+      "lead": "Tendances détaillées, distributions de population et trafic de l'API.",
+      "refresh": "Actualiser",
+      "loading": "Chargement des analyses…",
+      "loadError": "Impossible de charger les analyses.",
+      "placeholderTitle": "Analytics en cours de construction",
+      "placeholderHint": "Cette vue sera prochainement alimentée par les statistiques de la plateforme.",
+      "rangeLabel": "Période",
+      "range7d": "7 jours",
+      "range14d": "14 jours",
+      "range30d": "30 jours",
+      "range90d": "90 jours",
+      "distributionsTitle": "Distributions",
+      "rolesTitle": "Répartition des rôles",
+      "statusesTitle": "Répartition des statuts",
+      "languagesTitle": "Répartition des langues",
+      "trafficTitle": "Trafic API",
+      "methodsTitle": "Requêtes par méthode",
+      "topEndpointsTitle": "Endpoints les plus sollicités",
+      "kpiSignups": "Inscriptions / 30 j",
+      "kpiSignupsSub": "sur la période",
+      "kpiContent": "Contenu / 14 j",
+      "kpiContentSub": "sujets + commentaires",
+      "kpiReports": "Signalements / 14 j",
+      "kpiReportsSub": "ouverts + résolus",
+      "kpiLanguages": "Langues actives",
+      "kpiLanguagesSub": "{{lang}} majoritaire",
+      "contentTrendTitle": "Contenu créé",
+      "reportsTrendTitle": "Signalements",
+      "daysShort": "jours"
+    },
+    "audit": {
+      "eyebrow": "Système",
+      "title": "Journal d'audit",
+      "lead": "Historique horodaté des actions sensibles effectuées sur la plateforme."
+    },
+    "i18nDiag": {
+      "eyebrow": "Système",
+      "title": "Diagnostic i18n",
+      "lead": "Inspecte la chaîne de résolution de la langue (client et serveur)."
+    },
+    "charts": {
+      "signups": "Inscriptions",
+      "topics": "Sujets",
+      "comments": "Commentaires",
+      "open": "Ouverts",
+      "resolved": "Résolus",
+      "methods": "Méthodes",
+      "topEndpoints": "Top endpoints",
+      "hits": "Requêtes",
+      "status": {
+        "active": "Actifs",
+        "frozen": "Gelés",
+        "banned": "Bannis"
+      },
+      "roles": {
+        "user": "Utilisateurs",
+        "moddeur": "Moddeurs",
+        "admin": "Administrateurs"
+      },
+      "noData": "Aucune donnée à afficher."
+    },
+    "common": {
+      "readOnly": "Lecture seule",
+      "readOnlyNotice": "Accès en lecture seule. Chaque consultation est tracée dans le journal d'audit (RGPD).",
+      "emptyTitle": "Rien à afficher",
+      "emptyHint": "Aucune donnée disponible pour le moment.",
+      "loading": "Chargement…",
+      "loadError": "Une erreur est survenue lors du chargement.",
+      "refresh": "Actualiser",
+      "retry": "Réessayer",
+      "all": "Tous",
+      "search": "Rechercher",
+      "close": "Fermer",
+      "back": "Retour"
     }
   },
   "payment": {
@@ -1318,6 +1485,9 @@
       "titleError": "Le titre doit contenir entre {{min}} et {{max}} caractères.",
       "fieldSummary": "Résumé",
       "summaryPlaceholder": "Description courte (optionnel)",
+      "fieldLanguage": "Langue du mini-cours",
+      "languageHint": "Langue du contenu de ce mini-cours.",
+      "languageLocked": "verrouillée",
       "fieldBody": "Contenu (Markdown)",
       "bodyPlaceholder": "Rédigez le mini-cours en Markdown…",
       "bodyError": "Le contenu est requis (max {{max}} caractères).",
@@ -1437,6 +1607,7 @@
       "fieldSummary": "Résumé",
       "summaryPlaceholder": "Description courte du module (optionnel)",
       "fieldLanguage": "Langue",
+      "languageDefaultHint": "Langue par défaut des mini-cours (modifiable par mini-cours).",
       "publishNow": "Publier immédiatement",
       "fieldStatus": "Statut",
       "statusDraft": "Brouillon",
@@ -1573,6 +1744,14 @@
       "modderCount": "{{count}} moddeurs en discussion"
     },
     "translations": {
+      "translateAction": "Traduire",
+      "translateHint": "Dupliquer ce mini-cours dans une autre langue (brouillon, blocs copiés).",
+      "translateLabel": "Langue cible",
+      "translatePlaceholder": "Choisir une langue…",
+      "translateSubmit": "Créer la traduction",
+      "translateAllCovered": "Toutes les langues sont déjà couvertes.",
+      "translateSuccess": "Traduction créée.",
+      "translateError": "Échec de la traduction.",
       "switcherLabel": "Langues disponibles",
       "availableIn": "Disponible en",
       "notYetTranslated": "Pas encore traduit — affiché en {{language}}.",
@@ -1664,6 +1843,7 @@
       },
       "tocTitle": "Dans ce module",
       "availableIn": "Disponible en",
+      "contentLanguages": "Langues des mini-cours",
       "sourceLang": "source",
       "noLessons": "Aucun mini-cours pour l'instant.",
       "modBar": "Vous pouvez éditer ce module",
@@ -1834,6 +2014,8 @@
     "imageAlt": "Photo partagée",
     "imageUploading": "Envoi de la photo…",
     "imageSendError": "Impossible d'envoyer la photo.",
+    "imageRetry": "Réessayer",
+    "imageDismiss": "Annuler l'envoi",
     "imageInvalidType": "Format d'image non supporté (PNG, JPG, WebP ou GIF uniquement).",
     "imageTooLarge": "Image trop volumineuse (10 Mo max).",
     "searchPlaceholder": "Rechercher une conversation…",

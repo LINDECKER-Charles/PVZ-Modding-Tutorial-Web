@@ -1,0 +1,243 @@
+<section class="adm-panel adm-analytics__intro">
+  <div class="adm-panel__head">
+    <div>
+      <h1 class="adm-panel__title">{{ 'admin.analytics.title' | translate }}</h1>
+      <p class="adm-panel__sub">{{ 'admin.analytics.lead' | translate }}</p>
+    </div>
+    <div class="adm-panel__actions" role="group" [attr.aria-label]="'admin.analytics.rangeLabel' | translate">
+      <span class="adm-analytics__range-label">{{ 'admin.analytics.rangeLabel' | translate }}</span>
+      @for (opt of rangeOptions; track opt) {
+        <button
+          type="button"
+          class="adm-range-btn"
+          [class.is-active]="range() === opt"
+          [attr.aria-pressed]="range() === opt"
+          [disabled]="loading()"
+          (click)="setRange(opt)"
+        >
+          {{ (opt === 14 ? 'admin.analytics.range14d' : 'admin.analytics.range30d') | translate }}
+        </button>
+      }
+    </div>
+  </div>
+</section>
+
+@if (loading()) {
+  <div class="adm-empty" role="status" aria-live="polite">
+    <p>{{ 'admin.analytics.loading' | translate }}</p>
+  </div>
+} @else if (error()) {
+  <div class="adm-empty" role="alert">
+    <h3>{{ 'admin.common.loadError' | translate }}</h3>
+    <p>{{ error() }}</p>
+    <button type="button" class="adm-range-btn" (click)="reload()">
+      {{ 'admin.common.retry' | translate }}
+    </button>
+  </div>
+} @else {
+  <!-- ===== KPIs de tendance ===== -->
+  <div class="adm-kpi-grid">
+    <div class="adm-kpi is-success">
+      <div class="adm-kpi__top">
+        <svg class="adm-kpi__ico" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+             stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M3 17l6-6 4 4 7-7" />
+          <path d="M14 7h6v6" />
+        </svg>
+        <span class="adm-kpi__label">{{ 'admin.analytics.kpiSignups' | translate }}</span>
+      </div>
+      <div class="adm-kpi__val">{{ signupsTotal() }}</div>
+      <div class="adm-kpi__sub">
+        @if (signupsDelta() !== 0) {
+          <span class="adm-delta" [class.up]="signupsDelta() > 0" [class.down]="signupsDelta() < 0">
+            {{ signupsDelta() > 0 ? '+' : '' }}{{ signupsDelta() }}%
+          </span>
+        }
+        <span>{{ 'admin.analytics.kpiSignupsSub' | translate }}</span>
+      </div>
+    </div>
+
+    <div class="adm-kpi is-info">
+      <div class="adm-kpi__top">
+        <svg class="adm-kpi__ico" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+             stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+        </svg>
+        <span class="adm-kpi__label">{{ 'admin.analytics.kpiContent' | translate }}</span>
+      </div>
+      <div class="adm-kpi__val">{{ contentTotal() }}</div>
+      <div class="adm-kpi__sub">
+        @if (contentDelta() !== 0) {
+          <span class="adm-delta" [class.up]="contentDelta() > 0" [class.down]="contentDelta() < 0">
+            {{ contentDelta() > 0 ? '+' : '' }}{{ contentDelta() }}%
+          </span>
+        }
+        <span>{{ 'admin.analytics.kpiContentSub' | translate }}</span>
+      </div>
+    </div>
+
+    <div class="adm-kpi is-warning">
+      <div class="adm-kpi__top">
+        <svg class="adm-kpi__ico" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+             stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z" />
+          <line x1="12" y1="9" x2="12" y2="13" />
+          <line x1="12" y1="17" x2="12.01" y2="17" />
+        </svg>
+        <span class="adm-kpi__label">{{ 'admin.analytics.kpiReports' | translate }}</span>
+      </div>
+      <div class="adm-kpi__val">{{ reportsTotal() }}</div>
+      <div class="adm-kpi__sub">
+        @if (reportsDelta() !== 0) {
+          <!-- Sur les signalements, une hausse est défavorable : couleurs inversées. -->
+          <span class="adm-delta" [class.up]="reportsDelta() < 0" [class.down]="reportsDelta() > 0">
+            {{ reportsDelta() > 0 ? '+' : '' }}{{ reportsDelta() }}%
+          </span>
+        }
+        <span>{{ 'admin.analytics.kpiReportsSub' | translate }}</span>
+      </div>
+    </div>
+
+    <div class="adm-kpi">
+      <div class="adm-kpi__top">
+        <svg class="adm-kpi__ico" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+             stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="9" />
+          <path d="M3 12h18M12 3a14 14 0 0 1 0 18a14 14 0 0 1 0-18z" />
+        </svg>
+        <span class="adm-kpi__label">{{ 'admin.analytics.kpiLanguages' | translate }}</span>
+      </div>
+      <div class="adm-kpi__val">{{ languagesCount() }}</div>
+      <div class="adm-kpi__sub">
+        @if (topLanguage()) {
+          <span>{{ 'admin.analytics.kpiLanguagesSub' | translate: { lang: topLanguage() } }}</span>
+        }
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== Tendances (barres groupées) ===== -->
+  <div class="adm-grid-2">
+    <section class="adm-panel">
+      <div class="adm-panel__head">
+        <h2 class="adm-panel__title">{{ 'admin.analytics.contentTrendTitle' | translate }}</h2>
+        <span class="adm-panel__sub">{{ range() }} {{ 'admin.analytics.daysShort' | translate }}</span>
+      </div>
+      <div class="adm-panel__body">
+        @if (contentEmpty()) {
+          <p class="adm-analytics__nodata">{{ 'admin.charts.noData' | translate }}</p>
+        } @else {
+          <app-group-bars
+            [groups]="contentGroups()"
+            [series]="contentSeries()"
+            [showLegend]="true"
+            [label]="'admin.analytics.contentTrendTitle' | translate"
+          />
+        }
+      </div>
+    </section>
+
+    <section class="adm-panel">
+      <div class="adm-panel__head">
+        <h2 class="adm-panel__title">{{ 'admin.analytics.reportsTrendTitle' | translate }}</h2>
+        <span class="adm-panel__sub">{{ range() }} {{ 'admin.analytics.daysShort' | translate }}</span>
+      </div>
+      <div class="adm-panel__body">
+        @if (reportsEmpty()) {
+          <p class="adm-analytics__nodata">{{ 'admin.charts.noData' | translate }}</p>
+        } @else {
+          <app-group-bars
+            [groups]="reportsGroups()"
+            [series]="reportsSeries()"
+            [showLegend]="true"
+            [label]="'admin.analytics.reportsTrendTitle' | translate"
+          />
+        }
+      </div>
+    </section>
+  </div>
+
+  <!-- ===== Distributions de population ===== -->
+  <div class="adm-grid-2">
+    <section class="adm-panel">
+      <div class="adm-panel__head">
+        <h2 class="adm-panel__title">{{ 'admin.analytics.statusesTitle' | translate }}</h2>
+      </div>
+      <div class="adm-panel__body">
+        @if (statusEmpty()) {
+          <p class="adm-analytics__nodata">{{ 'admin.charts.noData' | translate }}</p>
+        } @else {
+          <app-donut
+            [slices]="statusSlices()"
+            [showLegend]="true"
+            [label]="'admin.analytics.statusesTitle' | translate"
+          />
+        }
+      </div>
+    </section>
+
+    <section class="adm-panel">
+      <div class="adm-panel__head">
+        <h2 class="adm-panel__title">{{ 'admin.analytics.languagesTitle' | translate }}</h2>
+      </div>
+      <div class="adm-panel__body">
+        @if (languagesEmpty()) {
+          <p class="adm-analytics__nodata">{{ 'admin.charts.noData' | translate }}</p>
+        } @else {
+          <app-bars-h
+            [items]="languageItems()"
+            tone="accent"
+            [label]="'admin.analytics.languagesTitle' | translate"
+          />
+        }
+      </div>
+    </section>
+  </div>
+
+  <!-- ===== Trafic API ===== -->
+  <div class="adm-grid-2">
+    <section class="adm-panel">
+      <div class="adm-panel__head">
+        <h2 class="adm-panel__title">{{ 'admin.analytics.methodsTitle' | translate }}</h2>
+      </div>
+      <div class="adm-panel__body">
+        @if (methodsEmpty()) {
+          <p class="adm-analytics__nodata">{{ 'admin.charts.noData' | translate }}</p>
+        } @else {
+          <app-donut
+            [slices]="methodSlices()"
+            [centerCaption]="'admin.charts.hits' | translate"
+            [showLegend]="true"
+            [label]="'admin.analytics.methodsTitle' | translate"
+          />
+        }
+      </div>
+    </section>
+
+    <section class="adm-panel">
+      <div class="adm-panel__head">
+        <h2 class="adm-panel__title">{{ 'admin.analytics.topEndpointsTitle' | translate }}</h2>
+      </div>
+      <div class="adm-panel__body">
+        @if (endpointsEmpty()) {
+          <p class="adm-analytics__nodata">{{ 'admin.charts.noData' | translate }}</p>
+        } @else {
+          <app-bars-h
+            [items]="endpointItems()"
+            tone="warning"
+            [maxLabel]="34"
+            [label]="'admin.analytics.topEndpointsTitle' | translate"
+          />
+          <ul class="adm-analytics__ep-legend" aria-hidden="true">
+            @for (e of endpointItems(); track e.label) {
+              <li>
+                <span [class]="methodPillClass(e.meta || '')">{{ e.meta }}</span>
+                <span class="adm-analytics__ep-path">{{ e.label }}</span>
+              </li>
+            }
+          </ul>
+        }
+      </div>
+    </section>
+  </div>
+}

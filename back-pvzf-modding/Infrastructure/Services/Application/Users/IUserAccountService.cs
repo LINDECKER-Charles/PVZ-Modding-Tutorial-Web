@@ -22,7 +22,13 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Users
 
         Task<UpdateLanguageResult> UpdateLanguageAsync(string? slug, string? language, CancellationToken ct = default);
 
-        Task<PublicProfileResponse?> GetPublicProfileAsync(string slug, CancellationToken ct = default);
+        /// <summary>
+        /// Résout un profil public en tri-état : <see cref="PublicProfileStatus.Found"/> (profil
+        /// public + payload), <see cref="PublicProfileStatus.Private"/> (le slug existe mais le
+        /// compte est privé — aucune donnée sensible chargée), <see cref="PublicProfileStatus.NotFound"/>
+        /// (slug inexistant). Le controller mappe Private→403 et NotFound→404.
+        /// </summary>
+        Task<PublicProfileResult> GetPublicProfileAsync(string slug, CancellationToken ct = default);
 
         /// <summary>Renvoie l'utilisateur public par slug, ou null si introuvable/privé.</summary>
         Task<User?> GetPublicUserAsync(string slug, CancellationToken ct = default);
@@ -92,4 +98,18 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Users
     }
 
     public enum VerifyEmailStatus { Invalid, Expired, UserMissing, Ok }
+
+    /// <summary>
+    /// Résultat tri-état d'une résolution de profil public. <see cref="Profile"/> n'est non-null
+    /// que pour <see cref="PublicProfileStatus.Found"/> : pour un profil privé, on ne révèle que
+    /// l'existence (statut) sans aucune donnée du compte.
+    /// </summary>
+    public sealed record PublicProfileResult(PublicProfileStatus Status, PublicProfileResponse? Profile)
+    {
+        public static PublicProfileResult Found(PublicProfileResponse profile) => new(PublicProfileStatus.Found, profile);
+        public static PublicProfileResult Private() => new(PublicProfileStatus.Private, null);
+        public static PublicProfileResult NotFound() => new(PublicProfileStatus.NotFound, null);
+    }
+
+    public enum PublicProfileStatus { Found, Private, NotFound }
 }

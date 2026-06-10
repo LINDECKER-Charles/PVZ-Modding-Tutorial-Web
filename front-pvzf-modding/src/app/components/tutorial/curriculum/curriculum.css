@@ -825,6 +825,23 @@
     gap: var(--space-3);
   }
 
+  /* Action bars stack and stretch their buttons so taps line up. */
+  .curriculum-head-actions {
+    width: 100%;
+  }
+
+  .curriculum-head-actions .btn,
+  .curriculum-head-actions .btn-primary {
+    flex: 1 1 auto;
+  }
+
+  /* On a wrapped toolbar the auto margin would orphan the toggle on
+     its own right-aligned line; left-align and let it span instead. */
+  .reorder-toggle {
+    margin-left: 0;
+    width: 100%;
+  }
+
   .lesson-meta {
     margin-left: 0;
     width: 100%;

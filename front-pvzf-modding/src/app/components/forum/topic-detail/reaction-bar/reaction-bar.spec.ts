@@ -5,6 +5,7 @@ import { ReactionBarComponent } from './reaction-bar';
 import { ReactionService } from '../../../../services/request/forum/reaction.service';
 import { AuthService } from '../../../../services/request/auth.service';
 import { ToastService } from '../../../../services/toaster/toast.service';
+import { commonTestProviders } from '../../../../../testing/test-setup';
 
 describe('ReactionBarComponent', () => {
   let fixture: ComponentFixture<ReactionBarComponent>;
@@ -14,6 +15,7 @@ describe('ReactionBarComponent', () => {
     await TestBed.configureTestingModule({
       imports: [ReactionBarComponent],
       providers: [
+        ...commonTestProviders(),
         { provide: ReactionService, useValue: { toggle: () => of(undefined) } },
         { provide: AuthService, useValue: { isLogged: () => true } },
         { provide: ToastService, useValue: { warning: () => {}, error: () => {}, success: () => {} } },
@@ -32,7 +34,8 @@ describe('ReactionBarComponent', () => {
   });
 
   it('mappe chaque réaction sur une icône custom et agrège les compteurs', () => {
-    component.reactions = [{ type: 'thumbs_up', count: 3, reactedByMe: true }];
+    // thumbs_up/thumbs_down sont désormais des votes (PP-F2), absents de la barre emoji.
+    component.reactions = [{ type: 'heart', count: 3, reactedByMe: true }];
     fixture.detectChanges();
 
     const views = (component as any).views() as Array<{
@@ -42,15 +45,19 @@ describe('ReactionBarComponent', () => {
       reactedByMe: boolean;
     }>;
 
-    const thumbs = views.find((v) => v.type === 'thumbs_up')!;
-    expect(thumbs.icon).toBe('assets/pvzf/sun.png');
-    expect(thumbs.count).toBe(3);
-    expect(thumbs.reactedByMe).toBeTrue();
-
-    // Les types non renvoyés par l'API restent à zéro mais conservent leur icône.
     const heart = views.find((v) => v.type === 'heart')!;
     expect(heart.icon).toBe('assets/pvzf/plant.png');
-    expect(heart.count).toBe(0);
+    expect(heart.count).toBe(3);
+    expect(heart.reactedByMe).toBeTrue();
+
+    // Les types non renvoyés par l'API restent à zéro mais conservent leur icône.
+    const tada = views.find((v) => v.type === 'tada')!;
+    expect(tada.icon).toBe('assets/pvzf/golden-bean.png');
+    expect(tada.count).toBe(0);
+
+    // Les votes ne figurent plus parmi les réactions emoji.
+    expect(views.find((v) => v.type === 'thumbs_up')).toBeUndefined();
+    expect(views.find((v) => v.type === 'thumbs_down')).toBeUndefined();
   });
 
   it("rend des <img> décoratifs (alt vide) au lieu d'emojis", () => {
@@ -58,8 +65,8 @@ describe('ReactionBarComponent', () => {
     fixture.detectChanges();
 
     const icons = fixture.nativeElement.querySelectorAll('img.reaction-icon') as NodeListOf<HTMLImageElement>;
-    expect(icons.length).toBe(6);
+    expect(icons.length).toBe(5);
     expect(icons[0].getAttribute('alt')).toBe('');
-    expect(icons[0].getAttribute('src')).toContain('sun.png');
+    expect(icons[0].getAttribute('src')).toContain('plant.png');
   });
 });

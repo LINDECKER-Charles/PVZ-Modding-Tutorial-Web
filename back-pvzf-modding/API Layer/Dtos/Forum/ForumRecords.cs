@@ -86,7 +86,14 @@ namespace BoilerplateJWT.API_Layer.Dtos.Forum
         bool IsDeleted, bool IsAcceptedAnswer,
         IReadOnlyList<ReactionSummary> Reactions,
         DateTime CreatedAt, DateTime? UpdatedAt, IReadOnlyList<CommentDto> Replies,
+        int Score, CommentVote MyVote,
         bool IsHidden = false, string? HiddenReason = null);
+
+    /// <summary>
+    /// Vote up/down de l'utilisateur courant sur un commentaire (PP-F2).
+    /// Sérialisé snake_case ("up" | "down" | "none") par la config JSON globale.
+    /// </summary>
+    public enum CommentVote { None, Up, Down }
 
     // Compteur agrégé + ce que l'utilisateur courant a posé.
     public record ReactionSummary(ReactionType Type, int Count, bool ReactedByMe);

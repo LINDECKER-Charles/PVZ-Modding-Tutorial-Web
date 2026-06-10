@@ -35,6 +35,7 @@ function lesson(over: Partial<LessonListItem> = {}): LessonListItem {
     status: 'published',
     readingMinutes: 5,
     difficulty: 1,
+    language: 'en',
     ...over,
   };
 }
@@ -52,6 +53,7 @@ function moduleDetail(lessons: LessonListItem[], over: Partial<ModuleDetail> = {
     createdAt: '2026-01-01T00:00:00Z',
     updatedAt: '2026-02-01T00:00:00Z',
     lessons,
+    languages: ['en'],
     ...over,
   };
 }

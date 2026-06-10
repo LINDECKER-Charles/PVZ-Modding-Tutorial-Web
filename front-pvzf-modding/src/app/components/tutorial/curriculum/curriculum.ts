@@ -4,10 +4,8 @@ import {
   Component,
   OnInit,
   computed,
-  effect,
   inject,
   signal,
-  untracked,
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import {
@@ -24,6 +22,7 @@ import { ProgressService } from '../../../services/request/tutorial/progress.ser
 import { AuthService } from '../../../services/request/auth.service';
 import { ToastService } from '../../../services/toaster/toast.service';
 import { LanguageService } from '../../../services/core/language';
+import { FilterPrefsService } from '../../../services/core/filter-prefs.service';
 import {
   LessonListItem,
   ModuleDetail,
@@ -55,6 +54,17 @@ interface ModuleProgress {
 
 /** État d'affichage d'une ligne de mini-cours. */
 type LessonState = 'done' | 'current' | 'locked' | 'available';
+
+/**
+ * Préférences persistées du cursus (`pvzf.filters.tutorial`).
+ * Forme plate et extensible (cf. forum) pour ajout futur sans refonte.
+ */
+interface TutorialFilterPrefs {
+  /** Langue de filtrage du contenu : code BCP-47 ou ALL_LANGUAGES. */
+  lang: string;
+  /** Taille de page (réservé : le cursus charge tout le sommaire pour l'instant). */
+  perPage: number;
+}
 
 @Component({
   selector: 'app-tutorial-curriculum',
@@ -90,6 +100,10 @@ export class CurriculumComponent implements OnInit {
   private readonly cdr = inject(ChangeDetectorRef);
   private readonly translate = inject(TranslateService);
   private readonly languageService = inject(LanguageService);
+  private readonly filterPrefs = inject(FilterPrefsService);
+
+  /** Scope de persistance des filtres (`pvzf.filters.tutorial`). */
+  private static readonly PREFS_SCOPE = 'tutorial';
 
   protected readonly ALL_LANGUAGES = CurriculumComponent.ALL_LANGUAGES;
 
@@ -114,11 +128,10 @@ export class CurriculumComponent implements OnInit {
 
   /**
    * Filtre par langue du contenu : code BCP-47 ou ALL_LANGUAGES.
-   * Préréglé sur la langue d'interface courante (cf. forum).
+   * Restauré depuis `pvzf.filters.tutorial` dans ngOnInit ; défaut = langue
+   * détectée à la 1re visite. Découplé de la langue d'interface.
    */
-  protected readonly languageFilter = signal<string>(
-    this.languageService.current() || CurriculumComponent.ALL_LANGUAGES,
-  );
+  protected readonly languageFilter = signal<string>(CurriculumComponent.ALL_LANGUAGES);
   /** Prévisualisation des brouillons (MODDER+ uniquement). */
   protected readonly includeDrafts = signal<boolean>(false);
 
@@ -219,8 +232,6 @@ export class CurriculumComponent implements OnInit {
     return unlocked;
   });
 
-  /** Suivi de la langue d'UI pour ne réagir qu'aux vrais changements (pas au run initial). */
-  private trackedLanguage: string | null = null;
   /**
    * Jeton de la dernière requête de cursus. Les chargements concurrents (changement
    * de langue + bascule brouillons enchaînés) sont fréquents ; sans garde, la réponse
@@ -228,30 +239,22 @@ export class CurriculumComponent implements OnInit {
    */
   private loadToken = 0;
 
-  constructor() {
-    // Changer la langue d'UI (nav) réaligne le filtre de contenu du cursus, sauf si
-    // l'utilisateur a explicitement choisi « toutes langues » (cf. forum topic-list).
-    effect(() => {
-      const lang = this.languageService.current();
-      untracked(() => {
-        if (this.trackedLanguage === null) {
-          this.trackedLanguage = lang; // run initial : languageFilter est déjà préréglé
-          return;
-        }
-        if (this.trackedLanguage === lang) return;
-        this.trackedLanguage = lang;
-
-        if (this.languageFilter() === CurriculumComponent.ALL_LANGUAGES) return;
-        if (this.languageFilter() === lang) return;
-
-        this.languageFilter.set(lang);
-        void this.load();
-      });
-    });
+  async ngOnInit(): Promise<void> {
+    this.restorePrefs();
+    await this.load();
   }
 
-  async ngOnInit(): Promise<void> {
-    await this.load();
+  /**
+   * Restaure la langue de filtrage depuis `pvzf.filters.tutorial`.
+   * Défaut = langue détectée à la 1re visite (figée), découplée de l'interface :
+   * changer la langue d'UI n'altère plus ce filtre.
+   */
+  private restorePrefs(): void {
+    const prefs = this.filterPrefs.get<TutorialFilterPrefs>(CurriculumComponent.PREFS_SCOPE, {
+      lang: this.languageService.detectedLang() || CurriculumComponent.ALL_LANGUAGES,
+      perPage: 12,
+    });
+    this.languageFilter.set(prefs.lang);
   }
 
   protected async load(): Promise<void> {
@@ -320,7 +323,9 @@ export class CurriculumComponent implements OnInit {
   // --- Filtres / toolbar ---
 
   protected onLanguageChange(event: Event): void {
-    this.languageFilter.set((event.target as HTMLSelectElement).value);
+    const value = (event.target as HTMLSelectElement).value;
+    this.languageFilter.set(value);
+    this.filterPrefs.patch<TutorialFilterPrefs>(CurriculumComponent.PREFS_SCOPE, { lang: value });
     void this.load();
   }
 

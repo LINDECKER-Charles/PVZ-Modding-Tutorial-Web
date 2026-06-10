@@ -36,6 +36,13 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Tutorial
         /// </summary>
         Task<IReadOnlyList<TranslationLink>?> ListTranslations(string slug, int? actorId, string? actorRole);
 
+        /// <summary>
+        /// Duplique un mini-cours dans une langue cible (PP-T3) : copie brouillon (blocs inclus),
+        /// même groupe de traduction, langue cible. Refuse un doublon de langue. MODDER+/auteur.
+        /// Data = mini-cours dupliqué (slug pour redirection).
+        /// </summary>
+        Task<ServiceResult<CreatedLessonTranslation>> Translate(int actorId, string? actorRole, int lessonId, string? targetLanguage);
+
         /// <summary>Historique des versions (snapshots) du mini-cours, du plus récent au plus ancien. MODDER+.</summary>
         Task<ServiceResult<IReadOnlyList<LessonVersionListItem>>> GetVersions(string? actorRole, int lessonId);
 

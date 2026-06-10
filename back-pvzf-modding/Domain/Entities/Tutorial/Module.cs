@@ -28,7 +28,9 @@ namespace BoilerplateJWT.Domain.Entities.Tutorial
         [Required]
         public ContentStatus Status { get; set; } = ContentStatus.Draft;
 
-        // i18n : langue du module. Les mini-cours en héritent.
+        // i18n : langue « par défaut » du module (PP-T3). Sert de pré-remplissage à la création
+        // d'un mini-cours et de langue principale d'affichage. N'est plus la source de vérité du
+        // filtrage : les langues réelles du module = DISTINCT(Lessons.Language).
         [Required, MaxLength(10)]
         public required string Language { get; set; }
 

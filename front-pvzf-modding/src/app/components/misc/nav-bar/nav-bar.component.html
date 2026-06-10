@@ -180,9 +180,14 @@
 ></button>
 
 <aside
+  #drawer
   id="nav-drawer"
   class="nav-drawer"
   [class.is-open]="drawerOpen()"
+  role="dialog"
+  aria-modal="true"
+  [attr.aria-hidden]="!drawerOpen()"
+  [attr.inert]="!drawerOpen() ? '' : null"
   [attr.aria-label]="'nav.mobileMenu' | translate"
 >
   <header class="drawer-header">

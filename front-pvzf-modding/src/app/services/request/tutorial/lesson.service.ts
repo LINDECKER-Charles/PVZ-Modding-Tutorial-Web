@@ -5,6 +5,7 @@ import { API } from '../api-endpoints';
 import { ServiceResult } from '../../../models/user/friend.model';
 import {
   ContentTranslation,
+  CreatedLessonTranslation,
   CreateLessonRequest,
   LessonDetail,
   LessonVersionDetail,
@@ -81,6 +82,17 @@ export class LessonService extends AbstractRequestService {
     return this.httpPost<ServiceResult>(
       API.tutorialLessons.linkTranslation(lessonId),
       { targetSlug },
+    );
+  }
+
+  /**
+   * Duplique le mini-cours dans `targetLanguage` (PP-T3) : copie brouillon (blocs inclus),
+   * même groupe de traduction. Renvoie le mini-cours créé (slug pour redirection).
+   */
+  public translate(lessonId: number, targetLanguage: string): Observable<ServiceResultData<CreatedLessonTranslation>> {
+    return this.httpPost<ServiceResultData<CreatedLessonTranslation>>(
+      API.tutorialLessons.translate(lessonId),
+      { targetLanguage },
     );
   }
 

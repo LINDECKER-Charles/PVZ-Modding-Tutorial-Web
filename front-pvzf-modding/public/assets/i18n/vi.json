@@ -549,8 +549,10 @@
       "errorAccessDenied": "Truy cập bị từ chối."
     },
     "publicProfile": {
-      "notFoundTitle": "Hồ sơ riêng tư hoặc không tồn tại",
-      "notFoundDesc": "Hồ sơ này không tồn tại hoặc là riêng tư. Chỉ hồ sơ công khai mới xem được khi chưa kết bạn.",
+      "notFoundTitle": "Không tìm thấy hồ sơ",
+      "notFoundDesc": "Không có hồ sơ nào khớp với liên kết này.",
+      "privateTitle": "Hồ sơ này ở chế độ riêng tư",
+      "privateBody": "Người dùng này đã chọn để hồ sơ ở chế độ riêng tư. Nội dung của họ chỉ hiển thị với bạn bè.",
       "backHome": "Về trang chủ",
       "eyebrow": "Hồ sơ công khai",
       "avatarAlt": "{{name}} — hồ sơ công khai",
@@ -602,7 +604,8 @@
       "errorSlugInvalid": "Định danh không hợp lệ (3-30 ký tự, a-z, 0-9, gạch ngang).",
       "errorSendRequest": "Không thể gửi lời mời.",
       "errorGeneric": "Đã xảy ra lỗi."
-    }
+    },
+    "viewProfileOf": "Xem hồ sơ của {{name}}"
   },
   "admin": {
     "dashboard": {
@@ -650,7 +653,14 @@
       "moderation": "Kiểm duyệt",
       "logsDownload": "Xuất nhật ký",
       "storage": "Lưu trữ",
-      "reports": "Báo cáo"
+      "reports": "Báo cáo",
+      "groupAnalysis": "Analysis",
+      "groupCommunity": "Community",
+      "groupSystem": "System",
+      "overview": "Overview",
+      "analytics": "Analytics",
+      "users": "Users",
+      "i18nDiagnostic": "i18n Diagnostic"
     },
     "users": {
       "eyebrow": "Quản trị",
@@ -679,7 +689,21 @@
       "pageInfo": "Trang {{page}} / {{total}}",
       "emptyTitle": "Không có kết quả",
       "emptyHint": "Hãy thử điều chỉnh tìm kiếm hoặc bộ lọc.",
-      "loadError": "Tải người dùng thất bại."
+      "loadError": "Tải người dùng thất bại.",
+      "rangeTotal": "{{total}} result(s)",
+      "colContributions": "Contributions",
+      "colRegistered": "Registered",
+      "colContent": "Content",
+      "contributions": "{{topics}} topics · {{comments}} comments",
+      "tabActivity": "Activity",
+      "metaContributions": "contributions",
+      "metaConversations": "conversations",
+      "metaMedia": "media",
+      "metaRegistered": "registered on",
+      "infoTitle": "Information",
+      "infoId": "Identifier",
+      "infoLanguage": "Language",
+      "infoLastActivity": "Last activity"
     },
     "userDetail": {
       "eyebrow": "Quản trị",
@@ -761,7 +785,8 @@
       "pageIndicator": "Trang {{page}}",
       "emptyTitle": "Không tìm thấy nhật ký",
       "emptyHint": "Điều chỉnh bộ lọc hoặc chờ hoạt động mới.",
-      "loadError": "Tải nhật ký kiểm tra thất bại."
+      "loadError": "Tải nhật ký kiểm tra thất bại.",
+      "exportJsonl": "Download .jsonl"
     },
     "allUsers": {
       "title": "Tất cả người dùng",
@@ -795,7 +820,11 @@
         "simulatorResult": "Kết quả:",
         "simulatorHint": "Chạy thuật toán khớp phía máy khách; trọng số « ;q= » bị bỏ qua (thứ tự = ưu tiên).",
         "switchLabel": "Đổi ngôn ngữ giao diện",
-        "apiLanguages": "Ngôn ngữ từ API"
+        "apiLanguages": "Ngôn ngữ từ API",
+        "currentUiSource": "from the JWT \"lang\" claim",
+        "navigatorMatchSource": "client matching algorithm",
+        "simulatorTitle": "Simulate navigator.languages",
+        "simulatorSub": "Comma-separated, in priority order"
       }
     },
     "moderation": {
@@ -940,7 +969,8 @@
         "previousPage": "Trang trước",
         "nextPage": "Trang sau",
         "paginationAriaLabel": "Phân trang hình ảnh"
-      }
+      },
+      "totalCaption": "Total uploads and resources served by the server."
     },
     "reports": {
       "eyebrow": "Kiểm duyệt",
@@ -983,7 +1013,144 @@
       "paginationAriaLabel": "Phân trang",
       "previousPage": "Trước",
       "nextPage": "Sau",
-      "pageInfo": "Trang {{page}} trên {{total}}"
+      "pageInfo": "Trang {{page}} trên {{total}}",
+      "resultCount": "{{count}} report(s)",
+      "reporterLabel": "Reported by"
+    },
+    "overview": {
+      "eyebrow": "Administration",
+      "title": "Overview",
+      "lead": "Key indicators and recent platform activity.",
+      "refresh": "Refresh",
+      "loading": "Loading indicators…",
+      "loadError": "Unable to load the overview.",
+      "kpi": {
+        "totalUsers": "Users",
+        "totalUsersHint": "Registered accounts",
+        "newUsers7d": "New (7d)",
+        "newUsers7dHint": "Sign-ups in the last 7 days",
+        "verified": "Verified",
+        "verifiedHint": "Accounts with confirmed email",
+        "banned": "Banned",
+        "bannedHint": "Currently banned accounts",
+        "frozen": "Frozen",
+        "frozenHint": "Temporarily frozen accounts",
+        "staff": "Staff",
+        "staffHint": "Moderators + administrators",
+        "moddeurs": "Modders",
+        "moddeursHint": "Accounts with the Modder role",
+        "onlineNow": "Online",
+        "onlineNowHint": "Active sessions right now",
+        "topics": "Topics",
+        "topicsHint": "Published topics",
+        "comments": "Comments",
+        "commentsHint": "Published comments",
+        "reportsOpen": "Open reports",
+        "reportsOpenHint": "Awaiting handling",
+        "storage": "Storage",
+        "storageHint": "wwwroot usage",
+        "newUsers7dSub": "{{count}} this week",
+        "verifiedSub": "{{count}} accounts",
+        "bannedSub": "{{banned}} banned · {{frozen}} frozen",
+        "staffSub": "{{moddeurs}} modders"
+      },
+      "signupsTitle": "Sign-ups",
+      "signupsLead": "Sign-up trend over the period.",
+      "contentTitle": "Content activity",
+      "contentLead": "Topics and comments created per day.",
+      "reportsTitle": "Reports",
+      "reportsLead": "Open and resolved reports per day.",
+      "signupsDelta": "▲ {{count}} this week",
+      "rolesCenterCaption": "members",
+      "healthTitle": "Platform health",
+      "healthLead": "Quick back-end health snapshot.",
+      "health": {
+        "online": "Online now",
+        "topics": "Published topics",
+        "comments": "Comments",
+        "reportsOpen": "Open reports",
+        "storage": "wwwroot storage"
+      },
+      "recentTitle": "Recent accounts",
+      "recentLead": "Latest sign-ups."
+    },
+    "analytics": {
+      "eyebrow": "Administration",
+      "title": "Analytics",
+      "lead": "Detailed trends, population distributions and API traffic.",
+      "refresh": "Refresh",
+      "loading": "Loading analytics…",
+      "loadError": "Unable to load analytics.",
+      "placeholderTitle": "Analytics under construction",
+      "placeholderHint": "This view will soon be powered by platform statistics.",
+      "rangeLabel": "Period",
+      "range7d": "7 days",
+      "range14d": "14 days",
+      "range30d": "30 days",
+      "range90d": "90 days",
+      "distributionsTitle": "Distributions",
+      "rolesTitle": "Role distribution",
+      "statusesTitle": "Status distribution",
+      "languagesTitle": "Language distribution",
+      "trafficTitle": "API traffic",
+      "methodsTitle": "Requests by method",
+      "topEndpointsTitle": "Most requested endpoints",
+      "kpiSignups": "Sign-ups / 30d",
+      "kpiSignupsSub": "over the period",
+      "kpiContent": "Content / 14d",
+      "kpiContentSub": "topics + comments",
+      "kpiReports": "Reports / 14d",
+      "kpiReportsSub": "open + resolved",
+      "kpiLanguages": "Active languages",
+      "kpiLanguagesSub": "{{lang}} leads",
+      "contentTrendTitle": "Content created",
+      "reportsTrendTitle": "Reports",
+      "daysShort": "days"
+    },
+    "audit": {
+      "eyebrow": "System",
+      "title": "Audit Log",
+      "lead": "Timestamped history of sensitive actions performed on the platform."
+    },
+    "i18nDiag": {
+      "eyebrow": "System",
+      "title": "i18n Diagnostic",
+      "lead": "Inspect the language resolution chain (client and server)."
+    },
+    "charts": {
+      "signups": "Sign-ups",
+      "topics": "Topics",
+      "comments": "Comments",
+      "open": "Open",
+      "resolved": "Resolved",
+      "methods": "Methods",
+      "topEndpoints": "Top endpoints",
+      "hits": "Requests",
+      "status": {
+        "active": "Active",
+        "frozen": "Frozen",
+        "banned": "Banned"
+      },
+      "roles": {
+        "user": "Users",
+        "moddeur": "Modders",
+        "admin": "Administrators"
+      },
+      "noData": "No data to display."
+    },
+    "common": {
+      "readOnly": "Read-only",
+      "readOnlyNotice": "Read-only access. Each consultation is recorded in the audit log (GDPR).",
+      "emptyTitle": "Nothing to display",
+      "emptyHint": "No data available yet.",
+      "loading": "Loading…",
+      "loadError": "An error occurred while loading.",
+      "refresh": "Refresh",
+      "retry": "Retry",
+      "all": "All",
+      "search": "Search",
+      "close": "Close",
+      "back": "Back"
     }
   },
   "payment": {
@@ -1310,6 +1477,9 @@
       "titleError": "Tiêu đề phải có từ {{min}} đến {{max}} ký tự.",
       "fieldSummary": "Tóm tắt",
       "summaryPlaceholder": "Mô tả ngắn (tùy chọn)",
+      "fieldLanguage": "Ngôn ngữ khóa học nhỏ",
+      "languageHint": "Ngôn ngữ nội dung của khóa học nhỏ này.",
+      "languageLocked": "đã khóa",
       "fieldBody": "Nội dung (Markdown)",
       "bodyPlaceholder": "Viết bài học bằng Markdown…",
       "bodyError": "Nội dung là bắt buộc (tối đa {{max}} ký tự).",
@@ -1429,6 +1599,7 @@
       "fieldSummary": "Tóm tắt",
       "summaryPlaceholder": "Mô tả ngắn về module (tùy chọn)",
       "fieldLanguage": "Ngôn ngữ",
+      "languageDefaultHint": "Ngôn ngữ mặc định cho các khóa học nhỏ (có thể thay đổi theo từng khóa).",
       "publishNow": "Xuất bản ngay",
       "fieldStatus": "Trạng thái",
       "statusDraft": "Bản nháp",
@@ -1565,6 +1736,14 @@
       "modderCount": "{{count}} modders discussing"
     },
     "translations": {
+      "translateAction": "Dịch",
+      "translateHint": "Nhân bản khóa học nhỏ này sang ngôn ngữ khác (bản nháp, sao chép các khối).",
+      "translateLabel": "Ngôn ngữ đích",
+      "translatePlaceholder": "Chọn một ngôn ngữ…",
+      "translateSubmit": "Tạo bản dịch",
+      "translateAllCovered": "Tất cả ngôn ngữ đã được bao phủ.",
+      "translateSuccess": "Đã tạo bản dịch.",
+      "translateError": "Dịch thất bại.",
       "switcherLabel": "Available languages",
       "availableIn": "Available in",
       "notYetTranslated": "Not yet translated — viewing in {{language}}.",
@@ -1656,6 +1835,7 @@
       },
       "tocTitle": "Trong mô-đun này",
       "availableIn": "Có sẵn bằng",
+      "contentLanguages": "Ngôn ngữ khóa học nhỏ",
       "sourceLang": "gốc",
       "noLessons": "Chưa có khóa học nhỏ nào.",
       "modBar": "Bạn có thể chỉnh sửa mô-đun này",
@@ -1834,6 +2014,8 @@
     "imageAlt": "Ảnh đã chia sẻ",
     "imageUploading": "Đang tải ảnh lên…",
     "imageSendError": "Không thể gửi ảnh.",
+    "imageRetry": "Thử lại",
+    "imageDismiss": "Hủy gửi",
     "imageInvalidType": "Định dạng ảnh không được hỗ trợ (chỉ PNG, JPG, WebP hoặc GIF).",
     "imageTooLarge": "Ảnh quá lớn (tối đa 10 MB).",
     "searchPlaceholder": "Tìm cuộc trò chuyện…",

@@ -9,7 +9,10 @@
 [CmdletBinding()]
 param(
   [string]$BackCovDir,
-  [string]$FrontCovFile
+  [string]$FrontCovFile,
+  # Seuil bloquant optionnel (en %). 0 = informatif (aucun échec). >0 = exit 1 si
+  # la couverture globale (lignes) est sous le seuil. Aligné sur l'objectif 85%.
+  [double]$FailUnder = 0
 )
 
 $ErrorActionPreference = 'Stop'
@@ -61,6 +64,7 @@ Write-Host '============================ COVERAGE SUMMARY ======================
 if ($rows.Count -eq 0) {
   Write-Host '  Aucun rapport de coverage trouvé.' -ForegroundColor Yellow
   Write-Host '========================================================================='
+  if ($FailUnder -gt 0) { exit 1 }
   return
 }
 
@@ -82,3 +86,12 @@ $totColor   = if ($totRate -ge 0.8) { 'Green' } elseif ($totRate -ge 0.5) { 'Yel
 $totLine = '{0,-18} {1,8} {2,8} {3,9}' -f 'TOTAL', [int]$totCovered, [int]$totValid, ('{0:P1}' -f $totRate)
 Write-Host $totLine -ForegroundColor $totColor
 Write-Host '========================================================================='
+
+if ($FailUnder -gt 0) {
+  $threshold = $FailUnder / 100.0
+  if ($totRate -lt $threshold) {
+    Write-Host ('  Couverture globale {0:P1} < seuil {1:P0} — ECHEC.' -f $totRate, $threshold) -ForegroundColor Red
+    exit 1
+  }
+  Write-Host ('  Couverture globale {0:P1} >= seuil {1:P0} — OK.' -f $totRate, $threshold) -ForegroundColor Green
+}

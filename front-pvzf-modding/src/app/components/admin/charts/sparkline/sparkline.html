@@ -1,0 +1,15 @@
+<svg
+  class="sparkline"
+  [class]="toneClass()"
+  [attr.viewBox]="viewBox"
+  preserveAspectRatio="none"
+  role="img"
+  [attr.aria-label]="ariaLabel()"
+>
+  @if (hasData()) {
+    @if (area()) {
+      <path class="area" [attr.d]="area()" />
+    }
+    <polyline class="line" [attr.points]="polyline()" />
+  }
+</svg>

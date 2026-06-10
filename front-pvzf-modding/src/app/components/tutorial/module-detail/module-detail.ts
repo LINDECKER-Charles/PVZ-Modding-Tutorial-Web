@@ -41,7 +41,7 @@ import { ProgBarComponent } from '../../shared/prog-bar/prog-bar';
 import { RoleBadgeComponent } from '../../shared/role-badge/role-badge.component';
 import { IconComponent } from '../../shared/icon/icon.component';
 import { FusionSepComponent } from '../../shared/fusion-sep/fusion-sep';
-import { AvatarComponent } from '../../shared/avatar/avatar.component';
+import { AuthorLinkComponent } from '../../shared/author-link/author-link';
 import { LocLinkPipe } from '../../../pipes/loc-link.pipe';
 
 /** Compteurs derives de progression d'un module. */
@@ -86,7 +86,7 @@ interface LangChip {
     ProgBarComponent,
     RoleBadgeComponent,
     FusionSepComponent,
-    AvatarComponent,
+    AuthorLinkComponent,
     IconComponent,
     LocLinkPipe,
   ],
@@ -174,6 +174,19 @@ export class ModuleDetailComponent implements OnInit {
       chips.push({ code: t.language, label: this.nativeName(t.language), slug: t.slug, source: false });
     }
     return chips.sort((a, b) => a.label.localeCompare(b.label));
+  });
+
+  /**
+   * Badges des langues réellement couvertes par les mini-cours (PP-T3) : DISTINCT(lessons.Language)
+   * agrégé côté back (`module.languages`). Distinct du `languageChips` (groupe de traduction
+   * inter-modules) : ici on décrit le contenu multilingue du module lui-même.
+   */
+  protected readonly lessonLanguageBadges = computed<{ code: string; label: string }[]>(() => {
+    const m = this.module();
+    if (!m) return [];
+    return (m.languages ?? [])
+      .map((code) => ({ code, label: this.nativeName(code) }))
+      .sort((a, b) => a.label.localeCompare(b.label));
   });
 
   /** Echelle [1,2,3] pour les soleils de difficulte en template. */

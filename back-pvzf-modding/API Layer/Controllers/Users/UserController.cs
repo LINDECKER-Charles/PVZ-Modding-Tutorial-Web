@@ -144,11 +144,22 @@ namespace BoilerplateJWT.API_Layer.Controllers.Users
         [HttpGet("public/{slug}")]
         public async Task<IActionResult> GetPublicProfile(string slug)
         {
-            PublicProfileResponse? profile = await _accountService.GetPublicProfileAsync(slug);
-            if (profile == null)
-                return NotFound(new { message = "Profil introuvable ou privé." });
+            PublicProfileResult result = await _accountService.GetPublicProfileAsync(slug);
 
-            return Ok(profile);
+            return result.Status switch
+            {
+                // 403 distinct du 404 : on assume de révéler l'existence d'un compte privé pour
+                // afficher un message « profil privé » non ambigu (cf. fiche PP-S1).
+                PublicProfileStatus.Private => Problem(
+                    detail: "Ce profil est privé.",
+                    statusCode: StatusCodes.Status403Forbidden,
+                    title: "Profil privé"),
+                PublicProfileStatus.NotFound => Problem(
+                    detail: "Profil introuvable.",
+                    statusCode: StatusCodes.Status404NotFound,
+                    title: "Profil introuvable"),
+                _ => Ok(result.Profile)
+            };
         }
 
         [RateLimit(60, 1)]

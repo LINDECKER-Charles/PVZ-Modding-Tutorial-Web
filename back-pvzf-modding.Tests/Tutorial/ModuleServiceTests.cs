@@ -25,7 +25,7 @@ namespace BoilerplateJWT.Tests.Tutorial
         public async Task Create_AsModder_GeneratesSlug_AndDefaultsToDraft()
         {
             ServiceResult<string> res = await Modules.Create(
-                ModderId, Roles.Modder, new CreateModuleRequest("Prise en main", "Résumé", "fr", false));
+                ModderId, Roles.Moddeur, new CreateModuleRequest("Prise en main", "Résumé", "fr", false));
 
             Assert.True(res.Success);
             Assert.Equal("prise-en-main", res.Data);
@@ -39,7 +39,7 @@ namespace BoilerplateJWT.Tests.Tutorial
         [Fact]
         public async Task Create_WithPublish_PublishesImmediately()
         {
-            await Modules.Create(ModderId, Roles.Modder, new CreateModuleRequest("Scripting Lua", null, "fr", true));
+            await Modules.Create(ModderId, Roles.Moddeur, new CreateModuleRequest("Scripting Lua", null, "fr", true));
 
             Module module = await Db.Modules.SingleAsync();
             Assert.Equal(ContentStatus.Published, module.Status);
@@ -51,7 +51,7 @@ namespace BoilerplateJWT.Tests.Tutorial
         public async Task Create_WithInvalidTitle_IsRejected(string title)
         {
             ServiceResult<string> res = await Modules.Create(
-                ModderId, Roles.Modder, new CreateModuleRequest(title, null, "fr", true));
+                ModderId, Roles.Moddeur, new CreateModuleRequest(title, null, "fr", true));
 
             Assert.False(res.Success);
         }
@@ -63,7 +63,7 @@ namespace BoilerplateJWT.Tests.Tutorial
         [InlineData(null, "en")]        // absente -> repli
         public async Task Create_NormalizesLanguage(string? input, string expected)
         {
-            await Modules.Create(ModderId, Roles.Modder, new CreateModuleRequest("Module langue", null, input, true));
+            await Modules.Create(ModderId, Roles.Moddeur, new CreateModuleRequest("Module langue", null, input, true));
 
             Module module = await Db.Modules.SingleAsync();
             Assert.Equal(expected, module.Language);
@@ -72,9 +72,9 @@ namespace BoilerplateJWT.Tests.Tutorial
         [Fact]
         public async Task Create_AssignsIncrementingOrder_PerLanguage()
         {
-            await Modules.Create(ModderId, Roles.Modder, new CreateModuleRequest("Module FR 1", null, "fr", true));
-            await Modules.Create(ModderId, Roles.Modder, new CreateModuleRequest("Module FR 2", null, "fr", true));
-            await Modules.Create(ModderId, Roles.Modder, new CreateModuleRequest("Module EN 1", null, "en", true));
+            await Modules.Create(ModderId, Roles.Moddeur, new CreateModuleRequest("Module FR 1", null, "fr", true));
+            await Modules.Create(ModderId, Roles.Moddeur, new CreateModuleRequest("Module FR 2", null, "fr", true));
+            await Modules.Create(ModderId, Roles.Moddeur, new CreateModuleRequest("Module EN 1", null, "en", true));
 
             int[] frOrders = await Db.Modules.Where(m => m.Language == "fr").OrderBy(m => m.Order)
                 .Select(m => m.Order).ToArrayAsync();
@@ -87,8 +87,8 @@ namespace BoilerplateJWT.Tests.Tutorial
         [Fact]
         public async Task Create_WithDuplicateTitle_ProducesDistinctSlugs()
         {
-            ServiceResult<string> a = await Modules.Create(ModderId, Roles.Modder, new CreateModuleRequest("Doublon", null, "fr", true));
-            ServiceResult<string> b = await Modules.Create(ModderId, Roles.Modder, new CreateModuleRequest("Doublon", null, "fr", true));
+            ServiceResult<string> a = await Modules.Create(ModderId, Roles.Moddeur, new CreateModuleRequest("Doublon", null, "fr", true));
+            ServiceResult<string> b = await Modules.Create(ModderId, Roles.Moddeur, new CreateModuleRequest("Doublon", null, "fr", true));
 
             Assert.NotEqual(a.Data, b.Data);
         }
@@ -98,7 +98,7 @@ namespace BoilerplateJWT.Tests.Tutorial
         [Fact]
         public async Task Update_AsUser_IsRejected()
         {
-            string slug = (await Modules.Create(ModderId, Roles.Modder, new CreateModuleRequest("Module", null, "fr", false))).Data!;
+            string slug = (await Modules.Create(ModderId, Roles.Moddeur, new CreateModuleRequest("Module", null, "fr", false))).Data!;
             int id = (await Db.Modules.SingleAsync(m => m.Slug == slug)).Id;
 
             ServiceResult res = await Modules.Update(UserId, Roles.User, id, new UpdateModuleRequest("Nouveau", null, null));
@@ -108,10 +108,10 @@ namespace BoilerplateJWT.Tests.Tutorial
         [Fact]
         public async Task Update_CanPublishDraft()
         {
-            await Modules.Create(ModderId, Roles.Modder, new CreateModuleRequest("Module", null, "fr", false));
+            await Modules.Create(ModderId, Roles.Moddeur, new CreateModuleRequest("Module", null, "fr", false));
             Module module = await Db.Modules.SingleAsync();
 
-            ServiceResult res = await Modules.Update(ModderId, Roles.Modder, module.Id,
+            ServiceResult res = await Modules.Update(ModderId, Roles.Moddeur, module.Id,
                 new UpdateModuleRequest(null, null, ContentStatus.Published));
 
             Assert.True(res.Success);
@@ -121,7 +121,7 @@ namespace BoilerplateJWT.Tests.Tutorial
         [Fact]
         public async Task Update_UnknownModule_Fails()
         {
-            ServiceResult res = await Modules.Update(ModderId, Roles.Modder, 999, new UpdateModuleRequest("X", null, null));
+            ServiceResult res = await Modules.Update(ModderId, Roles.Moddeur, 999, new UpdateModuleRequest("X", null, null));
             Assert.False(res.Success);
         }
 
@@ -130,10 +130,10 @@ namespace BoilerplateJWT.Tests.Tutorial
         [Fact]
         public async Task Delete_AsModder_IsRejected()
         {
-            await Modules.Create(ModderId, Roles.Modder, new CreateModuleRequest("Module", null, "fr", true));
+            await Modules.Create(ModderId, Roles.Moddeur, new CreateModuleRequest("Module", null, "fr", true));
             int id = (await Db.Modules.SingleAsync()).Id;
 
-            ServiceResult res = await Modules.Delete(ModderId, Roles.Modder, id);
+            ServiceResult res = await Modules.Delete(ModderId, Roles.Moddeur, id);
 
             Assert.False(res.Success);
             Assert.Equal(1, await Db.Modules.CountAsync());
@@ -142,9 +142,9 @@ namespace BoilerplateJWT.Tests.Tutorial
         [Fact]
         public async Task Delete_AsAdmin_RemovesModuleAndLessons()
         {
-            await Modules.Create(ModderId, Roles.Modder, new CreateModuleRequest("Module", null, "fr", true));
+            await Modules.Create(ModderId, Roles.Moddeur, new CreateModuleRequest("Module", null, "fr", true));
             Module module = await Db.Modules.SingleAsync();
-            await Lessons.Create(ModderId, Roles.Modder, module.Id,
+            await Lessons.Create(ModderId, Roles.Moddeur, module.Id,
                 new CreateLessonRequest(Title: "Cours", Summary: null, Publish: true, BodyMarkdown: "corps"));
 
             ServiceResult res = await Modules.Delete(AdminId, Roles.Admin, module.Id);
@@ -158,14 +158,14 @@ namespace BoilerplateJWT.Tests.Tutorial
         [Fact]
         public async Task Reorder_RewritesPositions()
         {
-            await Modules.Create(ModderId, Roles.Modder, new CreateModuleRequest("Module A", null, "fr", true));
-            await Modules.Create(ModderId, Roles.Modder, new CreateModuleRequest("Module B", null, "fr", true));
-            await Modules.Create(ModderId, Roles.Modder, new CreateModuleRequest("Module C", null, "fr", true));
+            await Modules.Create(ModderId, Roles.Moddeur, new CreateModuleRequest("Module A", null, "fr", true));
+            await Modules.Create(ModderId, Roles.Moddeur, new CreateModuleRequest("Module B", null, "fr", true));
+            await Modules.Create(ModderId, Roles.Moddeur, new CreateModuleRequest("Module C", null, "fr", true));
 
             List<int> ids = await Db.Modules.OrderBy(m => m.Order).Select(m => m.Id).ToListAsync();
             List<int> reversed = Enumerable.Reverse(ids).ToList();
 
-            ServiceResult res = await Modules.Reorder(ModderId, Roles.Modder, new ReorderRequest(reversed));
+            ServiceResult res = await Modules.Reorder(ModderId, Roles.Moddeur, new ReorderRequest(reversed));
 
             Assert.True(res.Success);
             List<int> after = await Db.Modules.OrderBy(m => m.Order).Select(m => m.Id).ToListAsync();
@@ -175,10 +175,10 @@ namespace BoilerplateJWT.Tests.Tutorial
         [Fact]
         public async Task Reorder_WithUnknownId_Fails()
         {
-            await Modules.Create(ModderId, Roles.Modder, new CreateModuleRequest("Module A", null, "fr", true));
+            await Modules.Create(ModderId, Roles.Moddeur, new CreateModuleRequest("Module A", null, "fr", true));
             int id = (await Db.Modules.SingleAsync()).Id;
 
-            ServiceResult res = await Modules.Reorder(ModderId, Roles.Modder, new ReorderRequest(new[] { id, 9999 }));
+            ServiceResult res = await Modules.Reorder(ModderId, Roles.Moddeur, new ReorderRequest(new[] { id, 9999 }));
             Assert.False(res.Success);
         }
 
@@ -187,9 +187,9 @@ namespace BoilerplateJWT.Tests.Tutorial
         [Fact]
         public async Task ListCurriculum_Anonymous_ShowsOnlyPublishedInLanguage()
         {
-            await Modules.Create(ModderId, Roles.Modder, new CreateModuleRequest("FR publié", null, "fr", true));
-            await Modules.Create(ModderId, Roles.Modder, new CreateModuleRequest("FR brouillon", null, "fr", false));
-            await Modules.Create(ModderId, Roles.Modder, new CreateModuleRequest("EN publié", null, "en", true));
+            await Modules.Create(ModderId, Roles.Moddeur, new CreateModuleRequest("FR publié", null, "fr", true));
+            await Modules.Create(ModderId, Roles.Moddeur, new CreateModuleRequest("FR brouillon", null, "fr", false));
+            await Modules.Create(ModderId, Roles.Moddeur, new CreateModuleRequest("EN publié", null, "en", true));
 
             IReadOnlyList<ModuleListItem> fr = await Modules.ListCurriculum(new TutorialQuery(Language: "fr"), null);
 
@@ -200,8 +200,8 @@ namespace BoilerplateJWT.Tests.Tutorial
         [Fact]
         public async Task ListCurriculum_AllLanguages_IgnoresLanguageFilter()
         {
-            await Modules.Create(ModderId, Roles.Modder, new CreateModuleRequest("Module FR", null, "fr", true));
-            await Modules.Create(ModderId, Roles.Modder, new CreateModuleRequest("Module EN", null, "en", true));
+            await Modules.Create(ModderId, Roles.Moddeur, new CreateModuleRequest("Module FR", null, "fr", true));
+            await Modules.Create(ModderId, Roles.Moddeur, new CreateModuleRequest("Module EN", null, "en", true));
 
             IReadOnlyList<ModuleListItem> all = await Modules.ListCurriculum(
                 new TutorialQuery(AllLanguages: true), null);
@@ -212,13 +212,13 @@ namespace BoilerplateJWT.Tests.Tutorial
         [Fact]
         public async Task ListCurriculum_IncludeDrafts_HonoredOnlyForModder()
         {
-            await Modules.Create(ModderId, Roles.Modder, new CreateModuleRequest("Publié", null, "fr", true));
-            await Modules.Create(ModderId, Roles.Modder, new CreateModuleRequest("Brouillon", null, "fr", false));
+            await Modules.Create(ModderId, Roles.Moddeur, new CreateModuleRequest("Publié", null, "fr", true));
+            await Modules.Create(ModderId, Roles.Moddeur, new CreateModuleRequest("Brouillon", null, "fr", false));
 
             IReadOnlyList<ModuleListItem> asUser = await Modules.ListCurriculum(
                 new TutorialQuery(Language: "fr", IncludeDrafts: true), Roles.User);
             IReadOnlyList<ModuleListItem> asModder = await Modules.ListCurriculum(
-                new TutorialQuery(Language: "fr", IncludeDrafts: true), Roles.Modder);
+                new TutorialQuery(Language: "fr", IncludeDrafts: true), Roles.Moddeur);
 
             Assert.Single(asUser);          // draft ignoré pour un USER
             Assert.Equal(2, asModder.Count); // draft visible pour un MODDER
@@ -227,10 +227,10 @@ namespace BoilerplateJWT.Tests.Tutorial
         [Fact]
         public async Task ListCurriculum_LessonCount_OnlyCountsPublishedForPublic()
         {
-            await Modules.Create(ModderId, Roles.Modder, new CreateModuleRequest("Module", null, "fr", true));
+            await Modules.Create(ModderId, Roles.Moddeur, new CreateModuleRequest("Module", null, "fr", true));
             Module module = await Db.Modules.SingleAsync();
-            await Lessons.Create(ModderId, Roles.Modder, module.Id, new CreateLessonRequest(Title: "Pub", Summary: null, Publish: true, BodyMarkdown: "x"));
-            await Lessons.Create(ModderId, Roles.Modder, module.Id, new CreateLessonRequest(Title: "Draft", Summary: null, Publish: false, BodyMarkdown: "x"));
+            await Lessons.Create(ModderId, Roles.Moddeur, module.Id, new CreateLessonRequest(Title: "Pub", Summary: null, Publish: true, BodyMarkdown: "x"));
+            await Lessons.Create(ModderId, Roles.Moddeur, module.Id, new CreateLessonRequest(Title: "Draft", Summary: null, Publish: false, BodyMarkdown: "x"));
 
             ModuleListItem item = Assert.Single(await Modules.ListCurriculum(new TutorialQuery(Language: "fr"), null));
             Assert.Equal(1, item.LessonCount);
@@ -239,21 +239,21 @@ namespace BoilerplateJWT.Tests.Tutorial
         [Fact]
         public async Task GetBySlug_Draft_HiddenFromPublic_VisibleToModderPreview()
         {
-            string slug = (await Modules.Create(ModderId, Roles.Modder,
+            string slug = (await Modules.Create(ModderId, Roles.Moddeur,
                 new CreateModuleRequest("Brouillon", null, "fr", false))).Data!;
 
             Assert.Null(await Modules.GetBySlug(slug, null, includeDrafts: false));
             Assert.Null(await Modules.GetBySlug(slug, Roles.User, includeDrafts: true));
-            Assert.NotNull(await Modules.GetBySlug(slug, Roles.Modder, includeDrafts: true));
+            Assert.NotNull(await Modules.GetBySlug(slug, Roles.Moddeur, includeDrafts: true));
         }
 
         [Fact]
         public async Task GetBySlug_Published_ReturnsOrderedPublishedLessons()
         {
-            await Modules.Create(ModderId, Roles.Modder, new CreateModuleRequest("Module", null, "fr", true));
+            await Modules.Create(ModderId, Roles.Moddeur, new CreateModuleRequest("Module", null, "fr", true));
             Module module = await Db.Modules.SingleAsync();
-            await Lessons.Create(ModderId, Roles.Modder, module.Id, new CreateLessonRequest(Title: "Cours 1", Summary: null, Publish: true, BodyMarkdown: "x"));
-            await Lessons.Create(ModderId, Roles.Modder, module.Id, new CreateLessonRequest(Title: "Cours 2", Summary: null, Publish: false, BodyMarkdown: "x"));
+            await Lessons.Create(ModderId, Roles.Moddeur, module.Id, new CreateLessonRequest(Title: "Cours 1", Summary: null, Publish: true, BodyMarkdown: "x"));
+            await Lessons.Create(ModderId, Roles.Moddeur, module.Id, new CreateLessonRequest(Title: "Cours 2", Summary: null, Publish: false, BodyMarkdown: "x"));
 
             ModuleDetail? detail = await Modules.GetBySlug(module.Slug, null, includeDrafts: false);
 

@@ -16,6 +16,10 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Forum
             _context = context;
         }
 
+        /// <summary>Réaction de type vote (up/down), traitée exclusivement sur un commentaire.</summary>
+        private static bool IsVote(ReactionType type) =>
+            type is ReactionType.ThumbsUp or ReactionType.ThumbsDown;
+
         public async Task<ServiceResult> Toggle(int userId, string? userRole, ToggleReactionRequest req)
         {
             if (userRole == Roles.Banned)
@@ -43,6 +47,23 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Forum
                 _context.Reactions.Remove(existing);
                 await _context.SaveChangesAsync();
                 return ServiceResult.Ok("Réaction retirée.");
+            }
+
+            // Vote up/down mutuellement exclusif sur un commentaire (PP-F2) :
+            // poser l'un retire l'autre. Le re-clic sur le même type est déjà
+            // géré ci-dessus (toggle off). N'affecte que ThumbsUp/ThumbsDown sur
+            // une cible commentaire ; les autres réactions ("emoji") cumulent.
+            if (req.Target == ReactionTarget.Comment && IsVote(req.Type))
+            {
+                ReactionType opposite = req.Type == ReactionType.ThumbsUp
+                    ? ReactionType.ThumbsDown
+                    : ReactionType.ThumbsUp;
+
+                Reaction? oppositeVote = await _context.Reactions.FirstOrDefaultAsync(r =>
+                    r.UserId == userId && r.CommentId == req.TargetId && r.Type == opposite);
+
+                if (oppositeVote != null)
+                    _context.Reactions.Remove(oppositeVote);
             }
 
             DateTime now = DateTime.UtcNow;

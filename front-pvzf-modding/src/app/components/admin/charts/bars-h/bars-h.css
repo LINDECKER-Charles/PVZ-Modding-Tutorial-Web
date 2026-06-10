@@ -1,0 +1,68 @@
+@import "../chart-tones.css";
+
+:host {
+  display: block;
+  width: 100%;
+}
+
+.bars-h {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.bar-row {
+  display: grid;
+  grid-template-columns: minmax(5rem, 10rem) 1fr auto;
+  align-items: center;
+  gap: 10px;
+}
+
+.bar-label {
+  font-size: 0.8rem;
+  color: var(--ink);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.bar-meta {
+  display: inline-block;
+  margin-right: 4px;
+  padding: 0 5px;
+  border-radius: var(--radius-xs, 4px);
+  background: var(--surface-sunk);
+  color: var(--ink-muted);
+  font-size: 0.65rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  vertical-align: middle;
+}
+
+.bar-track {
+  position: relative;
+  height: 0.6rem;
+  border-radius: var(--radius-pill, 999px);
+  background: var(--surface-sunk);
+  overflow: hidden;
+}
+
+.bar-fill {
+  display: block;
+  height: 100%;
+  min-width: 2px;
+  border-radius: inherit;
+  background: var(--chart-stroke);
+  transition: width var(--duration-base) var(--ease-out);
+}
+
+.bar-value {
+  font-size: 0.8rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-strong);
+  font-weight: 600;
+}

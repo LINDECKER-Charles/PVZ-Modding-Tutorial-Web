@@ -549,8 +549,10 @@
       "errorAccessDenied": "访问被拒绝。"
     },
     "publicProfile": {
-      "notFoundTitle": "私密或不存在的资料",
-      "notFoundDesc": "此资料不存在或设为私密。不是好友无法查看私密资料。",
+      "notFoundTitle": "未找到资料",
+      "notFoundDesc": "没有与此链接匹配的资料。",
+      "privateTitle": "此资料为私密",
+      "privateBody": "该用户已将资料设为私密。其内容仅对好友可见。",
       "backHome": "返回首页",
       "eyebrow": "公开资料",
       "avatarAlt": "{{name}} — 公开资料",
@@ -602,7 +604,8 @@
       "errorSlugInvalid": "无效标识（3-30 个字符，a-z、0-9、连字符）。",
       "errorSendRequest": "无法发送请求。",
       "errorGeneric": "发生错误。"
-    }
+    },
+    "viewProfileOf": "查看 {{name}} 的资料"
   },
   "admin": {
     "dashboard": {
@@ -650,7 +653,14 @@
       "moderation": "审核",
       "logsDownload": "导出日志",
       "storage": "存储",
-      "reports": "举报"
+      "reports": "举报",
+      "groupAnalysis": "Analysis",
+      "groupCommunity": "Community",
+      "groupSystem": "System",
+      "overview": "Overview",
+      "analytics": "Analytics",
+      "users": "Users",
+      "i18nDiagnostic": "i18n Diagnostic"
     },
     "users": {
       "eyebrow": "管理后台",
@@ -679,7 +689,21 @@
       "pageInfo": "第 {{page}} 页，共 {{total}} 页",
       "emptyTitle": "无结果",
       "emptyHint": "请尝试调整搜索条件或筛选器。",
-      "loadError": "加载用户失败。"
+      "loadError": "加载用户失败。",
+      "rangeTotal": "{{total}} result(s)",
+      "colContributions": "Contributions",
+      "colRegistered": "Registered",
+      "colContent": "Content",
+      "contributions": "{{topics}} topics · {{comments}} comments",
+      "tabActivity": "Activity",
+      "metaContributions": "contributions",
+      "metaConversations": "conversations",
+      "metaMedia": "media",
+      "metaRegistered": "registered on",
+      "infoTitle": "Information",
+      "infoId": "Identifier",
+      "infoLanguage": "Language",
+      "infoLastActivity": "Last activity"
     },
     "userDetail": {
       "eyebrow": "管理后台",
@@ -761,7 +785,8 @@
       "pageIndicator": "第 {{page}} 页",
       "emptyTitle": "未找到日志",
       "emptyHint": "请调整筛选条件或等待新活动。",
-      "loadError": "加载审计日志失败。"
+      "loadError": "加载审计日志失败。",
+      "exportJsonl": "Download .jsonl"
     },
     "allUsers": {
       "title": "所有用户",
@@ -795,7 +820,11 @@
         "simulatorResult": "解析结果：",
         "simulatorHint": "运行客户端匹配算法；忽略 “;q=” 权重（顺序即优先级）。",
         "switchLabel": "切换界面语言",
-        "apiLanguages": "API 提供的语言"
+        "apiLanguages": "API 提供的语言",
+        "currentUiSource": "from the JWT \"lang\" claim",
+        "navigatorMatchSource": "client matching algorithm",
+        "simulatorTitle": "Simulate navigator.languages",
+        "simulatorSub": "Comma-separated, in priority order"
       }
     },
     "moderation": {
@@ -940,7 +969,8 @@
         "previousPage": "上一页",
         "nextPage": "下一页",
         "paginationAriaLabel": "图片分页"
-      }
+      },
+      "totalCaption": "Total uploads and resources served by the server."
     },
     "reports": {
       "eyebrow": "审核",
@@ -983,7 +1013,144 @@
       "paginationAriaLabel": "分页",
       "previousPage": "上一页",
       "nextPage": "下一页",
-      "pageInfo": "第 {{page}} 页，共 {{total}} 页"
+      "pageInfo": "第 {{page}} 页，共 {{total}} 页",
+      "resultCount": "{{count}} report(s)",
+      "reporterLabel": "Reported by"
+    },
+    "overview": {
+      "eyebrow": "Administration",
+      "title": "Overview",
+      "lead": "Key indicators and recent platform activity.",
+      "refresh": "Refresh",
+      "loading": "Loading indicators…",
+      "loadError": "Unable to load the overview.",
+      "kpi": {
+        "totalUsers": "Users",
+        "totalUsersHint": "Registered accounts",
+        "newUsers7d": "New (7d)",
+        "newUsers7dHint": "Sign-ups in the last 7 days",
+        "verified": "Verified",
+        "verifiedHint": "Accounts with confirmed email",
+        "banned": "Banned",
+        "bannedHint": "Currently banned accounts",
+        "frozen": "Frozen",
+        "frozenHint": "Temporarily frozen accounts",
+        "staff": "Staff",
+        "staffHint": "Moderators + administrators",
+        "moddeurs": "Modders",
+        "moddeursHint": "Accounts with the Modder role",
+        "onlineNow": "Online",
+        "onlineNowHint": "Active sessions right now",
+        "topics": "Topics",
+        "topicsHint": "Published topics",
+        "comments": "Comments",
+        "commentsHint": "Published comments",
+        "reportsOpen": "Open reports",
+        "reportsOpenHint": "Awaiting handling",
+        "storage": "Storage",
+        "storageHint": "wwwroot usage",
+        "newUsers7dSub": "{{count}} this week",
+        "verifiedSub": "{{count}} accounts",
+        "bannedSub": "{{banned}} banned · {{frozen}} frozen",
+        "staffSub": "{{moddeurs}} modders"
+      },
+      "signupsTitle": "Sign-ups",
+      "signupsLead": "Sign-up trend over the period.",
+      "contentTitle": "Content activity",
+      "contentLead": "Topics and comments created per day.",
+      "reportsTitle": "Reports",
+      "reportsLead": "Open and resolved reports per day.",
+      "signupsDelta": "▲ {{count}} this week",
+      "rolesCenterCaption": "members",
+      "healthTitle": "Platform health",
+      "healthLead": "Quick back-end health snapshot.",
+      "health": {
+        "online": "Online now",
+        "topics": "Published topics",
+        "comments": "Comments",
+        "reportsOpen": "Open reports",
+        "storage": "wwwroot storage"
+      },
+      "recentTitle": "Recent accounts",
+      "recentLead": "Latest sign-ups."
+    },
+    "analytics": {
+      "eyebrow": "Administration",
+      "title": "Analytics",
+      "lead": "Detailed trends, population distributions and API traffic.",
+      "refresh": "Refresh",
+      "loading": "Loading analytics…",
+      "loadError": "Unable to load analytics.",
+      "placeholderTitle": "Analytics under construction",
+      "placeholderHint": "This view will soon be powered by platform statistics.",
+      "rangeLabel": "Period",
+      "range7d": "7 days",
+      "range14d": "14 days",
+      "range30d": "30 days",
+      "range90d": "90 days",
+      "distributionsTitle": "Distributions",
+      "rolesTitle": "Role distribution",
+      "statusesTitle": "Status distribution",
+      "languagesTitle": "Language distribution",
+      "trafficTitle": "API traffic",
+      "methodsTitle": "Requests by method",
+      "topEndpointsTitle": "Most requested endpoints",
+      "kpiSignups": "Sign-ups / 30d",
+      "kpiSignupsSub": "over the period",
+      "kpiContent": "Content / 14d",
+      "kpiContentSub": "topics + comments",
+      "kpiReports": "Reports / 14d",
+      "kpiReportsSub": "open + resolved",
+      "kpiLanguages": "Active languages",
+      "kpiLanguagesSub": "{{lang}} leads",
+      "contentTrendTitle": "Content created",
+      "reportsTrendTitle": "Reports",
+      "daysShort": "days"
+    },
+    "audit": {
+      "eyebrow": "System",
+      "title": "Audit Log",
+      "lead": "Timestamped history of sensitive actions performed on the platform."
+    },
+    "i18nDiag": {
+      "eyebrow": "System",
+      "title": "i18n Diagnostic",
+      "lead": "Inspect the language resolution chain (client and server)."
+    },
+    "charts": {
+      "signups": "Sign-ups",
+      "topics": "Topics",
+      "comments": "Comments",
+      "open": "Open",
+      "resolved": "Resolved",
+      "methods": "Methods",
+      "topEndpoints": "Top endpoints",
+      "hits": "Requests",
+      "status": {
+        "active": "Active",
+        "frozen": "Frozen",
+        "banned": "Banned"
+      },
+      "roles": {
+        "user": "Users",
+        "moddeur": "Modders",
+        "admin": "Administrators"
+      },
+      "noData": "No data to display."
+    },
+    "common": {
+      "readOnly": "Read-only",
+      "readOnlyNotice": "Read-only access. Each consultation is recorded in the audit log (GDPR).",
+      "emptyTitle": "Nothing to display",
+      "emptyHint": "No data available yet.",
+      "loading": "Loading…",
+      "loadError": "An error occurred while loading.",
+      "refresh": "Refresh",
+      "retry": "Retry",
+      "all": "All",
+      "search": "Search",
+      "close": "Close",
+      "back": "Back"
     }
   },
   "payment": {
@@ -1310,6 +1477,9 @@
       "titleError": "标题长度必须在 {{min}} 到 {{max}} 个字符之间。",
       "fieldSummary": "摘要",
       "summaryPlaceholder": "简短描述（可选）",
+      "fieldLanguage": "小课程语言",
+      "languageHint": "此小课程内容的语言。",
+      "languageLocked": "已锁定",
       "fieldBody": "内容（Markdown）",
       "bodyPlaceholder": "用 Markdown 编写课时内容…",
       "bodyError": "内容不能为空（最多 {{max}} 个字符）。",
@@ -1429,6 +1599,7 @@
       "fieldSummary": "摘要",
       "summaryPlaceholder": "模块简短描述（可选）",
       "fieldLanguage": "语言",
+      "languageDefaultHint": "小课程的默认语言（可按小课程单独修改）。",
       "publishNow": "立即发布",
       "fieldStatus": "状态",
       "statusDraft": "草稿",
@@ -1565,6 +1736,14 @@
       "modderCount": "{{count}} modders discussing"
     },
     "translations": {
+      "translateAction": "翻译",
+      "translateHint": "将此小课程复制为另一种语言（草稿，已复制内容块）。",
+      "translateLabel": "目标语言",
+      "translatePlaceholder": "选择一种语言…",
+      "translateSubmit": "创建翻译",
+      "translateAllCovered": "所有语言均已覆盖。",
+      "translateSuccess": "翻译已创建。",
+      "translateError": "翻译失败。",
       "switcherLabel": "Available languages",
       "availableIn": "Available in",
       "notYetTranslated": "Not yet translated — viewing in {{language}}.",
@@ -1656,6 +1835,7 @@
       },
       "tocTitle": "本模块内容",
       "availableIn": "可用语言",
+      "contentLanguages": "小课程语言",
       "sourceLang": "原文",
       "noLessons": "暂无小课程。",
       "modBar": "你可以编辑此模块",
@@ -1834,6 +2014,8 @@
     "imageAlt": "分享的照片",
     "imageUploading": "正在上传照片…",
     "imageSendError": "无法发送照片。",
+    "imageRetry": "重试",
+    "imageDismiss": "取消发送",
     "imageInvalidType": "不支持的图片格式（仅支持 PNG、JPG、WebP 或 GIF）。",
     "imageTooLarge": "图片过大（最大 10 MB）。",
     "searchPlaceholder": "搜索会话…",
