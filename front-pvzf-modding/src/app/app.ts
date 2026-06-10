@@ -1,4 +1,11 @@
-import { ChangeDetectionStrategy, Component, inject, OnInit, signal } from '@angular/core';
+import {
+  afterNextRender,
+  ChangeDetectionStrategy,
+  Component,
+  inject,
+  OnInit,
+  signal,
+} from '@angular/core';
 import { ActivatedRoute, NavigationEnd, Router, RouterOutlet } from '@angular/router';
 import { NavBarComponent } from './components/misc/nav-bar/nav-bar.component';
 import { FooterComponent } from './components/misc/footer/footer.component';
@@ -33,6 +40,16 @@ export class App implements OnInit {
   private readonly auth: AuthService = inject(AuthService);
   private readonly activatedRoute = inject(ActivatedRoute);
   private readonly translate = inject(TranslateService);
+
+  constructor() {
+    // Marqueur de testabilite : signale que l'hydratation client est terminee
+    // et que la page est interactive. Les tests E2E attendent cet attribut
+    // avant d'interagir (zoneless + SSR : avant ce point, les events sur le
+    // HTML serveur sont perdus). Browser-only par construction.
+    afterNextRender(() => {
+      document.documentElement.setAttribute('data-app-hydrated', '');
+    });
+  }
 
   async ngOnInit() {
     this.auth.ensureSession().subscribe({

@@ -1,0 +1,48 @@
+<#
+.SYNOPSIS
+  Executable dedie a la feature 12 (accessibilite / E2E / Lighthouse). Wrapper
+  mince qui delegue a test.ps1 avec les suites navigateur correspondantes.
+
+.DESCRIPTION
+  Lance les trois suites couvrant la feature 12 :
+    - e2e        : parcours Playwright (smoke + parcours critiques journeys.spec.ts).
+    - a11y       : audit accessibilite axe-core WCAG 2.1 A/AA sur les pages cles.
+    - lighthouse : budgets Lighthouse CI (perf warn >= 0.90 ; a11y/best-practices
+                   error >= 0.90 ; SEO error >= 0.95) sur accueil, about, forum, tuto.
+
+  Le dev server Angular (port 4200) est lance automatiquement par Playwright
+  (webServer) et Lighthouse CI (startServerCommand) : rien a demarrer cote front.
+
+  Backend optionnel : les parcours qui exigent l'API (localhost:5050) sont
+  marques SKIP si elle n'est pas joignable (jamais un echec). Pour les parcours
+  authentifies, fournir un compte pre-verifie via les variables d'environnement :
+    PVZF_E2E_EMAIL / PVZF_E2E_PASSWORD   identifiants du compte de test
+    PVZF_E2E_API                         surcharge de l'URL de l'API (defaut :5050)
+
+  Code de sortie : celui de test.ps1 (0 si aucune suite en echec, 1 sinon ;
+  les SKIP ne font pas echouer).
+
+.PARAMETER Full  Ajoute les suites responsive et contraste (toutes les suites navigateur).
+.PARAMETER Help  Affiche cette aide.
+
+.EXAMPLE
+  .\test-e2e.ps1            # e2e + a11y + lighthouse
+.EXAMPLE
+  .\test-e2e.ps1 -Full      # + responsive + contraste
+.EXAMPLE
+  $env:PVZF_E2E_EMAIL = 'qa@example.org'; $env:PVZF_E2E_PASSWORD = '...'
+  .\test-e2e.ps1            # active les parcours authentifies
+#>
+[CmdletBinding()]
+param(
+  [switch]$Full,
+  [switch]$Help
+)
+
+if ($Help) {
+  Get-Help -Detailed $PSCommandPath
+  exit 0
+}
+
+& (Join-Path $PSScriptRoot 'test.ps1') -E2e -A11y -Lighthouse -Responsive:$Full -Contrast:$Full
+exit $LASTEXITCODE

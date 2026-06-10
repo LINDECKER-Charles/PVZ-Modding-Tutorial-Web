@@ -12,7 +12,7 @@
     "lint": "npm run lint:quotes",
     "lint:quotes": "node scripts/check-no-smart-quotes.mjs",
     "lint:eslint": "eslint \"src/**/*.ts\" \"src/**/*.html\"",
-    "e2e": "playwright test e2e/smoke.spec.ts",
+    "e2e": "playwright test e2e/smoke.spec.ts e2e/journeys.spec.ts",
     "test:e2e": "playwright test",
     "test:a11y": "playwright test e2e/a11y.spec.ts",
     "test:responsive": "playwright test e2e/responsive.spec.ts",

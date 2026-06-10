@@ -166,14 +166,12 @@ Cocher chaque case **uniquement** si le comportement est correct **ET** propre (
 - [ ] Boutons/inputs/cards suivent une nomenclature unique chartée ; composants partagés (PageHead, EmptyState, ErrorState, Pagination, RoleTag) réutilisés partout.
 - [ ] Cohérence visuelle clair **et** sombre.
 
-## 12. Tests automatisés à exécuter aussi (11, 12, 13, 22, 23)
+## 12. Tests automatisés à exécuter aussi (11, 12, 13)
 
 > Manuels, mais à lancer/vérifier dans le cadre de la recette.
 
 - [ ] **Couverture (11)** ≥ 85% back **et** front (CI verte, seuil bloquant).
 - [ ] **a11y / E2E / Lighthouse (12)** : axe-core sans violation critique/sérieuse ; parcours Playwright critiques verts ; Lighthouse Perf/A11y/BP ≥ 90, SEO ≥ 95.
-- [ ] **Responsive (22)** : pas d'overflow sur les viewports cibles, écrans clés utilisables mobile→desktop.
-- [ ] **Contraste (23)** : axe-core `color-contrast` OK en clair **et** sombre ; états hover/focus/disabled conformes.
 - [ ] **Charge (13)** : SLO atteints (p95, taux d'erreur) sur lecture forum/tuto, écriture+upload, et SignalR (messagerie/notifs).
 
 ---
@@ -181,6 +179,4 @@ Cocher chaque case **uniquement** si le comportement est correct **ET** propre (
 ## Synthèse de recette
 
 - [ ] Tous les blocs ci-dessus passés sur **desktop + mobile** et **clair + sombre**.
-- [ ] Aucun émoji, aucun texte en dur, aucun silence sur erreur.
-- [ ] Sécurité par rôle vérifiée côté **serveur** (pas seulement masquage UI).
-- [ ] Tickets ouverts pour chaque case non cochée.
+- [ ] Aucun émoji, a

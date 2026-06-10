@@ -13,7 +13,9 @@ export default defineConfig({
   fullyParallel: true,
   forbidOnly: isCI,
   retries: isCI ? 1 : 0,
-  workers: isCI ? 1 : undefined,
+  // Local cap: a single SSR dev server cannot absorb one worker per core;
+  // saturation delays client bootstrap past expect timeouts (hydration race).
+  workers: isCI ? 1 : 4,
   timeout: 60_000,
   expect: {
     timeout: 10_000,
