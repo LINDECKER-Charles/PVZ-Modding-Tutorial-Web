@@ -1186,7 +1186,8 @@
         "pageInfo": "ページ {{page}} / {{total}}",
         "previousPage": "前のページ",
         "nextPage": "次のページ",
-        "paginationAriaLabel": "画像のページネーション"
+        "paginationAriaLabel": "画像のページネーション",
+        "unavailable": "プレビューを表示できません"
       },
       "totalCaption": "サーバーが配信するアップロードとリソースの合計。",
       "explorer": {

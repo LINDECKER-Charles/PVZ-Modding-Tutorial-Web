@@ -1186,7 +1186,8 @@
         "pageInfo": "第 {{page}} / {{total}} 页",
         "previousPage": "上一页",
         "nextPage": "下一页",
-        "paginationAriaLabel": "图片分页"
+        "paginationAriaLabel": "图片分页",
+        "unavailable": "预览不可用"
       },
       "totalCaption": "服务器提供的上传文件和资源总量。",
       "explorer": {

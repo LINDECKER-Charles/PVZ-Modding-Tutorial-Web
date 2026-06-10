@@ -1186,7 +1186,8 @@
         "pageInfo": "{{page}} / {{total}} 페이지",
         "previousPage": "이전 페이지",
         "nextPage": "다음 페이지",
-        "paginationAriaLabel": "이미지 페이지네이션"
+        "paginationAriaLabel": "이미지 페이지네이션",
+        "unavailable": "미리보기를 사용할 수 없습니다"
       },
       "totalCaption": "서버가 제공하는 업로드 및 리소스 총량.",
       "explorer": {

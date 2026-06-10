@@ -190,11 +190,31 @@
             <ul class="media-grid">
               @for (img of images(); track img.relativePath) {
                 <li class="media-card">
-                  <a class="media-thumb" [href]="img.url" target="_blank" rel="noopener"
-                     [attr.aria-label]="'admin.storage.images.fullSize' | translate">
-                    <img [src]="img.url" loading="lazy"
-                         [attr.alt]="'admin.storage.images.imageAlt' | translate">
-                  </a>
+                  @if (thumb(img.relativePath); as t) {
+                    <button type="button" class="media-thumb media-thumb-btn"
+                      [disabled]="t.status !== 'ok'"
+                      (click)="openLightbox(img.relativePath)"
+                      [attr.aria-label]="'admin.storage.images.fullSize' | translate">
+                      @if (t.status === 'ok') {
+                        <img [src]="t.url" loading="lazy"
+                             [attr.alt]="'admin.storage.images.imageAlt' | translate">
+                      } @else if (t.status === 'loading') {
+                        <span class="media-thumb-state" aria-live="polite">
+                          <span class="spinner" aria-hidden="true"></span>
+                        </span>
+                      } @else {
+                        <span class="media-thumb-state"
+                          [attr.title]="'admin.storage.images.unavailable' | translate">
+                          <svg class="adm-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M21 15l-5-5L5 21" />
+                            <path d="M3 3l18 18" />
+                            <path d="M3 16V5a2 2 0 0 1 2-2h11" />
+                          </svg>
+                        </span>
+                      }
+                    </button>
+                  }
                   <div class="media-info">
                     <span class="media-name break-all" [title]="img.relativePath">{{ img.relativePath }}</span>
                     <span class="stor-sub">
@@ -225,3 +245,21 @@
   </div>
   }
 </main>
+
+<!-- Aperçu plein format (lightbox), source = blob authentifié déjà chargé -->
+@if (lightboxOpen()) {
+  <div class="stor-lightbox-backdrop" (click)="closeLightbox()" aria-hidden="true"></div>
+  <section class="stor-lightbox" role="dialog" aria-modal="true"
+    [attr.aria-label]="('admin.storage.images.fullSize' | translate) + ' — ' + lightboxPath()">
+    <header class="stor-lightbox-head">
+      <h3 class="stor-lightbox-title break-all">{{ lightboxPath() }}</h3>
+      <button type="button" class="stor-lightbox-close" (click)="closeLightbox()"
+        [attr.aria-label]="'common.close' | translate">✕</button>
+    </header>
+    <div class="stor-lightbox-body">
+      @if (lightboxUrl(); as url) {
+        <img [src]="url" [attr.alt]="'admin.storage.images.imageAlt' | translate">
+      }
+    </div>
+  </section>
+}

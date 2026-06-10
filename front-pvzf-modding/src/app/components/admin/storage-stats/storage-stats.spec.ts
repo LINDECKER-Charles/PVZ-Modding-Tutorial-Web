@@ -13,11 +13,15 @@ describe('AdminStorageStats (logic)', () => {
 
   function build(browser = true): AdminStorageStats {
     admin = jasmine.createSpyObj<AdminRequest>('AdminRequest', [
-      'getStorageStats', 'recalculateStorage', 'getStorageImages',
+      'getStorageStats', 'recalculateStorage', 'getStorageImages', 'getStorageFile',
     ]);
     admin.getStorageStats.and.returnValue(of({ totalBytes: 1000, folders: [] } as unknown as StorageStats));
     admin.recalculateStorage.and.returnValue(of({ totalBytes: 2000, folders: [] } as unknown as StorageStats));
-    admin.getStorageImages.and.returnValue(of({ items: [{ url: 'u' }], total: 1 } as unknown as PagedResult<StorageImageItem>));
+    admin.getStorageImages.and.returnValue(of({
+      items: [{ relativePath: 'avatars/a.webp', url: 'u', bytes: 1, lastModifiedUtc: '2026-01-01' }],
+      total: 1,
+    } as unknown as PagedResult<StorageImageItem>));
+    admin.getStorageFile.and.returnValue(of(new Blob(['x'], { type: 'image/webp' })));
 
     TestBed.configureTestingModule({
       imports: [AdminStorageStats],
@@ -130,5 +134,47 @@ describe('AdminStorageStats (logic)', () => {
     admin.getStorageImages.and.returnValue(throwError(() => ({ error: { message: 'img-fail' } })));
     c.toggleImages('avatars');
     expect(c.imagesError()).toBe('img-fail');
+  });
+
+  // ===== miniatures + lightbox (aperçu authentifié) =====
+
+  it('charge les miniatures via l endpoint authentifié (blob → objectURL)', () => {
+    const c = build();
+    c.toggleImages('avatars');
+    expect(admin.getStorageFile).toHaveBeenCalledWith('avatars/a.webp', true);
+    expect(c.thumb('avatars/a.webp').status).toBe('ok');
+    expect(c.thumb('avatars/a.webp').url).toMatch(/^blob:|^data:/);
+  });
+
+  it('miniature en erreur si le flux échoue', () => {
+    const c = build();
+    admin.getStorageFile.and.returnValue(throwError(() => new Error('boom')));
+    c.toggleImages('avatars');
+    expect(c.thumb('avatars/a.webp').status).toBe('error');
+  });
+
+  it('openLightbox no-op tant que la miniature n est pas prête', () => {
+    const c = build();
+    c.openLightbox('avatars/a.webp'); // aucune image chargée
+    expect(c.lightboxOpen()).toBeFalse();
+  });
+
+  it('openLightbox ouvre l aperçu une fois la miniature chargée', () => {
+    const c = build();
+    c.toggleImages('avatars');
+    c.openLightbox('avatars/a.webp');
+    expect(c.lightboxOpen()).toBeTrue();
+    expect(c.lightboxUrl()).toBe(c.thumb('avatars/a.webp').url ?? null);
+    c.closeLightbox();
+    expect(c.lightboxOpen()).toBeFalse();
+  });
+
+  it('closeImages ferme la lightbox et purge les miniatures', () => {
+    const c = build();
+    c.toggleImages('avatars');
+    c.openLightbox('avatars/a.webp');
+    c.closeImages();
+    expect(c.lightboxOpen()).toBeFalse();
+    expect(c.thumb('avatars/a.webp').status).toBe('loading'); // défaut après purge
   });
 });

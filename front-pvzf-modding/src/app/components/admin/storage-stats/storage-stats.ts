@@ -4,6 +4,7 @@ import {
   computed,
   DestroyRef,
   inject,
+  OnDestroy,
   OnInit,
   PLATFORM_ID,
   signal,
@@ -25,6 +26,14 @@ import { ChartTone, DonutSlice } from '../charts/chart.types';
 /** Onglets de la page Stockage : statistiques agrégées vs explorateur de fichiers. */
 type StorageTab = 'stats' | 'explorer';
 
+/**
+ * État d'une miniature : récupérée via l'endpoint admin authentifié
+ * (`GET /api/admin/storage/file?inline=true`) plutôt que par son URL publique,
+ * qui n'est pas garantie servie en statique. Le blob alimente à la fois la
+ * vignette et l'aperçu plein format (pas de second appel réseau).
+ */
+type ThumbState = { status: 'loading' | 'ok' | 'error'; url?: string };
+
 /** Palette logique cyclique pour les parts du donut « par type de fichier ». */
 const EXT_TONES: readonly ChartTone[] = ['accent', 'success', 'info', 'warning', 'danger', 'neutral'];
 
@@ -44,7 +53,7 @@ const EXT_TONES: readonly ChartTone[] = ['accent', 'success', 'info', 'warning',
   styleUrl: './storage-stats.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class AdminStorageStats implements OnInit {
+export class AdminStorageStats implements OnInit, OnDestroy {
   /** Onglet courant : statistiques (défaut) ou explorateur de fichiers (feature 38). */
   public readonly tab = signal<StorageTab>('stats');
 
@@ -73,6 +82,20 @@ export class AdminStorageStats implements OnInit {
     Math.min(this.imagesPage() * this.imagesPageSize, this.imagesTotal()),
   );
 
+  /** Miniatures chargées (blob → objectURL), indexées par `relativePath`. */
+  public readonly thumbs = signal<Record<string, ThumbState>>({});
+
+  /** Image affichée en plein format dans la lightbox (`relativePath`), null = fermée. */
+  public readonly lightboxPath = signal<string | null>(null);
+  public readonly lightboxOpen = computed(() => this.lightboxPath() !== null);
+  public readonly lightboxUrl = computed<string | null>(() => {
+    const path = this.lightboxPath();
+    return path ? (this.thumbs()[path]?.url ?? null) : null;
+  });
+
+  /** ObjectURLs des miniatures en cours, à révoquer pour éviter les fuites. */
+  private readonly objectUrls = new Set<string>();
+
   /** Parts du donut « par type de fichier » : top extensions par octets, tons cycliques. */
   public readonly extensionSlices = computed<DonutSlice[]>(() => {
     const exts = this.stats()?.extensions ?? [];
@@ -96,6 +119,10 @@ export class AdminStorageStats implements OnInit {
   public ngOnInit(): void {
     if (!isPlatformBrowser(this.platformId)) return;
     this.fetch();
+  }
+
+  public ngOnDestroy(): void {
+    this.revokeThumbs();
   }
 
   public setTab(tab: StorageTab): void {
@@ -154,6 +181,26 @@ export class AdminStorageStats implements OnInit {
     this.images.set([]);
     this.imagesTotal.set(0);
     this.imagesError.set(null);
+    this.closeLightbox();
+    this.revokeThumbs();
+    this.thumbs.set({});
+  }
+
+  // ===== Miniatures + lightbox (aperçu authentifié, cf. explorateur) =====
+
+  /** État de la miniature d'une image (par défaut : en chargement). */
+  public thumb(relativePath: string): ThumbState {
+    return this.thumbs()[relativePath] ?? { status: 'loading' };
+  }
+
+  /** Ouvre l'aperçu plein format ; no-op tant que la miniature n'est pas prête. */
+  public openLightbox(relativePath: string): void {
+    if (this.thumb(relativePath).status !== 'ok') return;
+    this.lightboxPath.set(relativePath);
+  }
+
+  public closeLightbox(): void {
+    this.lightboxPath.set(null);
   }
 
   public goToImagesPage(target: number): void {
@@ -167,6 +214,7 @@ export class AdminStorageStats implements OnInit {
   private loadImages(page: number): void {
     const folder = this.imagesFolder();
     if (folder == null) return;
+    this.closeLightbox();
     this.imagesLoading.set(true);
     this.imagesError.set(null);
     this.imagesPage.set(page);
@@ -181,12 +229,45 @@ export class AdminStorageStats implements OnInit {
         next: (res) => {
           this.images.set(res.items);
           this.imagesTotal.set(res.total);
+          this.loadThumbnails(res.items);
         },
         error: (err: HttpErrorResponse) => {
           const payload = err.error as { message?: string } | null;
           this.imagesError.set(payload?.message ?? this.translate.instant('admin.storage.images.loadError'));
         },
       });
+  }
+
+  /**
+   * Charge chaque miniature via l'endpoint admin authentifié (blob → objectURL),
+   * en remplacement de l'URL publique non garantie servie en statique. Le blob
+   * sert aussi de source à la lightbox (pas de second appel réseau).
+   */
+  private loadThumbnails(items: StorageImageItem[]): void {
+    this.revokeThumbs();
+    this.thumbs.set(
+      Object.fromEntries(items.map((it) => [it.relativePath, { status: 'loading' } as ThumbState])),
+    );
+
+    for (const it of items) {
+      this.adminRequest
+        .getStorageFile(it.relativePath, true)
+        .pipe(takeUntilDestroyed(this.destroyRef))
+        .subscribe({
+          next: (blob) => {
+            const url = URL.createObjectURL(blob);
+            this.objectUrls.add(url);
+            this.thumbs.update((m) => ({ ...m, [it.relativePath]: { status: 'ok', url } }));
+          },
+          error: () =>
+            this.thumbs.update((m) => ({ ...m, [it.relativePath]: { status: 'error' } })),
+        });
+    }
+  }
+
+  private revokeThumbs(): void {
+    for (const url of this.objectUrls) URL.revokeObjectURL(url);
+    this.objectUrls.clear();
   }
 
   private fetch(): void {
