@@ -216,6 +216,94 @@
     font-size: 0.82rem;
   }
 
+  /* ----------------------------------------------------------------
+   * Forum action buttons (`.primary-btn` / `.ghost-btn` / `.compact-btn`).
+   *
+   * Cette nomenclature (suffixe `-btn`, distincte de la charte `.btn-*`)
+   * est employée par les composants forum (topic-detail, comment-thread,
+   * topic-editor…) qui la redéfinissaient chacun dans leur CSS encapsulé.
+   * Promue ici en primitive globale, theme-aware, pour que les composants
+   * partagés sans définition locale en héritent — notamment le composant
+   * enfant `app-image-upload`, hors de portée des styles encapsulés du
+   * parent (ViewEncapsulation Emulated). Les surcharges scéniques locales
+   * restent valides (même grammaire de tokens, specificité de scope).
+   * États couverts : hover / focus-visible / disabled, clair et sombre.
+   * ----------------------------------------------------------------*/
+  .primary-btn,
+  .ghost-btn,
+  .compact-btn {
+    @apply inline-flex items-center justify-center gap-2;
+    min-height: 40px;
+    padding: 0.6rem 0.9rem;
+    border: 2.5px solid transparent;
+    border-radius: var(--radius-md);
+    font-family: var(--font-head);
+    font-size: 0.9rem;
+    font-weight: 700;
+    text-decoration: none;
+    cursor: pointer;
+    transition:
+      transform var(--duration-base) var(--ease-bounce),
+      box-shadow var(--duration-base) var(--ease-out),
+      background-color var(--duration-base) var(--ease-out),
+      border-color var(--duration-base) var(--ease-out),
+      opacity var(--duration-base) var(--ease-out);
+  }
+
+  /* Compact size modifier (inline / toolbar actions). */
+  .compact-btn {
+    min-height: 32px;
+    padding: 0.4rem 0.75rem;
+    font-size: 0.82rem;
+    border-radius: var(--radius-sm);
+  }
+
+  /* Seed (gold) — primary call to action. */
+  .primary-btn {
+    background: var(--sun);
+    border-color: var(--sun-deep);
+    color: var(--wood-dark);
+    box-shadow: 0 3px 0 var(--sun-deep);
+  }
+
+  .primary-btn:not(:disabled):hover {
+    transform: translateY(-2px);
+    background: var(--sun-core);
+    box-shadow: 0 5px 0 var(--sun-deep);
+  }
+
+  /* Ghost — wood-tan outline, theme-aware neutral action. */
+  .ghost-btn {
+    background: var(--surface-card);
+    border-color: var(--wood-tan);
+    color: var(--ink);
+    box-shadow: 0 2px 0 var(--wood-tan);
+  }
+
+  .ghost-btn:not(:disabled):hover {
+    transform: translateY(-2px);
+    border-color: var(--sun-deep);
+    background: var(--sun-glow);
+    color: var(--wood-dark);
+    box-shadow: 0 4px 0 var(--sun-deep);
+  }
+
+  .primary-btn:focus-visible,
+  .ghost-btn:focus-visible,
+  .compact-btn:focus-visible {
+    outline: 3px solid var(--sun-deep);
+    outline-offset: 2px;
+  }
+
+  .primary-btn:disabled,
+  .ghost-btn:disabled,
+  .compact-btn:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+    transform: none;
+    box-shadow: none;
+  }
+
   /* ================================================================
      Inputs
   =================================================================*/

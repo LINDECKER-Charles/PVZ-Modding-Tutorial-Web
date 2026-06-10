@@ -970,7 +970,32 @@
         "nextPage": "Наступна сторінка",
         "paginationAriaLabel": "Пагінація зображень"
       },
-      "totalCaption": "Total uploads and resources served by the server."
+      "totalCaption": "Total uploads and resources served by the server.",
+      "explorer": {
+        "title": "Провідник файлів",
+        "breadcrumbRoot": "wwwroot",
+        "colName": "Назва",
+        "colType": "Тип",
+        "colSize": "Розмір",
+        "colModified": "Змінено",
+        "colActions": "Дії",
+        "view": "Переглянути",
+        "download": "Завантажити",
+        "folder": "Тека",
+        "file": "Файл",
+        "loading": "Завантаження теки…",
+        "loadError": "Не вдалося завантажити цю теку.",
+        "empty": "Ця тека порожня.",
+        "navUp": "На рівень вище",
+        "previewTitle": "Перегляд",
+        "previewUnavailable": "Перегляд недоступний для цього файлу.",
+        "sortName": "Сортувати за назвою",
+        "sortSize": "Сортувати за розміром",
+        "sortDate": "Сортувати за датою",
+        "accessDenied": "Доступ заборонено: цей шлях поза межами wwwroot.",
+        "tabStats": "Статистика",
+        "tabExplorer": "Провідник"
+      }
     },
     "reports": {
       "eyebrow": "Модерація",
@@ -1612,7 +1637,26 @@
       "created": "Модуль створено.",
       "deleted": "Модуль видалено.",
       "errorGeneric": "Сталася помилка.",
-      "errorDelete": "Видалення не вдалося."
+      "errorDelete": "Видалення не вдалося.",
+      "isTranslationLabel": "Цей модуль є перекладом наявного модуля",
+      "isTranslationHint": "Увесь вміст буде скопійовано з вихідного модуля, а потім перекладено на місці.",
+      "chooseSource": "Обрати вихідний модуль",
+      "changeSource": "Змінити",
+      "sourceSelected": "Вихідний модуль",
+      "sourceRequired": "Оберіть вихідний модуль для перекладу.",
+      "sourceCopyHint": "Буде створено чернеткову копію мовою {{language}}, готову до перекладу."
+    },
+    "translationModal": {
+      "title": "Оберіть модуль для перекладу",
+      "lead": "Виберіть вихідний модуль. Його вміст буде скопійовано в нову версію мовою {{language}}.",
+      "searchLabel": "Пошук модуля",
+      "searchPlaceholder": "Пошук за назвою…",
+      "searching": "Пошук…",
+      "noResults": "Модулів не знайдено.",
+      "error": "Не вдалося виконати пошук. Спробуйте ще раз.",
+      "select": "Вибрати",
+      "cancel": "Скасувати",
+      "errorNoSource": "Спершу оберіть вихідний модуль."
     },
     "callout": {
       "family": {

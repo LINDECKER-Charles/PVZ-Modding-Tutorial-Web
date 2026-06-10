@@ -978,7 +978,32 @@
         "nextPage": "Page suivante",
         "paginationAriaLabel": "Pagination des images"
       },
-      "totalCaption": "Total des uploads et ressources servies par le serveur."
+      "totalCaption": "Total des uploads et ressources servies par le serveur.",
+      "explorer": {
+        "title": "Explorateur de fichiers",
+        "breadcrumbRoot": "wwwroot",
+        "colName": "Nom",
+        "colType": "Type",
+        "colSize": "Taille",
+        "colModified": "Modifié",
+        "colActions": "Actions",
+        "view": "Consulter",
+        "download": "Télécharger",
+        "folder": "Dossier",
+        "file": "Fichier",
+        "loading": "Chargement du dossier…",
+        "loadError": "Impossible de charger ce dossier.",
+        "empty": "Ce dossier est vide.",
+        "navUp": "Remonter d'un niveau",
+        "previewTitle": "Aperçu",
+        "previewUnavailable": "L'aperçu n'est pas disponible pour ce fichier.",
+        "sortName": "Trier par nom",
+        "sortSize": "Trier par taille",
+        "sortDate": "Trier par date",
+        "accessDenied": "Accès refusé : ce chemin est hors de wwwroot.",
+        "tabStats": "Statistiques",
+        "tabExplorer": "Explorateur"
+      }
     },
     "reports": {
       "eyebrow": "Modération",
@@ -1620,7 +1645,14 @@
       "created": "Module créé.",
       "deleted": "Module supprimé.",
       "errorGeneric": "Une erreur est survenue.",
-      "errorDelete": "Suppression impossible."
+      "errorDelete": "Suppression impossible.",
+      "isTranslationLabel": "Ce module est la traduction d'un module existant",
+      "isTranslationHint": "Tout le contenu sera copié depuis le module source, puis traduit sur place.",
+      "chooseSource": "Choisir le module source",
+      "changeSource": "Changer",
+      "sourceSelected": "Module source",
+      "sourceRequired": "Choisissez un module source à traduire.",
+      "sourceCopyHint": "Une copie en brouillon sera créée en {{language}}, prête à traduire."
     },
     "callout": {
       "family": {
@@ -1788,6 +1820,18 @@
       "errorAlreadyTranslated": "Une traduction existe déjà dans cette langue.",
       "errorSameLanguage": "La cible doit être dans une autre langue que le module courant.",
       "errorNotFound": "Module introuvable."
+    },
+    "translationModal": {
+      "title": "Choisir le module à traduire",
+      "lead": "Sélectionnez le module source. Son contenu sera copié dans une nouvelle version en {{language}}.",
+      "searchLabel": "Rechercher un module",
+      "searchPlaceholder": "Rechercher par titre…",
+      "searching": "Recherche en cours…",
+      "noResults": "Aucun module trouvé.",
+      "error": "La recherche a échoué. Réessayez.",
+      "select": "Sélectionner",
+      "cancel": "Annuler",
+      "errorNoSource": "Choisissez d'abord un module source."
     },
     "versions": {
       "openHistory": "Historique",

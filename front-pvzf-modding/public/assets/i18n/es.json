@@ -970,7 +970,32 @@
         "nextPage": "Página siguiente",
         "paginationAriaLabel": "Paginación de imágenes"
       },
-      "totalCaption": "Total uploads and resources served by the server."
+      "totalCaption": "Total uploads and resources served by the server.",
+      "explorer": {
+        "title": "Explorador de archivos",
+        "breadcrumbRoot": "wwwroot",
+        "colName": "Nombre",
+        "colType": "Tipo",
+        "colSize": "Tamaño",
+        "colModified": "Modificado",
+        "colActions": "Acciones",
+        "view": "Ver",
+        "download": "Descargar",
+        "folder": "Carpeta",
+        "file": "Archivo",
+        "loading": "Cargando carpeta…",
+        "loadError": "No se pudo cargar esta carpeta.",
+        "empty": "Esta carpeta está vacía.",
+        "navUp": "Subir un nivel",
+        "previewTitle": "Vista previa",
+        "previewUnavailable": "La vista previa no está disponible para este archivo.",
+        "sortName": "Ordenar por nombre",
+        "sortSize": "Ordenar por tamaño",
+        "sortDate": "Ordenar por fecha",
+        "accessDenied": "Acceso denegado: esta ruta está fuera de wwwroot.",
+        "tabStats": "Estadísticas",
+        "tabExplorer": "Explorador"
+      }
     },
     "reports": {
       "eyebrow": "Moderación",
@@ -1612,7 +1637,26 @@
       "created": "Módulo creado.",
       "deleted": "Módulo eliminado.",
       "errorGeneric": "Se ha producido un error.",
-      "errorDelete": "Eliminación fallida."
+      "errorDelete": "Eliminación fallida.",
+      "isTranslationLabel": "Este módulo es la traducción de un módulo existente",
+      "isTranslationHint": "Todo el contenido se copiará del módulo de origen y luego se traducirá in situ.",
+      "chooseSource": "Elegir módulo de origen",
+      "changeSource": "Cambiar",
+      "sourceSelected": "Módulo de origen",
+      "sourceRequired": "Elige un módulo de origen para traducir.",
+      "sourceCopyHint": "Se creará una copia en borrador en {{language}}, lista para traducir."
+    },
+    "translationModal": {
+      "title": "Elegir un módulo para traducir",
+      "lead": "Selecciona el módulo de origen. Su contenido se copiará en una nueva versión en {{language}}.",
+      "searchLabel": "Buscar un módulo",
+      "searchPlaceholder": "Buscar por título…",
+      "searching": "Buscando…",
+      "noResults": "No se encontró ningún módulo.",
+      "error": "La búsqueda falló. Inténtalo de nuevo.",
+      "select": "Seleccionar",
+      "cancel": "Cancelar",
+      "errorNoSource": "Elige primero un módulo de origen."
     },
     "callout": {
       "family": {
