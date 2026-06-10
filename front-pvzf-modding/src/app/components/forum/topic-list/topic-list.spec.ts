@@ -53,7 +53,10 @@ describe('TopicListComponent (logic)', () => {
             isFrozenSignal: frozen,
           },
         },
-        { provide: LanguageService, useValue: { current: langSig, languages: () => [] } },
+        {
+          provide: LanguageService,
+          useValue: { current: langSig, languages: () => [], detectedLang: () => langSig() },
+        },
         { provide: ToastService, useValue: toaster },
       ],
     });
@@ -63,7 +66,7 @@ describe('TopicListComponent (logic)', () => {
   }
 
   beforeEach(() => {
-    try { localStorage.removeItem('topic-lang-filter'); } catch { /* noop */ }
+    try { localStorage.removeItem('pvzf.filters.forum'); } catch { /* noop */ }
   });
 
   afterEach(() => TestBed.resetTestingModule());
@@ -77,11 +80,11 @@ describe('TopicListComponent (logic)', () => {
     expect(c.topics().length).toBe(1);
     expect(c.total()).toBe(1);
     expect(c.draftsCount()).toBe(2);
-    expect(c.languageFilter()).toBe('en'); // langue utilisateur par défaut
+    expect(c.languageFilter()).toBe('en'); // défaut = langue détectée (figée)
   });
 
   it('utilise le filtre langue persisté au démarrage', async () => {
-    localStorage.setItem('topic-lang-filter', 'fr');
+    localStorage.setItem('pvzf.filters.forum', JSON.stringify({ lang: 'fr' }));
     const c = build();
     await c.ngOnInit();
     expect(c.languageFilter()).toBe('fr');
@@ -118,7 +121,7 @@ describe('TopicListComponent (logic)', () => {
 
   it('loadTopics en vue brouillons porte mine + status draft et alimente le compteur', async () => {
     const c = build();
-    c.myDraftsOnly.set(true);
+    c.activeTab.set('drafts');
     topicService.list.and.returnValue(of({ items: [makeItem()], total: 5 } as any));
     await c.loadTopics();
     const q = topicService.list.calls.mostRecent().args[0];
@@ -234,29 +237,50 @@ describe('TopicListComponent (logic)', () => {
     c.onLanguageFilterChange({ target: { value: 'fr' } } as any);
     await Promise.resolve();
     expect(c.languageFilter()).toBe('fr');
-    expect(localStorage.getItem('topic-lang-filter')).toBe('fr');
+    expect(JSON.parse(localStorage.getItem('pvzf.filters.forum')!).lang).toBe('fr');
   });
 
-  it('toggleMyDrafts ignoré pour un anonyme', async () => {
+  it('showDrafts ignoré pour un anonyme', async () => {
     const c = build();
     logged.set(false);
-    await c.toggleMyDrafts();
-    expect(c.myDraftsOnly()).toBeFalse();
+    await c.showDrafts();
+    expect(c.activeTab()).toBe('questions');
+    expect(c.isDraftsTab()).toBeFalse();
   });
 
-  it('toggleMyDrafts bascule la vue brouillons et rafraîchit le compteur au retour', async () => {
+  it('selectTab bascule onglet, réinitialise la pagination et persiste le statut', async () => {
     const c = build();
-    await c.toggleMyDrafts();
-    expect(c.myDraftsOnly()).toBeTrue();
-    await c.toggleMyDrafts();
-    expect(c.myDraftsOnly()).toBeFalse();
-  });
-
-  it('showQuestions quitte la vue brouillons', async () => {
-    const c = build();
-    c.myDraftsOnly.set(true);
+    c.offset.set(40);
+    await c.showDrafts();
+    expect(c.activeTab()).toBe('drafts');
+    expect(c.isDraftsTab()).toBeTrue();
+    expect(c.offset()).toBe(0);
+    expect(JSON.parse(localStorage.getItem('pvzf.filters.forum')!).status).toBe('drafts');
     await c.showQuestions();
-    expect(c.myDraftsOnly()).toBeFalse();
+    expect(c.activeTab()).toBe('questions');
+    expect(JSON.parse(localStorage.getItem('pvzf.filters.forum')!).status).toBe('questions');
+  });
+
+  it('selectTab no-op si onglet déjà actif', async () => {
+    const c = build();
+    topicService.list.calls.reset();
+    await c.showQuestions();
+    expect(topicService.list).not.toHaveBeenCalled();
+  });
+
+  it('restorePrefs restaure drafts seulement si connecté', async () => {
+    localStorage.setItem('pvzf.filters.forum', JSON.stringify({ status: 'drafts' }));
+    const c = build();
+    await c.ngOnInit();
+    expect(c.activeTab()).toBe('drafts');
+  });
+
+  it('restorePrefs retombe sur questions pour un anonyme même si drafts persisté', async () => {
+    localStorage.setItem('pvzf.filters.forum', JSON.stringify({ status: 'drafts' }));
+    const c = build();
+    logged.set(false);
+    await c.ngOnInit();
+    expect(c.activeTab()).toBe('questions');
   });
 
   // ===== pagination actions =====
@@ -316,27 +340,22 @@ describe('TopicListComponent (logic)', () => {
     expect(c.trackBySlug(0, makeItem({ slug: 'abc' }))).toBe('abc');
   });
 
-  // ===== effect langue =====
+  // ===== découplage interface / filtrage (PP-G1) =====
 
-  it('un changement de langue UI réaligne le filtre langue ciblé', async () => {
+  it('un changement de langue d interface ne modifie plus le filtre de contenu', async () => {
     const c = build();
-    c.languageFilter.set('en');
-    fixture.detectChanges(); // run initial de l effect : trackedLanguage = 'en'
-    langSig.set('fr');
-    fixture.detectChanges(); // l effect réagit au changement de langue
-    await fixture.whenStable();
-    expect(c.languageFilter()).toBe('fr');
+    await c.ngOnInit();
+    c.onLanguageFilterChange({ target: { value: 'fr' } } as any);
+    await Promise.resolve();
+    langSig.set('es'); // bascule de l interface : ne doit plus impacter le filtre
+    await Promise.resolve();
+    expect(c.languageFilter()).toBe('fr'); // filtre figé, découplé de l UI
   });
 
-  it('un changement de langue UI ne touche pas « toutes langues »', async () => {
-    localStorage.setItem('topic-lang-filter', TopicListComponent.ALL_LANGUAGES);
+  it('persiste tri et pagination dans pvzf.filters.forum', async () => {
     const c = build();
-    fixture.detectChanges(); // ngOnInit prend le filtre persisté 'all', trackedLanguage = 'en'
-    await fixture.whenStable();
-    expect(c.languageFilter()).toBe(TopicListComponent.ALL_LANGUAGES);
-    langSig.set('fr');
-    fixture.detectChanges();
-    await fixture.whenStable();
-    expect(c.languageFilter()).toBe(TopicListComponent.ALL_LANGUAGES);
+    await c.setSort('Top');
+    const prefs = JSON.parse(localStorage.getItem('pvzf.filters.forum')!);
+    expect(prefs.sort).toBe('Top');
   });
 });

@@ -8,6 +8,7 @@ import { LocLinkPipe } from '../../../pipes/loc-link.pipe';
 import { RoleBadgeComponent } from '../../shared/role-badge/role-badge.component';
 import { IconComponent } from '../../shared/icon/icon.component';
 import { AvatarComponent } from '../../shared/avatar/avatar.component';
+import { AuthorLinkComponent } from '../../shared/author-link/author-link';
 
 /**
  * Carte de sujet refondue (forum + recherche unifiee).
@@ -35,6 +36,7 @@ import { AvatarComponent } from '../../shared/avatar/avatar.component';
     RoleBadgeComponent,
     IconComponent,
     AvatarComponent,
+    AuthorLinkComponent,
   ],
   templateUrl: './topic-card.html',
   styleUrl: './topic-card.css',

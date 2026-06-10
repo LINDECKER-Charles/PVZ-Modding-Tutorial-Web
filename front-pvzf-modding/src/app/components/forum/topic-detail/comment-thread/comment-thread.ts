@@ -18,11 +18,13 @@ import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import {
   CommentDto,
   CommentSort,
+  CommentVote,
   CreateCommentRequest,
   TopicDetail,
   UserPreview,
 } from '../../../../models/forum/forum.model';
 import { CommentService } from '../../../../services/request/forum/comment.service';
+import { ReactionService } from '../../../../services/request/forum/reaction.service';
 import { TopicService } from '../../../../services/request/forum/topic.service';
 import { ModerationService } from '../../../../services/request/moderation/moderation.service';
 import { UserRequestService } from '../../../../services/request/user/user-request.service';
@@ -49,6 +51,7 @@ export class CommentThreadComponent implements OnInit {
   protected readonly md = inject(MarkdownService);
   protected readonly auth = inject(AuthService);
   private readonly commentService = inject(CommentService);
+  private readonly reactionService = inject(ReactionService);
   private readonly topicService = inject(TopicService);
   private readonly moderation = inject(ModerationService);
   private readonly userRequest = inject(UserRequestService);
@@ -115,6 +118,9 @@ export class CommentThreadComponent implements OnInit {
   protected readonly reportTargetId = signal<number | null>(null);
   /** Signalement en vol (verrouille la modale). */
   protected readonly reporting = signal<boolean>(false);
+
+  /** Id du commentaire dont le vote up/down est en cours (verrouille ses boutons). */
+  protected readonly votingId = signal<number | null>(null);
 
   async ngOnInit(): Promise<void> {
     if (this.auth.isLogged()) {
@@ -328,6 +334,83 @@ export class CommentThreadComponent implements OnInit {
 
   protected toggleReply(commentId: number): void {
     this.openReplyFor.update((current) => (current === commentId ? null : commentId));
+  }
+
+  // --- Vote up/down (PP-F2) -------------------------------------------------
+
+  /**
+   * Up/down-vote d'un commentaire avec mise à jour optimiste + rollback.
+   * Le serveur applique l'exclusivité (up XOR down) et le toggle ; on reproduit
+   * la même transition localement pour un feedback immédiat, puis on restaure
+   * l'état précédent en cas d'échec réseau.
+   */
+  protected async vote(comment: CommentDto, direction: 'up' | 'down'): Promise<void> {
+    if (!this.auth.isLogged()) {
+      this.toaster.warning(this.translate.instant('forum.reactions.loginToReact'));
+      return;
+    }
+    if (this.votingId() !== null) return;
+
+    const previous: Pick<CommentDto, 'score' | 'myVote'> = {
+      score: comment.score,
+      myVote: comment.myVote,
+    };
+    const next = CommentThreadComponent.applyVote(previous, direction);
+
+    this.votingId.set(comment.id);
+    this.patchComment(comment.id, next);
+
+    try {
+      await firstValueFrom(
+        this.reactionService.toggle({
+          target: 'comment',
+          targetId: comment.id,
+          type: direction === 'up' ? 'thumbs_up' : 'thumbs_down',
+        }),
+      );
+    } catch (error: any) {
+      console.error(error);
+      this.patchComment(comment.id, previous); // rollback
+      this.toaster.error(error?.error?.message ?? this.translate.instant('forum.reactions.toggleError'));
+    } finally {
+      this.votingId.set(null);
+      this.cdr.markForCheck();
+    }
+  }
+
+  /**
+   * Transition de vote (exclusif + toggle) appliquée à l'état local, miroir de
+   * la logique serveur : re-cliquer le même sens l'annule ; voter l'opposé bascule.
+   */
+  private static applyVote(
+    state: Pick<CommentDto, 'score' | 'myVote'>,
+    direction: 'up' | 'down',
+  ): Pick<CommentDto, 'score' | 'myVote'> {
+    const target: CommentVote = direction;
+    if (state.myVote === target) {
+      // Annulation.
+      return { score: state.score + (target === 'up' ? -1 : 1), myVote: 'none' };
+    }
+    // Retire l'éventuel vote opposé (+/-1) puis applique le nouveau (+/-1).
+    const removed = state.myVote === 'up' ? -1 : state.myVote === 'down' ? 1 : 0;
+    const added = target === 'up' ? 1 : -1;
+    return { score: state.score + removed + added, myVote: target };
+  }
+
+  /** Met à jour immutablement un commentaire (racine ou réponse) par id. */
+  private patchComment(id: number, patch: Partial<CommentDto>): void {
+    this.comments.update((roots) =>
+      roots.map((root) => {
+        if (root.id === id) return { ...root, ...patch };
+        if (root.replies.some((r) => r.id === id)) {
+          return {
+            ...root,
+            replies: root.replies.map((r) => (r.id === id ? { ...r, ...patch } : r)),
+          };
+        }
+        return root;
+      }),
+    );
   }
 
   protected onReplyInput(commentId: number, event: Event): void {

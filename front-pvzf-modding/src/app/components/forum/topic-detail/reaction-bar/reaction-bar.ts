@@ -32,8 +32,9 @@ interface ReactionView {
 // Mapping purement front : les clés (`thumbs_up`…`bug`) restent celles stockées en
 // base (enum ReactionType côté back) ; seule la représentation visuelle change, donc
 // aucune migration. Icônes issues du pack PvZ Fusion (public/assets/pvzf/).
+// `thumbs_up`/`thumbs_down` ne sont PAS listés ici : ce sont des votes (PP-F2),
+// rendus par le contrôle up/down dédié de comment-thread, pas comme « emoji ».
 const REACTION_DEFS: ReadonlyArray<{ type: ReactionType; icon: string; labelKey: string }> = [
-  { type: 'thumbs_up', icon: 'assets/pvzf/sun.png', labelKey: 'forum.reactions.thumbsUp' },
   { type: 'heart', icon: 'assets/pvzf/plant.png', labelKey: 'forum.reactions.heart' },
   { type: 'tada', icon: 'assets/pvzf/golden-bean.png', labelKey: 'forum.reactions.tada' },
   { type: 'rocket', icon: 'assets/pvzf/arrow.png', labelKey: 'forum.reactions.rocket' },

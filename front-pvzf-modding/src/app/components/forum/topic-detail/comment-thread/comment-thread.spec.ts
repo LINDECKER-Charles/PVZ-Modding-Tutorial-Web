@@ -22,6 +22,8 @@ function makeComment(over: Partial<CommentDto> = {}): CommentDto {
     isDeleted: false,
     isAcceptedAnswer: false,
     reactions: [],
+    score: 0,
+    myVote: 'none',
     createdAt: '2026-01-01T00:00:00Z',
     replies: [],
     ...over,
