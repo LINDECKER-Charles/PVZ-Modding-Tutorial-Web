@@ -49,8 +49,8 @@ Dernier lot avant pré-prod      :  FIX-PREPROD (PP-*, à solder avant 07→10 e
 | 19 | Admin : poids wwwroot | Feature | Refacto (indép.) | [fiche](./feature/19-admin-poids-wwwroot.md) | ☑ |
 | 33 | Système de modération + rôles | Feature | 05 | [fiche](./feature/33-systeme-moderation-roles.md) | ☑ |
 | 34 | Système de signalement | Feature | 33 | [fiche](./feature/34-systeme-signalement.md) | ☑ |
-| 35 | Refonte admin — backend analytics/stats | Feature | 05, 33, 34, 19 | [fiche](./feature/35-refonte-admin-backend-analytics.md) | ☐ |
-| 36 | Refonte admin — application du design (front) | Feature | 24, 32, 35 | [fiche](./feature/36-refonte-admin-frontend-design.md) | ☐ |
+| 35 | Refonte admin — backend analytics/stats | Feature | 05, 33, 34, 19 | [fiche](./feature/35-refonte-admin-backend-analytics.md) | ☑ |
+| 36 | Refonte admin — application du design (front) | Feature | 24, 32, 35 | [fiche](./feature/36-refonte-admin-frontend-design.md) | ☑ |
 | 07 | Page mentions légales | Pré-prod | — | [fiche](./feature/07-preprod-mentions-legales.md) | ☐ |
 | 21 | Formulaire de contact | Pré-prod | 07 | [fiche](./feature/21-preprod-formulaire-contact.md) | ☐ |
 | 08 | Sharp assets statiques | Pré-prod | 02 | [fiche](./feature/08-preprod-sharp-assets-statiques.md) | ☐ |
@@ -88,8 +88,8 @@ Nouveau chantier issu de l'analyse d'écart des maquettes admin (`design/admin/*
 
 | # | Élément | Type | Dépend de | Fiche | État |
 |---|---------|------|-----------|-------|------|
-| 35 | Backend analytics & agrégats du dashboard | Back | 05, 33, 34, 19 | [fiche](./feature/35-refonte-admin-backend-analytics.md) | ☐ |
-| 36 | Application du design (layout, charts, overview/analytics, profil, i18n) | Front | 24, 32, 35 | [fiche](./feature/36-refonte-admin-frontend-design.md) | ☐ |
+| 35 | Backend analytics & agrégats du dashboard | Back | 05, 33, 34, 19 | [fiche](./feature/35-refonte-admin-backend-analytics.md) | ☑ |
+| 36 | Application du design (layout, charts, overview/analytics, profil, i18n) | Front | 24, 32, 35 | [fiche](./feature/36-refonte-admin-frontend-design.md) | ☑ |
 
 > Le back-office expose déjà users/audit/reports/storage/modération ; ces deux fiches **complètent** (analytique manquante) et **habillent** (charte PvZ) sans réécrire la logique métier existante. Règles projet maintenues : **zéro émoji** (SVG `currentColor` / sprites PvZ), i18n systématique, a11y, thèmes clair/sombre.
 
@@ -107,22 +107,22 @@ Lot de fixes investigués, traité comme une feature. Détail : [`feature/FIX-ba
 
 ### Dernier lot avant pré-prod (FIX-PREPROD)
 
-Lot de correctifs **à solder avant de passer en pré-prod** (avant 07→10 et la phase de tests), traité comme une feature. Bloc de tâches détaillé : [`feature/FIX-PREPROD-backlog.md`](./feature/FIX-PREPROD-backlog.md).
+Lot de correctifs **à solder avant de passer en pré-prod** (avant 07→10 et la phase de tests), traité comme une feature. Index du lot : [`feature/FIX-PREPROD-backlog.md`](./feature/FIX-PREPROD-backlog.md) — chaque `PP-*` a sa **fiche d'implémentation détaillée**.
 
-| # | Fix | Domaine | Type | État |
-|---|-----|---------|------|------|
-| PP-R1 | Nav bar responsive + revue layout (max breakpoints) | Responsive | front | ☐ |
-| PP-G1 | Langues : interface ≠ filtrage + persistance des filtres (localStorage) | Global | front | ☐ |
-| PP-F1 | Brouillons/Questions : séparation stricte de l'affichage | Forum | front (+back) | ☐ |
-| PP-F2 | Upvote/downvote des commentaires | Forum | back+front | ☐ |
-| PP-T1 | Boutons sans style sur `/tutorial` | Tutoriel | front | ☐ |
-| PP-T2 | Redirection création brouillon → détail module | Tutoriel | front | ☐ |
-| PP-T3 | Modèle de traduction porté par le mini-cours (évolution DB) | Tutoriel | back+front | ☐ |
-| PP-T4 | Bibliothèque de blocs sticky (régression de 15) | Tutoriel | front | ☐ |
-| PP-M1 | Loading à l'envoi d'images en MP | Messagerie | front | ☐ |
-| PP-P1 | PDP manquante (tutoriels + profil public) | Photo de profil | front (+back) | ☐ |
-| PP-S1 | Profil privé : message clair (≠ inexistant) | Interactions | front (+back) | ☐ |
-| PP-S2 | Pseudos cliquables (cards questions + tutoriel) | Interactions | front | ☐ |
+| # | Fix | Domaine | Type | Fiche | État |
+|---|-----|---------|------|-------|------|
+| PP-R1 | Nav bar responsive + revue layout (max breakpoints) | Responsive | front | [fiche](./feature/PP-R1-navbar-responsive.md) | ☑ |
+| PP-G1 | Langues : interface ≠ filtrage + persistance des filtres (localStorage) | Global | front | [fiche](./feature/PP-G1-gestion-langues-filtres.md) | ☑ |
+| PP-F1 | Brouillons/Questions : séparation stricte de l'affichage | Forum | front (+back) | [fiche](./feature/PP-F1-forum-brouillons-questions.md) | ☑ |
+| PP-F2 | Upvote/downvote des commentaires | Forum | back+front | [fiche](./feature/PP-F2-vote-commentaires.md) | ☑ |
+| PP-T1 | Boutons sans style sur `/tutorial` | Tutoriel | front | [fiche](./feature/PP-T1-tutorial-boutons-style.md) | ☑ |
+| PP-T2 | Redirection création brouillon → détail module | Tutoriel | front | [fiche](./feature/PP-T2-redirect-creation-module.md) | ☑ |
+| PP-T3 | Modèle de traduction porté par le mini-cours (évolution DB) | Tutoriel | back+front | [fiche](./feature/PP-T3-traduction-mini-cours.md) | ☑ |
+| PP-T4 | Bibliothèque de blocs sticky (régression de 15) | Tutoriel | front | [fiche](./feature/PP-T4-bibliotheque-blocs-sticky.md) | ☑ |
+| PP-M1 | Loading à l'envoi d'images en MP | Messagerie | front | [fiche](./feature/PP-M1-messagerie-loading-upload.md) | ☑ |
+| PP-P1 | PDP manquante (tutoriels + profil public) | Photo de profil | front (+back) | [fiche](./feature/PP-P1-photo-profil-manquante.md) | ☑ |
+| PP-S1 | Profil privé : message clair (≠ inexistant) | Interactions | front (+back) | [fiche](./feature/PP-S1-profil-prive-message.md) | ☑ |
+| PP-S2 | Pseudos cliquables (cards questions + tutoriel) | Interactions | front | [fiche](./feature/PP-S2-pseudos-cliquables.md) | ☑ |
 
 ## Comment lancer Claude Code sur un élément
 

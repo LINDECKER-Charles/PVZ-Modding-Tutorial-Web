@@ -2,6 +2,8 @@
 
 > Bloc de tâches **à part**, à traiter comme une feature avant de passer en pré-prod (avant les items 07→10 et la phase de tests). Chaque entrée est groupée par domaine et porte un identifiant `PP-*`.
 >
+> **Ce document est l'index du lot.** Chaque `PP-*` dispose d'une **fiche d'implémentation détaillée** dédiée (plan, étapes back/front, endpoints, migration), à donner telle quelle à Claude Code — liens dans le récapitulatif en bas et sous chaque entrée.
+>
 > Réf. : [plan global](../PLAN-IMPLEMENTATION-GLOBAL.md) · [diagramme](../diagramme-dependances.md) · [FIX-backlog (lot précédent)](./FIX-backlog.md)
 
 ## Principe directeur (rappel, non négociable)
@@ -178,19 +180,19 @@ Avant de cocher : **propre, ergonomique, charté, sans émoji** (SVG `currentCol
 
 ## Récapitulatif
 
-| # | Fix | Domaine | Type | Priorité |
-|---|-----|---------|------|----------|
-| PP-R1 | Nav bar responsive + revue layout (max breakpoints) | Responsive | front | haute |
-| PP-G1 | Langues : interface ≠ filtrage + persistance filtres localStorage | Global | front | haute |
-| PP-F1 | Brouillons/Questions : séparation stricte de l'affichage | Forum | front (+back filtre) | moyenne |
-| PP-F2 | Upvote/downvote des commentaires | Forum | back+front | moyenne |
-| PP-T1 | Boutons sans style sur `/tutorial` | Tutoriel | front | basse |
-| PP-T2 | Redirection création brouillon → détail module | Tutoriel | front | basse |
-| PP-T3 | Modèle de traduction porté par le mini-cours (évolution DB) | Tutoriel | back+front | haute |
-| PP-T4 | Bibliothèque de blocs sticky (régression de 15) | Tutoriel | front | moyenne |
-| PP-M1 | Loading à l'envoi d'images en MP | Messagerie | front | basse |
-| PP-P1 | PDP manquante (tutoriels + profil public) | Photo de profil | front (+back léger) | haute |
-| PP-S1 | Profil privé : message clair | Interactions | front (+back statut) | moyenne |
-| PP-S2 | Pseudos cliquables (cards questions + tutoriel) | Interactions | front | moyenne |
+| # | Fix | Domaine | Type | Priorité | Fiche |
+|---|-----|---------|------|----------|-------|
+| PP-R1 | Nav bar responsive + revue layout (max breakpoints) | Responsive | front | haute | [fiche](./PP-R1-navbar-responsive.md) |
+| PP-G1 | Langues : interface ≠ filtrage + persistance filtres localStorage | Global | front | haute | [fiche](./PP-G1-gestion-langues-filtres.md) |
+| PP-F1 | Brouillons/Questions : séparation stricte de l'affichage | Forum | front (+back filtre) | moyenne | [fiche](./PP-F1-forum-brouillons-questions.md) |
+| PP-F2 | Upvote/downvote des commentaires | Forum | back+front | moyenne | [fiche](./PP-F2-vote-commentaires.md) |
+| PP-T1 | Boutons sans style sur `/tutorial` | Tutoriel | front | basse | [fiche](./PP-T1-tutorial-boutons-style.md) |
+| PP-T2 | Redirection création brouillon → détail module | Tutoriel | front | basse | [fiche](./PP-T2-redirect-creation-module.md) |
+| PP-T3 | Modèle de traduction porté par le mini-cours (évolution DB) | Tutoriel | back+front | haute | [fiche](./PP-T3-traduction-mini-cours.md) |
+| PP-T4 | Bibliothèque de blocs sticky (régression de 15) | Tutoriel | front | moyenne | [fiche](./PP-T4-bibliotheque-blocs-sticky.md) |
+| PP-M1 | Loading à l'envoi d'images en MP | Messagerie | front | basse | [fiche](./PP-M1-messagerie-loading-upload.md) |
+| PP-P1 | PDP manquante (tutoriels + profil public) | Photo de profil | front (+back léger) | haute | [fiche](./PP-P1-photo-profil-manquante.md) |
+| PP-S1 | Profil privé : message clair | Interactions | front (+back statut) | moyenne | [fiche](./PP-S1-profil-prive-message.md) |
+| PP-S2 | Pseudos cliquables (cards questions + tutoriel) | Interactions | front | moyenne | [fiche](./PP-S2-pseudos-cliquables.md) |
 
 **Rappel** : un fix n'est « fait » que s'il est propre, ergonomique, sans émoji, traduit, accessible et responsive.
