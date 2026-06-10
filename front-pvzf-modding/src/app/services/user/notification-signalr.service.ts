@@ -6,11 +6,8 @@ import { TranslateService } from '@ngx-translate/core';
 import { ToastService } from '../toaster/toast.service';
 import { NotificationStoreService } from './notification-store.service';
 import { MessagingStoreService } from './messaging-store.service';
-import {
-  NotificationDto,
-  notificationTypeKey,
-  parseMetadata,
-} from '../../models/user/notification.model';
+import { NotificationDto } from '../../models/user/notification.model';
+import { resolveNotificationText } from '../../pipes/notification-text.pipe';
 import {
   IncomingMessagePayload,
   PresenceChangedPayload,
@@ -106,13 +103,10 @@ export class NotificationSignalRService {
   }
 
   /**
-   * Texte traduit pour le toast : clé `notifications.types.<type>` interpolée avec
-   * les paramètres parsés. Repli sur le `message` backend si le type est inconnu
-   * (la clé manquante renvoie la clé elle-même via ngx-translate).
+   * Texte traduit pour le toast. Mutualisé avec le pipe `notificationText` (rendu
+   * identique entre push temps réel et liste REST, repli `actorName` localisé inclus).
    */
   private resolveText(notif: NotificationDto): string {
-    const key = notificationTypeKey(notif.type);
-    const translated = this.translate.instant(key, parseMetadata(notif.metadataJson));
-    return translated === key ? notif.message : translated;
+    return resolveNotificationText(this.translate, notif);
   }
 }
