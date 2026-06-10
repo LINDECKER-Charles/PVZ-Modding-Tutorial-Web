@@ -31,11 +31,15 @@ describe('MessagingComponent (logic)', () => {
       hasMoreMessages: signal(false),
       currentUserId: signal(1),
       unreadTotal: signal(0),
+      activeUploads: signal<any[]>([]),
+      hasActiveUploadInProgress: signal(false),
       loadConversations: jasmine.createSpy('loadConversations').and.resolveTo(undefined),
       loadConversation: jasmine.createSpy('loadConversation').and.resolveTo(undefined),
       closeConversation: jasmine.createSpy('closeConversation'),
       send: jasmine.createSpy('send').and.resolveTo(undefined),
-      sendImage: jasmine.createSpy('sendImage').and.returnValue(of({ kind: 'complete' })),
+      enqueueImageUpload: jasmine.createSpy('enqueueImageUpload').and.returnValue('up_1'),
+      retryImageUpload: jasmine.createSpy('retryImageUpload'),
+      dismissImageUpload: jasmine.createSpy('dismissImageUpload'),
       loadOlderMessages: jasmine.createSpy('loadOlderMessages').and.resolveTo(undefined),
     };
 
@@ -122,7 +126,7 @@ describe('MessagingComponent (logic)', () => {
 
   // ===== computed gating =====
 
-  it('canSend exige conversation active, brouillon, pas gelé/sending/upload', () => {
+  it('canSend exige conversation active, brouillon, pas gelé/sending', () => {
     const c = build();
     expect(c.canSend()).toBeFalse();
     store.activeConversationId.set(7);
@@ -135,13 +139,21 @@ describe('MessagingComponent (logic)', () => {
     expect(c.canSend()).toBeFalse();
   });
 
-  it('canAttach et uploading suivent la progression', () => {
+  it('canAttach et uploading suivent l état d upload du store', () => {
     const c = build();
     store.activeConversationId.set(7);
     expect(c.canAttach()).toBeTrue();
-    c.uploadProgress.set(40);
+    store.hasActiveUploadInProgress.set(true);
     expect(c.uploading()).toBeTrue();
     expect(c.canAttach()).toBeFalse();
+  });
+
+  it('canSend reste vrai pendant un upload d image (texte utilisable)', () => {
+    const c = build();
+    store.activeConversationId.set(7);
+    c.draft.set('hi');
+    store.hasActiveUploadInProgress.set(true);
+    expect(c.canSend()).toBeTrue();
   });
 
   // ===== send =====
@@ -212,7 +224,7 @@ describe('MessagingComponent (logic)', () => {
     const file = new File(['x'], 'a.txt', { type: 'text/plain' });
     c.onFileSelected({ target: { files: [file], value: '' } } as any);
     expect(toaster.error).toHaveBeenCalled();
-    expect(store.sendImage).not.toHaveBeenCalled();
+    expect(store.enqueueImageUpload).not.toHaveBeenCalled();
   });
 
   it('onFileSelected rejette un fichier trop volumineux', () => {
@@ -222,28 +234,29 @@ describe('MessagingComponent (logic)', () => {
     Object.defineProperty(big, 'size', { value: 11 * 1024 * 1024 });
     c.onFileSelected({ target: { files: [big], value: '' } } as any);
     expect(toaster.error).toHaveBeenCalled();
-    expect(store.sendImage).not.toHaveBeenCalled();
+    expect(store.enqueueImageUpload).not.toHaveBeenCalled();
   });
 
-  it('onFileSelected upload une image valide et suit la progression', () => {
+  it('onFileSelected délègue l envoi optimiste au store pour une image valide', () => {
     const c = build();
     store.activeConversationId.set(7);
-    store.sendImage.and.returnValue(of({ kind: 'progress', progress: 55 }));
     const file = new File(['x'], 'a.png', { type: 'image/png' });
     Object.defineProperty(file, 'size', { value: 1000 });
     c.onFileSelected({ target: { files: [file], value: '' } } as any);
-    expect(store.sendImage).toHaveBeenCalledWith(7, file);
+    expect(store.enqueueImageUpload).toHaveBeenCalledWith(7, file);
   });
 
-  it('uploadImage gère l erreur', () => {
+  it('retryUpload / dismissUpload délèguent au store', () => {
     const c = build();
-    store.activeConversationId.set(7);
-    store.sendImage.and.returnValue(throwError(() => ({})));
-    const file = new File(['x'], 'a.png', { type: 'image/png' });
-    Object.defineProperty(file, 'size', { value: 1000 });
-    c.onFileSelected({ target: { files: [file], value: '' } } as any);
-    expect(c.uploadProgress()).toBeNull();
-    expect(toaster.error).toHaveBeenCalled();
+    c.retryUpload('up_42');
+    expect(store.retryImageUpload).toHaveBeenCalledWith('up_42');
+    c.dismissUpload('up_42');
+    expect(store.dismissImageUpload).toHaveBeenCalledWith('up_42');
+  });
+
+  it('trackUpload renvoie le tempId', () => {
+    const c = build();
+    expect(c.trackUpload(0, { tempId: 'up_9' } as any)).toBe('up_9');
   });
 
   // ===== lightbox =====

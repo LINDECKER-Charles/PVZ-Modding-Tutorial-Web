@@ -6,11 +6,25 @@
       <div class="skeleton skeleton-line" aria-hidden="true"></div>
       <div class="skeleton skeleton-line skeleton-line-sm" aria-hidden="true"></div>
     </div>
+  } @else if (isPrivate()) {
+    <section class="public-empty">
+      <app-empty-state
+        mascot="thinking"
+        [title]="'profile.publicProfile.privateTitle' | translate"
+        [message]="'profile.publicProfile.privateBody' | translate"
+      >
+        <a [routerLink]="'/' | locLink" class="btn-primary">{{ 'profile.publicProfile.backHome' | translate }}</a>
+      </app-empty-state>
+    </section>
   } @else if (notFound() || !profile()) {
     <section class="public-empty">
-      <h1>{{ 'profile.publicProfile.notFoundTitle' | translate }}</h1>
-      <p>{{ 'profile.publicProfile.notFoundDesc' | translate }}</p>
-      <a [routerLink]="'/' | locLink" class="btn-primary">{{ 'profile.publicProfile.backHome' | translate }}</a>
+      <app-empty-state
+        mascot="idle"
+        [title]="'profile.publicProfile.notFoundTitle' | translate"
+        [message]="'profile.publicProfile.notFoundDesc' | translate"
+      >
+        <a [routerLink]="'/' | locLink" class="btn-primary">{{ 'profile.publicProfile.backHome' | translate }}</a>
+      </app-empty-state>
     </section>
   } @else {
     @let profileData = profile()!;

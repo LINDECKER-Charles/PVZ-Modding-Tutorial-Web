@@ -20,7 +20,7 @@ import { AuthService } from '../../../services/request/auth.service';
 import { LanguageService } from '../../../services/core/language';
 import { ToastService } from '../../../services/toaster/toast.service';
 import { ModerationService } from '../../../services/request/moderation/moderation.service';
-import { ConversationDto, MessageDto } from '../../../models/user/message.model';
+import { ConversationDto, MessageDto, PendingImageUpload } from '../../../models/user/message.model';
 import { LocLinkPipe } from '../../../pipes/loc-link.pipe';
 import { AvatarComponent } from '../../shared/avatar/avatar.component';
 import { RoleBadgeComponent } from '../../shared/role-badge/role-badge.component';
@@ -71,6 +71,8 @@ export class MessagingComponent implements OnInit {
   public readonly loadingMessages = this.store.loadingMessages;
   public readonly hasMoreMessages = this.store.hasMoreMessages;
   public readonly currentUserId = this.store.currentUserId;
+  /** Bulles d'envoi d'image optimistes de la conversation active (en cours / échec). */
+  public readonly activeUploads = this.store.activeUploads;
   /** Compteur global de non-lus (autoritatif, alimenté temps réel). En-tête de la liste. */
   public readonly unreadTotal = this.store.unreadTotal;
 
@@ -115,9 +117,6 @@ export class MessagingComponent implements OnInit {
   public readonly draft = signal<string>('');
   public readonly sending = signal<boolean>(false);
 
-  /** Progression d'upload d'image (0..100) ou null si aucun upload en cours. */
-  public readonly uploadProgress = signal<number | null>(null);
-
   /** Source de l'image ouverte en plein écran (lightbox), ou null. */
   public readonly lightboxSrc = signal<string | null>(null);
 
@@ -129,27 +128,31 @@ export class MessagingComponent implements OnInit {
   /** Compte gelé : on masque le composer (le back refuse l'envoi). */
   public readonly isFrozen = computed(() => this.auth.isFrozenSignal());
 
-  /** Un upload d'image est en cours. */
-  public readonly uploading = computed(() => this.uploadProgress() !== null);
+  /** Un upload d'image est en cours dans la conversation active (gate anti double-envoi). */
+  public readonly uploading = this.store.hasActiveUploadInProgress;
 
+  // La saisie/envoi de texte reste utilisable pendant un upload d'image (pas de gate `uploading`).
   public readonly canSend = computed(
     () =>
       !this.isFrozen() &&
       this.activeId() != null &&
       this.draft().trim().length > 0 &&
-      !this.sending() &&
-      !this.uploading(),
+      !this.sending(),
   );
 
-  /** L'envoi d'image est possible (conversation active, pas gelé, pas déjà en cours). */
+  /**
+   * L'envoi d'image est possible : conversation active, compte non gelé, et AUCUN upload
+   * déjà en cours (gate anti double-envoi d'image). N'est pas bloqué par l'envoi de texte.
+   */
   public readonly canAttach = computed(
-    () => !this.isFrozen() && this.activeId() != null && !this.sending() && !this.uploading(),
+    () => !this.isFrozen() && this.activeId() != null && !this.uploading(),
   );
 
   constructor() {
-    // Autoscroll en bas du fil quand le nombre de messages change (envoi/réception/ouverture).
+    // Autoscroll en bas du fil quand le fil change (messages ou bulles d'upload optimistes).
     effect(() => {
       this.messages();
+      this.activeUploads();
       queueMicrotask(() => this.scrollToBottom());
     });
   }
@@ -234,26 +237,22 @@ export class MessagingComponent implements OnInit {
       return;
     }
 
-    this.uploadImage(conversationId, file);
+    // Bulle optimiste + upload : tout le cycle de vie (en cours/succès/échec) vit dans le store.
+    this.store.enqueueImageUpload(conversationId, file);
   }
 
-  private uploadImage(conversationId: number, file: File): void {
-    this.uploadProgress.set(0);
-    this.store
-      .sendImage(conversationId, file)
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe({
-        next: (event) => {
-          if (event.kind === 'progress') {
-            this.uploadProgress.set(event.progress);
-          }
-        },
-        error: () => {
-          this.uploadProgress.set(null);
-          this.toaster.error(this.translate.instant('messaging.imageSendError'));
-        },
-        complete: () => this.uploadProgress.set(null),
-      });
+  /** Relance un envoi d'image en échec (action « Réessayer » de la bulle en erreur). */
+  public retryUpload(tempId: string): void {
+    this.store.retryImageUpload(tempId);
+  }
+
+  /** Abandonne définitivement un envoi d'image en échec (retire la bulle). */
+  public dismissUpload(tempId: string): void {
+    this.store.dismissImageUpload(tempId);
+  }
+
+  public trackUpload(_i: number, upload: PendingImageUpload): string {
+    return upload.tempId;
   }
 
   /** Ouvre une image en plein écran (lightbox). */

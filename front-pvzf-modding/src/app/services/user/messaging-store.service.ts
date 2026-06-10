@@ -1,17 +1,16 @@
 import { computed, inject, Injectable, PLATFORM_ID, signal } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
-import { firstValueFrom } from 'rxjs';
+import { firstValueFrom, Subscription } from 'rxjs';
 
 import {
   ConversationDto,
   IncomingMessagePayload,
   MessageDto,
+  PendingImageUpload,
   PresenceChangedPayload,
 } from '../../models/user/message.model';
-import { ImageSendEvent, MessagingService } from '../request/user/messaging.service';
+import { MessagingService } from '../request/user/messaging.service';
 import { UserRequestService } from '../request/user/user-request.service';
-import { Observable } from 'rxjs';
-import { tap } from 'rxjs/operators';
 import { TranslateService } from '@ngx-translate/core';
 
 /** Clé i18n de l'aperçu (liste de conversations) d'un message image. */
@@ -59,6 +58,11 @@ export class MessagingStoreService {
   private readonly messagesTotalState = signal<number>(0);
   private readonly loadingMessagesState = signal<boolean>(false);
 
+  /** Envois d'images optimistes (toutes conversations), indexés par `tempId`. */
+  private readonly pendingUploadsState = signal<PendingImageUpload[]>([]);
+  /** Souscriptions d'upload en vol, par `tempId` (pour annulation/relance propre). */
+  private readonly uploadSubs = new Map<string, Subscription>();
+
   /** Conversations, déjà triées par `updatedAt` décroissant. */
   public readonly conversations = this.conversationsState.asReadonly();
   /** Compteur global de messages non lus (toutes conversations). */
@@ -69,6 +73,17 @@ export class MessagingStoreService {
   /** Messages de la conversation active, ordonnés chronologiquement (ancien -> récent). */
   public readonly messages = this.messagesState.asReadonly();
   public readonly loadingMessages = this.loadingMessagesState.asReadonly();
+
+  /** Envois d'images optimistes de la conversation ACTIVE (bulles « en cours/échec »). */
+  public readonly activeUploads = computed<PendingImageUpload[]>(() => {
+    const id = this.activeIdState();
+    return id == null ? [] : this.pendingUploadsState().filter((u) => u.conversationId === id);
+  });
+
+  /** Un upload d'image est en cours dans la conversation active (gate anti double-envoi). */
+  public readonly hasActiveUploadInProgress = computed(() =>
+    this.activeUploads().some((u) => u.status === 'uploading'),
+  );
 
   /** La conversation active a-t-elle un historique plus ancien à charger ? */
   public readonly hasMoreMessages = computed(
@@ -179,20 +194,105 @@ export class MessagingStoreService {
   }
 
   /**
-   * Envoie une PHOTO dans `conversationId` en exposant la progression d'upload (0..100).
-   * À réception du message persisté (`done`), applique le même traitement optimiste que `send`
-   * (append dans le fil actif, remontée de la conversation). L'appelant (composant) consomme
-   * les événements pour la barre de progression et gère l'échec. SSR-safe.
+   * Envoie une PHOTO de façon OPTIMISTE : matérialise immédiatement une bulle « envoi en
+   * cours » (aperçu local + progression), puis lance l'upload. Le store possède tout le cycle
+   * de vie (en cours -> succès/échec) ; le composant n'a qu'à lire `activeUploads` et déclencher
+   * `retryImageUpload`/`dismissImageUpload`. Retourne le `tempId` de la bulle créée. SSR-safe.
+   *
+   * Succès (`done`) : append le message persisté au fil actif + remonte la conversation, puis
+   * retire la bulle optimiste (le message réel prend le relais).
+   * Échec : la bulle passe en `error` (action Réessayer), jamais perdue silencieusement.
    */
-  public sendImage(conversationId: number, file: File): Observable<ImageSendEvent> {
-    return this.rest.sendImageWithProgress(conversationId, file).pipe(
-      tap((event) => {
-        if (event.kind === 'done') {
+  public enqueueImageUpload(conversationId: number, file: File): string | null {
+    if (!this.isBrowser) return null;
+
+    const tempId = this.newTempId();
+    const upload: PendingImageUpload = {
+      tempId,
+      conversationId,
+      file,
+      previewUrl: URL.createObjectURL(file),
+      status: 'uploading',
+      progress: 0,
+      createdAt: new Date().toISOString(),
+    };
+    this.pendingUploadsState.update((list) => [...list, upload]);
+    this.startUpload(upload);
+    return tempId;
+  }
+
+  /** Relance un envoi d'image en échec (réinitialise la progression et resouscrit). */
+  public retryImageUpload(tempId: string): void {
+    if (!this.isBrowser) return;
+    const upload = this.pendingUploadsState().find((u) => u.tempId === tempId);
+    if (!upload || upload.status === 'uploading') return;
+
+    this.patchUpload(tempId, { status: 'uploading', progress: 0 });
+    const refreshed = this.pendingUploadsState().find((u) => u.tempId === tempId);
+    if (refreshed) this.startUpload(refreshed);
+  }
+
+  /** Abandonne un envoi d'image (annule l'upload en vol, révoque l'aperçu, retire la bulle). */
+  public dismissImageUpload(tempId: string): void {
+    this.finalizeUpload(tempId);
+  }
+
+  /**
+   * Souscrit à l'upload REST d'une bulle optimiste et mappe les événements sur son état.
+   * La `Subscription` est enregistrée AVANT de souscrire (conteneur `add`) afin que la
+   * finalisation reste correcte même si la source émet de façon synchrone (tests/observables `of`).
+   */
+  private startUpload(upload: PendingImageUpload): void {
+    this.uploadSubs.get(upload.tempId)?.unsubscribe();
+
+    const sub = new Subscription();
+    this.uploadSubs.set(upload.tempId, sub);
+
+    sub.add(
+      this.rest.sendImageWithProgress(upload.conversationId, upload.file).subscribe({
+        next: (event) => {
+          if (event.kind === 'progress') {
+            this.patchUpload(upload.tempId, { progress: event.progress });
+            return;
+          }
+          // done : le message persisté devient la source de vérité.
           this.appendMessageIfActive(event.message);
-          this.applyLastMessage(conversationId, this.previewOf(event.message), event.message.createdAt);
-        }
+          this.applyLastMessage(
+            upload.conversationId,
+            this.previewOf(event.message),
+            event.message.createdAt,
+          );
+          this.finalizeUpload(upload.tempId);
+        },
+        error: (error) => {
+          console.error('Messagerie : envoi image échoué', error);
+          this.uploadSubs.delete(upload.tempId);
+          this.patchUpload(upload.tempId, { status: 'error', progress: null });
+        },
       }),
     );
+  }
+
+  /** Met à jour partiellement une bulle optimiste (immuable, signal-first). */
+  private patchUpload(tempId: string, patch: Partial<PendingImageUpload>): void {
+    this.pendingUploadsState.update((list) =>
+      list.map((u) => (u.tempId === tempId ? { ...u, ...patch } : u)),
+    );
+  }
+
+  /** Retire une bulle optimiste : annule l'upload, révoque l'object URL, purge l'état. */
+  private finalizeUpload(tempId: string): void {
+    this.uploadSubs.get(tempId)?.unsubscribe();
+    this.uploadSubs.delete(tempId);
+    const upload = this.pendingUploadsState().find((u) => u.tempId === tempId);
+    if (upload) URL.revokeObjectURL(upload.previewUrl);
+    this.pendingUploadsState.update((list) => list.filter((u) => u.tempId !== tempId));
+  }
+
+  private newTempId(): string {
+    const cryptoObj = (globalThis as { crypto?: { randomUUID?: () => string } }).crypto;
+    if (cryptoObj?.randomUUID) return `up_${cryptoObj.randomUUID()}`;
+    return `up_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 8)}`;
   }
 
   /**
@@ -303,8 +403,13 @@ export class MessagingStoreService {
     });
   }
 
-  /** Réinitialise l'état (déconnexion). */
+  /** Réinitialise l'état (déconnexion). Annule et purge tous les envois d'images en vol. */
   public reset(): void {
+    for (const sub of this.uploadSubs.values()) sub.unsubscribe();
+    this.uploadSubs.clear();
+    for (const upload of this.pendingUploadsState()) URL.revokeObjectURL(upload.previewUrl);
+    this.pendingUploadsState.set([]);
+
     this.conversationsState.set([]);
     this.unreadTotalState.set(0);
     this.activeIdState.set(null);

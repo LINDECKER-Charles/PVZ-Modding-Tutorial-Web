@@ -1,3 +1,4 @@
+import { HttpErrorResponse } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute, convertToParamMap } from '@angular/router';
 import { of, throwError, Subject } from 'rxjs';
@@ -73,12 +74,27 @@ describe('PublicProfileComponent (logic)', () => {
     expect(c.modulesState()).toBe('ready');
   });
 
-  it('profil introuvable => notFound', () => {
+  it('profil introuvable (404) => notFound, pas privé', () => {
     const c = build();
-    userService.getPublicProfile.and.returnValue(throwError(() => ({})));
+    userService.getPublicProfile.and.returnValue(
+      throwError(() => new HttpErrorResponse({ status: 404 })),
+    );
     c.ngOnInit();
     paramMap.next(convertToParamMap({ slug: 'ghost' }));
     expect(c.notFound()).toBeTrue();
+    expect(c.isPrivate()).toBeFalse();
+    expect(c.profile()).toBeNull();
+  });
+
+  it('profil privé (403) => isPrivate, pas notFound', () => {
+    const c = build();
+    userService.getPublicProfile.and.returnValue(
+      throwError(() => new HttpErrorResponse({ status: 403 })),
+    );
+    c.ngOnInit();
+    paramMap.next(convertToParamMap({ slug: 'secret' }));
+    expect(c.isPrivate()).toBeTrue();
+    expect(c.notFound()).toBeFalse();
     expect(c.profile()).toBeNull();
   });
 

@@ -154,17 +154,60 @@ describe('MessagingStoreService', () => {
     await expectAsync(store.send(1, 'hi')).toBeRejectedWithError('boom');
   });
 
-  it('sendImage : event done declenche append + lastMessage', async () => {
+  it('enqueueImageUpload : bulle optimiste -> done append le message + retire la bulle', async () => {
+    spyOn(URL, 'createObjectURL').and.returnValue('blob:preview');
+    spyOn(URL, 'revokeObjectURL');
     rest.listMessages.and.returnValue(of({ items: [], total: 0 }) as never);
     await store.loadConversation(1);
+
     const msg = makeMessage({ id: 50, conversationId: 1, type: 'image' });
-    rest.sendImageWithProgress.and.returnValue(of({ kind: 'done', message: msg } as ImageSendEvent));
+    rest.sendImageWithProgress.and.returnValue(
+      of({ kind: 'progress', progress: 40 } as ImageSendEvent, { kind: 'done', message: msg } as ImageSendEvent),
+    );
 
-    const events: ImageSendEvent[] = [];
-    store.sendImage(1, new File(['x'], 'p.png')).subscribe((e) => events.push(e));
+    const tempId = store.enqueueImageUpload(1, new File(['x'], 'p.png'));
 
-    expect(events.length).toBe(1);
+    expect(tempId).not.toBeNull();
+    // L'observable `of` émet synchronement : progress puis done -> bulle retirée, message présent.
+    expect(store.activeUploads().length).toBe(0);
     expect(store.messages().some((m) => m.id === 50)).toBeTrue();
+    expect(URL.revokeObjectURL).toHaveBeenCalledWith('blob:preview');
+  });
+
+  it('enqueueImageUpload : erreur => bulle en error, retry resouscrit jusqu au succes', async () => {
+    spyOn(URL, 'createObjectURL').and.returnValue('blob:preview');
+    spyOn(URL, 'revokeObjectURL');
+    rest.listMessages.and.returnValue(of({ items: [], total: 0 }) as never);
+    await store.loadConversation(1);
+
+    rest.sendImageWithProgress.and.returnValue(throwError(() => ({ status: 500 })));
+    const tempId = store.enqueueImageUpload(1, new File(['x'], 'p.png'))!;
+
+    let upload = store.activeUploads().find((u) => u.tempId === tempId)!;
+    expect(upload.status).toBe('error');
+    expect(store.hasActiveUploadInProgress()).toBeFalse();
+
+    const msg = makeMessage({ id: 51, conversationId: 1, type: 'image' });
+    rest.sendImageWithProgress.and.returnValue(of({ kind: 'done', message: msg } as ImageSendEvent));
+    store.retryImageUpload(tempId);
+
+    expect(store.activeUploads().length).toBe(0);
+    expect(store.messages().some((m) => m.id === 51)).toBeTrue();
+  });
+
+  it('dismissImageUpload : retire la bulle et revoque l aperçu', async () => {
+    spyOn(URL, 'createObjectURL').and.returnValue('blob:preview');
+    const revoke = spyOn(URL, 'revokeObjectURL');
+    rest.listMessages.and.returnValue(of({ items: [], total: 0 }) as never);
+    await store.loadConversation(1);
+
+    rest.sendImageWithProgress.and.returnValue(throwError(() => ({ status: 500 })));
+    const tempId = store.enqueueImageUpload(1, new File(['x'], 'p.png'))!;
+    expect(store.activeUploads().length).toBe(1);
+
+    store.dismissImageUpload(tempId);
+    expect(store.activeUploads().length).toBe(0);
+    expect(revoke).toHaveBeenCalledWith('blob:preview');
   });
 
   it('markRead : optimiste sur compteur + persiste', async () => {
