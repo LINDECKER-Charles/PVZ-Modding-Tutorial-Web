@@ -494,6 +494,73 @@ namespace BoilerplateJWT.Tests.Admin
             Assert.Null(result);
         }
 
+        // ----------------------------- Exclusion du build front (pvzf-modding) -----------------------------
+
+        [Fact]
+        public async Task GetAsync_FrontBuildFolder_IsExcludedFromScan()
+        {
+            WriteFile("pvzf-modding/index.html", 100);
+            WriteFile("pvzf-modding/assets/app.js", 200);
+            WriteFile("uploads/a.png", 50);
+
+            StorageStats stats = await NewService().GetAsync();
+
+            Assert.Equal(50, stats.TotalBytes);
+            Assert.Equal(1, stats.TotalFiles);
+            Assert.DoesNotContain(stats.Folders, f => f.Path == "pvzf-modding");
+            Assert.DoesNotContain(stats.TopFiles, f => f.Path.StartsWith("pvzf-modding/"));
+        }
+
+        [Fact]
+        public async Task Browse_Root_HidesFrontBuildFolder()
+        {
+            WriteFile("pvzf-modding/index.html", 10);
+            WriteFile("uploads/a.png", 10);
+
+            StorageBrowseResult? result = await NewService().BrowseAsync(null, "name", false, 1, 50);
+
+            Assert.NotNull(result);
+            Assert.Single(result!.Items);
+            Assert.Equal("uploads", result.Items[0].Name);
+        }
+
+        [Theory]
+        [InlineData("pvzf-modding")]
+        [InlineData("pvzf-modding/assets")]
+        [InlineData("PVZF-MODDING")] // insensible à la casse
+        public async Task Browse_FrontBuildFolder_IsRejected(string path)
+        {
+            WriteFile("pvzf-modding/assets/app.js", 10);
+
+            StorageBrowseResult? result = await NewService().BrowseAsync(path, "name", false, 1, 50);
+
+            Assert.Null(result);
+        }
+
+        [Fact]
+        public async Task ListImages_FrontBuildFolder_IsRejectedAndExcludedFromRoot()
+        {
+            WriteFile("pvzf-modding/assets/logo.png", 10);
+            WriteFile("uploads/a.png", 10);
+
+            StorageStatsService service = NewService(AccessorWith("https", "api.example.com"));
+
+            Assert.Null(await service.ListImagesAsync("pvzf-modding", 1, 24));
+
+            PagedResult<StorageImageItem>? root = await service.ListImagesAsync(null, 1, 24);
+            Assert.NotNull(root);
+            StorageImageItem only = Assert.Single(root!.Items);
+            Assert.Equal("uploads/a.png", only.RelativePath);
+        }
+
+        [Fact]
+        public void TryResolveFile_FrontBuildFile_IsRejected()
+        {
+            WriteFile("pvzf-modding/index.html", 10);
+
+            Assert.False(NewService().TryResolveFile("pvzf-modding/index.html", out _));
+        }
+
         // ----------------------------- TryResolveFile -----------------------------
 
         [Fact]

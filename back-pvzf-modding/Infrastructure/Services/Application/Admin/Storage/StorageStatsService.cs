@@ -44,6 +44,19 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Admin.Storage
             new(@"^uploads/users/\d+/messages/",
                 System.Text.RegularExpressions.RegexOptions.Compiled | System.Text.RegularExpressions.RegexOptions.IgnoreCase);
 
+        // Build front Angular déployé sous wwwroot en prod : hors périmètre du stockage
+        // applicatif. Exclu partout (scan stats, explorateur, galerie, téléchargement).
+        private static readonly HashSet<string> ExcludedRootFolders =
+            new(StringComparer.OrdinalIgnoreCase) { "pvzf-modding" };
+
+        /// <summary>Vrai si le premier segment du chemin relatif (web, '/') est un dossier exclu.</summary>
+        private static bool IsExcludedRoot(string relativeWeb)
+        {
+            int slash = relativeWeb.IndexOf('/');
+            string first = slash < 0 ? relativeWeb : relativeWeb[..slash];
+            return ExcludedRootFolders.Contains(first);
+        }
+
         private readonly string _root;
         private readonly IMemoryCache _cache;
         private readonly IHttpContextAccessor _httpContextAccessor;
@@ -175,6 +188,11 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Admin.Storage
             if (rel.Split('/').Any(seg => seg == ".."))
                 return false;
 
+            // Dossiers exclus (ex. build front servi en prod) : invisibles ET inaccessibles,
+            // y compris en accès direct (browse, galerie, téléchargement de fichier).
+            if (rel.Length > 0 && IsExcludedRoot(rel))
+                return false;
+
             string rootFull = Path.GetFullPath(_root);
             string rootWithSep = EnsureTrailingSeparator(rootFull);
 
@@ -243,6 +261,9 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Admin.Storage
                 try { di = new DirectoryInfo(dir); }
                 catch (IOException) { continue; }
                 catch (UnauthorizedAccessException) { continue; }
+
+                if (IsExcludedRoot(prefix + di.Name))
+                    continue;
 
                 entries.Add(new StorageBrowseEntry(
                     di.Name, prefix + di.Name, IsDir: true, Bytes: 0, di.LastWriteTimeUtc, Ext: null));
@@ -349,18 +370,20 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Admin.Storage
                     continue;
 
                 string relativeOs = Path.GetRelativePath(rootFull, path);
+                string relativeWeb = relativeOs.Replace('\\', '/');
+
                 // Exclut les médias de message (non servis statiquement -> URL inexploitable),
-                // ancien schéma comme schéma par utilisateur.
+                // ancien schéma comme schéma par utilisateur, ainsi que les dossiers exclus
+                // (build front déployé en prod).
                 if (relativeOs.StartsWith(MessageMediaPrefix, StringComparison.OrdinalIgnoreCase)
-                    || UserScopedMessageMedia.IsMatch(relativeOs.Replace(Path.DirectorySeparatorChar, '/')))
+                    || UserScopedMessageMedia.IsMatch(relativeWeb)
+                    || IsExcludedRoot(relativeWeb))
                     continue;
 
                 FileInfo info;
                 try { info = new FileInfo(path); }
                 catch (IOException) { continue; }
                 catch (UnauthorizedAccessException) { continue; }
-
-                string relativeWeb = relativeOs.Replace('\\', '/');
                 all.Add(new StorageImageItem(
                     relativeWeb,
                     $"{baseUrl}/{relativeWeb}",
@@ -439,6 +462,10 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Admin.Storage
             {
                 ct.ThrowIfCancellationRequested();
 
+                string relative = Path.GetRelativePath(_root, path).Replace('\\', '/');
+                if (IsExcludedRoot(relative))
+                    continue;
+
                 long size;
                 try
                 {
@@ -449,8 +476,6 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Admin.Storage
 
                 total += size;
                 fileCount++;
-
-                string relative = Path.GetRelativePath(_root, path).Replace('\\', '/');
 
                 string topFolder = FirstSegment(relative);
                 Accumulate(folders, topFolder, size);
