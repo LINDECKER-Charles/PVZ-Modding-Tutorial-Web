@@ -33,14 +33,12 @@ export class ModuleTransferService {
    * Le nom de fichier provient de l'en-tête `Content-Disposition`, sinon `module-{id}.zip`.
    * No-op côté SSR.
    */
-  public exportModule(moduleId: number, withTranslations: boolean): Observable<void> {
+  public exportModule(moduleId: number): Observable<void> {
     if (!isPlatformBrowser(this.platformId)) {
       return of(void 0);
     }
 
-    const url =
-      `${this.baseUrl}${API.tutorialModules.export(moduleId)}` +
-      `?withTranslations=${withTranslations ? 'true' : 'false'}`;
+    const url = `${this.baseUrl}${API.tutorialModules.export(moduleId)}`;
 
     return this.http
       .get(url, {

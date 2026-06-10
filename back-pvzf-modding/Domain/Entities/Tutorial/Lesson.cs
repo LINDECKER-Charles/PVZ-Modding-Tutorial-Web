@@ -25,8 +25,7 @@ namespace BoilerplateJWT.Domain.Entities.Tutorial
         [MaxLength(300)]
         public string? Summary { get; set; }
 
-        // i18n : langue du mini-cours (PP-T3). Source de vérité du filtrage/agrégation par langue.
-        // Défaut de pré-remplissage = Module.Language à la création (non contraignant).
+        // i18n : langue du mini-cours, toujours alignée sur celle du module porteur (un module = une langue).
         [Required, MaxLength(10)]
         public required string Language { get; set; }
 
@@ -48,9 +47,6 @@ namespace BoilerplateJWT.Domain.Entities.Tutorial
 
         // Difficulté pédagogique (1 = débutant, 3 = avancé). Null = non renseignée.
         public int? Difficulty { get; set; }
-
-        // Partagé entre les versions traduites d'un même mini-cours. Voir Module.TranslationGroupId.
-        public Guid? TranslationGroupId { get; set; }
 
         // Topic de discussion associé (FK -> Topic, SET NULL si le topic est supprimé).
         // Créé à la demande via POST /lessons/{id}/discussion ; un seul par mini-cours.

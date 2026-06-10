@@ -886,9 +886,6 @@ namespace backboilerauth.Migrations
                         .HasMaxLength(160)
                         .HasColumnType("character varying(160)");
 
-                    b.Property<Guid?>("TranslationGroupId")
-                        .HasColumnType("uuid");
-
                     b.Property<DateTime?>("UpdatedAt")
                         .HasColumnType("timestamp with time zone");
 
@@ -900,8 +897,6 @@ namespace backboilerauth.Migrations
 
                     b.HasIndex("Slug")
                         .IsUnique();
-
-                    b.HasIndex("TranslationGroupId");
 
                     b.HasIndex("ModuleId", "Status", "Order");
 
@@ -1029,9 +1024,6 @@ namespace backboilerauth.Migrations
                         .HasMaxLength(150)
                         .HasColumnType("character varying(150)");
 
-                    b.Property<Guid?>("TranslationGroupId")
-                        .HasColumnType("uuid");
-
                     b.Property<DateTime?>("UpdatedAt")
                         .HasColumnType("timestamp with time zone");
 
@@ -1041,8 +1033,6 @@ namespace backboilerauth.Migrations
 
                     b.HasIndex("Slug")
                         .IsUnique();
-
-                    b.HasIndex("TranslationGroupId");
 
                     b.HasIndex("Language", "Status", "Order");
 

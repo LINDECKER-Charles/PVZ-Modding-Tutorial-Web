@@ -16,7 +16,9 @@ namespace BoilerplateJWT.API_Layer.Controllers.Tutorial
         private readonly ILessonService _lessonService;
         private readonly ITutorialMediaUploadService _mediaUploadService;
 
-        public LessonController(ILessonService lessonService, ITutorialMediaUploadService mediaUploadService)
+        public LessonController(
+            ILessonService lessonService,
+            ITutorialMediaUploadService mediaUploadService)
         {
             _lessonService = lessonService;
             _mediaUploadService = mediaUploadService;
@@ -85,28 +87,6 @@ namespace BoilerplateJWT.API_Layer.Controllers.Tutorial
         {
             TutorialMediaUploadResult result = await _mediaUploadService.UploadAsync(file, User.GetUserId());
             return Ok(new MediaUploadResponse(result.Url, result.Srcset, result.Width, result.Height));
-        }
-
-        [HttpPost("lessons/{id}/translations/link")]
-        [Authorize(Roles = Roles.ModdeurPolicy)]
-        [RateLimit(20, 1)]
-        public async Task<IActionResult> LinkTranslation(int id, [FromBody] LinkTranslationRequest req)
-        {
-            var result = await _lessonService.LinkTranslation(User.GetUserId(), Roles.RoleOf(User), id, req);
-            return result.Success ? Ok(result) : BadRequest(result);
-        }
-
-        [HttpGet("lessons/{slug}/translations")]
-        [AllowAnonymous]
-        [RateLimit(120, 1)]
-        public async Task<IActionResult> ListTranslations(string slug)
-        {
-            IReadOnlyList<TranslationLink>? translations =
-                await _lessonService.ListTranslations(slug, User.GetUserIdOrNull(), Roles.RoleOf(User));
-            if (translations == null)
-                return NotFound(new { message = "Mini-cours introuvable." });
-
-            return Ok(translations);
         }
 
         [HttpGet("lessons/{id}/versions")]

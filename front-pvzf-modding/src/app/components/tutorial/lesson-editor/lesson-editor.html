@@ -19,113 +19,7 @@
         [lessonId]="lessonId()!"
         (restored)="reloadLesson()"
       ></app-lesson-version-history>
-
-      <button
-        type="button"
-        class="btn btn-ghost"
-        [attr.aria-expanded]="linkPanelOpen()"
-        (click)="toggleLinkPanel()"
-      >
-        <app-icon name="globe" /> {{ 'tutorial.translations.linkAction' | translate }}
-      </button>
-
-      <button
-        type="button"
-        class="btn btn-ghost"
-        [attr.aria-expanded]="translatePanelOpen()"
-        (click)="toggleTranslatePanel()"
-      >
-        <app-icon name="globe" /> {{ 'tutorial.translations.translateAction' | translate }}
-      </button>
     </div>
-
-    @if (translatePanelOpen()) {
-      <div class="editor-link-panel">
-        <p class="editor-link-hint">{{ 'tutorial.translations.translateHint' | translate }}</p>
-
-        @if (translatableLanguages().length > 0) {
-          <div class="editor-link-form">
-            <label class="sr-only" for="translate-target-lang">{{ 'tutorial.translations.translateLabel' | translate }}</label>
-            <select
-              id="translate-target-lang"
-              class="input-wood"
-              [value]="translateTargetLang()"
-              (change)="onTranslateLangChange($event)"
-            >
-              <option value="" disabled>{{ 'tutorial.translations.translatePlaceholder' | translate }}</option>
-              @for (lang of translatableLanguages(); track lang) {
-                <option [value]="lang" lang="{{ lang }}">{{ nativeName(lang) }}</option>
-              }
-            </select>
-            <button
-              type="button"
-              class="btn btn-seed btn-sm"
-              [disabled]="translating() || !translateTargetLang().trim()"
-              (click)="translateLesson()"
-            >
-              {{ 'tutorial.translations.translateSubmit' | translate }}
-            </button>
-          </div>
-        } @else {
-          <p class="editor-link-complete">{{ 'tutorial.translations.translateAllCovered' | translate }}</p>
-        }
-      </div>
-    }
-
-    @if (linkPanelOpen()) {
-      <div class="editor-link-panel">
-        <p class="editor-link-hint">{{ 'tutorial.translations.linkHint' | translate }}</p>
-
-        <p class="editor-link-current">
-          <span class="editor-link-lang" lang="{{ contentLanguage() }}">{{ nativeName(contentLanguage()) }}</span>
-          <span class="editor-link-tag">{{ 'tutorial.translations.currentTag' | translate }}</span>
-        </p>
-
-        @if (translations().length > 0) {
-          <ul class="editor-link-existing">
-            @for (t of translations(); track t.language) {
-              <li>
-                <span class="editor-link-lang" lang="{{ t.language }}">{{ nativeName(t.language) }}</span>
-                <span class="editor-link-slug">{{ t.title }}</span>
-              </li>
-            }
-          </ul>
-        }
-
-        @if (missingLanguages().length > 0) {
-          <p class="editor-link-missing">
-            {{ 'tutorial.translations.missingHint' | translate }}
-            <span class="editor-link-missing-langs">
-              @for (lang of missingLanguages(); track lang) {
-                <span class="editor-link-chip" lang="{{ lang }}">{{ nativeName(lang) }}</span>
-              }
-            </span>
-          </p>
-        } @else {
-          <p class="editor-link-complete">{{ 'tutorial.translations.allCovered' | translate }}</p>
-        }
-
-        <div class="editor-link-form">
-          <label class="sr-only" for="link-target-slug">{{ 'tutorial.translations.linkLabel' | translate }}</label>
-          <input
-            id="link-target-slug"
-            type="text"
-            class="input-wood"
-            [value]="linkTargetSlug()"
-            (input)="onLinkTargetInput($event)"
-            [placeholder]="'tutorial.translations.linkPlaceholder' | translate"
-          />
-          <button
-            type="button"
-            class="btn btn-seed btn-sm"
-            [disabled]="linking() || !linkTargetSlug().trim()"
-            (click)="linkTranslation()"
-          >
-            {{ 'tutorial.translations.linkSubmit' | translate }}
-          </button>
-        </div>
-      </div>
-    }
   }
 
   @if (loading()) {
@@ -147,23 +41,6 @@
           <label for="lesson-summary">{{ 'tutorial.lessonEditor.fieldSummary' | translate }}</label>
           <textarea id="lesson-summary" class="input-wood" formControlName="summary" rows="2" [maxlength]="SUMMARY_MAX"
                     [placeholder]="'tutorial.lessonEditor.summaryPlaceholder' | translate"></textarea>
-        </div>
-
-        <div class="field">
-          <label for="lesson-language">{{ 'tutorial.lessonEditor.fieldLanguage' | translate }}</label>
-          @if (isEdit()) {
-            <p class="editor-link-current">
-              <span class="editor-link-lang" lang="{{ contentLanguage() }}">{{ nativeName(contentLanguage()) }}</span>
-              <span class="editor-link-tag">{{ 'tutorial.lessonEditor.languageLocked' | translate }}</span>
-            </p>
-          } @else {
-            <select id="lesson-language" class="input-wood" formControlName="language">
-              @for (opt of languageOptions; track opt.value) {
-                <option [value]="opt.value" lang="{{ opt.value }}">{{ opt.label }}</option>
-              }
-            </select>
-            <small class="field-hint">{{ 'tutorial.lessonEditor.languageHint' | translate }}</small>
-          }
         </div>
 
         <div class="field">

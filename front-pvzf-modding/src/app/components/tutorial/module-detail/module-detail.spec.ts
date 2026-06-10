@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideZonelessChangeDetection, signal } from '@angular/core';
-import { ActivatedRoute, convertToParamMap, ParamMap } from '@angular/router';
+import { ActivatedRoute, convertToParamMap, ParamMap, Router } from '@angular/router';
 import { provideRouter } from '@angular/router';
 import { TranslateModule } from '@ngx-translate/core';
 import { Subject, of, throwError } from 'rxjs';
@@ -53,7 +53,6 @@ function moduleDetail(lessons: LessonListItem[], over: Partial<ModuleDetail> = {
     createdAt: '2026-01-01T00:00:00Z',
     updatedAt: '2026-02-01T00:00:00Z',
     lessons,
-    languages: ['en'],
     ...over,
   };
 }
@@ -117,9 +116,11 @@ describe('ModuleDetailComponent', () => {
   let paramMap$: Subject<ParamMap>;
   let getBySlug: jasmine.Spy;
   let getProgress: jasmine.Spy;
+  let duplicateModule: jasmine.Spy;
   let progressSignal: ReturnType<typeof signal<ReadonlyMap<number, LessonProgressState>>>;
   let isModdeur: ReturnType<typeof signal<boolean>>;
   let isLogged: ReturnType<typeof signal<boolean>>;
+  let navigate: jasmine.Spy;
 
   beforeEach(async () => {
     paramMap$ = new Subject<ParamMap>();
@@ -129,6 +130,7 @@ describe('ModuleDetailComponent', () => {
 
     getBySlug = jasmine.createSpy('getBySlug');
     getProgress = jasmine.createSpy('getProgress').and.returnValue(of([]));
+    duplicateModule = jasmine.createSpy('duplicateModule').and.returnValue(of({ data: 'mod-1-copy', message: 'ok' }));
 
     await TestBed.configureTestingModule({
       imports: [ModuleDetailComponent, TranslateModule.forRoot()],
@@ -136,7 +138,7 @@ describe('ModuleDetailComponent', () => {
         provideZonelessChangeDetection(),
         provideRouter([]),
         { provide: ActivatedRoute, useValue: { paramMap: paramMap$.asObservable() } },
-        { provide: ModuleService, useValue: { getBySlug } },
+        { provide: ModuleService, useValue: { getBySlug, duplicateModule } },
         {
           provide: ProgressService,
           useValue: { progress: progressSignal, getProgress, reset: () => progressSignal.set(new Map()) },
@@ -145,10 +147,15 @@ describe('ModuleDetailComponent', () => {
           provide: AuthService,
           useValue: { isModdeurSignal: () => isModdeur(), isLoggedSignal: () => isLogged() },
         },
-        { provide: ToastService, useValue: { error: jasmine.createSpy('error') } },
+        {
+          provide: ToastService,
+          useValue: { error: jasmine.createSpy('error'), success: jasmine.createSpy('success') },
+        },
         { provide: LanguageService, useValue: { current: () => 'en' } },
       ],
     }).compileComponents();
+
+    navigate = spyOn(TestBed.inject(Router), 'navigate').and.resolveTo(true);
 
     fixture = TestBed.createComponent(ModuleDetailComponent);
     component = fixture.componentInstance;
@@ -206,19 +213,6 @@ describe('ModuleDetailComponent', () => {
     expect(component['isEmpty']()).toBeTrue();
   });
 
-  it('construit les chips de langue (source + traductions, triees)', async () => {
-    const m = moduleDetail([lesson()], {
-      language: 'en',
-      translations: [{ language: 'fr', slug: 'mod-fr', title: 'Module Un' }],
-    });
-    await loadModule(m);
-
-    const chips = component['languageChips']();
-    expect(chips.length).toBe(2);
-    expect(chips.some((c) => c.source && c.code === 'en')).toBeTrue();
-    expect(chips.some((c) => c.code === 'fr' && !c.source)).toBeTrue();
-  });
-
   it('charge la progression du module pour un utilisateur connecte', async () => {
     isLogged.set(true);
     await loadModule(moduleDetail([lesson()]));
@@ -245,6 +239,21 @@ describe('ModuleDetailComponent', () => {
 
     expect(component['hasError']()).toBeTrue();
     expect(component['notFound']()).toBeFalse();
+  });
+
+  it('duplicate (MODDER+) duplique puis navigue vers l édition de la copie', async () => {
+    isModdeur.set(true);
+    await loadModule(moduleDetail([lesson()]));
+    await component['duplicate']();
+    expect(duplicateModule).toHaveBeenCalledWith(10);
+    expect(navigate).toHaveBeenCalledWith(['/', 'en', 'tutorial', 'module', 'mod-1-copy', 'edit']);
+  });
+
+  it('duplicate inerte si non modder', async () => {
+    isModdeur.set(false);
+    await loadModule(moduleDetail([lesson()]));
+    await component['duplicate']();
+    expect(duplicateModule).not.toHaveBeenCalled();
   });
 
   it('toggleSide bascule l etat de la sidebar repliable', () => {

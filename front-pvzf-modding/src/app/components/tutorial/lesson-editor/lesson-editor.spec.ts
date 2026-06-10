@@ -29,7 +29,6 @@ function lessonDetail(over: Partial<LessonDetail> = {}): LessonDetail {
     status: 'draft',
     difficulty: 2,
     contentBlocks: [{ id: 1, order: 0, type: 'markdown', markdown: '## Hello' }],
-    translations: [],
     ...over,
   } as LessonDetail;
 }
@@ -66,7 +65,6 @@ describe('LessonEditorComponent', () => {
             create: jasmine.createSpy('create').and.returnValue(of({ data: 'slug' })),
             delete: jasmine.createSpy('delete').and.returnValue(of({})),
             uploadMedia: jasmine.createSpy('uploadMedia').and.returnValue(of({ url: 'u' })),
-            linkTranslation: jasmine.createSpy('linkTranslation').and.returnValue(of({})),
           },
         },
         { provide: AuthService, useValue: { isAdminSignal: () => isAdmin() } },
@@ -276,17 +274,6 @@ describe('LessonEditorComponent', () => {
       await startEdit({ contentBlocks: [], bodyMarkdown: undefined } as Partial<LessonDetail>);
       expect(component['blocks']().length).toBe(1);
       expect(component['blocks']()[0].type).toBe('markdown');
-    });
-
-    it('expose les traductions et calcule les langues manquantes', async () => {
-      await startEdit({
-        language: 'en',
-        translations: [{ language: 'fr', slug: 'fr-slug' } as unknown as NonNullable<LessonDetail['translations']>[number]],
-      });
-      expect(component['translations']().length).toBe(1);
-      const missing = component['missingLanguages']();
-      expect(missing).not.toContain('en');
-      expect(missing).not.toContain('fr');
     });
   });
 
@@ -825,56 +812,6 @@ describe('LessonEditorComponent', () => {
       await component['remove']();
       expect(TestBed.inject(ToastService).error).toHaveBeenCalledWith('del-fail');
       expect(component['submitting']()).toBeFalse();
-    });
-  });
-
-  // --- Traductions liées -----------------------------------------------------
-  describe('traductions liées', () => {
-    beforeEach(() => configure({ slug: 'first-plugin' }));
-
-    it('linkTranslation : succès recharge la leçon et réinitialise', async () => {
-      await startEdit();
-      component['linkTargetSlug'].set('fr-variant');
-      component['linkPanelOpen'].set(true);
-      getBySlug.calls.reset();
-      await component['linkTranslation']();
-      expect(TestBed.inject(LessonService).linkTranslation).toHaveBeenCalledWith(42, 'fr-variant');
-      expect(component['linkTargetSlug']()).toBe('');
-      expect(component['linkPanelOpen']()).toBeFalse();
-      expect(getBySlug).toHaveBeenCalled();
-    });
-
-    it('linkTranslation : cible vide => inerte', async () => {
-      await startEdit();
-      component['linkTargetSlug'].set('   ');
-      await component['linkTranslation']();
-      expect(TestBed.inject(LessonService).linkTranslation).not.toHaveBeenCalled();
-    });
-
-    it('linkTranslation : erreur => toast', async () => {
-      (TestBed.inject(LessonService).linkTranslation as jasmine.Spy).and.returnValue(
-        throwError(() => ({ error: { message: 'link-fail' } })),
-      );
-      await startEdit();
-      component['linkTargetSlug'].set('fr-variant');
-      await component['linkTranslation']();
-      expect(TestBed.inject(ToastService).error).toHaveBeenCalledWith('link-fail');
-      expect(component['linking']()).toBeFalse();
-    });
-
-    it('onLinkTargetInput met à jour le signal ; toggleLinkPanel bascule', async () => {
-      await startEdit();
-      component['onLinkTargetInput']({ target: { value: 'xy' } } as unknown as Event);
-      expect(component['linkTargetSlug']()).toBe('xy');
-      const open = component['linkPanelOpen']();
-      component['toggleLinkPanel']();
-      expect(component['linkPanelOpen']()).toBe(!open);
-    });
-
-    it('nativeName retombe sur le code si inconnu', async () => {
-      await startEdit();
-      expect(component['nativeName']('en')).toBeTruthy();
-      expect(component['nativeName']('zz')).toBe('zz');
     });
   });
 

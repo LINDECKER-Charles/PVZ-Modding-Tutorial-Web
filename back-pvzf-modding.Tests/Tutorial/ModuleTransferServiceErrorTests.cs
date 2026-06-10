@@ -70,27 +70,9 @@ namespace BoilerplateJWT.Tests.Tutorial
         [Fact]
         public async Task Export_ModuleNotFound_Fails()
         {
-            ServiceResult<ModuleExportFile> res = await _svc.ExportAsync(ModderId, Roles.Moddeur, 999, false);
+            ServiceResult<ModuleExportFile> res = await _svc.ExportAsync(ModderId, Roles.Moddeur, 999);
             Assert.False(res.Success);
             Assert.Contains("introuvable", res.Message, StringComparison.OrdinalIgnoreCase);
-        }
-
-        [Fact]
-        public async Task Export_WithTranslations_IncludesAllGroupSiblings()
-        {
-            Guid group = Guid.NewGuid();
-            Module fr = SeedModule("groupe-fr", "fr", group: group);
-            SeedModule("groupe-en", "en", group: group);
-            SeedModule("isole", "de"); // hors groupe : exclu
-
-            ServiceResult<ModuleExportFile> res =
-                await _svc.ExportAsync(ModderId, Roles.Moddeur, fr.Id, withTranslations: true);
-
-            Assert.True(res.Success, res.Message);
-            ModuleExport export = ReadModuleJson(res.Data!.Bytes);
-            Assert.Equal(2, export.Modules.Count);
-            Assert.Contains(export.Modules, m => m.Slug == "groupe-fr");
-            Assert.Contains(export.Modules, m => m.Slug == "groupe-en");
         }
 
         [Fact]
@@ -105,7 +87,7 @@ namespace BoilerplateJWT.Tests.Tutorial
             Module module = SeedModule("media-export", "fr", imagesJson: imagesJson);
 
             ServiceResult<ModuleExportFile> res =
-                await _svc.ExportAsync(ModderId, Roles.Moddeur, module.Id, false);
+                await _svc.ExportAsync(ModderId, Roles.Moddeur, module.Id);
 
             Assert.True(res.Success, res.Message);
             using var archive = new ZipArchive(new MemoryStream(res.Data!.Bytes), ZipArchiveMode.Read);
@@ -294,66 +276,51 @@ namespace BoilerplateJWT.Tests.Tutorial
             Assert.Equal(0, await _db.Modules.CountAsync());
         }
 
-        // ===================================== TRANSLATE (feature 37) =====================================
+        // ===================================== DUPLICATE (feature 37) =====================================
 
         [Fact]
-        public async Task Translate_ModuleNotFound_Fails()
+        public async Task Duplicate_ModuleNotFound_Fails()
         {
-            ServiceResult<string> res = await _svc.TranslateModuleAsync(ModderId, Roles.Moddeur, 999, "en");
+            ServiceResult<string> res = await _svc.DuplicateModuleAsync(ModderId, Roles.Moddeur, 999);
             Assert.False(res.Success);
+            Assert.Contains("introuvable", res.Message, StringComparison.OrdinalIgnoreCase);
         }
 
         [Fact]
-        public async Task Translate_NonContributorNonAuthor_Fails()
+        public async Task Duplicate_NonContributorNonAuthor_Fails()
         {
             Module source = SeedModule("garde", "fr");
-            ServiceResult<string> res = await _svc.TranslateModuleAsync(UserId, Roles.User, source.Id, "en");
+            ServiceResult<string> res = await _svc.DuplicateModuleAsync(UserId, Roles.User, source.Id);
             Assert.False(res.Success);
-            Assert.Contains("autorisée", res.Message);
+            Assert.Contains("autoris", res.Message, StringComparison.OrdinalIgnoreCase);
         }
 
         [Fact]
-        public async Task Translate_UnsupportedLanguage_Fails()
+        public async Task Duplicate_AsAuthorEvenWithoutContributorRole_Succeeds()
         {
-            Module source = SeedModule("lang", "fr");
-            ServiceResult<string> res = await _svc.TranslateModuleAsync(ModderId, Roles.Moddeur, source.Id, "xx");
-            Assert.False(res.Success);
-            Assert.Contains("Langue", res.Message);
+            // L auteur de la source peut dupliquer son propre module meme sans role MODDER+.
+            Module source = SeedModule("mien", "fr");
+            source.AuthorId = UserId;
+            _db.SaveChanges();
+
+            ServiceResult<string> res = await _svc.DuplicateModuleAsync(UserId, Roles.User, source.Id);
+            Assert.True(res.Success, res.Message);
         }
 
         [Fact]
-        public async Task Translate_SameLanguage_Fails()
+        public async Task Duplicate_Success_ClonesLessonsBlocks_ForcesDraft_SameLanguage_RewritesMedia()
         {
-            Module source = SeedModule("meme", "fr");
-            ServiceResult<string> res = await _svc.TranslateModuleAsync(ModderId, Roles.Moddeur, source.Id, "fr");
-            Assert.False(res.Success);
-        }
-
-        [Fact]
-        public async Task Translate_LanguageAlreadyInGroup_Fails()
-        {
-            Guid group = Guid.NewGuid();
-            Module fr = SeedModule("v-fr", "fr", group: group);
-            SeedModule("v-en", "en", group: group);
-
-            ServiceResult<string> res = await _svc.TranslateModuleAsync(ModderId, Roles.Moddeur, fr.Id, "en");
-
-            Assert.False(res.Success);
-            Assert.Contains("existe déjà", res.Message);
-        }
-
-        [Fact]
-        public async Task Translate_Success_ClonesLessonsBlocks_AssignsGroup_AndRewritesMedia()
-        {
-            // Média réel référencé par un bloc : il doit être COPIÉ (fichiers indépendants)
-            // et l'URL réécrite vers le dossier de l'auteur de la copie.
+            // Media reel reference par un bloc : il doit etre COPIE (fichiers independants)
+            // et l URL reecrite vers le dossier de l auteur de la copie.
             WriteWebRootFile("uploads/lesson-media/visu.png", MinimalPng());
             string imagesJson = "[{\"url\":\"uploads/lesson-media/visu.png\",\"alt\":\"x\"}]";
 
             Module source = SeedModule("origine", "fr", imagesJson: imagesJson);
-            Assert.Null(source.TranslationGroupId);
+            // La source est publiee : la copie doit malgre tout etre forcee en brouillon.
+            source.Status = ContentStatus.Published;
+            _db.SaveChanges();
 
-            ServiceResult<string> res = await _svc.TranslateModuleAsync(ModderId, Roles.Moddeur, source.Id, "en");
+            ServiceResult<string> res = await _svc.DuplicateModuleAsync(ModderId, Roles.Moddeur, source.Id);
 
             Assert.True(res.Success, res.Message);
             string newSlug = res.Data!;
@@ -363,34 +330,50 @@ namespace BoilerplateJWT.Tests.Tutorial
                 .Include(m => m.Lessons).ThenInclude(l => l.ContentBlocks)
                 .SingleAsync(m => m.Slug == newSlug);
 
-            // Brouillon forcé, langue cible, auteur = appelant, groupe partagé avec la source.
+            // Brouillon force, MEME langue que la source, auteur = appelant.
             Assert.Equal(ContentStatus.Draft, clone.Status);
-            Assert.Equal("en", clone.Language);
+            Assert.Equal("fr", clone.Language);
             Assert.Equal(ModderId, clone.AuthorId);
-            Assert.NotNull(clone.TranslationGroupId);
+            Assert.NotEqual(source.Id, clone.Id);
 
-            Module reloadedSource = await _db.Modules.SingleAsync(m => m.Id == source.Id);
-            Assert.Equal(clone.TranslationGroupId, reloadedSource.TranslationGroupId);
-
-            // Leçons + blocs clonés (Draft, langue cible).
+            // Lecons + blocs clones (Draft, meme langue).
             Lesson lesson = Assert.Single(clone.Lessons);
             Assert.Equal(ContentStatus.Draft, lesson.Status);
-            Assert.Equal("en", lesson.Language);
+            Assert.Equal("fr", lesson.Language);
             ContentBlock block = Assert.Single(lesson.ContentBlocks, b => b.ImagesJson != null);
 
-            // URL réécrite vers le dossier de l'auteur, fichier physiquement copié.
+            // URL reecrite vers le dossier de l auteur, fichier physiquement copie.
             Assert.DoesNotContain("lesson-media", block.ImagesJson);
             Assert.Contains($"uploads/users/{ModderId}/lesson/", block.ImagesJson!);
         }
 
         [Fact]
-        public async Task Translate_MissingMediaFile_KeepsOriginalUrl()
+        public async Task Duplicate_LeavesSourceUntouched()
         {
-            // Référence un média ABSENT du disque : la copie n'invente rien, l'URL d'origine reste.
+            Module source = SeedModule("intacte", "fr");
+            int sourceId = source.Id;
+            string sourceSlug = source.Slug;
+            ContentStatus sourceStatus = source.Status;
+            int sourceLessonCount = source.Lessons.Count;
+
+            ServiceResult<string> res = await _svc.DuplicateModuleAsync(ModderId, Roles.Moddeur, sourceId);
+            Assert.True(res.Success, res.Message);
+
+            Module reloaded = await _db.Modules.Include(m => m.Lessons).SingleAsync(m => m.Id == sourceId);
+            Assert.Equal(sourceSlug, reloaded.Slug);
+            Assert.Equal(sourceStatus, reloaded.Status);
+            Assert.Equal(sourceLessonCount, reloaded.Lessons.Count);
+            Assert.Equal(2, await _db.Modules.CountAsync()); // source + copie
+        }
+
+        [Fact]
+        public async Task Duplicate_MissingMediaFile_KeepsOriginalUrl()
+        {
+            // Reference un media ABSENT du disque : la copie n invente rien, l URL d origine reste.
             string imagesJson = "[{\"url\":\"uploads/lesson-media/fantome.png\",\"alt\":\"x\"}]";
             Module source = SeedModule("sans-fichier", "fr", imagesJson: imagesJson);
 
-            ServiceResult<string> res = await _svc.TranslateModuleAsync(ModderId, Roles.Moddeur, source.Id, "en");
+            ServiceResult<string> res = await _svc.DuplicateModuleAsync(ModderId, Roles.Moddeur, source.Id);
 
             Assert.True(res.Success, res.Message);
             Module clone = await _db.Modules
@@ -399,6 +382,7 @@ namespace BoilerplateJWT.Tests.Tutorial
             ContentBlock block = Assert.Single(clone.Lessons.Single().ContentBlocks, b => b.ImagesJson != null);
             Assert.Contains("uploads/lesson-media/fantome.png", block.ImagesJson);
         }
+
 
         // ===================================== Helpers =====================================
 
@@ -416,10 +400,10 @@ namespace BoilerplateJWT.Tests.Tutorial
             new("2.0", new ExportMetadata(DateTime.UtcNow, null, null), nodes);
 
         private static ModuleNode ValidModuleNode(string slug) =>
-            new(slug, "Titre", null, 0, "Draft", "fr", null, new[] { ValidLessonNode("l") });
+            new(slug, "Titre", null, 0, "Draft", "fr", new[] { ValidLessonNode("l") });
 
         private static LessonNode ValidLessonNode(string slug) =>
-            new(slug, "Leçon", null, "", 0, "Draft", null, null, null,
+            new(slug, "Leçon", null, "", 0, "Draft", null, null,
                 new[] { new BlockNode("Markdown", 0, Markdown: "x") }, "fr");
 
         private static byte[] JsonOf(ModuleExport export)
@@ -461,7 +445,7 @@ namespace BoilerplateJWT.Tests.Tutorial
             File.WriteAllBytes(full, content);
         }
 
-        private Module SeedModule(string slug, string lang, Guid? group = null, string? imagesJson = null)
+        private Module SeedModule(string slug, string lang, string? imagesJson = null)
         {
             Module module = new()
             {
@@ -471,7 +455,6 @@ namespace BoilerplateJWT.Tests.Tutorial
                 Order = 0,
                 Status = ContentStatus.Draft,
                 Language = lang,
-                TranslationGroupId = group,
                 AuthorId = ModderId,
                 CreatedAt = DateTime.UtcNow,
                 Lessons = new List<Lesson>

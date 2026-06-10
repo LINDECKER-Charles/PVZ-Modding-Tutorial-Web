@@ -28,14 +28,10 @@ namespace BoilerplateJWT.Domain.Entities.Tutorial
         [Required]
         public ContentStatus Status { get; set; } = ContentStatus.Draft;
 
-        // i18n : langue « par défaut » du module (PP-T3). Sert de pré-remplissage à la création
-        // d'un mini-cours et de langue principale d'affichage. N'est plus la source de vérité du
-        // filtrage : les langues réelles du module = DISTINCT(Lessons.Language).
+        // i18n : langue du module (autoritative). Un module = une langue ; ses mini-cours en héritent.
+        // Pour proposer le même contenu dans une autre langue, on DUPLIQUE le module puis on change sa langue.
         [Required, MaxLength(10)]
         public required string Language { get; set; }
-
-        // Partagé entre les versions traduites d'un même module.
-        public Guid? TranslationGroupId { get; set; }
 
         public int AuthorId { get; set; }
         public User Author { get; set; } = null!;

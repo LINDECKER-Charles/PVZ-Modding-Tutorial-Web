@@ -85,12 +85,10 @@ export interface ModuleListItem {
   title: string;
   summary?: string | null;
   order: number;
-  /** Langue par défaut du module (pré-remplissage, PP-T3). */
+  /** Langue du module (1 module = 1 langue). */
   language: string;
   lessonCount: number;
   status: ContentStatus;
-  /** Langues réellement couvertes = DISTINCT(langues des mini-cours). */
-  languages: string[];
 }
 
 export interface LessonListItem {
@@ -119,12 +117,6 @@ export interface ModuleDetail {
   createdAt: string;
   updatedAt?: string | null;
   lessons: LessonListItem[];
-  /** Identifiant du groupe de traductions partagé entre langues (si lié). */
-  translationGroupId?: string;
-  /** Autres variantes publiées du même groupe (self exclu ; vide si aucune). */
-  translations?: ContentTranslation[];
-  /** Langues dérivées des mini-cours (DISTINCT), pour les badges (PP-T3). */
-  languages: string[];
 }
 
 export interface LessonNav {
@@ -140,17 +132,6 @@ export interface ContentTranslation {
   language: string;
   slug: string;
   title: string;
-}
-
-/**
- * Module candidat à lier comme traduction (GET .../search-for-translation) :
- * liste simple (non paginée), filtrée langue cible et hors groupe courant.
- */
-export interface ModuleTranslationCandidate {
-  id: number;
-  slug: string;
-  title: string;
-  language: string;
 }
 
 export interface LessonDetail {
@@ -178,10 +159,6 @@ export interface LessonDetail {
   discussionTopicSlug?: string | null;
   /** Nombre de modders participant à la discussion liée. */
   discussionModderCount?: number;
-  /** Identifiant du groupe de traductions partagé entre langues (si lié). */
-  translationGroupId?: string;
-  /** Autres variantes publiées du même groupe (self exclu ; vide si aucune). */
-  translations?: ContentTranslation[];
 }
 
 // --- Historique de versions d'une leçon (MODDER+) ---
@@ -216,6 +193,8 @@ export interface UpdateModuleRequest {
   title?: string;
   summary?: string;
   status?: ContentStatus;
+  /** Langue du module (1 module = 1 langue) ; le back ré-aligne les leçons. */
+  language?: string;
 }
 
 export interface CreateLessonRequest {
@@ -225,18 +204,6 @@ export interface CreateLessonRequest {
   publish: boolean;
   /** Difficulté 1..3 ; omise = non renseignée. */
   difficulty?: number;
-  /** Langue du mini-cours (PP-T3) ; omise = défaut = langue du module. */
-  language?: string;
-}
-
-/**
- * Mini-cours traduit fraîchement dupliqué par `POST .../lessons/{id}/translations` (PP-T3) :
- * copie brouillon (blocs inclus) dans la langue cible, même groupe de traduction.
- */
-export interface CreatedLessonTranslation {
-  id: number;
-  slug: string;
-  language: string;
 }
 
 export interface UpdateLessonRequest {

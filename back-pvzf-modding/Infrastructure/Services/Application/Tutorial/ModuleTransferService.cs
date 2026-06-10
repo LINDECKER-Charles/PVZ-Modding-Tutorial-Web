@@ -93,7 +93,7 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Tutorial
         // =========================================================================================
 
         public async Task<ServiceResult<ModuleExportFile>> ExportAsync(
-            int actorId, string? actorRole, int moduleId, bool withTranslations)
+            int actorId, string? actorRole, int moduleId)
         {
             if (!TutorialContent.CanContribute(actorRole))
                 return ServiceResult<ModuleExportFile>.Fail("Réservé aux modeurs.");
@@ -104,19 +104,9 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Tutorial
             if (root == null)
                 return ServiceResult<ModuleExportFile>.Fail("Module introuvable.");
 
-            List<int> moduleIds = new() { root.Id };
-            if (withTranslations && root.TranslationGroupId is { } group)
-            {
-                moduleIds = await _context.Modules
-                    .AsNoTracking()
-                    .Where(m => m.TranslationGroupId == group)
-                    .Select(m => m.Id)
-                    .ToListAsync();
-            }
-
             List<Module> modules = await _context.Modules
                 .AsNoTracking()
-                .Where(m => moduleIds.Contains(m.Id))
+                .Where(m => m.Id == root.Id)
                 .Include(m => m.Lessons)
                     .ThenInclude(l => l.ContentBlocks)
                 .ToListAsync();
@@ -141,12 +131,12 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Tutorial
                     lessonNodes.Add(new LessonNode(
                         lesson.Slug, lesson.Title, lesson.Summary, lesson.BodyMarkdown, lesson.Order,
                         lesson.Status.ToString(), lesson.ReadingMinutes, lesson.Difficulty,
-                        lesson.TranslationGroupId?.ToString(), blockNodes, lesson.Language));
+                        blockNodes, lesson.Language));
                 }
 
                 nodes.Add(new ModuleNode(
                     module.Slug, module.Title, module.Summary, module.Order, module.Status.ToString(),
-                    module.Language, module.TranslationGroupId?.ToString(), lessonNodes));
+                    module.Language, lessonNodes));
             }
 
             ModuleExport export = new(
@@ -284,13 +274,10 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Tutorial
                 // feature 40) + table de remappage nom de fichier -> nouveau chemin servi.
                 Dictionary<string, string> mediaMap = await ImportMediaAsync(parsed.Media, actorId, writtenMedia, warnings);
 
-                // 2) Remappage des clés de traduction -> Guid.
-                Dictionary<string, Guid> groupMap = await BuildTranslationGroupMapAsync(export.Modules);
-
-                // 3) Upsert des modules.
+                // 2) Upsert des modules.
                 var results = new List<ModuleImportResult>();
                 foreach (ModuleNode node in export.Modules)
-                    results.Add(await UpsertModuleAsync(actorId, node, mode, mediaMap, groupMap, warnings));
+                    results.Add(await UpsertModuleAsync(actorId, node, mode, mediaMap, warnings));
 
                 await _context.SaveChangesAsync();
                 await tx.CommitAsync();
@@ -316,40 +303,28 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Tutorial
         }
 
         // =========================================================================================
-        // CLONAGE / TRADUCTION PAR COPIE (feature 37)
+        // DUPLICATION
         // =========================================================================================
 
-        public async Task<ServiceResult<string>> TranslateModuleAsync(
-            int actorId, string? actorRole, int sourceModuleId, string? targetLanguage, CancellationToken ct = default)
+        public async Task<ServiceResult<string>> DuplicateModuleAsync(
+            int actorId, string? actorRole, int sourceModuleId, CancellationToken ct = default)
         {
-            // Charge la source (suivie : on assigne éventuellement son TranslationGroupId) avec ses
+            // Charge la source (AsNoTracking : copie pure, aucune mutation de la source) avec ses
             // leçons + blocs ordonnés.
             Module? source = await _context.Modules
+                .AsNoTracking()
                 .Include(m => m.Lessons)
                     .ThenInclude(l => l.ContentBlocks)
                 .FirstOrDefaultAsync(m => m.Id == sourceModuleId, ct);
             if (source == null)
                 return ServiceResult<string>.Fail("Module introuvable.");
 
-            // Garde alignée sur l'ancien CreateTranslation : MODDER+ ou auteur de la source.
+            // MODDER+ ou auteur de la source.
             if (!TutorialContent.CanContribute(actorRole) && source.AuthorId != actorId)
                 return ServiceResult<string>.Fail("Action non autorisée.");
 
-            string? language = SupportedLanguages.Canonical(targetLanguage);
-            if (language == null)
-                return ServiceResult<string>.Fail("Langue cible non supportée.");
-
-            if (string.Equals(source.Language, language, StringComparison.OrdinalIgnoreCase))
-                return ServiceResult<string>.Fail("La version source est déjà dans cette langue.");
-
-            // Unicité par langue au sein du groupe : refuse si une version existe déjà dans la cible.
-            if (source.TranslationGroupId is { } existingGroup &&
-                await _context.Modules.AnyAsync(
-                    m => m.TranslationGroupId == existingGroup && m.Language == language, ct))
-                return ServiceResult<string>.Fail("Une version existe déjà dans cette langue.");
-
-            // Groupe : créé sur la source si absent (et assigné AUSSI à la source), sinon réutilisé.
-            Guid group = source.TranslationGroupId ?? Guid.NewGuid();
+            // La copie conserve la langue de la source ; l'utilisateur la changera ensuite via l'édition.
+            string language = source.Language;
 
             string slug = await _slugService.GenerateUniqueModuleSlugAsync(source.Title);
             int nextOrder = await _context.Modules
@@ -363,12 +338,11 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Tutorial
             try
             {
                 // 1) Copie physique des fichiers médias référencés par la source -> table de remappage
-                //    nom de fichier -> nouveau chemin servi (sous le dossier de l'auteur de la copie).
+                //    nom de fichier -> nouveau chemin servi (indépendance : chaque module a ses fichiers).
                 Dictionary<string, string> mediaMap = await CloneModuleMediaAsync(source, actorId, writtenMedia);
 
-                // 2) Construit le module traduit (Draft forcé, langue cible, auteur = appelant) avec
-                //    ses leçons + blocs (URLs médias réécrites via mediaMap).
-                Module translation = new()
+                // 2) Construit la copie (Draft forcé, même langue, auteur = appelant) avec ses leçons + blocs.
+                Module copy = new()
                 {
                     Slug = slug,
                     Title = source.Title,
@@ -376,7 +350,6 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Tutorial
                     Language = language,
                     Order = nextOrder + 1,
                     Status = ContentStatus.Draft, // forcé, non contournable
-                    TranslationGroupId = group,
                     AuthorId = actorId,
                     CreatedAt = DateTime.UtcNow
                 };
@@ -389,23 +362,19 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Tutorial
                     string lessonSlug = await _slugService.GenerateUniqueLessonSlugAsync(sourceLesson.Title, ct);
                     while (!usedSlugs.Add(lessonSlug))
                         lessonSlug = $"{lessonSlug}-{Guid.NewGuid():N}".Substring(0, Math.Min(90, lessonSlug.Length + 9));
-                    translation.Lessons.Add(
-                        CloneLessonEntity(actorId, sourceLesson, lessonSlug, language, mediaMap));
+                    copy.Lessons.Add(CloneLessonEntity(actorId, sourceLesson, lessonSlug, language, mediaMap));
                 }
 
-                _context.Modules.Add(translation);
-
-                // Assigne le groupe à la source si elle n'en avait pas (lien bidirectionnel).
-                source.TranslationGroupId = group;
+                _context.Modules.Add(copy);
 
                 await _context.SaveChangesAsync(ct);
                 await tx.CommitAsync(ct);
 
-                await _audit.LogAsync("MODULE_TRANSLATION_CLONED", actorId,
-                    $"Module #{translation.Id} '{slug}' ({language}) cloné depuis #{source.Id} '{source.Slug}' " +
-                    $"(groupe {group}, {translation.Lessons.Count} leçon(s), {writtenMedia.Count} média(s)).");
+                await _audit.LogAsync("MODULE_DUPLICATED", actorId,
+                    $"Module #{copy.Id} '{slug}' dupliqué depuis #{source.Id} '{source.Slug}' " +
+                    $"({copy.Lessons.Count} leçon(s), {writtenMedia.Count} média(s)).");
 
-                return ServiceResult<string>.Ok("Traduction créée.", slug);
+                return ServiceResult<string>.Ok("Module dupliqué.", slug);
             }
             catch (TransferException ex)
             {
@@ -428,8 +397,18 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Tutorial
         /// reste alors inchangée dans la copie : pas de référence cassée nouvelle). Indépendance des
         /// modules : chaque version possède ses propres fichiers.
         /// </summary>
-        private async Task<Dictionary<string, string>> CloneModuleMediaAsync(
+        private Task<Dictionary<string, string>> CloneModuleMediaAsync(
             Module source, int actorId, List<string> writtenMedia)
+            => CloneBlocksMediaAsync(
+                source.Lessons.SelectMany(l => l.ContentBlocks), actorId, writtenMedia);
+
+        /// <summary>
+        /// Variante mono-leçon de <see cref="CloneModuleMediaAsync"/> : copie physiquement les médias
+        /// référencés par <paramref name="blocks"/> et construit la table de remappage nom de fichier
+        /// -> nouveau chemin servi. Partagée par le clonage de module et de mini-cours.
+        /// </summary>
+        private async Task<Dictionary<string, string>> CloneBlocksMediaAsync(
+            IEnumerable<ContentBlock> blocks, int actorId, List<string> writtenMedia)
         {
             // Remappage par NOM DE FICHIER (indépendant du schéma de chemin, hérité ou par
             // utilisateur, feature 40) : la réécriture des références retrouve un média via son nom.
@@ -437,9 +416,7 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Tutorial
 
             // Chemins relatifs uniques (forum/lesson, ancien ou nouveau schéma) référencés par les blocs.
             IReadOnlyCollection<string> references = UploadReferenceScanner.Scan(
-                source.Lessons
-                    .SelectMany(l => l.ContentBlocks)
-                    .SelectMany(b => new[] { b.ImagesJson, b.CompareBeforeUrl, b.CompareAfterUrl }));
+                blocks.SelectMany(b => new[] { b.ImagesJson, b.CompareBeforeUrl, b.CompareAfterUrl }));
 
             foreach (string relativePath in references)
             {
@@ -465,7 +442,8 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Tutorial
         /// appelant) avec ses blocs ordonnés (URLs médias réécrites via <paramref name="mediaMap"/>).
         /// </summary>
         private static Lesson CloneLessonEntity(
-            int actorId, Lesson source, string slug, string language, IReadOnlyDictionary<string, string> mediaMap)
+            int actorId, Lesson source, string slug, string language,
+            IReadOnlyDictionary<string, string> mediaMap)
         {
             Lesson copy = new()
             {
@@ -478,8 +456,6 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Tutorial
                 Status = ContentStatus.Draft, // forcé
                 ReadingMinutes = source.ReadingMinutes,
                 Difficulty = source.Difficulty,
-                // Mono-langue par module (feature 37) : pas de groupe de traduction au niveau leçon.
-                TranslationGroupId = null,
                 AuthorId = actorId,
                 CreatedAt = DateTime.UtcNow
             };
@@ -638,35 +614,11 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Tutorial
             }
         }
 
-        // --- Remappage des groupes de traduction ---
-
-        private async Task<Dictionary<string, Guid>> BuildTranslationGroupMapAsync(IReadOnlyList<ModuleNode> modules)
-        {
-            var map = new Dictionary<string, Guid>(StringComparer.Ordinal);
-
-            foreach (ModuleNode node in modules)
-            {
-                if (string.IsNullOrEmpty(node.TranslationKey) || map.ContainsKey(node.TranslationKey))
-                    continue;
-
-                // Si un module en base de même slug+langue porte déjà un groupe, on le réutilise.
-                Guid? existing = await _context.Modules
-                    .Where(m => m.Slug == node.Slug && m.Language == node.Language && m.TranslationGroupId != null)
-                    .Select(m => m.TranslationGroupId)
-                    .FirstOrDefaultAsync();
-
-                map[node.TranslationKey] = existing ?? Guid.NewGuid();
-            }
-
-            return map;
-        }
-
         // --- Upsert module ---
 
         private async Task<ModuleImportResult> UpsertModuleAsync(
             int actorId, ModuleNode node, string mode,
             IReadOnlyDictionary<string, string> mediaMap,
-            IReadOnlyDictionary<string, Guid> groupMap,
             List<string> warnings)
         {
             // PP-T3 : langue par défaut du module. Pour une archive 2.0 sans langue de module
@@ -678,9 +630,6 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Tutorial
                 .Include(m => m.Lessons)
                     .ThenInclude(l => l.ContentBlocks)
                 .FirstOrDefaultAsync(m => m.Slug == node.Slug && m.Language == language);
-
-            Guid? groupId = node.TranslationKey != null && groupMap.TryGetValue(node.TranslationKey, out Guid g)
-                ? g : (Guid?)null;
 
             string action;
             Module module;
@@ -694,7 +643,6 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Tutorial
                 module.Summary = node.Summary;
                 module.Order = node.Order;
                 module.Status = ParseStatus(node.Status);
-                module.TranslationGroupId = groupId ?? module.TranslationGroupId;
                 module.UpdatedAt = DateTime.UtcNow;
 
                 // Remplace les leçons/blocs : suppression puis recréation (idempotent).
@@ -719,7 +667,6 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Tutorial
                     Order = node.Order,
                     Status = ParseStatus(node.Status),
                     Language = language,
-                    TranslationGroupId = groupId,
                     AuthorId = actorId,
                     CreatedAt = DateTime.UtcNow
                 };
@@ -730,7 +677,7 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Tutorial
             int lessonCount = 0, blockCount = 0;
             foreach (LessonNode lessonNode in (node.Lessons ?? Array.Empty<LessonNode>()).OrderBy(l => l.Order))
             {
-                Lesson lesson = BuildLesson(actorId, module, lessonNode, mediaMap, groupMap, warnings, out int blocks);
+                Lesson lesson = BuildLesson(actorId, module, lessonNode, mediaMap, out int blocks);
                 module.Lessons.Add(lesson);
                 lessonCount++;
                 blockCount += blocks;
@@ -742,28 +689,20 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Tutorial
         private Lesson BuildLesson(
             int actorId, Module module, LessonNode node,
             IReadOnlyDictionary<string, string> mediaMap,
-            IReadOnlyDictionary<string, Guid> groupMap,
-            List<string> warnings, out int blockCount)
+            out int blockCount)
         {
-            Guid? lessonGroup = node.TranslationKey != null && groupMap.TryGetValue(node.TranslationKey, out Guid g)
-                ? g : (Guid?)null;
-
             Lesson lesson = new()
             {
                 Slug = node.Slug,
                 Title = node.Title,
                 Summary = node.Summary,
-                // Feature 37 (mono-langue par module) : Module.Language redevient autoritative et est
-                // synchronisée sur chaque leçon. LessonNode.Language des archives 2.x reste lu pour la
-                // résolution de la langue du module (cf. UpsertModuleAsync) mais n'est plus appliqué
-                // tel quel à la leçon : on force la langue du module porteur.
+                // Un module = une langue : la langue de chaque leçon est forcée sur celle du module porteur.
                 Language = module.Language,
                 BodyMarkdown = node.BodyMarkdown ?? string.Empty,
                 Order = node.Order,
                 Status = ParseStatus(node.Status),
                 ReadingMinutes = node.ReadingMinutes,
                 Difficulty = node.Difficulty,
-                TranslationGroupId = lessonGroup,
                 AuthorId = actorId,
                 CreatedAt = DateTime.UtcNow
             };

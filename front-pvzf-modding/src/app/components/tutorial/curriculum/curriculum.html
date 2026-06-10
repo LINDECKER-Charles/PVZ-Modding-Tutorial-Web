@@ -257,21 +257,6 @@
                     @if (module.summary) {
                       <p class="module-summary">{{ module.summary }}</p>
                     }
-                    @if (translationLabels(module).length > 0) {
-                      <ul class="module-langs" [attr.aria-label]="'tutorial.curriculum.availableLanguages' | translate">
-                        @for (label of translationLabels(module); track label) {
-                          <li class="module-lang">{{ label }}</li>
-                        }
-                      </ul>
-                    }
-                    @if (isModdeur() && (module.translations?.length ?? 0) > 0) {
-                      <app-translation-switcher
-                        contentType="module"
-                        [contentLanguage]="module.language"
-                        [contentSlug]="module.slug"
-                        [translations]="module.translations ?? []"
-                      ></app-translation-switcher>
-                    }
                   </div>
                 </div>
 

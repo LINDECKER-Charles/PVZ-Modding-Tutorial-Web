@@ -125,6 +125,42 @@ namespace BoilerplateJWT.Tests.Tutorial
             Assert.False(res.Success);
         }
 
+        [Fact]
+        public async Task Update_ChangesLanguage_AndCascadesToAllLessons()
+        {
+            string slug = (await Modules.Create(ModderId, Roles.Moddeur, new CreateModuleRequest("Module", null, "fr", false))).Data!;
+            int moduleId = (await Db.Modules.SingleAsync(m => m.Slug == slug)).Id;
+
+            await Lessons.Create(ModderId, Roles.Moddeur, moduleId,
+                new CreateLessonRequest(Title: "Un", Summary: null, Publish: true, BodyMarkdown: "corps"));
+            await Lessons.Create(ModderId, Roles.Moddeur, moduleId,
+                new CreateLessonRequest(Title: "Deux", Summary: null, Publish: false, BodyMarkdown: "corps"));
+            Assert.True(await Db.Lessons.AllAsync(l => l.Language == "fr"));
+
+            ServiceResult res = await Modules.Update(ModderId, Roles.Moddeur, moduleId,
+                new UpdateModuleRequest(null, null, null, Language: "en"));
+
+            Assert.True(res.Success, res.Message);
+            Assert.Equal("en", (await Db.Modules.SingleAsync(m => m.Id == moduleId)).Language);
+            Assert.True(await Db.Lessons.Where(l => l.ModuleId == moduleId).AllAsync(l => l.Language == "en"));
+        }
+
+        [Fact]
+        public async Task Update_SameLanguage_LeavesLessonsUntouched()
+        {
+            string slug = (await Modules.Create(ModderId, Roles.Moddeur, new CreateModuleRequest("Module", null, "fr", false))).Data!;
+            int moduleId = (await Db.Modules.SingleAsync(m => m.Slug == slug)).Id;
+            await Lessons.Create(ModderId, Roles.Moddeur, moduleId,
+                new CreateLessonRequest(Title: "Un", Summary: null, Publish: true, BodyMarkdown: "corps"));
+
+            ServiceResult res = await Modules.Update(ModderId, Roles.Moddeur, moduleId,
+                new UpdateModuleRequest(null, null, null, Language: "FR"));
+
+            Assert.True(res.Success, res.Message);
+            Assert.Equal("fr", (await Db.Modules.SingleAsync(m => m.Id == moduleId)).Language);
+            Assert.True(await Db.Lessons.Where(l => l.ModuleId == moduleId).AllAsync(l => l.Language == "fr"));
+        }
+
         // --- Delete (ADMIN+) ---
 
         [Fact]

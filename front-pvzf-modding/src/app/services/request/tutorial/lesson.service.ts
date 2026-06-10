@@ -4,8 +4,6 @@ import { AbstractRequestService } from '../abstract-request.service';
 import { API } from '../api-endpoints';
 import { ServiceResult } from '../../../models/user/friend.model';
 import {
-  ContentTranslation,
-  CreatedLessonTranslation,
   CreateLessonRequest,
   LessonDetail,
   LessonVersionDetail,
@@ -68,32 +66,6 @@ export class LessonService extends AbstractRequestService {
     const form = new FormData();
     form.append('file', file);
     return this.httpPost<UploadedMedia>(API.tutorialLessons.media, form);
-  }
-
-  /** Variantes du groupe de traductions de la leçon (brouillons inclus si auteur/MODDER). */
-  public listTranslations(slug: string): Observable<ContentTranslation[]> {
-    return this.httpGet<ContentTranslation[]>(
-      API.tutorialLessons.translations(encodeURIComponent(slug)),
-    );
-  }
-
-  /** Rattache cette leçon au groupe de traductions de la leçon cible (MODDER+/auteur). */
-  public linkTranslation(lessonId: number, targetSlug: string): Observable<ServiceResult> {
-    return this.httpPost<ServiceResult>(
-      API.tutorialLessons.linkTranslation(lessonId),
-      { targetSlug },
-    );
-  }
-
-  /**
-   * Duplique le mini-cours dans `targetLanguage` (PP-T3) : copie brouillon (blocs inclus),
-   * même groupe de traduction. Renvoie le mini-cours créé (slug pour redirection).
-   */
-  public translate(lessonId: number, targetLanguage: string): Observable<ServiceResultData<CreatedLessonTranslation>> {
-    return this.httpPost<ServiceResultData<CreatedLessonTranslation>>(
-      API.tutorialLessons.translate(lessonId),
-      { targetLanguage },
-    );
   }
 
   /** Historique des versions (plus récente d'abord), MODDER+. */

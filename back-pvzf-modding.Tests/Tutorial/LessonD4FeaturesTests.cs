@@ -216,55 +216,5 @@ namespace BoilerplateJWT.Tests.Tutorial
             Assert.Equal(ContentBlockType.Image, block.Type);
             Assert.Equal(AllowedUploadUrl, block.Images!.Single().Url);
         }
-
-        // --- Part 3 : traductions ---
-
-        [Fact]
-        public async Task LinkTranslation_GroupsTwoLessons_AndExposesTranslations()
-        {
-            int frModule = await NewModuleAsync("Module FR", "fr");
-            int enModule = await NewModuleAsync("Module EN", "en");
-            string frSlug = (await Lessons.Create(ModderId, Roles.Moddeur, frModule,
-                new CreateLessonRequest(Title: "Bonjour", Summary: null, Publish: true, BodyMarkdown: "x"))).Data!;
-            string enSlug = (await Lessons.Create(ModderId, Roles.Moddeur, enModule,
-                new CreateLessonRequest(Title: "Hello", Summary: null, Publish: true, BodyMarkdown: "x"))).Data!;
-            int frId = (await Db.Lessons.SingleAsync(l => l.Slug == frSlug)).Id;
-
-            ServiceResult res = await Lessons.LinkTranslation(ModderId, Roles.Moddeur, frId,
-                new LinkTranslationRequest(enSlug));
-            Assert.True(res.Success);
-
-            LessonDetail? fr = await Lessons.GetBySlug(frSlug, null, false);
-            TranslationLink link = Assert.Single(fr!.Translations);
-            Assert.Equal("en", link.Language);
-            Assert.Equal(enSlug, link.Slug);
-            Assert.NotNull(fr.TranslationGroupId);
-        }
-
-        [Fact]
-        public async Task LinkTranslation_RejectsSameLanguage()
-        {
-            int moduleId = await NewModuleAsync("Module FR", "fr");
-            string a = (await Lessons.Create(ModderId, Roles.Moddeur, moduleId,
-                new CreateLessonRequest(Title: "Cours A", Summary: null, Publish: true, BodyMarkdown: "x"))).Data!;
-            string b = (await Lessons.Create(ModderId, Roles.Moddeur, moduleId,
-                new CreateLessonRequest(Title: "Cours B", Summary: null, Publish: true, BodyMarkdown: "x"))).Data!;
-            int aId = (await Db.Lessons.SingleAsync(l => l.Slug == a)).Id;
-
-            Assert.False((await Lessons.LinkTranslation(ModderId, Roles.Moddeur, aId,
-                new LinkTranslationRequest(b))).Success);
-        }
-
-        [Fact]
-        public async Task LinkTranslation_NullGroup_YieldsEmptyTranslations()
-        {
-            int moduleId = await NewModuleAsync();
-            string slug = (await Lessons.Create(ModderId, Roles.Moddeur, moduleId,
-                new CreateLessonRequest(Title: "Seul", Summary: null, Publish: true, BodyMarkdown: "x"))).Data!;
-
-            LessonDetail? detail = await Lessons.GetBySlug(slug, null, false);
-            Assert.Null(detail!.TranslationGroupId);
-            Assert.Empty(detail.Translations);
-        }
     }
 }

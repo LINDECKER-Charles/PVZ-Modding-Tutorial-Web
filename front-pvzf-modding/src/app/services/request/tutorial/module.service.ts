@@ -4,11 +4,9 @@ import { AbstractRequestService } from '../abstract-request.service';
 import { API } from '../api-endpoints';
 import { ServiceResult } from '../../../models/user/friend.model';
 import {
-  ContentTranslation,
   CreateModuleRequest,
   ModuleDetail,
   ModuleListItem,
-  ModuleTranslationCandidate,
   ReorderRequest,
   ServiceResultData,
   TutorialQuery,
@@ -61,41 +59,10 @@ export class ModuleService extends AbstractRequestService {
   }
 
   /**
-   * Crée une traduction du module source par copie liée : clone complet (leçons,
-   * blocs, médias) en Brouillon dans `targetLanguage`, rattaché au même
-   * TranslationGroupId. Statut Draft forcé côté serveur. MODDER+/auteur.
-   * Le `data` renvoyé est le slug du nouveau module (cible de redirection vers l'édition).
+   * Duplique le module (copie Draft, même langue, leçons/blocs/médias inclus). MODDER+.
+   * Le `data` renvoyé est le slug de la copie (cible de redirection vers l'édition).
    */
-  public translateModule(
-    sourceModuleId: number,
-    targetLanguage: string,
-  ): Observable<ServiceResultData<string>> {
-    return this.httpPost<ServiceResultData<string>>(
-      API.tutorialModules.translate(sourceModuleId),
-      { targetLanguage },
-    );
-  }
-
-  /** Variantes du groupe de traductions du module (brouillons inclus si auteur/MODDER). */
-  public listTranslations(slug: string): Observable<ContentTranslation[]> {
-    return this.httpGet<ContentTranslation[]>(
-      API.tutorialModules.translations(encodeURIComponent(slug)),
-    );
-  }
-
-  /**
-   * Modules candidats à lier comme traduction du module source : filtrés sur la
-   * langue cible, hors groupe de traductions courant, recherche par titre.
-   * Liste simple (non paginée). MODDER+/auteur.
-   */
-  public searchModulesForTranslation(
-    sourceModuleId: number,
-    language: string,
-    search: string,
-  ): Observable<ModuleTranslationCandidate[]> {
-    return this.httpGet<ModuleTranslationCandidate[]>(
-      API.tutorialModules.searchForTranslation,
-      { sourceModuleId, language, search: search.trim() || undefined },
-    );
+  public duplicateModule(id: number): Observable<ServiceResultData<string>> {
+    return this.httpPost<ServiceResultData<string>>(API.tutorialModules.duplicate(id));
   }
 }
