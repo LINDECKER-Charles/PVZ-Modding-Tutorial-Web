@@ -29,20 +29,6 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Tutorial
         Task<IReadOnlyList<ModuleListItem>> ListByAuthor(string authorSlug);
 
         /// <summary>
-        /// Rattache le module <paramref name="moduleId"/> au groupe de traduction du module cible
-        /// (créé si besoin). Refuse deux modules de même langue. MODDER+ ou auteur.
-        /// </summary>
-        Task<ServiceResult> LinkTranslation(int actorId, string? actorRole, int moduleId, LinkTranslationRequest req);
-
-        /// <summary>
-        /// Crée une version traduite du module <paramref name="sourceModuleId"/> dans
-        /// <paramref name="targetLanguage"/> : nouveau module brouillon amorcé sur le titre/résumé
-        /// source, rattaché au même groupe de traduction. Ne clone pas les mini-cours/blocs.
-        /// MODDER+ ou auteur. Data = version créée.
-        /// </summary>
-        Task<ServiceResult<CreatedTranslation>> CreateTranslation(int actorId, string? actorRole, int sourceModuleId, string? targetLanguage);
-
-        /// <summary>
         /// Langues disponibles d'un groupe de traduction (par slug de module). Inclut les brouillons
         /// pour un appelant MODDER+/auteur, publiées seulement sinon. Null = module introuvable.
         /// </summary>

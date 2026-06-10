@@ -1,0 +1,288 @@
+@import "tailwindcss";
+
+/* Explorateur de fichiers wwwroot (feature 38). Charte admin globale réutilisée
+   (.adm-panel / .adm-table* / .mono / .state-alert / .media-thumb). Ici : fil
+   d'Ariane, en-têtes triables, lignes dossier/fichier, actions et panneau d'aperçu. */
+
+@layer components {
+  .explorer {
+    @apply flex flex-col;
+  }
+
+  .explorer .adm-ic {
+    width: 1em;
+    height: 1em;
+    flex-shrink: 0;
+  }
+
+  .explorer .ta-right {
+    text-align: right;
+  }
+
+  .explorer .break-all {
+    word-break: break-all;
+  }
+
+  /* ===== Fil d'Ariane ===== */
+  .explorer .exp-breadcrumb {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px;
+    padding: var(--space-3) var(--space-4);
+    border-bottom: 1px solid var(--border);
+    font-size: 13px;
+  }
+
+  .explorer .exp-bc-sep {
+    color: var(--ink-muted);
+  }
+
+  .explorer .exp-bc-link {
+    font-weight: 600;
+    color: var(--accent);
+    background: none;
+    border: none;
+    padding: 2px 2px;
+    cursor: pointer;
+  }
+
+  .explorer .exp-bc-link:hover {
+    text-decoration: underline;
+  }
+
+  .explorer .exp-bc-current {
+    font-weight: 700;
+    color: var(--ink-strong);
+  }
+
+  /* ===== Table ===== */
+  .explorer .exp-table th {
+    white-space: nowrap;
+  }
+
+  .explorer .exp-sort {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font: inherit;
+    color: inherit;
+    background: none;
+    border: none;
+    padding: 0;
+    cursor: pointer;
+  }
+
+  .explorer .exp-sort:hover {
+    color: var(--accent);
+  }
+
+  .explorer .exp-sort-ind {
+    font-size: 10px;
+    color: var(--accent);
+  }
+
+  .explorer .exp-row.is-dir {
+    background: color-mix(in srgb, var(--surface-sunk) 50%, transparent);
+  }
+
+  .explorer .exp-name {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    font-weight: 600;
+    color: var(--ink-strong);
+  }
+
+  .explorer .exp-name-dir {
+    font: inherit;
+    font-weight: 700;
+    color: var(--accent);
+    background: none;
+    border: none;
+    padding: 0;
+    cursor: pointer;
+    text-align: left;
+  }
+
+  .explorer .exp-name-dir:hover {
+    text-decoration: underline;
+  }
+
+  .explorer .exp-type {
+    font-size: 12px;
+    color: var(--ink-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+  }
+
+  .explorer .exp-date {
+    font-size: 12.5px;
+    color: var(--ink-muted);
+    white-space: nowrap;
+  }
+
+  .explorer .stor-size {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--ink);
+    white-space: nowrap;
+  }
+
+  /* ===== Actions par fichier ===== */
+  .explorer .exp-actions {
+    display: inline-flex;
+    gap: var(--space-2);
+    justify-content: flex-end;
+  }
+
+  .explorer .exp-act {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-family: var(--font-head);
+    font-weight: 700;
+    font-size: 11.5px;
+    color: var(--accent);
+    background: none;
+    border: none;
+    padding: 6px 6px;
+    min-height: 32px;
+    cursor: pointer;
+  }
+
+  .explorer .exp-act:hover {
+    text-decoration: underline;
+  }
+
+  .explorer .exp-pager {
+    padding: var(--space-3) var(--space-4);
+  }
+
+  /* ===== États ===== */
+  .explorer .state-alert {
+    @apply inline-flex items-center gap-2 px-4 py-3 text-sm;
+    margin: var(--space-4);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    background: var(--surface-sunk);
+    color: var(--ink);
+  }
+
+  .explorer .spinner {
+    @apply inline-block w-4 h-4 rounded-full animate-spin;
+    border: 2px solid var(--border-strong);
+    border-top-color: var(--accent-strong);
+  }
+
+  .explorer .stor-empty {
+    font-size: 13px;
+    color: var(--ink-muted);
+  }
+
+  /* ===== Panneau d'aperçu ===== */
+  .exp-preview-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    background: color-mix(in srgb, var(--ink-strong) 55%, transparent);
+  }
+
+  .exp-preview {
+    position: fixed;
+    z-index: 61;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    display: flex;
+    flex-direction: column;
+    width: min(820px, 92vw);
+    max-height: 88vh;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    background: var(--surface-card);
+    box-shadow: var(--shadow-lg, 0 20px 60px rgba(0, 0, 0, 0.35));
+    overflow: hidden;
+  }
+
+  .exp-preview-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    padding: var(--space-3) var(--space-4);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .exp-preview-title {
+    font-family: var(--font-head);
+    font-weight: 700;
+    font-size: 14px;
+    color: var(--ink-strong);
+    margin: 0;
+  }
+
+  .exp-preview-close {
+    flex-shrink: 0;
+    font-size: 16px;
+    line-height: 1;
+    color: var(--ink-muted);
+    background: none;
+    border: none;
+    padding: 6px;
+    min-width: 32px;
+    min-height: 32px;
+    cursor: pointer;
+  }
+
+  .exp-preview-close:hover {
+    color: var(--ink-strong);
+  }
+
+  .exp-preview-body {
+    padding: var(--space-4);
+    overflow: auto;
+  }
+
+  .exp-preview-thumb {
+    display: block;
+    aspect-ratio: auto;
+    max-height: 70vh;
+    border-radius: var(--radius-md);
+    background: var(--surface-sunk);
+    overflow: hidden;
+  }
+
+  .exp-preview-thumb img {
+    display: block;
+    max-width: 100%;
+    max-height: 70vh;
+    margin: 0 auto;
+    object-fit: contain;
+  }
+
+  .exp-preview-text {
+    margin: 0;
+    padding: var(--space-3);
+    max-height: 70vh;
+    overflow: auto;
+    border-radius: var(--radius-md);
+    background: var(--surface-sunk);
+    font-family: var(--font-mono, monospace);
+    font-size: 12.5px;
+    line-height: 1.5;
+    color: var(--ink);
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+
+  .exp-preview .adm-readonly-note {
+    margin: 0;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .explorer .spinner {
+      animation: none;
+    }
+  }
+}

@@ -30,6 +30,19 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Tutorial
         /// </summary>
         Task<ServiceResult<ImportReport>> ImportAsync(
             int actorId, string? actorRole, Stream fileStream, string fileName, string mode);
+
+        /// <summary>
+        /// Clone un module existant comme traduction par copie liée (feature 37). Le contenu profond
+        /// du module source (leçons + blocs ordonnés + fichiers médias) est dupliqué dans un nouveau
+        /// module forcé en brouillon, dans <paramref name="targetLanguage"/>, dont l'auteur est
+        /// l'appelant. Les fichiers médias sont COPIÉS physiquement (indépendance : supprimer une
+        /// version ne casse pas l'autre) et leurs URLs réécrites. Le groupe de traduction est créé
+        /// (et assigné aussi à la source) ou réutilisé, avec contrainte d'unicité de langue.
+        /// Réservé MODDER+ ou auteur de la source. Transactionnel (tout ou rien).
+        /// Data = slug du module créé (pour redirection vers l'édition).
+        /// </summary>
+        Task<ServiceResult<string>> TranslateModuleAsync(
+            int actorId, string? actorRole, int sourceModuleId, string? targetLanguage, CancellationToken ct = default);
     }
 
     /// <summary>Archive prête à être téléchargée : octets du ZIP + nom de fichier suggéré.</summary>

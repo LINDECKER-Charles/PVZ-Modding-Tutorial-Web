@@ -173,6 +173,65 @@ namespace BoilerplateJWT.Infrastructure.Services.External.Upload
             return Task.CompletedTask;
         }
 
+        public Task<string?> MoveWithDerivativesAsync(string sourceRelative, string destFolder)
+        {
+            if (string.IsNullOrWhiteSpace(sourceRelative) || string.IsNullOrWhiteSpace(destFolder))
+                return Task.FromResult<string?>(null);
+
+            string fileName = Path.GetFileName(sourceRelative.Replace('\\', '/'));
+            if (string.IsNullOrEmpty(fileName))
+                return Task.FromResult<string?>(null);
+
+            string uploadsRoot = Path.GetFullPath(Path.Combine(_env.WebRootPath, "uploads"));
+            string rootWithSep = uploadsRoot.EndsWith(Path.DirectorySeparatorChar)
+                ? uploadsRoot
+                : uploadsRoot + Path.DirectorySeparatorChar;
+
+            string sourceFull = Path.GetFullPath(Path.Combine(_env.WebRootPath, Normalize(sourceRelative)));
+            string destDirFull = Path.GetFullPath(Path.Combine(_env.WebRootPath, Normalize(destFolder)));
+            string destFileFull = Path.GetFullPath(Path.Combine(destDirFull, fileName));
+
+            // Garde-fou anti path-traversal : source ET destination sous wwwroot/uploads.
+            if (!sourceFull.StartsWith(rootWithSep, StringComparison.OrdinalIgnoreCase) ||
+                !destFileFull.StartsWith(rootWithSep, StringComparison.OrdinalIgnoreCase))
+                return Task.FromResult<string?>(null);
+
+            string newRelative = $"{destFolder.Replace('\\', '/').TrimEnd('/')}/{fileName}";
+
+            // Idempotence : si la source primaire n'existe plus mais que la cible est déjà en place,
+            // considérer le déplacement comme déjà effectué (re-exécution sans effet).
+            if (!File.Exists(sourceFull))
+                return Task.FromResult<string?>(File.Exists(destFileFull) ? newRelative : null);
+
+            Directory.CreateDirectory(destDirFull);
+
+            // Déplace tout le jeu de fichiers partageant la base <stem> (original brut + dérivés WebP).
+            // Le filtre « commence par <stem>. » écarte un autre fichier dont le nom ne fait que
+            // préfixer la base (ex. "abc" vs "abcd").
+            string stem = Path.GetFileNameWithoutExtension(fileName);
+            string prefix = stem + ".";
+            string? sourceDir = Path.GetDirectoryName(sourceFull);
+            if (sourceDir != null && Directory.Exists(sourceDir))
+            {
+                foreach (string sibling in Directory.EnumerateFiles(sourceDir, stem + "*"))
+                {
+                    string siblingName = Path.GetFileName(sibling);
+                    if (!siblingName.StartsWith(prefix, StringComparison.OrdinalIgnoreCase))
+                        continue;
+
+                    string destSibling = Path.Combine(destDirFull, siblingName);
+                    File.Move(sibling, destSibling, overwrite: true);
+                }
+            }
+
+            return Task.FromResult<string?>(newRelative);
+        }
+
+        private static string Normalize(string relativePath) =>
+            relativePath.Replace('/', Path.DirectorySeparatorChar)
+                        .Replace('\\', Path.DirectorySeparatorChar)
+                        .TrimStart(Path.DirectorySeparatorChar);
+
         /// <summary>Vrai si <paramref name="fileName"/> est un dérivé WebP de <paramref name="guid"/> :
         /// soit <c>&lt;guid&gt;.webp</c>, soit <c>&lt;guid&gt;.&lt;digits&gt;.webp</c>.</summary>
         private static bool IsDerivativeOf(string guid, string fileName)

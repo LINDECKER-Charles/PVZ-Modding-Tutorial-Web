@@ -18,9 +18,8 @@ describe('PublicProfileComponent (logic)', () => {
 
   function build(role: string = Roles.User): PublicProfileComponent {
     paramMap = new Subject();
-    userService = jasmine.createSpyObj<UserRequestService>('UserRequestService', ['getPublicProfile', 'getPublicProfilePdp']);
+    userService = jasmine.createSpyObj<UserRequestService>('UserRequestService', ['getPublicProfile']);
     userService.getPublicProfile.and.returnValue(of({ slug: 'bob', username: 'Bob', role } as any));
-    userService.getPublicProfilePdp.and.returnValue(throwError(() => ({}))); // pas de pdp par défaut
 
     topicService = jasmine.createSpyObj<TopicService>('TopicService', ['list']);
     topicService.list.and.returnValue(of({ items: [{ slug: 't' }], total: 1 } as any));
@@ -112,14 +111,5 @@ describe('PublicProfileComponent (logic)', () => {
     c.ngOnInit();
     paramMap.next(convertToParamMap({ slug: 'bob' }));
     expect(c.modulesState()).toBe('error');
-  });
-
-  it('résout la photo de profil quand le blob est disponible', () => {
-    const c = build();
-    userService.getPublicProfilePdp.and.returnValue(of(new Blob(['x'])));
-    spyOn(URL, 'createObjectURL').and.returnValue('blob:fake');
-    c.ngOnInit();
-    paramMap.next(convertToParamMap({ slug: 'bob' }));
-    expect(c.pdpUrl()).toBe('blob:fake');
   });
 });

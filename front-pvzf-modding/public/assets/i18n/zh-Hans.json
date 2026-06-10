@@ -970,7 +970,32 @@
         "nextPage": "下一页",
         "paginationAriaLabel": "图片分页"
       },
-      "totalCaption": "Total uploads and resources served by the server."
+      "totalCaption": "Total uploads and resources served by the server.",
+      "explorer": {
+        "title": "文件浏览器",
+        "breadcrumbRoot": "wwwroot",
+        "colName": "名称",
+        "colType": "类型",
+        "colSize": "大小",
+        "colModified": "修改时间",
+        "colActions": "操作",
+        "view": "查看",
+        "download": "下载",
+        "folder": "文件夹",
+        "file": "文件",
+        "loading": "正在加载文件夹…",
+        "loadError": "无法加载此文件夹。",
+        "empty": "此文件夹为空。",
+        "navUp": "返回上一级",
+        "previewTitle": "预览",
+        "previewUnavailable": "此文件无法预览。",
+        "sortName": "按名称排序",
+        "sortSize": "按大小排序",
+        "sortDate": "按日期排序",
+        "accessDenied": "访问被拒绝：该路径位于 wwwroot 之外。",
+        "tabStats": "统计",
+        "tabExplorer": "浏览器"
+      }
     },
     "reports": {
       "eyebrow": "审核",
@@ -1612,7 +1637,26 @@
       "created": "模块已创建。",
       "deleted": "模块已删除。",
       "errorGeneric": "发生错误。",
-      "errorDelete": "删除失败。"
+      "errorDelete": "删除失败。",
+      "isTranslationLabel": "本模块是现有模块的翻译版本",
+      "isTranslationHint": "将从源模块复制全部内容，然后在此基础上进行翻译。",
+      "chooseSource": "选择源模块",
+      "changeSource": "更换",
+      "sourceSelected": "源模块",
+      "sourceRequired": "请选择要翻译的源模块。",
+      "sourceCopyHint": "将创建一份 {{language}} 的草稿副本，可直接开始翻译。"
+    },
+    "translationModal": {
+      "title": "选择要翻译的模块",
+      "lead": "请选择源模块。其内容将复制到 {{language}} 的新版本中。",
+      "searchLabel": "搜索模块",
+      "searchPlaceholder": "按标题搜索…",
+      "searching": "搜索中…",
+      "noResults": "未找到模块。",
+      "error": "搜索失败，请重试。",
+      "select": "选择",
+      "cancel": "取消",
+      "errorNoSource": "请先选择一个源模块。"
     },
     "callout": {
       "family": {

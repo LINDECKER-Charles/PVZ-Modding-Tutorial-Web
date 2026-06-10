@@ -13,10 +13,12 @@ namespace BoilerplateJWT.API_Layer.Controllers.Tutorial
     public class ModuleController : ControllerBase
     {
         private readonly IModuleService _moduleService;
+        private readonly IModuleTransferService _moduleTransferService;
 
-        public ModuleController(IModuleService moduleService)
+        public ModuleController(IModuleService moduleService, IModuleTransferService moduleTransferService)
         {
             _moduleService = moduleService;
+            _moduleTransferService = moduleTransferService;
         }
 
         [HttpGet]
@@ -100,21 +102,16 @@ namespace BoilerplateJWT.API_Layer.Controllers.Tutorial
             return Ok(candidates);
         }
 
-        [HttpPost("{id}/translations/link")]
+        // Feature 37 : traduction d'un module par copie liée. Clone TOUT le contenu de la source
+        // (leçons + blocs + fichiers médias copiés) dans un nouveau module brouillon dans la langue
+        // cible, rattaché au groupe de traduction. Data = slug du module créé (redirection édition).
+        [HttpPost("{id}/translate")]
         [Authorize(Roles = Roles.ModdeurPolicy)]
         [RateLimit(20, 1)]
-        public async Task<IActionResult> LinkTranslation(int id, [FromBody] LinkTranslationRequest req)
+        public async Task<IActionResult> Translate(int id, [FromBody] TranslateModuleRequest req)
         {
-            var result = await _moduleService.LinkTranslation(User.GetUserId(), Roles.RoleOf(User), id, req);
-            return result.Success ? Ok(result) : BadRequest(result);
-        }
-
-        [HttpPost("{id}/translations")]
-        [Authorize(Roles = Roles.ModdeurPolicy)]
-        [RateLimit(20, 1)]
-        public async Task<IActionResult> CreateTranslation(int id, [FromBody] CreateTranslationRequest req)
-        {
-            var result = await _moduleService.CreateTranslation(User.GetUserId(), Roles.RoleOf(User), id, req.Language);
+            var result = await _moduleTransferService.TranslateModuleAsync(
+                User.GetUserId(), Roles.RoleOf(User), id, req.TargetLanguage, HttpContext.RequestAborted);
             return result.Success ? Ok(result) : BadRequest(result);
         }
 

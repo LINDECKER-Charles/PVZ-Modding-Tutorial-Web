@@ -30,10 +30,18 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Messaging
         Task<ServiceResult<MessageDto>> SendImageMessage(int actorId, string? actorRole, int conversationId, IFormFile file);
 
         /// <summary>
-        /// Résout le chemin physique d'un média de conversation pour service gaté.
-        /// Vérifie l'appartenance de l'acteur à la conversation et neutralise tout path-traversal
-        /// (le fichier doit résider directement sous <c>uploads/messages/{conversationId}</c>).
-        /// Retourne null si non-membre, nom de fichier invalide, ou fichier absent.
+        /// Résout le chemin physique d'une photo de message pour service gaté (schéma par
+        /// utilisateur, feature 40). Le fichier réside sous le dossier de son expéditeur
+        /// (<c>uploads/users/{ownerId}/messages/{conversationId}</c>). Vérifie que l'acteur ET le
+        /// propriétaire sont membres de la conversation et neutralise tout path-traversal. Retourne
+        /// null si non-membre, nom de fichier invalide, ou fichier absent.
+        /// </summary>
+        Task<MessageMediaFile?> ResolveMediaAsync(int actorId, int ownerId, int conversationId, string fileName);
+
+        /// <summary>
+        /// Surcharge héritée (pré-migration feature 40) : résout une photo sous
+        /// <c>uploads/messages/{conversationId}</c>. Conservée pour servir les médias non encore
+        /// migrés pendant la bascule. Vérifie l'appartenance de l'acteur et neutralise le path-traversal.
         /// </summary>
         Task<MessageMediaFile?> ResolveMediaAsync(int actorId, int conversationId, string fileName);
 

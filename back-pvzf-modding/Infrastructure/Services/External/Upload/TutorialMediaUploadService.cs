@@ -8,8 +8,6 @@ namespace BoilerplateJWT.Infrastructure.Services.External.Upload
     /// </summary>
     public class TutorialMediaUploadService : ITutorialMediaUploadService
     {
-        // Aligné sur TutorialContent.MediaUploadPathPrefix ("uploads/lesson-media/").
-        private const string TargetFolder = "uploads/lesson-media";
         private const long MaxSizeBytes = 8 * 1024 * 1024; // 8 Mo
 
         private static readonly string[] AllowedExtensions = { ".png", ".jpg", ".jpeg", ".webp", ".gif" };
@@ -25,10 +23,11 @@ namespace BoilerplateJWT.Infrastructure.Services.External.Upload
             _imageProcessingService = imageProcessingService;
         }
 
-        public async Task<TutorialMediaUploadResult> UploadAsync(IFormFile file)
+        public async Task<TutorialMediaUploadResult> UploadAsync(IFormFile file, int userId)
         {
+            string targetFolder = UserUploadPaths.For(userId, UploadCategory.Lesson);
             string originalPath = await _fileUploadService.UploadAsync(
-                file, TargetFolder, AllowedExtensions, MaxSizeBytes);
+                file, targetFolder, AllowedExtensions, MaxSizeBytes);
 
             ImageDerivativesResult derivatives =
                 await _imageProcessingService.GenerateDerivativesAsync(originalPath);

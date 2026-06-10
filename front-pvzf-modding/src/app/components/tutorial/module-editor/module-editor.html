@@ -18,20 +18,22 @@
   } @else {
     <form class="editor-form" [formGroup]="form" (ngSubmit)="submit()">
       <div class="form-card">
-        <div class="field">
-          <label for="mod-title">{{ 'tutorial.moduleEditor.fieldTitle' | translate }} <span class="req">*</span></label>
-          <input id="mod-title" class="input-wood title-input" type="text" formControlName="title"
-                 [maxlength]="TITLE_MAX" [placeholder]="'tutorial.moduleEditor.titlePlaceholder' | translate" />
-          @if (titleCtrl.touched && titleCtrl.invalid) {
-            <small class="field-error">{{ 'tutorial.moduleEditor.titleError' | translate:{ min: TITLE_MIN, max: TITLE_MAX } }}</small>
-          }
-        </div>
+        @if (isEdit() || !isTranslation()) {
+          <div class="field">
+            <label for="mod-title">{{ 'tutorial.moduleEditor.fieldTitle' | translate }} <span class="req">*</span></label>
+            <input id="mod-title" class="input-wood title-input" type="text" formControlName="title"
+                   [maxlength]="TITLE_MAX" [placeholder]="'tutorial.moduleEditor.titlePlaceholder' | translate" />
+            @if (titleCtrl.touched && titleCtrl.invalid) {
+              <small class="field-error">{{ 'tutorial.moduleEditor.titleError' | translate:{ min: TITLE_MIN, max: TITLE_MAX } }}</small>
+            }
+          </div>
 
-        <div class="field">
-          <label for="mod-summary">{{ 'tutorial.moduleEditor.fieldSummary' | translate }}</label>
-          <textarea id="mod-summary" class="input-wood" formControlName="summary" rows="3" [maxlength]="SUMMARY_MAX"
-                    [placeholder]="'tutorial.moduleEditor.summaryPlaceholder' | translate"></textarea>
-        </div>
+          <div class="field">
+            <label for="mod-summary">{{ 'tutorial.moduleEditor.fieldSummary' | translate }}</label>
+            <textarea id="mod-summary" class="input-wood" formControlName="summary" rows="3" [maxlength]="SUMMARY_MAX"
+                      [placeholder]="'tutorial.moduleEditor.summaryPlaceholder' | translate"></textarea>
+          </div>
+        }
 
         @if (!isEdit()) {
           <div class="field">
@@ -45,8 +47,40 @@
           </div>
 
           <div class="field field-toggle">
-            <pvz-checkbox formControlName="publish" [label]="'tutorial.moduleEditor.publishNow' | translate"></pvz-checkbox>
+            <pvz-checkbox
+              [checked]="isTranslation()"
+              (checkedChange)="onIsTranslationChange($event)"
+              [label]="'tutorial.moduleEditor.isTranslationLabel' | translate"
+            ></pvz-checkbox>
+            <small class="field-hint">{{ 'tutorial.moduleEditor.isTranslationHint' | translate }}</small>
           </div>
+
+          @if (isTranslation()) {
+            <div class="field translation-source">
+              @if (translationSource(); as src) {
+                <span class="field-legend">{{ 'tutorial.moduleEditor.sourceSelected' | translate }}</span>
+                <div class="translation-source-preview">
+                  <span class="translation-flag" lang="{{ src.language }}">{{ nativeName(src.language) }}</span>
+                  <span class="translation-source-title">{{ src.title }}</span>
+                  <button class="btn-ghost btn-sm" type="button" (click)="openSourceModal()">
+                    {{ 'tutorial.moduleEditor.changeSource' | translate }}
+                  </button>
+                </div>
+                <small class="field-hint">
+                  {{ 'tutorial.moduleEditor.sourceCopyHint' | translate:{ language: targetLanguageName() } }}
+                </small>
+              } @else {
+                <button class="btn-leaf" type="button" (click)="openSourceModal()">
+                  {{ 'tutorial.moduleEditor.chooseSource' | translate }}
+                </button>
+                <small class="field-error">{{ 'tutorial.moduleEditor.sourceRequired' | translate }}</small>
+              }
+            </div>
+          } @else {
+            <div class="field field-toggle">
+              <pvz-checkbox formControlName="publish" [label]="'tutorial.moduleEditor.publishNow' | translate"></pvz-checkbox>
+            </div>
+          }
         } @else {
           <div class="field">
             <span class="field-legend">{{ 'tutorial.moduleEditor.fieldStatus' | translate }}</span>
@@ -96,7 +130,7 @@
       </section>
     }
 
-    @if (isEdit()) {
+    @if (isEdit() && translations().length) {
       <section class="editor-panel editor-translations">
         <header class="panel-head translations-head">
           <h2 class="panel-title">{{ 'tutorial.translations.panelTitle' | translate }}</h2>
@@ -106,103 +140,31 @@
           </span>
         </header>
 
-        @if (translationError()) {
-          <p class="field-error translations-error" role="alert">{{ translationError() }}</p>
-        }
-
-        @if (translations().length) {
-          <div class="translations-group">
-            <span class="pill translations-group-badge">{{ 'tutorial.translations.groupBadge' | translate }}</span>
-            <span class="translations-group-label">{{ 'tutorial.translations.linkedVersions' | translate }}</span>
-          </div>
-          <ul class="translation-list">
-            @for (t of translations(); track t.slug) {
-              <li class="translation-row">
-                <span class="translation-flag" lang="{{ t.language }}">{{ nativeName(t.language) }}</span>
-                <a class="translation-title" [routerLink]="['/tutorial', 'module', t.slug] | locLink">
-                  {{ t.title }}
-                </a>
-                <a class="translation-edit" [routerLink]="['/tutorial', 'module', t.slug, 'edit'] | locLink">
-                  {{ 'tutorial.curriculum.edit' | translate }}
-                </a>
-              </li>
-            }
-          </ul>
-        } @else {
-          <div class="translations-empty">
-            <p class="translations-empty-title">{{ 'tutorial.translations.noneTitle' | translate }}</p>
-            <p class="editor-state">{{ 'tutorial.translations.noneHint' | translate }}</p>
-          </div>
-        }
-
-        @if (availableTranslationLanguages().length) {
-          <div class="translation-add">
-            <div class="field">
-              <label for="mod-new-translation">{{ 'tutorial.translations.addTranslation' | translate }}</label>
-              <select id="mod-new-translation" class="input-wood"
-                      [value]="newTranslationLang()" (change)="newTranslationLang.set($any($event.target).value)">
-                <option value="">{{ 'tutorial.translations.chooseLanguage' | translate }}</option>
-                @for (lang of availableTranslationLanguages(); track lang.code) {
-                  <option [value]="lang.code">{{ lang.name }}</option>
-                }
-              </select>
-            </div>
-            <button class="btn-leaf" type="button"
-                    [disabled]="!newTranslationLang() || creatingTranslation()"
-                    (click)="addTranslation()">
-              {{ (creatingTranslation() ? 'common.loading' : 'tutorial.translations.create') | translate }}
-            </button>
-          </div>
-        }
-
-        <!-- FIX-5 : liaison par recherche/autocomplete (jamais de slug saisi) -->
-        <div class="translation-search">
-          <div class="field">
-            <label for="mod-link-lang">{{ 'tutorial.translations.searchLabel' | translate }}</label>
-            <select id="mod-link-lang" class="input-wood"
-                    [value]="linkSearchLang()" (change)="onLinkSearchLangChange($any($event.target).value)">
-              <option value="">{{ 'tutorial.translations.chooseLanguage' | translate }}</option>
-              @for (lang of availableTranslationLanguages(); track lang.code) {
-                <option [value]="lang.code">{{ lang.name }}</option>
-              }
-            </select>
-          </div>
-
-          <div class="field">
-            <input
-              class="input-wood"
-              type="text"
-              [value]="linkSearchTerm()"
-              [disabled]="!linkSearchLang()"
-              [placeholder]="'tutorial.translations.searchPlaceholder' | translate"
-              [attr.aria-label]="'tutorial.translations.searchLabel' | translate"
-              (input)="onLinkSearchTermChange($any($event.target).value)"
-            />
-          </div>
-
-          @if (linkSearchLoading()) {
-            <p class="editor-state" aria-live="polite">{{ 'tutorial.translations.searching' | translate }}</p>
-          } @else if (linkSearchResults().length) {
-            <ul class="translation-candidates" role="listbox">
-              @for (c of linkSearchResults(); track c.id) {
-                <li class="translation-candidate" role="option" [attr.aria-selected]="false">
-                  <span class="candidate-info">
-                    <span class="translation-flag" lang="{{ c.language }}">{{ nativeName(c.language) }}</span>
-                    <span class="candidate-title">{{ c.title }}</span>
-                  </span>
-                  <button class="btn-leaf btn-sm" type="button"
-                          [disabled]="linking()"
-                          (click)="linkCandidate(c)">
-                    {{ 'tutorial.translations.linkCandidate' | translate }}
-                  </button>
-                </li>
-              }
-            </ul>
-          } @else if (linkSearched() && linkSearchTerm().trim().length >= 2) {
-            <p class="editor-state" aria-live="polite">{{ 'tutorial.translations.noResults' | translate }}</p>
-          }
+        <div class="translations-group">
+          <span class="pill translations-group-badge">{{ 'tutorial.translations.groupBadge' | translate }}</span>
+          <span class="translations-group-label">{{ 'tutorial.translations.linkedVersions' | translate }}</span>
         </div>
+        <ul class="translation-list">
+          @for (t of translations(); track t.slug) {
+            <li class="translation-row">
+              <span class="translation-flag" lang="{{ t.language }}">{{ nativeName(t.language) }}</span>
+              <a class="translation-title" [routerLink]="['/tutorial', 'module', t.slug] | locLink">
+                {{ t.title }}
+              </a>
+              <a class="translation-edit" [routerLink]="['/tutorial', 'module', t.slug, 'edit'] | locLink">
+                {{ 'tutorial.curriculum.edit' | translate }}
+              </a>
+            </li>
+          }
+        </ul>
       </section>
     }
   }
+
+  <app-translation-source-modal
+    [open]="sourceModalOpen()"
+    [targetLanguage]="targetLanguage()"
+    (selected)="onSourceSelected($event)"
+    (cancel)="onSourceCancel()"
+  ></app-translation-source-modal>
 </section>

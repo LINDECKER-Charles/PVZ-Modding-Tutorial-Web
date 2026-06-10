@@ -124,6 +124,55 @@ namespace BoilerplateJWT.Tests.Upload
             Assert.Equal(firstWrite, File.GetLastWriteTimeUtc(webp));
         }
 
+        [Fact]
+        public async Task GenerateDerivatives_DeletesRawOriginal_AfterSuccess()
+        {
+            // Cas nominal PP2-I1 : l'original brut (.png) ne doit plus subsister une fois le WebP
+            // pleine taille produit ; seuls les WebP restent.
+            string guid = Guid.NewGuid().ToString();
+            string relative = WriteOriginal($"uploads/forum-media/{guid}.png", 800, 400);
+            string originalFull = Path.Combine(_root, "uploads", "forum-media", $"{guid}.png");
+
+            ImageDerivativesResult result = await _service.GenerateDerivativesAsync(relative);
+
+            Assert.Equal($"uploads/forum-media/{guid}.webp", result.PrimaryUrl);
+            Assert.True(File.Exists(Path.Combine(_root, "uploads", "forum-media", $"{guid}.webp")));
+            Assert.False(File.Exists(originalFull)); // original brut supprimé
+        }
+
+        [Fact]
+        public async Task GenerateDerivatives_KeepsOriginal_WhenAlreadyWebp()
+        {
+            // Original déjà au format cible : la pleine taille EST l'upload, ne pas la supprimer.
+            string guid = Guid.NewGuid().ToString();
+            string full = Path.Combine(_root, "uploads", "forum-media", $"{guid}.webp");
+            Directory.CreateDirectory(Path.GetDirectoryName(full)!);
+            using (var image = new Image<Rgba32>(600, 300))
+                await image.SaveAsWebpAsync(full);
+
+            ImageDerivativesResult result =
+                await _service.GenerateDerivativesAsync($"uploads/forum-media/{guid}.webp");
+
+            Assert.Equal($"uploads/forum-media/{guid}.webp", result.PrimaryUrl);
+            Assert.True(File.Exists(full)); // image servie préservée
+        }
+
+        [Fact]
+        public async Task GenerateDerivatives_KeepsOriginal_WhenGif()
+        {
+            // GIF : conserver l'original pour ne pas risquer de casser une animation (choix de lot).
+            string guid = Guid.NewGuid().ToString();
+            string full = Path.Combine(_root, "uploads", "forum-media", $"{guid}.gif");
+            Directory.CreateDirectory(Path.GetDirectoryName(full)!);
+            using (var image = new Image<Rgba32>(600, 300))
+                await image.SaveAsGifAsync(full);
+
+            await _service.GenerateDerivativesAsync($"uploads/forum-media/{guid}.gif");
+
+            Assert.True(File.Exists(full)); // .gif original conservé
+            Assert.True(File.Exists(Path.Combine(_root, "uploads", "forum-media", $"{guid}.webp")));
+        }
+
         [Theory]
         [InlineData("uploads/forum-media/abc.png", "uploads/forum-media")]
         [InlineData("abc.png", "")]

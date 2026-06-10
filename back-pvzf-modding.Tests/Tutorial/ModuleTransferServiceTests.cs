@@ -267,7 +267,8 @@ namespace BoilerplateJWT.Tests.Tutorial
 
             ContentBlock block = await _db.ContentBlocks.SingleAsync();
             Assert.DoesNotContain(oldName, block.ImagesJson);          // ancien guid réécrit
-            Assert.Contains("uploads/lesson-media/", block.ImagesJson!); // nouveau chemin
+            // Réécrit sous le dossier lesson de l'importeur (feature 40).
+            Assert.Contains($"uploads/users/{ModderId}/lesson/", block.ImagesJson!);
             // Le fichier réécrit existe physiquement.
             string newRel = ExtractUrl(block.ImagesJson!).Replace('/', Path.DirectorySeparatorChar);
             string fullPath = Path.Combine(_webRoot, newRel);

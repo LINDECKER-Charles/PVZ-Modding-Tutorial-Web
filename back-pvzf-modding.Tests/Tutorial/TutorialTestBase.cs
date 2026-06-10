@@ -85,6 +85,9 @@ namespace BoilerplateJWT.Tests.Tutorial
             public Task DeleteAsync(string relativePath) => Task.CompletedTask;
 
             public Task DeleteWithDerivativesAsync(string relativePath) => Task.CompletedTask;
+
+            public Task<string?> MoveWithDerivativesAsync(string sourceRelative, string destFolder) =>
+                Task.FromResult<string?>($"{destFolder.TrimEnd('/')}/{System.IO.Path.GetFileName(sourceRelative)}");
         }
 
         /// <summary>

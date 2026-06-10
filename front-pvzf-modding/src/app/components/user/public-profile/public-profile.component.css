@@ -18,21 +18,11 @@
   box-shadow: var(--shadow-sm);
 }
 
-.public-avatar img,
-.public-avatar .avatar-initial {
-  width: 140px;
-  height: 140px;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-family: var(--font-head);
-  font-size: 3rem;
-  font-weight: 600;
-  object-fit: cover;
-  background: var(--surface-sunk);
-  border: 1px solid var(--border);
-  color: var(--ink-strong);
+/* L'avatar (app-avatar) gère son propre rendu : taille via [size], image WebP/srcset
+   et fallback initiale (couleur dérivée du nom) en interne. On ne stylise ici que le
+   placement dans la grille du hero. */
+.public-avatar {
+  display: inline-flex;
 }
 
 .public-name-row {
@@ -277,12 +267,5 @@
     grid-template-columns: 1fr;
     text-align: center;
     justify-items: center;
-  }
-
-  .public-avatar img,
-  .public-avatar .avatar-initial {
-    width: 110px;
-    height: 110px;
-    font-size: 2.25rem;
   }
 }

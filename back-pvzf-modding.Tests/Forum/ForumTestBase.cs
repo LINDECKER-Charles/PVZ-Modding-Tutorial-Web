@@ -208,6 +208,9 @@ namespace BoilerplateJWT.Tests.Forum
                 DeletedWithDerivatives.Add(relativePath);
                 return Task.CompletedTask;
             }
+
+            public Task<string?> MoveWithDerivativesAsync(string sourceRelative, string destFolder) =>
+                Task.FromResult<string?>($"{destFolder.TrimEnd('/')}/{System.IO.Path.GetFileName(sourceRelative)}");
         }
     }
 }

@@ -179,6 +179,67 @@ namespace BoilerplateJWT.Tests.Upload
             Assert.True(File.Exists(Path.Combine(dir, $"{guid}-sibling.webp")));
         }
 
+        [Fact]
+        public async Task MoveWithDerivatives_MovesOriginalRawAndWebpVariants_ReturnsNewPath()
+        {
+            string srcDir = Path.Combine(_root, "uploads", "forum-media");
+            Directory.CreateDirectory(srcDir);
+            string guid = Guid.NewGuid().ToString();
+            File.WriteAllText(Path.Combine(srcDir, $"{guid}.png"), "raw");
+            File.WriteAllText(Path.Combine(srcDir, $"{guid}.webp"), "full");
+            File.WriteAllText(Path.Combine(srcDir, $"{guid}.480.webp"), "v480");
+            File.WriteAllText(Path.Combine(srcDir, $"{guid}-sibling.webp"), "keep"); // préfixe non-dérivé
+
+            string? newRel = await _service.MoveWithDerivativesAsync(
+                $"uploads/forum-media/{guid}.webp", "uploads/users/9/forum");
+
+            Assert.Equal($"uploads/users/9/forum/{guid}.webp", newRel);
+
+            string destDir = Path.Combine(_root, "uploads", "users", "9", "forum");
+            Assert.True(File.Exists(Path.Combine(destDir, $"{guid}.png")));        // brut déplacé
+            Assert.True(File.Exists(Path.Combine(destDir, $"{guid}.webp")));       // pleine taille
+            Assert.True(File.Exists(Path.Combine(destDir, $"{guid}.480.webp")));   // variante
+            // Le frère non-dérivé n'est PAS emporté.
+            Assert.True(File.Exists(Path.Combine(srcDir, $"{guid}-sibling.webp")));
+            Assert.False(File.Exists(Path.Combine(srcDir, $"{guid}.webp")));
+        }
+
+        [Fact]
+        public async Task MoveWithDerivatives_IsIdempotent_WhenAlreadyMoved()
+        {
+            string destDir = Path.Combine(_root, "uploads", "users", "9", "forum");
+            Directory.CreateDirectory(destDir);
+            string guid = Guid.NewGuid().ToString();
+            File.WriteAllText(Path.Combine(destDir, $"{guid}.webp"), "full"); // déjà à destination
+
+            // Source absente : retourne le nouveau chemin sans rien casser.
+            string? newRel = await _service.MoveWithDerivativesAsync(
+                $"uploads/forum-media/{guid}.webp", "uploads/users/9/forum");
+
+            Assert.Equal($"uploads/users/9/forum/{guid}.webp", newRel);
+            Assert.True(File.Exists(Path.Combine(destDir, $"{guid}.webp")));
+        }
+
+        [Fact]
+        public async Task MoveWithDerivatives_MissingEverywhere_ReturnsNull()
+        {
+            string? newRel = await _service.MoveWithDerivativesAsync(
+                "uploads/forum-media/ghost.webp", "uploads/users/9/forum");
+            Assert.Null(newRel);
+        }
+
+        [Fact]
+        public async Task MoveWithDerivatives_RejectsPathTraversal_OutsideUploads()
+        {
+            string outside = Path.Combine(_root, "secret.webp");
+            File.WriteAllText(outside, "keep");
+
+            string? newRel = await _service.MoveWithDerivativesAsync("../secret.webp", "uploads/users/9/forum");
+
+            Assert.Null(newRel);
+            Assert.True(File.Exists(outside)); // préservé
+        }
+
         private sealed class FakeEnv : IWebHostEnvironment
         {
             public FakeEnv(string webRoot)

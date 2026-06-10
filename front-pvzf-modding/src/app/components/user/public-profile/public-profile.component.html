@@ -29,15 +29,13 @@
   } @else {
     @let profileData = profile()!;
     <header class="public-hero">
-      <figure class="public-avatar">
-        @if (pdpUrl()) {
-          <img [src]="pdpUrl()" [alt]="'profile.publicProfile.avatarAlt' | translate:{ name: (profileData.username ?? profileData.slug) }" />
-        } @else {
-          <span class="avatar-initial">
-            {{ (profileData.username || profileData.slug).charAt(0).toUpperCase() }}
-          </span>
-        }
-      </figure>
+      <app-avatar
+        class="public-avatar"
+        [slug]="profileData.slug"
+        [username]="profileData.username"
+        [size]="140"
+        [srcset]="true"
+      ></app-avatar>
 
       <div class="public-hero-copy">
         <p class="eyebrow">{{ 'profile.publicProfile.eyebrow' | translate }}</p>

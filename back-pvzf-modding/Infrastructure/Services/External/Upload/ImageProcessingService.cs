@@ -89,6 +89,10 @@ namespace BoilerplateJWT.Infrastructure.Services.External.Upload
                 string primaryUrl = CombineUrl(directoryRelative, fullName);
                 string srcset = BuildSrcset(directoryRelative, variants, fullName, sourceWidth);
 
+                // Le WebP pleine taille est désormais l'URL primaire servie : l'original brut n'est
+                // plus référencé. On le supprime (best-effort) pour ne pas conserver un fichier inutile.
+                TryDeleteRedundantOriginal(originalFullPath, Path.Combine(outputDir, fullName));
+
                 return new ImageDerivativesResult(primaryUrl, srcset, sourceWidth, sourceHeight);
             }
             catch (Exception ex)
@@ -102,6 +106,54 @@ namespace BoilerplateJWT.Infrastructure.Services.External.Upload
 
         private static ImageDerivativesResult Fallback(string relativeOriginalPath) =>
             new(relativeOriginalPath, string.Empty, 0, 0);
+
+        /// <summary>
+        /// Supprime l'original brut une fois les dérivés générés, dès lors qu'il est devenu redondant.
+        /// Appelée UNIQUEMENT depuis le chemin de succès, après production du WebP pleine taille — en
+        /// cas d'échec/repli, on ne passe jamais ici et l'original est donc conservé (résilience).
+        /// <para>Cas explicitement préservés (on NE supprime PAS) :</para>
+        /// <list type="bullet">
+        /// <item><b>Original déjà WebP</b> : l'upload EST le format cible. Comme <see cref="FullSizeName"/>
+        /// réutilise le même <c>&lt;guid&gt;.webp</c>, l'original et la pleine taille sont le même fichier ;
+        /// le supprimer reviendrait à effacer l'image servie.</item>
+        /// <item><b>GIF</b> : la conversion WebP ci-dessus ne préserve pas l'animation (encodeur
+        /// statique) ; on garde le <c>.gif</c> d'origine pour ne pas casser les GIF animés. Choix de lot
+        /// (cf. PP2-I1) — à revoir si un encodage WebP animé est introduit.</item>
+        /// </list>
+        /// <para>Best-effort : tout échec de suppression est loggé et avalé — il ne doit jamais faire
+        /// échouer l'upload. Idempotent : l'absence de l'original (génération rejouée à l'import) n'est
+        /// pas une erreur.</para>
+        /// </summary>
+        private void TryDeleteRedundantOriginal(string originalFullPath, string fullSizeWebpFullPath)
+        {
+            string extension = Path.GetExtension(originalFullPath);
+
+            // Original déjà au format cible (.webp) : ne pas supprimer la pleine taille servie.
+            if (string.Equals(extension, ".webp", StringComparison.OrdinalIgnoreCase))
+                return;
+
+            // GIF : conserver l'original pour préserver une éventuelle animation (cf. doc ci-dessus).
+            if (string.Equals(extension, ".gif", StringComparison.OrdinalIgnoreCase))
+                return;
+
+            // Garde-fou : ne supprimer l'original que si le WebP pleine taille existe réellement sur
+            // disque (jamais se retrouver sans aucune image). Chemins distincts par construction ici.
+            if (!File.Exists(fullSizeWebpFullPath))
+                return;
+
+            try
+            {
+                // Idempotent : pas d'erreur si l'original a déjà été supprimé (rejouage à l'import).
+                if (File.Exists(originalFullPath))
+                    File.Delete(originalFullPath);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogWarning(ex,
+                    "Échec de suppression de l'original brut après génération des dérivés : {Path}",
+                    originalFullPath);
+            }
+        }
 
         /// <summary>Encode <paramref name="source"/> en WebP vers <paramref name="fullPath"/> si absent
         /// (idempotence). <paramref name="targetWidth"/> non-null déclenche un redimensionnement (ratio

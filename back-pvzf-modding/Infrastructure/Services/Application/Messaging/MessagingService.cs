@@ -42,7 +42,6 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Messaging
         private readonly IHubContext<NotificationHub> _hub;
         private readonly IRateLimiter _rateLimiter;
         private readonly IFileUploadService _fileUpload;
-        private readonly IImageProcessingService _imageProcessing;
         private readonly IWebHostEnvironment _env;
         private readonly IHttpContextAccessor _httpContext;
 
@@ -53,7 +52,6 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Messaging
             IHubContext<NotificationHub> hub,
             IRateLimiter rateLimiter,
             IFileUploadService fileUpload,
-            IImageProcessingService imageProcessing,
             IWebHostEnvironment env,
             IHttpContextAccessor httpContext)
         {
@@ -63,7 +61,6 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Messaging
             _hub = hub;
             _rateLimiter = rateLimiter;
             _fileUpload = fileUpload;
-            _imageProcessing = imageProcessing;
             _env = env;
             _httpContext = httpContext;
         }
@@ -172,9 +169,10 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Messaging
                     "Tu envoies des messages trop vite, ralentis un instant.",
                     ServiceErrorKind.RateLimited);
 
-            // Upload sécurisé (extension + magic-number + MIME) dans un dossier dédié à la
-            // conversation, HORS arborescence statique : l'accès reste gaté par l'endpoint média.
-            string targetFolder = $"{MediaRootFolder}/{conversation.Id}";
+            // Upload sécurisé (extension + magic-number + MIME) dans le dossier de l'expéditeur,
+            // sous-bucketé par conversation (uploads/users/{senderId}/messages/{convId}, feature 40),
+            // HORS arborescence statique : l'accès reste gaté par l'endpoint média.
+            string targetFolder = UserUploadPaths.ForMessages(actorId, conversation.Id);
             string originalPath;
             try
             {
@@ -187,10 +185,10 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Messaging
                 return ServiceResult<MessageDto>.Fail(ex.Message);
             }
 
-            // Optimisation WebP + variantes (résilient : repli sur l'original si échec).
-            ImageDerivativesResult derivatives =
-                await _imageProcessing.GenerateDerivativesAsync(originalPath);
-
+            // Pas de dérivés WebP/srcset ici : une image de message privé est servie via un endpoint
+            // gaté à un seul destinataire (jamais publique ni indexée SEO), affichée dans une bulle de
+            // conversation. Le coût ImageSharp + les variantes responsive seraient sans bénéfice — on
+            // sert l'original tel quel.
             DateTime now = DateTime.UtcNow;
             Message message = new()
             {
@@ -198,8 +196,8 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Messaging
                 SenderId = actorId,
                 Type = MessageType.Image,
                 Body = string.Empty,
-                ImageUrl = derivatives.PrimaryUrl,
-                Srcset = string.IsNullOrEmpty(derivatives.Srcset) ? null : derivatives.Srcset,
+                ImageUrl = originalPath,
+                Srcset = null,
                 CreatedAt = now
             };
 
@@ -384,23 +382,15 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Messaging
             type == MessageType.Image ? "image" : "text";
 
         /// <summary>
-        /// Transforme un chemin de stockage relatif (<c>uploads/messages/{convId}/{file}.webp</c>) en URL
-        /// ABSOLUE de l'endpoint média gaté (<c>{scheme}://{host}/api/messages/media/{convId}/{file}.webp</c>).
-        /// Retourne null si l'entrée est vide ou hors du dossier médias (jamais une URL statique exploitable).
+        /// Transforme un chemin de stockage relatif en URL ABSOLUE de l'endpoint média gaté.
+        /// Délègue le mapping des deux schémas (par utilisateur / hérité) à
+        /// <see cref="MessageMediaPath"/>. Retourne null si l'entrée est vide ou hors d'un dossier
+        /// de médias de message (jamais une URL statique exploitable).
         /// </summary>
         private string? MediaUrl(string? relativePath)
         {
-            if (string.IsNullOrWhiteSpace(relativePath))
-                return null;
-
-            string normalized = relativePath.Replace('\\', '/').TrimStart('/');
-            string prefix = MediaRootFolder + "/"; // "uploads/messages/"
-            if (!normalized.StartsWith(prefix, StringComparison.OrdinalIgnoreCase))
-                return null;
-
-            // Reste = "{conversationId}/{fileName}".
-            string rest = normalized.Substring(prefix.Length);
-            return $"{BaseUrl()}/api/messages/media/{rest}";
+            string? gatedPath = MessageMediaPath.ToGatedUrlPath(relativePath);
+            return gatedPath == null ? null : $"{BaseUrl()}/{gatedPath}";
         }
 
         /// <summary>
@@ -436,6 +426,26 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Messaging
             return $"{req.Scheme}://{req.Host}{req.PathBase}";
         }
 
+        public async Task<MessageMediaFile?> ResolveMediaAsync(
+            int actorId, int ownerId, int conversationId, string fileName)
+        {
+            if (conversationId <= 0 || ownerId <= 0 || string.IsNullOrWhiteSpace(fileName))
+                return null;
+
+            // Confidentialité : l'acteur ET le propriétaire du fichier (dans le dossier duquel il
+            // réside) doivent être membres de la conversation. Le propriétaire est un participant
+            // par construction ; on le revérifie pour ne jamais servir un dossier arbitraire.
+            if (!await IsMemberAsync(conversationId, actorId)
+                || !await IsMemberAsync(conversationId, ownerId))
+                return null;
+
+            string mediaDir = Path.GetFullPath(Path.Combine(
+                _env.WebRootPath,
+                UserUploadPaths.ForMessages(ownerId, conversationId).Replace('/', Path.DirectorySeparatorChar)));
+
+            return ResolveFile(mediaDir, fileName);
+        }
+
         public async Task<MessageMediaFile?> ResolveMediaAsync(int actorId, int conversationId, string fileName)
         {
             if (conversationId <= 0 || string.IsNullOrWhiteSpace(fileName))
@@ -445,16 +455,27 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Messaging
             if (!await IsMemberAsync(conversationId, actorId))
                 return null;
 
+            // Schéma hérité (pré-migration feature 40) : uploads/messages/{convId}/{file}.
+            string mediaDir = Path.GetFullPath(Path.Combine(
+                _env.WebRootPath, MediaRootFolder, conversationId.ToString()));
+
+            return ResolveFile(mediaDir, fileName);
+        }
+
+        /// <summary>
+        /// Résout un fichier média dans <paramref name="mediaDir"/> (chemin absolu) : refuse tout
+        /// nom de fichier composé (anti path-traversal), vérifie que le chemin reste sous le dossier
+        /// et l'existence du fichier, puis déduit le content-type. Retourne null sinon.
+        /// </summary>
+        private static MessageMediaFile? ResolveFile(string mediaDir, string fileName)
+        {
             // Anti path-traversal : on n'accepte qu'un nom de fichier simple (pas de séparateur).
             string safeName = Path.GetFileName(fileName);
             if (string.IsNullOrEmpty(safeName) || safeName != fileName)
                 return null;
 
-            string mediaDir = Path.GetFullPath(Path.Combine(
-                _env.WebRootPath, MediaRootFolder, conversationId.ToString()));
             string fullPath = Path.GetFullPath(Path.Combine(mediaDir, safeName));
 
-            // Le chemin résolu DOIT rester sous le dossier de la conversation.
             string dirWithSep = mediaDir.EndsWith(Path.DirectorySeparatorChar)
                 ? mediaDir
                 : mediaDir + Path.DirectorySeparatorChar;

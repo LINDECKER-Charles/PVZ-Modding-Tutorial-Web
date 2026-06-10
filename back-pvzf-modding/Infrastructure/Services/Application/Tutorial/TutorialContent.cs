@@ -31,11 +31,19 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Tutorial
         public const int CompareLabelMaxLength = 120;
 
         /// <summary>
-        /// Préfixe (chemin relatif au site) des médias servis par l'upload de tutoriel.
-        /// Une URL de média est acceptée si elle commence par ce préfixe (média auto-hébergé)
-        /// ou si c'est une URL https dont l'hôte est dans <see cref="AllowedMediaHosts"/>.
+        /// Préfixe (chemin relatif au site) HÉRITÉ des médias de tutoriel (pré-migration feature 40).
+        /// Toujours accepté en lecture/validation pour les contenus non encore migrés.
         /// </summary>
         public const string MediaUploadPathPrefix = "uploads/lesson-media/";
+
+        /// <summary>
+        /// Médias de tutoriel rangés par utilisateur (feature 40) : <c>uploads/users/{id}/lesson/…</c>.
+        /// Une URL de média auto-hébergée est acceptée si elle correspond à ce schéma (ou au préfixe
+        /// hérité <see cref="MediaUploadPathPrefix"/>).
+        /// </summary>
+        private static readonly System.Text.RegularExpressions.Regex UserScopedLessonMedia =
+            new(@"^/?uploads/users/\d+/lesson/",
+                System.Text.RegularExpressions.RegexOptions.Compiled);
 
         /// <summary>
         /// Hôtes externes autorisés pour les URLs d'images (https obligatoire). Comparaison
@@ -64,7 +72,8 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Tutorial
             string trimmed = url.Trim();
 
             if (trimmed.StartsWith(MediaUploadPathPrefix, StringComparison.Ordinal) ||
-                trimmed.StartsWith("/" + MediaUploadPathPrefix, StringComparison.Ordinal))
+                trimmed.StartsWith("/" + MediaUploadPathPrefix, StringComparison.Ordinal) ||
+                UserScopedLessonMedia.IsMatch(trimmed))
                 return true;
 
             if (!Uri.TryCreate(trimmed, UriKind.Absolute, out Uri? uri))

@@ -7,7 +7,6 @@ import { TopicListItem, UserPreview } from '../../../models/forum/forum.model';
 import { LocLinkPipe } from '../../../pipes/loc-link.pipe';
 import { RoleBadgeComponent } from '../../shared/role-badge/role-badge.component';
 import { IconComponent } from '../../shared/icon/icon.component';
-import { AvatarComponent } from '../../shared/avatar/avatar.component';
 import { AuthorLinkComponent } from '../../shared/author-link/author-link';
 
 /**
@@ -35,7 +34,6 @@ import { AuthorLinkComponent } from '../../shared/author-link/author-link';
     LocLinkPipe,
     RoleBadgeComponent,
     IconComponent,
-    AvatarComponent,
     AuthorLinkComponent,
   ],
   templateUrl: './topic-card.html',

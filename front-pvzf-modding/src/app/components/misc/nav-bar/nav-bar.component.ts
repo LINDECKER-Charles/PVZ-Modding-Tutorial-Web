@@ -142,7 +142,10 @@ export class NavBarComponent {
 
   /**
    * Navigate to the discovery page with the typed query.
-   * Called on submit (Enter) from the desktop and drawer search fields.
+   *
+   * PP2-U1: the search fields were removed from the nav markup (desktop +
+   * drawer). This handler and the /search route are intentionally kept so the
+   * bar can be re-enabled later without rewiring the logic. Currently unused.
    */
   public submitSearch(event: Event, input: HTMLInputElement): void {
     event.preventDefault();

@@ -6,10 +6,14 @@ namespace BoilerplateJWT.Tests.Upload
     public class UploadReferenceScannerTests
     {
         [Theory]
+        // Schéma hérité (par type).
         [InlineData("![alt](uploads/forum-media/abc.png)", "uploads/forum-media/abc.png")]
         [InlineData("<img src=\"uploads/lesson-media/def.jpeg\" />", "uploads/lesson-media/def.jpeg")]
         [InlineData("voir https://cdn.example.com/uploads/forum-media/x.webp ici", "uploads/forum-media/x.webp")]
         [InlineData("{\"url\":\"uploads/lesson-media/g.gif\",\"alt\":\"x\"}", "uploads/lesson-media/g.gif")]
+        // Schéma par utilisateur (feature 40).
+        [InlineData("![a](uploads/users/42/forum/abc.png)", "uploads/users/42/forum/abc.png")]
+        [InlineData("<img src=\"uploads/users/7/lesson/def.jpeg\" />", "uploads/users/7/lesson/def.jpeg")]
         public void Scan_ExtractsManagedUploadPaths(string source, string expected)
         {
             var result = UploadReferenceScanner.Scan(source);
@@ -17,10 +21,12 @@ namespace BoilerplateJWT.Tests.Upload
         }
 
         [Theory]
-        [InlineData("uploads/profile-pictures/avatar.png")] // autre cycle de vie : ignoré
-        [InlineData("https://external.site/photo.png")]      // domaine externe : ignoré
-        [InlineData("uploads/forum-media/file.exe")]          // extension non-image : ignorée
-        [InlineData("uploads/forum-media/")]                  // pas de nom de fichier
+        [InlineData("uploads/profile-pictures/avatar.png")]      // autre cycle de vie : ignoré
+        [InlineData("uploads/users/3/avatar/3_pdp.webp")]        // avatar par utilisateur : ignoré
+        [InlineData("uploads/users/3/messages/8/x.png")]         // message gaté : ignoré (hors texte)
+        [InlineData("https://external.site/photo.png")]          // domaine externe : ignoré
+        [InlineData("uploads/forum-media/file.exe")]              // extension non-image : ignorée
+        [InlineData("uploads/forum-media/")]                      // pas de nom de fichier
         public void Scan_IgnoresUnmanagedOrInvalidPaths(string source)
         {
             Assert.Empty(UploadReferenceScanner.Scan(source));

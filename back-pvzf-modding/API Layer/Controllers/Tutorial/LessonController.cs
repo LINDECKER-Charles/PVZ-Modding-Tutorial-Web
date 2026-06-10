@@ -83,7 +83,7 @@ namespace BoilerplateJWT.API_Layer.Controllers.Tutorial
         [RateLimit(30, 1)]
         public async Task<IActionResult> UploadMedia([FromForm] IFormFile file)
         {
-            TutorialMediaUploadResult result = await _mediaUploadService.UploadAsync(file);
+            TutorialMediaUploadResult result = await _mediaUploadService.UploadAsync(file, User.GetUserId());
             return Ok(new MediaUploadResponse(result.Url, result.Srcset, result.Width, result.Height));
         }
 
@@ -93,16 +93,6 @@ namespace BoilerplateJWT.API_Layer.Controllers.Tutorial
         public async Task<IActionResult> LinkTranslation(int id, [FromBody] LinkTranslationRequest req)
         {
             var result = await _lessonService.LinkTranslation(User.GetUserId(), Roles.RoleOf(User), id, req);
-            return result.Success ? Ok(result) : BadRequest(result);
-        }
-
-        // PP-T3 : duplique un mini-cours dans une langue cible (brouillon, blocs copiés, même groupe).
-        [HttpPost("lessons/{id}/translations")]
-        [Authorize(Roles = Roles.ModdeurPolicy)]
-        [RateLimit(20, 1)]
-        public async Task<IActionResult> Translate(int id, [FromBody] CreateLessonTranslationRequest req)
-        {
-            var result = await _lessonService.Translate(User.GetUserId(), Roles.RoleOf(User), id, req.TargetLanguage);
             return result.Success ? Ok(result) : BadRequest(result);
         }
 

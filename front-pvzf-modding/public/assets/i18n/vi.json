@@ -970,7 +970,32 @@
         "nextPage": "Trang sau",
         "paginationAriaLabel": "Phân trang hình ảnh"
       },
-      "totalCaption": "Total uploads and resources served by the server."
+      "totalCaption": "Total uploads and resources served by the server.",
+      "explorer": {
+        "title": "Trình duyệt tệp",
+        "breadcrumbRoot": "wwwroot",
+        "colName": "Tên",
+        "colType": "Loại",
+        "colSize": "Kích thước",
+        "colModified": "Sửa đổi",
+        "colActions": "Thao tác",
+        "view": "Xem",
+        "download": "Tải xuống",
+        "folder": "Thư mục",
+        "file": "Tệp",
+        "loading": "Đang tải thư mục…",
+        "loadError": "Không thể tải thư mục này.",
+        "empty": "Thư mục này trống.",
+        "navUp": "Lên một cấp",
+        "previewTitle": "Xem trước",
+        "previewUnavailable": "Không thể xem trước tệp này.",
+        "sortName": "Sắp xếp theo tên",
+        "sortSize": "Sắp xếp theo kích thước",
+        "sortDate": "Sắp xếp theo ngày",
+        "accessDenied": "Truy cập bị từ chối: đường dẫn nằm ngoài wwwroot.",
+        "tabStats": "Thống kê",
+        "tabExplorer": "Trình duyệt"
+      }
     },
     "reports": {
       "eyebrow": "Kiểm duyệt",
@@ -1612,7 +1637,26 @@
       "created": "Module đã được tạo.",
       "deleted": "Module đã bị xóa.",
       "errorGeneric": "Đã xảy ra lỗi.",
-      "errorDelete": "Xóa thất bại."
+      "errorDelete": "Xóa thất bại.",
+      "isTranslationLabel": "Mô-đun này là bản dịch của một mô-đun hiện có",
+      "isTranslationHint": "Toàn bộ nội dung sẽ được sao chép từ mô-đun nguồn, sau đó dịch tại chỗ.",
+      "chooseSource": "Chọn mô-đun nguồn",
+      "changeSource": "Thay đổi",
+      "sourceSelected": "Mô-đun nguồn",
+      "sourceRequired": "Hãy chọn một mô-đun nguồn để dịch.",
+      "sourceCopyHint": "Một bản nháp sẽ được tạo bằng {{language}}, sẵn sàng để dịch."
+    },
+    "translationModal": {
+      "title": "Chọn mô-đun để dịch",
+      "lead": "Chọn mô-đun nguồn. Nội dung của nó sẽ được sao chép sang phiên bản mới bằng {{language}}.",
+      "searchLabel": "Tìm một mô-đun",
+      "searchPlaceholder": "Tìm theo tiêu đề…",
+      "searching": "Đang tìm…",
+      "noResults": "Không tìm thấy mô-đun nào.",
+      "error": "Tìm kiếm thất bại. Hãy thử lại.",
+      "select": "Chọn",
+      "cancel": "Hủy",
+      "errorNoSource": "Hãy chọn một mô-đun nguồn trước."
     },
     "callout": {
       "family": {

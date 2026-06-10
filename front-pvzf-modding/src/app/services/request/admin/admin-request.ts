@@ -15,7 +15,11 @@ import {
   AdminUserMediaPage,
   AdminUserMessagePage,
 } from '../../../models/admin/admin-moderation.model';
-import { StorageImageItem, StorageStats } from '../../../models/admin/storage-stats.model';
+import {
+  StorageBrowseResponse,
+  StorageImageItem,
+  StorageStats,
+} from '../../../models/admin/storage-stats.model';
 import {
   AdminDistributions,
   AdminOverviewStats,
@@ -214,6 +218,54 @@ export class AdminRequest extends AbstractRequestService {
       page,
       pageSize,
     });
+  }
+
+  // --- Feature 38 : explorateur de fichiers wwwroot ---
+
+  /**
+   * Parcourt un répertoire de `wwwroot` (`path` vide = racine), trié et paginé.
+   * `path` accepte le `relativePath` d'une entrée tel quel (séparateur '/').
+   */
+  public getStorageBrowse(
+    path: string,
+    sortBy: string = 'name',
+    desc: boolean = false,
+    page: number = 1,
+    pageSize: number = 50,
+  ): Observable<StorageBrowseResponse> {
+    return this.httpGet<StorageBrowseResponse>(API.admin.storageBrowse, {
+      path: path || '',
+      sortBy,
+      desc,
+      page,
+      pageSize,
+    });
+  }
+
+  /**
+   * Flux d'un fichier de `wwwroot` en `Blob` (streaming). `inline=true` demande un
+   * aperçu (image / texte ≤ 512 KiB) ; sinon téléchargement. SSR : flux vide hors browser.
+   */
+  public getStorageFile(path: string, inline: boolean = false): Observable<Blob> {
+    if (!isPlatformBrowser(this.platformId)) {
+      return of(new Blob());
+    }
+    const params = new HttpParams().set('path', path).set('inline', inline);
+    const url = `${this.baseUrl}${API.admin.storageFile}?${params.toString()}`;
+    return this.http.get(url, { responseType: 'blob', withCredentials: true });
+  }
+
+  /**
+   * Télécharge un fichier de `wwwroot` (browser only) et déclenche la sauvegarde
+   * via `<a download>`. Libère l'objectURL après le clic.
+   */
+  public downloadStorageFile(path: string, filename: string): Observable<void> {
+    if (!isPlatformBrowser(this.platformId)) {
+      return of(void 0);
+    }
+    return this.getStorageFile(path, false).pipe(
+      map((blob) => this.triggerDownload(blob, filename)),
+    );
   }
 
   // --- Feature 17 : téléchargement des logs ---

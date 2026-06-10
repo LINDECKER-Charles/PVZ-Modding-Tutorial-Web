@@ -1,0 +1,79 @@
+@if (isOpen()) {
+  <div class="tsm-backdrop" (click)="onBackdrop($event)" (keydown)="onKeydown($event)">
+    <div
+      #dialog
+      class="tsm-dialog"
+      role="dialog"
+      aria-modal="true"
+      [attr.aria-label]="'tutorial.translationModal.title' | translate"
+      tabindex="-1"
+    >
+      <header class="tsm-header">
+        <h2 class="tsm-title">{{ 'tutorial.translationModal.title' | translate }}</h2>
+        <button
+          type="button"
+          class="tsm-close"
+          (click)="onCancel()"
+          [attr.aria-label]="'common.close' | translate"
+        >✕</button>
+      </header>
+
+      <div class="tsm-body">
+        <p class="tsm-lead">
+          {{ 'tutorial.translationModal.lead' | translate:{ language: targetLanguageName() } }}
+        </p>
+
+        <div class="tsm-field">
+          <label class="tsm-label" for="tsm-search">
+            {{ 'tutorial.translationModal.searchLabel' | translate }}
+          </label>
+          <input
+            #search
+            id="tsm-search"
+            class="input-wood"
+            type="text"
+            autocomplete="off"
+            [value]="term()"
+            [placeholder]="'tutorial.translationModal.searchPlaceholder' | translate"
+            (input)="onTermInput($event)"
+          />
+        </div>
+
+        @if (loading()) {
+          <p class="tsm-state" aria-live="polite">
+            {{ 'tutorial.translationModal.searching' | translate }}
+          </p>
+        } @else if (errored()) {
+          <p class="tsm-state tsm-error" role="alert">
+            {{ 'tutorial.translationModal.error' | translate }}
+          </p>
+        } @else if (results().length) {
+          <ul class="tsm-candidates" role="listbox"
+              [attr.aria-label]="'tutorial.translationModal.title' | translate">
+            @for (c of results(); track c.id) {
+              <li class="tsm-candidate" role="option" [attr.aria-selected]="false">
+                <span class="tsm-candidate-info">
+                  <span class="tsm-flag" lang="{{ c.language }}">{{ nativeName(c.language) }}</span>
+                  <span class="tsm-candidate-title">{{ c.title }}</span>
+                </span>
+                <button class="btn-leaf btn-sm" type="button" (click)="onSelect(c)">
+                  {{ 'tutorial.translationModal.select' | translate }}
+                </button>
+              </li>
+            }
+          </ul>
+        } @else if (showEmpty()) {
+          <p class="tsm-state" aria-live="polite">
+            {{ 'tutorial.translationModal.noResults' | translate }}
+          </p>
+        }
+      </div>
+
+      <footer class="tsm-footer">
+        <button type="button" class="btn-ghost" (click)="onCancel()">
+          {{ 'tutorial.translationModal.cancel' | translate }}
+        </button>
+      </footer>
+    </div>
+  </div>
+}

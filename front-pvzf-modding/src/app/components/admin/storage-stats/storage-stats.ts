@@ -19,7 +19,11 @@ import { RevealDirective } from '../../../directives/reveal.directive';
 import { AdminPanel } from '../admin-dashboard/components/admin-panel/admin-panel';
 import { Donut } from '../charts/donut/donut';
 import { PaginationComponent } from '../../shared/pagination/pagination';
+import { AdminStorageExplorer } from './storage-explorer/storage-explorer';
 import { ChartTone, DonutSlice } from '../charts/chart.types';
+
+/** Onglets de la page Stockage : statistiques agrégées vs explorateur de fichiers. */
+type StorageTab = 'stats' | 'explorer';
 
 /** Palette logique cyclique pour les parts du donut « par type de fichier ». */
 const EXT_TONES: readonly ChartTone[] = ['accent', 'success', 'info', 'warning', 'danger', 'neutral'];
@@ -27,12 +31,23 @@ const EXT_TONES: readonly ChartTone[] = ['accent', 'success', 'info', 'warning',
 @Component({
   selector: 'app-admin-storage-stats',
   standalone: true,
-  imports: [CommonModule, TranslateModule, RevealDirective, AdminPanel, Donut, PaginationComponent],
+  imports: [
+    CommonModule,
+    TranslateModule,
+    RevealDirective,
+    AdminPanel,
+    Donut,
+    PaginationComponent,
+    AdminStorageExplorer,
+  ],
   templateUrl: './storage-stats.html',
   styleUrl: './storage-stats.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AdminStorageStats implements OnInit {
+  /** Onglet courant : statistiques (défaut) ou explorateur de fichiers (feature 38). */
+  public readonly tab = signal<StorageTab>('stats');
+
   public readonly stats = signal<StorageStats | null>(null);
   public readonly loading = signal(true);
   public readonly recalculating = signal(false);
@@ -81,6 +96,10 @@ export class AdminStorageStats implements OnInit {
   public ngOnInit(): void {
     if (!isPlatformBrowser(this.platformId)) return;
     this.fetch();
+  }
+
+  public setTab(tab: StorageTab): void {
+    this.tab.set(tab);
   }
 
   public recalculate(): void {

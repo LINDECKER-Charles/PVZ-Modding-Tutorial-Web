@@ -5,7 +5,6 @@ import { API } from '../api-endpoints';
 import { ServiceResult } from '../../../models/user/friend.model';
 import {
   ContentTranslation,
-  CreatedTranslation,
   CreateModuleRequest,
   ModuleDetail,
   ModuleListItem,
@@ -61,26 +60,19 @@ export class ModuleService extends AbstractRequestService {
     return this.httpDelete<ServiceResult>(API.tutorialModules.byId(id));
   }
 
-  /** Rattache ce module au groupe de traductions du module cible (MODDER+/auteur). */
-  public linkTranslation(moduleId: number, targetSlug: string): Observable<ServiceResult> {
-    return this.httpPost<ServiceResult>(
-      API.tutorialModules.linkTranslation(moduleId),
-      { targetSlug },
-    );
-  }
-
   /**
-   * Amorce un brouillon de traduction du module dans `language` (titre/résumé copiés
-   * du source, même TranslationGroupId, leçons non clonées). MODDER+/auteur.
-   * Le `data` renvoyé contient le slug du brouillon créé (cible de navigation).
+   * Crée une traduction du module source par copie liée : clone complet (leçons,
+   * blocs, médias) en Brouillon dans `targetLanguage`, rattaché au même
+   * TranslationGroupId. Statut Draft forcé côté serveur. MODDER+/auteur.
+   * Le `data` renvoyé est le slug du nouveau module (cible de redirection vers l'édition).
    */
-  public createTranslation(
-    moduleId: number,
-    language: string,
-  ): Observable<ServiceResultData<CreatedTranslation>> {
-    return this.httpPost<ServiceResultData<CreatedTranslation>>(
-      API.tutorialModules.createTranslation(moduleId),
-      { language },
+  public translateModule(
+    sourceModuleId: number,
+    targetLanguage: string,
+  ): Observable<ServiceResultData<string>> {
+    return this.httpPost<ServiceResultData<string>>(
+      API.tutorialModules.translate(sourceModuleId),
+      { targetLanguage },
     );
   }
 

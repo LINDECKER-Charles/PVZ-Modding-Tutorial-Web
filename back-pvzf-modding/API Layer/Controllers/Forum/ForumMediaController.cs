@@ -37,7 +37,7 @@ namespace BoilerplateJWT.API_Layer.Controllers.Forum
             if (Roles.RoleOf(User) == Roles.Banned)
                 return Forbid();
 
-            ForumMediaUploadResult result = await _mediaUploadService.UploadAsync(file);
+            ForumMediaUploadResult result = await _mediaUploadService.UploadAsync(file, User.GetUserId());
             return Ok(new ForumMediaUploadResponse(result.Url, alt, result.Srcset, result.Width, result.Height));
         }
     }

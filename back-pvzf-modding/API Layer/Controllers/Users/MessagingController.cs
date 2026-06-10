@@ -112,13 +112,31 @@ namespace BoilerplateJWT.API_Layer.Controllers.Users
         }
 
         /// <summary>
-        /// Sert un média de conversation (original ou variante WebP) UNIQUEMENT à un membre de la
-        /// conversation. Le fichier réside hors arborescence statique : c'est le seul point d'accès,
-        /// non énumérable (GUID) et gaté par appartenance. 404 si non-membre, fichier absent ou nom invalide.
+        /// Sert une photo de message (schéma par utilisateur, feature 40) rangée sous le dossier de
+        /// son expéditeur (<c>uploads/users/{ownerId}/messages/{conversationId}</c>), UNIQUEMENT à un
+        /// membre de la conversation. Hors arborescence statique : seul point d'accès, non énumérable
+        /// (GUID) et gaté par appartenance. 404 si non-membre, fichier absent ou nom invalide.
+        /// </summary>
+        [HttpGet("media/{ownerId:int}/{conversationId:int}/{fileName}")]
+        [RateLimit(240, 1)]
+        public async Task<IActionResult> GetMedia(int ownerId, int conversationId, string fileName)
+        {
+            int actorId = User.GetUserId();
+            MessageMediaFile? media = await _messaging.ResolveMediaAsync(actorId, ownerId, conversationId, fileName);
+            if (media == null)
+                return NotFound();
+
+            return PhysicalFile(media.PhysicalPath, media.ContentType);
+        }
+
+        /// <summary>
+        /// Endpoint média HÉRITÉ (pré-migration feature 40) : sert une photo sous
+        /// <c>uploads/messages/{conversationId}</c>. Conservé pour les médias non encore migrés
+        /// pendant la bascule. Mêmes garde-fous d'appartenance/anti-traversal.
         /// </summary>
         [HttpGet("media/{conversationId:int}/{fileName}")]
         [RateLimit(240, 1)]
-        public async Task<IActionResult> GetMedia(int conversationId, string fileName)
+        public async Task<IActionResult> GetMediaLegacy(int conversationId, string fileName)
         {
             int actorId = User.GetUserId();
             MessageMediaFile? media = await _messaging.ResolveMediaAsync(actorId, conversationId, fileName);

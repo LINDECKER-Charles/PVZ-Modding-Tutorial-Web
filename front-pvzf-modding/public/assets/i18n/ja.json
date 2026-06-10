@@ -970,7 +970,32 @@
         "nextPage": "次のページ",
         "paginationAriaLabel": "画像のページネーション"
       },
-      "totalCaption": "Total uploads and resources served by the server."
+      "totalCaption": "Total uploads and resources served by the server.",
+      "explorer": {
+        "title": "ファイルエクスプローラー",
+        "breadcrumbRoot": "wwwroot",
+        "colName": "名前",
+        "colType": "種類",
+        "colSize": "サイズ",
+        "colModified": "更新日時",
+        "colActions": "操作",
+        "view": "表示",
+        "download": "ダウンロード",
+        "folder": "フォルダー",
+        "file": "ファイル",
+        "loading": "フォルダーを読み込み中…",
+        "loadError": "このフォルダーを読み込めませんでした。",
+        "empty": "このフォルダーは空です。",
+        "navUp": "一つ上の階層へ",
+        "previewTitle": "プレビュー",
+        "previewUnavailable": "このファイルはプレビューできません。",
+        "sortName": "名前で並べ替え",
+        "sortSize": "サイズで並べ替え",
+        "sortDate": "日付で並べ替え",
+        "accessDenied": "アクセスが拒否されました：このパスは wwwroot の外にあります。",
+        "tabStats": "統計",
+        "tabExplorer": "エクスプローラー"
+      }
     },
     "reports": {
       "eyebrow": "モデレーション",
@@ -1612,7 +1637,26 @@
       "created": "モジュールを作成しました。",
       "deleted": "モジュールを削除しました。",
       "errorGeneric": "エラーが発生しました。",
-      "errorDelete": "削除に失敗しました。"
+      "errorDelete": "削除に失敗しました。",
+      "isTranslationLabel": "このモジュールは既存モジュールの翻訳版です",
+      "isTranslationHint": "すべての内容が元のモジュールからコピーされ、その場で翻訳されます。",
+      "chooseSource": "元のモジュールを選択",
+      "changeSource": "変更",
+      "sourceSelected": "元のモジュール",
+      "sourceRequired": "翻訳する元のモジュールを選択してください。",
+      "sourceCopyHint": "{{language}} の下書きコピーが作成され、すぐに翻訳できます。"
+    },
+    "translationModal": {
+      "title": "翻訳するモジュールを選択",
+      "lead": "元のモジュールを選択してください。その内容が {{language}} の新しいバージョンにコピーされます。",
+      "searchLabel": "モジュールを検索",
+      "searchPlaceholder": "タイトルで検索…",
+      "searching": "検索中…",
+      "noResults": "モジュールが見つかりません。",
+      "error": "検索に失敗しました。もう一度お試しください。",
+      "select": "選択",
+      "cancel": "キャンセル",
+      "errorNoSource": "先に元のモジュールを選択してください。"
     },
     "callout": {
       "family": {

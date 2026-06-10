@@ -978,7 +978,32 @@
         "nextPage": "Next page",
         "paginationAriaLabel": "Image pagination"
       },
-      "totalCaption": "Total uploads and resources served by the server."
+      "totalCaption": "Total uploads and resources served by the server.",
+      "explorer": {
+        "title": "File explorer",
+        "breadcrumbRoot": "wwwroot",
+        "colName": "Name",
+        "colType": "Type",
+        "colSize": "Size",
+        "colModified": "Modified",
+        "colActions": "Actions",
+        "view": "View",
+        "download": "Download",
+        "folder": "Folder",
+        "file": "File",
+        "loading": "Loading folder…",
+        "loadError": "Unable to load this folder.",
+        "empty": "This folder is empty.",
+        "navUp": "Up one level",
+        "previewTitle": "Preview",
+        "previewUnavailable": "Preview is not available for this file.",
+        "sortName": "Sort by name",
+        "sortSize": "Sort by size",
+        "sortDate": "Sort by date",
+        "accessDenied": "Access denied: this path is outside wwwroot.",
+        "tabStats": "Statistics",
+        "tabExplorer": "Explorer"
+      }
     },
     "reports": {
       "eyebrow": "Moderation",
@@ -1620,7 +1645,26 @@
       "created": "Module created.",
       "deleted": "Module deleted.",
       "errorGeneric": "An error occurred.",
-      "errorDelete": "Deletion failed."
+      "errorDelete": "Deletion failed.",
+      "isTranslationLabel": "This module is the translation of an existing module",
+      "isTranslationHint": "All content will be copied from the source module, then translated in place.",
+      "chooseSource": "Choose source module",
+      "changeSource": "Change",
+      "sourceSelected": "Source module",
+      "sourceRequired": "Pick a source module to translate.",
+      "sourceCopyHint": "A draft copy will be created in {{language}}, ready to translate."
+    },
+    "translationModal": {
+      "title": "Choose a module to translate",
+      "lead": "Select the source module. Its content will be copied into a new version in {{language}}.",
+      "searchLabel": "Search for a module",
+      "searchPlaceholder": "Search by title…",
+      "searching": "Searching…",
+      "noResults": "No module found.",
+      "error": "Search failed. Try again.",
+      "select": "Select",
+      "cancel": "Cancel",
+      "errorNoSource": "Choose a source module first."
     },
     "callout": {
       "family": {

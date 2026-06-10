@@ -69,24 +69,12 @@ namespace BoilerplateJWT.API_Layer.Dtos.Tutorial
     public record LinkTranslationRequest(string TargetSlug);
 
     /// <summary>
-    /// Demande de duplication d'un mini-cours dans <c>TargetLanguage</c> (PP-T3) : crée une copie
-    /// brouillon (blocs inclus) dans la langue cible, rattachée au même groupe de traduction.
+    /// Feature 37 : demande de traduction d'un module par copie liée. <c>TargetLanguage</c> = code
+    /// BCP-47 supporté (SupportedLanguages). Le contenu profond de la source (leçons +
+    /// blocs + médias) est cloné dans un nouveau module brouillon. Pas de slug saisi (régénéré côté
+    /// serveur). La réponse <c>ServiceResult&lt;string&gt;.Data</c> porte le slug du module créé.
     /// </summary>
-    public record CreateLessonTranslationRequest(string TargetLanguage);
-
-    /// <summary>Mini-cours traduit fraîchement dupliqué (brouillon), de quoi ouvrir son édition.</summary>
-    public record CreatedLessonTranslation(int Id, string Slug, string Language);
-
-    /// <summary>
-    /// Demande de création d'une version traduite (clone d'amorçage) dans <c>Language</c>
-    /// (code BCP-47 ∈ SupportedLanguages). Le contenu profond n'est pas dupliqué (cf. feature 14).
-    /// </summary>
-    public record CreateTranslationRequest(string Language);
-
-    /// <summary>
-    /// Version traduite fraîchement créée (brouillon), de quoi ouvrir l'édition côté front.
-    /// </summary>
-    public record CreatedTranslation(int Id, string Slug, string Language);
+    public record TranslateModuleRequest(string TargetLanguage);
 
     /// <summary>
     /// Réponse de l'upload de média de tutoriel (POST /api/tutorial/media). <c>Url</c> reste le champ

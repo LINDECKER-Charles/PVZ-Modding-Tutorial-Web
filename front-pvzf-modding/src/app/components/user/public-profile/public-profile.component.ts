@@ -12,6 +12,7 @@ import { TopicListItem } from '../../../models/forum/forum.model';
 import { ModuleListItem } from '../../../models/tutorial/tutorial.model';
 import { Roles } from '../../../models/user/roles';
 import { RevealDirective } from '../../../directives/reveal.directive';
+import { AvatarComponent } from '../../shared/avatar/avatar.component';
 import { SupporterBadgeComponent } from '../../shared/supporter-badge/supporter-badge.component';
 import { RoleBadgeComponent } from '../../shared/role-badge/role-badge.component';
 import { EmptyStateComponent } from '../../shared/empty-state/empty-state';
@@ -27,6 +28,7 @@ type SectionState = 'loading' | 'ready' | 'error';
     CommonModule,
     RouterModule,
     RevealDirective,
+    AvatarComponent,
     SupporterBadgeComponent,
     RoleBadgeComponent,
     EmptyStateComponent,
@@ -40,7 +42,6 @@ type SectionState = 'loading' | 'ready' | 'error';
 export class PublicProfileComponent implements OnInit {
 
   public readonly profile = signal<PublicProfileModel | null>(null);
-  public readonly pdpUrl = signal<string | null>(null);
   public readonly loading = signal<boolean>(true);
   public readonly notFound = signal<boolean>(false);
   /** Vrai si l'API a répondu 403 : le profil existe mais est privé (≠ introuvable). */
@@ -62,10 +63,6 @@ export class PublicProfileComponent implements OnInit {
   private moduleService = inject(ModuleService);
   private destroyRef = inject(DestroyRef);
 
-  constructor() {
-    this.destroyRef.onDestroy(() => this.revokePdpUrl());
-  }
-
   public ngOnInit(): void {
     this.route.paramMap
       .pipe(takeUntilDestroyed(this.destroyRef))
@@ -85,7 +82,6 @@ export class PublicProfileComponent implements OnInit {
     this.loading.set(true);
     this.notFound.set(false);
     this.isPrivate.set(false);
-    this.revokePdpUrl();
     this.resetSections();
 
     this.userService.getPublicProfile(slug)
@@ -95,7 +91,6 @@ export class PublicProfileComponent implements OnInit {
           this.profile.set(profile);
           this.loading.set(false);
           this.isModdeur.set(profile.role === Roles.Moddeur);
-          this.loadPdp(slug);
           this.loadTopics(slug);
           if (this.isModdeur())
             this.loadModules(slug);
@@ -108,15 +103,6 @@ export class PublicProfileComponent implements OnInit {
           this.notFound.set(!isPrivate);
           this.loading.set(false);
         }
-      });
-  }
-
-  private loadPdp(slug: string): void {
-    this.userService.getPublicProfilePdp(slug)
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe({
-        next: (blob) => this.pdpUrl.set(URL.createObjectURL(blob)),
-        error: () => this.pdpUrl.set(null),
       });
   }
 
@@ -152,13 +138,5 @@ export class PublicProfileComponent implements OnInit {
     this.isModdeur.set(false);
     this.modules.set([]);
     this.modulesState.set('loading');
-  }
-
-  private revokePdpUrl(): void {
-    const url = this.pdpUrl();
-    if (url) {
-      URL.revokeObjectURL(url);
-      this.pdpUrl.set(null);
-    }
   }
 }

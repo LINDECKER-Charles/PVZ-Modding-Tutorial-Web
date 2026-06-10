@@ -12,7 +12,6 @@ namespace BoilerplateJWT.Infrastructure.Services.External.Upload
     /// </summary>
     public class UserUploadService : IUserUploadService
     {
-        private const string TargetFolder = "uploads/profile-pictures";
         private const long MaxSizeBytes = 5 * 1024 * 1024; // 5 Mo
         private static readonly string[] AllowedExtensions = { ".jpg", ".jpeg", ".png" };
 
@@ -39,10 +38,12 @@ namespace BoilerplateJWT.Infrastructure.Services.External.Upload
             if (!string.IsNullOrWhiteSpace(user.PdpPath))
                 await _fileUploadService.DeleteWithDerivativesAsync(user.PdpPath);
 
-            // 2) Écriture du nouvel original ({userId}_pdp.<ext>) après validation.
+            // 2) Écriture du nouvel original ({userId}_pdp.<ext>) après validation, rangé sous le
+            // dossier de l'utilisateur (uploads/users/{userId}/avatar, feature 40).
+            string targetFolder = UserUploadPaths.For(user.Id, UploadCategory.Avatar);
             string fileName = ParsePdpFile(file.FileName, user.Id.ToString());
             string originalPath = await _fileUploadService.UploadAsync(
-                file, TargetFolder, AllowedExtensions, MaxSizeBytes, fileName);
+                file, targetFolder, AllowedExtensions, MaxSizeBytes, fileName);
 
             // 3) Génération des dérivés WebP avatar. Résilient : un échec retombe sur l'original
             // (PrimaryUrl == original, srcset vide) sans faire échouer l'upload.

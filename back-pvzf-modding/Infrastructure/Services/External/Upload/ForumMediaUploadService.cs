@@ -9,7 +9,6 @@ namespace BoilerplateJWT.Infrastructure.Services.External.Upload
     /// </summary>
     public class ForumMediaUploadService : IForumMediaUploadService
     {
-        private const string TargetFolder = "uploads/forum-media";
         private const long MaxSizeBytes = 8 * 1024 * 1024; // 8 Mo
 
         private static readonly string[] AllowedExtensions = { ".png", ".jpg", ".jpeg", ".webp", ".gif" };
@@ -25,10 +24,11 @@ namespace BoilerplateJWT.Infrastructure.Services.External.Upload
             _imageProcessingService = imageProcessingService;
         }
 
-        public async Task<ForumMediaUploadResult> UploadAsync(IFormFile file)
+        public async Task<ForumMediaUploadResult> UploadAsync(IFormFile file, int userId)
         {
+            string targetFolder = UserUploadPaths.For(userId, UploadCategory.Forum);
             string originalPath = await _fileUploadService.UploadAsync(
-                file, TargetFolder, AllowedExtensions, MaxSizeBytes);
+                file, targetFolder, AllowedExtensions, MaxSizeBytes);
 
             ImageDerivativesResult derivatives =
                 await _imageProcessingService.GenerateDerivativesAsync(originalPath);
