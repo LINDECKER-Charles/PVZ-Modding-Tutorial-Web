@@ -5,6 +5,7 @@ import {
   writeResponseToNodeResponse,
 } from '@angular/ssr/node';
 import express from 'express';
+import { randomBytes } from 'node:crypto';
 import { join } from 'node:path';
 import { routes } from './app/app.routes';
 import { buildSiteUrl, siteConfig } from './app/site.config';
@@ -26,6 +27,30 @@ import { environment } from './environments/environment';
 
 const browserDistFolder = join(import.meta.dirname, '../browser');
 const sitemapLastModified = new Date().toISOString().split('T')[0];
+
+/**
+ * CSP à nonce par requête : Angular (event replay / hydratation) injecte des scripts
+ * inline au rendu SSR, incompatibles avec `script-src 'self'` seul. Le placeholder
+ * `ngCspNonce` de index.html est substitué par un nonce aléatoire à chaque réponse
+ * HTML, et la CSP est posée ici (Apache ne la pose qu'en fallback via setifempty).
+ */
+const CSP_NONCE_PLACEHOLDER = 'NG_CSP_NONCE';
+
+const buildContentSecurityPolicy = (nonce: string): string =>
+  [
+    "default-src 'self'",
+    "base-uri 'self'",
+    "object-src 'none'",
+    `script-src 'self' 'nonce-${nonce}'`,
+    "style-src 'self' 'unsafe-inline'",
+    "img-src 'self' https: data: blob:",
+    "font-src 'self'",
+    "connect-src 'self' wss:",
+    'frame-src https://www.youtube-nocookie.com https://player.vimeo.com',
+    "frame-ancestors 'none'",
+    "form-action 'self'",
+    'upgrade-insecure-requests',
+  ].join('; ');
 
 const app = express();
 const angularApp = new AngularNodeAppEngine();
@@ -210,13 +235,15 @@ app.use((req, res, next) => {
         return;
       }
 
-      const html = injectSeo(await response.text(), req.path);
+      const nonce = randomBytes(16).toString('base64');
+      const html = injectSeo(await response.text(), req.path).replaceAll(CSP_NONCE_PLACEHOLDER, nonce);
       res.status(response.status);
       response.headers.forEach((value, key) => {
         if (key.toLowerCase() === 'content-length') return;
         res.setHeader(key, value);
       });
       res.setHeader('Content-Type', 'text/html; charset=utf-8');
+      res.setHeader('Content-Security-Policy', buildContentSecurityPolicy(nonce));
       res.send(html);
     })
     .catch(next);
