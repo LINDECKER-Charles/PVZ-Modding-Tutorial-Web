@@ -306,6 +306,231 @@ namespace BoilerplateJWT.Tests.Admin
             Assert.Equal("/uploads/a.png", page!.Items[0].Url);
         }
 
+        // ----------------------------- BrowseAsync : path-traversal exhaustif -----------------------------
+
+        [Theory]
+        [InlineData("..")]
+        [InlineData("../etc")]
+        [InlineData("uploads/../../escape")]
+        [InlineData("uploads/..\\..\\escape")]      // séparateurs mixtes Windows
+        [InlineData("foo/../../../bar")]
+        [InlineData("a/b/../../../c")]
+        [InlineData("./../secret")]
+        public async Task Browse_PathTraversalAttempts_ReturnNull(string path)
+        {
+            StorageBrowseResult? result = await NewService().BrowseAsync(path, "name", false, 1, 50);
+            Assert.Null(result);
+        }
+
+        [Fact]
+        public async Task Browse_RootedPaths_ReturnNull()
+        {
+            string winRoot = "C:\\windows\\system32";
+            string nixRoot = "/etc/passwd";
+
+            Assert.Null(await NewService().BrowseAsync(winRoot, "name", false, 1, 50));
+            Assert.Null(await NewService().BrowseAsync(nixRoot, "name", false, 1, 50));
+        }
+
+        [Fact]
+        public async Task Browse_SiblingPrefixOfRoot_IsRejected()
+        {
+            // Un dossier frère "wwwrootX" ne doit jamais passer pour un descendant de "wwwroot".
+            string sibling = _root + "X";
+            Directory.CreateDirectory(sibling);
+            try
+            {
+                // Tentative via remontée vers le frère : doit échouer (".." rejeté en amont).
+                Assert.Null(await NewService().BrowseAsync("../" + Path.GetFileName(sibling), "name", false, 1, 50));
+            }
+            finally { try { Directory.Delete(sibling, true); } catch { } }
+        }
+
+        // ----------------------------- BrowseAsync : listing / tri / pagination -----------------------------
+
+        [Fact]
+        public async Task Browse_Root_ListsDirsBeforeFiles_WithBreadcrumb()
+        {
+            WriteFile("uploads/a.png", 10);
+            WriteFile("public/b.txt", 10);
+            WriteFile("root.bin", 10);
+
+            StorageBrowseResult? result = await NewService().BrowseAsync(null, "name", false, 1, 50);
+
+            Assert.NotNull(result);
+            Assert.Equal(string.Empty, result!.CurrentPath);
+            // Racine : 2 dossiers (uploads, public) + 1 fichier (root.bin).
+            Assert.Equal(3, result.TotalCount);
+            // Dossiers d'abord.
+            Assert.True(result.Items[0].IsDir);
+            Assert.True(result.Items[1].IsDir);
+            Assert.False(result.Items[2].IsDir);
+            // Fil d'Ariane racine.
+            StorageBreadcrumb crumb = Assert.Single(result.Breadcrumbs);
+            Assert.Equal("wwwroot", crumb.Name);
+            Assert.Equal(string.Empty, crumb.Path);
+        }
+
+        [Fact]
+        public async Task Browse_Subfolder_RelativePathsAndBreadcrumbsCumulate()
+        {
+            WriteFile("uploads/forum/img.png", 10);
+            WriteFile("uploads/note.txt", 10);
+
+            StorageBrowseResult? result = await NewService().BrowseAsync("uploads", "name", false, 1, 50);
+
+            Assert.NotNull(result);
+            Assert.Equal("uploads", result!.CurrentPath);
+
+            StorageBrowseEntry forum = Assert.Single(result.Items, e => e.IsDir);
+            Assert.Equal("forum", forum.Name);
+            Assert.Equal("uploads/forum", forum.RelativePath);
+            Assert.Null(forum.Ext);
+            Assert.Equal(0, forum.Bytes);
+
+            StorageBrowseEntry note = Assert.Single(result.Items, e => !e.IsDir);
+            Assert.Equal("uploads/note.txt", note.RelativePath);
+            Assert.Equal("txt", note.Ext);
+
+            // Breadcrumbs : wwwroot -> uploads
+            Assert.Equal(2, result.Breadcrumbs.Count);
+            Assert.Equal("wwwroot", result.Breadcrumbs[0].Name);
+            Assert.Equal(string.Empty, result.Breadcrumbs[0].Path);
+            Assert.Equal("uploads", result.Breadcrumbs[1].Name);
+            Assert.Equal("uploads", result.Breadcrumbs[1].Path);
+        }
+
+        [Fact]
+        public async Task Browse_SortBySizeDesc_OrdersFilesByBytesAfterDirs()
+        {
+            WriteFile("uploads/small.bin", 10);
+            WriteFile("uploads/big.bin", 100);
+            WriteFile("uploads/sub/x.bin", 10);
+
+            StorageBrowseResult? result = await NewService().BrowseAsync("uploads", "size", true, 1, 50);
+
+            Assert.NotNull(result);
+            // Dossier 'sub' d'abord, puis fichiers par taille décroissante.
+            Assert.True(result!.Items[0].IsDir);
+            StorageBrowseEntry[] files = result.Items.Where(e => !e.IsDir).ToArray();
+            Assert.Equal("big.bin", files[0].Name);
+            Assert.Equal("small.bin", files[1].Name);
+        }
+
+        [Fact]
+        public async Task Browse_SortByDateAsc_OrdersByLastModified()
+        {
+            WriteFile("uploads/older.bin", 10);
+            WriteFile("uploads/newer.bin", 10);
+            File.SetLastWriteTimeUtc(Path.Combine(_root, "uploads", "older.bin"), DateTime.UtcNow.AddHours(-1));
+            File.SetLastWriteTimeUtc(Path.Combine(_root, "uploads", "newer.bin"), DateTime.UtcNow);
+
+            StorageBrowseResult? result = await NewService().BrowseAsync("uploads", "date", false, 1, 50);
+
+            Assert.NotNull(result);
+            StorageBrowseEntry[] files = result!.Items.Where(e => !e.IsDir).ToArray();
+            Assert.Equal("older.bin", files[0].Name);
+            Assert.Equal("newer.bin", files[1].Name);
+        }
+
+        [Fact]
+        public async Task Browse_Pagination_RespectsPageAndPageSize()
+        {
+            for (int i = 0; i < 5; i++)
+                WriteFile($"uploads/f{i}.bin", 10);
+
+            StorageBrowseResult? page2 = await NewService().BrowseAsync("uploads", "name", false, 2, 2);
+
+            Assert.NotNull(page2);
+            Assert.Equal(5, page2!.TotalCount);
+            Assert.Equal(2, page2.Items.Count);
+        }
+
+        [Fact]
+        public async Task Browse_PageSizeAboveMax_IsCappedAt200()
+        {
+            for (int i = 0; i < 3; i++)
+                WriteFile($"uploads/f{i}.bin", 10);
+
+            // pageSize énorme : ne lève pas, renvoie tout le dossier (borne interne 200).
+            StorageBrowseResult? result = await NewService().BrowseAsync("uploads", "name", false, 1, 100000);
+
+            Assert.NotNull(result);
+            Assert.Equal(3, result!.TotalCount);
+            Assert.Equal(3, result.Items.Count);
+        }
+
+        [Fact]
+        public async Task Browse_NonexistentDir_ReturnsNull()
+        {
+            StorageBrowseResult? result = await NewService().BrowseAsync("uploads/nope", "name", false, 1, 50);
+            Assert.Null(result);
+        }
+
+        // ----------------------------- TryResolveFile -----------------------------
+
+        [Fact]
+        public void ResolveFile_ExistingFile_ReturnsMimeAndBytes()
+        {
+            WriteFile("uploads/data.json", 42);
+
+            bool ok = NewService().TryResolveFile("uploads/data.json", out StorageFileResolved file);
+
+            Assert.True(ok);
+            Assert.Equal("data.json", file.FileName);
+            Assert.Equal(42, file.Bytes);
+            Assert.Equal("application/json", file.ContentType);
+            Assert.True(File.Exists(file.FullPath));
+        }
+
+        [Fact]
+        public void ResolveFile_UnknownExtension_FallsBackToOctetStream()
+        {
+            WriteFile("uploads/blob.weirdext", 5);
+
+            bool ok = NewService().TryResolveFile("uploads/blob.weirdext", out StorageFileResolved file);
+
+            Assert.True(ok);
+            Assert.Equal("application/octet-stream", file.ContentType);
+        }
+
+        [Fact]
+        public void ResolveFile_Directory_ReturnsFalse()
+        {
+            WriteFile("uploads/a.png", 10); // crée le dossier uploads
+
+            Assert.False(NewService().TryResolveFile("uploads", out _));
+        }
+
+        [Fact]
+        public void ResolveFile_Nonexistent_ReturnsFalse()
+        {
+            Assert.False(NewService().TryResolveFile("uploads/ghost.bin", out _));
+        }
+
+        [Fact]
+        public void ResolveFile_EmptyPath_ReturnsFalse()
+        {
+            Assert.False(NewService().TryResolveFile(string.Empty, out _));
+            Assert.False(NewService().TryResolveFile(null, out _));
+        }
+
+        [Theory]
+        [InlineData("../secret.txt")]
+        [InlineData("uploads/../../escape.txt")]
+        [InlineData("uploads\\..\\..\\escape.txt")]
+        public void ResolveFile_PathTraversalAttempts_ReturnFalse(string path)
+        {
+            Assert.False(NewService().TryResolveFile(path, out _));
+        }
+
+        [Fact]
+        public void ResolveFile_RootedPath_ReturnsFalse()
+        {
+            string rooted = OperatingSystem.IsWindows() ? "C:\\windows\\win.ini" : "/etc/passwd";
+            Assert.False(NewService().TryResolveFile(rooted, out _));
+        }
+
         private sealed class FakeEnv : IWebHostEnvironment
         {
             public FakeEnv(string webRoot)

@@ -1,0 +1,191 @@
+<app-admin-panel
+  sprite="cardre"
+  [title]="'admin.storage.explorer.title' | translate"
+  [flush]="true"
+>
+  <button
+    actions
+    type="button"
+    class="btn-secondary btn-compact"
+    [disabled]="!canGoUp || loading()"
+    (click)="goUp()"
+  >
+    <svg class="adm-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+      stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M12 19V5" />
+      <polyline points="5 12 12 5 19 12" />
+    </svg>
+    {{ 'admin.storage.explorer.navUp' | translate }}
+  </button>
+
+  <div class="explorer">
+    <!-- Fil d'Ariane -->
+    <nav class="exp-breadcrumb" [attr.aria-label]="'admin.storage.explorer.title' | translate">
+      @for (crumb of breadcrumbs(); track crumb.path; let last = $last; let first = $first) {
+        @if (!first) {
+          <span class="exp-bc-sep" aria-hidden="true">/</span>
+        }
+        @if (last) {
+          <span class="exp-bc-current" aria-current="page">{{ crumb.name }}</span>
+        } @else {
+          <button type="button" class="exp-bc-link" (click)="goCrumb(crumb)">{{ crumb.name }}</button>
+        }
+      }
+    </nav>
+
+    @if (error()) {
+      <app-error-state
+        [title]="'admin.storage.explorer.loadError' | translate"
+        [message]="error()"
+        [retryable]="true"
+        (retry)="retry()"
+      />
+    } @else if (loading()) {
+      <div class="state-alert" aria-live="polite">
+        <span class="spinner" aria-hidden="true"></span>
+        {{ 'admin.storage.explorer.loading' | translate }}
+      </div>
+    } @else if (isEmpty()) {
+      <app-empty-state
+        mascot="idle"
+        [title]="'admin.storage.explorer.empty' | translate"
+      />
+    } @else {
+      <div class="adm-table-wrap">
+        <table class="adm-table exp-table" [attr.aria-label]="'admin.storage.explorer.title' | translate">
+          <thead>
+            <tr>
+              <th scope="col" [attr.aria-sort]="ariaSort('name')">
+                <button type="button" class="exp-sort" (click)="sort('name')">
+                  {{ 'admin.storage.explorer.colName' | translate }}
+                  @if (sortBy() === 'name') {
+                    <span class="exp-sort-ind" aria-hidden="true">{{ desc() ? '▾' : '▴' }}</span>
+                  }
+                </button>
+              </th>
+              <th scope="col">{{ 'admin.storage.explorer.colType' | translate }}</th>
+              <th scope="col" class="ta-right" [attr.aria-sort]="ariaSort('size')">
+                <button type="button" class="exp-sort" (click)="sort('size')">
+                  {{ 'admin.storage.explorer.colSize' | translate }}
+                  @if (sortBy() === 'size') {
+                    <span class="exp-sort-ind" aria-hidden="true">{{ desc() ? '▾' : '▴' }}</span>
+                  }
+                </button>
+              </th>
+              <th scope="col" [attr.aria-sort]="ariaSort('date')">
+                <button type="button" class="exp-sort" (click)="sort('date')">
+                  {{ 'admin.storage.explorer.colModified' | translate }}
+                  @if (sortBy() === 'date') {
+                    <span class="exp-sort-ind" aria-hidden="true">{{ desc() ? '▾' : '▴' }}</span>
+                  }
+                </button>
+              </th>
+              <th scope="col" class="ta-right">{{ 'admin.storage.explorer.colActions' | translate }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (item of items(); track item.relativePath) {
+              <tr class="exp-row" [class.is-dir]="item.isDir">
+                <td>
+                  @if (item.isDir) {
+                    <button type="button" class="exp-name exp-name-dir" (click)="open(item)">
+                      <svg class="adm-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                        stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+                      </svg>
+                      <span class="break-all">{{ item.name }}</span>
+                    </button>
+                  } @else {
+                    <span class="exp-name">
+                      <svg class="adm-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                        stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                        <polyline points="14 2 14 8 20 8" />
+                      </svg>
+                      <span class="break-all">{{ item.name }}</span>
+                    </span>
+                  }
+                </td>
+                <td class="exp-type">{{ typeLabel(item) }}</td>
+                <td class="mono ta-right stor-size">
+                  {{ item.isDir ? '—' : formatBytes(item.bytes) }}
+                </td>
+                <td class="exp-date">{{ item.lastModifiedUtc | date:'yyyy-MM-dd HH:mm' : 'UTC' }}</td>
+                <td class="ta-right">
+                  @if (!item.isDir) {
+                    <div class="exp-actions">
+                      @if (canPreview(item)) {
+                        <button type="button" class="exp-act" (click)="preview(item)"
+                          [attr.aria-label]="('admin.storage.explorer.view' | translate) + ' ' + item.name">
+                          <svg class="adm-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z" />
+                            <circle cx="12" cy="12" r="3" />
+                          </svg>
+                          <span>{{ 'admin.storage.explorer.view' | translate }}</span>
+                        </button>
+                      }
+                      <button type="button" class="exp-act" (click)="download(item)"
+                        [attr.aria-label]="('admin.storage.explorer.download' | translate) + ' ' + item.name">
+                        <svg class="adm-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                          stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                          <polyline points="7 10 12 15 17 10" />
+                          <line x1="12" y1="15" x2="12" y2="3" />
+                        </svg>
+                        <span>{{ 'admin.storage.explorer.download' | translate }}</span>
+                      </button>
+                    </div>
+                  }
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+
+      @if (totalCount() > pageSize) {
+        <div class="exp-pager">
+          <app-pagination
+            [page]="page()"
+            [pageSize]="pageSize"
+            [total]="totalCount()"
+            (pageChange)="goToPage($event)"
+          />
+        </div>
+      }
+    }
+  </div>
+</app-admin-panel>
+
+<!-- Panneau d'aperçu (image / texte) -->
+@if (previewOpen()) {
+  <div class="exp-preview-backdrop" (click)="closePreview()" aria-hidden="true"></div>
+  <section class="exp-preview" role="dialog" aria-modal="true"
+    [attr.aria-label]="('admin.storage.explorer.previewTitle' | translate) + ' — ' + previewName()">
+    <header class="exp-preview-head">
+      <h3 class="exp-preview-title break-all">{{ previewName() }}</h3>
+      <button type="button" class="exp-preview-close" (click)="closePreview()"
+        [attr.aria-label]="'common.close' | translate">✕</button>
+    </header>
+
+    <div class="exp-preview-body">
+      @if (previewLoading()) {
+        <div class="state-alert" aria-live="polite">
+          <span class="spinner" aria-hidden="true"></span>
+          {{ 'admin.storage.explorer.loading' | translate }}
+        </div>
+      } @else if (previewError()) {
+        <div class="adm-readonly-note" role="alert">{{ previewError() }}</div>
+      } @else if (previewKind() === 'image' && previewImageUrl()) {
+        <div class="media-thumb exp-preview-thumb">
+          <img [src]="previewImageUrl()" [attr.alt]="previewName()" />
+        </div>
+      } @else if (previewKind() === 'text' && previewText() !== null) {
+        <pre class="exp-preview-text">{{ previewText() }}</pre>
+      } @else {
+        <p class="stor-empty">{{ 'admin.storage.explorer.previewUnavailable' | translate }}</p>
+      }
+    </div>
+  </section>
+}

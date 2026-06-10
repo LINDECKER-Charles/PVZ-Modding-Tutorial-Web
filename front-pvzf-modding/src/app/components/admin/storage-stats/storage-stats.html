@@ -1,4 +1,37 @@
 <main class="storage-page" [attr.aria-labelledby]="'storage-title'" appReveal="stagger">
+  <div class="stor-tabs" role="tablist" [attr.aria-label]="'admin.storage.title' | translate">
+    <button
+      type="button"
+      role="tab"
+      id="stor-tab-stats"
+      class="stor-tab"
+      [class.is-active]="tab() === 'stats'"
+      [attr.aria-selected]="tab() === 'stats'"
+      aria-controls="stor-panel-stats"
+      (click)="setTab('stats')"
+    >
+      {{ 'admin.storage.explorer.tabStats' | translate }}
+    </button>
+    <button
+      type="button"
+      role="tab"
+      id="stor-tab-explorer"
+      class="stor-tab"
+      [class.is-active]="tab() === 'explorer'"
+      [attr.aria-selected]="tab() === 'explorer'"
+      aria-controls="stor-panel-explorer"
+      (click)="setTab('explorer')"
+    >
+      {{ 'admin.storage.explorer.tabExplorer' | translate }}
+    </button>
+  </div>
+
+  @if (tab() === 'explorer') {
+    <div role="tabpanel" id="stor-panel-explorer" aria-labelledby="stor-tab-explorer">
+      <app-admin-storage-explorer />
+    </div>
+  } @else {
+  <div role="tabpanel" id="stor-panel-stats" aria-labelledby="stor-tab-stats">
   @if (error()) {
     <div class="adm-readonly-note" role="alert">{{ error() }}</div>
   }
@@ -188,5 +221,7 @@
         </app-admin-panel>
       </section>
     }
+  }
+  </div>
   }
 </main>

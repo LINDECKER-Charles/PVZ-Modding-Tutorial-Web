@@ -2,6 +2,7 @@ using BoilerplateJWT.API_Layer.Dtos;
 using BoilerplateJWT.API_Layer.Dtos.Admin;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.StaticFiles;
 using Microsoft.Extensions.Caching.Memory;
 
 namespace BoilerplateJWT.Infrastructure.Services.Application.Admin.Storage
@@ -19,6 +20,13 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Admin.Storage
         private const int TopFilesCount = 20;
         private const int DefaultPageSize = 24;
         private const int MaxPageSize = 100;
+
+        // Explorateur de fichiers (feature 38).
+        private const int BrowseDefaultPageSize = 50;
+        private const int BrowseMaxPageSize = 200;
+        private const long InlinePreviewMaxBytesValue = 512 * 1024;
+
+        private static readonly FileExtensionContentTypeProvider MimeProvider = new();
 
         private static readonly HashSet<string> ImageExtensions =
             new(StringComparer.OrdinalIgnoreCase) { ".png", ".jpg", ".jpeg", ".webp", ".gif" };
@@ -54,42 +62,199 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Admin.Storage
         public Task<StorageStats> RecalculateAsync(CancellationToken ct = default) =>
             ComputeAndCacheAsync(ct);
 
+        public long InlinePreviewMaxBytes => InlinePreviewMaxBytesValue;
+
         public Task<PagedResult<StorageImageItem>?> ListImagesAsync(
             string? folder, int page, int pageSize, CancellationToken ct = default)
         {
             page = page < 1 ? 1 : page;
             pageSize = pageSize <= 0 ? DefaultPageSize : Math.Min(pageSize, MaxPageSize);
 
-            // Anti-path-traversal : on refuse tout chemin enraciné ou contenant ".." AVANT résolution,
-            // puis on vérifie que le dossier résolu reste STRICTEMENT sous wwwroot (comparaison avec
-            // séparateur de fin pour écarter les préfixes partiels du type "wwwrootX").
-            string relativeFolder = (folder ?? string.Empty).Replace('\\', '/').Trim().Trim('/');
-            if (relativeFolder.Length > 0
-                && (Path.IsPathRooted(relativeFolder)
-                    || relativeFolder.Split('/').Any(seg => seg == "..")))
-            {
+            // Anti-path-traversal centralisé : rejette rooted / ".." / sortie de wwwroot.
+            if (!TryResolveSafePath(folder, out string targetFull, out _))
                 return Task.FromResult<PagedResult<StorageImageItem>?>(null);
-            }
 
             string rootFull = Path.GetFullPath(_root);
             string rootWithSep = EnsureTrailingSeparator(rootFull);
-
-            string targetFull = relativeFolder.Length == 0
-                ? rootFull
-                : Path.GetFullPath(Path.Combine(rootFull, relativeFolder.Replace('/', Path.DirectorySeparatorChar)));
-
-            // Le dossier ciblé doit être wwwroot lui-même ou un descendant strict.
-            if (!string.Equals(targetFull, rootFull, StringComparison.OrdinalIgnoreCase)
-                && !targetFull.StartsWith(rootWithSep, StringComparison.OrdinalIgnoreCase))
-            {
-                return Task.FromResult<PagedResult<StorageImageItem>?>(null);
-            }
 
             // BaseUrl capturée sur le thread de requête (HttpContext indispo de façon fiable
             // dans le continuation Task.Run) : URL absolue vers le backend, cohérente avec
             // AdminModerationService. Une URL relative résoudrait contre l'origine du front.
             string baseUrl = BuildBaseUrl();
             return Task.Run(() => EnumerateImages(rootFull, rootWithSep, targetFull, baseUrl, page, pageSize, ct), ct);
+        }
+
+        /// <summary>
+        /// Validation anti-path-traversal centralisée (point de sécurité n°1, feature 38).
+        /// Normalise les séparateurs (Windows/Unix), accepte null/vide (= racine wwwroot),
+        /// REFUSE tout chemin enraciné (<c>C:\</c>, <c>/etc</c>) et tout segment <c>..</c>,
+        /// résout en absolu et vérifie que le résultat reste STRICTEMENT sous wwwroot
+        /// (comparaison avec séparateur de fin pour écarter les préfixes du type "wwwrootX"),
+        /// puis refuse les points de reparse (symlink/junction) sur la cible existante.
+        /// </summary>
+        private bool TryResolveSafePath(string? relative, out string fullPath, out string normalizedRelative)
+        {
+            fullPath = string.Empty;
+            normalizedRelative = string.Empty;
+
+            string rel = (relative ?? string.Empty).Replace('\\', '/').Trim().Trim('/');
+
+            if (rel.Length > 0
+                && (Path.IsPathRooted(rel) || rel.Split('/').Any(seg => seg == "..")))
+            {
+                return false;
+            }
+
+            string rootFull = Path.GetFullPath(_root);
+            string rootWithSep = EnsureTrailingSeparator(rootFull);
+
+            string targetFull = rel.Length == 0
+                ? rootFull
+                : Path.GetFullPath(Path.Combine(rootFull, rel.Replace('/', Path.DirectorySeparatorChar)));
+
+            // La cible doit être wwwroot lui-même ou un descendant strict.
+            if (!string.Equals(targetFull, rootFull, StringComparison.OrdinalIgnoreCase)
+                && !targetFull.StartsWith(rootWithSep, StringComparison.OrdinalIgnoreCase))
+            {
+                return false;
+            }
+
+            // Refus des liens (symlink/junction) : une cible reparse pourrait pointer hors wwwroot.
+            try
+            {
+                FileSystemInfo? info =
+                    Directory.Exists(targetFull) ? new DirectoryInfo(targetFull)
+                    : File.Exists(targetFull) ? new FileInfo(targetFull)
+                    : null;
+
+                if (info != null && info.Attributes.HasFlag(FileAttributes.ReparsePoint))
+                    return false;
+            }
+            catch (IOException) { return false; }
+            catch (UnauthorizedAccessException) { return false; }
+
+            fullPath = targetFull;
+            normalizedRelative = rel;
+            return true;
+        }
+
+        public Task<StorageBrowseResult?> BrowseAsync(
+            string? path, string? sortBy, bool desc, int page, int pageSize, CancellationToken ct = default)
+        {
+            page = page < 1 ? 1 : page;
+            pageSize = pageSize <= 0 ? BrowseDefaultPageSize : Math.Min(pageSize, BrowseMaxPageSize);
+
+            if (!TryResolveSafePath(path, out string targetFull, out string normalizedRelative))
+                return Task.FromResult<StorageBrowseResult?>(null);
+
+            return Task.Run(() => Browse(targetFull, normalizedRelative, sortBy, desc, page, pageSize, ct), ct);
+        }
+
+        private StorageBrowseResult? Browse(
+            string targetFull, string normalizedRelative, string? sortBy, bool desc, int page, int pageSize, CancellationToken ct)
+        {
+            if (!Directory.Exists(targetFull))
+                return null;
+
+            var options = new EnumerationOptions
+            {
+                RecurseSubdirectories = false,
+                IgnoreInaccessible = true,
+                AttributesToSkip = FileAttributes.ReparsePoint
+            };
+
+            var entries = new List<StorageBrowseEntry>();
+            string prefix = normalizedRelative.Length == 0 ? string.Empty : normalizedRelative + "/";
+
+            foreach (string dir in Directory.EnumerateDirectories(targetFull, "*", options))
+            {
+                ct.ThrowIfCancellationRequested();
+                DirectoryInfo di;
+                try { di = new DirectoryInfo(dir); }
+                catch (IOException) { continue; }
+                catch (UnauthorizedAccessException) { continue; }
+
+                entries.Add(new StorageBrowseEntry(
+                    di.Name, prefix + di.Name, IsDir: true, Bytes: 0, di.LastWriteTimeUtc, Ext: null));
+            }
+
+            foreach (string file in Directory.EnumerateFiles(targetFull, "*", options))
+            {
+                ct.ThrowIfCancellationRequested();
+                FileInfo fi;
+                try { fi = new FileInfo(file); }
+                catch (IOException) { continue; }
+                catch (UnauthorizedAccessException) { continue; }
+
+                string ext = Path.GetExtension(fi.Name).TrimStart('.').ToLowerInvariant();
+                entries.Add(new StorageBrowseEntry(
+                    fi.Name, prefix + fi.Name, IsDir: false, fi.Length, fi.LastWriteTimeUtc, ext));
+            }
+
+            int total = entries.Count;
+
+            // Tri : dossiers toujours avant fichiers, puis selon le critère demandé.
+            IOrderedEnumerable<StorageBrowseEntry> ordered = entries
+                .OrderByDescending(e => e.IsDir);
+
+            ordered = (sortBy?.Trim().ToLowerInvariant()) switch
+            {
+                "size" => desc
+                    ? ordered.ThenByDescending(e => e.Bytes)
+                    : ordered.ThenBy(e => e.Bytes),
+                "date" => desc
+                    ? ordered.ThenByDescending(e => e.LastModifiedUtc)
+                    : ordered.ThenBy(e => e.LastModifiedUtc),
+                _ => desc
+                    ? ordered.ThenByDescending(e => e.Name, StringComparer.OrdinalIgnoreCase)
+                    : ordered.ThenBy(e => e.Name, StringComparer.OrdinalIgnoreCase),
+            };
+
+            List<StorageBrowseEntry> items = ordered
+                .Skip((page - 1) * pageSize)
+                .Take(pageSize)
+                .ToList();
+
+            return new StorageBrowseResult(items, total, normalizedRelative, BuildBreadcrumbs(normalizedRelative));
+        }
+
+        /// <summary>Fil d'Ariane : racine "wwwroot" (Path vide) puis un maillon par segment cumulé.</summary>
+        private static IReadOnlyList<StorageBreadcrumb> BuildBreadcrumbs(string normalizedRelative)
+        {
+            var crumbs = new List<StorageBreadcrumb> { new("wwwroot", string.Empty) };
+            if (normalizedRelative.Length == 0)
+                return crumbs;
+
+            string cumulative = string.Empty;
+            foreach (string segment in normalizedRelative.Split('/', StringSplitOptions.RemoveEmptyEntries))
+            {
+                cumulative = cumulative.Length == 0 ? segment : cumulative + "/" + segment;
+                crumbs.Add(new StorageBreadcrumb(segment, cumulative));
+            }
+            return crumbs;
+        }
+
+        public bool TryResolveFile(string? relativePath, out StorageFileResolved resolved)
+        {
+            resolved = default!;
+
+            if (!TryResolveSafePath(relativePath, out string fullPath, out string normalizedRelative))
+                return false;
+
+            // Doit désigner un FICHIER existant (pas un dossier, pas la racine).
+            if (normalizedRelative.Length == 0 || !File.Exists(fullPath))
+                return false;
+
+            long bytes;
+            try { bytes = new FileInfo(fullPath).Length; }
+            catch (IOException) { return false; }
+            catch (UnauthorizedAccessException) { return false; }
+
+            if (!MimeProvider.TryGetContentType(fullPath, out string? contentType) || contentType is null)
+                contentType = "application/octet-stream";
+
+            resolved = new StorageFileResolved(fullPath, Path.GetFileName(fullPath), contentType, bytes);
+            return true;
         }
 
         private PagedResult<StorageImageItem>? EnumerateImages(

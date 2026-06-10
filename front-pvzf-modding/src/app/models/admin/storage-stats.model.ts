@@ -38,3 +38,33 @@ export interface StorageImageItem {
   bytes: number;
   lastModifiedUtc: string;
 }
+
+// ===== Feature 38 : explorateur de fichiers wwwroot =====
+
+/**
+ * Entrée (dossier ou fichier) d'un répertoire de `wwwroot`
+ * (GET /api/admin/storage/browse). `relativePath` utilise toujours '/' et est
+ * réutilisable tel quel comme query param. Les dossiers ont `bytes=0`, `ext=null`.
+ */
+export interface StorageBrowseItem {
+  name: string;
+  relativePath: string;
+  isDir: boolean;
+  bytes: number;
+  lastModifiedUtc: string;
+  ext?: string | null;
+}
+
+/** Segment de fil d'Ariane (« wwwroot » → segments cumulés ; la racine a `path=""`). */
+export interface StorageBreadcrumb {
+  name: string;
+  path: string;
+}
+
+/** Réponse paginée d'un parcours de répertoire `wwwroot`. */
+export interface StorageBrowseResponse {
+  items: StorageBrowseItem[];
+  totalCount: number;
+  currentPath: string;
+  breadcrumbs: StorageBreadcrumb[];
+}

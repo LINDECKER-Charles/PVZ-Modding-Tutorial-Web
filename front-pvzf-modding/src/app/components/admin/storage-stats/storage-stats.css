@@ -32,6 +32,40 @@
     word-break: break-all;
   }
 
+  /* ===== Onglets (Statistiques | Explorateur) ===== */
+  .storage-page .stor-tabs {
+    display: inline-flex;
+    gap: var(--space-1);
+    padding: 4px;
+    margin-bottom: var(--space-4);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-pill);
+    background: var(--surface-sunk);
+  }
+
+  .storage-page .stor-tab {
+    font-family: var(--font-head);
+    font-weight: 700;
+    font-size: 12.5px;
+    color: var(--ink-muted);
+    background: none;
+    border: none;
+    border-radius: var(--radius-pill);
+    padding: 8px 16px;
+    min-height: 40px;
+    cursor: pointer;
+  }
+
+  .storage-page .stor-tab:hover {
+    color: var(--ink-strong);
+  }
+
+  .storage-page .stor-tab.is-active {
+    color: var(--ink-strong);
+    background: var(--surface-card);
+    box-shadow: var(--shadow-sm, 0 1px 2px rgba(0, 0, 0, 0.08));
+  }
+
   .storage-page .ta-right {
     text-align: right;
   }

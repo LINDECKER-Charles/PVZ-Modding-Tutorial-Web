@@ -329,6 +329,18 @@ namespace BoilerplateJWT.Tests.Admin
             public Task<PagedResult<StorageImageItem>?> ListImagesAsync(
                 string? folder, int page, int pageSize, CancellationToken ct = default) =>
                 Task.FromResult<PagedResult<StorageImageItem>?>(null);
+
+            public long InlinePreviewMaxBytes => 512 * 1024;
+
+            public Task<StorageBrowseResult?> BrowseAsync(
+                string? path, string? sortBy, bool desc, int page, int pageSize, CancellationToken ct = default) =>
+                Task.FromResult<StorageBrowseResult?>(null);
+
+            public bool TryResolveFile(string? relativePath, out StorageFileResolved resolved)
+            {
+                resolved = default!;
+                return false;
+            }
         }
 
         private sealed class FakeAuditReader : IAuditLogReader

@@ -33,4 +33,50 @@ namespace BoilerplateJWT.API_Layer.Dtos.Admin
         string Url,
         long Bytes,
         DateTime LastModifiedUtc);
+
+    /// <summary>
+    /// Une entrée de l'explorateur de fichiers <c>wwwroot</c> (feature 38) : sous-dossier ou
+    /// fichier du répertoire courant. <c>RelativePath</c> est relatif à <c>wwwroot</c> (slashes
+    /// normalisés, jamais le chemin absolu serveur), utilisable tel quel comme <c>?path=</c>.
+    /// <c>Bytes</c> vaut 0 pour les dossiers (taille non agrégée), <c>Ext</c> est null pour les
+    /// dossiers (sinon l'extension sans le point, en minuscule ; vide si le fichier n'en a pas).
+    /// </summary>
+    public record StorageBrowseEntry(
+        string Name,
+        string RelativePath,
+        bool IsDir,
+        long Bytes,
+        DateTime LastModifiedUtc,
+        string? Ext);
+
+    /// <summary>
+    /// Un maillon du fil d'Ariane : <c>Name</c> est le libellé affichable (la racine vaut
+    /// <c>"wwwroot"</c>), <c>Path</c> est le chemin relatif cumulé à passer à <c>?path=</c>
+    /// (vide pour la racine).
+    /// </summary>
+    public record StorageBreadcrumb(string Name, string Path);
+
+    /// <summary>
+    /// Résultat d'un parcours de répertoire de l'explorateur (feature 38). <c>Items</c> est la
+    /// page courante (dossiers triés avant fichiers) ; <c>TotalCount</c> est le nombre total
+    /// d'entrées du répertoire avant pagination ; <c>CurrentPath</c> est le chemin relatif normalisé
+    /// du dossier listé (vide = racine) ; <c>Breadcrumbs</c> décrit le chemin de la racine au dossier courant.
+    /// </summary>
+    public record StorageBrowseResult(
+        IReadOnlyList<StorageBrowseEntry> Items,
+        int TotalCount,
+        string CurrentPath,
+        IReadOnlyList<StorageBreadcrumb> Breadcrumbs);
+
+    /// <summary>
+    /// Métadonnées d'un fichier résolu pour téléchargement/aperçu (feature 38) :
+    /// <c>FullPath</c> est le chemin absolu serveur (jamais exposé au client), <c>FileName</c>
+    /// le nom à présenter, <c>ContentType</c> le MIME déduit (fallback <c>application/octet-stream</c>),
+    /// <c>Bytes</c> la taille. Sert à décider streaming inline vs attachment côté controller.
+    /// </summary>
+    public record StorageFileResolved(
+        string FullPath,
+        string FileName,
+        string ContentType,
+        long Bytes);
 }
