@@ -1,0 +1,49 @@
+@import "tailwindcss";
+
+@layer components {
+  /* Choix du type de demande (signalement / feedback) en cartes radio. */
+  .contact-type legend {
+    @apply mb-2 text-sm font-semibold;
+    color: var(--ink);
+  }
+
+  .contact-type-options {
+    @apply flex flex-col gap-2 sm:flex-row;
+  }
+
+  .contact-type-option {
+    @apply flex flex-1 cursor-pointer items-center gap-2 rounded-lg border px-3 py-2 text-sm;
+    border-color: var(--border);
+    background: var(--surface-sunk);
+    color: var(--ink);
+  }
+
+  .contact-type-option.is-selected {
+    border-color: currentColor;
+    font-weight: 600;
+  }
+
+  .contact-type-option input {
+    accent-color: currentColor;
+  }
+
+  .contact-message {
+    @apply resize-y;
+    min-height: 10rem;
+  }
+
+  .field-error {
+    @apply mt-1 text-xs;
+    color: var(--danger);
+  }
+
+  /* Honeypot : hors écran (pas display:none, certains bots l'ignorent). */
+  .contact-hp {
+    position: absolute;
+    left: -9999px;
+    top: auto;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+}

@@ -1,4 +1,103 @@
 {
+  "seo": {
+    "default": {
+      "description": "Học cách làm mod Plants vs. Zombies: Fusion với BepInEx, CustomizeLib và C# — hướng dẫn từng bước và hỗ trợ từ cộng đồng."
+    },
+    "home": {
+      "title": "Làm mod Plants vs. Zombies: Fusion",
+      "description": "Hướng dẫn từng bước để tự tạo mod Plants vs. Zombies: Fusion với BepInEx, CustomizeLib và C# — từ plugin đầu tiên đến các fusion tùy chỉnh."
+    },
+    "login": {
+      "title": "Đăng nhập",
+      "description": "Đăng nhập vào tài khoản để theo dõi tiến độ, đăng bài trên diễn đàn và trò chuyện với các modder khác."
+    },
+    "register": {
+      "title": "Đăng ký",
+      "description": "Tạo tài khoản miễn phí để học làm mod PvZ: Fusion, theo dõi tiến độ và tham gia cộng đồng."
+    },
+    "forum": {
+      "title": "Diễn đàn",
+      "description": "Hỏi đáp và hướng dẫn từ cộng đồng về việc làm mod Plants vs. Zombies: Fusion."
+    },
+    "topic": {
+      "title": "Chủ đề diễn đàn",
+      "description": "Một chủ đề trên diễn đàn làm mod Plants vs. Zombies: Fusion."
+    },
+    "tutorial": {
+      "title": "Chương trình học làm mod",
+      "description": "Chương trình chính thức để học làm mod Plants vs. Zombies: Fusion, từ cài đặt đến các fusion tùy chỉnh."
+    },
+    "blocks": {
+      "title": "Thư viện khối",
+      "description": "Danh mục các khối chú thích và khối giảng dạy dùng trong các khóa học ngắn PvZ: Fusion."
+    },
+    "module": {
+      "title": "Mô-đun",
+      "description": "Tổng quan về một mô-đun trong chương trình PvZ: Fusion và các khóa học ngắn của nó."
+    },
+    "lesson": {
+      "title": "Khóa học ngắn",
+      "description": "Một khóa học ngắn trong chương trình học làm mod Plants vs. Zombies: Fusion."
+    },
+    "search": {
+      "title": "Tìm kiếm",
+      "description": "Tìm kiếm hợp nhất các khóa học ngắn, chủ đề diễn đàn và thẻ phổ biến."
+    },
+    "donation": {
+      "title": "Ủng hộ dự án",
+      "description": "Ủng hộ trang web bằng một khoản quyên góp một lần hoặc định kỳ."
+    },
+    "about": {
+      "title": "Giới thiệu",
+      "description": "Trang web này là gì, ai xây dựng và cách đóng góp."
+    },
+    "legalNotice": {
+      "title": "Thông tin pháp lý",
+      "description": "Thông tin pháp lý: đơn vị phát hành, nhà cung cấp lưu trữ và sở hữu trí tuệ."
+    },
+    "privacy": {
+      "title": "Chính sách bảo mật",
+      "description": "Chính sách bảo mật (GDPR) và thông tin về cookie."
+    },
+    "terms": {
+      "title": "Điều khoản sử dụng",
+      "description": "Điều khoản sử dụng của trang web."
+    },
+    "contact": {
+      "title": "Liên hệ",
+      "description": "Báo cáo sự cố hoặc gửi góp ý cho nhóm phát triển."
+    },
+    "contact": {
+      "title": "Liên hệ",
+      "description": "Báo cáo sự cố hoặc gửi góp ý cho đội ngũ."
+    },
+    "checkEmail": { "title": "Xác minh email" },
+    "verify": { "title": "Xác minh" },
+    "forgotPassword": { "title": "Quên mật khẩu" },
+    "resetPassword": { "title": "Mật khẩu mới" },
+    "profile": { "title": "Hồ sơ" },
+    "editPassword": { "title": "Đổi mật khẩu" },
+    "editEmail": { "title": "Đổi email" },
+    "editName": { "title": "Đổi tên" },
+    "editSlug": { "title": "Đổi định danh" },
+    "visibility": { "title": "Hiển thị hồ sơ" },
+    "deleteAccount": { "title": "Xóa tài khoản" },
+    "publicProfile": { "title": "Hồ sơ công khai" },
+    "friends": { "title": "Bạn bè" },
+    "notifications": { "title": "Thông báo" },
+    "messages": { "title": "Tin nhắn" },
+    "forumNew": { "title": "Chủ đề mới" },
+    "forumEdit": { "title": "Sửa chủ đề" },
+    "tutorialImport": { "title": "Nhập mô-đun" },
+    "moduleNew": { "title": "Mô-đun mới" },
+    "moduleEdit": { "title": "Sửa mô-đun" },
+    "lessonNew": { "title": "Khóa học ngắn mới" },
+    "lessonEdit": { "title": "Sửa khóa học ngắn" },
+    "donationSuccess": { "title": "Quyên góp thành công" },
+    "donationCancel": { "title": "Đã hủy quyên góp" },
+    "donationHistory": { "title": "Quyên góp của tôi" },
+    "admin": { "title": "Quản trị" }
+  },
   "common": {
     "save": "Lưu",
     "cancel": "Hủy",
@@ -660,7 +759,38 @@
       "overview": "Overview",
       "analytics": "Analytics",
       "users": "Users",
-      "i18nDiagnostic": "i18n Diagnostic"
+      "i18nDiagnostic": "i18n Diagnostic",
+      "contact": "Yêu cầu liên hệ"
+    },
+    "contact": {
+      "title": "Yêu cầu liên hệ",
+      "subtitle": "Các yêu cầu gửi qua biểu mẫu liên hệ công khai (sự cố và góp ý).",
+      "filterType": "Loại",
+      "filterStatus": "Trạng thái",
+      "refresh": "Làm mới",
+      "resultCount": "{{count}} yêu cầu",
+      "loading": "Đang tải yêu cầu…",
+      "emptyTitle": "Không có yêu cầu",
+      "emptyHint": "Không có yêu cầu liên hệ nào khớp với bộ lọc hiện tại.",
+      "fromLabel": "Từ:",
+      "registeredAs": "Đã đăng ký với tên {{name}}",
+      "showMessage": "Xem nội dung",
+      "hideMessage": "Ẩn nội dung",
+      "markProcessed": "Đánh dấu đã xử lý",
+      "reopen": "Mở lại",
+      "loadError": "Không thể tải các yêu cầu liên hệ.",
+      "actionSuccess": "Đã cập nhật yêu cầu.",
+      "actionError": "Không thể cập nhật yêu cầu.",
+      "type": {
+        "all": "Tất cả các loại",
+        "problem": "Sự cố",
+        "feedback": "Góp ý"
+      },
+      "status": {
+        "all": "Tất cả trạng thái",
+        "new": "Mới",
+        "processed": "Đã xử lý"
+      }
     },
     "users": {
       "eyebrow": "Quản trị",
@@ -1305,6 +1435,32 @@
       "subtitle": "Đăng nhập để lưu điểm số và theo dõi tiến trình."
     }
   },
+  "contact": {
+    "eyebrow": "Hỗ trợ",
+    "title": "Liên hệ với chúng tôi",
+    "lead": "Báo cáo sự cố hoặc gửi góp ý — chúng tôi đọc tất cả.",
+    "typeLabel": "Loại yêu cầu",
+    "typeProblem": "Báo cáo sự cố",
+    "typeFeedback": "Góp ý",
+    "emailLabel": "Email của bạn",
+    "emailPlaceholder": "you@example.com",
+    "subjectLabel": "Tiêu đề",
+    "subjectPlaceholder": "Tóm tắt ngắn gọn yêu cầu của bạn",
+    "messageLabel": "Nội dung",
+    "messagePlaceholder": "Mô tả sự cố hoặc góp ý của bạn…",
+    "errors": {
+      "email": "Vui lòng nhập địa chỉ email hợp lệ.",
+      "subject": "Tiêu đề phải có từ 3 đến 150 ký tự.",
+      "message": "Nội dung phải có từ 10 đến 4000 ký tự."
+    },
+    "sending": "Đang gửi…",
+    "submit": "Gửi",
+    "sendAnother": "Gửi yêu cầu khác",
+    "successTitle": "Đã gửi yêu cầu",
+    "successMessage": "Cảm ơn bạn! Yêu cầu của bạn đã được gửi. Chúng tôi sẽ phản hồi nếu cần.",
+    "errorRateLimited": "Quá nhiều yêu cầu. Vui lòng đợi một lát rồi thử lại.",
+    "errorGeneric": "Không thể gửi yêu cầu của bạn. Vui lòng thử lại sau."
+  },
   "footer": {
     "tagline": "Hướng dẫn cộng đồng để mod Plants vs. Zombies: Fusion với BepInEx, CustomizeLib và C#.",
     "mantra": "Bãi cỏ nắng + năng lượng hợp nhất vàng",
@@ -1327,7 +1483,8 @@
       "title": "Pháp lý",
       "notice": "Thông tin pháp lý",
       "privacy": "Chính sách quyền riêng tư",
-      "terms": "Điều khoản sử dụng"
+      "terms": "Điều khoản sử dụng",
+      "contact": "Liên hệ"
     }
   },
   "about": {

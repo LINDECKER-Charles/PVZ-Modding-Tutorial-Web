@@ -1,4 +1,103 @@
 {
+  "seo": {
+    "default": {
+      "description": "Apprenez à modder Plants vs. Zombies: Fusion avec BepInEx, CustomizeLib et C# — tutoriels pas à pas et entraide communautaire."
+    },
+    "home": {
+      "title": "Modder Plants vs. Zombies: Fusion",
+      "description": "Tutoriels pas à pas pour créer vos propres mods Plants vs. Zombies: Fusion avec BepInEx, CustomizeLib et C# — de votre premier plugin aux fusions personnalisées."
+    },
+    "login": {
+      "title": "Connexion",
+      "description": "Connectez-vous à votre compte pour suivre votre progression, publier sur le forum et échanger avec les autres moddeurs."
+    },
+    "register": {
+      "title": "Inscription",
+      "description": "Créez un compte gratuit pour apprendre le modding de PvZ: Fusion, suivre votre progression et rejoindre la communauté."
+    },
+    "forum": {
+      "title": "Forum",
+      "description": "Questions, réponses et tutoriels communautaires sur le modding de Plants vs. Zombies: Fusion."
+    },
+    "topic": {
+      "title": "Sujet du forum",
+      "description": "Un sujet du forum de modding Plants vs. Zombies: Fusion."
+    },
+    "tutorial": {
+      "title": "Cursus de modding",
+      "description": "Le cursus officiel pour apprendre le modding de Plants vs. Zombies: Fusion, de l'installation aux fusions personnalisées."
+    },
+    "blocks": {
+      "title": "Bibliothèque de blocs",
+      "description": "Catalogue des encadrés et blocs pédagogiques utilisés dans les mini-cours PvZ: Fusion."
+    },
+    "module": {
+      "title": "Module",
+      "description": "Aperçu d'un module du cursus PvZ: Fusion et de ses mini-cours."
+    },
+    "lesson": {
+      "title": "Mini-cours",
+      "description": "Un mini-cours du cursus de modding Plants vs. Zombies: Fusion."
+    },
+    "search": {
+      "title": "Recherche",
+      "description": "Recherche unifiée des mini-cours, sujets du forum et tags populaires."
+    },
+    "donation": {
+      "title": "Soutenir le projet",
+      "description": "Soutenez le site par un don unique ou récurrent."
+    },
+    "about": {
+      "title": "À propos",
+      "description": "Ce qu'est ce site, qui le construit et comment contribuer."
+    },
+    "legalNotice": {
+      "title": "Mentions légales",
+      "description": "Mentions légales : éditeur, hébergeur et propriété intellectuelle."
+    },
+    "privacy": {
+      "title": "Politique de confidentialité",
+      "description": "Politique de confidentialité (RGPD) et information sur les cookies."
+    },
+    "terms": {
+      "title": "Conditions d'utilisation",
+      "description": "Conditions générales d'utilisation du site."
+    },
+    "contact": {
+      "title": "Contact",
+      "description": "Signalez un problème ou envoyez un retour à l'équipe."
+    },
+    "contact": {
+      "title": "Contact",
+      "description": "Signalez un problème ou envoyez vos retours à l'équipe."
+    },
+    "checkEmail": { "title": "Vérification de l'email" },
+    "verify": { "title": "Vérification" },
+    "forgotPassword": { "title": "Mot de passe oublié" },
+    "resetPassword": { "title": "Nouveau mot de passe" },
+    "profile": { "title": "Profil" },
+    "editPassword": { "title": "Changer le mot de passe" },
+    "editEmail": { "title": "Changer l'email" },
+    "editName": { "title": "Changer le nom" },
+    "editSlug": { "title": "Changer l'identifiant" },
+    "visibility": { "title": "Visibilité du profil" },
+    "deleteAccount": { "title": "Supprimer le compte" },
+    "publicProfile": { "title": "Profil public" },
+    "friends": { "title": "Amis" },
+    "notifications": { "title": "Notifications" },
+    "messages": { "title": "Messages" },
+    "forumNew": { "title": "Nouveau sujet" },
+    "forumEdit": { "title": "Modifier le sujet" },
+    "tutorialImport": { "title": "Importer un module" },
+    "moduleNew": { "title": "Nouveau module" },
+    "moduleEdit": { "title": "Modifier le module" },
+    "lessonNew": { "title": "Nouveau mini-cours" },
+    "lessonEdit": { "title": "Modifier le mini-cours" },
+    "donationSuccess": { "title": "Don effectué" },
+    "donationCancel": { "title": "Don annulé" },
+    "donationHistory": { "title": "Mes dons" },
+    "admin": { "title": "Administration" }
+  },
   "common": {
     "save": "Enregistrer",
     "cancel": "Annuler",
@@ -668,7 +767,38 @@
       "moderation": "Modération",
       "logsDownload": "Export des logs",
       "storage": "Stockage",
-      "reports": "Signalements"
+      "reports": "Signalements",
+      "contact": "Demandes de contact"
+    },
+    "contact": {
+      "title": "Demandes de contact",
+      "subtitle": "Demandes envoyées via le formulaire de contact public (problèmes et retours).",
+      "filterType": "Type",
+      "filterStatus": "Statut",
+      "refresh": "Actualiser",
+      "resultCount": "{{count}} demande(s)",
+      "loading": "Chargement des demandes…",
+      "emptyTitle": "Aucune demande",
+      "emptyHint": "Aucune demande de contact ne correspond aux filtres actuels.",
+      "fromLabel": "De :",
+      "registeredAs": "Inscrit en tant que {{name}}",
+      "showMessage": "Voir le message",
+      "hideMessage": "Masquer le message",
+      "markProcessed": "Marquer traité",
+      "reopen": "Rouvrir",
+      "loadError": "Impossible de charger les demandes de contact.",
+      "actionSuccess": "Demande mise à jour.",
+      "actionError": "La demande n'a pas pu être mise à jour.",
+      "type": {
+        "all": "Tous les types",
+        "problem": "Problème",
+        "feedback": "Retour"
+      },
+      "status": {
+        "all": "Tous les statuts",
+        "new": "Nouvelle",
+        "processed": "Traitée"
+      }
     },
     "users": {
       "eyebrow": "Administration",
@@ -1313,6 +1443,32 @@
       "subtitle": "Connecte-toi pour enregistrer tes scores et suivre ta progression."
     }
   },
+  "contact": {
+    "eyebrow": "Support",
+    "title": "Nous contacter",
+    "lead": "Signalez un problème ou partagez un retour — nous lisons tout.",
+    "typeLabel": "Type de demande",
+    "typeProblem": "Signaler un problème",
+    "typeFeedback": "Faire un retour",
+    "emailLabel": "Votre email",
+    "emailPlaceholder": "vous@exemple.com",
+    "subjectLabel": "Sujet",
+    "subjectPlaceholder": "Résumé bref de votre demande",
+    "messageLabel": "Message",
+    "messagePlaceholder": "Décrivez votre problème ou votre retour…",
+    "errors": {
+      "email": "Veuillez saisir une adresse email valide.",
+      "subject": "Le sujet doit contenir entre 3 et 150 caractères.",
+      "message": "Le message doit contenir entre 10 et 4000 caractères."
+    },
+    "sending": "Envoi…",
+    "submit": "Envoyer",
+    "sendAnother": "Envoyer une autre demande",
+    "successTitle": "Demande envoyée",
+    "successMessage": "Merci ! Votre demande a bien été envoyée. Nous reviendrons vers vous si nécessaire.",
+    "errorRateLimited": "Trop de demandes. Patientez un instant puis réessayez.",
+    "errorGeneric": "Votre demande n'a pas pu être envoyée. Réessayez plus tard."
+  },
   "footer": {
     "tagline": "Tutoriels communautaires pour modder Plants vs. Zombies : Fusion avec BepInEx, CustomizeLib et C#.",
     "mantra": "Pelouse ensoleillée + énergie de fusion dorée",
@@ -1335,7 +1491,8 @@
       "title": "Légal",
       "notice": "Mentions légales",
       "privacy": "Politique de confidentialité",
-      "terms": "Conditions générales d'utilisation"
+      "terms": "Conditions générales d'utilisation",
+      "contact": "Contact"
     }
   },
   "about": {

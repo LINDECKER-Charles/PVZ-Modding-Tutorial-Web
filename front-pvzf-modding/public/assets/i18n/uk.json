@@ -1,4 +1,103 @@
 {
+  "seo": {
+    "default": {
+      "description": "Навчіться створювати моди для Plants vs. Zombies: Fusion з BepInEx, CustomizeLib і C# — покрокові уроки та допомога спільноти."
+    },
+    "home": {
+      "title": "Моддинг Plants vs. Zombies: Fusion",
+      "description": "Покрокові уроки зі створення власних модів для Plants vs. Zombies: Fusion з BepInEx, CustomizeLib і C# — від першого плагіна до власних злиттів."
+    },
+    "login": {
+      "title": "Вхід",
+      "description": "Увійдіть до облікового запису, щоб відстежувати прогрес, писати на форумі та спілкуватися з іншими модерами."
+    },
+    "register": {
+      "title": "Реєстрація",
+      "description": "Створіть безкоштовний обліковий запис, щоб вивчати моддинг PvZ: Fusion, відстежувати прогрес і приєднатися до спільноти."
+    },
+    "forum": {
+      "title": "Форум",
+      "description": "Запитання, відповіді та спільнотні уроки з моддингу Plants vs. Zombies: Fusion."
+    },
+    "topic": {
+      "title": "Тема форуму",
+      "description": "Тема з форуму моддингу Plants vs. Zombies: Fusion."
+    },
+    "tutorial": {
+      "title": "Навчальний курс з моддингу",
+      "description": "Офіційний курс із моддингу Plants vs. Zombies: Fusion — від налаштування до власних злиттів."
+    },
+    "blocks": {
+      "title": "Бібліотека блоків",
+      "description": "Каталог приміток і навчальних блоків, що використовуються в міні-курсах PvZ: Fusion."
+    },
+    "module": {
+      "title": "Модуль",
+      "description": "Огляд модуля курсу PvZ: Fusion та його міні-курсів."
+    },
+    "lesson": {
+      "title": "Міні-курс",
+      "description": "Міні-курс із навчального курсу моддингу Plants vs. Zombies: Fusion."
+    },
+    "search": {
+      "title": "Пошук",
+      "description": "Єдиний пошук міні-курсів, тем форуму та популярних тегів."
+    },
+    "donation": {
+      "title": "Підтримати проєкт",
+      "description": "Підтримайте сайт разовим або регулярним внеском."
+    },
+    "about": {
+      "title": "Про сайт",
+      "description": "Що це за сайт, хто його створює та як долучитися."
+    },
+    "legalNotice": {
+      "title": "Юридична інформація",
+      "description": "Юридична інформація: видавець, хостинг-провайдер та інтелектуальна власність."
+    },
+    "privacy": {
+      "title": "Політика конфіденційності",
+      "description": "Політика конфіденційності (GDPR) та інформація про файли cookie."
+    },
+    "terms": {
+      "title": "Умови використання",
+      "description": "Умови використання сайту."
+    },
+    "contact": {
+      "title": "Контакт",
+      "description": "Повідомте про проблему або надішліть відгук команді."
+    },
+    "contact": {
+      "title": "Контакт",
+      "description": "Повідомте про проблему або надішліть відгук команді."
+    },
+    "checkEmail": { "title": "Підтвердження електронної пошти" },
+    "verify": { "title": "Підтвердження" },
+    "forgotPassword": { "title": "Забули пароль" },
+    "resetPassword": { "title": "Новий пароль" },
+    "profile": { "title": "Профіль" },
+    "editPassword": { "title": "Зміна пароля" },
+    "editEmail": { "title": "Зміна електронної пошти" },
+    "editName": { "title": "Зміна імені" },
+    "editSlug": { "title": "Зміна нікнейма" },
+    "visibility": { "title": "Видимість профілю" },
+    "deleteAccount": { "title": "Видалення облікового запису" },
+    "publicProfile": { "title": "Публічний профіль" },
+    "friends": { "title": "Друзі" },
+    "notifications": { "title": "Сповіщення" },
+    "messages": { "title": "Повідомлення" },
+    "forumNew": { "title": "Нова тема" },
+    "forumEdit": { "title": "Редагувати тему" },
+    "tutorialImport": { "title": "Імпортувати модуль" },
+    "moduleNew": { "title": "Новий модуль" },
+    "moduleEdit": { "title": "Редагувати модуль" },
+    "lessonNew": { "title": "Новий міні-курс" },
+    "lessonEdit": { "title": "Редагувати міні-курс" },
+    "donationSuccess": { "title": "Внесок здійснено" },
+    "donationCancel": { "title": "Внесок скасовано" },
+    "donationHistory": { "title": "Мої внески" },
+    "admin": { "title": "Адміністрування" }
+  },
   "common": {
     "save": "Зберегти",
     "cancel": "Скасувати",
@@ -660,7 +759,38 @@
       "overview": "Overview",
       "analytics": "Analytics",
       "users": "Users",
-      "i18nDiagnostic": "i18n Diagnostic"
+      "i18nDiagnostic": "i18n Diagnostic",
+      "contact": "Запити контакту"
+    },
+    "contact": {
+      "title": "Запити з форми контакту",
+      "subtitle": "Запити, надіслані через публічну форму контакту (проблеми та відгуки).",
+      "filterType": "Тип",
+      "filterStatus": "Статус",
+      "refresh": "Оновити",
+      "resultCount": "Запитів: {{count}}",
+      "loading": "Завантаження запитів…",
+      "emptyTitle": "Немає запитів",
+      "emptyHint": "Жоден запит не відповідає поточним фільтрам.",
+      "fromLabel": "Від:",
+      "registeredAs": "Зареєстрований як {{name}}",
+      "showMessage": "Показати повідомлення",
+      "hideMessage": "Сховати повідомлення",
+      "markProcessed": "Позначити опрацьованим",
+      "reopen": "Відкрити знову",
+      "loadError": "Не вдалося завантажити запити.",
+      "actionSuccess": "Запит оновлено.",
+      "actionError": "Не вдалося оновити запит.",
+      "type": {
+        "all": "Усі типи",
+        "problem": "Проблема",
+        "feedback": "Відгук"
+      },
+      "status": {
+        "all": "Усі статуси",
+        "new": "Новий",
+        "processed": "Опрацьований"
+      }
     },
     "users": {
       "eyebrow": "Адміністрування",
@@ -1305,6 +1435,32 @@
       "subtitle": "Увійдіть, щоб зберегти результати та відстежувати прогрес."
     }
   },
+  "contact": {
+    "eyebrow": "Підтримка",
+    "title": "Зв'язатися з нами",
+    "lead": "Повідомте про проблему або поділіться відгуком — ми читаємо все.",
+    "typeLabel": "Тип запиту",
+    "typeProblem": "Повідомити про проблему",
+    "typeFeedback": "Відгук",
+    "emailLabel": "Ваш email",
+    "emailPlaceholder": "you@example.com",
+    "subjectLabel": "Тема",
+    "subjectPlaceholder": "Короткий опис вашого запиту",
+    "messageLabel": "Повідомлення",
+    "messagePlaceholder": "Опишіть проблему або відгук…",
+    "errors": {
+      "email": "Введіть дійсну адресу електронної пошти.",
+      "subject": "Тема має містити від 3 до 150 символів.",
+      "message": "Повідомлення має містити від 10 до 4000 символів."
+    },
+    "sending": "Надсилання…",
+    "submit": "Надіслати",
+    "sendAnother": "Надіслати інший запит",
+    "successTitle": "Запит надіслано",
+    "successMessage": "Дякуємо! Ваш запит надіслано. За потреби ми з вами зв'яжемося.",
+    "errorRateLimited": "Забагато запитів. Зачекайте трохи та спробуйте ще раз.",
+    "errorGeneric": "Не вдалося надіслати запит. Спробуйте пізніше."
+  },
   "footer": {
     "tagline": "Спільнотні туторіали для моддингу Plants vs. Zombies: Fusion з BepInEx, CustomizeLib та C#.",
     "mantra": "Сонячний газон + золота енергія злиття",
@@ -1327,7 +1483,8 @@
       "title": "Правова інформація",
       "notice": "Юридична інформація",
       "privacy": "Політика конфіденційності",
-      "terms": "Умови використання"
+      "terms": "Умови використання",
+      "contact": "Контакт"
     }
   },
   "about": {

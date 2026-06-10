@@ -62,7 +62,11 @@
             {{ 'footer.legal.terms' | translate }}
           </a>
         </li>
-        <!-- Feature 21 : le lien « Contact » sera ajouté ici (page /contact). -->
+        <li>
+          <a class="footer-link" [routerLink]="'/contact' | locLink">
+            {{ 'footer.legal.contact' | translate }}
+          </a>
+        </li>
       </ul>
     </nav>
 

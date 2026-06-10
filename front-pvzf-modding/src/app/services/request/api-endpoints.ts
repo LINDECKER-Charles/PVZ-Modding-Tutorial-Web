@@ -86,6 +86,19 @@ export const API = {
     reject: (id: number) => `/admin/reports/${id}/reject`,
   },
 
+  /**
+   * Formulaire de contact (feature 21).
+   * `submit` : POST public (RateLimit strict + honeypot côté back).
+   * `adminContact` : back-office ADMIN+ (liste paginée + changement de statut).
+   */
+  contact: {
+    submit: '/contact',
+  },
+  adminContact: {
+    list: '/admin/contact',
+    status: (id: number) => `/admin/contact/${id}/status`,
+  },
+
   /** Forum — commentaires (mutations hors contexte topic). */
   comments: {
     byId: (id: number) => `/comments/${id}`,

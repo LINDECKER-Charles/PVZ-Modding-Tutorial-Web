@@ -1,6 +1,7 @@
 using BoilerplateJWT.Domain.Entities.AuthTokens;
 using BoilerplateJWT.Domain.Entities.Forum;
 using BoilerplateJWT.Domain.Entities.Payments;
+using BoilerplateJWT.Domain.Entities.Support;
 using BoilerplateJWT.Domain.Entities.Tutorial;
 using BoilerplateJWT.Domain.Entities.Users;
 using BoilerplateJWT.Infrastructure.Data.Converters;
@@ -34,6 +35,8 @@ namespace BoilerplateJWT.Infrastructure.Data
         public DbSet<TopicTag> TopicTags { get; set; }
         public DbSet<TopicBookmark> TopicBookmarks { get; set; }
         public DbSet<Report> Reports { get; set; }
+
+        public DbSet<ContactRequest> ContactRequests { get; set; }
 
         public DbSet<Module> Modules { get; set; }
         public DbSet<Lesson> Lessons { get; set; }
@@ -338,6 +341,23 @@ namespace BoilerplateJWT.Infrastructure.Data
                 .HasIndex(t => new { t.Status, t.Score })
                 .IsDescending(false, true);
             modelBuilder.Entity<Comment>().HasIndex(c => new { c.TopicId, c.CreatedAt });
+
+            // ========================= Contact (feature 21) =========================
+
+            // Demandes du formulaire de contact public : enums en snake_case (cohérent
+            // avec Donation/Report), email borné, lien optionnel vers le compte émetteur.
+            modelBuilder.Entity<ContactRequest>().Property(c => c.Type)
+                .HasConversion(new SnakeCaseLowerEnumConverter<ContactRequestType>()).HasMaxLength(20);
+            modelBuilder.Entity<ContactRequest>().Property(c => c.Status)
+                .HasConversion(new SnakeCaseLowerEnumConverter<ContactRequestStatus>()).HasMaxLength(20);
+            modelBuilder.Entity<ContactRequest>()
+                .HasOne(c => c.User).WithMany()
+                .HasForeignKey(c => c.UserId)
+                .OnDelete(DeleteBehavior.SetNull);
+            // Listing admin : filtre statut + tri récent d'abord (cf. AdminContactController).
+            modelBuilder.Entity<ContactRequest>()
+                .HasIndex(c => new { c.Status, c.CreatedAt })
+                .IsDescending(false, true);
 
             // ========================= Tutoriel =========================
 

@@ -1,0 +1,156 @@
+@import "tailwindcss";
+
+/* Charte admin globale : .adm-toolbar / .adm-field / .adm-select / .tb-spacer /
+   .tb-result / .status-pill / .st-* / .adm-readonly-note proviennent de
+   admin-theme.css (cf. admin-reports). Ici : la file de cartes des demandes de
+   contact (liseré gauche coloré par type), le détail dépliable et son skeleton. */
+
+@layer components {
+  .contact-page {
+    @apply py-4 md:py-6 flex flex-col gap-4;
+  }
+
+  .contact-page .contact-lead {
+    font-size: 13.5px;
+    color: var(--ink-muted);
+  }
+
+  .contact-page .adm-ic {
+    width: 1em;
+    height: 1em;
+    flex-shrink: 0;
+  }
+
+  .contact-page .btn-compact {
+    @apply inline-flex items-center gap-1.5 px-3 py-1.5 text-xs;
+    min-height: 44px;
+    cursor: pointer;
+  }
+
+  .contact-page .btn-compact[disabled] {
+    cursor: not-allowed;
+    opacity: 0.6;
+  }
+
+  /* ============ File de cartes ============ */
+  .contact-page .contact-list {
+    @apply flex flex-col gap-3;
+  }
+
+  .contact-page .contact-card {
+    --cc-accent: var(--accent);
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    gap: var(--space-4);
+    align-items: start;
+    position: relative;
+    overflow: hidden;
+    padding: var(--space-4) var(--space-5);
+    background: var(--surface-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .contact-page .contact-card::before {
+    content: "";
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 6px;
+    background: var(--cc-accent);
+  }
+
+  .contact-page .contact-card[data-kind="problem"] {
+    --cc-accent: var(--warning);
+  }
+  .contact-page .contact-card[data-kind="feedback"] {
+    --cc-accent: var(--info);
+  }
+
+  .contact-page .cc-ic {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border-radius: var(--radius-md);
+    background: var(--surface-sunk);
+    color: var(--cc-accent);
+    font-size: 20px;
+  }
+
+  .contact-page .cc-body {
+    @apply flex flex-col gap-2 min-w-0;
+  }
+
+  .contact-page .cc-top {
+    @apply flex items-center gap-2 flex-wrap;
+  }
+
+  .contact-page .cc-kind {
+    text-transform: uppercase;
+  }
+
+  .contact-page .cc-when {
+    margin-left: auto;
+    font-size: 12px;
+    color: var(--ink-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .contact-page .cc-subject {
+    @apply text-sm font-semibold leading-snug;
+    color: var(--ink-strong);
+  }
+
+  .contact-page .cc-meta {
+    @apply flex flex-wrap gap-x-4 gap-y-1 text-xs;
+    color: var(--ink-muted);
+  }
+
+  .contact-page .cc-mail {
+    color: var(--ink-strong);
+    text-decoration: underline;
+  }
+
+  /* Message complet (détail déplié) : retours à la ligne préservés. */
+  .contact-page .cc-message {
+    @apply text-sm leading-relaxed;
+    color: var(--ink);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    padding: var(--space-3);
+    background: var(--surface-sunk);
+    border-radius: var(--radius-md);
+  }
+
+  .contact-page .cc-act {
+    @apply flex flex-col gap-2 items-stretch;
+  }
+
+  /* ============ Skeleton ============ */
+  .contact-page .contact-card.is-skeleton {
+    pointer-events: none;
+  }
+
+  .contact-page .skeleton-box {
+    width: 40px;
+    height: 40px;
+    border-radius: var(--radius-md);
+    background: var(--surface-sunk);
+  }
+
+  .contact-page .skeleton-line {
+    height: 12px;
+    border-radius: 999px;
+    background: var(--surface-sunk);
+  }
+
+  .contact-page .skeleton-line.w-60 {
+    width: 60%;
+  }
+
+  .contact-page .skeleton-line.w-40 {
+    width: 40%;
+  }
+}

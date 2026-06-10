@@ -1,4 +1,103 @@
 {
+  "seo": {
+    "default": {
+      "description": "通过 BepInEx、CustomizeLib 和 C# 学习制作《植物大战僵尸：融合版》模组 — 循序渐进的教程与社区互助。"
+    },
+    "home": {
+      "title": "制作《植物大战僵尸：融合版》模组",
+      "description": "通过 BepInEx、CustomizeLib 和 C# 制作属于你自己的《植物大战僵尸：融合版》模组的分步教程 — 从第一个插件到自定义融合。"
+    },
+    "login": {
+      "title": "登录",
+      "description": "登录账号以记录学习进度、在论坛发帖并与其他模组作者交流。"
+    },
+    "register": {
+      "title": "注册",
+      "description": "创建免费账号，学习《植物大战僵尸：融合版》模组制作，记录进度并加入社区。"
+    },
+    "forum": {
+      "title": "论坛",
+      "description": "关于《植物大战僵尸：融合版》模组制作的问答与社区教程。"
+    },
+    "topic": {
+      "title": "论坛主题",
+      "description": "《植物大战僵尸：融合版》模组论坛中的一个主题。"
+    },
+    "tutorial": {
+      "title": "模组制作课程",
+      "description": "学习《植物大战僵尸：融合版》模组制作的官方课程，从环境搭建到自定义融合。"
+    },
+    "blocks": {
+      "title": "区块库",
+      "description": "《植物大战僵尸：融合版》迷你课程中使用的提示框与教学区块目录。"
+    },
+    "module": {
+      "title": "模块",
+      "description": "《植物大战僵尸：融合版》课程模块及其迷你课程概览。"
+    },
+    "lesson": {
+      "title": "迷你课程",
+      "description": "《植物大战僵尸：融合版》模组制作课程中的迷你课程。"
+    },
+    "search": {
+      "title": "搜索",
+      "description": "迷你课程、论坛主题与热门标签的统一搜索。"
+    },
+    "donation": {
+      "title": "支持项目",
+      "description": "通过一次性或定期捐赠支持本站。"
+    },
+    "about": {
+      "title": "关于",
+      "description": "本站是什么、由谁建设以及如何参与贡献。"
+    },
+    "legalNotice": {
+      "title": "法律声明",
+      "description": "法律声明：发布者、托管服务商与知识产权。"
+    },
+    "privacy": {
+      "title": "隐私政策",
+      "description": "隐私政策（GDPR）与 Cookie 说明。"
+    },
+    "terms": {
+      "title": "使用条款",
+      "description": "本站使用条款。"
+    },
+    "contact": {
+      "title": "联系我们",
+      "description": "向团队报告问题或提交反馈。"
+    },
+    "contact": {
+      "title": "联系我们",
+      "description": "报告问题或向团队发送反馈。"
+    },
+    "checkEmail": { "title": "邮箱验证" },
+    "verify": { "title": "验证" },
+    "forgotPassword": { "title": "忘记密码" },
+    "resetPassword": { "title": "新密码" },
+    "profile": { "title": "个人资料" },
+    "editPassword": { "title": "修改密码" },
+    "editEmail": { "title": "修改邮箱" },
+    "editName": { "title": "修改名称" },
+    "editSlug": { "title": "修改用户名" },
+    "visibility": { "title": "资料可见性" },
+    "deleteAccount": { "title": "删除账号" },
+    "publicProfile": { "title": "公开资料" },
+    "friends": { "title": "好友" },
+    "notifications": { "title": "通知" },
+    "messages": { "title": "消息" },
+    "forumNew": { "title": "新主题" },
+    "forumEdit": { "title": "编辑主题" },
+    "tutorialImport": { "title": "导入模块" },
+    "moduleNew": { "title": "新模块" },
+    "moduleEdit": { "title": "编辑模块" },
+    "lessonNew": { "title": "新迷你课程" },
+    "lessonEdit": { "title": "编辑迷你课程" },
+    "donationSuccess": { "title": "捐赠成功" },
+    "donationCancel": { "title": "捐赠已取消" },
+    "donationHistory": { "title": "我的捐赠" },
+    "admin": { "title": "管理" }
+  },
   "common": {
     "save": "保存",
     "cancel": "取消",
@@ -660,7 +759,38 @@
       "overview": "Overview",
       "analytics": "Analytics",
       "users": "Users",
-      "i18nDiagnostic": "i18n Diagnostic"
+      "i18nDiagnostic": "i18n Diagnostic",
+      "contact": "联系请求"
+    },
+    "contact": {
+      "title": "联系请求",
+      "subtitle": "通过公开联系表单提交的请求（问题与反馈）。",
+      "filterType": "类型",
+      "filterStatus": "状态",
+      "refresh": "刷新",
+      "resultCount": "共 {{count}} 条请求",
+      "loading": "正在加载请求…",
+      "emptyTitle": "暂无请求",
+      "emptyHint": "没有符合当前筛选条件的联系请求。",
+      "fromLabel": "来自：",
+      "registeredAs": "注册用户：{{name}}",
+      "showMessage": "查看内容",
+      "hideMessage": "收起内容",
+      "markProcessed": "标记为已处理",
+      "reopen": "重新打开",
+      "loadError": "无法加载联系请求。",
+      "actionSuccess": "请求已更新。",
+      "actionError": "请求更新失败。",
+      "type": {
+        "all": "全部类型",
+        "problem": "问题",
+        "feedback": "反馈"
+      },
+      "status": {
+        "all": "全部状态",
+        "new": "新建",
+        "processed": "已处理"
+      }
     },
     "users": {
       "eyebrow": "管理后台",
@@ -1305,6 +1435,32 @@
       "subtitle": "登录以保存你的分数并跟踪进度。"
     }
   },
+  "contact": {
+    "eyebrow": "支持",
+    "title": "联系我们",
+    "lead": "报告问题或提交反馈——我们会认真阅读每一条。",
+    "typeLabel": "请求类型",
+    "typeProblem": "报告问题",
+    "typeFeedback": "提交反馈",
+    "emailLabel": "您的邮箱",
+    "emailPlaceholder": "you@example.com",
+    "subjectLabel": "主题",
+    "subjectPlaceholder": "简要概括您的请求",
+    "messageLabel": "内容",
+    "messagePlaceholder": "请描述您遇到的问题或反馈…",
+    "errors": {
+      "email": "请输入有效的邮箱地址。",
+      "subject": "主题长度须为 3 到 150 个字符。",
+      "message": "内容长度须为 10 到 4000 个字符。"
+    },
+    "sending": "发送中…",
+    "submit": "发送",
+    "sendAnother": "发送另一条请求",
+    "successTitle": "已发送",
+    "successMessage": "感谢您！您的请求已发送。如有需要我们会与您联系。",
+    "errorRateLimited": "请求过于频繁，请稍候再试。",
+    "errorGeneric": "请求发送失败，请稍后再试。"
+  },
   "footer": {
     "tagline": "使用 BepInEx、CustomizeLib 和 C# 模组 Plants vs. Zombies: Fusion 的社区教程。",
     "mantra": "阳光草坪 + 黄金融合能量",
@@ -1327,7 +1483,8 @@
       "title": "法律信息",
       "notice": "法律声明",
       "privacy": "隐私政策",
-      "terms": "使用条款"
+      "terms": "使用条款",
+      "contact": "联系我们"
     }
   },
   "about": {

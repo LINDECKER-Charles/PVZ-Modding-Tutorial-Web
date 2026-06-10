@@ -1,4 +1,103 @@
 {
+  "seo": {
+    "default": {
+      "description": "BepInEx、CustomizeLib、C# で Plants vs. Zombies: Fusion の MOD 制作を学ぼう — ステップバイステップのチュートリアルとコミュニティのサポート。"
+    },
+    "home": {
+      "title": "Plants vs. Zombies: Fusion の MOD を作ろう",
+      "description": "BepInEx、CustomizeLib、C# を使って Plants vs. Zombies: Fusion の MOD を作るステップバイステップのチュートリアル — 初めてのプラグインからカスタム融合まで。"
+    },
+    "login": {
+      "title": "ログイン",
+      "description": "アカウントにログインして、学習の進捗を記録し、フォーラムに投稿し、他のモッダーと交流しましょう。"
+    },
+    "register": {
+      "title": "新規登録",
+      "description": "無料アカウントを作成して、PvZ: Fusion の MOD 制作を学び、進捗を記録し、コミュニティに参加しましょう。"
+    },
+    "forum": {
+      "title": "フォーラム",
+      "description": "Plants vs. Zombies: Fusion の MOD 制作に関する質問・回答・コミュニティチュートリアル。"
+    },
+    "topic": {
+      "title": "フォーラムのトピック",
+      "description": "Plants vs. Zombies: Fusion MOD フォーラムのトピック。"
+    },
+    "tutorial": {
+      "title": "MOD 制作カリキュラム",
+      "description": "環境構築からカスタム融合まで、Plants vs. Zombies: Fusion の MOD 制作を学ぶ公式カリキュラム。"
+    },
+    "blocks": {
+      "title": "ブロックライブラリ",
+      "description": "PvZ: Fusion のミニコースで使われるコールアウトと教材ブロックのカタログ。"
+    },
+    "module": {
+      "title": "モジュール",
+      "description": "PvZ: Fusion カリキュラムのモジュールとそのミニコースの概要。"
+    },
+    "lesson": {
+      "title": "ミニコース",
+      "description": "Plants vs. Zombies: Fusion MOD 制作カリキュラムのミニコース。"
+    },
+    "search": {
+      "title": "検索",
+      "description": "ミニコース、フォーラムのトピック、人気タグの横断検索。"
+    },
+    "donation": {
+      "title": "プロジェクトを支援",
+      "description": "単発または継続的な寄付でサイトを支援してください。"
+    },
+    "about": {
+      "title": "このサイトについて",
+      "description": "このサイトの目的、制作者、貢献の方法について。"
+    },
+    "legalNotice": {
+      "title": "法的表記",
+      "description": "法的表記：発行者、ホスティング事業者、知的財産。"
+    },
+    "privacy": {
+      "title": "プライバシーポリシー",
+      "description": "プライバシーポリシー（GDPR）と Cookie に関する情報。"
+    },
+    "terms": {
+      "title": "利用規約",
+      "description": "本サイトの利用規約。"
+    },
+    "contact": {
+      "title": "お問い合わせ",
+      "description": "問題の報告やフィードバックをチームに送れます。"
+    },
+    "contact": {
+      "title": "お問い合わせ",
+      "description": "問題の報告やフィードバックをチームに送ってください。"
+    },
+    "checkEmail": { "title": "メール確認" },
+    "verify": { "title": "確認" },
+    "forgotPassword": { "title": "パスワードを忘れた場合" },
+    "resetPassword": { "title": "新しいパスワード" },
+    "profile": { "title": "プロフィール" },
+    "editPassword": { "title": "パスワード変更" },
+    "editEmail": { "title": "メールアドレス変更" },
+    "editName": { "title": "名前の変更" },
+    "editSlug": { "title": "ハンドルの変更" },
+    "visibility": { "title": "プロフィールの公開設定" },
+    "deleteAccount": { "title": "アカウント削除" },
+    "publicProfile": { "title": "公開プロフィール" },
+    "friends": { "title": "フレンド" },
+    "notifications": { "title": "通知" },
+    "messages": { "title": "メッセージ" },
+    "forumNew": { "title": "新しいトピック" },
+    "forumEdit": { "title": "トピックを編集" },
+    "tutorialImport": { "title": "モジュールをインポート" },
+    "moduleNew": { "title": "新しいモジュール" },
+    "moduleEdit": { "title": "モジュールを編集" },
+    "lessonNew": { "title": "新しいミニコース" },
+    "lessonEdit": { "title": "ミニコースを編集" },
+    "donationSuccess": { "title": "寄付が完了しました" },
+    "donationCancel": { "title": "寄付がキャンセルされました" },
+    "donationHistory": { "title": "寄付履歴" },
+    "admin": { "title": "管理" }
+  },
   "common": {
     "save": "保存",
     "cancel": "キャンセル",
@@ -660,7 +759,38 @@
       "overview": "Overview",
       "analytics": "Analytics",
       "users": "Users",
-      "i18nDiagnostic": "i18n Diagnostic"
+      "i18nDiagnostic": "i18n Diagnostic",
+      "contact": "お問い合わせ"
+    },
+    "contact": {
+      "title": "お問い合わせ一覧",
+      "subtitle": "公開のお問い合わせフォームから送信されたリクエスト（問題報告とフィードバック）。",
+      "filterType": "種類",
+      "filterStatus": "ステータス",
+      "refresh": "更新",
+      "resultCount": "{{count}} 件",
+      "loading": "お問い合わせを読み込み中…",
+      "emptyTitle": "お問い合わせはありません",
+      "emptyHint": "現在のフィルターに一致するお問い合わせはありません。",
+      "fromLabel": "送信者:",
+      "registeredAs": "登録ユーザー: {{name}}",
+      "showMessage": "メッセージを表示",
+      "hideMessage": "メッセージを隠す",
+      "markProcessed": "対応済みにする",
+      "reopen": "再オープン",
+      "loadError": "お問い合わせを読み込めませんでした。",
+      "actionSuccess": "更新しました。",
+      "actionError": "更新できませんでした。",
+      "type": {
+        "all": "すべての種類",
+        "problem": "問題報告",
+        "feedback": "フィードバック"
+      },
+      "status": {
+        "all": "すべてのステータス",
+        "new": "新規",
+        "processed": "対応済み"
+      }
     },
     "users": {
       "eyebrow": "管理",
@@ -1305,6 +1435,32 @@
       "subtitle": "ログインしてスコアを保存し、進捗を追跡しよう。"
     }
   },
+  "contact": {
+    "eyebrow": "サポート",
+    "title": "お問い合わせ",
+    "lead": "問題の報告やフィードバックをお送りください。すべて読んでいます。",
+    "typeLabel": "お問い合わせの種類",
+    "typeProblem": "問題を報告",
+    "typeFeedback": "フィードバック",
+    "emailLabel": "メールアドレス",
+    "emailPlaceholder": "you@example.com",
+    "subjectLabel": "件名",
+    "subjectPlaceholder": "お問い合わせ内容の簡単な要約",
+    "messageLabel": "メッセージ",
+    "messagePlaceholder": "問題やフィードバックの内容をご記入ください…",
+    "errors": {
+      "email": "有効なメールアドレスを入力してください。",
+      "subject": "件名は3〜150文字で入力してください。",
+      "message": "メッセージは10〜4000文字で入力してください。"
+    },
+    "sending": "送信中…",
+    "submit": "送信",
+    "sendAnother": "別のお問い合わせを送る",
+    "successTitle": "送信されました",
+    "successMessage": "ありがとうございます。お問い合わせを送信しました。必要に応じてご連絡いたします。",
+    "errorRateLimited": "リクエストが多すぎます。しばらく待ってからもう一度お試しください。",
+    "errorGeneric": "お問い合わせを送信できませんでした。後でもう一度お試しください。"
+  },
   "footer": {
     "tagline": "BepInEx、CustomizeLib、C# で Plants vs. Zombies: Fusion をモッドするためのコミュニティチュートリアル。",
     "mantra": "晴れた芝生 + 黄金の融合エネルギー",
@@ -1327,7 +1483,8 @@
       "title": "法的情報",
       "notice": "特定商取引法・運営者情報",
       "privacy": "プライバシーポリシー",
-      "terms": "利用規約"
+      "terms": "利用規約",
+      "contact": "お問い合わせ"
     }
   },
   "about": {

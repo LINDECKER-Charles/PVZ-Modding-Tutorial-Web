@@ -15,6 +15,7 @@ const SECTION_LABELS: Record<string, string> = {
   user: 'admin.nav.users',
   moderation: 'admin.nav.moderation',
   reports: 'admin.nav.reports',
+  contact: 'admin.nav.contact',
   'audit-logs': 'admin.nav.auditLog',
   'logs-download': 'admin.nav.logsDownload',
   storage: 'admin.nav.storage',

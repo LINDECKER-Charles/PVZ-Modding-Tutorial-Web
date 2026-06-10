@@ -1,4 +1,99 @@
 {
+  "seo": {
+    "default": {
+      "description": "Learn to mod Plants vs. Zombies: Fusion with BepInEx, CustomizeLib and C# — step-by-step tutorials and community help."
+    },
+    "home": {
+      "title": "Mod Plants vs. Zombies: Fusion",
+      "description": "Step-by-step tutorials to build your own Plants vs. Zombies: Fusion mods with BepInEx, CustomizeLib and C# — from your first plugin to custom fusions."
+    },
+    "login": {
+      "title": "Log in",
+      "description": "Log in to your account to track your progress, post on the forum and message other modders."
+    },
+    "register": {
+      "title": "Sign up",
+      "description": "Create a free account to learn PvZ: Fusion modding, track your progress and join the community."
+    },
+    "forum": {
+      "title": "Forum",
+      "description": "Questions, answers and community tutorials about Plants vs. Zombies: Fusion modding."
+    },
+    "topic": {
+      "title": "Forum topic",
+      "description": "A topic from the Plants vs. Zombies: Fusion modding forum."
+    },
+    "tutorial": {
+      "title": "Modding curriculum",
+      "description": "The official curriculum to learn Plants vs. Zombies: Fusion modding, from setup to custom fusions."
+    },
+    "blocks": {
+      "title": "Block library",
+      "description": "Catalogue of callouts and teaching blocks used in the PvZ: Fusion mini-courses."
+    },
+    "module": {
+      "title": "Module",
+      "description": "Overview of a PvZ: Fusion curriculum module and its mini-courses."
+    },
+    "lesson": {
+      "title": "Mini-course",
+      "description": "A mini-course from the Plants vs. Zombies: Fusion modding curriculum."
+    },
+    "search": {
+      "title": "Search",
+      "description": "Unified search across mini-courses, forum topics and popular tags."
+    },
+    "donation": {
+      "title": "Support the project",
+      "description": "Support the site with a one-time or recurring donation."
+    },
+    "about": {
+      "title": "About",
+      "description": "What this site is, who builds it and how to contribute."
+    },
+    "legalNotice": {
+      "title": "Legal notice",
+      "description": "Legal notice: publisher, hosting provider and intellectual property."
+    },
+    "privacy": {
+      "title": "Privacy policy",
+      "description": "Privacy policy (GDPR) and cookie information."
+    },
+    "terms": {
+      "title": "Terms of use",
+      "description": "Terms of use of the site."
+    },
+    "contact": {
+      "title": "Contact",
+      "description": "Report a problem or send feedback to the team."
+    },
+    "checkEmail": { "title": "Email verification" },
+    "verify": { "title": "Verification" },
+    "forgotPassword": { "title": "Forgotten password" },
+    "resetPassword": { "title": "New password" },
+    "profile": { "title": "Profile" },
+    "editPassword": { "title": "Change password" },
+    "editEmail": { "title": "Change email" },
+    "editName": { "title": "Change name" },
+    "editSlug": { "title": "Change handle" },
+    "visibility": { "title": "Profile visibility" },
+    "deleteAccount": { "title": "Delete account" },
+    "publicProfile": { "title": "Public profile" },
+    "friends": { "title": "Friends" },
+    "notifications": { "title": "Notifications" },
+    "messages": { "title": "Messages" },
+    "forumNew": { "title": "New topic" },
+    "forumEdit": { "title": "Edit topic" },
+    "tutorialImport": { "title": "Import a module" },
+    "moduleNew": { "title": "New module" },
+    "moduleEdit": { "title": "Edit module" },
+    "lessonNew": { "title": "New mini-course" },
+    "lessonEdit": { "title": "Edit mini-course" },
+    "donationSuccess": { "title": "Donation completed" },
+    "donationCancel": { "title": "Donation cancelled" },
+    "donationHistory": { "title": "My donations" },
+    "admin": { "title": "Administration" }
+  },
   "common": {
     "save": "Save",
     "cancel": "Cancel",
@@ -668,7 +763,38 @@
       "moderation": "Moderation",
       "logsDownload": "Logs export",
       "storage": "Storage",
-      "reports": "Reports"
+      "reports": "Reports",
+      "contact": "Contact requests"
+    },
+    "contact": {
+      "title": "Contact requests",
+      "subtitle": "Requests sent via the public contact form (problems and feedback).",
+      "filterType": "Type",
+      "filterStatus": "Status",
+      "refresh": "Refresh",
+      "resultCount": "{{count}} request(s)",
+      "loading": "Loading requests…",
+      "emptyTitle": "No requests",
+      "emptyHint": "No contact request matches the current filters.",
+      "fromLabel": "From:",
+      "registeredAs": "Registered as {{name}}",
+      "showMessage": "Show message",
+      "hideMessage": "Hide message",
+      "markProcessed": "Mark as processed",
+      "reopen": "Reopen",
+      "loadError": "Unable to load contact requests.",
+      "actionSuccess": "Request updated.",
+      "actionError": "The request could not be updated.",
+      "type": {
+        "all": "All types",
+        "problem": "Problem",
+        "feedback": "Feedback"
+      },
+      "status": {
+        "all": "All statuses",
+        "new": "New",
+        "processed": "Processed"
+      }
     },
     "users": {
       "eyebrow": "Administration",
@@ -1313,6 +1439,32 @@
       "subtitle": "Log in to save your scores and track your progress."
     }
   },
+  "contact": {
+    "eyebrow": "Support",
+    "title": "Contact us",
+    "lead": "Report a problem or share feedback — we read everything.",
+    "typeLabel": "Request type",
+    "typeProblem": "Report a problem",
+    "typeFeedback": "Feedback",
+    "emailLabel": "Your email",
+    "emailPlaceholder": "you@example.com",
+    "subjectLabel": "Subject",
+    "subjectPlaceholder": "Brief summary of your request",
+    "messageLabel": "Message",
+    "messagePlaceholder": "Describe your problem or feedback…",
+    "errors": {
+      "email": "Please enter a valid email address.",
+      "subject": "The subject must be between 3 and 150 characters.",
+      "message": "The message must be between 10 and 4000 characters."
+    },
+    "sending": "Sending…",
+    "submit": "Send",
+    "sendAnother": "Send another request",
+    "successTitle": "Request sent",
+    "successMessage": "Thank you! Your request has been sent. We will get back to you if needed.",
+    "errorRateLimited": "Too many requests. Please wait a moment and try again.",
+    "errorGeneric": "Your request could not be sent. Please try again later."
+  },
   "footer": {
     "tagline": "Community tutorials for modding Plants vs. Zombies: Fusion with BepInEx, CustomizeLib and C#.",
     "mantra": "Sunny lawn + golden fusion energy",
@@ -1335,7 +1487,8 @@
       "title": "Legal",
       "notice": "Legal notice",
       "privacy": "Privacy policy",
-      "terms": "Terms of use"
+      "terms": "Terms of use",
+      "contact": "Contact"
     }
   },
   "about": {

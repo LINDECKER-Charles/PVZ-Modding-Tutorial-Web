@@ -1,0 +1,138 @@
+<app-form-action
+  eyebrowKey="contact.eyebrow"
+  titleKey="contact.title"
+  leadKey="contact.lead"
+  titleId="contact-title"
+>
+  @if (state.success()) {
+    <div class="action-result action-result-success" role="status">
+      <span class="action-result-icon" aria-hidden="true">
+        <picture>
+          <source srcset="assets/pvzf/check.480.avif" type="image/avif" />
+          <source srcset="assets/pvzf/check.480.webp" type="image/webp" />
+          <img src="assets/pvzf/check.png" alt="" width="22" height="22" />
+        </picture>
+      </span>
+      <h2>{{ 'contact.successTitle' | translate }}</h2>
+      <p>{{ state.success() }}</p>
+      <button type="button" class="btn-secondary" (click)="resetForm()">
+        {{ 'contact.sendAnother' | translate }}
+      </button>
+    </div>
+  }
+
+  @if (state.error() && !state.success()) {
+    <div class="action-alert action-alert-danger" role="alert">
+      {{ state.error() }}
+    </div>
+  }
+
+  @if (!state.success()) {
+    <form (ngSubmit)="onSubmit()" class="action-form" novalidate>
+      <fieldset class="action-field contact-type">
+        <legend>{{ 'contact.typeLabel' | translate }}</legend>
+        <div class="contact-type-options" role="radiogroup" [attr.aria-label]="'contact.typeLabel' | translate">
+          <label class="contact-type-option" [class.is-selected]="type() === 'problem'">
+            <input
+              type="radio"
+              name="type"
+              value="problem"
+              [checked]="type() === 'problem'"
+              (change)="type.set('problem')"
+            />
+            <span>{{ 'contact.typeProblem' | translate }}</span>
+          </label>
+          <label class="contact-type-option" [class.is-selected]="type() === 'feedback'">
+            <input
+              type="radio"
+              name="type"
+              value="feedback"
+              [checked]="type() === 'feedback'"
+              (change)="type.set('feedback')"
+            />
+            <span>{{ 'contact.typeFeedback' | translate }}</span>
+          </label>
+        </div>
+      </fieldset>
+
+      <div class="action-field">
+        <label for="contact-email">{{ 'contact.emailLabel' | translate }}</label>
+        <input
+          type="email"
+          id="contact-email"
+          name="email"
+          class="input-field"
+          autocomplete="email"
+          [placeholder]="'contact.emailPlaceholder' | translate"
+          [ngModel]="email()"
+          (ngModelChange)="onEmailInput($event)"
+          [attr.aria-invalid]="submitAttempted() && emailInvalid()"
+        />
+        @if (submitAttempted() && emailInvalid()) {
+          <p class="field-error" role="alert">{{ 'contact.errors.email' | translate }}</p>
+        }
+      </div>
+
+      <div class="action-field">
+        <label for="contact-subject">{{ 'contact.subjectLabel' | translate }}</label>
+        <input
+          type="text"
+          id="contact-subject"
+          name="subject"
+          class="input-field"
+          [attr.maxlength]="subjectMax"
+          [placeholder]="'contact.subjectPlaceholder' | translate"
+          [ngModel]="subject()"
+          (ngModelChange)="subject.set($event)"
+          [attr.aria-invalid]="submitAttempted() && subjectInvalid()"
+        />
+        @if (submitAttempted() && subjectInvalid()) {
+          <p class="field-error" role="alert">{{ 'contact.errors.subject' | translate }}</p>
+        }
+      </div>
+
+      <div class="action-field">
+        <label for="contact-message">{{ 'contact.messageLabel' | translate }}</label>
+        <textarea
+          id="contact-message"
+          name="message"
+          class="input-field contact-message"
+          rows="8"
+          [attr.maxlength]="messageMax"
+          [placeholder]="'contact.messagePlaceholder' | translate"
+          [ngModel]="message()"
+          (ngModelChange)="message.set($event)"
+          [attr.aria-invalid]="submitAttempted() && messageInvalid()"
+        ></textarea>
+        @if (submitAttempted() && messageInvalid()) {
+          <p class="field-error" role="alert">{{ 'contact.errors.message' | translate }}</p>
+        }
+      </div>
+
+      <!-- Honeypot anti-spam : champ leurre hors écran, ignoré par les humains
+           (tabindex -1 + aria-hidden + autocomplete off). Libellé volontairement
+           non traduit : il n'est jamais présenté à un utilisateur. -->
+      <div class="contact-hp" aria-hidden="true">
+        <label for="contact-website">Website</label>
+        <input
+          type="text"
+          id="contact-website"
+          name="website"
+          tabindex="-1"
+          autocomplete="off"
+          [ngModel]="website()"
+          (ngModelChange)="website.set($event)"
+        />
+      </div>
+
+      <button type="submit" class="btn-primary" [disabled]="state.loading()">
+        @if (state.loading()) {
+          {{ 'contact.sending' | translate }}
+          <span class="action-spinner" aria-hidden="true"></span>
+        } @else {
+          {{ 'contact.submit' | translate }}
+        }
+      </button>
+    </form>
+  }
+</app-form-action>
