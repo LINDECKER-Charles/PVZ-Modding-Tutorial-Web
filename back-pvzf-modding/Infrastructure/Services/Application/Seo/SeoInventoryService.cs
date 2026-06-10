@@ -22,8 +22,9 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Seo
             List<SitemapInventoryItem> modules = await _context.Modules
                 .AsNoTracking()
                 .Where(m => m.Status == ContentStatus.Published)
+                // Module = mono-langue autonome : pas de regroupement hreflang (groupe null).
                 .Select(m => new SitemapInventoryItem(
-                    "module", m.Slug, m.Language, m.TranslationGroupId, m.UpdatedAt ?? m.CreatedAt))
+                    "module", m.Slug, m.Language, null, m.UpdatedAt ?? m.CreatedAt))
                 .ToListAsync();
 
             // Mini-cours publiés d'un module publié : un mini-cours publié dans un
@@ -33,7 +34,7 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Seo
                 .Where(l => l.Status == ContentStatus.Published
                          && l.Module.Status == ContentStatus.Published)
                 .Select(l => new SitemapInventoryItem(
-                    "lesson", l.Slug, l.Language, l.TranslationGroupId, l.UpdatedAt ?? l.CreatedAt))
+                    "lesson", l.Slug, l.Language, null, l.UpdatedAt ?? l.CreatedAt))
                 .ToListAsync();
 
             List<SitemapInventoryItem> topics = await _context.Topics

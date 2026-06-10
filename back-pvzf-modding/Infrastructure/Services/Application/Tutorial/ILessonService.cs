@@ -24,18 +24,6 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Tutorial
         /// <summary>Mini-cours publié + navigation précédent/suivant. Brouillons : MODDER+ avec includeDrafts.</summary>
         Task<LessonDetail?> GetBySlug(string slug, string? actorRole, bool includeDrafts);
 
-        /// <summary>
-        /// Rattache le mini-cours <paramref name="lessonId"/> au groupe de traduction du mini-cours
-        /// dont le slug est <c>req.TargetSlug</c>. Crée un groupe si la cible n'en a pas. MODDER+ ou auteur.
-        /// </summary>
-        Task<ServiceResult> LinkTranslation(int actorId, string? actorRole, int lessonId, LinkTranslationRequest req);
-
-        /// <summary>
-        /// Langues disponibles d'un groupe de traduction (par slug de mini-cours). Inclut les
-        /// brouillons pour un appelant MODDER+/auteur, publiées seulement sinon. Null = introuvable.
-        /// </summary>
-        Task<IReadOnlyList<TranslationLink>?> ListTranslations(string slug, int? actorId, string? actorRole);
-
         /// <summary>Historique des versions (snapshots) du mini-cours, du plus récent au plus ancien. MODDER+.</summary>
         Task<ServiceResult<IReadOnlyList<LessonVersionListItem>>> GetVersions(string? actorRole, int lessonId);
 

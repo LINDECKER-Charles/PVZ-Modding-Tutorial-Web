@@ -34,7 +34,6 @@ import {
   NATIVE_NAMES,
   SUPPORTED_LANGUAGES,
 } from '../../../models/i18n/i18n.model';
-import { TranslationSwitcherComponent } from '../../shared/translation-switcher/translation-switcher';
 import { CheckboxComponent } from '../../shared/checkbox/checkbox.component';
 import { PageHeadComponent } from '../../shared/page-head/page-head';
 import { EmptyStateComponent } from '../../shared/empty-state/empty-state';
@@ -67,6 +66,8 @@ interface TutorialFilterPrefs {
   lang: string;
   /** Taille de page (réservé : le cursus charge tout le sommaire pour l'instant). */
   perPage: number;
+  /** Prévisualisation des brouillons (effective MODDER+ uniquement). */
+  includeDrafts: boolean;
 }
 
 @Component({
@@ -76,7 +77,6 @@ interface TutorialFilterPrefs {
     RouterLink,
     DragDropModule,
     TranslateModule,
-    TranslationSwitcherComponent,
     CheckboxComponent,
     PageHeadComponent,
     EmptyStateComponent,
@@ -257,8 +257,12 @@ export class CurriculumComponent implements OnInit {
     const prefs = this.filterPrefs.get<TutorialFilterPrefs>(CurriculumComponent.PREFS_SCOPE, {
       lang: this.languageService.detectedLang() || CurriculumComponent.ALL_LANGUAGES,
       perPage: 12,
+      includeDrafts: false,
     });
     this.languageFilter.set(prefs.lang);
+    // Prévisualisation des brouillons restaurée seulement pour un MODDER+ : une pref
+    // persistée retombe à false tant que le rôle n'autorise pas la prévisualisation.
+    this.includeDrafts.set(prefs.includeDrafts && this.isModdeur());
   }
 
   protected async load(): Promise<void> {
@@ -340,6 +344,7 @@ export class CurriculumComponent implements OnInit {
   protected async toggleDrafts(checked: boolean): Promise<void> {
     if (!this.isModdeur()) return;
     this.includeDrafts.set(checked);
+    this.filterPrefs.patch<TutorialFilterPrefs>(CurriculumComponent.PREFS_SCOPE, { includeDrafts: checked });
     await this.load();
   }
 
@@ -455,17 +460,5 @@ export class CurriculumComponent implements OnInit {
   protected difficultyOf(lesson: LessonListItem): number | null {
     const d = lesson.difficulty;
     return d == null ? null : Math.min(3, Math.max(1, d));
-  }
-
-  /**
-   * Libelles des langues disponibles d'un module.
-   * Le module lui-meme est inclus via sa propre langue.
-   */
-  protected translationLabels(module: ModuleDetail): string[] {
-    const codes = new Set<string>([module.language]);
-    for (const t of module.translations ?? []) {
-      if (t.language) codes.add(t.language);
-    }
-    return [...codes].map((code) => NATIVE_NAMES[code] ?? code);
   }
 }

@@ -17,8 +17,6 @@ namespace BoilerplateJWT.Tests.Controllers.Tutorial
             public ServiceResult MutationResult = ServiceResult.Ok("ok");
             public ModuleDetail? Detail;
             public IReadOnlyList<ModuleListItem> ListResult = new List<ModuleListItem>();
-            public IReadOnlyList<TranslationLink>? Translations = new List<TranslationLink>();
-            public IReadOnlyList<ModuleTranslationCandidate> Candidates = new List<ModuleTranslationCandidate>();
 
             public Task<ServiceResult<string>> Create(int actorId, string? actorRole, CreateModuleRequest req) => Task.FromResult(CreateResult);
             public Task<ServiceResult> Update(int actorId, string? actorRole, int moduleId, UpdateModuleRequest req) => Task.FromResult(MutationResult);
@@ -27,22 +25,20 @@ namespace BoilerplateJWT.Tests.Controllers.Tutorial
             public Task<ModuleDetail?> GetBySlug(string slug, string? actorRole, bool includeDrafts) => Task.FromResult(Detail);
             public Task<IReadOnlyList<ModuleListItem>> ListCurriculum(TutorialQuery query, string? actorRole) => Task.FromResult(ListResult);
             public Task<IReadOnlyList<ModuleListItem>> ListByAuthor(string authorSlug) => Task.FromResult(ListResult);
-            public Task<IReadOnlyList<TranslationLink>?> ListTranslations(string slug, int? actorId, string? actorRole) => Task.FromResult(Translations);
-            public Task<IReadOnlyList<ModuleTranslationCandidate>> SearchModulesForTranslation(int sourceModuleId, string? language, string? search) => Task.FromResult(Candidates);
         }
 
         private sealed class FakeModuleTransferService : IModuleTransferService
         {
-            public ServiceResult<string> TranslateResult = ServiceResult<string>.Ok("ok", "slug-fr");
+            public ServiceResult<string> DuplicateResult = ServiceResult<string>.Ok("ok", "slug-copie");
 
-            public Task<ServiceResult<ModuleExportFile>> ExportAsync(int actorId, string? actorRole, int moduleId, bool withTranslations)
+            public Task<ServiceResult<ModuleExportFile>> ExportAsync(int actorId, string? actorRole, int moduleId)
                 => throw new NotSupportedException();
             public Task<ServiceResult<ImportPreview>> PreviewAsync(string? actorRole, Stream fileStream, string fileName)
                 => throw new NotSupportedException();
             public Task<ServiceResult<ImportReport>> ImportAsync(int actorId, string? actorRole, Stream fileStream, string fileName, string mode)
                 => throw new NotSupportedException();
-            public Task<ServiceResult<string>> TranslateModuleAsync(int actorId, string? actorRole, int sourceModuleId, string? targetLanguage, CancellationToken ct = default)
-                => Task.FromResult(TranslateResult);
+            public Task<ServiceResult<string>> DuplicateModuleAsync(int actorId, string? actorRole, int sourceModuleId, CancellationToken ct = default)
+                => Task.FromResult(DuplicateResult);
         }
 
         private static ModuleController Make(
@@ -58,11 +54,10 @@ namespace BoilerplateJWT.Tests.Controllers.Tutorial
         private static UpdateModuleRequest UpdateReq() => new("Title", "summary", ContentStatus.Published);
 
         [Fact]
-        public async Task List_ListByAuthor_SearchForTranslation_ReturnOk()
+        public async Task List_And_ListByAuthor_ReturnOk()
         {
             ControllerTestHelpers.OkValue<List<ModuleListItem>>(await Make(new FakeModuleService()).List(new TutorialQuery()));
             ControllerTestHelpers.OkValue<List<ModuleListItem>>(await Make(new FakeModuleService()).ListByAuthor("author"));
-            ControllerTestHelpers.OkValue<List<ModuleTranslationCandidate>>(await Make(new FakeModuleService()).SearchForTranslation(1, "fr", null));
         }
 
         [Fact]
@@ -82,14 +77,14 @@ namespace BoilerplateJWT.Tests.Controllers.Tutorial
         }
 
         [Fact]
-        public async Task Translate_Success_And_Failure()
+        public async Task Duplicate_Success_And_Failure()
         {
             ControllerTestHelpers.OkValue<ServiceResult<string>>(
-                await Make(new FakeModuleService()).Translate(1, new TranslateModuleRequest("fr")));
+                await Make(new FakeModuleService()).Duplicate(1));
 
-            FakeModuleTransferService failTransfer = new() { TranslateResult = ServiceResult<string>.Fail("x") };
+            FakeModuleTransferService failTransfer = new() { DuplicateResult = ServiceResult<string>.Fail("x") };
             ControllerTestHelpers.BadRequestValue<ServiceResult<string>>(
-                await Make(new FakeModuleService(), transfer: failTransfer).Translate(1, new TranslateModuleRequest("fr")));
+                await Make(new FakeModuleService(), transfer: failTransfer).Duplicate(1));
         }
 
         [Fact]
@@ -103,14 +98,6 @@ namespace BoilerplateJWT.Tests.Controllers.Tutorial
             ControllerTestHelpers.BadRequestValue<ServiceResult>(await Make(fail).Update(1, UpdateReq()));
             ControllerTestHelpers.BadRequestValue<ServiceResult>(await Make(fail).Reorder(new ReorderRequest(new List<int>())));
             ControllerTestHelpers.BadRequestValue<ServiceResult>(await Make(fail, role: Roles.Admin).Delete(1));
-        }
-
-        [Fact]
-        public async Task ListTranslations_NotFound_And_Found()
-        {
-            FakeModuleService missing = new() { Translations = null };
-            Assert.IsType<NotFoundObjectResult>(await Make(missing).ListTranslations("x"));
-            ControllerTestHelpers.OkValue<List<TranslationLink>>(await Make(new FakeModuleService()).ListTranslations("x"));
         }
     }
 }

@@ -8,7 +8,7 @@ import {
   signal,
 } from '@angular/core';
 import { DatePipe } from '@angular/common';
-import { ActivatedRoute, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 
@@ -17,12 +17,13 @@ import { ProgressService } from '../../../services/request/tutorial/progress.ser
 import { AuthService } from '../../../services/request/auth.service';
 import { ToastService } from '../../../services/toaster/toast.service';
 import { ContentSeoService } from '../../../services/meta/content-seo.service';
+import { LanguageService } from '../../../services/core/language';
+import { localizeCommands } from '../../../pipes/loc-link.pipe';
 import {
   LessonListItem,
   ModuleDetail,
   UserPreview,
 } from '../../../models/tutorial/tutorial.model';
-import { NATIVE_NAMES } from '../../../models/i18n/i18n.model';
 import {
   LessonGateState,
   ProgressMap,
@@ -40,7 +41,6 @@ import { SkeletonCardComponent } from '../../shared/skeleton/skeleton-card';
 import { SunRatingComponent } from '../../shared/sun-rating/sun-rating';
 import { ProgBarComponent } from '../../shared/prog-bar/prog-bar';
 import { RoleBadgeComponent } from '../../shared/role-badge/role-badge.component';
-import { IconComponent } from '../../shared/icon/icon.component';
 import { FusionSepComponent } from '../../shared/fusion-sep/fusion-sep';
 import { AuthorLinkComponent } from '../../shared/author-link/author-link';
 import { LocLinkPipe } from '../../../pipes/loc-link.pipe';
@@ -54,14 +54,6 @@ interface ModuleStats {
   minutes: number;
   difficulty: number;
   complete: boolean;
-}
-
-/** Chip de langue disponible (« Available in »). */
-interface LangChip {
-  code: string;
-  label: string;
-  slug: string;
-  source: boolean;
 }
 
 /**
@@ -89,7 +81,6 @@ interface LangChip {
     RoleBadgeComponent,
     FusionSepComponent,
     AuthorLinkComponent,
-    IconComponent,
     LocLinkPipe,
   ],
   templateUrl: './module-detail.html',
@@ -99,6 +90,7 @@ interface LangChip {
 export class ModuleDetailComponent implements OnInit {
 
   private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
   private readonly moduleService = inject(ModuleService);
   private readonly progressService = inject(ProgressService);
   protected readonly auth = inject(AuthService);
@@ -106,11 +98,15 @@ export class ModuleDetailComponent implements OnInit {
   private readonly cdr = inject(ChangeDetectorRef);
   private readonly translate = inject(TranslateService);
   private readonly contentSeo = inject(ContentSeoService);
+  private readonly language = inject(LanguageService);
 
   protected readonly module = signal<ModuleDetail | null>(null);
   protected readonly loading = signal<boolean>(true);
   protected readonly hasError = signal<boolean>(false);
   protected readonly notFound = signal<boolean>(false);
+
+  /** Duplication en cours (anti double-clic du bouton « Dupliquer »). */
+  protected readonly duplicating = signal<boolean>(false);
 
   /** Slug courant : recharge le module et sa progression a chaque changement. */
   private readonly slug = signal<string>('');
@@ -166,32 +162,6 @@ export class ModuleDetailComponent implements OnInit {
     };
   });
 
-  /** Chips « Available in » : variantes du groupe + langue source du module. */
-  protected readonly languageChips = computed<LangChip[]>(() => {
-    const m = this.module();
-    if (!m) return [];
-    const chips: LangChip[] = [
-      { code: m.language, label: this.nativeName(m.language), slug: m.slug, source: true },
-    ];
-    for (const t of m.translations ?? []) {
-      chips.push({ code: t.language, label: this.nativeName(t.language), slug: t.slug, source: false });
-    }
-    return chips.sort((a, b) => a.label.localeCompare(b.label));
-  });
-
-  /**
-   * Badges des langues réellement couvertes par les mini-cours (PP-T3) : DISTINCT(lessons.Language)
-   * agrégé côté back (`module.languages`). Distinct du `languageChips` (groupe de traduction
-   * inter-modules) : ici on décrit le contenu multilingue du module lui-même.
-   */
-  protected readonly lessonLanguageBadges = computed<{ code: string; label: string }[]>(() => {
-    const m = this.module();
-    if (!m) return [];
-    return (m.languages ?? [])
-      .map((code) => ({ code, label: this.nativeName(code) }))
-      .sort((a, b) => a.label.localeCompare(b.label));
-  });
-
   /** Echelle [1,2,3] pour les soleils de difficulte en template. */
   protected readonly difficultyScale = [1, 2, 3] as const;
 
@@ -214,8 +184,8 @@ export class ModuleDetailComponent implements OnInit {
       const module = await firstValueFrom(this.moduleService.getBySlug(slug, this.isModdeur()));
       this.module.set(module);
 
-      // SEO du contenu (canonical par langue, hreflang via TranslationGroupId,
-      // OG/Twitter, JSON-LD inLanguage) — rendu côté serveur via MetaService.
+      // SEO du contenu (canonical par langue, OG/Twitter, JSON-LD inLanguage)
+      // — rendu côté serveur via MetaService. Module mono-langue : pas d'alternates.
       this.contentSeo.apply({
         kind: 'module',
         basePath: 'tutorial/module',
@@ -223,7 +193,6 @@ export class ModuleDetailComponent implements OnInit {
         language: module.language,
         title: module.title,
         description: module.summary,
-        translations: module.translations,
         indexable: module.status === 'published',
         authorName: module.author?.username?.trim() || module.author?.slug,
         createdAt: module.createdAt,
@@ -256,6 +225,35 @@ export class ModuleDetailComponent implements OnInit {
     }
   }
 
+  /**
+   * Duplique le module courant (MODDER+) puis redirige vers l'édition de la copie.
+   * Le back crée une copie Draft (même langue, leçons/blocs/médias inclus).
+   */
+  protected async duplicate(): Promise<void> {
+    const m = this.module();
+    if (!m || !this.isModdeur() || this.duplicating()) return;
+
+    this.duplicating.set(true);
+    try {
+      const res = await firstValueFrom(this.moduleService.duplicateModule(m.id));
+      const slug = res.data;
+      if (!slug) {
+        this.toaster.error(res.message || this.translate.instant('tutorial.module.duplicateError'));
+        return;
+      }
+      this.toaster.success(this.translate.instant('tutorial.module.duplicateSuccess'));
+      await this.router.navigate(
+        localizeCommands(['/tutorial/module', slug, 'edit'], this.language.current()) as unknown[],
+      );
+    } catch (error) {
+      console.error(error);
+      this.toaster.error(apiErrorMessage(error) ?? this.translate.instant('tutorial.module.duplicateError'));
+    } finally {
+      this.duplicating.set(false);
+      this.cdr.markForCheck();
+    }
+  }
+
   /** Etat d'affichage d'un mini-cours (done / current / locked / available). */
   protected stateOf(lesson: LessonListItem): LessonGateState {
     return lessonGateState(lesson, this.progressMap(), this.unlockedIds(), this.currentId());
@@ -265,10 +263,6 @@ export class ModuleDetailComponent implements OnInit {
   protected difficultyOf(lesson: LessonListItem): number | null {
     const d = lesson.difficulty;
     return d == null ? null : Math.min(3, Math.max(1, d));
-  }
-
-  protected nativeName(language: string): string {
-    return NATIVE_NAMES[language] ?? language.toUpperCase();
   }
 
   protected authorName(author?: UserPreview | null): string {

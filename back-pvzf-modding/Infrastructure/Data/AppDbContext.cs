@@ -431,10 +431,8 @@ namespace BoilerplateJWT.Infrastructure.Data
 
             modelBuilder.Entity<ContentBlock>().HasIndex(b => new { b.LessonId, b.Order });
 
-            // --- Groupes de traduction (modules déjà géré ; lessons + topics ajoutés) ---
-            modelBuilder.Entity<Lesson>().HasIndex(l => l.TranslationGroupId);
+            // --- Groupes de traduction (forum uniquement : les topics restent traduisibles) ---
             modelBuilder.Entity<Topic>().HasIndex(t => t.TranslationGroupId);
-            modelBuilder.Entity<Module>().HasIndex(m => m.TranslationGroupId);
 
             // --- LessonVersion : snapshots immuables d'un mini-cours ---
             modelBuilder.Entity<LessonVersion>()

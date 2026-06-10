@@ -20,12 +20,10 @@ namespace BoilerplateJWT.Tests.Controllers.Tutorial
             public ServiceResult<ImportReport> ImportResult =
                 ServiceResult<ImportReport>.Ok("ok", new ImportReport("1", new List<ModuleImportResult>(), 0, new List<string>()));
 
-            public Task<ServiceResult<ModuleExportFile>> ExportAsync(int actorId, string? actorRole, int moduleId, bool withTranslations) => Task.FromResult(ExportResult);
+            public Task<ServiceResult<ModuleExportFile>> ExportAsync(int actorId, string? actorRole, int moduleId) => Task.FromResult(ExportResult);
             public Task<ServiceResult<ImportPreview>> PreviewAsync(string? actorRole, Stream fileStream, string fileName) => Task.FromResult(PreviewResult);
             public Task<ServiceResult<ImportReport>> ImportAsync(int actorId, string? actorRole, Stream fileStream, string fileName, string mode) => Task.FromResult(ImportResult);
-
-            public ServiceResult<string> TranslateResult = ServiceResult<string>.Ok("ok", "translated-slug");
-            public Task<ServiceResult<string>> TranslateModuleAsync(int actorId, string? actorRole, int sourceModuleId, string? targetLanguage, CancellationToken ct = default) => Task.FromResult(TranslateResult);
+            public Task<ServiceResult<string>> DuplicateModuleAsync(int actorId, string? actorRole, int sourceModuleId, CancellationToken ct = default) => throw new NotSupportedException();
         }
 
         private static ModuleTransferController Make(FakeTransferService svc)

@@ -24,6 +24,9 @@ export class SunPickerComponent {
     Array.from({ length: Math.max(1, this.max()) }, (_, i) => i + 1),
   );
 
+  /** Une difficulté n'est affichée que dans la plage valide (1..max) ; 0 = non renseigné. */
+  protected readonly hasSelection = computed(() => this.value() >= 1 && this.value() <= this.max());
+
   protected select(n: number): void {
     if (this.disabled()) return;
     this.value.set(n);

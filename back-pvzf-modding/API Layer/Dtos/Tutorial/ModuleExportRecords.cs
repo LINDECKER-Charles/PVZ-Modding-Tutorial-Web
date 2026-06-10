@@ -8,8 +8,7 @@ namespace BoilerplateJWT.API_Layer.Dtos.Tutorial
 
     /// <summary>
     /// Racine de l'archive <c>module.json</c>. <see cref="SchemaVersion"/> est obligatoire et
-    /// vérifié à l'import (refus net si incompatible). <see cref="Modules"/> contient le module
-    /// exporté et, si <c>withTranslations</c>, les autres versions de son groupe de traduction.
+    /// vérifié à l'import (refus net si incompatible).
     /// </summary>
     public record ModuleExport(
         string SchemaVersion,
@@ -23,15 +22,9 @@ namespace BoilerplateJWT.API_Layer.Dtos.Tutorial
         string? SourceInstance);
 
     /// <summary>
-    /// Module sérialisé. <see cref="TranslationKey"/> est une clé opaque (l'ancien
-    /// <c>TranslationGroupId</c> en string) servant UNIQUEMENT à re-lier les modules d'un même
-    /// groupe au sein de l'archive ; l'ancien Guid n'est jamais réinjecté tel quel en base.
-    /// </summary>
-    /// <summary>
-    /// Module sérialisé. Depuis SchemaVersion 2.0 (PP-T3), la langue n'est plus portée ici mais
-    /// sur chaque <see cref="LessonNode"/> ; <see cref="Language"/> est conservé en lecture pour
-    /// la rétro-compat des archives 1.x (langue propagée à chaque leçon à l'import). En écriture il
-    /// reflète <c>Module.Language</c> (langue par défaut) à titre informatif.
+    /// Module sérialisé. <see cref="Language"/> porte la langue du module (un module = une langue) ;
+    /// nullable en lecture pour la rétro-compat des archives anciennes (langue alors résolue depuis
+    /// la 1re leçon à l'import).
     /// </summary>
     public record ModuleNode(
         string Slug,
@@ -40,13 +33,11 @@ namespace BoilerplateJWT.API_Layer.Dtos.Tutorial
         int Order,
         string Status,
         string? Language,
-        string? TranslationKey,
         IReadOnlyList<LessonNode> Lessons);
 
     /// <summary>
-    /// Mini-cours sérialisé avec ses blocs ordonnés. <see cref="Language"/> (PP-T3, SchemaVersion 2.0)
-    /// porte la langue du mini-cours ; nullable pour ingérer les archives 1.x (langue alors héritée
-    /// du module à l'import).
+    /// Mini-cours sérialisé avec ses blocs ordonnés. <see cref="Language"/> reflète la langue du
+    /// module porteur ; nullable pour ingérer les archives anciennes (langue héritée du module à l'import).
     /// </summary>
     public record LessonNode(
         string Slug,
@@ -57,7 +48,6 @@ namespace BoilerplateJWT.API_Layer.Dtos.Tutorial
         string Status,
         int? ReadingMinutes,
         int? Difficulty,
-        string? TranslationKey,
         IReadOnlyList<BlockNode> Blocks,
         string? Language = null);
 

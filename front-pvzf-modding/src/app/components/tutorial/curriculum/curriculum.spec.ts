@@ -30,8 +30,6 @@ function makeModule(over: Partial<ModuleDetail> = {}): ModuleDetail {
       { id: 10, slug: 'l1', title: 'Lesson 1', order: 0, status: 'published', readingMinutes: 12, difficulty: 2, language: 'en' },
       { id: 11, slug: 'l2', title: 'Lesson 2', order: 1, status: 'published', readingMinutes: 8, difficulty: 1, language: 'en' },
     ],
-    translations: [{ language: 'fr', slug: 'demarrer', title: 'Démarrer' }],
-    languages: ['en'],
     ...over,
   };
 }
@@ -180,14 +178,6 @@ describe('CurriculumComponent', () => {
     expect(empty?.querySelector('.state-title')?.textContent?.trim()).toBe('tutorial.curriculum.emptyTitle');
   });
 
-  it('rend les libellés de langues disponibles du module', async () => {
-    configure([makeModule()]);
-    const el = await ready();
-    const labels = Array.from(el.querySelectorAll('.module-lang')).map((n) => n.textContent?.trim());
-    expect(labels).toContain('English');
-    expect(labels).toContain('Français');
-  });
-
   // --- Logique : chargement / erreurs / dérivés ------------------------------
   describe('logique interne', () => {
     function instance(): CurriculumComponent {
@@ -279,12 +269,28 @@ describe('CurriculumComponent', () => {
       expect(instance()['includeDrafts']()).toBeFalse();
     });
 
-    it('toggleDrafts actif pour MODDER recharge', async () => {
+    it('toggleDrafts actif pour MODDER recharge et persiste', async () => {
       isModdeurSig.set(true);
       configure([makeModule()]);
       await ready();
       await instance()['toggleDrafts'](true);
       expect(instance()['includeDrafts']()).toBeTrue();
+      expect(JSON.parse(localStorage.getItem('pvzf.filters.tutorial')!).includeDrafts).toBeTrue();
+    });
+
+    it('restorePrefs restaure includeDrafts seulement pour un MODDER', async () => {
+      localStorage.setItem('pvzf.filters.tutorial', JSON.stringify({ includeDrafts: true }));
+      isModdeurSig.set(true);
+      configure([makeModule()]);
+      await ready();
+      expect(instance()['includeDrafts']()).toBeTrue();
+    });
+
+    it('restorePrefs ignore includeDrafts persisté pour un non-MODDER', async () => {
+      localStorage.setItem('pvzf.filters.tutorial', JSON.stringify({ includeDrafts: true }));
+      configure([makeModule()]);
+      await ready();
+      expect(instance()['includeDrafts']()).toBeFalse();
     });
 
     it('toggleReorder / toggleToc gating', async () => {

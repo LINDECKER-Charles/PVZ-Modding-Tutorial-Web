@@ -24,7 +24,6 @@ import { ContentBlock, LessonDetail, UserPreview } from '../../../models/tutoria
 import { BlockRendererComponent } from '../../shared/block-renderer/block-renderer';
 import { RoleBadgeComponent } from '../../shared/role-badge/role-badge.component';
 import { AuthorLinkComponent } from '../../shared/author-link/author-link';
-import { TranslationSwitcherComponent } from '../../shared/translation-switcher/translation-switcher';
 import { LocLinkPipe } from '../../../pipes/loc-link.pipe';
 import { LanguageService } from '../../../services/core/language';
 import { ContentSeoService } from '../../../services/meta/content-seo.service';
@@ -38,7 +37,7 @@ interface TocEntry {
 @Component({
   selector: 'app-tutorial-lesson-detail',
   standalone: true,
-  imports: [RouterLink, DatePipe, TranslateModule, BlockRendererComponent, RoleBadgeComponent, AuthorLinkComponent, TranslationSwitcherComponent,  LocLinkPipe],
+  imports: [RouterLink, DatePipe, TranslateModule, BlockRendererComponent, RoleBadgeComponent, AuthorLinkComponent, LocLinkPipe],
   templateUrl: './lesson-detail.html',
   styleUrl: './lesson-detail.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -123,8 +122,8 @@ export class LessonDetailComponent implements OnInit {
       const lesson = await firstValueFrom(this.lessonService.getBySlug(slug, this.isModdeur()));
       this.lesson.set(lesson);
 
-      // SEO du contenu (canonical par langue, hreflang via TranslationGroupId,
-      // OG/Twitter, JSON-LD TechArticle inLanguage) — rendu côté serveur.
+      // SEO du contenu (canonical par langue, OG/Twitter, JSON-LD TechArticle
+      // inLanguage) — rendu côté serveur. Leçon mono-langue : pas d'alternates.
       this.contentSeo.apply({
         kind: 'lesson',
         basePath: 'tutorial/lecon',
@@ -132,7 +131,6 @@ export class LessonDetailComponent implements OnInit {
         language: lesson.language,
         title: lesson.title,
         description: lesson.summary ?? this.firstMarkdown(lesson),
-        translations: lesson.translations,
         indexable: lesson.status === 'published',
         authorName: lesson.author?.username?.trim() || lesson.author?.slug,
         createdAt: lesson.createdAt,

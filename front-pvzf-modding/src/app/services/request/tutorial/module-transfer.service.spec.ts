@@ -19,14 +19,14 @@ describe('ModuleTransferService', () => {
 
   afterEach(() => http.verify());
 
-  it('exportModule : GET blob, withCredentials, param withTranslations', () => {
+  it('exportModule : GET blob, withCredentials', () => {
     const clickSpy = spyOn(HTMLAnchorElement.prototype, 'click');
     spyOn(URL, 'createObjectURL').and.returnValue('blob:fake');
     spyOn(URL, 'revokeObjectURL');
 
-    service.exportModule(7, true).subscribe();
+    service.exportModule(7).subscribe();
 
-    const req = http.expectOne(`${BASE}/tutorial/modules/7/export?withTranslations=true`);
+    const req = http.expectOne(`${BASE}/tutorial/modules/7/export`);
     expect(req.request.method).toBe('GET');
     expect(req.request.responseType).toBe('blob');
     expect(req.request.withCredentials).toBeTrue();
@@ -39,19 +39,9 @@ describe('ModuleTransferService', () => {
     expect(URL.revokeObjectURL).toHaveBeenCalledWith('blob:fake');
   });
 
-  it('exportModule : withTranslations=false', () => {
-    spyOn(HTMLAnchorElement.prototype, 'click');
-    spyOn(URL, 'createObjectURL').and.returnValue('blob:fake');
-    spyOn(URL, 'revokeObjectURL');
-
-    service.exportModule(7, false).subscribe();
-    const req = http.expectOne(`${BASE}/tutorial/modules/7/export?withTranslations=false`);
-    req.flush(new Blob(['zip']));
-  });
-
   it('exportModule : body null -> aucun telechargement declenche', () => {
     const clickSpy = spyOn(HTMLAnchorElement.prototype, 'click');
-    service.exportModule(7, false).subscribe();
+    service.exportModule(7).subscribe();
     const req = http.expectOne((r) => r.url.includes('/export'));
     req.flush(null);
     expect(clickSpy).not.toHaveBeenCalled();

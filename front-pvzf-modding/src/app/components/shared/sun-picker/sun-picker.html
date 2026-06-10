@@ -27,5 +27,7 @@
       </button>
     }
   </div>
-  <span class="sp-label">{{ levelKey(value()) | translate }}</span>
+  @if (hasSelection()) {
+    <span class="sp-label">{{ levelKey(value()) | translate }}</span>
+  }
 </div>

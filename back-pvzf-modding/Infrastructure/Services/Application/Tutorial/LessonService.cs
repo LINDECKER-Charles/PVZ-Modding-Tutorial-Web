@@ -37,8 +37,7 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Tutorial
             if (!TutorialContent.CanContribute(actorRole))
                 return ServiceResult<string>.Fail("Réservé aux modeurs.");
 
-            // Feature 37 (mono-langue par module) : Module.Language est autoritative. La langue de la
-            // leçon est TOUJOURS celle du module porteur ; req.Language (PP-T3) est ignoré.
+            // Un module = une langue : la langue de la leçon est TOUJOURS celle du module porteur.
             string? moduleLanguage = await _context.Modules
                 .Where(m => m.Id == moduleId)
                 .Select(m => m.Language)
@@ -136,8 +135,7 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Tutorial
             // Snapshot de l'état COURANT avant application du nouvel état (historique des versions).
             await SnapshotLesson(lesson, actorId);
 
-            // Feature 37 (mono-langue par module) : re-synchronise la langue de la leçon sur celle du
-            // module porteur (Module.Language autoritative) à chaque écriture.
+            // Un module = une langue : re-synchronise la langue de la leçon sur celle du module porteur.
             string? moduleLanguage = await _context.Modules
                 .Where(m => m.Id == lesson.ModuleId)
                 .Select(m => m.Language)
@@ -330,14 +328,11 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Tutorial
             (string? discussionSlug, int discussionModderCount) =
                 await GetDiscussionInfo(lesson.DiscussionTopicId);
 
-            IReadOnlyList<TranslationLink> translations = await GetLessonTranslations(lesson.TranslationGroupId, lesson.Id);
-
             return new LessonDetail(
                 lesson.Id, lesson.Slug, lesson.ModuleId, lesson.Module.Slug, lesson.Title, lesson.Summary,
                 lesson.BodyMarkdown, lesson.Order, lesson.ReadingMinutes, lesson.Difficulty, lesson.Status,
                 lesson.Language, ToPreview(lesson.Author), lesson.CreatedAt, lesson.UpdatedAt,
-                previous, next, discussionSlug, discussionModderCount, contentBlocks,
-                lesson.TranslationGroupId, translations);
+                previous, next, discussionSlug, discussionModderCount, contentBlocks);
         }
 
         /// <summary>
@@ -376,115 +371,6 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Tutorial
                     modderIds.Add(c.Id);
 
             return (topic.Slug, modderIds.Count);
-        }
-
-        // --- Traductions ---
-
-        public async Task<ServiceResult> LinkTranslation(int actorId, string? actorRole, int lessonId, LinkTranslationRequest req)
-        {
-            Lesson? lesson = await _context.Lessons
-                .FirstOrDefaultAsync(l => l.Id == lessonId);
-            if (lesson == null)
-                return ServiceResult.Fail("Mini-cours introuvable.");
-
-            if (!TutorialContent.CanContribute(actorRole) && lesson.AuthorId != actorId)
-                return ServiceResult.Fail("Action non autorisée.");
-
-            string? targetSlug = req.TargetSlug?.Trim();
-            if (string.IsNullOrEmpty(targetSlug))
-                return ServiceResult.Fail("Slug cible requis.");
-
-            Lesson? target = await _context.Lessons
-                .FirstOrDefaultAsync(l => l.Slug == targetSlug);
-            if (target == null)
-                return ServiceResult.Fail("Mini-cours cible introuvable.");
-
-            if (target.Id == lesson.Id)
-                return ServiceResult.Fail("Un mini-cours ne peut pas être lié à lui-même.");
-
-            // PP-T3 : la langue est portée par le mini-cours. Refuser deux items de même langue.
-            if (string.Equals(lesson.Language, target.Language, StringComparison.OrdinalIgnoreCase))
-                return ServiceResult.Fail("Impossible de lier deux mini-cours de la même langue.");
-
-            Guid group = target.TranslationGroupId ?? lesson.TranslationGroupId ?? Guid.NewGuid();
-
-            // Intégrité du groupe : aucune autre langue en double parmi les membres existants des
-            // deux groupes fusionnés (hors les deux items courants déjà testés entre eux).
-            string? conflict = await FindLanguageConflictAsync(group, lesson, target);
-            if (conflict != null)
-                return ServiceResult.Fail($"Le groupe de traduction contient déjà une version en '{conflict}'.");
-
-            lesson.TranslationGroupId = group;
-            target.TranslationGroupId = group;
-            await _context.SaveChangesAsync();
-
-            await _auditLogger.LogAsync("LESSON_TRANSLATION_LINKED", actorId,
-                $"Mini-cours #{lesson.Id} '{lesson.Slug}' lié à #{target.Id} '{target.Slug}' (groupe {group}).");
-
-            return ServiceResult.Ok("Traduction liée.");
-        }
-
-        public async Task<IReadOnlyList<TranslationLink>?> ListTranslations(string slug, int? actorId, string? actorRole)
-        {
-            if (string.IsNullOrWhiteSpace(slug))
-                return null;
-
-            var lesson = await _context.Lessons
-                .AsNoTracking()
-                .Where(l => l.Slug == slug)
-                .Select(l => new { l.Id, l.TranslationGroupId, l.Status, l.AuthorId, ModuleStatus = l.Module.Status })
-                .FirstOrDefaultAsync();
-
-            if (lesson == null)
-                return null;
-
-            // Visibilité : un appelant MODDER+ ou l'auteur du mini-cours voit aussi les brouillons.
-            bool includeDrafts = TutorialContent.CanContribute(actorRole) || (actorId is { } id && lesson.AuthorId == id);
-
-            if (!includeDrafts &&
-                (lesson.Status != ContentStatus.Published || lesson.ModuleStatus != ContentStatus.Published))
-                return null;
-
-            return await GetLessonTranslations(lesson.TranslationGroupId, lesson.Id, includeDrafts);
-        }
-
-        /// <summary>
-        /// Autres mini-cours partageant le même groupe de traduction non-null, soi-même exclu.
-        /// Par défaut seulement les versions PUBLIÉES ; <paramref name="includeDrafts"/> lève le filtre
-        /// (appelant MODDER+/auteur). La langue exposée est celle du module porteur. Groupe null -> liste vide.
-        /// </summary>
-        private async Task<IReadOnlyList<TranslationLink>> GetLessonTranslations(Guid? groupId, int selfId, bool includeDrafts = false)
-        {
-            if (groupId is not { } group)
-                return Array.Empty<TranslationLink>();
-
-            return await _context.Lessons
-                .AsNoTracking()
-                .Where(l => l.TranslationGroupId == group && l.Id != selfId &&
-                            (includeDrafts || l.Status == ContentStatus.Published))
-                .Select(l => new TranslationLink(l.Language, l.Slug, l.Title))
-                .ToListAsync();
-        }
-
-        /// <summary>
-        /// Cherche une langue déjà présente (hors <paramref name="a"/>/<paramref name="b"/>) dans le
-        /// groupe fusionné qui entrerait en collision avec la langue de <paramref name="a"/> ou
-        /// <paramref name="b"/>. Retourne le code en conflit, ou null si le groupe reste cohérent.
-        /// </summary>
-        private async Task<string?> FindLanguageConflictAsync(Guid group, Lesson a, Lesson b)
-        {
-            List<string> existing = await _context.Lessons
-                .AsNoTracking()
-                .Where(l => l.TranslationGroupId == group && l.Id != a.Id && l.Id != b.Id)
-                .Select(l => l.Language)
-                .ToListAsync();
-
-            foreach (string lang in existing)
-                if (string.Equals(lang, a.Language, StringComparison.OrdinalIgnoreCase) ||
-                    string.Equals(lang, b.Language, StringComparison.OrdinalIgnoreCase))
-                    return lang;
-
-            return null;
         }
 
         // --- Versions ---

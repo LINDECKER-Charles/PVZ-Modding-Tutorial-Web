@@ -36,13 +36,6 @@
           <p class="lesson-summary">{{ l.summary }}</p>
         }
 
-        <app-translation-switcher
-          contentType="lesson"
-          [contentLanguage]="l.language"
-          [contentSlug]="l.slug"
-          [translations]="l.translations ?? []"
-        ></app-translation-switcher>
-
         <!-- Barre méta : auteur (avatar + badge), temps de lecture, mise à jour -->
         <div class="lesson-meta-bar">
           <span class="meta-author">

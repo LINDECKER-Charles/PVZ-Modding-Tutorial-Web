@@ -33,7 +33,6 @@ import { AuthService } from '../../../services/request/auth.service';
 import { ToastService } from '../../../services/toaster/toast.service';
 import { MarkdownEditorComponent } from '../../shared/markdown-editor/markdown-editor';
 import { BlockRendererComponent } from '../../shared/block-renderer/block-renderer';
-import { IconComponent } from '../../shared/icon/icon.component';
 import { LessonVersionHistoryComponent } from '../lesson-version-history/lesson-version-history';
 import { VideoEmbedComponent } from '../../shared/video-embed/video-embed';
 import { MediaImageComponent } from '../../shared/media-image/media-image';
@@ -47,13 +46,11 @@ import {
   ContentBlock,
   ContentBlockInput,
   ContentBlockType,
-  ContentTranslation,
   CreateLessonRequest,
   LessonDetail,
   MediaImage,
   UpdateLessonRequest,
 } from '../../../models/tutorial/tutorial.model';
-import { canonicalLanguage, DEFAULT_LANGUAGE, NATIVE_NAMES, SUPPORTED_LANGUAGES } from '../../../models/i18n/i18n.model';
 import { CalloutComponent } from '../../shared/callout/callout';
 import { CheckboxComponent } from '../../shared/checkbox/checkbox.component';
 import { PageHeadComponent } from '../../shared/page-head/page-head';
@@ -218,7 +215,6 @@ let nextImageUid = 0;
     PageHeadComponent,
     SunPickerComponent,
     EmptyStateComponent,
-    IconComponent,
     TranslateModule, LocLinkPipe],
   templateUrl: './lesson-editor.html',
   styleUrl: './lesson-editor.css',
@@ -339,23 +335,6 @@ export class LessonEditorComponent implements OnInit {
 
   /** Id de la leçon en édition, exposé au template (historique de versions). */
   protected readonly lessonId = signal<number | null>(null);
-  /** Variantes traduites du groupe (lecture seule, alimente la liste). */
-  protected readonly translations = signal<ContentTranslation[]>([]);
-  /** Langue du contenu en édition (pour la liste des variantes). */
-  protected readonly contentLanguage = signal<string>('');
-  /** Saisie « lier une traduction » (slug cible) + état d'envoi. */
-  protected readonly linkTargetSlug = signal<string>('');
-  protected readonly linking = signal<boolean>(false);
-  protected readonly linkPanelOpen = signal<boolean>(false);
-
-  /**
-   * Langues du groupe encore sans variante (#14) : langues supportées moins la
-   * langue courante et celles déjà liées. Guide l'auteur sur les traductions à créer.
-   */
-  protected readonly missingLanguages = computed<string[]>(() => {
-    const covered = new Set<string>([this.contentLanguage(), ...this.translations().map((t) => t.language)]);
-    return SUPPORTED_LANGUAGES.filter((lang) => !covered.has(lang));
-  });
 
   protected readonly form: FormGroup = this.fb.group({
     title: this.fb.control('', {
@@ -367,28 +346,6 @@ export class LessonEditorComponent implements OnInit {
     status: this.fb.control<'draft' | 'published' | 'archived'>('draft', { nonNullable: true }),
     // '' = aucune difficulté ; sinon '1' | '2' | '3' (string côté <select>).
     difficulty: this.fb.control<'' | '1' | '2' | '3'>('', { nonNullable: true }),
-    // PP-T3 : langue du mini-cours (création). En édition, immuable (utiliser « Traduire »).
-    language: this.fb.control<string>(DEFAULT_LANGUAGE, { nonNullable: true }),
-  });
-
-  /** Langues sélectionnables (création d'un mini-cours), nom natif résolu. */
-  protected readonly languageOptions: readonly LanguageOption[] = SUPPORTED_LANGUAGES.map((code) => ({
-    value: code,
-    label: NATIVE_NAMES[code] ?? code,
-  }));
-
-  /** Cible « Traduire » : langue de la copie + état du panneau/envoi (PP-T3). */
-  protected readonly translatePanelOpen = signal<boolean>(false);
-  protected readonly translateTargetLang = signal<string>('');
-  protected readonly translating = signal<boolean>(false);
-
-  /**
-   * Langues vers lesquelles on peut encore traduire (PP-T3) : supportées moins la
-   * langue courante et celles déjà présentes dans le groupe.
-   */
-  protected readonly translatableLanguages = computed<string[]>(() => {
-    const covered = new Set<string>([this.contentLanguage(), ...this.translations().map((t) => t.language)]);
-    return SUPPORTED_LANGUAGES.filter((lang) => !covered.has(lang));
   });
 
   protected readonly statuses = [
@@ -488,13 +445,9 @@ export class LessonEditorComponent implements OnInit {
       await this.router.navigate(['/', this.language.current(), 'tutorial']);
       return;
     }
-    // Nouvelle leçon : démarre avec un bloc Markdown vide + langue pré-remplie sur l'interface
-    // (PP-T3). Le back applique la langue par défaut du module si le champ était omis ; côté
-    // front on amorce sur la langue d'interface, l'auteur choisit explicitement via le <select>.
+    // Nouvelle leçon : démarre avec un bloc Markdown vide. La leçon hérite de la
+    // langue du module (plus de champ langue côté leçon : 1 module = 1 langue).
     this.blocks.set([this.makeBlock('markdown')]);
-    const preset = canonicalLanguage(this.language.current()) ?? DEFAULT_LANGUAGE;
-    this.form.get('language')!.setValue(preset);
-    this.contentLanguage.set(preset);
   }
 
   private async loadLesson(slug: string): Promise<void> {
@@ -516,14 +469,11 @@ export class LessonEditorComponent implements OnInit {
     this.editId = lesson.id;
     this.moduleId = lesson.moduleId;
     this.lessonId.set(lesson.id);
-    this.translations.set(lesson.translations ?? []);
-    this.contentLanguage.set(lesson.language);
     this.form.patchValue({
       title: lesson.title,
       summary: lesson.summary ?? '',
       status: lesson.status,
       difficulty: this.toDifficultyControl(lesson.difficulty),
-      language: lesson.language,
     });
 
     const source = lesson.contentBlocks?.length
@@ -1146,7 +1096,6 @@ export class LessonEditorComponent implements OnInit {
           blocks,
           publish: raw.publish,
           difficulty: this.fromDifficultyControl(raw.difficulty),
-          language: raw.language || undefined,
         };
         const res = await firstValueFrom(this.lessonService.create(this.moduleId, req));
         this.toaster.success(this.translate.instant('tutorial.lessonEditor.created'));
@@ -1181,89 +1130,9 @@ export class LessonEditorComponent implements OnInit {
     return block.uid;
   }
 
-  // --- Traductions liées + historique ----------------------------------------
+  // --- Historique de versions ------------------------------------------------
 
-  protected nativeName(language: string): string {
-    return NATIVE_NAMES[language] ?? language;
-  }
-
-  protected toggleLinkPanel(): void {
-    this.linkPanelOpen.update((v) => !v);
-  }
-
-  protected onLinkTargetInput(event: Event): void {
-    this.linkTargetSlug.set((event.target as HTMLInputElement).value);
-  }
-
-  /** Rattache cette leçon au groupe de traductions de la leçon cible (MODDER+). */
-  protected async linkTranslation(): Promise<void> {
-    const target = this.linkTargetSlug().trim();
-    if (this.editId == null || !target || this.linking()) return;
-
-    this.linking.set(true);
-    try {
-      await firstValueFrom(this.lessonService.linkTranslation(this.editId, target));
-      this.toaster.success(this.translate.instant('tutorial.translations.linkSuccess'));
-      this.linkTargetSlug.set('');
-      this.linkPanelOpen.set(false);
-      await this.reloadLesson();
-    } catch (error) {
-      console.error(error);
-      this.toaster.error(apiErrorMessage(error) ?? this.translate.instant('tutorial.translations.linkError'));
-    } finally {
-      this.linking.set(false);
-      this.cdr.markForCheck();
-    }
-  }
-
-  // --- Traduire (duplication PP-T3) ------------------------------------------
-
-  protected toggleTranslatePanel(): void {
-    this.translatePanelOpen.update((v) => {
-      const next = !v;
-      // À l'ouverture, pré-sélectionne la 1re langue non couverte (si dispo).
-      if (next && !this.translateTargetLang()) {
-        const first = this.translatableLanguages()[0];
-        if (first) this.translateTargetLang.set(first);
-      }
-      return next;
-    });
-  }
-
-  protected onTranslateLangChange(event: Event): void {
-    this.translateTargetLang.set((event.target as HTMLSelectElement).value);
-  }
-
-  /**
-   * Duplique ce mini-cours dans la langue cible (PP-T3) puis ouvre l'édition de la copie.
-   * Le back crée une copie brouillon (blocs inclus) dans le même groupe de traduction.
-   */
-  protected async translateLesson(): Promise<void> {
-    const target = this.translateTargetLang().trim();
-    if (this.editId == null || !target || this.translating()) return;
-
-    this.translating.set(true);
-    try {
-      const res = await firstValueFrom(this.lessonService.translate(this.editId, target));
-      const created = res.data;
-      this.toaster.success(this.translate.instant('tutorial.translations.translateSuccess'));
-      this.translatePanelOpen.set(false);
-      this.translateTargetLang.set('');
-      if (created?.slug) {
-        await this.router.navigate(['/', this.language.current(), 'tutorial', 'lecon', created.slug, 'edit']);
-      } else {
-        await this.reloadLesson();
-      }
-    } catch (error) {
-      console.error(error);
-      this.toaster.error(apiErrorMessage(error) ?? this.translate.instant('tutorial.translations.translateError'));
-    } finally {
-      this.translating.set(false);
-      this.cdr.markForCheck();
-    }
-  }
-
-  /** Recharge la leçon (après restauration de version ou liaison de traduction). */
+  /** Recharge la leçon (après restauration de version). */
   protected async reloadLesson(): Promise<void> {
     if (!this.editSlug) return;
     await this.loadLesson(this.editSlug);

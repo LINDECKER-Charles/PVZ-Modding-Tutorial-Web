@@ -129,15 +129,11 @@ export const API = {
     byAuthor: (slug: string) => `/tutorial/modules/by-author/${slug}`,
     bySlug: (slug: string) => `/tutorial/modules/${slug}`,
     byId: (id: number) => `/tutorial/modules/${id}`,
-    /** POST : crée une traduction par copie liée (clone Draft dans la langue cible, même TranslationGroupId). */
-    translate: (id: number) => `/tutorial/modules/${id}/translate`,
-    /** GET : variantes du groupe de traductions (brouillons inclus si auteur/MODDER). */
-    translations: (slug: string) => `/tutorial/modules/${slug}/translations`,
-    /** GET : modules candidats à lier comme traduction (par titre, langue cible, hors groupe). */
-    searchForTranslation: '/tutorial/modules/search-for-translation',
+    /** POST : duplique le module (copie Draft, même langue) ; renvoie le slug de la copie. */
+    duplicate: (id: number) => `/tutorial/modules/${id}/duplicate`,
     lessons: (moduleId: number) => `/tutorial/modules/${moduleId}/lessons`,
     lessonsReorder: (moduleId: number) => `/tutorial/modules/${moduleId}/lessons/reorder`,
-    /** GET (blob zip) : export du module (option `withTranslations`). */
+    /** GET (blob zip) : export du module. */
     export: (id: number) => `/tutorial/modules/${id}/export`,
     /** POST (multipart) : inspection d'une archive sans écriture. */
     importPreview: '/tutorial/modules/import/preview',
@@ -150,12 +146,7 @@ export const API = {
     media: '/tutorial/media',
     bySlug: (slug: string) => `/tutorial/lessons/${slug}`,
     byId: (id: number) => `/tutorial/lessons/${id}`,
-    /** GET : variantes du groupe de traductions de la leçon. */
-    translations: (slug: string) => `/tutorial/lessons/${slug}/translations`,
     discussion: (id: number) => `/tutorial/lessons/${id}/discussion`,
-    linkTranslation: (id: number) => `/tutorial/lessons/${id}/translations/link`,
-    /** POST : duplique le mini-cours dans une langue cible (brouillon, blocs copiés, même groupe). */
-    translate: (id: number) => `/tutorial/lessons/${id}/translations`,
     progress: (id: number) => `/tutorial/lessons/${id}/progress`,
     versions: (id: number) => `/tutorial/lessons/${id}/versions`,
     version: (id: number, versionNumber: number) =>

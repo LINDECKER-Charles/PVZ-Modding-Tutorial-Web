@@ -6,14 +6,17 @@ namespace BoilerplateJWT.API_Layer.Dtos.Tutorial
     // --- Entrées ---
 
     public record CreateModuleRequest(string Title, string? Summary, string? Language, bool Publish);
-    public record UpdateModuleRequest(string? Title, string? Summary, ContentStatus? Status);
+
+    /// <summary>
+    /// Mise à jour d'un module. <c>Language</c> est éditable : la changer ré-aligne la langue de
+    /// tous les mini-cours du module (un module = une langue).
+    /// </summary>
+    public record UpdateModuleRequest(string? Title, string? Summary, ContentStatus? Status, string? Language = null);
 
     public record CreateLessonRequest(
         string Title, string? Summary, bool Publish,
         string? BodyMarkdown = null,
-        List<ContentBlockInput>? Blocks = null, int? Difficulty = null,
-        // PP-T3 : langue du mini-cours. Absent -> défaut = langue du module porteur.
-        string? Language = null);
+        List<ContentBlockInput>? Blocks = null, int? Difficulty = null);
 
     public record UpdateLessonRequest(
         string? Title, string? Summary, string? BodyMarkdown, ContentStatus? Status,
@@ -65,17 +68,6 @@ namespace BoilerplateJWT.API_Layer.Dtos.Tutorial
         string? BeforeAlt = null,
         string? AfterAlt = null);
 
-    /// <summary>Cible d'un lien de traduction (slug d'un autre contenu du même groupe).</summary>
-    public record LinkTranslationRequest(string TargetSlug);
-
-    /// <summary>
-    /// Feature 37 : demande de traduction d'un module par copie liée. <c>TargetLanguage</c> = code
-    /// BCP-47 supporté (SupportedLanguages). Le contenu profond de la source (leçons +
-    /// blocs + médias) est cloné dans un nouveau module brouillon. Pas de slug saisi (régénéré côté
-    /// serveur). La réponse <c>ServiceResult&lt;string&gt;.Data</c> porte le slug du module créé.
-    /// </summary>
-    public record TranslateModuleRequest(string TargetLanguage);
-
     /// <summary>
     /// Réponse de l'upload de média de tutoriel (POST /api/tutorial/media). <c>Url</c> reste le champ
     /// principal (WebP pleine taille, repli sur l'original si la génération a échoué) pour compat ;
@@ -94,36 +86,19 @@ namespace BoilerplateJWT.API_Layer.Dtos.Tutorial
 
     // --- Sorties ---
 
-    /// <summary>
-    /// <c>Language</c> = langue par défaut du module (PP-T3, pré-remplissage). <c>Languages</c> =
-    /// langues réellement couvertes = DISTINCT(lessons.Language) visibles par l'appelant.
-    /// </summary>
+    /// <summary><c>Language</c> = langue du module (un module = une langue).</summary>
     public record ModuleListItem(
         int Id, string Slug, string Title, string? Summary, int Order,
-        string Language, int LessonCount, ContentStatus Status,
-        IReadOnlyList<string> Languages);
+        string Language, int LessonCount, ContentStatus Status);
 
     public record ModuleDetail(
         int Id, string Slug, string Title, string? Summary, int Order, string Language,
         ContentStatus Status, UserPreview Author, DateTime CreatedAt, DateTime? UpdatedAt,
-        IReadOnlyList<LessonListItem> Lessons,
-        Guid? TranslationGroupId, IReadOnlyList<TranslationLink> Translations,
-        // PP-T3 : langues dérivées des mini-cours (DISTINCT), pour les badges côté front.
-        IReadOnlyList<string> Languages);
-
-    /// <summary>Autre version publiée d'un même groupe de traduction (hors soi-même).</summary>
-    public record TranslationLink(string Language, string Slug, string Title);
-
-    /// <summary>
-    /// Candidat à lier comme traduction (autocomplete d'édition, feature FIX-5). Vue allégée :
-    /// juste de quoi afficher/sélectionner un module cible (id, slug, titre, langue).
-    /// </summary>
-    public record ModuleTranslationCandidate(int Id, string Slug, string Title, string Language);
+        IReadOnlyList<LessonListItem> Lessons);
 
     public record LessonListItem(
         int Id, string Slug, string Title, string? Summary, int Order,
         int? ReadingMinutes, int? Difficulty, ContentStatus Status,
-        // PP-T3 : langue propre du mini-cours (badge/filtrage côté front).
         string Language);
 
     public record LessonDetail(
@@ -132,8 +107,7 @@ namespace BoilerplateJWT.API_Layer.Dtos.Tutorial
         string Language, UserPreview Author, DateTime CreatedAt, DateTime? UpdatedAt,
         LessonNav? Previous, LessonNav? Next,
         string? DiscussionTopicSlug, int DiscussionModderCount,
-        IReadOnlyList<ContentBlockDto> ContentBlocks,
-        Guid? TranslationGroupId, IReadOnlyList<TranslationLink> Translations);
+        IReadOnlyList<ContentBlockDto> ContentBlocks);
 
     /// <summary>
     /// Bloc de contenu en sortie. Pour une vidéo, <c>VideoId</c> est l'identifiant extrait

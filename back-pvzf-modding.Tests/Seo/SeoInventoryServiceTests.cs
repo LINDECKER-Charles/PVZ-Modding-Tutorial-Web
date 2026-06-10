@@ -55,7 +55,7 @@ namespace BoilerplateJWT.Tests.Seo
 
         private Module SeedModule(
             string slug, ContentStatus status, string lang = "en",
-            Guid? group = null, DateTime? createdAt = null, DateTime? updatedAt = null)
+            DateTime? createdAt = null, DateTime? updatedAt = null)
         {
             Module module = new()
             {
@@ -64,7 +64,6 @@ namespace BoilerplateJWT.Tests.Seo
                 Order = 0,
                 Status = status,
                 Language = lang,
-                TranslationGroupId = group,
                 AuthorId = AuthorId,
                 CreatedAt = createdAt ?? DateTime.UtcNow,
                 UpdatedAt = updatedAt
@@ -76,7 +75,7 @@ namespace BoilerplateJWT.Tests.Seo
 
         private Lesson SeedLesson(
             Module module, string slug, ContentStatus status, string lang = "en",
-            Guid? group = null, DateTime? createdAt = null, DateTime? updatedAt = null)
+            DateTime? createdAt = null, DateTime? updatedAt = null)
         {
             Lesson lesson = new()
             {
@@ -87,7 +86,6 @@ namespace BoilerplateJWT.Tests.Seo
                 Order = 0,
                 Status = status,
                 Language = lang,
-                TranslationGroupId = group,
                 AuthorId = AuthorId,
                 CreatedAt = createdAt ?? DateTime.UtcNow,
                 UpdatedAt = updatedAt
@@ -159,31 +157,19 @@ namespace BoilerplateJWT.Tests.Seo
             Assert.Equal(updated, inventory.Single(i => i.Slug == "with-update").UpdatedAt);
         }
 
-        [Fact]
-        public async Task Inventory_Module_ExposesTranslationGroup()
-        {
-            Guid group = Guid.NewGuid();
-            SeedModule("grouped", ContentStatus.Published, group: group);
-
-            IReadOnlyList<SitemapInventoryItem> inventory = await _service.GetInventory();
-
-            Assert.Equal(group, Assert.Single(inventory).TranslationGroupId);
-        }
-
         // ----------------------------- Leçons (gating par module) -----------------------------
 
         [Fact]
         public async Task Inventory_PublishedLessonOfPublishedModule_Included()
         {
-            Guid group = Guid.NewGuid();
             Module module = SeedModule("mod", ContentStatus.Published);
-            SeedLesson(module, "lesson-ok", ContentStatus.Published, lang: "en", group: group);
+            SeedLesson(module, "lesson-ok", ContentStatus.Published, lang: "en");
 
             IReadOnlyList<SitemapInventoryItem> inventory = await _service.GetInventory();
 
             SitemapInventoryItem lesson = Assert.Single(inventory, i => i.Type == "lesson");
             Assert.Equal("lesson-ok", lesson.Slug);
-            Assert.Equal(group, lesson.TranslationGroupId);
+            Assert.Null(lesson.TranslationGroupId);
         }
 
         [Fact]

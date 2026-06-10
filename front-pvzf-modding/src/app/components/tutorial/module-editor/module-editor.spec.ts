@@ -10,15 +10,13 @@ import { AuthService } from '../../../services/request/auth.service';
 import { ToastService } from '../../../services/toaster/toast.service';
 import { LanguageService } from '../../../services/core/language';
 import { commonTestProviders } from '../../../../testing/test-setup';
-import { ContentTranslation, ModuleDetail, ModuleTranslationCandidate, ServiceResult, ServiceResultData } from '../../../models/tutorial/tutorial.model';
+import { ModuleDetail, ServiceResult, ServiceResultData } from '../../../models/tutorial/tutorial.model';
 
 function makeModule(over: Partial<ModuleDetail> = {}): ModuleDetail {
   return {
     id: 3, slug: 'm', title: 'Module', summary: 'sum', order: 0, language: 'fr',
     status: 'draft', author: { id: 1, username: 'a', slug: 'a', role: 'MODDEUR' } as unknown as ModuleDetail['author'],
     createdAt: '2026-01-01T00:00:00Z', lessons: [],
-    translations: [{ language: 'en', slug: 'm-en', title: 'Module' } as unknown as NonNullable<ModuleDetail['translations']>[number]],
-    languages: ['fr'],
     ...over,
   };
 }
@@ -32,18 +30,12 @@ describe('ModuleEditorComponent (logic)', () => {
 
     function build(slug: string | null = null): ModuleEditorComponent {
     moduleService = jasmine.createSpyObj<ModuleService>('ModuleService', [
-      'getBySlug', 'create', 'update', 'delete', 'translateModule',
-      'listTranslations', 'searchModulesForTranslation',
+      'getBySlug', 'create', 'update', 'delete',
     ]);
     moduleService.getBySlug.and.returnValue(of(makeModule()));
     moduleService.create.and.returnValue(of({ data: 'new-slug', message: 'ok' } as ServiceResultData<string>));
     moduleService.update.and.returnValue(of({} as ServiceResult));
     moduleService.delete.and.returnValue(of({} as ServiceResult));
-    moduleService.translateModule.and.returnValue(of({ data: 'fr-copy', message: 'ok' } as ServiceResultData<string>));
-    moduleService.listTranslations.and.returnValue(of([] as ContentTranslation[]));
-    moduleService.searchModulesForTranslation.and.returnValue(
-      of([{ id: 9, slug: 'cand', title: 'Cand', language: 'fr' }] as ModuleTranslationCandidate[]),
-    );
 
     transfer = jasmine.createSpyObj<ModuleTransferService>('ModuleTransferService', ['exportModule']);
     transfer.exportModule.and.returnValue(of(void 0));
@@ -84,14 +76,14 @@ describe('ModuleEditorComponent (logic)', () => {
     expect(moduleService.getBySlug).not.toHaveBeenCalled();
   });
 
-  it('mode édition : remplit le formulaire et fige la langue', async () => {
+  it('mode édition : remplit le formulaire, langue éditable', async () => {
     const c = build('m');
     await c.ngOnInit();
     expect(c['isEdit']()).toBeTrue();
     expect(c.titleCtrl.value).toBe('Module');
-    expect(c['form'].get('language')?.disabled).toBeTrue();
-    expect(c['translations']().length).toBe(1);
-    expect(c['moduleLanguageSig']()).toBe('fr');
+    // 1 module = 1 langue : la langue reste éditable en édition.
+    expect(c['form'].get('language')?.disabled).toBeFalse();
+    expect(c['form'].get('language')?.value).toBe('fr');
   });
 
   it('édition : module introuvable redirige', async () => {
@@ -104,29 +96,11 @@ describe('ModuleEditorComponent (logic)', () => {
 
   // ===== computed =====
 
-  it('currentLanguageName reflète la langue du module édité', async () => {
-    const c = build('m');
-    await c.ngOnInit(); // fr
-    expect(c['currentLanguageName']()).toBeTruthy();
-  });
-
-  it('targetLanguage suit le champ langue (création)', () => {
-    const c = build();
-    expect(c['targetLanguage']()).toBe('fr');
-    c['form'].get('language')!.setValue('en');
-    expect(c['targetLanguage']()).toBe('en');
-  });
-
   it('isPublished (création) suit l intention publish', () => {
     const c = build();
     expect(c['isPublished']()).toBeFalse();
     c['form'].get('publish')!.setValue(true);
     expect(c['isPublished']()).toBeTrue();
-  });
-
-  it('nativeName retombe sur le code', () => {
-    const c = build();
-    expect(c['nativeName']('zz')).toBe('zz');
   });
 
   // ===== submit création / édition =====
@@ -151,16 +125,18 @@ describe('ModuleEditorComponent (logic)', () => {
     expect(router.navigate).not.toHaveBeenCalled();
   });
 
-  it('submit (édition) met à jour', async () => {
+  it('submit (édition) met à jour, langue incluse dans le payload', async () => {
     const c = build('m');
     await c.ngOnInit();
     c.titleCtrl.setValue('Edited');
     c.statusCtrl.setValue('published');
+    c['form'].get('language')!.setValue('en');
     await c['submit']();
     const [id, req] = moduleService.update.calls.mostRecent().args;
     expect(id).toBe(3);
     expect(req.title).toBe('Edited');
     expect(req.status).toBe('published');
+    expect(req.language).toBe('en');
   });
 
   it('submit invalide marque les champs sans appeler le service', async () => {
@@ -192,89 +168,13 @@ describe('ModuleEditorComponent (logic)', () => {
     expect(router.navigate).toHaveBeenCalledWith(['/', 'en', 'tutorial']);
   });
 
-  // ===== Feature 37 : création comme traduction par copie liée =====
-
-  it('cocher « traduction » ouvre le sélecteur de source', () => {
-    const c = build();
-    c['onIsTranslationChange'](true);
-    expect(c['isTranslation']()).toBeTrue();
-    expect(c['sourceModalOpen']()).toBeTrue();
-  });
-
-  it('décocher referme le modal et oublie la source', () => {
-    const c = build();
-    c['onIsTranslationChange'](true);
-    c['onSourceSelected']({ id: 9, slug: 'cand', title: 'Cand', language: 'fr' });
-    c['onIsTranslationChange'](false);
-    expect(c['isTranslation']()).toBeFalse();
-    expect(c['sourceModalOpen']()).toBeFalse();
-    expect(c['translationSource']()).toBeNull();
-  });
-
-  it('sélectionner un candidat le mémorise et ferme le modal', () => {
-    const c = build();
-    c['onIsTranslationChange'](true);
-    c['onSourceSelected']({ id: 9, slug: 'cand', title: 'Cand', language: 'fr' });
-    expect(c['translationSource']()?.id).toBe(9);
-    expect(c['sourceModalOpen']()).toBeFalse();
-  });
-
-  it('annuler le modal sans source choisie décoche la case', () => {
-    const c = build();
-    c['onIsTranslationChange'](true);
-    c['onSourceCancel']();
-    expect(c['sourceModalOpen']()).toBeFalse();
-    expect(c['isTranslation']()).toBeFalse();
-  });
-
-  it('submit (traduction) appelle translateModule(id, langue) puis redirige vers l édition du nouveau slug', async () => {
-    const c = build();
-    c['form'].get('language')!.setValue('en');
-    c['onIsTranslationChange'](true);
-    c['onSourceSelected']({ id: 9, slug: 'cand', title: 'Cand', language: 'fr' });
-    await c['submit']();
-    expect(moduleService.translateModule).toHaveBeenCalledWith(9, 'en');
-    expect(moduleService.create).not.toHaveBeenCalled();
-    expect(router.navigate).toHaveBeenCalledWith(['/', 'en', 'tutorial', 'module', 'fr-copy', 'edit']);
-  });
-
-  it('submit (traduction) sans source choisie ré-ouvre le modal et signale l erreur', async () => {
-    const c = build();
-    c['isTranslation'].set(true);
-    await c['submit']();
-    expect(moduleService.translateModule).not.toHaveBeenCalled();
-    expect(c['sourceModalOpen']()).toBeTrue();
-    expect(toaster.error).toHaveBeenCalled();
-  });
-
-  it('submit (traduction) mappe « langue déjà présente » (409) sur la clé errorAlreadyTranslated', async () => {
-    const c = build();
-    c['onIsTranslationChange'](true);
-    c['onSourceSelected']({ id: 9, slug: 'cand', title: 'Cand', language: 'fr' });
-    moduleService.translateModule.and.returnValue(throwError(() => ({ status: 409, error: {} })));
-    await c['submit']();
-    expect(toaster.error).toHaveBeenCalledWith('tutorial.translations.errorAlreadyTranslated');
-  });
-
-  it('submit (traduction) mappe le code translation_same_language', async () => {
-    const c = build();
-    c['onIsTranslationChange'](true);
-    c['onSourceSelected']({ id: 9, slug: 'cand', title: 'Cand', language: 'fr' });
-    moduleService.translateModule.and.returnValue(
-      throwError(() => ({ status: 400, error: { code: 'translation_same_language' } })),
-    );
-    await c['submit']();
-    expect(toaster.error).toHaveBeenCalledWith('tutorial.translations.errorSameLanguage');
-  });
-
   // ===== export =====
 
   it('exportModule télécharge l archive (MODDER+)', async () => {
     const c = build('m');
     await c.ngOnInit();
-    c['exportWithTranslations'].set(true);
     await c['exportModule']();
-    expect(transfer.exportModule).toHaveBeenCalledWith(3, true);
+    expect(transfer.exportModule).toHaveBeenCalledWith(3);
   });
 
   it('exportModule no-op si non modder', async () => {

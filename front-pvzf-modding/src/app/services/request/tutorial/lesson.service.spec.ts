@@ -112,34 +112,6 @@ describe('LessonService', () => {
     expect(result?.url).toBe('/uploads/capture.webp');
   });
 
-  it('listTranslations GET avec slug encodé', () => {
-    service.listTranslations('cours fr').subscribe();
-
-    const req = httpMock.expectOne((r) =>
-      r.url.endsWith('/tutorial/lessons/cours%20fr/translations'),
-    );
-    expect(req.request.method).toBe('GET');
-    req.flush([]);
-  });
-
-  it('linkTranslation POST le slug cible', () => {
-    service.linkTranslation(8, 'cours-en').subscribe();
-
-    const req = httpMock.expectOne((r) => r.url.endsWith('/tutorial/lessons/8/translations/link'));
-    expect(req.request.method).toBe('POST');
-    expect(req.request.body).toEqual({ targetSlug: 'cours-en' });
-    req.flush({ success: true, message: 'ok' });
-  });
-
-  it('translate POST la langue cible', () => {
-    service.translate(8, 'en').subscribe();
-
-    const req = httpMock.expectOne((r) => r.url.endsWith('/tutorial/lessons/8/translations'));
-    expect(req.request.method).toBe('POST');
-    expect(req.request.body).toEqual({ targetLanguage: 'en' });
-    req.flush({ success: true, message: 'ok', data: { slug: 'cours-en' } });
-  });
-
   it('getVersions GET l historique', () => {
     service.getVersions(8).subscribe();
 

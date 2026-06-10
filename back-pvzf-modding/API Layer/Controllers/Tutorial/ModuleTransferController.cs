@@ -27,15 +27,15 @@ namespace BoilerplateJWT.API_Layer.Controllers.Tutorial
         }
 
         /// <summary>
-        /// GET /api/tutorial/modules/{id}/export?withTranslations=bool
+        /// GET /api/tutorial/modules/{id}/export
         /// → archive ZIP (module.json + media/). 200 application/zip ou 400.
         /// </summary>
         [HttpGet("{id:int}/export")]
         [RateLimit(20, 1)]
-        public async Task<IActionResult> Export(int id, [FromQuery] bool withTranslations = false)
+        public async Task<IActionResult> Export(int id)
         {
             ServiceResult<ModuleExportFile> result =
-                await _transfer.ExportAsync(User.GetUserId(), Roles.RoleOf(User), id, withTranslations);
+                await _transfer.ExportAsync(User.GetUserId(), Roles.RoleOf(User), id);
 
             if (!result.Success || result.Data == null)
                 return BadRequest(new { message = result.Message });

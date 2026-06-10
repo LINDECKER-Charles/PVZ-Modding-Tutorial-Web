@@ -87,45 +87,17 @@ namespace BoilerplateJWT.API_Layer.Controllers.Tutorial
             return result.Success ? Ok(result) : BadRequest(result);
         }
 
-        // Autocomplete des modules candidats à lier comme traduction (feature FIX-5) : remplace la
-        // saisie manuelle de slug côté édition. Route absolue alignée sur le contrat front.
-        [HttpGet("/api/modules/search-for-translation")]
-        [Authorize(Roles = Roles.ModdeurPolicy)]
-        [RateLimit(60, 1)]
-        public async Task<IActionResult> SearchForTranslation(
-            [FromQuery] int sourceModuleId,
-            [FromQuery] string? language = null,
-            [FromQuery] string? search = null)
-        {
-            IReadOnlyList<ModuleTranslationCandidate> candidates =
-                await _moduleService.SearchModulesForTranslation(sourceModuleId, language, search);
-            return Ok(candidates);
-        }
-
-        // Feature 37 : traduction d'un module par copie liée. Clone TOUT le contenu de la source
-        // (leçons + blocs + fichiers médias copiés) dans un nouveau module brouillon dans la langue
-        // cible, rattaché au groupe de traduction. Data = slug du module créé (redirection édition).
-        [HttpPost("{id}/translate")]
+        // Duplique un module en une copie locale indépendante (leçons + blocs + médias copiés) forcée
+        // en brouillon, même langue, auteur = appelant. Data = slug de la copie (redirection édition,
+        // où la langue pourra être changée). Réservé MODDER+ ou auteur de la source.
+        [HttpPost("{id}/duplicate")]
         [Authorize(Roles = Roles.ModdeurPolicy)]
         [RateLimit(20, 1)]
-        public async Task<IActionResult> Translate(int id, [FromBody] TranslateModuleRequest req)
+        public async Task<IActionResult> Duplicate(int id)
         {
-            var result = await _moduleTransferService.TranslateModuleAsync(
-                User.GetUserId(), Roles.RoleOf(User), id, req.TargetLanguage, HttpContext.RequestAborted);
+            var result = await _moduleTransferService.DuplicateModuleAsync(
+                User.GetUserId(), Roles.RoleOf(User), id, HttpContext.RequestAborted);
             return result.Success ? Ok(result) : BadRequest(result);
-        }
-
-        [HttpGet("{slug}/translations")]
-        [AllowAnonymous]
-        [RateLimit(120, 1)]
-        public async Task<IActionResult> ListTranslations(string slug)
-        {
-            IReadOnlyList<TranslationLink>? translations =
-                await _moduleService.ListTranslations(slug, User.GetUserIdOrNull(), Roles.RoleOf(User));
-            if (translations == null)
-                return NotFound(new { message = "Module introuvable." });
-
-            return Ok(translations);
         }
     }
 }

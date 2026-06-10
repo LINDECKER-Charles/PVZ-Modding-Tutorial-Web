@@ -119,43 +119,6 @@
             }
           </div>
 
-          <!-- Langues disponibles -->
-          @if (languageChips().length > 0) {
-            <div class="md-panel">
-              <div class="md-panel-head">
-                <span aria-hidden="true"><app-icon name="globe" /></span>
-                {{ 'tutorial.module.availableIn' | translate }}
-              </div>
-              <div class="md-lang-chips">
-                @for (chip of languageChips(); track chip.code) {
-                  <a class="md-lang-chip" [class.is-source]="chip.source" [routerLink]="(['/tutorial/module', chip.slug]) | locLink" [attr.lang]="chip.code">
-                    {{ chip.label }}
-                    @if (chip.source) {
-                      <span class="md-lang-src">{{ 'tutorial.module.sourceLang' | translate }}</span>
-                    }
-                  </a>
-                }
-              </div>
-            </div>
-          }
-
-          <!-- Langues des mini-cours (PP-T3) : DISTINCT(lessons.Language) du module -->
-          @if (lessonLanguageBadges().length > 0) {
-            <div class="md-panel">
-              <div class="md-panel-head">
-                <span aria-hidden="true"><app-icon name="globe" /></span>
-                {{ 'tutorial.module.contentLanguages' | translate }}
-              </div>
-              <div class="md-lang-chips">
-                @for (badge of lessonLanguageBadges(); track badge.code) {
-                  <span class="md-lang-chip is-static" [attr.lang]="badge.code"
-                        [attr.title]="badge.label" [attr.aria-label]="badge.label">
-                    {{ badge.label }}
-                  </span>
-                }
-              </div>
-            </div>
-          }
         </div>
       </aside>
 
@@ -177,6 +140,16 @@
             <a class="btn-leaf" [routerLink]="(['/tutorial/module', m.slug, 'edit']) | locLink">
               {{ 'tutorial.module.editModule' | translate }}
             </a>
+            <button class="btn-wood" type="button" [disabled]="duplicating()" (click)="duplicate()">
+              <span class="md-dup-ic" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                     stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="9" y="9" width="13" height="13" rx="2"></rect>
+                  <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                </svg>
+              </span>
+              {{ (duplicating() ? 'common.loading' : 'tutorial.module.duplicate') | translate }}
+            </button>
           </div>
         }
 
@@ -343,12 +316,6 @@
                     }
                     @if (lesson.readingMinutes) {
                       <span>{{ 'tutorial.module.readingMinutes' | translate:{ count: lesson.readingMinutes } }}</span>
-                    }
-                    @if (lessonLanguageBadges().length > 1 && lesson.language) {
-                      <span class="md-lang-chip is-static is-mini" [attr.lang]="lesson.language"
-                            [attr.title]="nativeName(lesson.language)" [attr.aria-label]="nativeName(lesson.language)">
-                        {{ nativeName(lesson.language) }}
-                      </span>
                     }
                   </span>
                 </div>

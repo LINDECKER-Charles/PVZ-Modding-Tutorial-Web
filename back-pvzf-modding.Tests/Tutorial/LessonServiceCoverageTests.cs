@@ -11,8 +11,7 @@ namespace BoilerplateJWT.Tests.Tutorial
     /// <summary>
     /// Complète la couverture de <c>LessonService</c> sur les branches d'erreur et secondaires
     /// non exercées ailleurs : création de discussion (idempotence, gardes), agrégat
-    /// <c>GetDiscussionInfo</c> (comptage MODDER+), versions (succès/introuvable), traductions
-    /// (gardes, brouillons, ListTranslations).
+    /// <c>GetDiscussionInfo</c> (comptage MODDER+), versions (succès/introuvable).
     /// </summary>
     public sealed class LessonServiceCoverageTests : TutorialTestBase
     {
@@ -174,102 +173,6 @@ namespace BoilerplateJWT.Tests.Tutorial
             ServiceResult res = await Lessons.RestoreVersion(ModderId, Roles.Moddeur, id, 999);
             Assert.False(res.Success);
             Assert.Equal("Version introuvable.", res.Message);
-        }
-
-        // ----------------------------- Traductions -----------------------------
-
-        [Fact]
-        public async Task LinkTranslation_UnknownSource_Fails()
-        {
-            Assert.False((await Lessons.LinkTranslation(ModderId, Roles.Moddeur, 99999,
-                new LinkTranslationRequest("x"))).Success);
-        }
-
-        [Fact]
-        public async Task LinkTranslation_NonContributorNonAuthor_Fails()
-        {
-            int m = await NewModuleAsync();
-            (int id, _) = await NewLessonAsync(m, authorId: ModderId);
-
-            // USER non-auteur -> refusé.
-            ServiceResult res = await Lessons.LinkTranslation(UserId, Roles.User, id, new LinkTranslationRequest("x"));
-            Assert.False(res.Success);
-            Assert.Equal("Action non autorisée.", res.Message);
-        }
-
-        [Fact]
-        public async Task LinkTranslation_BlankTargetSlug_Fails()
-        {
-            int m = await NewModuleAsync();
-            (int id, _) = await NewLessonAsync(m);
-
-            Assert.False((await Lessons.LinkTranslation(ModderId, Roles.Moddeur, id,
-                new LinkTranslationRequest("   "))).Success);
-        }
-
-        [Fact]
-        public async Task LinkTranslation_UnknownTarget_Fails()
-        {
-            int m = await NewModuleAsync();
-            (int id, _) = await NewLessonAsync(m);
-
-            ServiceResult res = await Lessons.LinkTranslation(ModderId, Roles.Moddeur, id,
-                new LinkTranslationRequest("ghost-slug"));
-            Assert.False(res.Success);
-            Assert.Equal("Mini-cours cible introuvable.", res.Message);
-        }
-
-        [Fact]
-        public async Task LinkTranslation_SelfTarget_Fails()
-        {
-            int m = await NewModuleAsync();
-            (int id, string slug) = await NewLessonAsync(m);
-
-            ServiceResult res = await Lessons.LinkTranslation(ModderId, Roles.Moddeur, id,
-                new LinkTranslationRequest(slug));
-            Assert.False(res.Success);
-        }
-
-        [Fact]
-        public async Task ListTranslations_BlankSlug_ReturnsNull()
-        {
-            Assert.Null(await Lessons.ListTranslations("   ", null, null));
-        }
-
-        [Fact]
-        public async Task ListTranslations_UnknownSlug_ReturnsNull()
-        {
-            Assert.Null(await Lessons.ListTranslations("ghost", null, null));
-        }
-
-        [Fact]
-        public async Task ListTranslations_DraftLesson_HiddenFromPublic_VisibleToModder()
-        {
-            int m = await NewModuleAsync();
-            (_, string slug) = await NewLessonAsync(m, publish: false);
-
-            // Public : brouillon -> null.
-            Assert.Null(await Lessons.ListTranslations(slug, null, null));
-
-            // MODDER : visible (liste, vide faute de groupe).
-            IReadOnlyList<TranslationLink>? asMod = await Lessons.ListTranslations(slug, ModderId, Roles.Moddeur);
-            Assert.NotNull(asMod);
-            Assert.Empty(asMod!);
-        }
-
-        [Fact]
-        public async Task ListTranslations_PublishedLesson_ReturnsLinkedTranslations()
-        {
-            int fr = await NewModuleAsync("Module FR", "fr");
-            int en = await NewModuleAsync("Module EN", "en");
-            (int frId, string frSlug) = await NewLessonAsync(fr, "Bonjour");
-            (_, string enSlug) = await NewLessonAsync(en, "Hello");
-
-            await Lessons.LinkTranslation(ModderId, Roles.Moddeur, frId, new LinkTranslationRequest(enSlug));
-
-            IReadOnlyList<TranslationLink>? links = await Lessons.ListTranslations(frSlug, null, null);
-            TranslationLink link = Assert.Single(links!);
-            Assert.Equal(enSlug, link.Slug);
         }
     }
 }

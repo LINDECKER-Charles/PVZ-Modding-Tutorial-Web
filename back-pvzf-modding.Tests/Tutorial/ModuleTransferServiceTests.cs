@@ -147,40 +147,6 @@ namespace BoilerplateJWT.Tests.Tutorial
             Assert.Equal(2, await _db.Modules.CountAsync());
         }
 
-        // --- Remap TranslationGroupId : nouveau Guid, pas l'ancien ---
-
-        [Fact]
-        public async Task Import_RemapsTranslationGroupId_NotTheOriginalGuid()
-        {
-            Guid original = Guid.NewGuid();
-            await SeedModuleAsync("trad", "fr", translationGroup: original);
-            byte[] zip = await ExportZipAsync("trad");
-
-            ResetDb();
-            await ImportAsync(zip, "trad.zip", "upsert");
-
-            Module module = await _db.Modules.SingleAsync(m => m.Slug == "trad");
-            Assert.NotNull(module.TranslationGroupId);
-            Assert.NotEqual(original, module.TranslationGroupId);
-        }
-
-        [Fact]
-        public async Task Import_ReusesExistingGroupGuid_ForSameSlugAndLanguage()
-        {
-            await SeedModuleAsync("rejoint", "fr", translationGroup: Guid.NewGuid());
-            byte[] zip = await ExportZipAsync("rejoint");
-
-            // Module déjà en base avec un groupe distinct ; l'import doit le réutiliser.
-            ResetDb();
-            Guid baseGroup = Guid.NewGuid();
-            await SeedModuleAsync("rejoint", "fr", translationGroup: baseGroup);
-
-            await ImportAsync(zip, "rejoint.zip", "upsert");
-
-            Module module = await _db.Modules.SingleAsync(m => m.Slug == "rejoint");
-            Assert.Equal(baseGroup, module.TranslationGroupId);
-        }
-
         // --- schemaVersion incompatible rejeté ---
 
         [Fact]
@@ -230,7 +196,7 @@ namespace BoilerplateJWT.Tests.Tutorial
             await SeedModuleAsync("role", "fr");
             int id = (await _db.Modules.SingleAsync(m => m.Slug == "role")).Id;
 
-            ServiceResult<ModuleExportFile> res = await _svc.ExportAsync(UserId, Roles.User, id, false);
+            ServiceResult<ModuleExportFile> res = await _svc.ExportAsync(UserId, Roles.User, id);
             Assert.False(res.Success);
         }
 
@@ -250,9 +216,9 @@ namespace BoilerplateJWT.Tests.Tutorial
                 new ExportMetadata(DateTime.UtcNow, null, null),
                 new[]
                 {
-                    new ModuleNode("media-mod", "Media", null, 0, "Draft", "fr", null, new[]
+                    new ModuleNode("media-mod", "Media", null, 0, "Draft", "fr", new[]
                     {
-                        new LessonNode("l1", "L1", null, "", 0, "Draft", null, null, null, new[]
+                        new LessonNode("l1", "L1", null, "", 0, "Draft", null, null, new[]
                         {
                             new BlockNode("Image", 0, ImagesJson: imagesJson)
                         })
@@ -279,7 +245,7 @@ namespace BoilerplateJWT.Tests.Tutorial
         // Helpers
         // =====================================================================================
 
-        private async Task SeedModuleAsync(string slug, string lang, Guid? translationGroup = null)
+        private async Task SeedModuleAsync(string slug, string lang)
         {
             Module module = new()
             {
@@ -289,7 +255,6 @@ namespace BoilerplateJWT.Tests.Tutorial
                 Order = 0,
                 Status = ContentStatus.Draft,
                 Language = lang,
-                TranslationGroupId = translationGroup,
                 AuthorId = ModderId,
                 CreatedAt = DateTime.UtcNow,
                 Lessons = new List<Lesson>
@@ -318,7 +283,7 @@ namespace BoilerplateJWT.Tests.Tutorial
         private async Task<byte[]> ExportZipAsync(string slug)
         {
             int id = (await _db.Modules.AsNoTracking().SingleAsync(m => m.Slug == slug)).Id;
-            ServiceResult<ModuleExportFile> res = await _svc.ExportAsync(ModderId, Roles.Moddeur, id, false);
+            ServiceResult<ModuleExportFile> res = await _svc.ExportAsync(ModderId, Roles.Moddeur, id);
             Assert.True(res.Success, res.Message);
             return res.Data!.Bytes;
         }
@@ -349,9 +314,9 @@ namespace BoilerplateJWT.Tests.Tutorial
                 new ExportMetadata(DateTime.UtcNow, null, null),
                 new[]
                 {
-                    new ModuleNode(slug, "Titre", null, 0, "Draft", lang, null, new[]
+                    new ModuleNode(slug, "Titre", null, 0, "Draft", lang, new[]
                     {
-                        new LessonNode("l", "Leçon", null, "", 0, "Draft", null, null, null, new[]
+                        new LessonNode("l", "Leçon", null, "", 0, "Draft", null, null, new[]
                         {
                             new BlockNode(blockType, 0, Markdown: "x")
                         }, legacy ? null : lang)
