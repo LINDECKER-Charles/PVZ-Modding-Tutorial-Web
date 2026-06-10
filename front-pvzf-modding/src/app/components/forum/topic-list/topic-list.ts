@@ -65,6 +65,8 @@ interface ForumFilterPrefs {
   perPage: number;
   /** Onglet actif (PP-F1) : questions publiées vs brouillons de l'appelant. */
   status: ForumTab;
+  /** Masquage des questions résolues (réponse acceptée). */
+  hideResolved: boolean;
 }
 
 @Component({
@@ -236,10 +238,12 @@ export class TopicListComponent implements OnInit, OnDestroy {
       sort: 'Recent',
       perPage: 20,
       status: 'questions',
+      hideResolved: false,
     });
     this.languageFilter.set(prefs.lang);
     this.sort.set(prefs.sort);
     this.limit.set(prefs.perPage);
+    this.hideResolved.set(prefs.hideResolved);
     // Onglet brouillons restauré uniquement pour un utilisateur connecté : une pref
     // 'drafts' persistée retombe sur 'questions' tant qu'on n'est pas authentifié.
     this.activeTab.set(prefs.status === 'drafts' && this.isLogged() ? 'drafts' : 'questions');
@@ -444,6 +448,7 @@ export class TopicListComponent implements OnInit, OnDestroy {
   public async setHideResolved(checked: boolean): Promise<void> {
     if (this.hideResolved() === checked) return;
     this.hideResolved.set(checked);
+    this.filterPrefs.patch<ForumFilterPrefs>(TopicListComponent.PREFS_SCOPE, { hideResolved: checked });
     await this.reloadFromStart();
   }
 

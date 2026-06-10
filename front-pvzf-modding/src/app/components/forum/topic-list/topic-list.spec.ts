@@ -224,12 +224,20 @@ describe('TopicListComponent (logic)', () => {
     expect(c.tag()).toBeUndefined();
   });
 
-  it('setHideResolved bascule (no-op si inchangé)', async () => {
+  it('setHideResolved bascule (no-op si inchangé) et persiste', async () => {
     const c = build();
     topicService.list.calls.reset();
     await c.setHideResolved(false);
     expect(topicService.list).not.toHaveBeenCalled();
     await c.setHideResolved(true);
+    expect(c.hideResolved()).toBeTrue();
+    expect(JSON.parse(localStorage.getItem('pvzf.filters.forum')!).hideResolved).toBeTrue();
+  });
+
+  it('restorePrefs restaure hideResolved depuis le stockage', async () => {
+    localStorage.setItem('pvzf.filters.forum', JSON.stringify({ hideResolved: true }));
+    const c = build();
+    await c.ngOnInit();
     expect(c.hideResolved()).toBeTrue();
   });
 
