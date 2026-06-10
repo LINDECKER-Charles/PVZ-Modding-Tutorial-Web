@@ -122,6 +122,24 @@
               </div>
             </div>
           }
+
+          <!-- Langues des mini-cours (PP-T3) : DISTINCT(lessons.Language) du module -->
+          @if (lessonLanguageBadges().length > 0) {
+            <div class="md-panel">
+              <div class="md-panel-head">
+                <span aria-hidden="true"><app-icon name="globe" /></span>
+                {{ 'tutorial.module.contentLanguages' | translate }}
+              </div>
+              <div class="md-lang-chips">
+                @for (badge of lessonLanguageBadges(); track badge.code) {
+                  <span class="md-lang-chip is-static" [attr.lang]="badge.code"
+                        [attr.title]="badge.label" [attr.aria-label]="badge.label">
+                    {{ badge.label }}
+                  </span>
+                }
+              </div>
+            </div>
+          }
         </div>
       </aside>
 
@@ -210,9 +228,12 @@
           <!-- Bandeau meta -->
           <div class="md-meta-strip">
             <span class="md-meta-item">
-              <app-avatar [slug]="m.author.slug" [username]="m.author.username" [size]="24"></app-avatar>
               {{ 'tutorial.module.byAuthor' | translate }}
-              <b>{{ authorName(m.author) }}</b>
+              <app-author-link
+                [slug]="m.author.slug"
+                [username]="authorName(m.author)"
+                [size]="24"
+              ></app-author-link>
               @if (m.author.role) {
                 <app-role-badge [role]="m.author.role"></app-role-badge>
               }
@@ -268,6 +289,12 @@
                     }
                     @if (lesson.readingMinutes) {
                       <span>{{ 'tutorial.module.readingMinutes' | translate:{ count: lesson.readingMinutes } }}</span>
+                    }
+                    @if (lessonLanguageBadges().length > 1 && lesson.language) {
+                      <span class="md-lang-chip is-static is-mini" [attr.lang]="lesson.language"
+                            [attr.title]="nativeName(lesson.language)" [attr.aria-label]="nativeName(lesson.language)">
+                        {{ nativeName(lesson.language) }}
+                      </span>
                     }
                   </span>
                 </div>

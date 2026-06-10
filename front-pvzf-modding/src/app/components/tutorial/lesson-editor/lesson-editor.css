@@ -689,11 +689,23 @@
     border-radius: 0 var(--radius-lg) var(--radius-lg) 0;
     box-shadow: var(--shadow-pop);
     transform: translateX(-105%);
-    transition: transform 200ms var(--ease-out);
+    /*
+     * a11y : drawer fermé hors écran -> visibility:hidden le retire de l'ordre
+     * de tabulation (sinon focus piégé sur des items invisibles à gauche).
+     * Transition différée sur visibility pour laisser jouer le slide d'ouverture.
+     */
+    visibility: hidden;
+    transition:
+      transform 200ms var(--ease-out),
+      visibility 0s linear 200ms;
   }
 
   .palette-panel.is-drawer-open {
     transform: translateX(0);
+    visibility: visible;
+    transition:
+      transform 200ms var(--ease-out),
+      visibility 0s linear 0s;
   }
 
   .palette-close {

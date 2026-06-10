@@ -3,6 +3,7 @@ import {
   ChangeDetectorRef,
   Component,
   DestroyRef,
+  HostListener,
   OnInit,
   WritableSignal,
   computed,
@@ -52,7 +53,7 @@ import {
   UpdateLessonRequest,
   VideoProvider,
 } from '../../../models/tutorial/tutorial.model';
-import { NATIVE_NAMES, SUPPORTED_LANGUAGES } from '../../../models/i18n/i18n.model';
+import { canonicalLanguage, DEFAULT_LANGUAGE, NATIVE_NAMES, SUPPORTED_LANGUAGES } from '../../../models/i18n/i18n.model';
 import { CalloutComponent } from '../../shared/callout/callout';
 import { CheckboxComponent } from '../../shared/checkbox/checkbox.component';
 import { PageHeadComponent } from '../../shared/page-head/page-head';
@@ -358,6 +359,28 @@ export class LessonEditorComponent implements OnInit {
     status: this.fb.control<'draft' | 'published' | 'archived'>('draft', { nonNullable: true }),
     // '' = aucune difficulté ; sinon '1' | '2' | '3' (string côté <select>).
     difficulty: this.fb.control<'' | '1' | '2' | '3'>('', { nonNullable: true }),
+    // PP-T3 : langue du mini-cours (création). En édition, immuable (utiliser « Traduire »).
+    language: this.fb.control<string>(DEFAULT_LANGUAGE, { nonNullable: true }),
+  });
+
+  /** Langues sélectionnables (création d'un mini-cours), nom natif résolu. */
+  protected readonly languageOptions: readonly LanguageOption[] = SUPPORTED_LANGUAGES.map((code) => ({
+    value: code,
+    label: NATIVE_NAMES[code] ?? code,
+  }));
+
+  /** Cible « Traduire » : langue de la copie + état du panneau/envoi (PP-T3). */
+  protected readonly translatePanelOpen = signal<boolean>(false);
+  protected readonly translateTargetLang = signal<string>('');
+  protected readonly translating = signal<boolean>(false);
+
+  /**
+   * Langues vers lesquelles on peut encore traduire (PP-T3) : supportées moins la
+   * langue courante et celles déjà présentes dans le groupe.
+   */
+  protected readonly translatableLanguages = computed<string[]>(() => {
+    const covered = new Set<string>([this.contentLanguage(), ...this.translations().map((t) => t.language)]);
+    return SUPPORTED_LANGUAGES.filter((lang) => !covered.has(lang));
   });
 
   protected readonly statuses = [
@@ -457,8 +480,13 @@ export class LessonEditorComponent implements OnInit {
       await this.router.navigate(['/', this.language.current(), 'tutorial']);
       return;
     }
-    // Nouvelle leçon : démarre avec un bloc Markdown vide.
+    // Nouvelle leçon : démarre avec un bloc Markdown vide + langue pré-remplie sur l'interface
+    // (PP-T3). Le back applique la langue par défaut du module si le champ était omis ; côté
+    // front on amorce sur la langue d'interface, l'auteur choisit explicitement via le <select>.
     this.blocks.set([this.makeBlock('markdown')]);
+    const preset = canonicalLanguage(this.language.current()) ?? DEFAULT_LANGUAGE;
+    this.form.get('language')!.setValue(preset);
+    this.contentLanguage.set(preset);
   }
 
   private async loadLesson(slug: string): Promise<void> {
@@ -487,6 +515,7 @@ export class LessonEditorComponent implements OnInit {
       summary: lesson.summary ?? '',
       status: lesson.status,
       difficulty: this.toDifficultyControl(lesson.difficulty),
+      language: lesson.language,
     });
 
     const source = lesson.contentBlocks?.length
@@ -716,6 +745,14 @@ export class LessonEditorComponent implements OnInit {
 
   protected togglePaletteDrawer(): void {
     this.paletteDrawerOpen.update((v) => !v);
+  }
+
+  /** Echap referme le drawer palette (a11y mobile : pas de focus piégé hors écran). */
+  @HostListener('document:keydown.escape')
+  protected onEscape(): void {
+    if (this.paletteDrawerOpen()) {
+      this.paletteDrawerOpen.set(false);
+    }
   }
 
   /** Insère l'item de palette (clic ou drop) ; sur écran étroit, referme le drawer. */
@@ -1101,6 +1138,7 @@ export class LessonEditorComponent implements OnInit {
           blocks,
           publish: raw.publish,
           difficulty: this.fromDifficultyControl(raw.difficulty),
+          language: raw.language || undefined,
         };
         const res = await firstValueFrom(this.lessonService.create(this.moduleId, req));
         this.toaster.success(this.translate.instant('tutorial.lessonEditor.created'));
@@ -1166,6 +1204,53 @@ export class LessonEditorComponent implements OnInit {
       this.toaster.error(error?.error?.message ?? this.translate.instant('tutorial.translations.linkError'));
     } finally {
       this.linking.set(false);
+      this.cdr.markForCheck();
+    }
+  }
+
+  // --- Traduire (duplication PP-T3) ------------------------------------------
+
+  protected toggleTranslatePanel(): void {
+    this.translatePanelOpen.update((v) => {
+      const next = !v;
+      // À l'ouverture, pré-sélectionne la 1re langue non couverte (si dispo).
+      if (next && !this.translateTargetLang()) {
+        const first = this.translatableLanguages()[0];
+        if (first) this.translateTargetLang.set(first);
+      }
+      return next;
+    });
+  }
+
+  protected onTranslateLangChange(event: Event): void {
+    this.translateTargetLang.set((event.target as HTMLSelectElement).value);
+  }
+
+  /**
+   * Duplique ce mini-cours dans la langue cible (PP-T3) puis ouvre l'édition de la copie.
+   * Le back crée une copie brouillon (blocs inclus) dans le même groupe de traduction.
+   */
+  protected async translateLesson(): Promise<void> {
+    const target = this.translateTargetLang().trim();
+    if (this.editId == null || !target || this.translating()) return;
+
+    this.translating.set(true);
+    try {
+      const res = await firstValueFrom(this.lessonService.translate(this.editId, target));
+      const created = res.data;
+      this.toaster.success(this.translate.instant('tutorial.translations.translateSuccess'));
+      this.translatePanelOpen.set(false);
+      this.translateTargetLang.set('');
+      if (created?.slug) {
+        await this.router.navigate(['/', this.language.current(), 'tutorial', 'lecon', created.slug, 'edit']);
+      } else {
+        await this.reloadLesson();
+      }
+    } catch (error: any) {
+      console.error(error);
+      this.toaster.error(error?.error?.message ?? this.translate.instant('tutorial.translations.translateError'));
+    } finally {
+      this.translating.set(false);
       this.cdr.markForCheck();
     }
   }

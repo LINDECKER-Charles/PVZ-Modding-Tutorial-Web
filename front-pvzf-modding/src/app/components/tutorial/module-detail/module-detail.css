@@ -284,6 +284,20 @@
   border-color: var(--accent);
 }
 
+/* Badge de langue statique (non navigable) : langues des mini-cours (PP-T3). */
+.md-lang-chip.is-static {
+  cursor: default;
+}
+
+.md-lang-chip.is-static:hover {
+  border-color: var(--border-strong);
+}
+
+.md-lang-chip.is-mini {
+  padding: 0.1rem 0.45rem;
+  font-size: 0.7rem;
+}
+
 .md-lang-src {
   font-size: 0.65rem;
   text-transform: uppercase;

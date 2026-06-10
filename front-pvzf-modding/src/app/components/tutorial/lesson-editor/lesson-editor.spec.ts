@@ -344,6 +344,22 @@ describe('LessonEditorComponent', () => {
       component['togglePaletteDrawer']();
       expect(component['paletteDrawerOpen']()).toBeTrue();
     });
+
+    it('Echap referme le drawer palette ouvert (a11y)', async () => {
+      fixture.detectChanges();
+      await fixture.whenStable();
+      component['paletteDrawerOpen'].set(true);
+      component['onEscape']();
+      expect(component['paletteDrawerOpen']()).toBeFalse();
+    });
+
+    it('Echap ne fait rien si le drawer est déjà fermé', async () => {
+      fixture.detectChanges();
+      await fixture.whenStable();
+      expect(component['paletteDrawerOpen']()).toBeFalse();
+      component['onEscape']();
+      expect(component['paletteDrawerOpen']()).toBeFalse();
+    });
   });
 
   // --- Réordonnancement : DnD canvas + boutons a11y --------------------------

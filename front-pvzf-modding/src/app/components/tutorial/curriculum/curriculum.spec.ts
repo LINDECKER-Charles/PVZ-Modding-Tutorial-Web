@@ -26,10 +26,11 @@ function makeModule(over: Partial<ModuleDetail> = {}): ModuleDetail {
     author: { id: 1, username: 'mod', slug: 'mod', role: 'MODDER' } as any,
     createdAt: '2026-01-01T00:00:00Z',
     lessons: [
-      { id: 10, slug: 'l1', title: 'Lesson 1', order: 0, status: 'published', readingMinutes: 12, difficulty: 2 },
-      { id: 11, slug: 'l2', title: 'Lesson 2', order: 1, status: 'published', readingMinutes: 8, difficulty: 1 },
+      { id: 10, slug: 'l1', title: 'Lesson 1', order: 0, status: 'published', readingMinutes: 12, difficulty: 2, language: 'en' },
+      { id: 11, slug: 'l2', title: 'Lesson 2', order: 1, status: 'published', readingMinutes: 8, difficulty: 1, language: 'en' },
     ],
     translations: [{ language: 'fr', slug: 'demarrer', title: 'Démarrer' }],
+    languages: ['en'],
     ...over,
   };
 }
@@ -77,7 +78,7 @@ describe('CurriculumComponent', () => {
         { provide: ToastService, useValue: { success: () => {}, error: () => {} } },
         {
           provide: LanguageService,
-          useValue: { current: () => 'en', languages: () => [] },
+          useValue: { current: () => 'en', languages: () => [], detectedLang: () => 'en' },
         },
       ],
     });
@@ -89,6 +90,7 @@ describe('CurriculumComponent', () => {
     isModdeurSig.set(false);
     isLoggedSig.set(false);
     progressSig.set(new Map());
+    try { localStorage.removeItem('pvzf.filters.tutorial'); } catch { /* noop */ }
     TestBed.resetTestingModule();
   });
 

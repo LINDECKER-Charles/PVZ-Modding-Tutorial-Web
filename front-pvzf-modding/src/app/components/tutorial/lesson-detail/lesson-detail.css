@@ -42,19 +42,6 @@
   gap: 0.45rem;
 }
 
-.meta-avatar {
-  width: 28px;
-  height: 28px;
-  border-radius: 50%;
-  object-fit: cover;
-  background: var(--surface-sunk, rgba(0, 0, 0, 0.06));
-}
-
-.meta-author-name {
-  font-weight: 600;
-  color: var(--ink-strong, inherit);
-}
-
 .meta-role {
   color: var(--gold-fusion, #e8a317);
   font-size: 0.95rem;

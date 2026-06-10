@@ -9,7 +9,7 @@ import {
 } from './lesson-gating';
 
 function lesson(id: number, status: LessonListItem['status'] = 'published'): LessonListItem {
-  return { id, slug: `l${id}`, title: `L${id}`, order: id, status };
+  return { id, slug: `l${id}`, title: `L${id}`, order: id, status, language: 'en' };
 }
 
 function progress(entries: Array<[number, LessonProgressState]>): ProgressMap {

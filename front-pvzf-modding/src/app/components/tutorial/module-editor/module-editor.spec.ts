@@ -18,6 +18,7 @@ function makeModule(over: Partial<ModuleDetail> = {}): ModuleDetail {
     status: 'draft', author: { id: 1, username: 'a', slug: 'a', role: 'MODDEUR' } as any,
     createdAt: '2026-01-01T00:00:00Z', lessons: [],
     translations: [{ language: 'en', slug: 'm-en', title: 'Module' } as any],
+    languages: ['fr'],
     ...over,
   };
 }
@@ -127,7 +128,7 @@ describe('ModuleEditorComponent (logic)', () => {
 
   // ===== submit création / édition =====
 
-  it('submit (création) crée puis navigue', async () => {
+  it('submit (création) crée puis navigue vers le détail du module via le slug renvoyé', async () => {
     const c = build();
     c.titleCtrl.setValue('Valid title');
     m(c).form.get('publish')!.setValue(true);
@@ -135,7 +136,16 @@ describe('ModuleEditorComponent (logic)', () => {
     const req = moduleService.create.calls.mostRecent().args[0];
     expect(req.title).toBe('Valid title');
     expect(req.publish).toBeTrue();
-    expect(router.navigate).toHaveBeenCalledWith(['/', 'en', 'tutorial']);
+    expect(router.navigate).toHaveBeenCalledWith(['/', 'en', 'tutorial', 'module', 'new-slug']);
+  });
+
+  it('submit (création) sans slug renvoyé reste sur l éditeur et signale l erreur', async () => {
+    const c = build();
+    c.titleCtrl.setValue('Valid title');
+    moduleService.create.and.returnValue(of({ data: null, message: 'boom' } as any));
+    await m(c).submit();
+    expect(toaster.error).toHaveBeenCalledWith('boom');
+    expect(router.navigate).not.toHaveBeenCalled();
   });
 
   it('submit (édition) met à jour', async () => {

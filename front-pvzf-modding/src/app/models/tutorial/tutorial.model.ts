@@ -83,9 +83,12 @@ export interface ModuleListItem {
   title: string;
   summary?: string | null;
   order: number;
+  /** Langue par défaut du module (pré-remplissage, PP-T3). */
   language: string;
   lessonCount: number;
   status: ContentStatus;
+  /** Langues réellement couvertes = DISTINCT(langues des mini-cours). */
+  languages: string[];
 }
 
 export interface LessonListItem {
@@ -98,6 +101,8 @@ export interface LessonListItem {
   status: ContentStatus;
   /** Difficulté 1..3 (null = non renseignée). */
   difficulty?: number | null;
+  /** Langue propre du mini-cours (PP-T3). */
+  language: string;
 }
 
 export interface ModuleDetail {
@@ -116,6 +121,8 @@ export interface ModuleDetail {
   translationGroupId?: string;
   /** Autres variantes publiées du même groupe (self exclu ; vide si aucune). */
   translations?: ContentTranslation[];
+  /** Langues dérivées des mini-cours (DISTINCT), pour les badges (PP-T3). */
+  languages: string[];
 }
 
 export interface LessonNav {
@@ -226,6 +233,18 @@ export interface CreateLessonRequest {
   publish: boolean;
   /** Difficulté 1..3 ; omise = non renseignée. */
   difficulty?: number;
+  /** Langue du mini-cours (PP-T3) ; omise = défaut = langue du module. */
+  language?: string;
+}
+
+/**
+ * Mini-cours traduit fraîchement dupliqué par `POST .../lessons/{id}/translations` (PP-T3) :
+ * copie brouillon (blocs inclus) dans la langue cible, même groupe de traduction.
+ */
+export interface CreatedLessonTranslation {
+  id: number;
+  slug: string;
+  language: string;
 }
 
 export interface UpdateLessonRequest {
