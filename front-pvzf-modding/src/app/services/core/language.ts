@@ -125,7 +125,7 @@ export class LanguageService {
    * Appelé par le guard de langue : applique la traduction et persiste, mais ne
    * déclenche PAS de re-navigation (l'URL est déjà la bonne) pour éviter une boucle.
    */
-  public alignToUrl(code: string): void {
+  public async alignToUrl(code: string): Promise<void> {
     const lang = canonicalLanguage(code);
     if (!lang) return;
 
@@ -137,7 +137,10 @@ export class LanguageService {
     // peut-être jamais été chargé -> on force un apply() au premier passage.
     if (lang === this.currentState() && this.translationsApplied) return;
 
-    void this.apply(lang, false);
+    // On ATTEND le chargement du catalogue : le guard de langue résout cette promesse
+    // avant d'activer la route, donc `NavigationEnd` (et la résolution one-shot des
+    // titres/meta SEO via `translate.get`) ne court jamais sur un catalogue vide.
+    await this.apply(lang, false);
 
     if (this.auth.isLogged()) {
       this.i18n.updateUserLanguage(lang).subscribe({ error: () => {} });

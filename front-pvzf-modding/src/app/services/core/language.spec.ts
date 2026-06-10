@@ -141,9 +141,9 @@ describe('LanguageService', () => {
     expect(service.current()).toBe('en');
   });
 
-  it('alignToUrl : logge -> synchronise le compte', () => {
+  it('alignToUrl : logge -> synchronise le compte', async () => {
     auth.isLogged.and.returnValue(true);
-    inject().alignToUrl('fr');
+    await inject().alignToUrl('fr');
     expect(i18n.updateUserLanguage).toHaveBeenCalledWith('fr');
   });
 

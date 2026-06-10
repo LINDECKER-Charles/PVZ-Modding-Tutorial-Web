@@ -31,8 +31,10 @@ export const langGuard: CanActivateFn = (
     return router.parseUrl(`/${target}${rest}`);
   }
 
-  language.alignToUrl(canonical);
-  return true;
+  // On attend l'alignement (chargement du catalogue) avant d'activer la route :
+  // garantit que les meta/titres SEO résolus sur `NavigationEnd` voient un
+  // catalogue peuplé, sur SSR comme côté navigateur.
+  return language.alignToUrl(canonical).then(() => true);
 };
 
 /** Même logique appliquée aux enfants (navigation entre routes du même préfixe). */

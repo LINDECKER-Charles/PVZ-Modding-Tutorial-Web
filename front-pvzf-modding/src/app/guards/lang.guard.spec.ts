@@ -16,6 +16,7 @@ describe('langGuard', () => {
 
   beforeEach(() => {
     language = jasmine.createSpyObj('LanguageService', ['detect', 'alignToUrl']);
+    language.alignToUrl.and.returnValue(Promise.resolve());
     TestBed.configureTestingModule({
       providers: [{ provide: LanguageService, useValue: language }],
     });
@@ -33,8 +34,8 @@ describe('langGuard', () => {
     return TestBed.runInInjectionContext(() => langGuard(route(lang), urlState(url)));
   }
 
-  it('langue valide -> alignToUrl(canonical) + true', () => {
-    const result = run('fr', '/fr/forum');
+  it('langue valide -> alignToUrl(canonical) + true', async () => {
+    const result = await run('fr', '/fr/forum');
     expect(result).toBeTrue();
     expect(language.alignToUrl).toHaveBeenCalledWith('fr');
     expect(language.detect).not.toHaveBeenCalled();
@@ -63,8 +64,8 @@ describe('langGuard', () => {
     expect(result).toEqual(router.parseUrl('/en/forum?a=1#frag'));
   });
 
-  it('langChildGuard delegue a langGuard', () => {
-    const result = TestBed.runInInjectionContext(() =>
+  it('langChildGuard delegue a langGuard', async () => {
+    const result = await TestBed.runInInjectionContext(() =>
       langChildGuard(route('fr'), urlState('/fr')),
     );
     expect(result).toBeTrue();
