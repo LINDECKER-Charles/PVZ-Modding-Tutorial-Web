@@ -2,7 +2,8 @@ import { Injectable } from '@angular/core';
 import { TranslateLoader, TranslationObject } from '@ngx-translate/core';
 import { Observable, of } from 'rxjs';
 import { existsSync, readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 /**
  * Loader de traductions côté SSR : lit les catalogues JSON directement sur le
@@ -40,21 +41,43 @@ export class TranslateServerLoader implements TranslateLoader {
   }
 
   /**
-   * Cherche le dossier des catalogues parmi les emplacements connus :
-   * - build de prod lancé depuis la racine du projet front (`npm run serve:ssr`),
-   * - build de prod lancé depuis `dist/pvzf-modding`,
-   * - dev-server SSR (`ng serve`) : sources publiques du projet.
+   * Cherche le dossier des catalogues parmi les emplacements connus, dans l'ordre :
+   * - layout standard Angular SSR : `browser/` frère du dossier du bundle serveur
+   *   (indépendant du cwd — couvre systemd avec WorkingDirectory=.../server),
+   * - replis basés sur le cwd : racine du projet front (`npm run serve:ssr`),
+   *   `dist/pvzf-modding`, dossier `server/` du dist, dev-server SSR (`ng serve`).
    */
   private static resolveAssetsDir(): string | null {
     if (this.assetsDir !== undefined) return this.assetsDir;
 
-    const candidates = [
+    const candidates: string[] = [];
+
+    const moduleDir = this.resolveModuleDir();
+    if (moduleDir) candidates.push(join(moduleDir, '..', 'browser', 'assets', 'i18n'));
+
+    candidates.push(
       join(process.cwd(), 'dist', 'pvzf-modding', 'browser', 'assets', 'i18n'),
       join(process.cwd(), 'browser', 'assets', 'i18n'),
+      join(process.cwd(), '..', 'browser', 'assets', 'i18n'),
       join(process.cwd(), 'public', 'assets', 'i18n'),
-    ];
+    );
 
     this.assetsDir = candidates.find((dir) => existsSync(dir)) ?? null;
+    if (this.assetsDir === null) {
+      // Échec silencieux interdit : le SSR rendrait les clés i18n brutes sans trace.
+      console.warn(
+        `[i18n] Aucun dossier de catalogues trouvé. Candidats testés : ${candidates.join(', ')}`,
+      );
+    }
     return this.assetsDir;
+  }
+
+  /** Dossier du module serveur ; null si `import.meta.url` n'est pas un chemin fichier (dev-server Vite). */
+  private static resolveModuleDir(): string | null {
+    try {
+      return import.meta.dirname ?? dirname(fileURLToPath(import.meta.url));
+    } catch {
+      return null;
+    }
   }
 }
