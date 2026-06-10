@@ -8,11 +8,27 @@
   >
     @if (showMascot()) {
       <div class="co-mascot">
-        <img [src]="mascotSrc()" alt="" aria-hidden="true" loading="lazy" />
+        <picture>
+          @if (mascotAvif(); as avif) {
+            <source [srcset]="avif" type="image/avif" />
+          }
+          @if (mascotWebp(); as webp) {
+            <source [srcset]="webp" type="image/webp" />
+          }
+          <img [src]="mascotSrc()" alt="" aria-hidden="true" loading="lazy" />
+        </picture>
       </div>
     } @else {
       <div class="co-pastille">
-        <img [src]="e.icon" alt="" aria-hidden="true" loading="lazy" />
+        <picture>
+          @if (iconAvif(); as avif) {
+            <source [srcset]="avif" type="image/avif" />
+          }
+          @if (iconWebp(); as webp) {
+            <source [srcset]="webp" type="image/webp" />
+          }
+          <img [src]="e.icon" alt="" aria-hidden="true" loading="lazy" />
+        </picture>
       </div>
     }
 

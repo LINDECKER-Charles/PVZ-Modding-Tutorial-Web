@@ -11,16 +11,24 @@
       [title]="reaction.labelKey | translate"
       (click)="toggle(reaction.type)"
     >
-      <img
-        class="reaction-icon"
-        [src]="reaction.icon"
-        alt=""
-        aria-hidden="true"
-        width="24"
-        height="24"
-        loading="lazy"
-        decoding="async"
-      />
+      <picture>
+        @if (reaction.iconAvif; as avif) {
+          <source [srcset]="avif" type="image/avif" />
+        }
+        @if (reaction.iconWebp; as webp) {
+          <source [srcset]="webp" type="image/webp" />
+        }
+        <img
+          class="reaction-icon"
+          [src]="reaction.icon"
+          alt=""
+          aria-hidden="true"
+          width="24"
+          height="24"
+          loading="lazy"
+          decoding="async"
+        />
+      </picture>
       @if (reaction.count > 0) {
         <span class="reaction-count">{{ reaction.count }}</span>
       }

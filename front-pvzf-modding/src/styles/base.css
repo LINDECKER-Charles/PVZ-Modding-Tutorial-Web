@@ -28,6 +28,15 @@ h4 {
   font-family: var(--font-head);
 }
 
+/*
+ * Les <img> de sprites sont enveloppes dans <picture> (sources WebP/AVIF + fallback).
+ * display: contents efface la boite du <picture> : l'<img> reste l'enfant direct percu
+ * par les layouts parents (flex/grid) et les selecteurs existants — zero impact CSS.
+ */
+picture {
+  display: contents;
+}
+
 body.nav-drawer-locked {
   overflow: hidden;
 }

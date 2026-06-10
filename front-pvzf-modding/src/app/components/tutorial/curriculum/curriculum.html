@@ -17,7 +17,11 @@
     @if (!loading() && !hasError() && !isEmpty()) {
       <!-- Carte héros de progression Argent -> Or -->
       <div class="prog-hero" [class.prog-hero-complete]="allComplete()">
-        <img class="prog-hero-sticker" src="/assets/pvzf/gold-badge.png" alt="" aria-hidden="true" width="72" height="72" />
+        <picture>
+          <source srcset="/assets/pvzf/gold-badge.480.avif" type="image/avif" />
+          <source srcset="/assets/pvzf/gold-badge.480.webp" type="image/webp" />
+          <img class="prog-hero-sticker" src="/assets/pvzf/gold-badge.png" alt="" aria-hidden="true" width="72" height="72" />
+        </picture>
 
         <div class="prog-hero-main">
           <span class="prog-eyebrow">{{ 'tutorial.progress.barLabel' | translate }}</span>
@@ -42,11 +46,23 @@
               >
                 <span class="ic" aria-hidden="true">
                   @if (stage.reached && allComplete()) {
-                    <img src="/assets/pvzf/check.png" alt="" width="16" height="16" />
+                    <picture>
+                      <source srcset="/assets/pvzf/check.480.avif" type="image/avif" />
+                      <source srcset="/assets/pvzf/check.480.webp" type="image/webp" />
+                      <img src="/assets/pvzf/check.png" alt="" width="16" height="16" />
+                    </picture>
                   } @else if (stage.reached) {
-                    <img src="/assets/pvzf/plant.png" alt="" width="16" height="16" />
+                    <picture>
+                      <source srcset="/assets/pvzf/plant.480.avif" type="image/avif" />
+                      <source srcset="/assets/pvzf/plant.480.webp" type="image/webp" />
+                      <img src="/assets/pvzf/plant.png" alt="" width="16" height="16" />
+                    </picture>
                   } @else {
-                    <img src="/assets/pvzf/silver-lock.png" alt="" width="16" height="16" />
+                    <picture>
+                      <source srcset="/assets/pvzf/silver-lock.480.avif" type="image/avif" />
+                      <source srcset="/assets/pvzf/silver-lock.480.webp" type="image/webp" />
+                      <img src="/assets/pvzf/silver-lock.png" alt="" width="16" height="16" />
+                    </picture>
                   }
                 </span>
                 <span class="prog-stage-label">{{ ('tutorial.progress.stage.' + stage.key) | translate }}</span>
@@ -58,7 +74,11 @@
 
         @if (allComplete()) {
           <p class="prog-complete-note">
-            <img src="/assets/pvzf/gold-badge.png" alt="" width="28" height="28" />
+            <picture>
+              <source srcset="/assets/pvzf/gold-badge.480.avif" type="image/avif" />
+              <source srcset="/assets/pvzf/gold-badge.480.webp" type="image/webp" />
+              <img src="/assets/pvzf/gold-badge.png" alt="" width="28" height="28" />
+            </picture>
             {{ 'tutorial.progress.allComplete' | translate }}
           </p>
         } @else if (!isLogged()) {
@@ -73,7 +93,11 @@
         <div class="resume-card">
           <div class="resume-text">
             <span class="resume-kicker">
-              <img src="/assets/pvzf/plant.png" alt="" aria-hidden="true" width="16" height="16" />
+              <picture>
+                <source srcset="/assets/pvzf/plant.480.avif" type="image/avif" />
+                <source srcset="/assets/pvzf/plant.480.webp" type="image/webp" />
+                <img src="/assets/pvzf/plant.png" alt="" aria-hidden="true" width="16" height="16" />
+              </picture>
               {{ 'tutorial.progress.resumeKicker' | translate }}
             </span>
             <span class="resume-title">{{ resume.title }}</span>
@@ -179,7 +203,11 @@
             aria-controls="curriculum-toc-list"
             (click)="toggleToc()"
           >
-            <img src="/assets/pvzf/book.png" alt="" aria-hidden="true" width="20" height="20" />
+            <picture>
+              <source srcset="/assets/pvzf/book.480.avif" type="image/avif" />
+              <source srcset="/assets/pvzf/book.480.webp" type="image/webp" />
+              <img src="/assets/pvzf/book.png" alt="" aria-hidden="true" width="20" height="20" />
+            </picture>
             {{ 'tutorial.progress.tocTitle' | translate }}
             <span class="toc-chevron" aria-hidden="true">{{ tocOpen() ? '▾' : '▸' }}</span>
           </button>
@@ -251,7 +279,11 @@
                   @if (moduleProgress(module).total > 0) {
                     @if (moduleProgress(module).complete) {
                       <span class="cbadge module-badge module-badge-fused" [attr.title]="'tutorial.progress.moduleComplete' | translate">
-                        <img src="/assets/pvzf/gold-badge.png" alt="" width="14" height="14" />
+                        <picture>
+                          <source srcset="/assets/pvzf/gold-badge.480.avif" type="image/avif" />
+                          <source srcset="/assets/pvzf/gold-badge.480.webp" type="image/webp" />
+                          <img src="/assets/pvzf/gold-badge.png" alt="" width="14" height="14" />
+                        </picture>
                         <span class="module-badge-fused-text">{{ 'tutorial.curriculum.fused' | translate }}</span>
                         <span class="module-badge-count">{{ moduleProgress(module).done }}/{{ moduleProgress(module).total }}</span>
                       </span>
@@ -291,9 +323,21 @@
 
                       <span class="lesson-state-icon lr-state lr-state-{{ lessonState(lesson) }}" aria-hidden="true">
                         @switch (lessonState(lesson)) {
-                          @case ('done') { <img src="/assets/pvzf/check.png" alt="" width="18" height="18" /> }
-                          @case ('current') { <img class="lesson-current-mark" src="/assets/pvzf/plant.png" alt="" aria-hidden="true" width="16" height="16" /> }
-                          @case ('locked') { <img src="/assets/pvzf/silver-lock.png" alt="" width="16" height="16" /> }
+                          @case ('done') { <picture>
+  <source srcset="/assets/pvzf/check.480.avif" type="image/avif" />
+  <source srcset="/assets/pvzf/check.480.webp" type="image/webp" />
+  <img src="/assets/pvzf/check.png" alt="" width="18" height="18" />
+</picture> }
+                          @case ('current') { <picture>
+  <source srcset="/assets/pvzf/plant.480.avif" type="image/avif" />
+  <source srcset="/assets/pvzf/plant.480.webp" type="image/webp" />
+  <img class="lesson-current-mark" src="/assets/pvzf/plant.png" alt="" aria-hidden="true" width="16" height="16" />
+</picture> }
+                          @case ('locked') { <picture>
+  <source srcset="/assets/pvzf/silver-lock.480.avif" type="image/avif" />
+  <source srcset="/assets/pvzf/silver-lock.480.webp" type="image/webp" />
+  <img src="/assets/pvzf/silver-lock.png" alt="" width="16" height="16" />
+</picture> }
                           @default { <span class="lesson-dot"></span> }
                         }
                       </span>

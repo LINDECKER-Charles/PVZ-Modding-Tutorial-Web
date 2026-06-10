@@ -1,5 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 
+import { spriteAvif, spriteWebp } from '../../../../../services/utils/sprite-derivatives';
+
 /** Ton sémantique du liseré KPI (mappé sur les modificateurs charte `.adm-kpi.is-*`). */
 export type AdminKpiTone = 'accent' | 'success' | 'warning' | 'danger' | 'info';
 
@@ -30,6 +32,8 @@ export class AdminKpiCard {
     const name = this.sprite();
     return name ? `assets/pvzf/${name}.png` : null;
   });
+  protected readonly spriteAvifSrc = computed(() => spriteAvif(this.spriteSrc()));
+  protected readonly spriteWebpSrc = computed(() => spriteWebp(this.spriteSrc()));
 
   protected readonly toneClass = computed(() =>
     this.tone() === 'accent' ? '' : `is-${this.tone()}`,

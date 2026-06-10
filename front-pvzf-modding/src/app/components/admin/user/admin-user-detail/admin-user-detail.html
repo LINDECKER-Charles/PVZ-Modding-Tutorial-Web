@@ -126,7 +126,11 @@
         <!-- Actions de modération -->
         <section class="adm-panel">
           <div class="adm-panel__head">
-            <img src="/assets/pvzf/glove.png" alt="" aria-hidden="true" class="head-sprite" />
+            <picture>
+              <source srcset="/assets/pvzf/glove.480.avif" type="image/avif" />
+              <source srcset="/assets/pvzf/glove.480.webp" type="image/webp" />
+              <img src="/assets/pvzf/glove.png" alt="" aria-hidden="true" class="head-sprite" />
+            </picture>
             <div>
               <h2 class="adm-panel__title">{{ 'admin.userDetail.moderationActions' | translate }}</h2>
               <p class="adm-panel__sub">{{ 'admin.userDetail.moderationActionsLead' | translate }}</p>
@@ -176,7 +180,11 @@
               <!-- Promotions / rétrogradations (logique serveur via canGrantRole) -->
               @if (isTargetUser() && canGrantRole('MODDEUR')) {
                 <button type="button" class="mod-btn good" (click)="changeRole('MODDEUR')">
-                  <span class="mi" aria-hidden="true"><img src="/assets/pvzf/brain.png" alt="" /></span>
+                  <span class="mi" aria-hidden="true"><picture>
+  <source srcset="/assets/pvzf/brain.480.avif" type="image/avif" />
+  <source srcset="/assets/pvzf/brain.480.webp" type="image/webp" />
+  <img src="/assets/pvzf/brain.png" alt="" />
+</picture></span>
                   {{ 'admin.userDetail.promoteModder' | translate }}
                 </button>
               }
@@ -206,7 +214,11 @@
               }
               @if (isTargetUser() && canGrantRole('ADMIN')) {
                 <button type="button" class="mod-btn warn" (click)="changeRole('ADMIN')">
-                  <span class="mi" aria-hidden="true"><img src="/assets/pvzf/gold-badge.png" alt="" /></span>
+                  <span class="mi" aria-hidden="true"><picture>
+  <source srcset="/assets/pvzf/gold-badge.480.avif" type="image/avif" />
+  <source srcset="/assets/pvzf/gold-badge.480.webp" type="image/webp" />
+  <img src="/assets/pvzf/gold-badge.png" alt="" />
+</picture></span>
                   {{ 'admin.userDetail.promoteAdmin' | translate }}
                 </button>
               }
@@ -227,7 +239,11 @@
                 [title]="canModerate() ? '' : ('admin.userDetail.forbiddenAction' | translate)"
                 (click)="delete()"
               >
-                <span class="mi" aria-hidden="true"><img src="/assets/pvzf/warning.png" alt="" /></span>
+                <span class="mi" aria-hidden="true"><picture>
+  <source srcset="/assets/pvzf/warning.480.avif" type="image/avif" />
+  <source srcset="/assets/pvzf/warning.480.webp" type="image/webp" />
+  <img src="/assets/pvzf/warning.png" alt="" />
+</picture></span>
                 {{ 'admin.userDetail.deleteAccount' | translate }}
               </button>
             </div>
@@ -244,7 +260,11 @@
         <!-- Bloc Informations -->
         <section class="adm-panel">
           <div class="adm-panel__head">
-            <img src="/assets/pvzf/paper.png" alt="" aria-hidden="true" class="head-sprite" />
+            <picture>
+              <source srcset="/assets/pvzf/paper.480.avif" type="image/avif" />
+              <source srcset="/assets/pvzf/paper.480.webp" type="image/webp" />
+              <img src="/assets/pvzf/paper.png" alt="" aria-hidden="true" class="head-sprite" />
+            </picture>
             <h2 class="adm-panel__title">{{ 'admin.users.infoTitle' | translate }}</h2>
           </div>
           <div class="adm-panel__body">
@@ -365,7 +385,11 @@
           </div>
           <div class="adm-panel__body">
             <div class="adm-readonly-note">
-              <img src="/assets/pvzf/silver-lock.png" alt="" aria-hidden="true" class="note-sprite" />
+              <picture>
+                <source srcset="/assets/pvzf/silver-lock.480.avif" type="image/avif" />
+                <source srcset="/assets/pvzf/silver-lock.480.webp" type="image/webp" />
+                <img src="/assets/pvzf/silver-lock.png" alt="" aria-hidden="true" class="note-sprite" />
+              </picture>
               {{ 'admin.common.readOnlyNotice' | translate }}
             </div>
 
@@ -421,7 +445,11 @@
           </div>
           <div class="adm-panel__body">
             <div class="adm-readonly-note">
-              <img src="/assets/pvzf/silver-lock.png" alt="" aria-hidden="true" class="note-sprite" />
+              <picture>
+                <source srcset="/assets/pvzf/silver-lock.480.avif" type="image/avif" />
+                <source srcset="/assets/pvzf/silver-lock.480.webp" type="image/webp" />
+                <img src="/assets/pvzf/silver-lock.png" alt="" aria-hidden="true" class="note-sprite" />
+              </picture>
               {{ 'admin.common.readOnlyNotice' | translate }}
             </div>
 
@@ -482,7 +510,11 @@
         </div>
         <div class="adm-panel__body">
           <div class="adm-readonly-note">
-            <img src="/assets/pvzf/silver-lock.png" alt="" aria-hidden="true" class="note-sprite" />
+            <picture>
+              <source srcset="/assets/pvzf/silver-lock.480.avif" type="image/avif" />
+              <source srcset="/assets/pvzf/silver-lock.480.webp" type="image/webp" />
+              <img src="/assets/pvzf/silver-lock.png" alt="" aria-hidden="true" class="note-sprite" />
+            </picture>
             {{ 'admin.common.readOnlyNotice' | translate }}
           </div>
 
@@ -527,7 +559,11 @@
     @if (activeTab() === 'activity') {
       <section id="panel-activity" role="tabpanel" aria-labelledby="tab-activity" class="adm-panel">
         <div class="adm-panel__head">
-          <img src="/assets/pvzf/book.png" alt="" aria-hidden="true" class="head-sprite" />
+          <picture>
+            <source srcset="/assets/pvzf/book.480.avif" type="image/avif" />
+            <source srcset="/assets/pvzf/book.480.webp" type="image/webp" />
+            <img src="/assets/pvzf/book.png" alt="" aria-hidden="true" class="head-sprite" />
+          </picture>
           <div>
             <h2 class="adm-panel__title">{{ 'admin.userDetail.recentActions' | translate }}</h2>
             <p class="adm-panel__sub">{{ 'admin.userDetail.recentActionsCount' | translate:{ count: recentActions().length } }}</p>

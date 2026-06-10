@@ -1,5 +1,9 @@
 <div class="state-box" role="alert">
-  <img class="state-mascot" src="/assets/pvzf/goodzombies.png" alt="" aria-hidden="true" width="148" height="148" />
+  <picture>
+    <source srcset="/assets/pvzf/goodzombies.480.avif" type="image/avif" />
+    <source srcset="/assets/pvzf/goodzombies.480.webp" type="image/webp" />
+    <img class="state-mascot" src="/assets/pvzf/goodzombies.png" alt="" aria-hidden="true" width="148" height="148" />
+  </picture>
   <h3 class="state-title">
     @if (title(); as t) {
       {{ t }}

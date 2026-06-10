@@ -9,7 +9,11 @@
       <h1 class="library-title">{{ 'tutorial.blockLibrary.title' | translate }}</h1>
       <p class="library-subtitle">{{ 'tutorial.blockLibrary.subtitle' | translate }}</p>
     </div>
-    <img class="library-mascot" src="assets/pvzf/mascotte-protips.png" alt="" aria-hidden="true" />
+    <picture>
+      <source srcset="assets/pvzf/mascotte-protips.480.avif" type="image/avif" />
+      <source srcset="assets/pvzf/mascotte-protips.480.webp" type="image/webp" />
+      <img class="library-mascot" src="assets/pvzf/mascotte-protips.png" alt="" aria-hidden="true" />
+    </picture>
   </header>
 
   <div class="library-toolbar">
@@ -37,7 +41,11 @@
   }
 
   <aside class="library-media">
-    <img src="assets/pvzf/book.png" alt="" aria-hidden="true" width="32" height="32" />
+    <picture>
+      <source srcset="assets/pvzf/book.480.avif" type="image/avif" />
+      <source srcset="assets/pvzf/book.480.webp" type="image/webp" />
+      <img src="assets/pvzf/book.png" alt="" aria-hidden="true" width="32" height="32" />
+    </picture>
     <p>{{ 'tutorial.blockLibrary.mediaNote' | translate }}</p>
   </aside>
 </section>

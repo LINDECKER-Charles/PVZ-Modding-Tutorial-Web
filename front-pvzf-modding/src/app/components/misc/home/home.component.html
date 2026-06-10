@@ -31,21 +31,49 @@
             class="btn-discord"
           >
             <span class="btn-discord__badge">
-              <img src="assets/pvzf/discord.png" alt="" aria-hidden="true" width="20" height="20" />
+              <picture>
+                <source srcset="assets/pvzf/discord.480.avif" type="image/avif" />
+                <source srcset="assets/pvzf/discord.480.webp" type="image/webp" />
+                <img src="assets/pvzf/discord.png" alt="" aria-hidden="true" width="20" height="20" />
+              </picture>
             </span>
             <span class="btn-discord__label">{{ 'home.cta.joinDiscord' | translate }}</span>
           </a>
         </div>
 
         <ul class="hero-meta" data-anim-item>
-          <li class="meta-chip"><img src="assets/pvzf/plant.png" alt="" />BepInEx plugins</li>
-          <li class="meta-chip"><img src="assets/pvzf/golden-bean.png" alt="" />CustomizeLib</li>
-          <li class="meta-chip"><img src="assets/pvzf/sun.png" alt="" />C# · .NET</li>
+          <li class="meta-chip"><picture>
+  <source srcset="assets/pvzf/plant.480.avif" type="image/avif" />
+  <source srcset="assets/pvzf/plant.480.webp" type="image/webp" />
+  <img src="assets/pvzf/plant.png" alt="" />
+</picture>BepInEx plugins</li>
+          <li class="meta-chip"><picture>
+  <source srcset="assets/pvzf/golden-bean.480.avif" type="image/avif" />
+  <source srcset="assets/pvzf/golden-bean.480.webp" type="image/webp" />
+  <img src="assets/pvzf/golden-bean.png" alt="" />
+</picture>CustomizeLib</li>
+          <li class="meta-chip"><picture>
+  <source srcset="assets/pvzf/sun.480.avif" type="image/avif" />
+  <source srcset="assets/pvzf/sun.480.webp" type="image/webp" />
+  <img src="assets/pvzf/sun.png" alt="" />
+</picture>C# · .NET</li>
         </ul>
       </div>
 
       <div class="hero-mascot" data-anim-card aria-hidden="true">
-        <img src="assets/pvzf/mascotte-protips.png" alt="" />
+        <picture>
+          <source
+            srcset="assets/pvzf/mascotte-protips.480.avif 480w, assets/pvzf/mascotte-protips.960.avif 960w"
+            sizes="(max-width: 920px) 240px, 380px"
+            type="image/avif"
+          />
+          <source
+            srcset="assets/pvzf/mascotte-protips.480.webp 480w, assets/pvzf/mascotte-protips.960.webp 960w"
+            sizes="(max-width: 920px) 240px, 380px"
+            type="image/webp"
+          />
+          <img src="assets/pvzf/mascotte-protips.png" alt="" />
+        </picture>
       </div>
     </div>
 
@@ -68,7 +96,11 @@
     <div class="seed-grid">
       <article class="seed-card" data-anim-feature>
         <div class="seed-vig">
-          <img src="assets/pvzf/book.png" alt="" />
+          <picture>
+            <source srcset="assets/pvzf/book.480.avif" type="image/avif" />
+            <source srcset="assets/pvzf/book.480.webp" type="image/webp" />
+            <img src="assets/pvzf/book.png" alt="" />
+          </picture>
           <span class="seed-badge badge-silver" [title]="'home.path.step1.badge' | translate">1</span>
         </div>
         <div class="seed-body">
@@ -83,7 +115,11 @@
 
       <article class="seed-card" data-anim-feature>
         <div class="seed-vig">
-          <img src="assets/pvzf/plant.png" alt="" />
+          <picture>
+            <source srcset="assets/pvzf/plant.480.avif" type="image/avif" />
+            <source srcset="assets/pvzf/plant.480.webp" type="image/webp" />
+            <img src="assets/pvzf/plant.png" alt="" />
+          </picture>
           <span class="seed-badge badge-grow" [title]="'home.path.step2.badge' | translate">2</span>
         </div>
         <div class="seed-body">
@@ -98,7 +134,11 @@
 
       <article class="seed-card" data-anim-feature>
         <div class="seed-vig">
-          <img src="assets/pvzf/golden-bean.png" alt="" />
+          <picture>
+            <source srcset="assets/pvzf/golden-bean.480.avif" type="image/avif" />
+            <source srcset="assets/pvzf/golden-bean.480.webp" type="image/webp" />
+            <img src="assets/pvzf/golden-bean.png" alt="" />
+          </picture>
           <span class="seed-badge badge-gold" [title]="'home.path.step3.badge' | translate">☯</span>
         </div>
         <div class="seed-body">
@@ -121,7 +161,11 @@
       <p class="section-intro">{{ 'home.teaser.intro' | translate }}</p>
 
       <div class="callout co-tip">
-        <span class="callout-icon"><img src="assets/pvzf/mascotte-protips.png" alt="" /></span>
+        <span class="callout-icon"><picture>
+  <source srcset="assets/pvzf/mascotte-protips.480.avif" type="image/avif" />
+  <source srcset="assets/pvzf/mascotte-protips.480.webp" type="image/webp" />
+  <img src="assets/pvzf/mascotte-protips.png" alt="" />
+</picture></span>
         <div class="callout-text">
           <strong>{{ 'home.teaser.protipLabel' | translate }}</strong>
           <p [innerHTML]="'home.teaser.protip' | translate"></p>
@@ -150,7 +194,11 @@
 
   <!-- ============================ CTA ============================ -->
   <section class="cta-panel" aria-labelledby="cta-title" data-anim="cta">
-    <img class="cta-mascot" src="assets/pvzf/mascotte-idle.png" alt="" aria-hidden="true" />
+    <picture>
+      <source srcset="assets/pvzf/mascotte-idle.480.avif" type="image/avif" />
+      <source srcset="assets/pvzf/mascotte-idle.480.webp" type="image/webp" />
+      <img class="cta-mascot" src="assets/pvzf/mascotte-idle.png" alt="" aria-hidden="true" />
+    </picture>
     <div class="cta-copy">
       @if (auth.isLoggedSignal()) {
         <p class="eyebrow">{{ 'home.cta.loggedEyebrow' | translate }}</p>
@@ -177,7 +225,11 @@
         class="btn-discord btn-discord--night"
       >
         <span class="btn-discord__badge">
-          <img src="assets/pvzf/discord.png" alt="" aria-hidden="true" width="20" height="20" />
+          <picture>
+            <source srcset="assets/pvzf/discord.480.avif" type="image/avif" />
+            <source srcset="assets/pvzf/discord.480.webp" type="image/webp" />
+            <img src="assets/pvzf/discord.png" alt="" aria-hidden="true" width="20" height="20" />
+          </picture>
         </span>
         <span class="btn-discord__label">{{ 'home.cta.joinDiscord' | translate }}</span>
       </a>

@@ -226,7 +226,11 @@
           <div class="side-panel palette-panel" [class.is-drawer-open]="paletteDrawerOpen()"
                [attr.aria-label]="'tutorial.lessonEditor.paletteTitle' | translate">
             <div class="sp-head">
-              <img src="assets/pvzf/panneau.png" alt="" aria-hidden="true" />
+              <picture>
+                <source srcset="assets/pvzf/panneau.480.avif" type="image/avif" />
+                <source srcset="assets/pvzf/panneau.480.webp" type="image/webp" />
+                <img src="assets/pvzf/panneau.png" alt="" aria-hidden="true" />
+              </picture>
               <span class="palette-panel-title">{{ 'tutorial.lessonEditor.paletteTitle' | translate }}</span>
               <button type="button" class="palette-close"
                       [attr.aria-label]="'common.close' | translate" (click)="togglePaletteDrawer()">
@@ -250,11 +254,29 @@
                       @for (item of group.items; track item.id) {
                         <button type="button" class="pal-item" cdkDrag [cdkDragData]="item"
                                 (click)="insertPaletteItem(item)">
-                          <span class="pi-ic"><img [src]="item.icon" alt="" aria-hidden="true" /></span>
+                          <span class="pi-ic">
+                            <picture>
+                              @if (item.iconAvif; as avif) {
+                                <source [srcset]="avif" type="image/avif" />
+                              }
+                              @if (item.iconWebp; as webp) {
+                                <source [srcset]="webp" type="image/webp" />
+                              }
+                              <img [src]="item.icon" alt="" aria-hidden="true" />
+                            </picture>
+                          </span>
                           <span>{{ item.nameKey | translate }}</span>
                           <span class="pi-plus" aria-hidden="true">＋</span>
                           <span class="palette-item-ghost" *cdkDragPreview>
-                            <img [src]="item.icon" alt="" aria-hidden="true" width="20" height="20" />
+                            <picture>
+                              @if (item.iconAvif; as avif) {
+                                <source [srcset]="avif" type="image/avif" />
+                              }
+                              @if (item.iconWebp; as webp) {
+                                <source [srcset]="webp" type="image/webp" />
+                              }
+                              <img [src]="item.icon" alt="" aria-hidden="true" width="20" height="20" />
+                            </picture>
                             {{ item.nameKey | translate }}
                           </span>
                         </button>
@@ -289,7 +311,11 @@
 
                 <button type="button" class="ed-handle" cdkDragHandle
                         [attr.aria-label]="'tutorial.lessonEditor.dragHandle' | translate">
-                  <img src="assets/pvzf/glove.png" alt="" aria-hidden="true" width="20" height="20" />
+                  <picture>
+                    <source srcset="assets/pvzf/glove.480.avif" type="image/avif" />
+                    <source srcset="assets/pvzf/glove.480.webp" type="image/webp" />
+                    <img src="assets/pvzf/glove.png" alt="" aria-hidden="true" width="20" height="20" />
+                  </picture>
                 </button>
 
                 <div class="ed-body">

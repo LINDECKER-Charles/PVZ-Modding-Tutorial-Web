@@ -24,6 +24,7 @@ import {
 } from '../../../models/user/notification.model';
 import { localizeCommands } from '../../../pipes/loc-link.pipe';
 import { NotificationTextPipe } from '../../../pipes/notification-text.pipe';
+import { spriteAvif, spriteWebp } from '../../../services/utils/sprite-derivatives';
 
 import { PageHeadComponent } from '../../shared/page-head/page-head';
 import { EmptyStateComponent } from '../../shared/empty-state/empty-state';
@@ -48,6 +49,8 @@ interface NotifView {
   readonly notif: NotificationDto;
   readonly family: NotificationFamily;
   readonly iconImg: string | null;
+  readonly iconImgAvif: string | null;
+  readonly iconImgWebp: string | null;
   readonly iconEmoji: string | null;
   readonly group: NotifGroupKey;
 }
@@ -143,10 +146,13 @@ export class NotificationsListComponent implements OnInit {
     return this.items().map((notif) => {
       const family = notificationFamily(notif.type);
       const icon = notificationIcon(family);
+      const iconImg = icon.img ? `/assets/pvzf/${icon.img}` : null;
       return {
         notif,
         family,
-        iconImg: icon.img ? `/assets/pvzf/${icon.img}` : null,
+        iconImg,
+        iconImgAvif: spriteAvif(iconImg),
+        iconImgWebp: spriteWebp(iconImg),
         iconEmoji: icon.emoji ?? null,
         group: this.groupOf(notif.createdAt, now),
       };

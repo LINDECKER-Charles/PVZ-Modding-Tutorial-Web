@@ -1,6 +1,8 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import { TranslateModule } from '@ngx-translate/core';
 
+import { spriteAvif, spriteWebp } from '../../../services/utils/sprite-derivatives';
+
 /** Mascotte illustrant l'état : `idle` (vide global) ou `thinking` (vide après filtre). */
 export type EmptyMascot = 'idle' | 'thinking';
 
@@ -27,4 +29,6 @@ export class EmptyStateComponent {
   protected readonly mascotSrc = computed(
     () => `/assets/pvzf/mascotte-${this.mascot()}.png`,
   );
+  protected readonly mascotAvif = computed(() => spriteAvif(this.mascotSrc()));
+  protected readonly mascotWebp = computed(() => spriteWebp(this.mascotSrc()));
 }

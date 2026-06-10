@@ -13,7 +13,11 @@
 
 <div class="nav-container">
   <a [routerLink]="'/' | locLink" class="nav-brand">
-    <img class="nav-brand-logo" src="assets/pvzf/fusion-logo.png" alt="" aria-hidden="true" />
+    <picture>
+      <source srcset="assets/pvzf/fusion-logo.480.avif" type="image/avif" />
+      <source srcset="assets/pvzf/fusion-logo.480.webp" type="image/webp" />
+      <img class="nav-brand-logo" src="assets/pvzf/fusion-logo.png" alt="" aria-hidden="true" />
+    </picture>
     <span class="nav-brand-name">Fusion</span>
     <span class="nav-brand-accent">Docs</span>
   </a>
@@ -176,7 +180,11 @@
 >
   <header class="drawer-header">
     <span class="drawer-brand">
-      <img class="nav-brand-logo" src="assets/pvzf/fusion-logo.png" alt="" aria-hidden="true" />
+      <picture>
+        <source srcset="assets/pvzf/fusion-logo.480.avif" type="image/avif" />
+        <source srcset="assets/pvzf/fusion-logo.480.webp" type="image/webp" />
+        <img class="nav-brand-logo" src="assets/pvzf/fusion-logo.png" alt="" aria-hidden="true" />
+      </picture>
       <span class="nav-brand-name">Fusion</span>
       <span class="nav-brand-accent">Docs</span>
     </span>

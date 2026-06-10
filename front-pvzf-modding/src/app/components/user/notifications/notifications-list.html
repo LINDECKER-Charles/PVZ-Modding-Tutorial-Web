@@ -92,7 +92,15 @@
           >
             <span class="n-pastille" aria-hidden="true">
               @if (view.iconImg) {
-                <img [src]="view.iconImg" alt="" />
+                <picture>
+                  @if (view.iconImgAvif; as avif) {
+                    <source [srcset]="avif" type="image/avif" />
+                  }
+                  @if (view.iconImgWebp; as webp) {
+                    <source [srcset]="webp" type="image/webp" />
+                  }
+                  <img [src]="view.iconImg" alt="" />
+                </picture>
               } @else {
                 <span class="emo">{{ view.iconEmoji }}</span>
               }

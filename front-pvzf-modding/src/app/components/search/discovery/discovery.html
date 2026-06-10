@@ -77,7 +77,11 @@
     </div>
   } @else if (hasError()) {
     <div class="state-card">
-      <img class="state-mascot" src="assets/pvzf/mascotte-warning.png" alt="" aria-hidden="true" />
+      <picture>
+        <source srcset="assets/pvzf/mascotte-warning.480.avif" type="image/avif" />
+        <source srcset="assets/pvzf/mascotte-warning.480.webp" type="image/webp" />
+        <img class="state-mascot" src="assets/pvzf/mascotte-warning.png" alt="" aria-hidden="true" />
+      </picture>
       <p class="state-title">{{ 'search.error.title' | translate }}</p>
       <p class="state-hint">{{ 'search.error.hint' | translate }}</p>
       <button type="button" class="primary-btn" (click)="retry()">{{ 'common.retry' | translate }}</button>
@@ -88,7 +92,11 @@
     @if (hotTopics().length > 0) {
       <section class="discovery-block">
         <h2 class="block-title">
-          <img class="block-icon" src="assets/pvzf/sun.png" alt="" aria-hidden="true" />
+          <picture>
+            <source srcset="assets/pvzf/sun.480.avif" type="image/avif" />
+            <source srcset="assets/pvzf/sun.480.webp" type="image/webp" />
+            <img class="block-icon" src="assets/pvzf/sun.png" alt="" aria-hidden="true" />
+          </picture>
           {{ 'search.hotTitle' | translate }}
         </h2>
         <div class="card-grid">
@@ -119,7 +127,11 @@
 
     @if (hotTopics().length === 0 && tags().length === 0) {
       <div class="state-card">
-        <img class="state-mascot" src="assets/pvzf/mascotte-idle.png" alt="" aria-hidden="true" />
+        <picture>
+          <source srcset="assets/pvzf/mascotte-idle.480.avif" type="image/avif" />
+          <source srcset="assets/pvzf/mascotte-idle.480.webp" type="image/webp" />
+          <img class="state-mascot" src="assets/pvzf/mascotte-idle.png" alt="" aria-hidden="true" />
+        </picture>
         <p class="state-title">{{ 'search.discoverEmpty.title' | translate }}</p>
         <p class="state-hint">{{ 'search.discoverEmpty.hint' | translate }}</p>
       </div>
@@ -129,7 +141,11 @@
 
     <!-- Aucun résultat -->
     <div class="state-card">
-      <img class="state-mascot" src="assets/pvzf/mascotte-thinking.png" alt="" aria-hidden="true" />
+      <picture>
+        <source srcset="assets/pvzf/mascotte-thinking.480.avif" type="image/avif" />
+        <source srcset="assets/pvzf/mascotte-thinking.480.webp" type="image/webp" />
+        <img class="state-mascot" src="assets/pvzf/mascotte-thinking.png" alt="" aria-hidden="true" />
+      </picture>
       <p class="state-title">{{ 'search.empty.title' | translate:{ query: query() } }}</p>
       <p class="state-hint">{{ 'search.empty.hint' | translate }}</p>
       <a class="primary-btn" [routerLink]="(['/forum', 'new']) | locLink" [queryParams]="askParams()">
@@ -143,7 +159,11 @@
     @if (showLessons()) {
       <section class="discovery-block">
         <h2 class="block-title">
-          <img class="block-icon" src="assets/pvzf/book.png" alt="" aria-hidden="true" />
+          <picture>
+            <source srcset="assets/pvzf/book.480.avif" type="image/avif" />
+            <source srcset="assets/pvzf/book.480.webp" type="image/webp" />
+            <img class="block-icon" src="assets/pvzf/book.png" alt="" aria-hidden="true" />
+          </picture>
           {{ 'search.lessonsTitle' | translate }}
         </h2>
         <div class="lesson-grid">
@@ -165,7 +185,11 @@
     @if (showTopics()) {
       <section class="discovery-block">
         <h2 class="block-title">
-          <img class="block-icon" src="assets/pvzf/panneau.png" alt="" aria-hidden="true" />
+          <picture>
+            <source srcset="assets/pvzf/panneau.480.avif" type="image/avif" />
+            <source srcset="assets/pvzf/panneau.480.webp" type="image/webp" />
+            <img class="block-icon" src="assets/pvzf/panneau.png" alt="" aria-hidden="true" />
+          </picture>
           {{ 'search.topicsTitle' | translate }}
         </h2>
         <div class="card-grid">

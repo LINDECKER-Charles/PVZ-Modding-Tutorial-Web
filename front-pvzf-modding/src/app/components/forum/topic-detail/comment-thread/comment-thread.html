@@ -1,6 +1,10 @@
 <section class="comment-thread">
   <header class="thread-header">
-    <img class="thread-icon" src="assets/pvzf/bubble.png" alt="" aria-hidden="true" width="26" height="26" />
+    <picture>
+      <source srcset="assets/pvzf/bubble.480.avif" type="image/avif" />
+      <source srcset="assets/pvzf/bubble.480.webp" type="image/webp" />
+      <img class="thread-icon" src="assets/pvzf/bubble.png" alt="" aria-hidden="true" width="26" height="26" />
+    </picture>
     <h2 class="thread-title">{{ 'forum.comments.title' | translate }}</h2>
     @if (!loading() || comments().length > 0) {
       <span class="thread-count">{{ total() }}</span>
@@ -34,7 +38,11 @@
 
   @if (topic.isLocked) {
     <div class="locked-banner" role="note">
-      <img class="locked-banner-icon" src="assets/pvzf/silver-lock.png" alt="" aria-hidden="true" width="44" height="44" />
+      <picture>
+        <source srcset="assets/pvzf/silver-lock.480.avif" type="image/avif" />
+        <source srcset="assets/pvzf/silver-lock.480.webp" type="image/webp" />
+        <img class="locked-banner-icon" src="assets/pvzf/silver-lock.png" alt="" aria-hidden="true" width="44" height="44" />
+      </picture>
       <div class="locked-banner-text">
         <h3 class="locked-banner-title">{{ 'forum.comments.lockedBannerTitle' | translate }}</h3>
         <p class="locked-banner-desc">{{ 'forum.comments.lockedBannerDesc' | translate }}</p>
@@ -126,7 +134,11 @@
     } @else {
       <form class="comment-form composer-card" (ngSubmit)="submitRoot()">
         <h3 class="composer-title">
-          <img class="composer-icon" src="assets/pvzf/bubble.png" alt="" aria-hidden="true" width="22" height="22" />
+          <picture>
+            <source srcset="assets/pvzf/bubble.480.avif" type="image/avif" />
+            <source srcset="assets/pvzf/bubble.480.webp" type="image/webp" />
+            <img class="composer-icon" src="assets/pvzf/bubble.png" alt="" aria-hidden="true" width="22" height="22" />
+          </picture>
           {{ 'forum.comments.addComment' | translate }}
         </h3>
         <textarea
@@ -206,7 +218,11 @@
       </div>
 
       @if (comment.isAcceptedAnswer) {
-        <span class="solution-badge"><img class="solution-badge-icon" src="assets/pvzf/golden-bean.png" alt="" aria-hidden="true" width="16" height="16" />{{ 'forum.comments.solution' | translate }}</span>
+        <span class="solution-badge"><picture>
+  <source srcset="assets/pvzf/golden-bean.480.avif" type="image/avif" />
+  <source srcset="assets/pvzf/golden-bean.480.webp" type="image/webp" />
+  <img class="solution-badge-icon" src="assets/pvzf/golden-bean.png" alt="" aria-hidden="true" width="16" height="16" />
+</picture>{{ 'forum.comments.solution' | translate }}</span>
       }
     </div>
 
