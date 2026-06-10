@@ -44,6 +44,7 @@ import { IconComponent } from '../../shared/icon/icon.component';
 import { FusionSepComponent } from '../../shared/fusion-sep/fusion-sep';
 import { AuthorLinkComponent } from '../../shared/author-link/author-link';
 import { LocLinkPipe } from '../../../pipes/loc-link.pipe';
+import { apiErrorMessage, apiErrorStatus } from '../../../core/api-error';
 
 /** Compteurs derives de progression d'un module. */
 interface ModuleStats {
@@ -237,14 +238,14 @@ export class ModuleDetailComponent implements OnInit {
       } else {
         this.progressService.reset();
       }
-    } catch (error: any) {
+    } catch (error) {
       console.error(error);
-      if (error?.status === 404) {
+      if (apiErrorStatus(error) === 404) {
         this.notFound.set(true);
         this.contentSeo.applyNotFound();
       } else {
         this.hasError.set(true);
-        this.toaster.error(error?.error?.message ?? this.translate.instant('tutorial.module.errorLoad'));
+        this.toaster.error(apiErrorMessage(error) ?? this.translate.instant('tutorial.module.errorLoad'));
       }
     } finally {
       this.loading.set(false);

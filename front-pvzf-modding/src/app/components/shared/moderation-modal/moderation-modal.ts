@@ -60,7 +60,7 @@ export class ModerationModalComponent {
   protected readonly isOpen = this._open;
 
   @Output() readonly confirm = new EventEmitter<string>();
-  @Output() readonly cancel = new EventEmitter<void>();
+  @Output() readonly dismissed = new EventEmitter<void>();
 
   protected readonly reason = signal('');
 
@@ -82,7 +82,7 @@ export class ModerationModalComponent {
 
   protected onCancel(): void {
     if (this.pending) return;
-    this.cancel.emit();
+    this.dismissed.emit();
   }
 
   protected onBackdrop(event: MouseEvent): void {

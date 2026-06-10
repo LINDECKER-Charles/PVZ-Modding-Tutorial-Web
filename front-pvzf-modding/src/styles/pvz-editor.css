@@ -294,7 +294,8 @@
     margin-bottom: 0;
   }
 
-  .form-card .field > label {
+  .form-card .field > label,
+  .form-card .field > .field-label {
     display: block;
     margin-bottom: 7px;
     font-family: var(--font-head);

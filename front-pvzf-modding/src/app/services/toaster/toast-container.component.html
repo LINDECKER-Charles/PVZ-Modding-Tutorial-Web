@@ -7,7 +7,9 @@
       [class.warning]="item.type === 'warning'"
       [class.info]="item.type === 'info'"
       [class.clickable]="!!item.link"
-      (click)="handleClick(item)">
+      [tabindex]="item.link ? 0 : -1"
+      (click)="handleClick(item)"
+      (keydown.enter)="handleClick(item)">
 
       <div class="toast-content">
         <span class="toast-badge">{{ 'toast.type.' + item.type | translate }}</span>

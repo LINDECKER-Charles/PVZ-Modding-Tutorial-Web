@@ -183,7 +183,7 @@ describe('MessagingStoreService', () => {
     rest.sendImageWithProgress.and.returnValue(throwError(() => ({ status: 500 })));
     const tempId = store.enqueueImageUpload(1, new File(['x'], 'p.png'))!;
 
-    let upload = store.activeUploads().find((u) => u.tempId === tempId)!;
+    const upload = store.activeUploads().find((u) => u.tempId === tempId)!;
     expect(upload.status).toBe('error');
     expect(store.hasActiveUploadInProgress()).toBeFalse();
 

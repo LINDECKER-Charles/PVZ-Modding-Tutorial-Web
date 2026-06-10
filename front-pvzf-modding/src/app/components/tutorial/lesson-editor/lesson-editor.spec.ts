@@ -9,7 +9,9 @@ import { LessonService } from '../../../services/request/tutorial/lesson.service
 import { AuthService } from '../../../services/request/auth.service';
 import { ToastService } from '../../../services/toaster/toast.service';
 import { LanguageService } from '../../../services/core/language';
-import { LessonDetail } from '../../../models/tutorial/tutorial.model';
+import { CdkDragDrop } from '@angular/cdk/drag-drop';
+import { ContentBlockType, LessonDetail } from '../../../models/tutorial/tutorial.model';
+import { UploadedImage } from '../../../services/request/forum/forum-media.service';
 
 /**
  * Tests ciblant l'habillage #29 (hero/badge/SunPicker/barre sticky/tail) et le
@@ -191,7 +193,7 @@ describe('LessonEditorComponent', () => {
         previousContainer: { id: 'palette' },
         container: { id: 'tail' },
         item: { data: paletteItem },
-      } as any;
+      } as unknown as CdkDragDrop<unknown>;
 
       component['onTailDrop'](event);
       const blocks = component['blocks']();
@@ -204,7 +206,7 @@ describe('LessonEditorComponent', () => {
       await fixture.whenStable();
       const before = component['blocks']().length;
       const same = { id: 'tail' };
-      component['onTailDrop']({ previousContainer: same, container: same, item: { data: {} } } as any);
+      component['onTailDrop']({ previousContainer: same, container: same, item: { data: {} } } as unknown as CdkDragDrop<unknown>);
       expect(component['blocks']().length).toBe(before);
     });
   });
@@ -216,7 +218,7 @@ describe('LessonEditorComponent', () => {
       const navigate = spyOn(TestBed.inject(Router), 'navigate').and.resolveTo(true);
       fixture.detectChanges();
       await fixture.whenStable();
-      const toaster = TestBed.inject(ToastService) as any;
+      const toaster = TestBed.inject(ToastService);
       expect(toaster.error).toHaveBeenCalled();
       expect(navigate).toHaveBeenCalledWith(['/', 'en', 'tutorial']);
       expect(component['blocks']().length).toBe(0);
@@ -240,7 +242,7 @@ describe('LessonEditorComponent', () => {
       const navigate = spyOn(TestBed.inject(Router), 'navigate').and.resolveTo(true);
       fixture.detectChanges();
       await fixture.whenStable();
-      const toaster = TestBed.inject(ToastService) as any;
+      const toaster = TestBed.inject(ToastService);
       expect(toaster.error).toHaveBeenCalledWith('boom');
       expect(navigate).toHaveBeenCalledWith(['/', 'en', 'tutorial']);
     });
@@ -279,7 +281,7 @@ describe('LessonEditorComponent', () => {
     it('expose les traductions et calcule les langues manquantes', async () => {
       await startEdit({
         language: 'en',
-        translations: [{ language: 'fr', slug: 'fr-slug' } as any],
+        translations: [{ language: 'fr', slug: 'fr-slug' } as unknown as NonNullable<LessonDetail['translations']>[number]],
       });
       expect(component['translations']().length).toBe(1);
       const missing = component['missingLanguages']();
@@ -383,7 +385,7 @@ describe('LessonEditorComponent', () => {
         previousIndex: 0,
         currentIndex: 2,
         item: { data: {} },
-      } as any);
+      } as unknown as Parameters<typeof component['onCanvasDrop']>[0]);
       expect(component['blocks']()[2].uid).toBe(firstUid);
       expect(component['liveAnnounce']()).toContain('blockMoved');
     });
@@ -398,7 +400,7 @@ describe('LessonEditorComponent', () => {
         previousIndex: 1,
         currentIndex: 1,
         item: { data: {} },
-      } as any);
+      } as unknown as Parameters<typeof component['onCanvasDrop']>[0]);
       expect(component['blocks']()).toBe(snapshot);
     });
 
@@ -411,7 +413,7 @@ describe('LessonEditorComponent', () => {
         container: { id: 'canvas' },
         currentIndex: 0,
         item: { data: item },
-      } as any);
+      } as unknown as Parameters<typeof component['onCanvasDrop']>[0]);
       expect(component['blocks']()[0].type).toBe(item.blockType);
     });
 
@@ -552,7 +554,7 @@ describe('LessonEditorComponent', () => {
         srcset: 'a 480w',
         width: 800,
         height: 600,
-      } as any);
+      } as unknown as UploadedImage);
       expect(row.url.value).toBe('http://x/y.webp');
       expect(row.alt.value).toBe('A duck');
       expect(row.variants().srcset).toBe('a 480w');
@@ -562,14 +564,14 @@ describe('LessonEditorComponent', () => {
       const block = await galleryBlock();
       const row = block.images()[0];
       row.alt.setValue('Manual');
-      component['onImageUploaded'](row, { url: 'u', alt: 'Auto' } as any);
+      component['onImageUploaded'](row, { url: 'u', alt: 'Auto' } as unknown as UploadedImage);
       expect(row.alt.value).toBe('Manual');
     });
 
     it('onImageFile upload puis renseigne l url', async () => {
       const block = await galleryBlock();
       const row = block.images()[0];
-      const event = { target: { files: [new File(['x'], 'a.png')], value: 'a.png' } } as any;
+      const event = { target: { files: [new File(['x'], 'a.png')], value: 'a.png' } } as unknown as Event;
       await component['onImageFile'](block, row, event);
       expect(row.url.value).toBe('u');
       expect(row.uploading()).toBeFalse();
@@ -578,7 +580,7 @@ describe('LessonEditorComponent', () => {
     it('onImageFile sans fichier est inerte', async () => {
       const block = await galleryBlock();
       const row = block.images()[0];
-      await component['onImageFile'](block, row, { target: { files: [], value: '' } } as any);
+      await component['onImageFile'](block, row, { target: { files: [], value: '' } } as unknown as Event);
       expect(row.url.value).toBe('');
     });
 
@@ -588,9 +590,9 @@ describe('LessonEditorComponent', () => {
       (TestBed.inject(LessonService).uploadMedia as jasmine.Spy).and.returnValue(
         throwError(() => ({ error: { message: 'up-fail' } })),
       );
-      const event = { target: { files: [new File(['x'], 'a.png')], value: 'a.png' } } as any;
+      const event = { target: { files: [new File(['x'], 'a.png')], value: 'a.png' } } as unknown as Event;
       await component['onImageFile'](block, row, event);
-      expect((TestBed.inject(ToastService) as any).error).toHaveBeenCalledWith('up-fail');
+      expect(TestBed.inject(ToastService).error).toHaveBeenCalledWith('up-fail');
       expect(row.uploading()).toBeFalse();
     });
 
@@ -629,15 +631,15 @@ describe('LessonEditorComponent', () => {
 
     it('onCompareUploaded renseigne le côté visé', async () => {
       const block = await compareBlock();
-      component['onCompareUploaded'](block, 'before', { url: 'http://b' } as any);
-      component['onCompareUploaded'](block, 'after', { url: 'http://a' } as any);
+      component['onCompareUploaded'](block, 'before', { url: 'http://b' } as unknown as UploadedImage);
+      component['onCompareUploaded'](block, 'after', { url: 'http://a' } as unknown as UploadedImage);
       expect(block.beforeUrl.value).toBe('http://b');
       expect(block.afterUrl.value).toBe('http://a');
     });
 
     it('onCompareFile upload le côté after', async () => {
       const block = await compareBlock();
-      const event = { target: { files: [new File(['x'], 'a.png')], value: 'a.png' } } as any;
+      const event = { target: { files: [new File(['x'], 'a.png')], value: 'a.png' } } as unknown as Event;
       await component['onCompareFile'](block, 'after', event);
       expect(block.afterUrl.value).toBe('u');
       expect(block.afterUploading()).toBeFalse();
@@ -648,9 +650,9 @@ describe('LessonEditorComponent', () => {
       (TestBed.inject(LessonService).uploadMedia as jasmine.Spy).and.returnValue(
         throwError(() => ({ error: { message: 'cmp-fail' } })),
       );
-      const event = { target: { files: [new File(['x'], 'a.png')], value: 'a.png' } } as any;
+      const event = { target: { files: [new File(['x'], 'a.png')], value: 'a.png' } } as unknown as Event;
       await component['onCompareFile'](block, 'before', event);
-      expect((TestBed.inject(ToastService) as any).error).toHaveBeenCalledWith('cmp-fail');
+      expect(TestBed.inject(ToastService).error).toHaveBeenCalledWith('cmp-fail');
     });
   });
 
@@ -658,7 +660,7 @@ describe('LessonEditorComponent', () => {
   describe('validation des blocs', () => {
     beforeEach(() => configure({ moduleId: '7' }));
 
-    function add(type: any) {
+    function add(type: ContentBlockType) {
       component['addBlock'](type);
       return component['blocks']().at(-1)!;
     }
@@ -759,7 +761,7 @@ describe('LessonEditorComponent', () => {
       // titre vide => form invalide
       await component['submit']();
       expect(TestBed.inject(LessonService).create).not.toHaveBeenCalled();
-      expect((TestBed.inject(ToastService) as any).error).toHaveBeenCalled();
+      expect(TestBed.inject(ToastService).error).toHaveBeenCalled();
     });
 
     it('submit ré-entrant ignoré quand submitting actif', async () => {
@@ -790,7 +792,7 @@ describe('LessonEditorComponent', () => {
       await fixture.whenStable();
       fillValid();
       await component['submit']();
-      expect((TestBed.inject(ToastService) as any).error).toHaveBeenCalledWith('server-down');
+      expect(TestBed.inject(ToastService).error).toHaveBeenCalledWith('server-down');
       expect(component['submitting']()).toBeFalse();
     });
   });
@@ -821,7 +823,7 @@ describe('LessonEditorComponent', () => {
       );
       await startEdit();
       await component['remove']();
-      expect((TestBed.inject(ToastService) as any).error).toHaveBeenCalledWith('del-fail');
+      expect(TestBed.inject(ToastService).error).toHaveBeenCalledWith('del-fail');
       expect(component['submitting']()).toBeFalse();
     });
   });
@@ -856,13 +858,13 @@ describe('LessonEditorComponent', () => {
       await startEdit();
       component['linkTargetSlug'].set('fr-variant');
       await component['linkTranslation']();
-      expect((TestBed.inject(ToastService) as any).error).toHaveBeenCalledWith('link-fail');
+      expect(TestBed.inject(ToastService).error).toHaveBeenCalledWith('link-fail');
       expect(component['linking']()).toBeFalse();
     });
 
     it('onLinkTargetInput met à jour le signal ; toggleLinkPanel bascule', async () => {
       await startEdit();
-      component['onLinkTargetInput']({ target: { value: 'xy' } } as any);
+      component['onLinkTargetInput']({ target: { value: 'xy' } } as unknown as Event);
       expect(component['linkTargetSlug']()).toBe('xy');
       const open = component['linkPanelOpen']();
       component['toggleLinkPanel']();

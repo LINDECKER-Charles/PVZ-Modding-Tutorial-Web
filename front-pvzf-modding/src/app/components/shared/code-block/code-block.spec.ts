@@ -42,12 +42,12 @@ describe('CodeBlockComponent', () => {
   it('langue par défaut plaintext quand absente', () => {
     host.language = null;
     fixture.detectChanges();
-    expect((cmp() as any).lang()).toBe('plaintext');
+    expect(cmp()['lang']()).toBe('plaintext');
   });
 
   it('expose la langue fournie + délègue la coloration', () => {
-    expect((cmp() as any).lang()).toBe('ts');
-    expect((cmp() as any).highlighted()).toBe('[ts]const x = 1;');
+    expect(cmp()['lang']()).toBe('ts');
+    expect(cmp()['highlighted']()).toBe('[ts]const x = 1;');
     expect(md.highlightCode).toHaveBeenCalledWith('const x = 1;', 'ts');
   });
 
@@ -60,7 +60,7 @@ describe('CodeBlockComponent', () => {
       if (had && original) {
         Object.defineProperty(navigator, 'clipboard', original);
       } else {
-        delete (navigator as any).clipboard;
+        delete (navigator as { clipboard?: Clipboard }).clipboard;
       }
     };
   }
@@ -70,9 +70,9 @@ describe('CodeBlockComponent', () => {
     spyOn(t, 'instant').and.callFake((k: string | string[]) => k as string);
     const restore = setClipboard(undefined);
     try {
-      await (cmp() as any).copy();
-      expect((cmp() as any).copyStatus()).toBe('shared.codeBlock.copyUnsupported');
-      expect((cmp() as any).copied()).toBeFalse();
+      await cmp()['copy']();
+      expect(cmp()['copyStatus']()).toBe('shared.codeBlock.copyUnsupported');
+      expect(cmp()['copied']()).toBeFalse();
     } finally {
       restore();
     }
@@ -84,10 +84,10 @@ describe('CodeBlockComponent', () => {
     const writeText = jasmine.createSpy('writeText').and.resolveTo();
     const restore = setClipboard({ writeText });
     try {
-      await (cmp() as any).copy();
+      await cmp()['copy']();
       expect(writeText).toHaveBeenCalledWith('const x = 1;');
-      expect((cmp() as any).copied()).toBeTrue();
-      expect((cmp() as any).copyStatus()).toBe('shared.codeBlock.copiedStatus');
+      expect(cmp()['copied']()).toBeTrue();
+      expect(cmp()['copyStatus']()).toBe('shared.codeBlock.copiedStatus');
     } finally {
       restore();
     }
@@ -98,9 +98,9 @@ describe('CodeBlockComponent', () => {
     spyOn(t, 'instant').and.callFake((k: string | string[]) => k as string);
     const restore = setClipboard({ writeText: () => Promise.reject(new Error('no')) });
     try {
-      await (cmp() as any).copy();
-      expect((cmp() as any).copyStatus()).toBe('shared.codeBlock.copyFailed');
-      expect((cmp() as any).copied()).toBeFalse();
+      await cmp()['copy']();
+      expect(cmp()['copyStatus']()).toBe('shared.codeBlock.copyFailed');
+      expect(cmp()['copied']()).toBeFalse();
     } finally {
       restore();
     }

@@ -9,8 +9,11 @@ const DEFAULT_SIZES = '(min-width: 1024px) 960px, 100vw';
  * - `src` est le WebP pleine taille (toujours rendu sur `<img>` comme fallback).
  * - Si `srcset` est fourni, on émet un `<picture>` avec une `<source type="image/webp">`
  *   + `sizes` pour laisser le navigateur choisir la variante. Sinon, simple `<img>`.
+ * - Si `srcsetAvif` est fourni (opt-in), on ajoute une `<source type="image/avif">` en
+ *   tête : le navigateur prend l'AVIF s'il le supporte, sinon retombe sur le WebP. Sert
+ *   les usages où les dérivés AVIF existent (assets statiques pré-générés, ou uploads une
+ *   fois que le back émettra l'AVIF). Sans valeur, comportement WebP inchangé.
  * - `width`/`height` (dimensions intrinsèques) réservent le ratio et évitent le CLS.
- * - Pas d'AVIF : non généré côté back.
  *
  * Composant de présentation pur : pas de logique de résolution d'alt ici, l'appelant
  * passe un `alt` déjà résolu (requis pour l'a11y/SEO, peut être vide si décoratif).
@@ -26,6 +29,8 @@ export class ResponsiveImageComponent {
   readonly src = input.required<string>();
   /** srcset des variantes WebP (`url 480w, url 960w, ...`). Optionnel. */
   readonly srcset = input<string | null>(null);
+  /** srcset des variantes AVIF (`url 480w, ...`). Opt-in : émet une `<source image/avif>`. */
+  readonly srcsetAvif = input<string | null>(null);
   /** Dimensions intrinsèques pour réserver le ratio (anti-CLS). */
   readonly width = input<number | null>(null);
   readonly height = input<number | null>(null);
@@ -37,4 +42,5 @@ export class ResponsiveImageComponent {
   readonly imgClass = input<string>('');
 
   protected readonly hasSrcset = computed(() => !!this.srcset()?.trim());
+  protected readonly hasAvif = computed(() => !!this.srcsetAvif()?.trim());
 }

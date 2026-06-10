@@ -21,10 +21,10 @@ describe('ProfilComponent', () => {
   let component: ProfilComponent;
   let fixture: ComponentFixture<ProfilComponent>;
 
-  let userReq: any;
-  let auth: any;
-  let toaster: any;
-  let donation: any;
+  let userReq: { getUser: jasmine.Spy; getUserPdp: jasmine.Spy; patchUserPdp: jasmine.Spy };
+  let auth: { logout: jasmine.Spy };
+  let toaster: { success: jasmine.Spy; error: jasmine.Spy };
+  let donation: { getMyDonations: jasmine.Spy };
 
   function configure(platform: 'browser' | 'server' = 'browser'): void {
     userReq = {
@@ -79,13 +79,13 @@ describe('ProfilComponent', () => {
 
   it('charge l abonnement actif si supporter', () => {
     configure();
-    userReq.getUser.and.returnValue(of(userModel({ supporterSince: '2026-01-01' } as any)));
+    userReq.getUser.and.returnValue(of(userModel({ supporterSince: '2026-01-01' } as Partial<UserModel>)));
     donation.getMyDonations.and.returnValue(
       of({ items: [{ hasActiveSubscription: true, type: 'subscription_yearly' }], total: 1 }),
     );
     fixture.detectChanges();
     expect(donation.getMyDonations).toHaveBeenCalled();
-    expect(component.activeSubscriptionType()).toBe('subscription_yearly' as any);
+    expect(component.activeSubscriptionType()).toBe('subscription_yearly');
     expect(component.subscriptionLabel()).toBe('profile.main.subscriptionYearly');
   });
 
@@ -107,7 +107,7 @@ describe('ProfilComponent', () => {
     it('aucun fichier => no-op', () => {
       configure();
       fixture.detectChanges();
-      component.onFileSelected({ target: { files: [] } } as any);
+      component.onFileSelected({ target: { files: [] } } as unknown as Event);
       expect(userReq.patchUserPdp).not.toHaveBeenCalled();
     });
 
@@ -115,7 +115,7 @@ describe('ProfilComponent', () => {
       configure();
       fixture.detectChanges();
       const file = new File(['x'], 'a.png');
-      component.onFileSelected({ target: { files: [file] } } as any);
+      component.onFileSelected({ target: { files: [file] } } as unknown as Event);
       expect(userReq.patchUserPdp).toHaveBeenCalledWith(file);
       expect(toaster.success).toHaveBeenCalled();
     });
@@ -125,7 +125,7 @@ describe('ProfilComponent', () => {
       fixture.detectChanges();
       const prev = component.userImage();
       userReq.patchUserPdp.and.returnValue(throwError(() => ({ error: { message: 'avatar-fail' } })));
-      component.onFileSelected({ target: { files: [new File(['x'], 'a.png')] } } as any);
+      component.onFileSelected({ target: { files: [new File(['x'], 'a.png')] } } as unknown as Event);
       expect(toaster.error).toHaveBeenCalledWith('avatar-fail');
       expect(component.userImage()).toBe(prev);
     });
@@ -141,7 +141,7 @@ describe('ProfilComponent', () => {
   describe('copySlug', () => {
     let clipboardDescriptor: PropertyDescriptor | undefined;
 
-    function setClipboard(value: any): void {
+    function setClipboard(value: unknown): void {
       clipboardDescriptor = Object.getOwnPropertyDescriptor(navigator, 'clipboard');
       Object.defineProperty(navigator, 'clipboard', { value, configurable: true });
     }
@@ -150,7 +150,7 @@ describe('ProfilComponent', () => {
       if (clipboardDescriptor) {
         Object.defineProperty(navigator, 'clipboard', clipboardDescriptor);
       } else {
-        delete (navigator as any).clipboard;
+        delete (navigator as { clipboard?: Clipboard }).clipboard;
       }
       clipboardDescriptor = undefined;
     });

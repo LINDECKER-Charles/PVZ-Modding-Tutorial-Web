@@ -8,7 +8,7 @@ import { commonTestProviders } from '../../../../testing/test-setup';
 
 describe('BlockLibraryComponent', () => {
   let fixture: ComponentFixture<BlockLibraryComponent>;
-  let c: any;
+  let c: BlockLibraryComponent;
 
   beforeEach(async () => {
     const md = jasmine.createSpyObj<MarkdownService>('MarkdownService', ['render']);
@@ -24,13 +24,13 @@ describe('BlockLibraryComponent', () => {
   });
 
   it('groupe les variantes par famille', () => {
-    expect(c.families.map((f: any) => f.family)).toEqual([...CALLOUT_FAMILIES]);
-    c.families.forEach((f: any) => expect(f.variants.length).toBeGreaterThan(0));
+    expect(c['families'].map((f) => f.family)).toEqual([...CALLOUT_FAMILIES]);
+    c['families'].forEach((f) => expect(f.variants.length).toBeGreaterThan(0));
   });
 
   it('mode rich par défaut, setMode bascule', () => {
-    expect(c.mode()).toBe('rich');
-    c.setMode('compact');
-    expect(c.mode()).toBe('compact');
+    expect(c['mode']()).toBe('rich');
+    c['setMode']('compact');
+    expect(c['mode']()).toBe('compact');
   });
 });

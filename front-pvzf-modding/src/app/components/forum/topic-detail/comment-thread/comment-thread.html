@@ -181,7 +181,7 @@
   [pending]="hiding()"
   [confirmLabel]="'moderation.hide' | translate"
   (confirm)="confirmHide($event)"
-  (cancel)="cancelHide()"
+  (dismissed)="cancelHide()"
 ></app-moderation-modal>
 
 <!-- Modale de signalement de commentaire -->
@@ -194,7 +194,7 @@
   [pending]="reporting()"
   [confirmLabel]="'forum.comments.report' | translate"
   (confirm)="confirmReport($event)"
-  (cancel)="cancelReport()"
+  (dismissed)="cancelReport()"
 ></app-moderation-modal>
 
 <!-- ====================================================================== -->

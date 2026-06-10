@@ -15,7 +15,7 @@ import { ResponsiveImageComponent } from '../responsive-image/responsive-image';
  * optionnelle. Wrapper en aspect-ratio pour éviter tout layout shift.
  *
  * Le rendu `<picture>` est délégué à `ResponsiveImageComponent` à partir des
- * champs étendus de `MediaImage` (srcset/width/height, rétrocompatibles).
+ * champs étendus de `MediaImage` (srcset/avifSrcset/width/height, rétrocompatibles).
  */
 @Component({
   selector: 'app-media-image',
@@ -34,6 +34,7 @@ export class MediaImageComponent {
 
   protected readonly src = computed(() => this.imageSignal()?.url ?? '');
   protected readonly srcset = computed(() => this.imageSignal()?.srcset ?? null);
+  protected readonly avifSrcset = computed(() => this.imageSignal()?.avifSrcset ?? null);
   protected readonly width = computed(() => this.imageSignal()?.width ?? null);
   protected readonly height = computed(() => this.imageSignal()?.height ?? null);
   protected readonly caption = computed(() => this.imageSignal()?.caption?.trim() || '');

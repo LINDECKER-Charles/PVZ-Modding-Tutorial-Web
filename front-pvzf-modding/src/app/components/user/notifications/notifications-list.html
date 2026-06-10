@@ -118,14 +118,14 @@
               </span>
             </span>
 
-            <span class="n-actions" (click)="$event.stopPropagation()">
+            <span class="n-actions">
               @if (!view.notif.isRead) {
                 <button
                   type="button"
                   class="icon-btn-sm"
                   [attr.aria-label]="'notifications.markRead' | translate"
                   [title]="'notifications.markRead' | translate"
-                  (click)="markRead(view.notif)"
+                  (click)="$event.stopPropagation(); markRead(view.notif)"
                 >
                   <span aria-hidden="true">✓</span>
                 </button>
@@ -136,7 +136,7 @@
                   class="icon-btn-sm del"
                   [attr.aria-label]="'notifications.delete' | translate"
                   [title]="'notifications.delete' | translate"
-                  (click)="deleteOne(view.notif)"
+                  (click)="$event.stopPropagation(); deleteOne(view.notif)"
                 >
                   <span aria-hidden="true">✕</span>
                 </button>

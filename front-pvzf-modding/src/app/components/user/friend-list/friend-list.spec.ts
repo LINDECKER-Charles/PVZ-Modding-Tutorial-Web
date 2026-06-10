@@ -32,10 +32,11 @@ describe('FriendList', () => {
   let component: FriendList;
   let fixture: ComponentFixture<FriendList>;
 
-  let friendSvc: any;
-  let messaging: any;
-  let toaster: any;
-  let validation: any;
+  let friendSvc: Record<'getFriends' | 'getReceivedRequests' | 'getSentRequests' | 'sendRequest'
+    | 'acceptRequest' | 'rejectRequest' | 'cancelRequest' | 'removeFriend', jasmine.Spy>;
+  let messaging: { getOrCreateConversation: jasmine.Spy };
+  let toaster: { success: jasmine.Spy; error: jasmine.Spy };
+  let validation: { validSlug: jasmine.Spy };
 
   function configure(): void {
     friendSvc = {
@@ -101,7 +102,7 @@ describe('FriendList', () => {
 
   it('onFriendSlugInput normalise (trim + lowercase)', async () => {
     await init();
-    component.onFriendSlugInput({ target: { value: '  DUCK  ' } } as any);
+    component.onFriendSlugInput({ target: { value: '  DUCK  ' } } as unknown as Event);
     expect(component.friendSlug()).toBe('duck');
   });
 

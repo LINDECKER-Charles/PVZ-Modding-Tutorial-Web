@@ -4,6 +4,7 @@ import { of, throwError } from 'rxjs';
 
 import { TopicListComponent } from './topic-list';
 import { TopicService } from '../../../services/request/forum/topic.service';
+import { PagedResult } from '../../../models/interface/paged';
 import { ForumCategoryService } from '../../../services/request/forum/forum-category.service';
 import { AuthService } from '../../../services/request/auth.service';
 import { LanguageService } from '../../../services/core/language';
@@ -14,7 +15,7 @@ import { TopicListItem } from '../../../models/forum/forum.model';
 function makeItem(over: Partial<TopicListItem> = {}): TopicListItem {
   return {
     id: 1, slug: 's', title: 'T', type: 'question', excerpt: '',
-    author: { id: 1, slug: 'a', username: 'A', role: 'USER' } as any,
+    author: { id: 1, slug: 'a', username: 'A', role: 'USER' } as unknown as TopicListItem['author'],
     tags: [], commentCount: 0, reactionCount: 0,
     isPinned: false, isLocked: false, isResolved: false,
     createdAt: '2026-01-01T00:00:00Z', language: 'en', score: 0,
@@ -32,8 +33,8 @@ describe('TopicListComponent (logic)', () => {
 
   function build(): TopicListComponent {
     topicService = jasmine.createSpyObj<TopicService>('TopicService', ['list', 'listMyDrafts']);
-    topicService.list.and.returnValue(of({ items: [makeItem()], total: 1 } as any));
-    topicService.listMyDrafts.and.returnValue(of({ items: [], total: 2 } as any));
+    topicService.list.and.returnValue(of({ items: [makeItem()], total: 1 } as unknown as PagedResult<TopicListItem>));
+    topicService.listMyDrafts.and.returnValue(of({ items: [], total: 2 } as unknown as PagedResult<TopicListItem>));
 
     toaster = jasmine.createSpyObj<ToastService>('ToastService', ['error']);
     langSig = signal('en');
@@ -122,7 +123,7 @@ describe('TopicListComponent (logic)', () => {
   it('loadTopics en vue brouillons porte mine + status draft et alimente le compteur', async () => {
     const c = build();
     c.activeTab.set('drafts');
-    topicService.list.and.returnValue(of({ items: [makeItem()], total: 5 } as any));
+    topicService.list.and.returnValue(of({ items: [makeItem()], total: 5 } as unknown as PagedResult<TopicListItem>));
     await c.loadTopics();
     const q = topicService.list.calls.mostRecent().args[0];
     expect(q.mine).toBeTrue();
@@ -209,9 +210,9 @@ describe('TopicListComponent (logic)', () => {
 
   it('onCategoryChange applique la catégorie et recharge', async () => {
     const c = build();
-    c.onCategoryChange({ target: { value: 'cat' } } as any);
+    c.onCategoryChange({ target: { value: 'cat' } } as unknown as Event);
     expect(c.category()).toBe('cat');
-    c.onCategoryChange({ target: { value: '' } } as any);
+    c.onCategoryChange({ target: { value: '' } } as unknown as Event);
     expect(c.category()).toBeUndefined();
   });
 
@@ -234,7 +235,7 @@ describe('TopicListComponent (logic)', () => {
 
   it('changeLanguageFilter via onLanguageFilterChange persiste et recharge', async () => {
     const c = build();
-    c.onLanguageFilterChange({ target: { value: 'fr' } } as any);
+    c.onLanguageFilterChange({ target: { value: 'fr' } } as unknown as Event);
     await Promise.resolve();
     expect(c.languageFilter()).toBe('fr');
     expect(JSON.parse(localStorage.getItem('pvzf.filters.forum')!).lang).toBe('fr');
@@ -316,7 +317,7 @@ describe('TopicListComponent (logic)', () => {
     const c = build();
     jasmine.clock().install();
     topicService.list.calls.reset();
-    c.onSearchInput({ target: { value: 'fusion' } } as any);
+    c.onSearchInput({ target: { value: 'fusion' } } as unknown as Event);
     expect(c.search()).toBe('fusion');
     expect(topicService.list).not.toHaveBeenCalled();
     jasmine.clock().tick(300);
@@ -345,7 +346,7 @@ describe('TopicListComponent (logic)', () => {
   it('un changement de langue d interface ne modifie plus le filtre de contenu', async () => {
     const c = build();
     await c.ngOnInit();
-    c.onLanguageFilterChange({ target: { value: 'fr' } } as any);
+    c.onLanguageFilterChange({ target: { value: 'fr' } } as unknown as Event);
     await Promise.resolve();
     langSig.set('es'); // bascule de l interface : ne doit plus impacter le filtre
     await Promise.resolve();

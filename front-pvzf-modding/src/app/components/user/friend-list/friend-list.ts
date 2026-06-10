@@ -1,5 +1,5 @@
 import {ChangeDetectionStrategy, Component, computed, inject, OnInit, signal} from '@angular/core';
-import { firstValueFrom } from 'rxjs';
+import { firstValueFrom, Observable } from 'rxjs';
 import { FriendRequestService } from '../../../services/request/user/friend-request';
 import { MessagingService } from '../../../services/request/user/messaging.service';
 import { FriendRequestDto, ServiceResult, UserPreview } from '../../../models/user/friend.model';
@@ -12,6 +12,7 @@ import { LanguageService } from '../../../services/core/language';
 import { SupporterBadgeComponent } from '../../shared/supporter-badge/supporter-badge.component';
 import { LocLinkPipe } from '../../../pipes/loc-link.pipe';
 import { AvatarComponent } from '../../shared/avatar/avatar.component';
+import { apiErrorMessage } from '../../../core/api-error';
 
 
 @Component({
@@ -58,9 +59,9 @@ export class FriendList implements OnInit {
       this.friends.set(friends);
       this.receivedRequests.set(received);
       this.sentRequests.set(sent);
-    } catch (error: any) {
+    } catch (error) {
       console.error(error);
-      this.toaster.error(error?.error?.message ?? this.translate.instant('social.friends.errorLoad'));
+      this.toaster.error(apiErrorMessage(error) ?? this.translate.instant('social.friends.errorLoad'));
     } finally {
       this.loading.set(false);
     }
@@ -94,9 +95,9 @@ export class FriendList implements OnInit {
       this.toaster.success(result.message);
       this.friendSlug.set('');
       await this.loadAll();
-    } catch (error: any) {
+    } catch (error) {
       console.error(error);
-      this.toaster.error(error?.error?.message ?? this.translate.instant('social.friends.errorSendRequest'));
+      this.toaster.error(apiErrorMessage(error) ?? this.translate.instant('social.friends.errorSendRequest'));
     } finally {
       this.sendingRequest.set(false);
     }
@@ -125,20 +126,20 @@ export class FriendList implements OnInit {
         this.messagingService.getOrCreateConversation(friend.id),
       );
       void this.router.navigate(['/', this.language.current(), 'messages', conversation.id]);
-    } catch (error: any) {
+    } catch (error) {
       console.error(error);
-      this.toaster.error(error?.error?.message ?? this.translate.instant('messaging.errorOpen'));
+      this.toaster.error(apiErrorMessage(error) ?? this.translate.instant('messaging.errorOpen'));
     }
   }
 
-  private async executeAction(action: () => any): Promise<void> {
+  private async executeAction(action: () => Observable<ServiceResult>): Promise<void> {
     try {
       const result: ServiceResult = await firstValueFrom(action());
       this.toaster.success(result.message);
       await this.loadAll();
-    } catch (error: any) {
+    } catch (error) {
       console.error(error);
-      this.toaster.error(error?.error?.message ?? this.translate.instant('social.friends.errorGeneric'));
+      this.toaster.error(apiErrorMessage(error) ?? this.translate.instant('social.friends.errorGeneric'));
     }
   }
 

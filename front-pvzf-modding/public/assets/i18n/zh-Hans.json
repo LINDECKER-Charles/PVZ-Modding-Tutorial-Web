@@ -1475,7 +1475,8 @@
       "lead": "阳光草坪防御遇上黄金融合能量。学习使用 BepInEx、CustomizeLib 和 C# 构建你自己的 <strong>Plants vs. Zombies: Fusion</strong> 模组 — 一步一步，清晰明了。",
       "ctaWorkshop": "返回我的工坊",
       "ctaBrowse": "浏览路径",
-      "ctaRegister": "种下你的第一个模组"
+      "ctaRegister": "种下你的第一个模组",
+      "scrollHint": "滚动到内容"
     },
     "mantra": "阳光草坪 + 黄金融合能量",
     "path": {

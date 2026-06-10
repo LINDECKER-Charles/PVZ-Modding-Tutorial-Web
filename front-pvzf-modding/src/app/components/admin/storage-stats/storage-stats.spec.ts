@@ -4,6 +4,8 @@ import { of, throwError } from 'rxjs';
 
 import { AdminStorageStats } from './storage-stats';
 import { AdminRequest } from '../../../services/request/admin/admin-request';
+import { StorageImageItem, StorageStats } from '../../../models/admin/storage-stats.model';
+import { PagedResult } from '../../../models/interface/paged';
 import { commonTestProviders } from '../../../../testing/test-setup';
 
 describe('AdminStorageStats (logic)', () => {
@@ -13,9 +15,9 @@ describe('AdminStorageStats (logic)', () => {
     admin = jasmine.createSpyObj<AdminRequest>('AdminRequest', [
       'getStorageStats', 'recalculateStorage', 'getStorageImages',
     ]);
-    admin.getStorageStats.and.returnValue(of({ totalBytes: 1000, folders: [] } as any));
-    admin.recalculateStorage.and.returnValue(of({ totalBytes: 2000, folders: [] } as any));
-    admin.getStorageImages.and.returnValue(of({ items: [{ url: 'u' }], total: 1 } as any));
+    admin.getStorageStats.and.returnValue(of({ totalBytes: 1000, folders: [] } as unknown as StorageStats));
+    admin.recalculateStorage.and.returnValue(of({ totalBytes: 2000, folders: [] } as unknown as StorageStats));
+    admin.getStorageImages.and.returnValue(of({ items: [{ url: 'u' }], total: 1 } as unknown as PagedResult<StorageImageItem>));
 
     TestBed.configureTestingModule({
       imports: [AdminStorageStats],
@@ -67,9 +69,9 @@ describe('AdminStorageStats (logic)', () => {
 
   it('percent calcule le ratio (0 si total nul)', () => {
     const c = build();
-    c.stats.set({ totalBytes: 200, folders: [] } as any);
+    c.stats.set({ totalBytes: 200, folders: [] } as unknown as StorageStats);
     expect(c.percent(50)).toBe(25);
-    c.stats.set({ totalBytes: 0, folders: [] } as any);
+    c.stats.set({ totalBytes: 0, folders: [] } as unknown as StorageStats);
     expect(c.percent(50)).toBe(0);
   });
 

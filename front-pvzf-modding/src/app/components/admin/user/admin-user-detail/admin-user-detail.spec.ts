@@ -11,12 +11,16 @@ import { LanguageService } from '../../../../services/core/language';
 import { commonTestProviders } from '../../../../../testing/test-setup';
 import { Roles } from '../../../../models/user/roles';
 import { UserModel } from '../../../../models/user/user.model';
-import { UserContentItem } from '../../../../models/admin/admin-user-content.model';
+import { UserContentItem, UserContentPage } from '../../../../models/admin/admin-user-content.model';
 import {
   AdminUserConversationItem,
   AdminConversationMessageItem,
   AdminUserMediaItem,
+  AdminUserMediaPage,
 } from '../../../../models/admin/admin-moderation.model';
+import { AuditLogPage } from '../../../../models/audit/audit-log.model';
+import { PagedResult } from '../../../../models/interface/paged';
+import { ServiceResult } from '../../../../models/user/friend.model';
 
 function makeUser(over: Partial<UserModel> = {}): UserModel {
   return {
@@ -89,20 +93,20 @@ describe('AdminUserDetail (logic)', () => {
       'getUserContent', 'deleteContent', 'getUserConversations', 'getConversationMessages', 'getUserMedia',
     ]);
     admin.getUser.and.returnValue(of(makeUser()));
-    admin.getUserPdp.and.returnValue(of(null as any));
-    admin.getAuditLogs.and.returnValue(of({ entries: [], total: 0 } as any));
-    admin.banUser.and.returnValue(of({} as any));
-    admin.updateUserRole.and.returnValue(of({ role: Roles.Moddeur } as any));
-    admin.deleteUser.and.returnValue(of({} as any));
-    admin.getUserContent.and.returnValue(of({ items: [makeContent()], total: 1 } as any));
-    admin.deleteContent.and.returnValue(of({} as any));
-    admin.getUserConversations.and.returnValue(of({ items: [makeConversation()], total: 1 } as any));
-    admin.getConversationMessages.and.returnValue(of({ items: [makeConvoMessage()], total: 1 } as any));
-    admin.getUserMedia.and.returnValue(of({ items: [makeMedia()], total: 1 } as any));
+    admin.getUserPdp.and.returnValue(of(null as unknown as Blob));
+    admin.getAuditLogs.and.returnValue(of({ entries: [], total: 0 } as unknown as AuditLogPage));
+    admin.banUser.and.returnValue(of({} as { message: string; role: string }));
+    admin.updateUserRole.and.returnValue(of({ role: Roles.Moddeur } as { message: string; role: string }));
+    admin.deleteUser.and.returnValue(of({} as UserModel));
+    admin.getUserContent.and.returnValue(of({ items: [makeContent()], total: 1 } as unknown as UserContentPage));
+    admin.deleteContent.and.returnValue(of(void 0));
+    admin.getUserConversations.and.returnValue(of({ items: [makeConversation()], total: 1 } as unknown as PagedResult<AdminUserConversationItem>));
+    admin.getConversationMessages.and.returnValue(of({ items: [makeConvoMessage()], total: 1 } as unknown as PagedResult<AdminConversationMessageItem>));
+    admin.getUserMedia.and.returnValue(of({ items: [makeMedia()], total: 1 } as unknown as AdminUserMediaPage));
 
     moderation = jasmine.createSpyObj<ModerationService>('ModerationService', ['freezeUser', 'unfreezeUser']);
-    moderation.freezeUser.and.returnValue(of({} as any));
-    moderation.unfreezeUser.and.returnValue(of({} as any));
+    moderation.freezeUser.and.returnValue(of({} as ServiceResult));
+    moderation.unfreezeUser.and.returnValue(of({} as ServiceResult));
 
     router = jasmine.createSpyObj<Router>('Router', ['navigate']);
 
@@ -315,7 +319,7 @@ describe('AdminUserDetail (logic)', () => {
 
   it('unfreeze restaure le rôle précédent', () => {
     const c = build();
-    c.user.set(makeUser({ role: Roles.Banned, previousRole: Roles.Moddeur } as any));
+    c.user.set(makeUser({ role: Roles.Banned, previousRole: Roles.Moddeur } as Partial<UserModel>));
     c.unfreeze();
     expect(moderation.unfreezeUser).toHaveBeenCalledWith(42);
     expect(c.user()?.role).toBe(Roles.Moddeur);
@@ -393,7 +397,7 @@ describe('AdminUserDetail (logic)', () => {
 
   it('extra lit défensivement les champs d affichage hors UserModel', () => {
     const c = build();
-    c.user.set(makeUser({ language: 'fr', createdAt: '2026-01-01T00:00:00Z' } as any));
+    c.user.set(makeUser({ language: 'fr', createdAt: '2026-01-01T00:00:00Z' } as Partial<UserModel>));
     expect(c.extra('language')).toBe('fr');
     expect(c.extra('createdAt')).toBe('2026-01-01T00:00:00Z');
     expect(c.extra('lastActivity')).toBeNull();
@@ -425,7 +429,7 @@ describe('AdminUserDetail (logic)', () => {
 
   it('goToContentPage borne la page et recharge', () => {
     const c = build();
-    admin.getUserContent.and.returnValue(of({ items: [], total: 45 } as any));
+    admin.getUserContent.and.returnValue(of({ items: [], total: 45 } as unknown as UserContentPage));
     c.user.set(makeUser());
     c.contentTotal.set(45);
     c.nextContent(); // page 1 -> 2

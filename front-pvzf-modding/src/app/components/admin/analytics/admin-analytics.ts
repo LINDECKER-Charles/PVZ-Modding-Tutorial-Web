@@ -20,7 +20,6 @@ import {
   AdminTraffic,
   ContentPoint,
   DailyCount,
-  DistributionSlice,
   ReportsPoint,
 } from '../../../models/admin/admin-stats.model';
 import {

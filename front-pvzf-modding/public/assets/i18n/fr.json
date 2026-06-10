@@ -1483,7 +1483,8 @@
       "lead": "La défense de pelouse ensoleillée rencontre l'énergie de fusion dorée. Apprends à créer tes propres mods <strong>Plants vs. Zombies : Fusion</strong> avec BepInEx, CustomizeLib et C# — étape par étape.",
       "ctaWorkshop": "Retour à mon atelier",
       "ctaBrowse": "Explorer le parcours",
-      "ctaRegister": "Plante ton premier mod"
+      "ctaRegister": "Plante ton premier mod",
+      "scrollHint": "Faire défiler vers le contenu"
     },
     "mantra": "Pelouse ensoleillée + énergie de fusion dorée",
     "path": {

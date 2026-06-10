@@ -1475,7 +1475,8 @@
       "lead": "Phòng thủ bãi cỏ nắng gặp năng lượng hợp nhất vàng. Học cách tạo mod <strong>Plants vs. Zombies: Fusion</strong> của riêng bạn với BepInEx, CustomizeLib và C# — từng bước rõ ràng.",
       "ctaWorkshop": "Quay lại xưởng của tôi",
       "ctaBrowse": "Khám phá lộ trình",
-      "ctaRegister": "Trồng mod đầu tiên"
+      "ctaRegister": "Trồng mod đầu tiên",
+      "scrollHint": "Cuộn xuống nội dung"
     },
     "mantra": "Bãi cỏ nắng + năng lượng hợp nhất vàng",
     "path": {

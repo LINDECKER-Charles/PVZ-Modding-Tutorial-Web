@@ -52,13 +52,13 @@ describe('CheckboxComponent', () => {
     component.registerOnChange(onChange);
     input().dispatchEvent(new Event('change'));
     expect(onChange).not.toHaveBeenCalled();
-    expect((component as any).isDisabled).toBeTrue();
+    expect(component['isDisabled']).toBeTrue();
   });
 
   it('setDisabledState (CVA) participe à isDisabled', () => {
     component.setDisabledState(true);
     fixture.detectChanges();
-    expect((component as any).isDisabled).toBeTrue();
+    expect(component['isDisabled']).toBeTrue();
   });
 
   it('onBlur notifie touched', () => {

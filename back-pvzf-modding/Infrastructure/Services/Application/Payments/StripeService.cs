@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using System.Diagnostics.CodeAnalysis;
 using BoilerplateJWT.Domain.Entities.Payments;
 using BoilerplateJWT.Domain.Entities.Users;
 using BoilerplateJWT.Infrastructure.Data;
@@ -122,8 +123,7 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Payments
             else if (!string.IsNullOrEmpty(effectiveEmail))
                 options.CustomerEmail = effectiveEmail;
 
-            SessionService sessionService = new();
-            Session session = await sessionService.CreateAsync(options, cancellationToken: ct);
+            Session session = await CreateSessionAsync(options, ct);
 
             Donation donation = new()
             {
@@ -318,10 +318,26 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Payments
                 ReturnUrl = returnUrl
             };
 
-            Stripe.BillingPortal.SessionService service = new();
-            Stripe.BillingPortal.Session session = await service.CreateAsync(options, cancellationToken: ct);
+            Stripe.BillingPortal.Session session = await CreatePortalSessionAsync(options, ct);
 
             return session.Url;
         }
+
+        // -----------------------------------------------------------------------------------------
+        // Seams SDK Stripe : uniques points de contact réseau, surchargés dans les tests unitaires.
+        // Exclus de la couverture : un appel SDK pur n'est pas testable sans réseau/compte Stripe,
+        // et un wrapper d'interface complet n'apporterait aucune logique métier supplémentaire.
+        // -----------------------------------------------------------------------------------------
+
+        /// <summary>Appel SDK pur : création de la session Checkout (réseau Stripe).</summary>
+        [ExcludeFromCodeCoverage]
+        protected virtual Task<Session> CreateSessionAsync(SessionCreateOptions options, CancellationToken ct) =>
+            new SessionService().CreateAsync(options, cancellationToken: ct);
+
+        /// <summary>Appel SDK pur : création de la session du portail de facturation (réseau Stripe).</summary>
+        [ExcludeFromCodeCoverage]
+        protected virtual Task<Stripe.BillingPortal.Session> CreatePortalSessionAsync(
+            Stripe.BillingPortal.SessionCreateOptions options, CancellationToken ct) =>
+            new Stripe.BillingPortal.SessionService().CreateAsync(options, cancellationToken: ct);
     }
 }

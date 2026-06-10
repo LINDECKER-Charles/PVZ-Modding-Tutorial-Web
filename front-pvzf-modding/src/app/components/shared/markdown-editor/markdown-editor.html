@@ -41,7 +41,7 @@
       [hidden]="mode() !== 'write'"
     >
       <!-- Toolbar -->
-      <div class="md-toolbar" role="toolbar" [attr.aria-label]="'shared.markdownEditor.toolbarLabel' | translate" (keydown)="onToolbarKeydown($event)">
+      <div class="md-toolbar" role="toolbar" tabindex="-1" [attr.aria-label]="'shared.markdownEditor.toolbarLabel' | translate" (keydown)="onToolbarKeydown($event)">
         @for (action of actions; track action.key; let i = $index) {
           <button
             #tbBtn

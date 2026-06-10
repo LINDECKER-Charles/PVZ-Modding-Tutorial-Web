@@ -173,7 +173,7 @@
         } @else {
           <div class="panel-list">
             @for (request of receivedRequests(); track request.requestSenderId + '-' + request.requestGetterId) {
-              @if (request.isAccepted != true) {
+              @if (request.isAccepted !== true) {
                 <article class="sidebar-item">
                   <app-avatar
                     [slug]="request.requestSender?.slug"
@@ -234,7 +234,7 @@
         } @else {
           <div class="panel-list">
             @for (request of sentRequests(); track request.requestSenderId + '-' + request.requestGetterId) {
-              @if (request.isAccepted != true) {
+              @if (request.isAccepted !== true) {
                 <article class="sidebar-item">
                   <app-avatar
                     [slug]="request.requestGetter?.slug"

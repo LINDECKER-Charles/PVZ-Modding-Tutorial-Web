@@ -1,7 +1,15 @@
 import { Component, PLATFORM_ID } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { RevealDirective } from './reveal.directive';
+import { RevealDirective, RevealVariant } from './reveal.directive';
+
+/** Vue non typee de window pour stubber les API navigateur dans les tests. */
+const win = window as unknown as {
+  IntersectionObserver?: unknown;
+  matchMedia: (query: string) => MediaQueryList;
+};
+
+type IoEntries = Array<Pick<IntersectionObserverEntry, 'isIntersecting'>>;
 
 @Component({
   standalone: true,
@@ -9,12 +17,12 @@ import { RevealDirective } from './reveal.directive';
   template: `<section [appReveal]="variant"><span>a</span><span>b</span></section>`,
 })
 class HostComponent {
-  variant: any = 'up';
+  variant: RevealVariant | '' = 'up';
 }
 
 describe('RevealDirective (fail-open)', () => {
-  let originalIO: any;
-  let originalMatchMedia: any;
+  let originalIO: unknown;
+  let originalMatchMedia: typeof window.matchMedia;
 
   function configure(platform: 'browser' | 'server', opts: {
     reducedMotion?: boolean;
@@ -23,18 +31,18 @@ describe('RevealDirective (fail-open)', () => {
   } = {}): ComponentFixture<HostComponent> {
     const { reducedMotion = false, intersectionObserver = true, inViewport = false } = opts;
 
-    originalIO = (window as any).IntersectionObserver;
+    originalIO = win.IntersectionObserver;
     originalMatchMedia = window.matchMedia;
 
-    (window as any).matchMedia = (q: string) => ({ matches: reducedMotion && q.includes('reduce') }) as any;
+    win.matchMedia = (q: string) => ({ matches: reducedMotion && q.includes('reduce') } as MediaQueryList);
 
     if (intersectionObserver) {
-      (window as any).IntersectionObserver = class {
+      win.IntersectionObserver = class {
         observe(): void { /* noop */ }
         disconnect(): void { /* noop */ }
       };
     } else {
-      delete (window as any).IntersectionObserver;
+      delete win.IntersectionObserver;
     }
 
     TestBed.configureTestingModule({
@@ -54,7 +62,7 @@ describe('RevealDirective (fail-open)', () => {
   }
 
   afterEach(() => {
-    (window as any).IntersectionObserver = originalIO;
+    win.IntersectionObserver = originalIO;
     window.matchMedia = originalMatchMedia;
     TestBed.resetTestingModule();
   });
@@ -120,7 +128,7 @@ describe('RevealDirective (fail-open)', () => {
 
     const dir = fixture.debugElement
       .children[0].injector.get(RevealDirective);
-    (dir as any).revealWithoutAnimation();
+    dir['revealWithoutAnimation']();
     expect(el.style.opacity).toBe('');
     expect(el.style.transform).toBe('');
   });
@@ -130,11 +138,11 @@ describe('RevealDirective (fail-open)', () => {
     fixture.componentInstance.variant = '';
     fixture.detectChanges();
     const dir = fixture.debugElement.children[0].injector.get(RevealDirective);
-    expect((dir as any).resolvedVariant()).toBe('up');
+    expect(dir['resolvedVariant']()).toBe('up');
   });
 
   describe('variantes de transform initiales', () => {
-    function transformFor(variant: string): string {
+    function transformFor(variant: RevealVariant): string {
       const fixture = configure('browser');
       fixture.componentInstance.variant = variant;
       fixture.detectChanges();
@@ -166,12 +174,12 @@ describe('RevealDirective (fail-open)', () => {
   });
 
   it('observe l hôte et déclenche play à l intersection (GSAP réel)', async () => {
-    let ioCallback: ((entries: any[]) => void) | null = null;
-    originalIO = (window as any).IntersectionObserver;
+    let ioCallback: ((entries: IoEntries) => void) | null = null;
+    originalIO = win.IntersectionObserver;
     originalMatchMedia = window.matchMedia;
-    (window as any).matchMedia = () => ({ matches: false }) as any;
-    (window as any).IntersectionObserver = class {
-      constructor(cb: (entries: any[]) => void) {
+    win.matchMedia = () => ({ matches: false } as MediaQueryList);
+    win.IntersectionObserver = class {
+      constructor(cb: (entries: IoEntries) => void) {
         ioCallback = cb;
       }
       observe(): void {}
@@ -188,23 +196,23 @@ describe('RevealDirective (fail-open)', () => {
     );
     fixture.detectChanges();
 
-    const dir = fixture.debugElement.children[0].injector.get(RevealDirective) as any;
+    const dir = fixture.debugElement.children[0].injector.get(RevealDirective);
     expect(ioCallback).not.toBeNull();
 
-    expect(dir.played).toBeFalse();
+    expect(dir['played']).toBeFalse();
     ioCallback!([{ isIntersecting: true }]);
     // play() est déclenché : marque played et laisse GSAP (réel) animer hors zone.
-    expect(dir.played).toBeTrue();
+    expect(dir['played']).toBeTrue();
     await new Promise<void>((r) => setTimeout(r, 50));
   });
 
   it('intersection non franchie : ne joue pas', () => {
-    let ioCallback: ((entries: any[]) => void) | null = null;
-    originalIO = (window as any).IntersectionObserver;
+    let ioCallback: ((entries: IoEntries) => void) | null = null;
+    originalIO = win.IntersectionObserver;
     originalMatchMedia = window.matchMedia;
-    (window as any).matchMedia = () => ({ matches: false }) as any;
-    (window as any).IntersectionObserver = class {
-      constructor(cb: (entries: any[]) => void) { ioCallback = cb; }
+    win.matchMedia = () => ({ matches: false } as MediaQueryList);
+    win.IntersectionObserver = class {
+      constructor(cb: (entries: IoEntries) => void) { ioCallback = cb; }
       observe(): void {}
       disconnect(): void {}
     };
@@ -217,19 +225,19 @@ describe('RevealDirective (fail-open)', () => {
       { top: 5000, bottom: 5050, left: 10, right: 50 } as DOMRect,
     );
     fixture.detectChanges();
-    const dir = fixture.debugElement.children[0].injector.get(RevealDirective) as any;
+    const dir = fixture.debugElement.children[0].injector.get(RevealDirective);
     ioCallback!([{ isIntersecting: false }]);
-    expect(dir.played).toBeFalse();
+    expect(dir['played']).toBeFalse();
   });
 
   it('play est idempotent (played garde)', async () => {
     const fixture = configure('browser');
     fixture.detectChanges();
-    const dir = fixture.debugElement.children[0].injector.get(RevealDirective) as any;
-    dir.played = true;
+    const dir = fixture.debugElement.children[0].injector.get(RevealDirective);
+    dir['played'] = true;
     const disconnectSpy = jasmine.createSpy('disconnect');
-    dir.observer = { disconnect: disconnectSpy };
-    await dir.play();
+    dir['observer'] = { disconnect: disconnectSpy } as unknown as IntersectionObserver;
+    await dir['play']();
     expect(disconnectSpy).not.toHaveBeenCalled();
   });
 
@@ -240,19 +248,19 @@ describe('RevealDirective (fail-open)', () => {
     const el = section(fixture);
     const children = Array.from(el.children) as HTMLElement[];
     expect(children[0].style.opacity).toBe('0');
-    const dir = fixture.debugElement.children[0].injector.get(RevealDirective) as any;
-    dir.revealWithoutAnimation();
+    const dir = fixture.debugElement.children[0].injector.get(RevealDirective);
+    dir['revealWithoutAnimation']();
     expect(children.every((ch) => ch.style.opacity === '')).toBeTrue();
   });
 
   it('ngOnDestroy déconnecte l observer', () => {
     const fixture = configure('browser');
     fixture.detectChanges();
-    const dir = fixture.debugElement.children[0].injector.get(RevealDirective) as any;
-    expect(dir.observer).not.toBeNull();
-    const disconnect = spyOn(dir.observer, 'disconnect').and.callThrough();
+    const dir = fixture.debugElement.children[0].injector.get(RevealDirective);
+    expect(dir['observer']).not.toBeNull();
+    const disconnect = spyOn(dir['observer']!, 'disconnect').and.callThrough();
     fixture.destroy();
     expect(disconnect).toHaveBeenCalled();
-    expect(dir.observer).toBeNull();
+    expect(dir['observer']).toBeNull();
   });
 });

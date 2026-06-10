@@ -1475,7 +1475,8 @@
       "lead": "晴れた芝生の防衛と黄金の融合エネルギーが出会う。BepInEx、CustomizeLib、C# を使って自分だけの <strong>Plants vs. Zombies: Fusion</strong> モッドを作ろう — 一歩一歩、わかりやすく。",
       "ctaWorkshop": "ワークショップに戻る",
       "ctaBrowse": "パスを探索する",
-      "ctaRegister": "最初のモッドを植える"
+      "ctaRegister": "最初のモッドを植える",
+      "scrollHint": "コンテンツへスクロール"
     },
     "mantra": "晴れた芝生 + 黄金の融合エネルギー",
     "path": {

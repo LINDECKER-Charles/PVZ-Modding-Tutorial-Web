@@ -41,6 +41,7 @@ import { SunRatingComponent } from '../../shared/sun-rating/sun-rating';
 import { SkeletonLinesComponent } from '../../shared/skeleton/skeleton-lines';
 import { SkeletonCardComponent } from '../../shared/skeleton/skeleton-card';
 import { LocLinkPipe } from '../../../pipes/loc-link.pipe';
+import { apiErrorMessage } from '../../../core/api-error';
 
 /** Stade Argent->Or (tiers de progression : Setup / Build / Ship). */
 type StepStage = { key: 'setup' | 'build' | 'ship'; reached: boolean };
@@ -291,11 +292,11 @@ export class CurriculumComponent implements OnInit {
       } else {
         this.progressService.reset();
       }
-    } catch (error: any) {
+    } catch (error) {
       if (token !== this.loadToken) return;
       console.error(error);
       this.hasError.set(true);
-      this.toaster.error(error?.error?.message ?? this.translate.instant('tutorial.curriculum.errorLoad'));
+      this.toaster.error(apiErrorMessage(error) ?? this.translate.instant('tutorial.curriculum.errorLoad'));
     } finally {
       if (token === this.loadToken) {
         this.loading.set(false);
@@ -385,9 +386,9 @@ export class CurriculumComponent implements OnInit {
     try {
       await firstValueFrom(action());
       this.toaster.success(successMessage);
-    } catch (error: any) {
+    } catch (error) {
       console.error(error);
-      this.toaster.error(error?.error?.message ?? this.translate.instant('tutorial.curriculum.errorReorder'));
+      this.toaster.error(apiErrorMessage(error) ?? this.translate.instant('tutorial.curriculum.errorReorder'));
       // L'état local diverge : on recharge la vérité serveur.
       await this.load();
     } finally {

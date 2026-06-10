@@ -21,6 +21,7 @@ import { ToastService } from '../../../services/toaster/toast.service';
 import { BlockRendererComponent } from '../../shared/block-renderer/block-renderer';
 import { IconComponent } from '../../shared/icon/icon.component';
 import { RoleBadgeComponent } from '../../shared/role-badge/role-badge.component';
+import { apiErrorMessage } from '../../../core/api-error';
 import {
   LessonVersionDetail,
   LessonVersionSummary,
@@ -104,9 +105,9 @@ export class LessonVersionHistoryComponent implements OnDestroy {
     try {
       const list = await firstValueFrom(this.lessonService.getVersions(this.lessonId));
       this.versions.set(list);
-    } catch (error: any) {
+    } catch (error) {
       console.error(error);
-      this.toaster.error(error?.error?.message ?? this.translate.instant('tutorial.versions.loadError'));
+      this.toaster.error(apiErrorMessage(error) ?? this.translate.instant('tutorial.versions.loadError'));
     } finally {
       this.loading.set(false);
       this.cdr.markForCheck();
@@ -118,9 +119,9 @@ export class LessonVersionHistoryComponent implements OnDestroy {
     try {
       const detail = await firstValueFrom(this.lessonService.getVersion(this.lessonId, versionNumber));
       this.selected.set(detail);
-    } catch (error: any) {
+    } catch (error) {
       console.error(error);
-      this.toaster.error(error?.error?.message ?? this.translate.instant('tutorial.versions.viewError'));
+      this.toaster.error(apiErrorMessage(error) ?? this.translate.instant('tutorial.versions.viewError'));
     } finally {
       this.viewLoading.set(false);
       this.cdr.markForCheck();
@@ -144,9 +145,9 @@ export class LessonVersionHistoryComponent implements OnDestroy {
       this.toaster.success(this.translate.instant('tutorial.versions.restored', { version: versionNumber }));
       this.close();
       this.restored.emit();
-    } catch (error: any) {
+    } catch (error) {
       console.error(error);
-      this.toaster.error(error?.error?.message ?? this.translate.instant('tutorial.versions.restoreError'));
+      this.toaster.error(apiErrorMessage(error) ?? this.translate.instant('tutorial.versions.restoreError'));
     } finally {
       this.restoring.set(false);
       this.cdr.markForCheck();

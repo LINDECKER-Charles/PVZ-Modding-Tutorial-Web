@@ -33,6 +33,7 @@ import {
 } from '../../../models/forum/forum.model';
 import { LanguageDto, NATIVE_NAMES, SUPPORTED_LANGUAGES } from '../../../models/i18n/i18n.model';
 import { LocLinkPipe } from '../../../pipes/loc-link.pipe';
+import { apiErrorMessage } from '../../../core/api-error';
 
 type TypeFilter = TopicType | undefined;
 /** Valeur du filtre langue : un code BCP-47, ou 'all' pour « toutes les langues ». */
@@ -281,9 +282,9 @@ export class TopicListComponent implements OnInit, OnDestroy {
     try {
       const categories = await firstValueFrom(this.categoryService.list());
       this.categories.set(categories);
-    } catch (error: any) {
+    } catch (error) {
       console.error(error);
-      this.toaster.error(error?.error?.message ?? this.translate.instant('forum.error.loadCategories'));
+      this.toaster.error(apiErrorMessage(error) ?? this.translate.instant('forum.error.loadCategories'));
     } finally {
       this.cdr.markForCheck();
     }
@@ -321,10 +322,10 @@ export class TopicListComponent implements OnInit, OnDestroy {
       this.total.set(result.total);
       // En vue brouillons, le total reflète directement le compteur de l'onglet.
       if (mine) this.draftsCount.set(result.total);
-    } catch (error: any) {
+    } catch (error) {
       console.error(error);
       this.hasError.set(true);
-      this.toaster.error(error?.error?.message ?? this.translate.instant('forum.error.loadTopics'));
+      this.toaster.error(apiErrorMessage(error) ?? this.translate.instant('forum.error.loadTopics'));
     } finally {
       this.cancelSkeleton();
       this.loading.set(false);

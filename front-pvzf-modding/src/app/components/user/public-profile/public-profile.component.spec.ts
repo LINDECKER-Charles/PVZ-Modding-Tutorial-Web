@@ -1,6 +1,6 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
-import { ActivatedRoute, convertToParamMap } from '@angular/router';
+import { ActivatedRoute, ParamMap, convertToParamMap } from '@angular/router';
 import { of, throwError, Subject } from 'rxjs';
 
 import { PublicProfileComponent } from './public-profile.component';
@@ -9,23 +9,27 @@ import { TopicService } from '../../../services/request/forum/topic.service';
 import { ModuleService } from '../../../services/request/tutorial/module.service';
 import { commonTestProviders } from '../../../../testing/test-setup';
 import { Roles } from '../../../models/user/roles';
+import { PublicProfileModel } from '../../../models/user/user.model';
+import { PagedResult } from '../../../models/interface/paged';
+import { TopicListItem } from '../../../models/forum/forum.model';
+import { ModuleListItem } from '../../../models/tutorial/tutorial.model';
 
 describe('PublicProfileComponent (logic)', () => {
   let userService: jasmine.SpyObj<UserRequestService>;
   let topicService: jasmine.SpyObj<TopicService>;
   let moduleService: jasmine.SpyObj<ModuleService>;
-  let paramMap: Subject<any>;
+  let paramMap: Subject<ParamMap>;
 
   function build(role: string = Roles.User): PublicProfileComponent {
     paramMap = new Subject();
     userService = jasmine.createSpyObj<UserRequestService>('UserRequestService', ['getPublicProfile']);
-    userService.getPublicProfile.and.returnValue(of({ slug: 'bob', username: 'Bob', role } as any));
+    userService.getPublicProfile.and.returnValue(of({ slug: 'bob', username: 'Bob', role } as unknown as PublicProfileModel));
 
     topicService = jasmine.createSpyObj<TopicService>('TopicService', ['list']);
-    topicService.list.and.returnValue(of({ items: [{ slug: 't' }], total: 1 } as any));
+    topicService.list.and.returnValue(of({ items: [{ slug: 't' }], total: 1 } as unknown as PagedResult<TopicListItem>));
 
     moduleService = jasmine.createSpyObj<ModuleService>('ModuleService', ['listByAuthor']);
-    moduleService.listByAuthor.and.returnValue(of([{ slug: 'm' }] as any));
+    moduleService.listByAuthor.and.returnValue(of([{ slug: 'm' }] as unknown as ModuleListItem[]));
 
     TestBed.configureTestingModule({
       imports: [PublicProfileComponent],

@@ -1475,7 +1475,8 @@
       "lead": "햇살 가득한 잔디 방어와 황금 융합 에너지가 만나다. BepInEx, CustomizeLib, C#으로 자신만의 <strong>Plants vs. Zombies: Fusion</strong> 모드를 만들어보세요 — 명확한 단계별로.",
       "ctaWorkshop": "내 작업실로 돌아가기",
       "ctaBrowse": "경로 탐색",
-      "ctaRegister": "첫 번째 모드 심기"
+      "ctaRegister": "첫 번째 모드 심기",
+      "scrollHint": "콘텐츠로 스크롤"
     },
     "mantra": "햇살 잔디 + 황금 융합 에너지",
     "path": {

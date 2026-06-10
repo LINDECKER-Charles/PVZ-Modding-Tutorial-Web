@@ -1,7 +1,13 @@
 /**
  * Generation des derives optimises (WebP + AVIF, plus variantes de largeur) pour les
- * assets raster statiques du repo. Lance automatiquement en prebuild/prestart, et
- * executable a la main : `node scripts/generate-image-derivatives.mjs [--force]`.
+ * assets raster statiques du repo.
+ *
+ * MODE MANUEL (volontaire) : ce script N'EST PLUS branche sur prebuild/prestart. Les
+ * derives sont generes a la main puis COMMITES dans le repo (public/assets/**), si bien
+ * qu'aucun calcul d'image n'a lieu au build ni au runtime serveur : l'app sert des
+ * fichiers statiques deja prets. A relancer uniquement quand on ajoute/modifie un asset
+ * raster source :  `npm run assets:images`  (ou `node scripts/generate-image-derivatives.mjs [--force]`).
+ * Penser ensuite a committer les nouveaux .webp/.avif ainsi que le manifest .cache/image-derivatives.json.
  *
  * Politique (alignee sur la feature 02 / ImageProcessingService cote .NET) :
  *   - WebP qualite 80 (meme valeur que `WebpQuality` back) ; AVIF qualite 60

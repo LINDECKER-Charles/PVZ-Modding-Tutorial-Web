@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, OnInit, signal } from '@angular/core';
 import { RouterModule } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
@@ -9,6 +9,7 @@ import { ToastService } from '../../../services/toaster/toast.service';
 import { RevealDirective } from '../../../directives/reveal.directive';
 import { DonationStatus, DonationSummary, DonationType } from '../../../models/payment/donation.model';
 import { LocLinkPipe } from '../../../pipes/loc-link.pipe';
+import { apiErrorMessage } from '../../../core/api-error';
 
 @Component({
   selector: 'app-donation-history',
@@ -18,7 +19,7 @@ import { LocLinkPipe } from '../../../pipes/loc-link.pipe';
   styleUrl: './donation-history.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class DonationHistoryComponent {
+export class DonationHistoryComponent implements OnInit {
   public donations = signal<DonationSummary[]>([]);
   public loading = signal<boolean>(true);
   public portalLoading = signal<boolean>(false);
@@ -64,9 +65,9 @@ export class DonationHistoryComponent {
     try {
       const response = await firstValueFrom(this.donationService.createPortalSession());
       window.location.href = response.url;
-    } catch (err: any) {
+    } catch (err) {
       this.portalLoading.set(false);
-      this.toaster.error(err?.error?.message ?? this.translate.instant('payment.history.portalError'));
+      this.toaster.error(apiErrorMessage(err) ?? this.translate.instant('payment.history.portalError'));
     }
   }
 

@@ -7,8 +7,9 @@ import { SearchService } from '../../../services/request/search/search.service';
 import { TopicService } from '../../../services/request/forum/topic.service';
 import { LanguageService } from '../../../services/core/language';
 import { commonTestProviders } from '../../../../testing/test-setup';
-
-const m = (c: DiscoveryComponent) => c as any;
+import { LessonSearchItem, SearchResult } from '../../../models/search/search.model';
+import { TopicListItem } from '../../../models/forum/forum.model';
+import { PagedResult } from '../../../models/interface/paged';
 
 describe('DiscoveryComponent (logic)', () => {
   let searchService: jasmine.SpyObj<SearchService>;
@@ -21,13 +22,13 @@ describe('DiscoveryComponent (logic)', () => {
   function build(): DiscoveryComponent {
     searchService = jasmine.createSpyObj<SearchService>('SearchService', ['search']);
     searchService.search.and.returnValue(of({
-      lessons: [{ slug: 'l1' } as any],
-      topics: [{ slug: 't1' } as any],
+      lessons: [{ slug: 'l1' } as LessonSearchItem],
+      topics: [{ slug: 't1' } as unknown as TopicListItem],
       tags: [{ tag: 'a', count: 10 }, { tag: 'b', count: 2 }],
-    } as any));
+    } as SearchResult));
 
     topicService = jasmine.createSpyObj<TopicService>('TopicService', ['list']);
-    topicService.list.and.returnValue(of({ items: [{ slug: 'hot1' } as any], total: 1 } as any));
+    topicService.list.and.returnValue(of({ items: [{ slug: 'hot1' } as unknown as TopicListItem], total: 1 } as unknown as PagedResult<TopicListItem>));
 
     router = jasmine.createSpyObj<Router>('Router', ['navigate']);
     router.navigate.and.resolveTo(true);
@@ -112,15 +113,15 @@ describe('DiscoveryComponent (logic)', () => {
 
   it('bucketize répartit en paliers 1..4', () => {
     const c = build();
-    const out = m(c).bucketize([
+    const out = c['bucketize']([
       { tag: 'big', count: 100 },
       { tag: 'mid', count: 60 },
       { tag: 'small', count: 30 },
       { tag: 'tiny', count: 5 },
     ]);
-    expect(out.map((t: any) => t.bucket)).toEqual([4, 3, 2, 1]);
-    expect(m(c).bucketize([])).toEqual([]);
-    expect(m(c).bucketize([{ tag: 'z', count: 0 }])[0].bucket).toBe(1);
+    expect(out.map((t) => t.bucket)).toEqual([4, 3, 2, 1]);
+    expect(c['bucketize']([])).toEqual([]);
+    expect(c['bucketize']([{ tag: 'z', count: 0 }])[0].bucket).toBe(1);
   });
 
   // ===== interactions =====
@@ -130,7 +131,7 @@ describe('DiscoveryComponent (logic)', () => {
     await c.ngOnInit();
     jasmine.clock().install();
     searchService.search.calls.reset();
-    c.onInput({ target: { value: 'abc' } } as any);
+    c.onInput({ target: { value: 'abc' } } as unknown as Event);
     expect(c.query()).toBe('abc');
     expect(searchService.search).not.toHaveBeenCalled();
     jasmine.clock().tick(250);
@@ -185,14 +186,14 @@ describe('DiscoveryComponent (logic)', () => {
     router.navigate.calls.reset();
     c.query.set('q');
     c.scope.set('forum');
-    m(c).syncUrl();
-    const opts = router.navigate.calls.mostRecent().args[1] as any;
+    c['syncUrl']();
+    const opts = router.navigate.calls.mostRecent().args[1]!;
     expect(opts.queryParams).toEqual({ q: 'q', scope: 'forum' });
 
     c.query.set('');
     c.scope.set('all');
-    m(c).syncUrl();
-    const opts2 = router.navigate.calls.mostRecent().args[1] as any;
+    c['syncUrl']();
+    const opts2 = router.navigate.calls.mostRecent().args[1]!;
     expect(opts2.queryParams).toEqual({ q: null, scope: null });
   });
 
@@ -200,16 +201,16 @@ describe('DiscoveryComponent (logic)', () => {
 
   it('trackTag / trackLesson / trackTopic', () => {
     const c = build();
-    expect(c.trackTag(0, { tag: 'x', count: 1, bucket: 1 } as any)).toBe('x');
-    expect(c.trackLesson(0, { slug: 'l' } as any)).toBe('l');
-    expect(c.trackTopic(0, { slug: 't' } as any)).toBe('t');
+    expect(c.trackTag(0, { tag: 'x', count: 1, bucket: 1 })).toBe('x');
+    expect(c.trackLesson(0, { slug: 'l' } as LessonSearchItem)).toBe('l');
+    expect(c.trackTopic(0, { slug: 't' } as unknown as TopicListItem)).toBe('t');
   });
 
   it('normalizeScope', () => {
     const c = build();
-    expect(m(c).normalizeScope('tutorial')).toBe('tutorial');
-    expect(m(c).normalizeScope('forum')).toBe('forum');
-    expect(m(c).normalizeScope('garbage')).toBe('all');
-    expect(m(c).normalizeScope(null)).toBe('all');
+    expect(c['normalizeScope']('tutorial')).toBe('tutorial');
+    expect(c['normalizeScope']('forum')).toBe('forum');
+    expect(c['normalizeScope']('garbage')).toBe('all');
+    expect(c['normalizeScope'](null)).toBe('all');
   });
 });

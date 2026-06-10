@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { signal } from '@angular/core';
-import { ActivatedRoute, Router, convertToParamMap } from '@angular/router';
+import { ActivatedRoute, ParamMap, Router, convertToParamMap } from '@angular/router';
 import { of, throwError, Subject } from 'rxjs';
 
 import { MessagingComponent } from './messaging.component';
@@ -11,27 +11,28 @@ import { ToastService } from '../../../services/toaster/toast.service';
 import { ModerationService } from '../../../services/request/moderation/moderation.service';
 import { commonTestProviders } from '../../../../testing/test-setup';
 import { makeConversation, makeConversationUser, makeMessage } from '../../../../testing/message.mock';
+import { ConversationDto, MessageDto, PendingImageUpload } from '../../../models/user/message.model';
+import { ServiceResult } from '../../../models/user/friend.model';
 
 describe('MessagingComponent (logic)', () => {
-  let store: any;
+  let store: ReturnType<typeof buildStoreStub>;
   let toaster: jasmine.SpyObj<ToastService>;
   let moderation: jasmine.SpyObj<ModerationService>;
   let router: jasmine.SpyObj<Router>;
   let frozen: ReturnType<typeof signal<boolean>>;
-  let paramMap: Subject<any>;
+  let paramMap: Subject<ParamMap>;
 
-  function build(): MessagingComponent {
-    paramMap = new Subject();
-    store = {
+  function buildStoreStub() {
+    return {
       conversations: signal([makeConversation()]),
       activeConversationId: signal<number | null>(null),
-      activeConversation: signal<any>(null),
-      messages: signal<any[]>([]),
+      activeConversation: signal<ConversationDto | null>(null),
+      messages: signal<MessageDto[]>([]),
       loadingMessages: signal(false),
       hasMoreMessages: signal(false),
       currentUserId: signal(1),
       unreadTotal: signal(0),
-      activeUploads: signal<any[]>([]),
+      activeUploads: signal<PendingImageUpload[]>([]),
       hasActiveUploadInProgress: signal(false),
       loadConversations: jasmine.createSpy('loadConversations').and.resolveTo(undefined),
       loadConversation: jasmine.createSpy('loadConversation').and.resolveTo(undefined),
@@ -42,10 +43,15 @@ describe('MessagingComponent (logic)', () => {
       dismissImageUpload: jasmine.createSpy('dismissImageUpload'),
       loadOlderMessages: jasmine.createSpy('loadOlderMessages').and.resolveTo(undefined),
     };
+  }
+
+  function build(): MessagingComponent {
+    paramMap = new Subject();
+    store = buildStoreStub();
 
     toaster = jasmine.createSpyObj<ToastService>('ToastService', ['success', 'error']);
     moderation = jasmine.createSpyObj<ModerationService>('ModerationService', ['reportMessage']);
-    moderation.reportMessage.and.returnValue(of({} as any));
+    moderation.reportMessage.and.returnValue(of({} as ServiceResult));
     router = jasmine.createSpyObj<Router>('Router', ['navigate']);
     router.navigate.and.resolveTo(true);
     frozen = signal(false);
@@ -202,7 +208,7 @@ describe('MessagingComponent (logic)', () => {
 
   it('onDraftInput met à jour le brouillon', () => {
     const c = build();
-    c.onDraftInput({ target: { value: 'typed' } } as any);
+    c.onDraftInput({ target: { value: 'typed' } } as unknown as Event);
     expect(c.draft()).toBe('typed');
   });
 
@@ -222,7 +228,7 @@ describe('MessagingComponent (logic)', () => {
     const c = build();
     store.activeConversationId.set(7);
     const file = new File(['x'], 'a.txt', { type: 'text/plain' });
-    c.onFileSelected({ target: { files: [file], value: '' } } as any);
+    c.onFileSelected({ target: { files: [file], value: '' } } as unknown as Event);
     expect(toaster.error).toHaveBeenCalled();
     expect(store.enqueueImageUpload).not.toHaveBeenCalled();
   });
@@ -232,7 +238,7 @@ describe('MessagingComponent (logic)', () => {
     store.activeConversationId.set(7);
     const big = new File([new Uint8Array(2)], 'a.png', { type: 'image/png' });
     Object.defineProperty(big, 'size', { value: 11 * 1024 * 1024 });
-    c.onFileSelected({ target: { files: [big], value: '' } } as any);
+    c.onFileSelected({ target: { files: [big], value: '' } } as unknown as Event);
     expect(toaster.error).toHaveBeenCalled();
     expect(store.enqueueImageUpload).not.toHaveBeenCalled();
   });
@@ -242,7 +248,7 @@ describe('MessagingComponent (logic)', () => {
     store.activeConversationId.set(7);
     const file = new File(['x'], 'a.png', { type: 'image/png' });
     Object.defineProperty(file, 'size', { value: 1000 });
-    c.onFileSelected({ target: { files: [file], value: '' } } as any);
+    c.onFileSelected({ target: { files: [file], value: '' } } as unknown as Event);
     expect(store.enqueueImageUpload).toHaveBeenCalledWith(7, file);
   });
 
@@ -256,7 +262,7 @@ describe('MessagingComponent (logic)', () => {
 
   it('trackUpload renvoie le tempId', () => {
     const c = build();
-    expect(c.trackUpload(0, { tempId: 'up_9' } as any)).toBe('up_9');
+    expect(c.trackUpload(0, { tempId: 'up_9' } as PendingImageUpload)).toBe('up_9');
   });
 
   // ===== lightbox =====
@@ -319,7 +325,7 @@ describe('MessagingComponent (logic)', () => {
 
   it('onSearchInput / clearSearch', () => {
     const c = build();
-    c.onSearchInput({ target: { value: 'q' } } as any);
+    c.onSearchInput({ target: { value: 'q' } } as unknown as Event);
     expect(c.search()).toBe('q');
     c.clearSearch();
     expect(c.search()).toBe('');

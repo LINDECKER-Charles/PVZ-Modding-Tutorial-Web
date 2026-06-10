@@ -291,7 +291,7 @@
       [pending]="mutating()"
       [confirmLabel]="'moderation.hide' | translate"
       (confirm)="confirmHide($event)"
-      (cancel)="cancelHide()"
+      (dismissed)="cancelHide()"
     ></app-moderation-modal>
 
     <!-- ============ Modale de signalement ============ -->
@@ -304,7 +304,7 @@
       [pending]="reporting()"
       [confirmLabel]="'forum.topicDetail.report' | translate"
       (confirm)="confirmReport($event)"
-      (cancel)="cancelReport()"
+      (dismissed)="cancelReport()"
     ></app-moderation-modal>
 
   }

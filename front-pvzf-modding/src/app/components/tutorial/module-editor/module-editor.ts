@@ -39,6 +39,7 @@ import { PageHeadComponent } from '../../shared/page-head/page-head';
 import { TranslationSourceModalComponent } from '../translation-source-modal/translation-source-modal';
 import { LocLinkPipe, localizeCommands } from '../../../pipes/loc-link.pipe';
 import { LanguageService } from '../../../services/core/language';
+import { apiErrorBody, apiErrorMessage, apiErrorStatus } from '../../../core/api-error';
 
 const TITLE_MIN = 3;
 const TITLE_MAX = 150;
@@ -185,9 +186,9 @@ export class ModuleEditorComponent implements OnInit {
     try {
       const module = await firstValueFrom(this.moduleService.getBySlug(slug, true));
       this.fillForm(module);
-    } catch (error: any) {
+    } catch (error) {
       console.error(error);
-      this.toaster.error(error?.error?.message ?? this.translate.instant('tutorial.moduleEditor.errorNotFound'));
+      this.toaster.error(apiErrorMessage(error) ?? this.translate.instant('tutorial.moduleEditor.errorNotFound'));
       await this.router.navigate(['/', this.language.current(), 'tutorial']);
     } finally {
       this.loading.set(false);
@@ -249,9 +250,9 @@ export class ModuleEditorComponent implements OnInit {
       await firstValueFrom(
         this.transferService.exportModule(this.editId, this.exportWithTranslations()),
       );
-    } catch (error: any) {
+    } catch (error) {
       console.error(error);
-      this.toaster.error(error?.error?.message ?? this.translate.instant('tutorial.transfer.errorGeneric'));
+      this.toaster.error(apiErrorMessage(error) ?? this.translate.instant('tutorial.transfer.errorGeneric'));
     } finally {
       this.exporting.set(false);
       this.cdr.markForCheck();
@@ -305,9 +306,9 @@ export class ModuleEditorComponent implements OnInit {
           localizeCommands(['/tutorial/module', slug], this.language.current()) as unknown[],
         );
       }
-    } catch (error: any) {
+    } catch (error) {
       console.error(error);
-      this.toaster.error(error?.error?.message ?? this.translate.instant('tutorial.moduleEditor.errorGeneric'));
+      this.toaster.error(apiErrorMessage(error) ?? this.translate.instant('tutorial.moduleEditor.errorGeneric'));
     } finally {
       this.submitting.set(false);
       this.cdr.markForCheck();
@@ -340,7 +341,7 @@ export class ModuleEditorComponent implements OnInit {
       await this.router.navigate(
         localizeCommands(['/tutorial/module', slug, 'edit'], this.language.current()) as unknown[],
       );
-    } catch (error: any) {
+    } catch (error) {
       console.error(error);
       this.toaster.error(this.mapTranslateError(error));
     } finally {
@@ -354,10 +355,10 @@ export class ModuleEditorComponent implements OnInit {
    * Le backend renvoie un ProblemDetails ; on s'appuie sur le code d'erreur (`error.code`)
    * quand il est fourni, sinon sur le statut HTTP, sinon sur le `message`/`detail` serveur.
    */
-  private mapTranslateError(error: any): string {
-    const payload = error?.error ?? {};
+  private mapTranslateError(error: unknown): string {
+    const payload = apiErrorBody(error) ?? {};
     const code: string | undefined = payload.code ?? payload.errorCode;
-    const status: number | undefined = error?.status;
+    const status: number | undefined = apiErrorStatus(error);
 
     if (code === 'translation_language_exists' || status === 409) {
       return this.translate.instant('tutorial.translations.errorAlreadyTranslated');
@@ -378,9 +379,9 @@ export class ModuleEditorComponent implements OnInit {
       await firstValueFrom(this.moduleService.delete(this.editId));
       this.toaster.success(this.translate.instant('tutorial.moduleEditor.deleted'));
       await this.router.navigate(['/', this.language.current(), 'tutorial']);
-    } catch (error: any) {
+    } catch (error) {
       console.error(error);
-      this.toaster.error(error?.error?.message ?? this.translate.instant('tutorial.moduleEditor.errorDelete'));
+      this.toaster.error(apiErrorMessage(error) ?? this.translate.instant('tutorial.moduleEditor.errorDelete'));
     } finally {
       this.submitting.set(false);
       this.cdr.markForCheck();

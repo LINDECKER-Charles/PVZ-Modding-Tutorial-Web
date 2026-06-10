@@ -28,7 +28,7 @@ const report: ImportReport = {
 
 describe('ModuleImportComponent', () => {
   let fixture: ComponentFixture<ModuleImportComponent>;
-  let c: any;
+  let c: ModuleImportComponent;
   let transfer: jasmine.SpyObj<ModuleTransferService>;
   let toaster: jasmine.SpyObj<ToastService>;
 
@@ -63,61 +63,61 @@ describe('ModuleImportComponent', () => {
   });
 
   it('isModdeur reflète l\'auth', () => {
-    expect(c.isModdeur()).toBeTrue();
+    expect(c['isModdeur']()).toBeTrue();
   });
 
   it('nativeName : repli sur le code inconnu', () => {
-    expect(c.nativeName('fr')).toBe('Français');
-    expect(c.nativeName('zz')).toBe('zz');
+    expect(c['nativeName']('fr')).toBe('Français');
+    expect(c['nativeName']('zz')).toBe('zz');
   });
 
   it('sélection fichier déclenche la prévisualisation', () => {
     transfer.importPreview.and.returnValue(of(previewOk));
-    c.onFileInput(fileEvent(file()));
+    c['onFileInput'](fileEvent(file()));
     expect(transfer.importPreview).toHaveBeenCalled();
-    expect(c.preview()).toEqual(previewOk);
-    expect(c.canImport()).toBeTrue();
+    expect(c['preview']()).toEqual(previewOk);
+    expect(c['canImport']()).toBeTrue();
   });
 
   it('onFileInput sans fichier : no-op', () => {
-    c.onFileInput(fileEvent(null));
+    c['onFileInput'](fileEvent(null));
     expect(transfer.importPreview).not.toHaveBeenCalled();
   });
 
   it('preview en erreur -> message mappé', () => {
     transfer.importPreview.and.returnValue(throwError(() => ({ error: { message: 'bad zip' } })));
-    c.onFileInput(fileEvent(file()));
-    expect(c.previewState.error()).toBe('bad zip');
-    expect(c.preview()).toBeNull();
+    c['onFileInput'](fileEvent(file()));
+    expect(c['previewState'].error()).toBe('bad zip');
+    expect(c['preview']()).toBeNull();
   });
 
   it('canImport false si aperçu incompatible', () => {
     transfer.importPreview.and.returnValue(of({ ...previewOk, compatible: false }));
-    c.onFileInput(fileEvent(file()));
-    expect(c.canImport()).toBeFalse();
+    c['onFileInput'](fileEvent(file()));
+    expect(c['canImport']()).toBeFalse();
   });
 
   it('confirmImport : succès pose le rapport + toast', () => {
     transfer.importPreview.and.returnValue(of(previewOk));
     transfer.importModule.and.returnValue(of(report));
-    c.onFileInput(fileEvent(file()));
-    c.confirmImport();
+    c['onFileInput'](fileEvent(file()));
+    c['confirmImport']();
     expect(transfer.importModule).toHaveBeenCalledWith(jasmine.any(File), 'upsert');
-    expect(c.report()).toEqual(report);
+    expect(c['report']()).toEqual(report);
     expect(toaster.success).toHaveBeenCalledWith('tutorial.transfer.importSuccess');
   });
 
   it('confirmImport : no-op sans aperçu compatible', () => {
-    c.confirmImport();
+    c['confirmImport']();
     expect(transfer.importModule).not.toHaveBeenCalled();
   });
 
   it('confirmImport : erreur -> message mappé', () => {
     transfer.importPreview.and.returnValue(of(previewOk));
     transfer.importModule.and.returnValue(throwError(() => ({})));
-    c.onFileInput(fileEvent(file()));
-    c.confirmImport();
-    expect(c.importState.error()).toBe('tutorial.transfer.errorGeneric');
+    c['onFileInput'](fileEvent(file()));
+    c['confirmImport']();
+    expect(c['importState'].error()).toBe('tutorial.transfer.errorGeneric');
   });
 
   it('onDrop sélectionne le fichier déposé', () => {
@@ -126,25 +126,25 @@ describe('ModuleImportComponent', () => {
       preventDefault: jasmine.createSpy(),
       dataTransfer: { files: [file()] },
     } as unknown as DragEvent;
-    c.onDrop(evt);
-    expect(c.dragging()).toBeFalse();
+    c['onDrop'](evt);
+    expect(c['dragging']()).toBeFalse();
     expect(transfer.importPreview).toHaveBeenCalled();
   });
 
   it('onDragOver / onDragLeave togglent dragging', () => {
     const evt = { preventDefault: () => {} } as unknown as DragEvent;
-    c.onDragOver(evt);
-    expect(c.dragging()).toBeTrue();
-    c.onDragLeave(evt);
-    expect(c.dragging()).toBeFalse();
+    c['onDragOver'](evt);
+    expect(c['dragging']()).toBeTrue();
+    c['onDragLeave'](evt);
+    expect(c['dragging']()).toBeFalse();
   });
 
   it('reset vide tout', () => {
     transfer.importPreview.and.returnValue(of(previewOk));
-    c.onFileInput(fileEvent(file()));
-    c.reset();
-    expect(c.file()).toBeNull();
-    expect(c.preview()).toBeNull();
-    expect(c.report()).toBeNull();
+    c['onFileInput'](fileEvent(file()));
+    c['reset']();
+    expect(c['file']()).toBeNull();
+    expect(c['preview']()).toBeNull();
+    expect(c['report']()).toBeNull();
   });
 });

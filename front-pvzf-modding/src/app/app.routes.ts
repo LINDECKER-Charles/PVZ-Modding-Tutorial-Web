@@ -27,7 +27,6 @@ import { DonationSuccessComponent } from './components/payment/donation-success/
 import { DonationCancelComponent } from './components/payment/donation-cancel/donation-cancel.component';
 import { DonationHistoryComponent } from './components/payment/donation-history/donation-history.component';
 import { authGuard } from './guards/auth.guard';
-import { isAdminGuard } from './guards/is-admin.guard';
 import { isModdeurGuard } from './guards/is-moddeur.guard';
 import { isModeratorGuard } from './guards/is-moderator.guard';
 import { NoAuthGuard } from './guards/no-auth.guard';

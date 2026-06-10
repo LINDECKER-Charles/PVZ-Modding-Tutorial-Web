@@ -78,4 +78,91 @@ describe('LessonService', () => {
     expect(req.request.method).toBe('DELETE');
     req.flush({ success: true, message: 'ok' });
   });
+
+  it('getBySlug encode le slug', () => {
+    service.getBySlug('cours épicé').subscribe();
+
+    const req = httpMock.expectOne((r) =>
+      r.url.endsWith(`/tutorial/lessons/${encodeURIComponent('cours épicé')}`),
+    );
+    expect(req.request.method).toBe('GET');
+    req.flush({});
+  });
+
+  it('startDiscussion POST sur lessons/:id/discussion', () => {
+    let result: { slug: string } | undefined;
+    service.startDiscussion(8).subscribe((v) => (result = v));
+
+    const req = httpMock.expectOne((r) => r.url.endsWith('/tutorial/lessons/8/discussion'));
+    expect(req.request.method).toBe('POST');
+    req.flush({ slug: 'discussion-cours' });
+    expect(result).toEqual({ slug: 'discussion-cours' });
+  });
+
+  it('uploadMedia POST multipart avec le fichier', () => {
+    const file = new File(['x'], 'capture.png', { type: 'image/png' });
+    let result: { url: string } | undefined;
+    service.uploadMedia(file).subscribe((v) => (result = v));
+
+    const req = httpMock.expectOne((r) => r.url.endsWith('/tutorial/media'));
+    expect(req.request.method).toBe('POST');
+    expect(req.request.body instanceof FormData).toBeTrue();
+    expect((req.request.body as FormData).get('file')).toBe(file);
+    req.flush({ url: '/uploads/capture.webp' });
+    expect(result?.url).toBe('/uploads/capture.webp');
+  });
+
+  it('listTranslations GET avec slug encodé', () => {
+    service.listTranslations('cours fr').subscribe();
+
+    const req = httpMock.expectOne((r) =>
+      r.url.endsWith('/tutorial/lessons/cours%20fr/translations'),
+    );
+    expect(req.request.method).toBe('GET');
+    req.flush([]);
+  });
+
+  it('linkTranslation POST le slug cible', () => {
+    service.linkTranslation(8, 'cours-en').subscribe();
+
+    const req = httpMock.expectOne((r) => r.url.endsWith('/tutorial/lessons/8/translations/link'));
+    expect(req.request.method).toBe('POST');
+    expect(req.request.body).toEqual({ targetSlug: 'cours-en' });
+    req.flush({ success: true, message: 'ok' });
+  });
+
+  it('translate POST la langue cible', () => {
+    service.translate(8, 'en').subscribe();
+
+    const req = httpMock.expectOne((r) => r.url.endsWith('/tutorial/lessons/8/translations'));
+    expect(req.request.method).toBe('POST');
+    expect(req.request.body).toEqual({ targetLanguage: 'en' });
+    req.flush({ success: true, message: 'ok', data: { slug: 'cours-en' } });
+  });
+
+  it('getVersions GET l historique', () => {
+    service.getVersions(8).subscribe();
+
+    const req = httpMock.expectOne((r) => r.url.endsWith('/tutorial/lessons/8/versions'));
+    expect(req.request.method).toBe('GET');
+    req.flush([]);
+  });
+
+  it('getVersion GET un instantané précis', () => {
+    service.getVersion(8, 3).subscribe();
+
+    const req = httpMock.expectOne((r) => r.url.endsWith('/tutorial/lessons/8/versions/3'));
+    expect(req.request.method).toBe('GET');
+    req.flush({});
+  });
+
+  it('restoreVersion POST la restauration', () => {
+    service.restoreVersion(8, 3).subscribe();
+
+    const req = httpMock.expectOne((r) =>
+      r.url.endsWith('/tutorial/lessons/8/versions/3/restore'),
+    );
+    expect(req.request.method).toBe('POST');
+    req.flush({ success: true, message: 'ok' });
+  });
 });

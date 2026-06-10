@@ -1475,7 +1475,8 @@
       "lead": "La defensa del césped soleado se une a la energía de fusión dorada. Aprende a crear tus propios mods de <strong>Plants vs. Zombies: Fusion</strong> con BepInEx, CustomizeLib y C# — un paso claro a la vez.",
       "ctaWorkshop": "Volver a mi taller",
       "ctaBrowse": "Explorar el camino",
-      "ctaRegister": "Planta tu primer mod"
+      "ctaRegister": "Planta tu primer mod",
+      "scrollHint": "Desplazarse al contenido"
     },
     "mantra": "Césped soleado + energía de fusión dorada",
     "path": {

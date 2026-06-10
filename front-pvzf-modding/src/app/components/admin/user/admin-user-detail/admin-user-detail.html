@@ -625,6 +625,6 @@
     [pending]="freezing()"
     [confirmLabel]="'moderation.freeze' | translate"
     (confirm)="confirmFreeze($event)"
-    (cancel)="cancelFreeze()"
+    (dismissed)="cancelFreeze()"
   ></app-moderation-modal>
 </main>
