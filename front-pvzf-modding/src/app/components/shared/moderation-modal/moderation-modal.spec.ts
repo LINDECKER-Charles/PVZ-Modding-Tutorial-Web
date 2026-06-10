@@ -96,12 +96,12 @@ describe('ModerationModalComponent', () => {
     expect(spy).not.toHaveBeenCalled();
   });
 
-  it('onKeydown Escape déclenche cancel', () => {
+  it('onDialogKeydown Escape déclenche cancel', () => {
     const spy = jasmine.createSpy('cancel');
     c['dismissed'].subscribe(spy);
     const evt = new KeyboardEvent('keydown', { key: 'Escape' });
     spyOn(evt, 'stopPropagation');
-    c['onKeydown'](evt);
+    c['onDialogKeydown'](evt);
     expect(spy).toHaveBeenCalled();
     expect(evt.stopPropagation).toHaveBeenCalled();
   });

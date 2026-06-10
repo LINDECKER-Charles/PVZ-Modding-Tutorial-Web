@@ -4,7 +4,7 @@
   (click)="toggle()"
   [class.is-active]="open()"
   [attr.aria-expanded]="open()"
-  aria-haspopup="menu"
+  aria-haspopup="true"
 >
   <span class="nav-menu-label">{{ label }}</span>
   <svg class="nav-menu-caret" viewBox="0 0 12 12" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -15,7 +15,6 @@
 <div
   class="nav-menu-panel"
   [class.is-open]="open()"
-  role="menu"
   [attr.inert]="!open() ? '' : null"
 >
   <div class="nav-menu-items">

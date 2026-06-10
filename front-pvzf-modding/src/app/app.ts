@@ -6,7 +6,7 @@ import { Theme } from './services/core/theme';
 import { CommonModule } from '@angular/common';
 import { MetaService } from './services/meta/meta.service';
 import { ogLocale } from './services/meta/content-seo.service';
-import { TranslateService } from '@ngx-translate/core';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { filter, map, mergeMap, switchMap } from 'rxjs';
 import { AuthService } from './services/request/auth.service';
 import { ToastContainerComponent } from './services/toaster/toast-container.component';
@@ -19,7 +19,7 @@ import {
 
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet, NavBarComponent, FooterComponent, CommonModule, ToastContainerComponent],
+  imports: [RouterOutlet, NavBarComponent, FooterComponent, CommonModule, ToastContainerComponent, TranslateModule],
   templateUrl: './app.html',
   styleUrl: './app.css',
   changeDetection: ChangeDetectionStrategy.OnPush
@@ -51,10 +51,10 @@ export class App implements OnInit {
         }),
         filter((route) => route.outlet === 'primary'),
         mergeMap((route) => route.data),
-        // Titres/descriptions par clés i18n, résolus dans la langue de l'URL.
-        // `translate.get` attend la fin du chargement du catalogue (HTTP côté
-        // navigateur, lecture disque côté SSR) : les meta traduits sont donc
-        // présents dans le HTML rendu côté serveur.
+        // Titres/descriptions par cles i18n, resolus dans la langue de l'URL.
+        // translate.get attend la fin du chargement du catalogue (HTTP cote
+        // navigateur, lecture disque cote SSR) : les meta traduits sont donc
+        // presents dans le HTML rendu cote serveur.
         switchMap((data) => {
           const titleKey = data['titleKey'] as string | undefined;
           const descriptionKey =
@@ -70,9 +70,9 @@ export class App implements OnInit {
         const neutralPath = this.neutralPath(data['canonical']);
         const canonical = this.localizedUrl(lang, neutralPath);
         const indexable = data['robots'] !== 'noindex, nofollow';
-        // Pages de contenu (module/leçon/topic) : canonical, hreflang, OG et
-        // JSON-LD sont posés par le composant détail via ContentSeoService, avec
-        // les slugs réels par langue. Ici : seulement les replis (titre/robots).
+        // Pages de contenu (module/lecon/topic) : canonical, hreflang, OG et
+        // JSON-LD sont poses par le composant detail via ContentSeoService, avec
+        // les slugs reels par langue. Ici : seulement les replis (titre/robots).
         const contentSeo = data['contentSeo'] === true;
 
         const titleKey = data['titleKey'] as string | undefined;
@@ -83,8 +83,8 @@ export class App implements OnInit {
           : siteConfig.name;
         const description = translations[descriptionKey];
 
-        // Purge le JSON-LD de la page précédente (les pages contenu reposent le
-        // leur après chargement des données).
+        // Purge le JSON-LD de la page precedente (les pages contenu reposent le
+        // leur apres chargement des donnees).
         this.metaService.clearJsonLd();
 
         this.metaService.updateTitle(title);
@@ -104,13 +104,13 @@ export class App implements OnInit {
 
         if (contentSeo) return;
 
-        // Canonical SANS paramètres (tri/pagination/recherche) : construit à
+        // Canonical SANS parametres (tri/pagination/recherche) : construit a
         // partir du chemin applicatif neutre uniquement.
         this.metaService.updateCanonical(canonical);
         this.metaService.updateOgUrl(canonical);
 
         // Alternates hreflang : seulement pour les pages indexables. Valide pour
-        // les pages statiques (même chemin dans toutes les langues).
+        // les pages statiques (meme chemin dans toutes les langues).
         if (indexable) {
           this.metaService.updateAlternates([
             ...SUPPORTED_LANGUAGES.map((code) => ({
@@ -129,13 +129,13 @@ export class App implements OnInit {
       });
   }
 
-  /** Langue active déduite du 1er segment de l'URL (repli : défaut). */
+  /** Langue active deduite du 1er segment de l'URL (repli : defaut). */
   private activeLanguage(): string {
     const first = this.router.url.split(/[/?#]/).filter(Boolean)[0];
     return canonicalLanguage(first) ?? DEFAULT_LANGUAGE;
   }
 
-  /** Chemin applicatif neutre (sans langue) déduit du `canonical` de route (`buildSiteUrl(path)`). */
+  /** Chemin applicatif neutre (sans langue) deduit du canonical de route (buildSiteUrl(path)). */
   private neutralPath(canonical: string | undefined): string {
     if (!canonical) return '';
     const path = canonical.startsWith(siteConfig.siteUrl)
