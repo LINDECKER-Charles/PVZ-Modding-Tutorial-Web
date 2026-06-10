@@ -37,39 +37,57 @@
   </div>
 
   <nav class="sidebar-nav" [attr.aria-label]="'admin.nav.ariaLabel' | translate">
-    <p class="nav-section">{{ 'admin.nav.navigationSection' | translate }}</p>
-
     @if (isAdmin()) {
+      <p class="nav-section">{{ 'admin.nav.groupAnalysis' | translate }}</p>
+
       <button
         type="button"
         class="nav-item"
-        [class.is-active]="isActive('/admin/general')"
-        (click)="navigateTo('/admin/general')"
+        [class.is-active]="isActive('/admin/overview')"
+        (click)="navigateTo('/admin/overview')"
       >
-        <span class="nav-icon" aria-hidden="true">▦</span>
-        <span class="nav-label">{{ 'admin.nav.generalView' | translate }}</span>
+        <span class="nav-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="7" height="9" rx="1" /><rect x="14" y="3" width="7" height="5" rx="1" />
+            <rect x="14" y="12" width="7" height="9" rx="1" /><rect x="3" y="16" width="7" height="5" rx="1" />
+          </svg>
+        </span>
+        <span class="nav-label">{{ 'admin.nav.overview' | translate }}</span>
       </button>
 
+      <button
+        type="button"
+        class="nav-item"
+        [class.is-active]="isActive('/admin/analytics')"
+        (click)="navigateTo('/admin/analytics')"
+      >
+        <span class="nav-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 3v18h18" /><path d="M7 14l3-4 3 3 5-7" />
+          </svg>
+        </span>
+        <span class="nav-label">{{ 'admin.nav.analytics' | translate }}</span>
+      </button>
+    }
+
+    <p class="nav-section">{{ 'admin.nav.groupCommunity' | translate }}</p>
+
+    @if (isAdmin()) {
       <button
         type="button"
         class="nav-item"
         [class.is-active]="isActive('/admin/users')"
         (click)="navigateTo('/admin/users')"
       >
-        <span class="nav-icon" aria-hidden="true">◉</span>
-        <span class="nav-label">{{ 'admin.nav.userManagement' | translate }}</span>
+        <span class="nav-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" />
+            <path d="M22 21v-2a4 4 0 0 0-3-3.87" /><path d="M16 3.13a4 4 0 0 1 0 7.75" />
+          </svg>
+        </span>
+        <span class="nav-label">{{ 'admin.nav.users' | translate }}</span>
       </button>
     }
-
-    <button
-      type="button"
-      class="nav-item"
-      [class.is-active]="isActive('/admin/moderation')"
-      (click)="navigateTo('/admin/moderation')"
-    >
-      <span class="nav-icon" aria-hidden="true">▤</span>
-      <span class="nav-label">{{ 'admin.nav.moderation' | translate }}</span>
-    </button>
 
     <button
       type="button"
@@ -77,29 +95,30 @@
       [class.is-active]="isActive('/admin/reports')"
       (click)="navigateTo('/admin/reports')"
     >
-      <span class="nav-icon" aria-hidden="true">⚑</span>
+      <span class="nav-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z" /><line x1="4" y1="22" x2="4" y2="15" />
+        </svg>
+      </span>
       <span class="nav-label">{{ 'admin.nav.reports' | translate }}</span>
     </button>
 
     @if (isAdmin()) {
+      <p class="nav-section">{{ 'admin.nav.groupSystem' | translate }}</p>
+
       <button
         type="button"
         class="nav-item"
         [class.is-active]="isActive('/admin/audit-logs')"
         (click)="navigateTo('/admin/audit-logs')"
       >
-        <span class="nav-icon" aria-hidden="true">◎</span>
+        <span class="nav-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" /><polyline points="14 2 14 8 20 8" />
+            <line x1="8" y1="13" x2="16" y2="13" /><line x1="8" y1="17" x2="16" y2="17" />
+          </svg>
+        </span>
         <span class="nav-label">{{ 'admin.nav.auditLog' | translate }}</span>
-      </button>
-
-      <button
-        type="button"
-        class="nav-item"
-        [class.is-active]="isActive('/admin/logs-download')"
-        (click)="navigateTo('/admin/logs-download')"
-      >
-        <span class="nav-icon" aria-hidden="true">⬇</span>
-        <span class="nav-label">{{ 'admin.nav.logsDownload' | translate }}</span>
       </button>
 
       <button
@@ -108,18 +127,28 @@
         [class.is-active]="isActive('/admin/storage')"
         (click)="navigateTo('/admin/storage')"
       >
-        <span class="nav-icon" aria-hidden="true">▥</span>
+        <span class="nav-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <ellipse cx="12" cy="5" rx="9" ry="3" /><path d="M3 5v6c0 1.66 4 3 9 3s9-1.34 9-3V5" />
+            <path d="M3 11v6c0 1.66 4 3 9 3s9-1.34 9-3v-6" />
+          </svg>
+        </span>
         <span class="nav-label">{{ 'admin.nav.storage' | translate }}</span>
       </button>
 
       <button
         type="button"
         class="nav-item"
-        [class.is-active]="isActive('/admin/dev-test')"
-        (click)="navigateTo('/admin/dev-test')"
+        [class.is-active]="isActive('/admin/i18n-diagnostic')"
+        (click)="navigateTo('/admin/i18n-diagnostic')"
       >
-        <span class="nav-icon" aria-hidden="true">◆</span>
-        <span class="nav-label">{{ 'admin.nav.devTest' | translate }}</span>
+        <span class="nav-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10" /><line x1="2" y1="12" x2="22" y2="12" />
+            <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
+          </svg>
+        </span>
+        <span class="nav-label">{{ 'admin.nav.i18nDiagnostic' | translate }}</span>
       </button>
     }
   </nav>

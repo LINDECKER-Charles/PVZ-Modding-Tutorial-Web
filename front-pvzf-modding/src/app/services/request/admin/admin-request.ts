@@ -16,6 +16,14 @@ import {
   AdminUserMessagePage,
 } from '../../../models/admin/admin-moderation.model';
 import { StorageImageItem, StorageStats } from '../../../models/admin/storage-stats.model';
+import {
+  AdminDistributions,
+  AdminOverviewStats,
+  AdminTraffic,
+  ContentPoint,
+  DailyCount,
+  ReportsPoint,
+} from '../../../models/admin/admin-stats.model';
 import { Observable, of } from 'rxjs';
 import { map } from 'rxjs/operators';
 
@@ -147,6 +155,38 @@ export class AdminRequest extends AbstractRequestService {
       API.admin.conversationMessages(userId, conversationId),
       { page, pageSize }
     );
+  }
+
+  // --- Feature 35/36 : tableau de bord analytique (admin/stats/*) ---
+
+  /** Vue d'ensemble : compteurs + ratios de la plateforme. */
+  public getStatsOverview(): Observable<AdminOverviewStats> {
+    return this.httpGet<AdminOverviewStats>(API.admin.statsOverview);
+  }
+
+  /** Série journalière des inscriptions sur `days` jours glissants. */
+  public getStatsSignups(days: number = 30): Observable<DailyCount[]> {
+    return this.httpGet<DailyCount[]>(API.admin.statsSignups, { days });
+  }
+
+  /** Production de contenu (topics + commentaires) par jour sur `days` jours. */
+  public getStatsContent(days: number = 14): Observable<ContentPoint[]> {
+    return this.httpGet<ContentPoint[]>(API.admin.statsContent, { days });
+  }
+
+  /** Signalements ouverts vs résolus par jour sur `days` jours. */
+  public getStatsReports(days: number = 14): Observable<ReportsPoint[]> {
+    return this.httpGet<ReportsPoint[]>(API.admin.statsReports, { days });
+  }
+
+  /** Distributions de population : rôles, statuts, langues. */
+  public getStatsDistributions(): Observable<AdminDistributions> {
+    return this.httpGet<AdminDistributions>(API.admin.statsDistributions);
+  }
+
+  /** Trafic API : répartition par méthode HTTP + top endpoints sur `days` jours. */
+  public getStatsTraffic(days: number = 30): Observable<AdminTraffic> {
+    return this.httpGet<AdminTraffic>(API.admin.statsTraffic, { days });
   }
 
   // --- Feature 19 : poids wwwroot ---

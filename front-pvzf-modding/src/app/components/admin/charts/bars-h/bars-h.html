@@ -1,0 +1,16 @@
+<ul class="bars-h" [class]="toneClass()" role="img" [attr.aria-label]="ariaLabel()">
+  @for (row of rows(); track $index) {
+    <li class="bar-row">
+      <span class="bar-label" [attr.title]="row.full">
+        @if (row.meta) {
+          <span class="bar-meta">{{ row.meta }}</span>
+        }
+        {{ row.label }}
+      </span>
+      <span class="bar-track" aria-hidden="true">
+        <span class="bar-fill" [style.width.%]="row.width"></span>
+      </span>
+      <span class="bar-value">{{ row.value }}</span>
+    </li>
+  }
+</ul>

@@ -1,0 +1,47 @@
+<div class="group-bars">
+  <svg
+    [attr.viewBox]="viewBox"
+    preserveAspectRatio="none"
+    role="img"
+    [attr.aria-label]="ariaLabel()"
+  >
+    <g class="grid" aria-hidden="true">
+      @for (y of gridLines(); track $index) {
+        <line x1="0" [attr.y1]="y" [attr.x2]="320" [attr.y2]="y" />
+      }
+    </g>
+
+    @for (group of renderGroups(); track group.label) {
+      @for (bar of group.bars; track $index) {
+        <rect
+          class="bar"
+          [class]="toneClass(bar.tone)"
+          [attr.x]="bar.x"
+          [attr.y]="bar.y"
+          [attr.width]="bar.width"
+          [attr.height]="bar.height"
+          rx="2"
+        />
+      }
+    }
+  </svg>
+
+  @if (hasData()) {
+    <ul class="cat-labels" aria-hidden="true">
+      @for (group of renderGroups(); track group.label) {
+        <li>{{ group.label }}</li>
+      }
+    </ul>
+  }
+
+  @if (showLegend() && hasData()) {
+    <ul class="legend">
+      @for (s of series(); track s.key) {
+        <li>
+          <span class="swatch" [class]="toneClass(s.tone)" aria-hidden="true"></span>
+          <span>{{ s.label }}</span>
+        </li>
+      }
+    </ul>
+  }
+</div>

@@ -1,68 +1,67 @@
 <main class="reports-page" [attr.aria-labelledby]="'reports-title'">
-  <header class="page-header">
-    <div>
-      <p class="eyebrow">{{ 'admin.reports.eyebrow' | translate }}</p>
-      <h1 id="reports-title">{{ 'admin.reports.title' | translate }}</h1>
-      <p class="hero-lead">{{ 'admin.reports.subtitle' | translate }}</p>
+  <!-- Toolbar : filtres type / statut + actualiser -->
+  <div class="adm-toolbar" role="group" [attr.aria-label]="'admin.reports.title' | translate">
+    <div class="adm-field">
+      <label class="adm-field__label" for="reports-type">{{ 'admin.reports.filterType' | translate }}</label>
+      <select
+        id="reports-type"
+        class="adm-select"
+        [value]="typeFilter()"
+        (change)="setTypeFilter($any($event.target).value)"
+      >
+        @for (opt of typeOptions; track opt) {
+          <option [value]="opt">{{ 'admin.reports.type.' + opt | translate }}</option>
+        }
+      </select>
     </div>
+
+    <div class="adm-field">
+      <label class="adm-field__label" for="reports-status">{{ 'admin.reports.filterStatus' | translate }}</label>
+      <select
+        id="reports-status"
+        class="adm-select"
+        [value]="statusFilter()"
+        (change)="setStatusFilter($any($event.target).value)"
+      >
+        @for (opt of statusOptions; track opt) {
+          <option [value]="opt">{{ 'admin.reports.status.' + opt | translate }}</option>
+        }
+      </select>
+    </div>
+
+    <span class="tb-spacer"></span>
+
+    @if (!loading()) {
+      <span class="tb-result">{{ 'admin.reports.resultCount' | translate:{ count: total() } }}</span>
+    }
+
     <button
       type="button"
       class="btn-secondary btn-compact"
       [disabled]="loading()"
       (click)="reload()"
     >
+      <svg class="adm-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M21 12a9 9 0 1 1-2.64-6.36" />
+        <polyline points="21 3 21 9 15 9" />
+      </svg>
       {{ 'admin.reports.refresh' | translate }}
     </button>
-  </header>
-
-  <!-- Filtres -->
-  <div class="filters-bar panel">
-    <div class="filter-group" role="group" [attr.aria-label]="'admin.reports.filterType' | translate">
-      <span class="filter-label">{{ 'admin.reports.filterType' | translate }}</span>
-      <div class="segment">
-        @for (opt of typeOptions; track opt) {
-          <button
-            type="button"
-            class="segment-btn"
-            [class.is-active]="typeFilter() === opt"
-            [attr.aria-pressed]="typeFilter() === opt"
-            (click)="setTypeFilter(opt)"
-          >
-            {{ 'admin.reports.type.' + opt | translate }}
-          </button>
-        }
-      </div>
-    </div>
-
-    <div class="filter-group" role="group" [attr.aria-label]="'admin.reports.filterStatus' | translate">
-      <span class="filter-label">{{ 'admin.reports.filterStatus' | translate }}</span>
-      <div class="segment">
-        @for (opt of statusOptions; track opt) {
-          <button
-            type="button"
-            class="segment-btn"
-            [class.is-active]="statusFilter() === opt"
-            [attr.aria-pressed]="statusFilter() === opt"
-            (click)="setStatusFilter(opt)"
-          >
-            {{ 'admin.reports.status.' + opt | translate }}
-          </button>
-        }
-      </div>
-    </div>
   </div>
 
+  <p class="reports-lead">{{ 'admin.reports.subtitle' | translate }}</p>
+
   @if (error()) {
-    <div class="state-alert state-alert-danger" role="alert">{{ error() }}</div>
+    <div class="adm-readonly-note" role="alert">{{ error() }}</div>
   }
 
   @if (loading()) {
-    <!-- Skeleton -->
     <ul class="report-list" aria-busy="true" [attr.aria-label]="'admin.reports.loading' | translate">
       @for (i of [1, 2, 3, 4]; track i) {
-        <li class="report-item is-skeleton" aria-hidden="true">
-          <div class="skeleton-line skeleton-badge"></div>
-          <div class="skeleton-block">
+        <li class="report-card is-skeleton" aria-hidden="true">
+          <div class="rc-ic skeleton-box"></div>
+          <div class="rc-body">
             <div class="skeleton-line w-60"></div>
             <div class="skeleton-line w-40"></div>
           </div>
@@ -70,56 +69,77 @@
       }
     </ul>
   } @else if (isEmpty()) {
-    <div class="empty-state">
-      <span class="empty-icon" aria-hidden="true"><app-icon name="flag" /></span>
-      <p class="empty-title">{{ 'admin.reports.emptyTitle' | translate }}</p>
-      <p class="empty-hint">{{ 'admin.reports.emptyHint' | translate }}</p>
-    </div>
+    <app-empty-state
+      mascot="idle"
+      [title]="'admin.reports.emptyTitle' | translate"
+      [message]="'admin.reports.emptyHint' | translate"
+    />
   } @else {
-    <p class="range-info">
-      {{ 'admin.reports.rangeInfo' | translate:{ from: rangeFrom(), to: rangeTo(), total: total() } }}
-    </p>
-
     <ul class="report-list">
       @for (report of reports(); track trackReport($index, report)) {
-        <li class="report-item">
-          <div class="report-main">
-            <div class="report-meta-row">
-              <span class="type-tag" [attr.data-type]="report.targetType">
+        <li class="report-card" [attr.data-kind]="report.targetType">
+          <span class="rc-ic" aria-hidden="true">
+            @switch (report.targetType) {
+              @case ('topic') {
+                <svg class="adm-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                  stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="3" y="4" width="18" height="14" rx="2" />
+                  <line x1="12" y1="18" x2="12" y2="22" />
+                  <line x1="8" y1="22" x2="16" y2="22" />
+                </svg>
+              }
+              @case ('comment') {
+                <svg class="adm-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                  stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5Z" />
+                </svg>
+              }
+              @case ('message') {
+                <svg class="adm-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                  stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="2" y="4" width="20" height="16" rx="2" />
+                  <path d="m22 6-10 7L2 6" />
+                </svg>
+              }
+            }
+          </span>
+
+          <div class="rc-body">
+            <div class="rc-top">
+              <span class="status-pill st-rejected rc-kind">
                 {{ 'admin.reports.type.' + report.targetType | translate }}
               </span>
-              <span class="status-pill" [attr.data-status]="report.status">
+              <span class="status-pill" [ngClass]="'st-' + report.status">
                 {{ 'admin.reports.status.' + report.status | translate }}
               </span>
-              <time class="report-date" [attr.datetime]="report.createdAt">
+              <time class="rc-when mono" [attr.datetime]="report.createdAt">
                 {{ report.createdAt | date:'short' }}
               </time>
             </div>
 
             @if (report.targetExcerpt) {
-              <p class="report-excerpt">{{ report.targetExcerpt }}</p>
+              <p class="rc-ex">{{ report.targetExcerpt }}</p>
             } @else {
-              <p class="report-excerpt is-muted">{{ 'admin.reports.noExcerpt' | translate }}</p>
+              <p class="rc-ex is-muted">{{ 'admin.reports.noExcerpt' | translate }}</p>
             }
 
-            <p class="report-reason">
-              <span class="reason-label">{{ 'admin.reports.reasonLabel' | translate }}</span>
-              {{ report.reason }}
-            </p>
-
-            <div class="report-reporter">
-              <app-avatar
-                [slug]="report.reporter.slug"
-                [username]="reporterName(report.reporter)"
-                [size]="28"
-              />
-              <a class="reporter-name" [routerLink]="(['/profil', report.reporter.slug]) | locLink">
-                {{ reporterName(report.reporter) }}
-              </a>
+            <div class="rc-meta">
+              <span>
+                {{ 'admin.reports.reasonLabel' | translate }} : <b>{{ report.reason }}</b>
+              </span>
+              <span class="rc-reporter">
+                {{ 'admin.reports.reporterLabel' | translate }}
+                <a [routerLink]="(['/profil', report.reporter.slug]) | locLink">
+                  <b>{{ reporterName(report.reporter) }}</b>
+                </a>
+              </span>
+              @if (report.resolvedBy) {
+                <span>{{ 'admin.reports.resolvedBy' | translate:{ name: reporterName(report.resolvedBy) } }}</span>
+              }
             </div>
           </div>
 
-          <div class="report-actions">
+          <div class="rc-act">
             @if (targetCommands(report); as cmds) {
               <a
                 class="btn-secondary btn-compact"
@@ -131,15 +151,15 @@
             }
             @if (report.status === 'open') {
               <button type="button" class="btn-primary btn-compact" (click)="openResolve(report)">
+                <svg class="adm-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"
+                  stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polyline points="20 6 9 17 4 12" />
+                </svg>
                 {{ 'admin.reports.resolve' | translate }}
               </button>
-              <button type="button" class="btn-danger btn-compact" (click)="openReject(report)">
+              <button type="button" class="btn-secondary btn-compact" (click)="openReject(report)">
                 {{ 'admin.reports.reject' | translate }}
               </button>
-            } @else if (report.resolvedBy) {
-              <span class="resolved-by">
-                {{ 'admin.reports.resolvedBy' | translate:{ name: reporterName(report.resolvedBy) } }}
-              </span>
             }
           </div>
         </li>
@@ -147,27 +167,12 @@
     </ul>
 
     @if (totalPages() > 1) {
-      <nav class="pagination" [attr.aria-label]="'admin.reports.paginationAriaLabel' | translate">
-        <button
-          type="button"
-          class="btn-secondary btn-compact"
-          [disabled]="page() <= 1"
-          (click)="goToPage(page() - 1)"
-        >
-          {{ 'admin.reports.previousPage' | translate }}
-        </button>
-        <span class="page-info">
-          {{ 'admin.reports.pageInfo' | translate:{ page: page(), total: totalPages() } }}
-        </span>
-        <button
-          type="button"
-          class="btn-secondary btn-compact"
-          [disabled]="page() >= totalPages()"
-          (click)="goToPage(page() + 1)"
-        >
-          {{ 'admin.reports.nextPage' | translate }}
-        </button>
-      </nav>
+      <app-pagination
+        [page]="page()"
+        [pageSize]="pageSize"
+        [total]="total()"
+        (pageChange)="goToPage($event)"
+      />
     }
   }
 </main>

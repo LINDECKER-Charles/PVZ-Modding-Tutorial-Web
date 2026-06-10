@@ -1,20 +1,37 @@
-import {ChangeDetectionStrategy, Component, Input} from '@angular/core';
-import {CommonModule} from '@angular/common';
+import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 
-export type AdminKpiIcon = 'users' | 'verified' | 'banned' | 'admin' | 'chart';
+/** Ton sémantique du liseré KPI (mappé sur les modificateurs charte `.adm-kpi.is-*`). */
+export type AdminKpiTone = 'accent' | 'success' | 'warning' | 'danger' | 'info';
 
+/**
+ * Carte KPI d'overview alignée sur la charte admin (`.adm-kpi`). L'icône est un
+ * sprite PvZ (`public/assets/pvzf/<sprite>.png`, décoratif `alt=""`). Le contenu
+ * secondaire (sous-libellé : delta, ratio…) est projeté via `[sub]` pour rester
+ * riche (pills/spans) tout en gardant le composant agnostique.
+ */
 @Component({
   selector: 'app-admin-kpi-card',
   standalone: true,
-  imports: [CommonModule],
   templateUrl: './admin-kpi-card.html',
   styleUrl: './admin-kpi-card.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AdminKpiCard {
-  @Input({required: true}) public title = '';
-  @Input({required: true}) public value = '';
-  @Input() public hint = '';
-  @Input() public icon: AdminKpiIcon = 'chart';
-  @Input() public accent: 'violet' | 'emerald' | 'amber' | 'rose' = 'violet';
+  /** Libellé du KPI (déjà traduit par le parent). */
+  public readonly label = input.required<string>();
+  /** Valeur principale formatée (déjà traduite/formatée par le parent). */
+  public readonly value = input.required<string>();
+  /** Sprite PvZ décoratif (nom de fichier sans extension, ex. `plant`). */
+  public readonly sprite = input<string | null>(null);
+  /** Ton du liseré accent. */
+  public readonly tone = input<AdminKpiTone>('accent');
+
+  protected readonly spriteSrc = computed(() => {
+    const name = this.sprite();
+    return name ? `assets/pvzf/${name}.png` : null;
+  });
+
+  protected readonly toneClass = computed(() =>
+    this.tone() === 'accent' ? '' : `is-${this.tone()}`,
+  );
 }

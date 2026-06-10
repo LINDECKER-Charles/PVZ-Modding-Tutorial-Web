@@ -16,11 +16,18 @@ import { finalize } from 'rxjs/operators';
 import { AdminRequest } from '../../../services/request/admin/admin-request';
 import { StorageImageItem, StorageStats } from '../../../models/admin/storage-stats.model';
 import { RevealDirective } from '../../../directives/reveal.directive';
+import { AdminPanel } from '../admin-dashboard/components/admin-panel/admin-panel';
+import { Donut } from '../charts/donut/donut';
+import { PaginationComponent } from '../../shared/pagination/pagination';
+import { ChartTone, DonutSlice } from '../charts/chart.types';
+
+/** Palette logique cyclique pour les parts du donut « par type de fichier ». */
+const EXT_TONES: readonly ChartTone[] = ['accent', 'success', 'info', 'warning', 'danger', 'neutral'];
 
 @Component({
   selector: 'app-admin-storage-stats',
   standalone: true,
-  imports: [CommonModule, TranslateModule, RevealDirective],
+  imports: [CommonModule, TranslateModule, RevealDirective, AdminPanel, Donut, PaginationComponent],
   templateUrl: './storage-stats.html',
   styleUrl: './storage-stats.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -51,10 +58,25 @@ export class AdminStorageStats implements OnInit {
     Math.min(this.imagesPage() * this.imagesPageSize, this.imagesTotal()),
   );
 
+  /** Parts du donut « par type de fichier » : top extensions par octets, tons cycliques. */
+  public readonly extensionSlices = computed<DonutSlice[]>(() => {
+    const exts = this.stats()?.extensions ?? [];
+    return exts.map((e, i) => ({
+      label: (e.extension || this.translate.instant('admin.storage.noExtension')).toUpperCase(),
+      value: e.bytes,
+      tone: EXT_TONES[i % EXT_TONES.length],
+    }));
+  });
+
   private readonly platformId = inject(PLATFORM_ID);
   private readonly adminRequest = inject(AdminRequest);
   private readonly translate = inject(TranslateService);
   private readonly destroyRef = inject(DestroyRef);
+
+  /** Ton de la part de donut correspondant à l'extension d'index `i` (pour la pastille de légende). */
+  public extensionTone(i: number): ChartTone {
+    return EXT_TONES[i % EXT_TONES.length];
+  }
 
   public ngOnInit(): void {
     if (!isPlatformBrowser(this.platformId)) return;

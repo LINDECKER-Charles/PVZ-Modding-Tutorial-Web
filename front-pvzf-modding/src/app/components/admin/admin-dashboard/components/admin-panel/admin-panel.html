@@ -1,9 +1,19 @@
-<section class="panel">
-  <header>
-    <h2>{{ title }}</h2>
-    @if (subtitle) {
-      <p>{{ subtitle }}</p>
+<section class="adm-panel">
+  <header class="adm-panel__head">
+    @if (spriteSrc(); as src) {
+      <img class="adm-panel__icon" [src]="src" alt="" aria-hidden="true" loading="lazy" decoding="async" />
     }
+    <div>
+      <h2 class="adm-panel__title">{{ title() }}</h2>
+      @if (subtitle()) {
+        <p class="adm-panel__sub">{{ subtitle() }}</p>
+      }
+    </div>
+    <div class="adm-panel__actions">
+      <ng-content select="[actions]"></ng-content>
+    </div>
   </header>
-  <ng-content></ng-content>
+  <div class="adm-panel__body" [class.flush]="flush()">
+    <ng-content></ng-content>
+  </div>
 </section>

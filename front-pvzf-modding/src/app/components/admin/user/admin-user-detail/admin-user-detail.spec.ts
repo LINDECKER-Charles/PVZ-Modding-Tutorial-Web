@@ -352,6 +352,55 @@ describe('AdminUserDetail (logic)', () => {
     expect(admin.getUserContent).not.toHaveBeenCalled();
   });
 
+  it('selectTab(activity) ne déclenche aucun appel (réutilise recentActions)', () => {
+    const c = build();
+    c.user.set(makeUser());
+    c.selectTab('activity');
+    expect(c.activeTab()).toBe('activity');
+    expect(admin.getUserContent).not.toHaveBeenCalled();
+    expect(admin.getUserConversations).not.toHaveBeenCalled();
+    expect(admin.getUserMedia).not.toHaveBeenCalled();
+  });
+
+  // ===== Helpers d'affichage / mapping charte =====
+
+  it('rolePillClass mappe les rôles sur les pills de la charte', () => {
+    const c = build();
+    expect(c.rolePillClass(Roles.Admin)).toBe('role-admin');
+    expect(c.rolePillClass(Roles.SuperAdmin)).toBe('role-admin');
+    expect(c.rolePillClass(Roles.Moddeur)).toBe('role-moddeur');
+    expect(c.rolePillClass(Roles.Moderateur)).toBe('role-moddeur');
+    expect(c.rolePillClass(Roles.User)).toBe('role-user');
+  });
+
+  it('statusPillClass distingue banni et actif', () => {
+    const c = build();
+    expect(c.statusPillClass(Roles.Banned)).toBe('st-banned');
+    expect(c.statusPillClass(Roles.User)).toBe('st-active');
+  });
+
+  it('methodClass préfixe la méthode (GET par défaut)', () => {
+    const c = build();
+    expect(c.methodClass('post')).toBe('m-POST');
+    expect(c.methodClass(null)).toBe('m-GET');
+    expect(c.methodClass(undefined)).toBe('m-GET');
+  });
+
+  it('initial produit le monogramme', () => {
+    const c = build();
+    expect(c.initial(makeUser({ username: 'bob' }))).toBe('B');
+  });
+
+  it('extra lit défensivement les champs d affichage hors UserModel', () => {
+    const c = build();
+    c.user.set(makeUser({ language: 'fr', createdAt: '2026-01-01T00:00:00Z' } as any));
+    expect(c.extra('language')).toBe('fr');
+    expect(c.extra('createdAt')).toBe('2026-01-01T00:00:00Z');
+    expect(c.extra('lastActivity')).toBeNull();
+    c.user.set(null);
+    expect(c.extra('language')).toBeNull();
+  });
+
   // ===== contenu : pagination + suppression =====
 
   it('itemKey et contentLinkFor produisent clé et lien forum', () => {

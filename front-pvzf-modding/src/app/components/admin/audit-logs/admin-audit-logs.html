@@ -1,223 +1,232 @@
 <main class="logs-page" [attr.aria-labelledby]="'logs-title'" appReveal="stagger">
-  <section class="logs-hero">
-    <div class="logs-hero-copy">
-      <p class="eyebrow">{{ 'admin.auditLogs.eyebrow' | translate }}</p>
-      <h1 id="logs-title">{{ 'admin.auditLogs.title' | translate }}</h1>
-      <p class="hero-lead">
-        {{ 'admin.auditLogs.entriesLoaded' | translate:{ count: entries().length } }}{{ hasMore() ? (' — ' + ('admin.auditLogs.moreAvailable' | translate)) : '' }}
-      </p>
+  <!-- Toolbar : multi-filtres + reset -->
+  <div class="adm-toolbar">
+    <div class="adm-field">
+      <label class="adm-field__label" for="flt-user">{{ 'admin.auditLogs.filterUserId' | translate }}</label>
+      <input
+        id="flt-user"
+        class="adm-input"
+        type="number"
+        min="1"
+        [placeholder]="'admin.auditLogs.filterUserIdPlaceholder' | translate"
+        [(ngModel)]="userIdFilter"
+        (keyup.enter)="search()"
+      >
     </div>
-    <div class="logs-hero-meta">
-      @if (userIdFilter != null) {
-        <span class="meta-chip">
-          <strong>user #{{ userIdFilter }}</strong>
-          <small>{{ 'admin.auditLogs.filtered' | translate }}</small>
-        </span>
-      }
-    </div>
-  </section>
 
-  <section class="logs-panel">
-    <div class="filters">
-      <label class="field">
-        <span class="field-label">{{ 'admin.auditLogs.filterUserId' | translate }}</span>
-        <input
-          class="input-admin"
-          type="number"
-          min="1"
-          [placeholder]="'admin.auditLogs.filterUserIdPlaceholder' | translate"
-          [(ngModel)]="userIdFilter"
-        >
-      </label>
-      <label class="field">
-        <span class="field-label">{{ 'admin.auditLogs.filterAction' | translate }}</span>
-        <input
-          class="input-admin"
-          type="text"
-          placeholder="ex: USER_SLUG_UPDATED"
-          [(ngModel)]="actionFilter"
-        >
-      </label>
-      <div class="field field-wide">
-        <span class="field-label">{{ 'admin.auditLogs.filterMethods' | translate }}</span>
-        <div class="method-chips" role="group" [attr.aria-label]="'admin.auditLogs.filterMethodsAriaLabel' | translate">
-          @for (m of availableMethods; track m) {
-            <button
-              type="button"
-              class="method-chip"
-              [class.is-active]="isMethodSelected(m)"
-              [attr.data-method]="m"
-              [attr.aria-pressed]="isMethodSelected(m)"
-              (click)="toggleMethod(m)"
-            >
-              {{ m }}
-            </button>
-          }
-        </div>
+    <div class="adm-field">
+      <label class="adm-field__label" for="flt-action">{{ 'admin.auditLogs.filterAction' | translate }}</label>
+      <input
+        id="flt-action"
+        class="adm-input"
+        type="text"
+        placeholder="ex: USER_SLUG_UPDATED"
+        [(ngModel)]="actionFilter"
+        (keyup.enter)="search()"
+      >
+    </div>
+
+    <div class="adm-field">
+      <span class="adm-field__label">{{ 'admin.auditLogs.filterMethods' | translate }}</span>
+      <div class="method-chips" role="group" [attr.aria-label]="'admin.auditLogs.filterMethodsAriaLabel' | translate">
+        @for (m of availableMethods; track m) {
+          <button
+            type="button"
+            class="method-chip"
+            [class.is-active]="isMethodSelected(m)"
+            [attr.data-method]="m"
+            [attr.aria-pressed]="isMethodSelected(m)"
+            (click)="toggleMethod(m)"
+          >
+            {{ m }}
+          </button>
+        }
       </div>
-      <label class="field">
-        <span class="field-label">{{ 'admin.auditLogs.filterPath' | translate }}</span>
-        <input
-          class="input-admin"
-          type="text"
-          placeholder="ex: /api/user"
-          [(ngModel)]="pathFilter"
-        >
-      </label>
-      <label class="field">
-        <span class="field-label">{{ 'admin.auditLogs.filterIp' | translate }}</span>
-        <input
-          class="input-admin"
-          type="text"
-          placeholder="ex: 192.168"
-          [(ngModel)]="ipFilter"
-        >
-      </label>
-      <label class="field">
-        <span class="field-label">{{ 'admin.auditLogs.filterStatus' | translate }}</span>
-        <input
-          class="input-admin"
-          type="number"
-          min="100"
-          max="599"
-          placeholder="ex: 200"
-          [(ngModel)]="statusFilter"
-        >
-      </label>
-      <label class="field">
-        <span class="field-label">{{ 'admin.auditLogs.filterFrom' | translate }}</span>
-        <input
-          class="input-admin"
-          type="datetime-local"
-          [(ngModel)]="fromFilter"
-        >
-      </label>
-      <label class="field">
-        <span class="field-label">{{ 'admin.auditLogs.filterTo' | translate }}</span>
-        <input
-          class="input-admin"
-          type="datetime-local"
-          [(ngModel)]="toFilter"
-        >
-      </label>
-      <div class="filters-actions">
+    </div>
+
+    <div class="adm-field">
+      <label class="adm-field__label" for="flt-path">{{ 'admin.auditLogs.filterPath' | translate }}</label>
+      <input
+        id="flt-path"
+        class="adm-input"
+        type="text"
+        placeholder="ex: /api/user"
+        [(ngModel)]="pathFilter"
+        (keyup.enter)="search()"
+      >
+    </div>
+
+    <div class="adm-field">
+      <label class="adm-field__label" for="flt-status">{{ 'admin.auditLogs.filterStatus' | translate }}</label>
+      <input
+        id="flt-status"
+        class="adm-input"
+        type="number"
+        min="100"
+        max="599"
+        placeholder="ex: 200"
+        [(ngModel)]="statusFilter"
+        (keyup.enter)="search()"
+      >
+    </div>
+
+    <div class="adm-field">
+      <label class="adm-field__label" for="flt-ip">{{ 'admin.auditLogs.filterIp' | translate }}</label>
+      <input
+        id="flt-ip"
+        class="adm-input"
+        type="text"
+        placeholder="ex: 192.168"
+        [(ngModel)]="ipFilter"
+        (keyup.enter)="search()"
+      >
+    </div>
+
+    <div class="adm-field">
+      <label class="adm-field__label" for="flt-from">{{ 'admin.auditLogs.filterFrom' | translate }}</label>
+      <input id="flt-from" class="adm-input" type="datetime-local" [(ngModel)]="fromFilter">
+    </div>
+
+    <div class="adm-field">
+      <label class="adm-field__label" for="flt-to">{{ 'admin.auditLogs.filterTo' | translate }}</label>
+      <input id="flt-to" class="adm-input" type="datetime-local" [(ngModel)]="toFilter">
+    </div>
+
+    <span class="tb-spacer"></span>
+
+    <div class="adm-field">
+      <span class="adm-field__label">&nbsp;</span>
+      <div class="toolbar-actions">
         <button class="btn-primary btn-compact" type="button" (click)="search()">{{ 'common.search' | translate }}</button>
         <button class="btn-secondary btn-compact" type="button" (click)="resetFilters()">{{ 'admin.auditLogs.reset' | translate }}</button>
       </div>
     </div>
+  </div>
 
-    @if (error()) {
-      <div class="state-alert state-alert-danger" role="alert">{{ error() }}</div>
-    }
-
-    @if (loading()) {
-      <div class="state-alert" aria-live="polite">
-        <span class="spinner" aria-hidden="true"></span>
-        {{ 'admin.auditLogs.loading' | translate }}
+  <!-- Panneau journal -->
+  <section class="adm-panel">
+    <header class="adm-panel__head">
+      <div>
+        <h1 id="logs-title" class="adm-panel__title">{{ 'admin.auditLogs.title' | translate }}</h1>
+        <p class="adm-panel__sub">
+          {{ 'admin.auditLogs.entriesLoaded' | translate:{ count: entries().length } }}{{ hasMore() ? (' — ' + ('admin.auditLogs.moreAvailable' | translate)) : '' }}
+        </p>
       </div>
-    }
-
-    @if (!loading() && entries().length) {
-      <div class="desktop-table" role="table" [attr.aria-label]="'admin.auditLogs.tableAriaLabel' | translate">
-        <article class="row row-head" role="row">
-          <span role="columnheader">{{ 'admin.auditLogs.colTimestamp' | translate }}</span>
-          <span role="columnheader">{{ 'admin.auditLogs.colAction' | translate }}</span>
-          <span role="columnheader">{{ 'admin.auditLogs.colUser' | translate }}</span>
-          <span role="columnheader">{{ 'admin.auditLogs.colMethod' | translate }}</span>
-          <span role="columnheader">{{ 'admin.auditLogs.colPath' | translate }}</span>
-          <span role="columnheader">{{ 'admin.auditLogs.colStatus' | translate }}</span>
-          <span role="columnheader">{{ 'admin.auditLogs.colIp' | translate }}</span>
-        </article>
-        @for (e of entries(); track $index) {
-          <article class="row" role="row">
-            <span class="row-ts" role="cell">{{ e.ts | date:'yyyy-MM-dd HH:mm:ss' : 'UTC' }}</span>
-            <span class="row-action" role="cell">{{ e.action }}</span>
-            <span role="cell">
-              @if (e.userId != null) {
-                #{{ e.userId }}
-              } @else {
-                <em class="muted">{{ 'admin.auditLogs.anon' | translate }}</em>
-              }
-            </span>
-            <span class="method-badge" [attr.data-method]="e.method" role="cell">{{ e.method || '—' }}</span>
-            <span class="row-path break-all" role="cell">{{ e.path || '—' }}</span>
-            <span class="status-pill" [ngClass]="statusClass(e.status)" role="cell">
-              {{ e.status ?? '—' }}
-            </span>
-            <span class="row-ip" role="cell">{{ e.ip || '—' }}</span>
-          </article>
-        }
+      <div class="adm-panel__actions">
+        <button
+          class="btn-secondary btn-compact"
+          type="button"
+          [disabled]="loading() || !entries().length"
+          (click)="exportJsonl()"
+        >
+          <svg class="adm-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+            <polyline points="7 10 12 15 17 10" />
+            <line x1="12" y1="15" x2="12" y2="3" />
+          </svg>
+          {{ 'admin.auditLogs.exportJsonl' | translate }}
+        </button>
       </div>
+    </header>
 
-      <div class="mobile-cards">
-        @for (e of entries(); track $index) {
-          <article class="log-card">
-            <div class="log-card-head">
-              <span class="row-action">{{ e.action }}</span>
-              <span class="status-pill" [ngClass]="statusClass(e.status)">{{ e.status ?? '—' }}</span>
-            </div>
-            <p class="log-card-meta">
-              <span class="method-badge" [attr.data-method]="e.method">{{ e.method || '—' }}</span>
-              <span class="row-path break-all">{{ e.path || '—' }}</span>
-            </p>
-            <p class="log-card-footer">
-              <span>{{ e.ts | date:'yyyy-MM-dd HH:mm:ss' : 'UTC' }}</span>
-              <span>
-                @if (e.userId != null) { #{{ e.userId }} } @else { {{ 'admin.auditLogs.anon' | translate }} }
-                · {{ e.ip || '—' }}
-              </span>
-            </p>
-            @if (e.message) {
-              <p class="log-card-message">{{ e.message }}</p>
-            }
-          </article>
-        }
-      </div>
+    <div class="adm-panel__body flush">
+      @if (error()) {
+        <div class="adm-readonly-note" role="alert">{{ error() }}</div>
+      }
 
-    }
-
-    @if (!loading() && (entries().length || pageIndex > 0)) {
-      <div class="pagination">
-        <label class="page-size">
-          <span class="field-label">{{ 'admin.auditLogs.perPage' | translate }}</span>
-          <select
-            class="input-admin select-admin"
-            [(ngModel)]="pageSize"
-            (change)="onPageSizeChange()"
-          >
-            @for (size of pageSizeOptions; track size) {
-              <option [ngValue]="size">{{ size }}</option>
-            }
-          </select>
-        </label>
-
-        <div class="pagination-controls">
-          <button
-            class="btn-secondary btn-compact"
-            type="button"
-            [disabled]="pageIndex === 0 || loading()"
-            (click)="previousPage()"
-          >
-            ← {{ 'admin.auditLogs.previous' | translate }}
-          </button>
-          <span class="page-indicator">{{ 'admin.auditLogs.pageIndicator' | translate:{ page: pageIndex + 1 } }}</span>
-          <button
-            class="btn-secondary btn-compact"
-            type="button"
-            [disabled]="!hasMore() || loading()"
-            (click)="nextPage()"
-          >
-            {{ 'admin.auditLogs.next' | translate }} →
-          </button>
+      @if (loading()) {
+        <div class="state-alert" aria-live="polite">
+          <span class="spinner" aria-hidden="true"></span>
+          {{ 'admin.auditLogs.loading' | translate }}
         </div>
-      </div>
-    }
+      }
 
-    @if (!loading() && !entries().length && pageIndex === 0) {
-      <div class="empty-state">
-        <p class="empty-title">{{ 'admin.auditLogs.emptyTitle' | translate }}</p>
-        <p class="empty-hint">{{ 'admin.auditLogs.emptyHint' | translate }}</p>
-      </div>
-    }
+      @if (!loading() && entries().length) {
+        <div class="adm-table-wrap">
+          <table class="adm-table" [attr.aria-label]="'admin.auditLogs.tableAriaLabel' | translate">
+            <thead>
+              <tr>
+                <th>{{ 'admin.auditLogs.colTimestamp' | translate }}</th>
+                <th>{{ 'admin.auditLogs.colAction' | translate }}</th>
+                <th>{{ 'admin.auditLogs.colUser' | translate }}</th>
+                <th>{{ 'admin.auditLogs.colMethod' | translate }}</th>
+                <th>{{ 'admin.auditLogs.colPath' | translate }}</th>
+                <th>{{ 'admin.auditLogs.colStatus' | translate }}</th>
+                <th>{{ 'admin.auditLogs.colIp' | translate }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (e of entries(); track $index) {
+                <tr>
+                  <td class="mono">{{ e.ts | date:'yyyy-MM-dd HH:mm:ss' : 'UTC' }}</td>
+                  <td class="row-action">{{ e.action }}</td>
+                  <td>
+                    @if (e.userId != null) {
+                      #{{ e.userId }}
+                    } @else {
+                      <em class="muted">{{ 'admin.auditLogs.anon' | translate }}</em>
+                    }
+                  </td>
+                  <td>
+                    @if (e.method) {
+                      <span class="method-pill" [ngClass]="'m-' + e.method">{{ e.method }}</span>
+                    } @else {
+                      <span class="muted">—</span>
+                    }
+                  </td>
+                  <td class="mono break-all">{{ e.path || '—' }}</td>
+                  <td>
+                    <span class="status-pill" [ngClass]="statusClass(e.status)">{{ e.status ?? '—' }}</span>
+                  </td>
+                  <td class="mono">{{ e.ip || '—' }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+
+      @if (!loading() && !entries().length && pageIndex === 0) {
+        <app-empty-state
+          mascot="thinking"
+          [title]="'admin.auditLogs.emptyTitle' | translate"
+          [message]="'admin.auditLogs.emptyHint' | translate"
+        />
+      }
+    </div>
   </section>
+
+  @if (!loading() && (entries().length || pageIndex > 0)) {
+    <div class="logs-pager">
+      <label class="page-size adm-field">
+        <span class="adm-field__label">{{ 'admin.auditLogs.perPage' | translate }}</span>
+        <select class="adm-select" [(ngModel)]="pageSize" (change)="onPageSizeChange()">
+          @for (size of pageSizeOptions; track size) {
+            <option [ngValue]="size">{{ size }}</option>
+          }
+        </select>
+      </label>
+
+      <div class="pagination-controls">
+        <button
+          class="btn-secondary btn-compact"
+          type="button"
+          [disabled]="pageIndex === 0 || loading()"
+          (click)="previousPage()"
+        >
+          ← {{ 'admin.auditLogs.previous' | translate }}
+        </button>
+        <span class="page-indicator mono">{{ 'admin.auditLogs.pageIndicator' | translate:{ page: pageIndex + 1 } }}</span>
+        <button
+          class="btn-secondary btn-compact"
+          type="button"
+          [disabled]="!hasMore() || loading()"
+          (click)="nextPage()"
+        >
+          {{ 'admin.auditLogs.next' | translate }} →
+        </button>
+      </div>
+    </div>
+  }
 </main>

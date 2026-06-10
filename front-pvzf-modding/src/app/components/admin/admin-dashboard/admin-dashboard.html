@@ -1,98 +1,172 @@
-<main class="dashboard-page" [attr.aria-labelledby]="'admin-dashboard-title'" appReveal="stagger">
-  <section class="hero">
-    <div class="hero-copy">
-      <p class="eyebrow">{{ 'admin.dashboard.eyebrow' | translate }}</p>
-      <h1 id="admin-dashboard-title">{{ 'admin.dashboard.title' | translate }}</h1>
-      <p class="hero-lead">{{ 'admin.dashboard.lead' | translate }}</p>
-    </div>
-
-    <div class="hero-actions">
-      <a [routerLink]="'/admin/users' | locLink" class="btn-primary">{{ 'admin.dashboard.manageUsers' | translate }}</a>
-      <a [routerLink]="'/admin/users' | locLink" class="btn-secondary btn-on-dark">{{ 'admin.dashboard.searchAccount' | translate }}</a>
-    </div>
-  </section>
+<main class="overview-page" [attr.aria-labelledby]="'admin-overview-title'" appReveal="stagger">
+  <header class="overview-head">
+    <p class="eyebrow">{{ 'admin.overview.eyebrow' | translate }}</p>
+    <h1 id="admin-overview-title">{{ 'admin.overview.title' | translate }}</h1>
+    <p class="overview-lead">{{ 'admin.overview.lead' | translate }}</p>
+  </header>
 
   @if (loading()) {
-    <section class="loading-state" aria-live="polite">
-      <div class="spinner" aria-hidden="true"></div>
-      <p>{{ 'admin.dashboard.loadingKpis' | translate }}</p>
+    <section class="overview-state" aria-live="polite">
+      <span class="spinner" aria-hidden="true"></span>
+      <p>{{ 'admin.overview.loading' | translate }}</p>
     </section>
-  } @else {
-    <section class="kpi-grid" appReveal="stagger" [revealStagger]="0.06">
-      <app-admin-kpi-card
-        [title]="'admin.dashboard.kpi.usersLoaded' | translate"
-        [value]="users().length.toString()"
-        [hint]="'admin.dashboard.kpi.usersLoadedHint' | translate"
-        icon="users"
-      ></app-admin-kpi-card>
-      <app-admin-kpi-card
-        [title]="'admin.dashboard.kpi.verifiedAccounts' | translate"
-        [value]="verifiedCount() + ' (' + verificationRate() + '%)'"
-        [hint]="'admin.dashboard.kpi.verifiedAccountsHint' | translate"
-        icon="verified"
-        accent="emerald"
-      ></app-admin-kpi-card>
-      <app-admin-kpi-card
-        [title]="'admin.dashboard.kpi.bannedAccounts' | translate"
-        [value]="bannedCount() + ' (' + banRate() + '%)'"
-        [hint]="'admin.dashboard.kpi.bannedAccountsHint' | translate"
-        icon="banned"
-        accent="rose"
-      ></app-admin-kpi-card>
-      <app-admin-kpi-card
-        [title]="'admin.dashboard.kpi.admins' | translate"
-        [value]="adminCount().toString()"
-        [hint]="'admin.dashboard.kpi.adminsHint' | translate"
-        icon="admin"
-        accent="amber"
-      ></app-admin-kpi-card>
+  } @else if (error()) {
+    <section class="overview-state is-error" role="alert">
+      <p>{{ 'admin.overview.loadError' | translate }}</p>
     </section>
-
-    <section class="dashboard-grid">
-      <app-admin-panel
-        [title]="'admin.dashboard.platformHealth.title' | translate"
-        [subtitle]="'admin.dashboard.platformHealth.subtitle' | translate"
+  } @else if (overview(); as o) {
+    <!-- ===== Grille KPI ===== -->
+    <section class="adm-kpi-grid" appReveal="stagger" [revealStagger]="0.06">
+      <app-admin-kpi-card
+        [label]="'admin.overview.kpi.totalUsers' | translate"
+        [value]="fmtN(o.totalUsers)"
+        sprite="plant"
+        tone="success"
       >
-        <div class="metric-stack">
-          <div class="metric-row">
-            <span>{{ 'admin.dashboard.platformHealth.verificationRate' | translate }}</span>
-            <strong>{{ verificationRate() }}%</strong>
-          </div>
-          <div class="meter"><span [style.width.%]="verificationRate()"></span></div>
+        <span sub>{{ 'admin.overview.kpi.newUsers7dSub' | translate:{ count: fmtN(o.newUsers7d) } }}</span>
+      </app-admin-kpi-card>
 
-          <div class="metric-row">
-            <span>{{ 'admin.dashboard.platformHealth.banRate' | translate }}</span>
-            <strong>{{ banRate() }}%</strong>
-          </div>
-          <div class="meter danger"><span [style.width.%]="banRate()"></span></div>
-        </div>
+      <app-admin-kpi-card
+        [label]="'admin.overview.kpi.verified' | translate"
+        [value]="o.verifiedPct + '%'"
+        sprite="check"
+        tone="warning"
+      >
+        <span sub>{{ 'admin.overview.kpi.verifiedSub' | translate:{ count: fmtN(o.verified) } }}</span>
+      </app-admin-kpi-card>
+
+      <app-admin-kpi-card
+        [label]="'admin.overview.kpi.banned' | translate"
+        [value]="o.bannedPct + '%'"
+        sprite="warning"
+        tone="danger"
+      >
+        <span sub>{{ 'admin.overview.kpi.bannedSub' | translate:{ banned: fmtN(o.banned), frozen: fmtN(o.frozen) } }}</span>
+      </app-admin-kpi-card>
+
+      <app-admin-kpi-card
+        [label]="'admin.overview.kpi.staff' | translate"
+        [value]="fmtN(o.staff)"
+        sprite="gold-badge"
+        tone="info"
+      >
+        <span sub>{{ 'admin.overview.kpi.staffSub' | translate:{ moddeurs: fmtN(o.moddeurs) } }}</span>
+      </app-admin-kpi-card>
+    </section>
+
+    <!-- ===== Grille 2-1 : inscriptions + rôles ===== -->
+    <div class="adm-grid-2-1">
+      <app-admin-panel
+        [title]="'admin.overview.signupsTitle' | translate"
+        [subtitle]="'admin.overview.signupsLead' | translate"
+        sprite="sun"
+      >
+        <span actions class="adm-delta up">{{ 'admin.overview.signupsDelta' | translate:{ count: fmtN(o.newUsers7d) } }}</span>
+        <app-line-chart
+          [points]="signupPoints()"
+          tone="success"
+          [fill]="true"
+          [label]="'admin.charts.signups' | translate"
+        ></app-line-chart>
       </app-admin-panel>
 
       <app-admin-panel
-        [title]="'admin.dashboard.recentAccounts.title' | translate"
-        [subtitle]="'admin.dashboard.recentAccounts.subtitle' | translate"
+        [title]="'admin.analytics.rolesTitle' | translate"
+        sprite="brain"
       >
-        <div class="users-list">
-          @for (user of newestUsers(); track user.email) {
-            <a class="user-row" [routerLink]="('/admin/user/' + user.email) | locLink">
-              <div class="user-row-main">
-                <p class="user-row-name">{{ user.username }}</p>
-                <small>{{ user.email }}</small>
-              </div>
-              <span
-                class="status"
-                [class.status-off]="!user.isVerified"
-              >
-                {{ (user.isVerified ? 'admin.dashboard.verified' : 'admin.dashboard.unverified') | translate }}
-              </span>
-              <span class="user-row-chevron" aria-hidden="true">›</span>
-            </a>
-          }
-          @if (!newestUsers().length) {
-            <p class="users-empty">{{ 'admin.dashboard.recentAccounts.empty' | translate }}</p>
-          }
-        </div>
+        @if (roleSlices().length) {
+          <app-donut
+            [slices]="roleSlices()"
+            [centerLabel]="fmtN(o.totalUsers)"
+            [centerCaption]="'admin.overview.rolesCenterCaption' | translate"
+            [showLegend]="true"
+            [label]="'admin.analytics.rolesTitle' | translate"
+          ></app-donut>
+        } @else {
+          <p class="adm-empty">{{ 'admin.charts.noData' | translate }}</p>
+        }
       </app-admin-panel>
-    </section>
+    </div>
+
+    <!-- ===== État de la plateforme ===== -->
+    <app-admin-panel
+      [title]="'admin.overview.healthTitle' | translate"
+      [subtitle]="'admin.overview.healthLead' | translate"
+      sprite="sun"
+    >
+      <ul class="health-row" [attr.aria-label]="'admin.overview.healthTitle' | translate">
+        @for (chip of healthChips(); track chip.label) {
+          <li class="health-chip" [class.is-warn]="chip.tone === 'warn'">
+            <span class="health-chip__icon" aria-hidden="true">
+              <img [src]="'assets/pvzf/' + chip.sprite + '.png'" alt="" loading="lazy" decoding="async" />
+            </span>
+            <span class="health-chip__body">
+              <strong>{{ chip.value }}</strong>
+              <small>{{ chip.label }}</small>
+            </span>
+          </li>
+        }
+      </ul>
+    </app-admin-panel>
+
+    <!-- ===== Comptes récents ===== -->
+    <app-admin-panel
+      [title]="'admin.overview.recentTitle' | translate"
+      [subtitle]="'admin.overview.recentLead' | translate"
+      sprite="plant"
+      [flush]="true"
+    >
+      <a actions class="btn-secondary btn-compact" [routerLink]="'/admin/analytics' | locLink">
+        {{ 'admin.analytics.title' | translate }}
+      </a>
+
+      @if (recentUsers().length) {
+        <div class="adm-table-wrap">
+          <table class="adm-table" [attr.aria-label]="'admin.overview.recentTitle' | translate">
+            <thead>
+              <tr>
+                <th scope="col">{{ 'admin.users.colUser' | translate }}</th>
+                <th scope="col">{{ 'admin.users.colEmail' | translate }}</th>
+                <th scope="col">{{ 'admin.users.colRole' | translate }}</th>
+                <th scope="col">{{ 'admin.users.colStatus' | translate }}</th>
+                <th scope="col"><span class="sr-only">{{ 'admin.users.manage' | translate }}</span></th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (u of recentUsers(); track u.email) {
+                <tr class="clickable" [routerLink]="('/admin/user/' + u.email) | locLink" tabindex="0">
+                  <td>
+                    <div class="adm-table__user">
+                      <span class="nm">{{ u.username }}</span>
+                    </div>
+                  </td>
+                  <td class="mono">{{ u.email }}</td>
+                  <td><span class="role-pill" [class]="roleClass(u.role)">{{ roleLabelKey(u.role) | translate }}</span></td>
+                  <td>
+                    <div class="adm-pill-row">
+                      @if (u.role === 'BANNED') {
+                        <span class="status-pill st-banned">{{ 'admin.charts.status.banned' | translate }}</span>
+                      } @else if (u.frozenAt || u.frozenReason) {
+                        <span class="status-pill st-frozen">{{ 'admin.charts.status.frozen' | translate }}</span>
+                      } @else {
+                        <span class="status-pill st-active">{{ 'admin.charts.status.active' | translate }}</span>
+                      }
+                      <span class="status-pill" [class]="u.isVerified ? 'st-verified' : 'st-unverified'">
+                        {{ (u.isVerified ? 'admin.users.verified' : 'admin.users.unverified') | translate }}
+                      </span>
+                    </div>
+                  </td>
+                  <td class="manage-cell">{{ 'admin.users.manage' | translate }} <span aria-hidden="true">→</span></td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      } @else {
+        <div class="adm-empty">
+          <p>{{ 'admin.common.emptyHint' | translate }}</p>
+        </div>
+      }
+    </app-admin-panel>
   }
 </main>

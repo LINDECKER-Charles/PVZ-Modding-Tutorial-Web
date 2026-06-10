@@ -1,0 +1,103 @@
+@import "../chart-tones.css";
+
+:host {
+  display: block;
+  width: 100%;
+}
+
+.donut {
+  display: flex;
+  align-items: center;
+  gap: var(--space-5, 24px);
+  flex-wrap: wrap;
+}
+
+.donut-graphic {
+  position: relative;
+  flex: 0 0 auto;
+  width: 7.5rem;
+  max-width: 100%;
+}
+
+.donut-graphic svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.track {
+  fill: none;
+  stroke: var(--surface-sunk);
+}
+
+.segment {
+  fill: none;
+  stroke: var(--chart-stroke);
+  transition: stroke-dasharray var(--duration-base) var(--ease-out);
+}
+
+.donut-center {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  pointer-events: none;
+}
+
+.donut-center strong {
+  font-size: 1.5rem;
+  line-height: 1;
+  font-weight: 700;
+  color: var(--ink-strong);
+  font-variant-numeric: tabular-nums;
+}
+
+.donut-center small {
+  margin-top: 2px;
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--ink-muted);
+}
+
+.donut-legend {
+  flex: 1 1 8rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.donut-legend li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.8rem;
+  color: var(--ink);
+}
+
+.swatch {
+  flex: 0 0 auto;
+  width: 0.7rem;
+  height: 0.7rem;
+  border-radius: var(--radius-xs, 4px);
+  background: var(--chart-stroke);
+}
+
+.legend-label {
+  flex: 1 1 auto;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.legend-value {
+  flex: 0 0 auto;
+  color: var(--ink-muted);
+  font-variant-numeric: tabular-nums;
+}

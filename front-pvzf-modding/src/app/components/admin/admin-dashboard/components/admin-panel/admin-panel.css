@@ -1,26 +1,14 @@
-@import "tailwindcss";
+/* Le squelette `.adm-panel*` provient de la charte globale (admin-theme.css).
+   Ici on style uniquement le sprite décoratif d'en-tête. */
+.adm-panel__icon {
+  width: 26px;
+  height: 26px;
+  object-fit: contain;
+  flex-shrink: 0;
+  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.18));
+}
 
-@layer components {
-  .panel {
-    @apply p-4 md:p-5 flex flex-col gap-4;
-    border: 1px solid var(--border);
-    border-radius: var(--radius-lg);
-    background: var(--surface-2);
-    box-shadow: var(--shadow-xs);
-  }
-
-  .panel header {
-    @apply pb-3;
-    border-bottom: 1px solid var(--divider);
-  }
-
-  .panel header h2 {
-    @apply text-lg font-semibold leading-tight;
-    color: var(--ink-strong);
-  }
-
-  .panel header p {
-    @apply text-sm mt-1;
-    color: var(--ink-muted);
-  }
+/* Slot d'actions vide → on évite le `margin-left:auto` orphelin. */
+.adm-panel__actions:empty {
+  display: none;
 }

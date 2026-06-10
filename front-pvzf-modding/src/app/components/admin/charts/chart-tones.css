@@ -1,0 +1,31 @@
+/*
+ * Résolution des tons logiques (ChartTone) en couleurs tokenisées thémables.
+ * Chaque ton expose deux variables locales consommées par les SVG :
+ *   --chart-stroke : trait / remplissage plein (lignes, barres, arcs)
+ *   --chart-fill   : aplat doux (aire, fond de barre)
+ * Importé par chaque chart via `@import "../chart-tones.css";`.
+ */
+.tone-accent {
+  --chart-stroke: var(--accent-strong);
+  --chart-fill: var(--accent-soft);
+}
+.tone-success {
+  --chart-stroke: var(--success);
+  --chart-fill: var(--success-bg);
+}
+.tone-warning {
+  --chart-stroke: var(--warning);
+  --chart-fill: var(--warning-bg);
+}
+.tone-danger {
+  --chart-stroke: var(--danger);
+  --chart-fill: var(--danger-bg);
+}
+.tone-info {
+  --chart-stroke: var(--info);
+  --chart-fill: var(--info-bg);
+}
+.tone-neutral {
+  --chart-stroke: var(--ink-muted);
+  --chart-fill: var(--surface-sunk);
+}

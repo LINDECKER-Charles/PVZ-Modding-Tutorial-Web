@@ -12,8 +12,8 @@ describe('AdminKpiCard', () => {
     component = fixture.componentInstance;
   });
 
-  it('rend titre et valeur', () => {
-    fixture.componentRef.setInput('title', 'Utilisateurs');
+  it('rend libellé et valeur', () => {
+    fixture.componentRef.setInput('label', 'Utilisateurs');
     fixture.componentRef.setInput('value', '42');
     fixture.detectChanges();
     const text = (fixture.nativeElement as HTMLElement).textContent ?? '';
@@ -21,16 +21,30 @@ describe('AdminKpiCard', () => {
     expect(text).toContain('42');
   });
 
-  it('valeurs par défaut icon/accent', () => {
-    expect(component.icon).toBe('chart');
-    expect(component.accent).toBe('violet');
+  it('rend le sprite décoratif (alt vide) quand fourni', () => {
+    fixture.componentRef.setInput('label', 'L');
+    fixture.componentRef.setInput('value', 'V');
+    fixture.componentRef.setInput('sprite', 'plant');
+    fixture.detectChanges();
+    const img = (fixture.nativeElement as HTMLElement).querySelector('img.adm-kpi__icon') as HTMLImageElement | null;
+    expect(img).toBeTruthy();
+    expect(img?.getAttribute('src')).toBe('assets/pvzf/plant.png');
+    expect(img?.getAttribute('alt')).toBe('');
   });
 
-  it('affiche le hint quand fourni', () => {
-    fixture.componentRef.setInput('title', 'T');
+  it('mappe le ton sur le modificateur charte', () => {
+    fixture.componentRef.setInput('label', 'L');
     fixture.componentRef.setInput('value', 'V');
-    fixture.componentRef.setInput('hint', 'depuis hier');
+    fixture.componentRef.setInput('tone', 'danger');
     fixture.detectChanges();
-    expect((fixture.nativeElement as HTMLElement).textContent).toContain('depuis hier');
+    expect(component['toneClass']()).toBe('is-danger');
+    expect((fixture.nativeElement as HTMLElement).querySelector('.adm-kpi.is-danger')).toBeTruthy();
+  });
+
+  it('ton accent → aucun modificateur', () => {
+    fixture.componentRef.setInput('label', 'L');
+    fixture.componentRef.setInput('value', 'V');
+    fixture.detectChanges();
+    expect(component['toneClass']()).toBe('');
   });
 });

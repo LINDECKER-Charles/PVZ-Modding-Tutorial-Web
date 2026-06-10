@@ -9,6 +9,8 @@ import {AdminReports} from './reports/admin-reports';
 import {AdminLogsDownload} from './logs-download/logs-download';
 import {AdminStorageStats} from './storage-stats/storage-stats';
 import {DevTest} from './dev-test/dev-test';
+import {AdminAnalytics} from './analytics/admin-analytics';
+import {LangDetectionTest} from './dev-test/lang-detection-test/lang-detection-test';
 import { isAdminGuard } from '../../guards/is-admin.guard';
 
 // L'espace /admin est accessible aux MODÉRATEUR+ (cf. app.routes.ts) ; les sections
@@ -19,8 +21,12 @@ export const ADMIN_ROUTES: Routes = [
     path: '',
     component: AdminLayout,
     children: [
-      { path: '', redirectTo: 'moderation', pathMatch: 'full' },
+      { path: '', redirectTo: 'overview', pathMatch: 'full' },
+      // Vue d'ensemble : `overview` (maquette) + alias `general` (rétro-compat),
+      // portés par AdminDashboard jusqu'au rebranchage par l'agent de la vue.
+      { path: 'overview', component: AdminDashboard, canActivate: [isAdminGuard] },
       { path: 'general', component: AdminDashboard, canActivate: [isAdminGuard] },
+      { path: 'analytics', component: AdminAnalytics, canActivate: [isAdminGuard] },
       { path: 'users', component: AdminUsers, canActivate: [isAdminGuard] },
       { path: 'user/:email', component: AdminUserDetail, canActivate: [isAdminGuard] },
       { path: 'moderation', component: AdminModeration },
@@ -28,6 +34,8 @@ export const ADMIN_ROUTES: Routes = [
       { path: 'audit-logs', component: AdminAuditLogs, canActivate: [isAdminGuard] },
       { path: 'logs-download', component: AdminLogsDownload, canActivate: [isAdminGuard] },
       { path: 'storage', component: AdminStorageStats, canActivate: [isAdminGuard] },
+      // Diagnostic i18n : promu en vue de 1er niveau ; ancienne route `dev-test` conservée.
+      { path: 'i18n-diagnostic', component: LangDetectionTest, canActivate: [isAdminGuard] },
       { path: 'dev-test', component: DevTest, canActivate: [isAdminGuard] }
     ]
   }
