@@ -172,6 +172,7 @@ describe('sitemap.service', () => {
       ];
       const xml = buildSitemapXml(entries);
       expect(xml).toContain('<?xml version="1.0" encoding="UTF-8"?>');
+      expect(xml).toContain('<?xml-stylesheet type="text/css" href="/sitemap.css"?>');
       expect(xml).toContain('<urlset');
       expect(xml).toContain('<loc>http://x/a?b=1&amp;c=2</loc>');
       expect(xml).toContain('<changefreq>daily</changefreq>');

@@ -283,6 +283,26 @@ foreach (var mediaFolder in new[] { "forum-media", "lesson-media", "profile-pict
     });
 }
 
+// Schéma par utilisateur (feature 40) : uploads/users/{id}/{forum|lesson|avatar} sont les
+// équivalents PUBLICS des dossiers hérités ci-dessus (médias markdown forum/leçon, avatar) et
+// doivent donc être servis en statique, exactement comme leurs prédécesseurs. Faute de quoi tout
+// média uploadé après la bascule renvoie 404 (markdown public + previews admin/médias).
+// Default-deny : on whiteliste STRICTEMENT les catégories publiques ; uploads/users/{id}/messages
+// reste EXCLU et n'est accessible que via son endpoint contrôleur gaté (cf. MessagingController).
+var userMediaRoot = Path.Combine(webRoot, "uploads", "users");
+Directory.CreateDirectory(userMediaRoot);
+var publicUserMedia = new System.Text.RegularExpressions.Regex(
+    @"^/uploads/users/\d+/(?:forum|lesson|avatar)/",
+    System.Text.RegularExpressions.RegexOptions.Compiled
+        | System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+app.UseWhen(
+    ctx => publicUserMedia.IsMatch(ctx.Request.Path.Value ?? string.Empty),
+    branch => branch.UseStaticFiles(new StaticFileOptions
+    {
+        FileProvider = new PhysicalFileProvider(userMediaRoot),
+        RequestPath = "/uploads/users",
+    }));
+
 app.UseCors("AllowAngular");
 
 app.MapHub<NotificationHub>("/api/hubs/notification");
