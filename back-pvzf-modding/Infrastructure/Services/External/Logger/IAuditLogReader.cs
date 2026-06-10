@@ -3,6 +3,25 @@ namespace BoilerplateJWT.Infrastructure.Services.External.Logger
     public interface IAuditLogReader
     {
         Task<AuditLogPage> QueryAsync(AuditLogQuery query, CancellationToken ct = default);
+
+        /// <summary>
+        /// Agrège le trafic mutant (POST/PATCH/PUT/DELETE) du journal d'audit sur les
+        /// <paramref name="days"/> derniers jours (UTC). Retourne le décompte par méthode
+        /// et le top <paramref name="topEndpoints"/> des chemins (normalisés : segments
+        /// numériques / GUID rabattus sur <c>{id}</c>) par nombre d'appels.
+        /// </summary>
+        Task<TrafficAggregate> AggregateTrafficAsync(int days, int topEndpoints, CancellationToken ct = default);
+    }
+
+    /// <summary>Résultat brut de l'agrégation trafic depuis l'audit (consommé par AdminStatsService).</summary>
+    public sealed class TrafficAggregate
+    {
+        /// <summary>Décompte des requêtes par méthode HTTP mutante (clé en MAJUSCULES).</summary>
+        public IReadOnlyList<(string Method, int Count)> Methods { get; init; } = Array.Empty<(string, int)>();
+
+        /// <summary>Top endpoints (méthode + chemin normalisé) triés par appels décroissants.</summary>
+        public IReadOnlyList<(string Method, string Path, int Hits)> TopEndpoints { get; init; } =
+            Array.Empty<(string, string, int)>();
     }
 
     public class AuditLogQuery

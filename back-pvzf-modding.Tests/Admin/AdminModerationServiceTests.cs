@@ -154,7 +154,7 @@ namespace BoilerplateJWT.Tests.Admin
             Module m = new() { Slug = "m", Title = "M", Language = "en", AuthorId = Alice, Status = ContentStatus.Draft, CreatedAt = DateTime.UtcNow };
             _db.Modules.Add(m);
             _db.SaveChanges();
-            Lesson l = new() { ModuleId = m.Id, Slug = "l", Title = "L", BodyMarkdown = "b", AuthorId = Alice, Status = ContentStatus.Draft, CreatedAt = DateTime.UtcNow };
+            Lesson l = new() { ModuleId = m.Id, Slug = "l", Title = "L", BodyMarkdown = "b", Language = "en", AuthorId = Alice, Status = ContentStatus.Draft, CreatedAt = DateTime.UtcNow };
             _db.Lessons.Add(l);
             _db.SaveChanges();
             _db.ContentBlocks.Add(new ContentBlock

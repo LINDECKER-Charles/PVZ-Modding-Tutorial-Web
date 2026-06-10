@@ -140,7 +140,8 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Admin
                 .OrderByDescending(l => l.UpdatedAt ?? l.CreatedAt)
                 .Select(l => new DraftLesson(
                     new LessonListItem(
-                        l.Id, l.Slug, l.Title, l.Summary, l.Order, l.ReadingMinutes, l.Difficulty, l.Status),
+                        l.Id, l.Slug, l.Title, l.Summary, l.Order, l.ReadingMinutes, l.Difficulty, l.Status,
+                        l.Language),
                     l.AuthorId))
                 .ToListAsync();
 

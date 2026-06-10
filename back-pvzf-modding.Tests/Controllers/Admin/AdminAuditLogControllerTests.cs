@@ -17,6 +17,9 @@ namespace BoilerplateJWT.Tests.Controllers.Admin
                 LastQuery = query;
                 return Task.FromResult(Page);
             }
+
+            public Task<TrafficAggregate> AggregateTrafficAsync(int days, int topEndpoints, CancellationToken ct = default)
+                => Task.FromResult(new TrafficAggregate());
         }
 
         private static AdminAuditLogController Make(FakeReader reader, StubAdminUserService users, string role)

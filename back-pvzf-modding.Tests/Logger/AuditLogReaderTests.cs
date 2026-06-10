@@ -145,5 +145,63 @@ namespace BoilerplateJWT.Tests.Logger
 
             Assert.Equal(2, page.Entries.Count); // lignes invalides/vides ignorées
         }
+
+        // ----------------------------- Agrégation trafic (feature 35) -----------------------------
+
+        [Theory]
+        [InlineData("/api/users/123", "/api/users/{id}")]
+        [InlineData("/api/topics/42/comments/7", "/api/topics/{id}/comments/{id}")]
+        [InlineData("/api/items/3f2504e0-4f89-41d3-9a0c-0305e82c3301", "/api/items/{id}")]
+        [InlineData("/api/topics?sort=hot", "/api/topics")]
+        [InlineData("/api/v2/users", "/api/v2/users")] // "v2" n'est pas purement numérique -> conservé
+        [InlineData("", "/")]
+        [InlineData(null, "/")]
+        public void NormalizePath_RewritesIdAndGuidSegments(string? input, string expected)
+        {
+            Assert.Equal(expected, AuditLogReader.NormalizePath(input));
+        }
+
+        [Fact]
+        public async Task AggregateTraffic_CountsMutatingMethods_AndNormalizesEndpoints()
+        {
+            DateTime today = DateTime.UtcNow;
+            string suffix = today.ToString("yyyy-MM-dd");
+            WriteFile(suffix,
+                E("HTTP_POST", 1, today, method: "POST", path: "/api/topics"),
+                E("HTTP_POST", 1, today, method: "POST", path: "/api/topics"),
+                E("HTTP_PATCH", 1, today, method: "PATCH", path: "/api/users/123"),
+                E("HTTP_PATCH", 1, today, method: "patch", path: "/api/users/456"),   // casse + id distinct -> même endpoint
+                E("HTTP_GET", 1, today, method: "GET", path: "/api/topics"));          // GET ignoré
+
+            TrafficAggregate agg = await _reader.AggregateTrafficAsync(30, 7);
+
+            Assert.Equal(2, agg.Methods.Single(m => m.Method == "POST").Count);
+            Assert.Equal(2, agg.Methods.Single(m => m.Method == "PATCH").Count);
+            Assert.DoesNotContain(agg.Methods, m => m.Method == "GET");
+
+            Assert.Equal(2, agg.TopEndpoints.Single(e => e.Path == "/api/topics").Hits);
+            Assert.Equal(2, agg.TopEndpoints.Single(e => e.Path == "/api/users/{id}").Hits);
+        }
+
+        [Fact]
+        public async Task AggregateTraffic_RespectsTopLimit_AndWindow()
+        {
+            DateTime today = DateTime.UtcNow;
+            WriteFile(today.ToString("yyyy-MM-dd"),
+                E("HTTP_POST", 1, today, method: "POST", path: "/a"),
+                E("HTTP_POST", 1, today, method: "POST", path: "/b"),
+                E("HTTP_POST", 1, today, method: "POST", path: "/c"));
+
+            // Entrée trop ancienne (hors fenêtre 30 j) : exclue même si le fichier est lu.
+            DateTime old = today.AddDays(-40);
+            WriteFile(old.ToString("yyyy-MM-dd"),
+                E("HTTP_POST", 1, old, method: "POST", path: "/old"));
+
+            TrafficAggregate agg = await _reader.AggregateTrafficAsync(30, 2);
+
+            Assert.Equal(2, agg.TopEndpoints.Count);                         // top borné
+            Assert.DoesNotContain(agg.TopEndpoints, e => e.Path == "/old");  // hors fenêtre
+            Assert.Equal(3, agg.Methods.Single(m => m.Method == "POST").Count);
+        }
     }
 }

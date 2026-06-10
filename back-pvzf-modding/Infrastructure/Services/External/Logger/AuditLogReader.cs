@@ -8,8 +8,14 @@ namespace BoilerplateJWT.Infrastructure.Services.External.Logger
         private readonly string _logBasePath;
 
         private const int MaxLimit = 500;
+        private const int MaxTrafficDays = 30;
         private const string FilePattern = "audit-*.jsonl";
         private const string FileDateFormat = "yyyy-MM-dd";
+
+        // Méthodes HTTP mutantes prises en compte pour le trafic (lecture GET/HEAD écartée :
+        // bruit et volumétrie). Comparaison insensible à la casse, sortie en MAJUSCULES.
+        private static readonly HashSet<string> MutatingMethods =
+            new(StringComparer.OrdinalIgnoreCase) { "POST", "PATCH", "PUT", "DELETE" };
 
         public AuditLogReader(string logBasePath)
         {
@@ -60,6 +66,114 @@ namespace BoilerplateJWT.Infrastructure.Services.External.Logger
             }
 
             return Task.FromResult(page);
+        }
+
+        public Task<TrafficAggregate> AggregateTrafficAsync(
+            int days, int topEndpoints, CancellationToken ct = default)
+        {
+            days = Math.Clamp(days, 1, MaxTrafficDays);
+            topEndpoints = Math.Max(1, topEndpoints);
+
+            // Fenêtre [from .. now] en UTC. La granularité « jour » du back-office est UTC :
+            // on borne à minuit UTC du premier jour inclus pour des séries stables.
+            DateTime now = DateTime.UtcNow;
+            DateTime from = now.Date.AddDays(-(days - 1));
+
+            var byMethod = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+            var byEndpoint = new Dictionary<(string Method, string Path), int>();
+
+            if (!Directory.Exists(_logBasePath))
+                return Task.FromResult(Empty(topEndpoints));
+
+            var query = new AuditLogQuery { From = from, To = now };
+            List<string> files = Directory.EnumerateFiles(_logBasePath, FilePattern)
+                .Where(f => WithinDateRange(f, query))
+                .ToList();
+
+            foreach (string file in files)
+            {
+                if (ct.IsCancellationRequested) break;
+
+                foreach (AuditLogEntry entry in ReadFileForward(file))
+                {
+                    if (entry.Ts < from || entry.Ts > now) continue;
+                    if (string.IsNullOrEmpty(entry.Method) || !MutatingMethods.Contains(entry.Method))
+                        continue;
+
+                    string method = entry.Method.ToUpperInvariant();
+                    byMethod[method] = byMethod.TryGetValue(method, out int mc) ? mc + 1 : 1;
+
+                    string path = NormalizePath(entry.Path);
+                    var key = (method, path);
+                    byEndpoint[key] = byEndpoint.TryGetValue(key, out int ec) ? ec + 1 : 1;
+                }
+            }
+
+            var methods = byMethod
+                .Select(kvp => (kvp.Key, kvp.Value))
+                .OrderByDescending(m => m.Value)
+                .ToList();
+
+            var top = byEndpoint
+                .Select(kvp => (kvp.Key.Method, kvp.Key.Path, kvp.Value))
+                .OrderByDescending(e => e.Value)
+                .ThenBy(e => e.Path, StringComparer.Ordinal)
+                .Take(topEndpoints)
+                .ToList();
+
+            return Task.FromResult(new TrafficAggregate { Methods = methods, TopEndpoints = top });
+        }
+
+        private static TrafficAggregate Empty(int _) => new();
+
+        /// <summary>
+        /// Normalise un chemin paramétré pour un regroupement utile : tout segment purement
+        /// numérique ou ressemblant à un GUID est rabattu sur <c>{id}</c>
+        /// (ex. <c>/api/users/123</c> → <c>/api/users/{id}</c>). La query string est écartée.
+        /// </summary>
+        internal static string NormalizePath(string? path)
+        {
+            if (string.IsNullOrWhiteSpace(path)) return "/";
+
+            int q = path.IndexOf('?');
+            if (q >= 0) path = path[..q];
+
+            string[] segments = path.Split('/', StringSplitOptions.RemoveEmptyEntries);
+            if (segments.Length == 0) return "/";
+
+            for (int i = 0; i < segments.Length; i++)
+            {
+                if (IsNumeric(segments[i]) || Guid.TryParse(segments[i], out _))
+                    segments[i] = "{id}";
+            }
+
+            return "/" + string.Join('/', segments);
+        }
+
+        private static bool IsNumeric(string s)
+        {
+            if (s.Length == 0) return false;
+            foreach (char c in s)
+                if (!char.IsDigit(c)) return false;
+            return true;
+        }
+
+        private static IEnumerable<AuditLogEntry> ReadFileForward(string path)
+        {
+            string[] lines;
+            try { lines = File.ReadAllLines(path); }
+            catch (IOException) { yield break; }
+
+            foreach (string line in lines)
+            {
+                if (string.IsNullOrWhiteSpace(line)) continue;
+
+                AuditLogEntry? entry;
+                try { entry = JsonSerializer.Deserialize<AuditLogEntry>(line); }
+                catch (JsonException) { continue; }
+
+                if (entry != null) yield return entry;
+            }
         }
 
         private static IEnumerable<AuditLogEntry> ReadFileReverse(string path)

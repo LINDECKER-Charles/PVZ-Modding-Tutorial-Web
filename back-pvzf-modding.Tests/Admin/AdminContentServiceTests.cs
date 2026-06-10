@@ -80,7 +80,7 @@ namespace BoilerplateJWT.Tests.Admin
             Lesson l = new()
             {
                 ModuleId = m.Id, Slug = $"l-{Guid.NewGuid():N}", Title = "Lesson", BodyMarkdown = "b",
-                Status = ContentStatus.Draft, AuthorId = authorId, CreatedAt = DateTime.UtcNow
+                Language = "en", Status = ContentStatus.Draft, AuthorId = authorId, CreatedAt = DateTime.UtcNow
             };
             _db.Lessons.Add(l);
             _db.SaveChanges();
