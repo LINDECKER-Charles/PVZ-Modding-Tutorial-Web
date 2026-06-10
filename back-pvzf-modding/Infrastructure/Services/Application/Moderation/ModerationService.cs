@@ -50,8 +50,8 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Moderation
             if (topic == null)
                 return ServiceResult.Fail(NotFoundMessage);
 
-            // Un MODDER ne peut pas masquer le contenu d'un ADMIN/SUPER_ADMIN (rang ≥).
-            if (!Roles.CanActOn(actorRole, topic.Author.Role))
+            // Un MODDER ne peut pas masquer le contenu d'un pair/supérieur (rang ≥), sauf le sien.
+            if (!CanModerateContent(actorRole, actorId, topic.AuthorId, topic.Author.Role))
                 return ServiceResult.Fail(ForbiddenMessage);
 
             topic.HiddenByUserId = actorId;
@@ -75,7 +75,7 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Moderation
             if (topic == null)
                 return ServiceResult.Fail(NotFoundMessage);
 
-            if (!Roles.CanActOn(actorRole, topic.Author.Role))
+            if (!CanModerateContent(actorRole, actorId, topic.AuthorId, topic.Author.Role))
                 return ServiceResult.Fail(ForbiddenMessage);
 
             topic.HiddenByUserId = null;
@@ -104,7 +104,7 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Moderation
             if (comment == null)
                 return ServiceResult.Fail(NotFoundMessage);
 
-            if (!Roles.CanActOn(actorRole, comment.Author.Role))
+            if (!CanModerateContent(actorRole, actorId, comment.AuthorId, comment.Author.Role))
                 return ServiceResult.Fail(ForbiddenMessage);
 
             comment.HiddenByUserId = actorId;
@@ -129,7 +129,7 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Moderation
             if (comment == null)
                 return ServiceResult.Fail(NotFoundMessage);
 
-            if (!Roles.CanActOn(actorRole, comment.Author.Role))
+            if (!CanModerateContent(actorRole, actorId, comment.AuthorId, comment.Author.Role))
                 return ServiceResult.Fail(ForbiddenMessage);
 
             comment.HiddenByUserId = null;
@@ -211,6 +211,14 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Moderation
         }
 
         // ----------------------------- Helpers -----------------------------
+
+        /// <summary>
+        /// Autorise la modération d'un contenu si l'acteur surclasse strictement l'auteur
+        /// (<see cref="Roles.CanActOn"/>), ou s'il agit sur son propre contenu (self-modération).
+        /// La protection contre les pairs/supérieurs reste donc en place pour le contenu d'autrui.
+        /// </summary>
+        private static bool CanModerateContent(string? actorRole, int actorId, int authorId, string? authorRole) =>
+            actorId == authorId || Roles.CanActOn(actorRole, authorRole);
 
         private Task NotifyContentHidden(int authorId, int actorId, string reason, string link)
         {
