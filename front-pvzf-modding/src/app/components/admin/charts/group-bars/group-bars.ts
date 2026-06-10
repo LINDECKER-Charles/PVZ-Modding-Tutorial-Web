@@ -1,4 +1,5 @@
-import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
+import { TranslateService } from '@ngx-translate/core';
 
 import { ChartSeriesDef, ChartTone, MultiSeriesPoint } from '../chart.types';
 import { maxValue, niceMax, round, safeValue, scaleLinear } from '../chart-math';
@@ -103,10 +104,12 @@ export class GroupBars {
     });
   });
 
+  private readonly translate = inject(TranslateService);
+
   protected readonly ariaLabel = computed(() => {
     const explicit = this.label().trim();
     if (!this.hasData()) {
-      return explicit || 'Barres groupées, aucune donnée';
+      return explicit || this.translate.instant('admin.charts.emptyGroupBars');
     }
     const seriesLabels = this.series()
       .map((s) => s.label)

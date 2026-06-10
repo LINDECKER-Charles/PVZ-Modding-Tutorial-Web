@@ -1,4 +1,5 @@
-import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
+import { TranslateService } from '@ngx-translate/core';
 
 import { BarItem, ChartTone } from '../chart.types';
 import { maxValue, percentOf, safeValue, truncateLabel } from '../chart-math';
@@ -56,11 +57,13 @@ export class BarsH {
     });
   });
 
+  private readonly translate = inject(TranslateService);
+
   protected readonly ariaLabel = computed(() => {
     const explicit = this.label().trim();
     const items = this.items();
     if (items.length === 0) {
-      return explicit || 'Barres horizontales, aucune donnée';
+      return explicit || this.translate.instant('admin.charts.emptyBarsH');
     }
     const summary = items
       .map((i) => `${i.meta ? i.meta + ' ' : ''}${i.label} ${safeValue(i.value)}`)

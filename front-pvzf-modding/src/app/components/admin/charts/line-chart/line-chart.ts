@@ -1,4 +1,5 @@
-import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
+import { TranslateService } from '@ngx-translate/core';
 
 import { ChartTone, SeriesPoint } from '../chart.types';
 import {
@@ -71,17 +72,19 @@ export class LineChart {
 
   protected readonly toneClass = computed(() => `tone-${this.tone()}`);
 
+  private readonly translate = inject(TranslateService);
+
   /** Résumé a11y : total + pic. Vide → message d'absence de données. */
   protected readonly ariaLabel = computed(() => {
     const explicit = this.label().trim();
     const pts = this.points();
     if (pts.length === 0) {
-      return explicit || 'Graphique, aucune donnée';
+      return explicit || this.translate.instant('admin.charts.emptyLine');
     }
     const total = sumValues(this.rawValues());
     const peakIdx = maxIndex(this.rawValues());
     const peak = pts[peakIdx];
-    const summary = `total ${total}, pic ${peak.value} (${peak.label})`;
-    return explicit ? `${explicit} : ${summary}` : `Évolution sur ${pts.length} points, ${summary}`;
+    const summary = this.translate.instant('admin.charts.lineSummary', { total, peak: peak.value, label: peak.label });
+    return explicit ? `${explicit} : ${summary}` : this.translate.instant('admin.charts.lineEvolution', { count: pts.length, summary });
   });
 }

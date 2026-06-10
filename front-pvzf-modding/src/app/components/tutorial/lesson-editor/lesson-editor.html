@@ -346,7 +346,7 @@
                             <span>{{ 'tutorial.lessonEditor.codeLanguage' | translate }}</span>
                             <select class="input-wood" [formControl]="block.language">
                               @for (lang of languages; track lang.value) {
-                                <option [value]="lang.value">{{ lang.label }}</option>
+                                <option [value]="lang.value">{{ lang.value === 'plaintext' ? ('common.plainText' | translate) : lang.label }}</option>
                               }
                             </select>
                           </label>

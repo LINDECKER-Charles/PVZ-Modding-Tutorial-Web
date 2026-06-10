@@ -1,4 +1,5 @@
-import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
+import { TranslateService } from '@ngx-translate/core';
 
 import { ChartTone } from '../chart.types';
 import {
@@ -54,11 +55,13 @@ export class Sparkline {
 
   protected readonly toneClass = computed(() => `tone-${this.tone()}`);
 
+  private readonly translate = inject(TranslateService);
+
   protected readonly ariaLabel = computed(() => {
     const explicit = this.label().trim();
     if (explicit) {
       return explicit;
     }
-    return this.hasData() ? 'Tendance' : 'Tendance, aucune donnée';
+    return this.hasData() ? this.translate.instant('admin.charts.trend') : this.translate.instant('admin.charts.trendEmpty');
   });
 }

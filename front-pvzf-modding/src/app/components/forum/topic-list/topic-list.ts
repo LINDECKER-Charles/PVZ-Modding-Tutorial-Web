@@ -10,7 +10,7 @@ import {
 } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import { RouterLink } from '@angular/router';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
 
 import { TopicCardComponent } from '../topic-card/topic-card';
 import { CheckboxComponent } from '../../shared/checkbox/checkbox.component';
@@ -90,6 +90,7 @@ export class TopicListComponent implements OnInit, OnDestroy {
   private readonly language = inject(LanguageService);
   private readonly filterPrefs = inject(FilterPrefsService);
   private readonly toaster = inject(ToastService);
+  private readonly translate = inject(TranslateService);
   private readonly cdr = inject(ChangeDetectorRef);
 
   private static readonly SEARCH_DEBOUNCE_MS = 300;
@@ -282,7 +283,7 @@ export class TopicListComponent implements OnInit, OnDestroy {
       this.categories.set(categories);
     } catch (error: any) {
       console.error(error);
-      this.toaster.error(error?.error?.message ?? 'Impossible de charger les catégories.');
+      this.toaster.error(error?.error?.message ?? this.translate.instant('forum.error.loadCategories'));
     } finally {
       this.cdr.markForCheck();
     }
@@ -323,7 +324,7 @@ export class TopicListComponent implements OnInit, OnDestroy {
     } catch (error: any) {
       console.error(error);
       this.hasError.set(true);
-      this.toaster.error(error?.error?.message ?? 'Impossible de charger les sujets.');
+      this.toaster.error(error?.error?.message ?? this.translate.instant('forum.error.loadTopics'));
     } finally {
       this.cancelSkeleton();
       this.loading.set(false);

@@ -65,38 +65,86 @@
     },
     "contact": {
       "title": "Liên hệ",
-      "description": "Báo cáo sự cố hoặc gửi góp ý cho nhóm phát triển."
-    },
-    "contact": {
-      "title": "Liên hệ",
       "description": "Báo cáo sự cố hoặc gửi góp ý cho đội ngũ."
     },
-    "checkEmail": { "title": "Xác minh email" },
-    "verify": { "title": "Xác minh" },
-    "forgotPassword": { "title": "Quên mật khẩu" },
-    "resetPassword": { "title": "Mật khẩu mới" },
-    "profile": { "title": "Hồ sơ" },
-    "editPassword": { "title": "Đổi mật khẩu" },
-    "editEmail": { "title": "Đổi email" },
-    "editName": { "title": "Đổi tên" },
-    "editSlug": { "title": "Đổi định danh" },
-    "visibility": { "title": "Hiển thị hồ sơ" },
-    "deleteAccount": { "title": "Xóa tài khoản" },
-    "publicProfile": { "title": "Hồ sơ công khai" },
-    "friends": { "title": "Bạn bè" },
-    "notifications": { "title": "Thông báo" },
-    "messages": { "title": "Tin nhắn" },
-    "forumNew": { "title": "Chủ đề mới" },
-    "forumEdit": { "title": "Sửa chủ đề" },
-    "tutorialImport": { "title": "Nhập mô-đun" },
-    "moduleNew": { "title": "Mô-đun mới" },
-    "moduleEdit": { "title": "Sửa mô-đun" },
-    "lessonNew": { "title": "Khóa học ngắn mới" },
-    "lessonEdit": { "title": "Sửa khóa học ngắn" },
-    "donationSuccess": { "title": "Quyên góp thành công" },
-    "donationCancel": { "title": "Đã hủy quyên góp" },
-    "donationHistory": { "title": "Quyên góp của tôi" },
-    "admin": { "title": "Quản trị" }
+    "checkEmail": {
+      "title": "Xác minh email"
+    },
+    "verify": {
+      "title": "Xác minh"
+    },
+    "forgotPassword": {
+      "title": "Quên mật khẩu"
+    },
+    "resetPassword": {
+      "title": "Mật khẩu mới"
+    },
+    "profile": {
+      "title": "Hồ sơ"
+    },
+    "editPassword": {
+      "title": "Đổi mật khẩu"
+    },
+    "editEmail": {
+      "title": "Đổi email"
+    },
+    "editName": {
+      "title": "Đổi tên"
+    },
+    "editSlug": {
+      "title": "Đổi định danh"
+    },
+    "visibility": {
+      "title": "Hiển thị hồ sơ"
+    },
+    "deleteAccount": {
+      "title": "Xóa tài khoản"
+    },
+    "publicProfile": {
+      "title": "Hồ sơ công khai"
+    },
+    "friends": {
+      "title": "Bạn bè"
+    },
+    "notifications": {
+      "title": "Thông báo"
+    },
+    "messages": {
+      "title": "Tin nhắn"
+    },
+    "forumNew": {
+      "title": "Chủ đề mới"
+    },
+    "forumEdit": {
+      "title": "Sửa chủ đề"
+    },
+    "tutorialImport": {
+      "title": "Nhập mô-đun"
+    },
+    "moduleNew": {
+      "title": "Mô-đun mới"
+    },
+    "moduleEdit": {
+      "title": "Sửa mô-đun"
+    },
+    "lessonNew": {
+      "title": "Khóa học ngắn mới"
+    },
+    "lessonEdit": {
+      "title": "Sửa khóa học ngắn"
+    },
+    "donationSuccess": {
+      "title": "Quyên góp thành công"
+    },
+    "donationCancel": {
+      "title": "Đã hủy quyên góp"
+    },
+    "donationHistory": {
+      "title": "Quyên góp của tôi"
+    },
+    "admin": {
+      "title": "Quản trị"
+    }
   },
   "common": {
     "save": "Lưu",
@@ -109,14 +157,15 @@
     "required": "Bắt buộc",
     "optional": "Tùy chọn",
     "role": {
-      "USER": "User",
+      "USER": "Người dùng",
       "MODDEUR": "Modder",
       "MODERATEUR": "Người kiểm duyệt",
-      "ADMIN": "Admin",
-      "SUPER_ADMIN": "Super admin"
+      "ADMIN": "Quản trị viên",
+      "SUPER_ADMIN": "Quản trị viên cấp cao"
     },
     "empty": "Chưa có gì ở đây",
-    "showingRange": "Hiển thị {{from}}–{{to}} trên {{total}}"
+    "showingRange": "Hiển thị {{from}}–{{to}} trên {{total}}",
+    "plainText": "Văn bản thuần"
   },
   "nav": {
     "home": "Trang chủ",
@@ -138,48 +187,49 @@
     "closeMenu": "Đóng điều hướng",
     "mobileMenu": "Menu di động",
     "tutorial": "Hướng dẫn",
-    "search": "Search",
+    "search": "Tìm kiếm",
     "themeLight": "Chuyển sang giao diện sáng",
     "themeDark": "Chuyển sang giao diện tối",
-    "moderation": "Moderation",
+    "moderation": "Kiểm duyệt",
     "searchPlaceholder": "Tìm kiếm…",
     "searchLabel": "Tìm kiếm trên trang",
-    "messages": "Messages"
+    "messages": "Tin nhắn",
+    "mainNavigation": "Điều hướng chính"
   },
   "language": {
     "label": "Ngôn ngữ",
     "select": "Chọn ngôn ngữ"
   },
   "search": {
-    "eyebrow": "Discovery",
-    "title": "Search everything",
-    "subtitle": "Find lessons, forum topics and popular tags in one place.",
-    "inputLabel": "Search lessons and topics",
-    "placeholder": "Search lessons, topics, tags…",
-    "clear": "Clear search",
-    "scopeLabel": "Filter results by scope",
+    "eyebrow": "Khám phá",
+    "title": "Tìm kiếm mọi thứ",
+    "subtitle": "Tìm bài học, chủ đề diễn đàn và thẻ phổ biến ở một nơi.",
+    "inputLabel": "Tìm bài học và chủ đề",
+    "placeholder": "Tìm bài học, chủ đề, thẻ…",
+    "clear": "Xóa tìm kiếm",
+    "scopeLabel": "Lọc kết quả theo phạm vi",
     "scope": {
       "all": "All",
-      "tutorial": "Tutorial",
-      "forum": "Forum"
+      "tutorial": "Hướng dẫn",
+      "forum": "Diễn đàn"
     },
-    "hotTitle": "Hot right now",
-    "popularTags": "Popular tags",
-    "lessonsTitle": "Lessons",
-    "topicsTitle": "Topics",
-    "readingMinutes": "{{count}} min read",
+    "hotTitle": "Đang nổi",
+    "popularTags": "Thẻ phổ biến",
+    "lessonsTitle": "Bài học",
+    "topicsTitle": "Chủ đề",
+    "readingMinutes": "Đọc {{count}} phút",
     "discoverEmpty": {
-      "title": "Nothing to show yet",
-      "hint": "Be the first to plant a lesson or a topic."
+      "title": "Chưa có gì để hiển thị",
+      "hint": "Hãy là người đầu tiên gieo một bài học hoặc một chủ đề."
     },
     "empty": {
-      "title": "No results for \"{{query}}\"",
-      "hint": "Try another wording, or ask the community directly.",
-      "ask": "Ask the community"
+      "title": "Không có kết quả cho \"{{query}}\"",
+      "hint": "Thử cách diễn đạt khác, hoặc hỏi thẳng cộng đồng.",
+      "ask": "Hỏi cộng đồng"
     },
     "error": {
-      "title": "Search failed",
-      "hint": "Unable to run the search right now."
+      "title": "Tìm kiếm thất bại",
+      "hint": "Hiện không thể thực hiện tìm kiếm."
     }
   },
   "forum": {
@@ -292,7 +342,7 @@
       "sortNewest": "Mới nhất",
       "lockedBannerTitle": "Chủ đề này đã bị khóa",
       "lockedBannerDesc": "Người kiểm duyệt đã đóng phần phản hồi. Bạn vẫn có thể bày tỏ cảm xúc và lưu chủ đề — các phản hồi hiện có vẫn hiển thị bên dưới.",
-      "kindReminder": "Hãy tử tế — modder nào cũng từng bắt đầu từ con số không 🌱",
+      "kindReminder": "Hãy tử tế — modder nào cũng từng bắt đầu từ con số không",
       "report": "Báo cáo",
       "reportTitle": "Báo cáo bình luận này",
       "reportMessage": "Cho chúng tôi biết lý do báo cáo. Đội ngũ kiểm duyệt sẽ xem xét.",
@@ -360,7 +410,36 @@
       "typeChooseHint": "Chọn loại chủ đề.",
       "contentLanguageHint": "Ngôn ngữ mà nội dung được viết.",
       "publishNow": "Đăng ngay",
-      "publishHint": "Bỏ chọn để lưu dưới dạng bản nháp."
+      "publishHint": "Bỏ chọn để lưu dưới dạng bản nháp.",
+      "backToForum": "Quay lại diễn đàn",
+      "loading": "Đang tải…",
+      "titleError": "Tiêu đề phải có từ {{min}} đến {{max}} ký tự.",
+      "bodyError": "Nội dung là bắt buộc (≤ {{max}} ký tự).",
+      "snippetsEmpty": "Chưa có đoạn mã nào. Thêm nếu cần.",
+      "removeSnippet": "Xóa",
+      "fileName": "Tên tệp",
+      "language": "Ngôn ngữ",
+      "code": "Mã",
+      "codePlaceholder": "// mã của bạn ở đây",
+      "codeError": "Mã là bắt buộc.",
+      "typeAria": "Loại chủ đề",
+      "questionDesc": "Nhờ cộng đồng trợ giúp.",
+      "tutorialDesc": "Chia sẻ hướng dẫn hoặc kỹ thuật.",
+      "categoryNone": "— Không —",
+      "tags": "Thẻ",
+      "tagsCount": "{{count}}/{{max}} — phân tách bằng dấu phẩy.",
+      "removeTag": "Xóa thẻ",
+      "tagPlaceholder": "them-the",
+      "addTag": "Thêm",
+      "tagsLimit": "Đã đạt giới hạn {{max}} thẻ.",
+      "submitting": "Đang gửi…",
+      "publish": "Đăng",
+      "createDraft": "Tạo bản nháp",
+      "formInvalid": "Biểu mẫu có lỗi.",
+      "notFound": "Không tìm thấy chủ đề.",
+      "genericError": "Đã xảy ra lỗi.",
+      "created": "Đã tạo chủ đề.",
+      "updated": "Đã cập nhật chủ đề."
     },
     "draftsCount": "{count} bản nháp",
     "vote": {
@@ -369,7 +448,7 @@
       "down": "Bình chọn phản đối",
       "score": "Điểm: {{count}}"
     },
-    "kicker": "🪧 Cộng đồng",
+    "kicker": "Cộng đồng",
     "locked": "Đã khóa",
     "hot": "Nổi bật",
     "clearSearch": "Xóa tìm kiếm",
@@ -645,7 +724,8 @@
       "backBtn": "Quay lại",
       "deleteBtn": "Xóa vĩnh viễn",
       "errorDeletion": "Đã xảy ra lỗi.",
-      "errorAccessDenied": "Truy cập bị từ chối."
+      "errorAccessDenied": "Truy cập bị từ chối.",
+      "emailPlaceholder": "your.email@example.com"
     },
     "publicProfile": {
       "notFoundTitle": "Không tìm thấy hồ sơ",
@@ -656,17 +736,17 @@
       "eyebrow": "Hồ sơ công khai",
       "avatarAlt": "{{name}} — hồ sơ công khai",
       "memberSince": "Thành viên từ {{date}}",
-      "reputation": "Reputation",
-      "reputationLabel": "Reputation: {{count}} points",
-      "topicsTitle": "Published topics",
-      "topicsEmpty": "This user hasn't published any topics.",
-      "topicsError": "Unable to load topics.",
-      "modulesTitle": "Tutorials",
-      "modulesEmpty": "This modder hasn't published any tutorials.",
-      "modulesError": "Unable to load tutorials.",
-      "lessonsCount": "{{count}} lessons",
-      "commentsCount": "{{count}} comments",
-      "reactionsCount": "{{count}} reactions"
+      "reputation": "Uy tín",
+      "reputationLabel": "Uy tín: {{count}} điểm",
+      "topicsTitle": "Chủ đề đã đăng",
+      "topicsEmpty": "Người dùng này chưa đăng chủ đề nào.",
+      "topicsError": "Không thể tải các chủ đề.",
+      "modulesTitle": "Hướng dẫn",
+      "modulesEmpty": "Modder này chưa đăng hướng dẫn nào.",
+      "modulesError": "Không thể tải các hướng dẫn.",
+      "lessonsCount": "{{count}} bài học",
+      "commentsCount": "{{count}} bình luận",
+      "reactionsCount": "{{count}} cảm xúc"
     }
   },
   "social": {
@@ -753,14 +833,15 @@
       "logsDownload": "Xuất nhật ký",
       "storage": "Lưu trữ",
       "reports": "Báo cáo",
-      "groupAnalysis": "Analysis",
-      "groupCommunity": "Community",
-      "groupSystem": "System",
-      "overview": "Overview",
-      "analytics": "Analytics",
-      "users": "Users",
-      "i18nDiagnostic": "i18n Diagnostic",
-      "contact": "Yêu cầu liên hệ"
+      "groupAnalysis": "Phân tích",
+      "groupCommunity": "Cộng đồng",
+      "groupSystem": "Hệ thống",
+      "overview": "Tổng quan",
+      "analytics": "Phân tích dữ liệu",
+      "users": "Người dùng",
+      "i18nDiagnostic": "Chẩn đoán i18n",
+      "contact": "Yêu cầu liên hệ",
+      "staffTeam": "Đội ngũ {{app}}"
     },
     "contact": {
       "title": "Yêu cầu liên hệ",
@@ -820,20 +901,21 @@
       "emptyTitle": "Không có kết quả",
       "emptyHint": "Hãy thử điều chỉnh tìm kiếm hoặc bộ lọc.",
       "loadError": "Tải người dùng thất bại.",
-      "rangeTotal": "{{total}} result(s)",
-      "colContributions": "Contributions",
-      "colRegistered": "Registered",
-      "colContent": "Content",
-      "contributions": "{{topics}} topics · {{comments}} comments",
-      "tabActivity": "Activity",
-      "metaContributions": "contributions",
-      "metaConversations": "conversations",
-      "metaMedia": "media",
-      "metaRegistered": "registered on",
-      "infoTitle": "Information",
-      "infoId": "Identifier",
-      "infoLanguage": "Language",
-      "infoLastActivity": "Last activity"
+      "rangeTotal": "{{total}} kết quả",
+      "colContributions": "Đóng góp",
+      "colRegistered": "Ngày đăng ký",
+      "colContent": "Nội dung",
+      "contributions": "{{topics}} chủ đề · {{comments}} bình luận",
+      "tabActivity": "Hoạt động",
+      "metaContributions": "đóng góp",
+      "metaConversations": "cuộc trò chuyện",
+      "metaMedia": "tệp media",
+      "metaRegistered": "đăng ký ngày",
+      "infoTitle": "Thông tin",
+      "infoId": "Định danh",
+      "infoLanguage": "Ngôn ngữ",
+      "infoLastActivity": "Hoạt động gần nhất",
+      "banned": "Bị cấm"
     },
     "userDetail": {
       "eyebrow": "Quản trị",
@@ -916,7 +998,11 @@
       "emptyTitle": "Không tìm thấy nhật ký",
       "emptyHint": "Điều chỉnh bộ lọc hoặc chờ hoạt động mới.",
       "loadError": "Tải nhật ký kiểm tra thất bại.",
-      "exportJsonl": "Download .jsonl"
+      "exportJsonl": "Tải xuống .jsonl",
+      "filterActionPlaceholder": "vd: USER_SLUG_UPDATED",
+      "filterPathPlaceholder": "vd: /api/user",
+      "filterStatusPlaceholder": "vd: 200",
+      "filterIpPlaceholder": "vd: 192.168"
     },
     "allUsers": {
       "title": "Tất cả người dùng",
@@ -951,10 +1037,11 @@
         "simulatorHint": "Chạy thuật toán khớp phía máy khách; trọng số « ;q= » bị bỏ qua (thứ tự = ưu tiên).",
         "switchLabel": "Đổi ngôn ngữ giao diện",
         "apiLanguages": "Ngôn ngữ từ API",
-        "currentUiSource": "from the JWT \"lang\" claim",
-        "navigatorMatchSource": "client matching algorithm",
-        "simulatorTitle": "Simulate navigator.languages",
-        "simulatorSub": "Comma-separated, in priority order"
+        "currentUiSource": "từ claim \"lang\" của JWT",
+        "navigatorMatchSource": "thuật toán so khớp phía máy khách",
+        "simulatorTitle": "Mô phỏng navigator.languages",
+        "simulatorSub": "Phân tách bằng dấu phẩy, theo thứ tự ưu tiên",
+        "match": "khớp"
       }
     },
     "moderation": {
@@ -1100,7 +1187,7 @@
         "nextPage": "Trang sau",
         "paginationAriaLabel": "Phân trang hình ảnh"
       },
-      "totalCaption": "Total uploads and resources served by the server.",
+      "totalCaption": "Tổng số tệp tải lên và tài nguyên do máy chủ phân phối.",
       "explorer": {
         "title": "Trình duyệt tệp",
         "breadcrumbRoot": "wwwroot",
@@ -1169,143 +1256,152 @@
       "previousPage": "Trước",
       "nextPage": "Sau",
       "pageInfo": "Trang {{page}} trên {{total}}",
-      "resultCount": "{{count}} report(s)",
-      "reporterLabel": "Reported by"
+      "resultCount": "{{count}} báo cáo",
+      "reporterLabel": "Người báo cáo"
     },
     "overview": {
-      "eyebrow": "Administration",
-      "title": "Overview",
-      "lead": "Key indicators and recent platform activity.",
-      "refresh": "Refresh",
-      "loading": "Loading indicators…",
-      "loadError": "Unable to load the overview.",
+      "eyebrow": "Quản trị",
+      "title": "Tổng quan",
+      "lead": "Các chỉ số chính và hoạt động gần đây của nền tảng.",
+      "refresh": "Làm mới",
+      "loading": "Đang tải chỉ số…",
+      "loadError": "Không thể tải tổng quan.",
       "kpi": {
-        "totalUsers": "Users",
-        "totalUsersHint": "Registered accounts",
-        "newUsers7d": "New (7d)",
-        "newUsers7dHint": "Sign-ups in the last 7 days",
-        "verified": "Verified",
-        "verifiedHint": "Accounts with confirmed email",
-        "banned": "Banned",
-        "bannedHint": "Currently banned accounts",
-        "frozen": "Frozen",
-        "frozenHint": "Temporarily frozen accounts",
-        "staff": "Staff",
-        "staffHint": "Moderators + administrators",
-        "moddeurs": "Modders",
-        "moddeursHint": "Accounts with the Modder role",
-        "onlineNow": "Online",
-        "onlineNowHint": "Active sessions right now",
-        "topics": "Topics",
-        "topicsHint": "Published topics",
-        "comments": "Comments",
-        "commentsHint": "Published comments",
-        "reportsOpen": "Open reports",
-        "reportsOpenHint": "Awaiting handling",
-        "storage": "Storage",
-        "storageHint": "wwwroot usage",
-        "newUsers7dSub": "{{count}} this week",
-        "verifiedSub": "{{count}} accounts",
-        "bannedSub": "{{banned}} banned · {{frozen}} frozen",
-        "staffSub": "{{moddeurs}} modders"
+        "totalUsers": "Người dùng",
+        "totalUsersHint": "Tài khoản đã đăng ký",
+        "newUsers7d": "Mới (7 ngày)",
+        "newUsers7dHint": "Đăng ký trong 7 ngày qua",
+        "verified": "Đã xác minh",
+        "verifiedHint": "Tài khoản có email đã xác nhận",
+        "banned": "Bị cấm",
+        "bannedHint": "Tài khoản hiện đang bị cấm",
+        "frozen": "Bị đóng băng",
+        "frozenHint": "Tài khoản bị đóng băng tạm thời",
+        "staff": "Đội ngũ",
+        "staffHint": "Kiểm duyệt viên + quản trị viên",
+        "moddeurs": "Modder",
+        "moddeursHint": "Tài khoản có vai trò Modder",
+        "onlineNow": "Trực tuyến",
+        "onlineNowHint": "Phiên đang hoạt động ngay lúc này",
+        "topics": "Chủ đề",
+        "topicsHint": "Chủ đề đã đăng",
+        "comments": "Bình luận",
+        "commentsHint": "Bình luận đã đăng",
+        "reportsOpen": "Báo cáo đang mở",
+        "reportsOpenHint": "Đang chờ xử lý",
+        "storage": "Lưu trữ",
+        "storageHint": "Mức dùng wwwroot",
+        "newUsers7dSub": "{{count}} tuần này",
+        "verifiedSub": "{{count}} tài khoản",
+        "bannedSub": "{{banned}} bị cấm · {{frozen}} bị đóng băng",
+        "staffSub": "{{moddeurs}} modder"
       },
-      "signupsTitle": "Sign-ups",
-      "signupsLead": "Sign-up trend over the period.",
-      "contentTitle": "Content activity",
-      "contentLead": "Topics and comments created per day.",
-      "reportsTitle": "Reports",
-      "reportsLead": "Open and resolved reports per day.",
-      "signupsDelta": "▲ {{count}} this week",
-      "rolesCenterCaption": "members",
-      "healthTitle": "Platform health",
-      "healthLead": "Quick back-end health snapshot.",
+      "signupsTitle": "Đăng ký",
+      "signupsLead": "Xu hướng đăng ký trong kỳ.",
+      "contentTitle": "Hoạt động nội dung",
+      "contentLead": "Chủ đề và bình luận được tạo mỗi ngày.",
+      "reportsTitle": "Báo cáo",
+      "reportsLead": "Báo cáo mở và đã xử lý mỗi ngày.",
+      "signupsDelta": "▲ {{count}} tuần này",
+      "rolesCenterCaption": "thành viên",
+      "healthTitle": "Tình trạng nền tảng",
+      "healthLead": "Ảnh chụp nhanh tình trạng back-end.",
       "health": {
-        "online": "Online now",
-        "topics": "Published topics",
-        "comments": "Comments",
-        "reportsOpen": "Open reports",
-        "storage": "wwwroot storage"
+        "online": "Đang trực tuyến",
+        "topics": "Chủ đề đã đăng",
+        "comments": "Bình luận",
+        "reportsOpen": "Báo cáo đang mở",
+        "storage": "Lưu trữ wwwroot"
       },
-      "recentTitle": "Recent accounts",
-      "recentLead": "Latest sign-ups."
+      "recentTitle": "Tài khoản gần đây",
+      "recentLead": "Các đăng ký mới nhất."
     },
     "analytics": {
-      "eyebrow": "Administration",
-      "title": "Analytics",
-      "lead": "Detailed trends, population distributions and API traffic.",
-      "refresh": "Refresh",
-      "loading": "Loading analytics…",
-      "loadError": "Unable to load analytics.",
-      "placeholderTitle": "Analytics under construction",
-      "placeholderHint": "This view will soon be powered by platform statistics.",
-      "rangeLabel": "Period",
-      "range7d": "7 days",
-      "range14d": "14 days",
-      "range30d": "30 days",
-      "range90d": "90 days",
-      "distributionsTitle": "Distributions",
-      "rolesTitle": "Role distribution",
-      "statusesTitle": "Status distribution",
-      "languagesTitle": "Language distribution",
-      "trafficTitle": "API traffic",
-      "methodsTitle": "Requests by method",
-      "topEndpointsTitle": "Most requested endpoints",
-      "kpiSignups": "Sign-ups / 30d",
-      "kpiSignupsSub": "over the period",
-      "kpiContent": "Content / 14d",
-      "kpiContentSub": "topics + comments",
-      "kpiReports": "Reports / 14d",
-      "kpiReportsSub": "open + resolved",
-      "kpiLanguages": "Active languages",
-      "kpiLanguagesSub": "{{lang}} leads",
-      "contentTrendTitle": "Content created",
-      "reportsTrendTitle": "Reports",
-      "daysShort": "days"
+      "eyebrow": "Quản trị",
+      "title": "Phân tích dữ liệu",
+      "lead": "Xu hướng chi tiết, phân bố người dùng và lưu lượng API.",
+      "refresh": "Làm mới",
+      "loading": "Đang tải phân tích…",
+      "loadError": "Không thể tải phân tích.",
+      "placeholderTitle": "Phân tích đang được xây dựng",
+      "placeholderHint": "Chế độ xem này sẽ sớm dùng số liệu thống kê của nền tảng.",
+      "rangeLabel": "Kỳ",
+      "range7d": "7 ngày",
+      "range14d": "14 ngày",
+      "range30d": "30 ngày",
+      "range90d": "90 ngày",
+      "distributionsTitle": "Phân bố",
+      "rolesTitle": "Phân bố vai trò",
+      "statusesTitle": "Phân bố trạng thái",
+      "languagesTitle": "Phân bố ngôn ngữ",
+      "trafficTitle": "Lưu lượng API",
+      "methodsTitle": "Yêu cầu theo phương thức",
+      "topEndpointsTitle": "Endpoint được yêu cầu nhiều nhất",
+      "kpiSignups": "Đăng ký / 30 ngày",
+      "kpiSignupsSub": "trong kỳ",
+      "kpiContent": "Nội dung / 14 ngày",
+      "kpiContentSub": "chủ đề + bình luận",
+      "kpiReports": "Báo cáo / 14 ngày",
+      "kpiReportsSub": "mở + đã xử lý",
+      "kpiLanguages": "Ngôn ngữ đang dùng",
+      "kpiLanguagesSub": "{{lang}} dẫn đầu",
+      "contentTrendTitle": "Nội dung được tạo",
+      "reportsTrendTitle": "Báo cáo",
+      "daysShort": "ngày"
     },
     "audit": {
-      "eyebrow": "System",
-      "title": "Audit Log",
-      "lead": "Timestamped history of sensitive actions performed on the platform."
+      "eyebrow": "Hệ thống",
+      "title": "Nhật ký kiểm tra",
+      "lead": "Lịch sử có dấu thời gian của các hành động nhạy cảm trên nền tảng."
     },
     "i18nDiag": {
-      "eyebrow": "System",
-      "title": "i18n Diagnostic",
-      "lead": "Inspect the language resolution chain (client and server)."
+      "eyebrow": "Hệ thống",
+      "title": "Chẩn đoán i18n",
+      "lead": "Kiểm tra chuỗi xác định ngôn ngữ (máy khách và máy chủ)."
     },
     "charts": {
-      "signups": "Sign-ups",
-      "topics": "Topics",
-      "comments": "Comments",
-      "open": "Open",
-      "resolved": "Resolved",
-      "methods": "Methods",
-      "topEndpoints": "Top endpoints",
-      "hits": "Requests",
+      "signups": "Đăng ký",
+      "topics": "Chủ đề",
+      "comments": "Bình luận",
+      "open": "Đang mở",
+      "resolved": "Đã xử lý",
+      "methods": "Phương thức",
+      "topEndpoints": "Endpoint hàng đầu",
+      "hits": "Yêu cầu",
       "status": {
-        "active": "Active",
-        "frozen": "Frozen",
-        "banned": "Banned"
+        "active": "Hoạt động",
+        "frozen": "Bị đóng băng",
+        "banned": "Bị cấm"
       },
       "roles": {
-        "user": "Users",
-        "moddeur": "Modders",
-        "admin": "Administrators"
+        "user": "Người dùng",
+        "moddeur": "Modder",
+        "admin": "Quản trị viên"
       },
-      "noData": "No data to display."
+      "noData": "Không có dữ liệu để hiển thị.",
+      "emptyBarsH": "Biểu đồ cột ngang, không có dữ liệu",
+      "emptyDonut": "Phân bố, không có dữ liệu",
+      "emptyGroupBars": "Biểu đồ cột nhóm, không có dữ liệu",
+      "emptyLine": "Biểu đồ, không có dữ liệu",
+      "trend": "Xu hướng",
+      "trendEmpty": "Xu hướng, không có dữ liệu",
+      "donutSummary": "Phân bố: {{parts}}",
+      "lineSummary": "tổng {{total}}, đỉnh {{peak}} ({{label}})",
+      "lineEvolution": "Diễn biến qua {{count}} điểm, {{summary}}"
     },
     "common": {
-      "readOnly": "Read-only",
-      "readOnlyNotice": "Read-only access. Each consultation is recorded in the audit log (GDPR).",
-      "emptyTitle": "Nothing to display",
-      "emptyHint": "No data available yet.",
-      "loading": "Loading…",
-      "loadError": "An error occurred while loading.",
-      "refresh": "Refresh",
-      "retry": "Retry",
+      "readOnly": "Chỉ đọc",
+      "readOnlyNotice": "Quyền truy cập chỉ đọc. Mỗi lần xem đều được ghi vào nhật ký kiểm tra (GDPR).",
+      "emptyTitle": "Không có gì để hiển thị",
+      "emptyHint": "Chưa có dữ liệu.",
+      "loading": "Đang tải…",
+      "loadError": "Đã xảy ra lỗi khi tải.",
+      "refresh": "Làm mới",
+      "retry": "Thử lại",
       "all": "All",
-      "search": "Search",
-      "close": "Close",
-      "back": "Back"
+      "search": "Tìm kiếm",
+      "close": "Đóng",
+      "back": "Quay lại"
     }
   },
   "payment": {
@@ -1373,7 +1469,7 @@
   },
   "home": {
     "hero": {
-      "eyebrow": "☀ Mod PvZ: Fusion",
+      "eyebrow": "Mod PvZ: Fusion",
       "titleLine1": "Tạo mod đầu tiên của bạn",
       "titleLine2": "Plants vs. Zombies: Fusion — tài liệu modding",
       "lead": "Phòng thủ bãi cỏ nắng gặp năng lượng hợp nhất vàng. Học cách tạo mod <strong>Plants vs. Zombies: Fusion</strong> của riêng bạn với BepInEx, CustomizeLib và C# — từng bước rõ ràng.",
@@ -1383,33 +1479,33 @@
     },
     "mantra": "Bãi cỏ nắng + năng lượng hợp nhất vàng",
     "path": {
-      "eyebrow": "🌱 Lộ trình phát triển",
+      "eyebrow": "Lộ trình phát triển",
       "title": "Từ hạt giống đến hợp nhất trong ba bước",
       "intro": "Mỗi hướng dẫn là một cây cần trồng. Bắt đầu từ bạc, kết thúc bằng vàng — giống hệt tiến trình Bạc → Vàng trong game.",
       "step1": {
         "badge": "Bắt đầu tại đây",
         "title": "Chuẩn bị bãi cỏ",
         "desc": "Cài BepInEx, thêm CustomizeLib và thiết lập khung dự án đầu tiên.",
-        "diff": "☀ Mới bắt đầu",
+        "diff": "◆ Mới bắt đầu",
         "dur": "~15 phút"
       },
       "step2": {
         "badge": "Làm cho nó lớn",
         "title": "Trồng plugin đầu tiên",
         "desc": "Viết một <code>Plugin</code> C#, hook <code>Awake()</code> và xem game tải code của bạn.",
-        "diff": "☀☀ Trung cấp",
+        "diff": "◆◆ Trung cấp",
         "dur": "~25 phút"
       },
       "step3": {
         "badge": "Đã hợp nhất!",
         "title": "Rèn một hợp nhất tùy chỉnh",
         "desc": "Kết hợp hai cây thành một cây lai hoàn toàn mới với chỉ số, sprite và hành vi riêng.",
-        "diff": "☀☀☀ Nâng cao",
+        "diff": "◆◆◆ Nâng cao",
         "dur": "~45 phút"
       }
     },
     "teaser": {
-      "eyebrow": "📜 Code thực, từ dòng đầu tiên",
+      "eyebrow": "Code thực, từ dòng đầu tiên",
       "title": "Plugin đầu tiên của bạn chỉ cần mười dòng",
       "intro": "Không có gì thừa — mỗi hướng dẫn đều có C# sẵn sàng sao chép. Đây là điểm khởi đầu bạn sẽ viết trong bài học đầu tiên.",
       "protipLabel": "Mẹo từ Cinder",
@@ -1541,43 +1637,43 @@
       "years": "{{count}} năm"
     },
     "codeBlock": {
-      "copy": "Copy",
-      "copied": "Copied",
-      "copiedStatus": "Code copied to clipboard",
-      "copyAriaLabel": "Copy code {{name}}",
-      "codeAriaLabel": "{{lang}} code block",
-      "copyUnsupported": "Clipboard is not available.",
-      "copyFailed": "Copy failed."
+      "copy": "Sao chép",
+      "copied": "Đã sao chép",
+      "copiedStatus": "Đã sao chép mã vào bộ nhớ tạm",
+      "copyAriaLabel": "Sao chép mã {{name}}",
+      "codeAriaLabel": "Khối mã {{lang}}",
+      "copyUnsupported": "Bộ nhớ tạm không khả dụng.",
+      "copyFailed": "Sao chép thất bại."
     },
     "videoEmbed": {
-      "openLink": "Open the video",
-      "unavailable": "Video unavailable."
+      "openLink": "Mở video",
+      "unavailable": "Video không khả dụng."
     },
     "media": {
-      "openImage": "Open image {{index}} of {{total}}",
-      "lightboxLabel": "Image viewer",
-      "lightboxClose": "Close",
-      "lightboxPrev": "Previous image",
-      "lightboxNext": "Next image",
-      "lightboxCounter": "Image {{index}} of {{total}}",
-      "compareBefore": "Before",
-      "compareAfter": "After",
-      "compareSlider": "Before / after comparison slider",
+      "openImage": "Mở ảnh {{index}} trên {{total}}",
+      "lightboxLabel": "Trình xem ảnh",
+      "lightboxClose": "Đóng",
+      "lightboxPrev": "Ảnh trước",
+      "lightboxNext": "Ảnh tiếp theo",
+      "lightboxCounter": "Ảnh {{index}} trên {{total}}",
+      "compareBefore": "Trước",
+      "compareAfter": "Sau",
+      "compareSlider": "Thanh trượt so sánh trước / sau",
       "compareValueText": "{{after}}% {{afterLabel}}, {{before}}% {{beforeLabel}}"
     },
     "imageUpload": {
-      "insertButton": "Insert image",
-      "dropzone": "Drag & drop an image here, or click to select",
-      "constraints": "PNG, JPG, WEBP or GIF — max {{max}} MB",
-      "alt": "Alternative text",
-      "altPlaceholder": "Describe the image for screen readers",
-      "altRequired": "Alternative text is required.",
-      "upload": "Upload",
-      "uploading": "Uploading",
-      "clear": "Remove selected image",
-      "errorType": "Unsupported file type. Allowed: PNG, JPG, WEBP, GIF.",
-      "errorSize": "Image is too large (max {{max}} MB).",
-      "errorUpload": "Upload failed. Please try again."
+      "insertButton": "Chèn ảnh",
+      "dropzone": "Kéo thả ảnh vào đây, hoặc nhấp để chọn",
+      "constraints": "PNG, JPG, WEBP hoặc GIF — tối đa {{max}} MB",
+      "alt": "Văn bản thay thế",
+      "altPlaceholder": "Mô tả ảnh cho trình đọc màn hình",
+      "altRequired": "Văn bản thay thế là bắt buộc.",
+      "upload": "Tải lên",
+      "uploading": "Đang tải lên",
+      "clear": "Bỏ ảnh đã chọn",
+      "errorType": "Định dạng tệp không được hỗ trợ. Cho phép: PNG, JPG, WEBP, GIF.",
+      "errorSize": "Ảnh quá lớn (tối đa {{max}} MB).",
+      "errorUpload": "Tải lên thất bại. Vui lòng thử lại."
     },
     "ui": {
       "errorState": {
@@ -1628,9 +1724,9 @@
       "orderModulesSaved": "Đã lưu thứ tự module.",
       "orderLessonsSaved": "Đã lưu thứ tự bài học.",
       "errorReorder": "Sắp xếp lại thất bại.",
-      "blockLibrary": "Block library",
+      "blockLibrary": "Thư viện khối",
       "allLanguages": "Tất cả ngôn ngữ",
-      "kicker": "🌱 Lộ trình học",
+      "kicker": "Lộ trình học",
       "fused": "Đã hợp nhất",
       "addMiniCourse": "Thêm khóa học nhỏ",
       "resumePosition": "Mô-đun {{module}} · Bài học {{lesson}}",
@@ -1686,75 +1782,75 @@
       "deleted": "Bài học đã bị xóa.",
       "errorGeneric": "Đã xảy ra lỗi.",
       "errorDelete": "Xóa thất bại.",
-      "studioTitle": "Content blocks",
-      "noBlocks": "No block yet. Add one below.",
-      "addBlock": "+ Add block",
-      "dragHandle": "Drag to reorder block",
-      "moveUp": "Move block up",
-      "moveDown": "Move block down",
-      "deleteBlock": "Delete block",
-      "blockMoved": "Block moved to position {{position}}",
-      "blockDeleted": "Block deleted",
-      "blocksInvalid": "Please complete or remove the highlighted blocks.",
+      "studioTitle": "Khối nội dung",
+      "noBlocks": "Chưa có khối nào. Thêm một khối bên dưới.",
+      "addBlock": "+ Thêm khối",
+      "dragHandle": "Kéo để sắp xếp lại khối",
+      "moveUp": "Di chuyển khối lên",
+      "moveDown": "Di chuyển khối xuống",
+      "deleteBlock": "Xóa khối",
+      "blockMoved": "Đã chuyển khối tới vị trí {{position}}",
+      "blockDeleted": "Đã xóa khối",
+      "blocksInvalid": "Vui lòng hoàn thiện hoặc xóa các khối được đánh dấu.",
       "blockType": {
         "markdown": "Markdown",
-        "code": "Code",
+        "code": "Mã",
         "video": "Video",
-        "callout": "Callout",
-        "image": "Image",
-        "gallery": "Gallery",
-        "compare": "Before / after"
+        "callout": "Chú thích",
+        "image": "Ảnh",
+        "gallery": "Thư viện ảnh",
+        "compare": "Trước / sau"
       },
       "blockError": {
-        "markdown": "This block is empty or too long.",
-        "code": "Code is required (and within the size limit).",
-        "video": "A valid video URL and a title are required.",
-        "callout": "Pick a variant and write the callout body.",
-        "image": "An image with alt text is required.",
-        "gallery": "Add at least one image (max 12).",
-        "compare": "Both before and after images are required."
+        "markdown": "Khối này trống hoặc quá dài.",
+        "code": "Mã là bắt buộc (và trong giới hạn kích thước).",
+        "video": "Cần URL video hợp lệ và tiêu đề.",
+        "callout": "Chọn một biến thể và viết nội dung chú thích.",
+        "image": "Cần một ảnh kèm văn bản thay thế.",
+        "gallery": "Thêm ít nhất một ảnh (tối đa 12).",
+        "compare": "Cần cả ảnh trước và ảnh sau."
       },
-      "markdownPlaceholder": "Write this section in Markdown…",
-      "codeLanguage": "Language",
-      "codeFileName": "File name (optional)",
-      "codeFileNamePlaceholder": "e.g. Plugin.cs",
-      "codeContent": "Code",
-      "codePlaceholder": "Paste your code here…",
-      "videoUrl": "Video URL",
-      "videoUrlPlaceholder": "YouTube or Vimeo link",
-      "videoTitle": "Video title",
-      "videoTitlePlaceholder": "Describe the video",
-      "previewShow": "Show preview",
-      "previewHide": "Hide preview",
-      "previewLabel": "Live preview",
-      "calloutPaletteTitle": "Callout blocks",
-      "calloutHeading": "Heading",
-      "calloutHeadingPlaceholder": "Override the default heading (optional)",
-      "calloutBodyPlaceholder": "Write the callout body in Markdown...",
-      "fieldDifficulty": "Difficulty",
-      "difficultyNone": "None",
-      "difficultyEasy": "Easy (1 sun)",
-      "difficultyMedium": "Medium (2 suns)",
-      "difficultyHard": "Hard (3 suns)",
+      "markdownPlaceholder": "Viết phần này bằng Markdown…",
+      "codeLanguage": "Ngôn ngữ",
+      "codeFileName": "Tên tệp (tùy chọn)",
+      "codeFileNamePlaceholder": "vd: Plugin.cs",
+      "codeContent": "Mã",
+      "codePlaceholder": "Dán mã của bạn vào đây…",
+      "videoUrl": "URL video",
+      "videoUrlPlaceholder": "Liên kết YouTube hoặc Vimeo",
+      "videoTitle": "Tiêu đề video",
+      "videoTitlePlaceholder": "Mô tả video",
+      "previewShow": "Hiện bản xem trước",
+      "previewHide": "Ẩn bản xem trước",
+      "previewLabel": "Xem trước trực tiếp",
+      "calloutPaletteTitle": "Khối chú thích",
+      "calloutHeading": "Tiêu đề",
+      "calloutHeadingPlaceholder": "Ghi đè tiêu đề mặc định (tùy chọn)",
+      "calloutBodyPlaceholder": "Viết nội dung chú thích bằng Markdown...",
+      "fieldDifficulty": "Độ khó",
+      "difficultyNone": "Không",
+      "difficultyEasy": "Dễ (1 mặt trời)",
+      "difficultyMedium": "Trung bình (2 mặt trời)",
+      "difficultyHard": "Khó (3 mặt trời)",
       "media": {
-        "upload": "Upload",
-        "uploading": "Uploading...",
-        "uploadFailed": "Upload failed.",
-        "url": "Image URL",
-        "urlPlaceholder": "Uploaded path or allowed https URL",
-        "alt": "Alt text",
-        "altPlaceholder": "Describe the image for screen readers",
-        "caption": "Caption",
-        "captionPlaceholder": "Optional caption",
-        "addImage": "Add image",
-        "removeImage": "Remove image",
-        "imageUp": "Move image up",
-        "imageDown": "Move image down",
-        "before": "Before",
-        "after": "After",
-        "label": "Label (optional)",
-        "beforeLabelPlaceholder": "e.g. Before",
-        "afterLabelPlaceholder": "e.g. After"
+        "upload": "Tải lên",
+        "uploading": "Đang tải lên...",
+        "uploadFailed": "Tải lên thất bại.",
+        "url": "URL ảnh",
+        "urlPlaceholder": "Đường dẫn đã tải lên hoặc URL https được phép",
+        "alt": "Văn bản thay thế",
+        "altPlaceholder": "Mô tả ảnh cho trình đọc màn hình",
+        "caption": "Chú thích ảnh",
+        "captionPlaceholder": "Chú thích tùy chọn",
+        "addImage": "Thêm ảnh",
+        "removeImage": "Bỏ ảnh",
+        "imageUp": "Di chuyển ảnh lên",
+        "imageDown": "Di chuyển ảnh xuống",
+        "before": "Trước",
+        "after": "Sau",
+        "label": "Nhãn (tùy chọn)",
+        "beforeLabelPlaceholder": "vd: Trước",
+        "afterLabelPlaceholder": "vd: Sau"
       },
       "openPalette": "Thêm khối",
       "paletteTitle": "Thư viện khối",
@@ -1768,12 +1864,12 @@
         "Media": "Phương tiện",
         "Lore": "Cốt truyện"
       },
-      "heroKicker": "✎ Studio MODDER",
+      "heroKicker": "Studio MODDER",
       "heroEditing": "Đang chỉnh sửa: {{title}}",
       "heroNew": "Khóa học nhỏ mới",
       "statusBadgePublished": "Đã đăng",
       "statusBadgeDraft": "Bản nháp",
-      "livePreview": "👁 Xem trước trực tiếp",
+      "livePreview": "Xem trước trực tiếp",
       "dropTail": "Thả một khối vào đây",
       "emptyCanvasTitle": "Khung trống",
       "emptyCanvasMessage": "Chọn một khối từ bảng công cụ để bắt đầu xây dựng khóa học nhỏ này."
@@ -1824,124 +1920,124 @@
     },
     "callout": {
       "family": {
-        "Structure": "Structure",
-        "Pedagogy": "Pedagogy",
-        "Alert": "Alert",
-        "Lore": "Lore"
+        "Structure": "Cấu trúc",
+        "Pedagogy": "Sư phạm",
+        "Alert": "Cảnh báo",
+        "Lore": "Cốt truyện"
       },
       "variant": {
         "objectives": {
-          "name": "Objectives",
-          "tone": "Goal-setting",
-          "heading": "What you'll build",
-          "sample": "By the end of this lesson you'll have a working BepInEx plugin that adds a brand-new fusion to the game."
+          "name": "Mục tiêu",
+          "tone": "Đặt mục tiêu",
+          "heading": "Bạn sẽ xây dựng gì",
+          "sample": "Kết thúc bài học này, bạn sẽ có một plugin BepInEx hoạt động, thêm một fusion hoàn toàn mới vào trò chơi."
         },
         "prereq": {
-          "name": "Prerequisites",
-          "tone": "Gating",
-          "heading": "Before you start",
-          "sample": "You'll need .NET SDK 6.0, BepInEx 5.4 installed, and a copy of PvZ Fusion V3.5."
+          "name": "Điều kiện tiên quyết",
+          "tone": "Yêu cầu",
+          "heading": "Trước khi bắt đầu",
+          "sample": "Bạn cần .NET SDK 6.0, BepInEx 5.4 đã cài đặt và một bản PvZ Fusion V3.5."
         },
         "steps": {
-          "name": "Steps",
-          "tone": "Procedure",
-          "heading": "Follow along",
-          "sample": "1. Create the plugin class\n2. Hook `Awake()`\n3. Register your fusion\n4. Build & test."
+          "name": "Các bước",
+          "tone": "Quy trình",
+          "heading": "Làm theo từng bước",
+          "sample": "1. Tạo lớp plugin\n2. Hook `Awake()`\n3. Đăng ký fusion của bạn\n4. Build và kiểm thử."
         },
         "tip": {
-          "name": "Pro-tip",
-          "tone": "Shortcut",
-          "heading": "Sunny side up",
-          "sample": "Keep CustomizeLib's hot-reload on -- you'll see fusion changes without restarting the game. Huge time-saver."
+          "name": "Mẹo chuyên nghiệp",
+          "tone": "Đường tắt",
+          "heading": "Thuận nắng",
+          "sample": "Giữ hot-reload của CustomizeLib luôn bật — bạn sẽ thấy thay đổi fusion mà không cần khởi động lại trò chơi. Tiết kiệm thời gian đáng kể."
         },
         "idea": {
-          "name": "Idea",
-          "tone": "Insight",
-          "heading": "Why it works",
-          "sample": "Fusions are just data + sprites. Once you grasp that, every hybrid in the game is yours to remix."
+          "name": "Ý tưởng",
+          "tone": "Góc nhìn",
+          "heading": "Vì sao nó hoạt động",
+          "sample": "Fusion thực chất chỉ là dữ liệu + sprite. Khi đã nắm được điều đó, mọi giống lai trong trò chơi đều có thể được bạn phối lại."
         },
         "note": {
-          "name": "Note",
-          "tone": "Reference",
-          "heading": "Good to know",
-          "sample": "`CustomizeLib` reads your config at load time -- restart after editing the JSON manifest."
+          "name": "Ghi chú",
+          "tone": "Tham khảo",
+          "heading": "Nên biết",
+          "sample": "`CustomizeLib` đọc cấu hình khi tải — hãy khởi động lại sau khi chỉnh sửa manifest JSON."
         },
         "example": {
-          "name": "Example",
-          "tone": "Sample",
-          "heading": "In practice",
-          "sample": "Peashooter + Sunflower -> **SunPea**: fires peas that drop sun on impact. Two plants, one hybrid."
+          "name": "Ví dụ",
+          "tone": "Mẫu",
+          "heading": "Trong thực tế",
+          "sample": "Súng đậu + Hoa hướng dương -> **SunPea**: bắn hạt đậu rơi ra mặt trời khi trúng đích. Hai cây, một giống lai."
         },
         "warning": {
-          "name": "Warning",
-          "tone": "Caution",
-          "heading": "Careful now",
-          "sample": "Version mismatch is the #1 crash cause. Confirm BepInEx 5.4.x -- the 6.x preview breaks CustomizeLib."
+          "name": "Cảnh báo",
+          "tone": "Thận trọng",
+          "heading": "Cẩn thận nhé",
+          "sample": "Lệch phiên bản là nguyên nhân crash số 1. Hãy chắc chắn dùng BepInEx 5.4.x — bản preview 6.x làm hỏng CustomizeLib."
         },
         "danger": {
-          "name": "Danger / Trap",
-          "tone": "Critical",
-          "heading": "Don't let the zombies in",
-          "sample": "Never ship a plugin that writes outside its own folder. It will corrupt saves and the zombies WILL eat your brains."
+          "name": "Nguy hiểm / Bẫy",
+          "tone": "Nghiêm trọng",
+          "heading": "Đừng để zombie vào nhà",
+          "sample": "Đừng bao giờ phát hành plugin ghi ra ngoài thư mục của chính nó. Nó sẽ làm hỏng bản lưu và lũ zombie SẼ ăn não bạn."
         },
         "lore": {
-          "name": "Lore / Almanac",
-          "tone": "Flavor",
-          "heading": "From the Almanac",
-          "sample": "Fusion was introduced by LanPiaoPiao in 2024 -- 474 hand-drawn hybrids and counting in V3.5."
+          "name": "Cốt truyện / Bách khoa",
+          "tone": "Màu sắc",
+          "heading": "Từ cuốn Bách khoa",
+          "sample": "Fusion do LanPiaoPiao giới thiệu năm 2024 — 474 giống lai vẽ tay và vẫn đang tăng ở V3.5."
         },
         "recap": {
-          "name": "Recap / Bravo",
-          "tone": "Celebration",
-          "heading": "Fused! On to the next one",
-          "sample": "You built, registered and tested a fusion. That's the whole loop -- every mod from here is a variation on it."
+          "name": "Tóm tắt / Hoan hô",
+          "tone": "Ăn mừng",
+          "heading": "Đã hợp nhất! Tiếp tục nào",
+          "sample": "Bạn đã xây dựng, đăng ký và kiểm thử một fusion. Đó là toàn bộ vòng lặp — mọi mod từ đây chỉ là biến thể của nó."
         }
       }
     },
     "blockLibrary": {
-      "breadcrumb": "< Tutorial",
-      "kicker": "The differentiator",
-      "title": "Pre-built blocks & mascot callouts",
-      "subtitle": "One shared anatomy, eleven flavours. Authors drop these in to make lessons clear, friendly and unmistakably PvZ Fusion.",
-      "density": "Density",
-      "modeRich": "Rich",
-      "modeCompact": "Compact",
-      "useInEditor": "Use in editor ->",
-      "mediaNote": "Media blocks (code & video) are handled as their own block types alongside these callouts in the lesson editor."
+      "breadcrumb": "< Hướng dẫn",
+      "kicker": "Điểm khác biệt",
+      "title": "Khối dựng sẵn và chú thích có linh vật",
+      "subtitle": "Một cấu trúc chung, mười một phong cách. Tác giả chèn chúng để bài học rõ ràng, thân thiện và đậm chất PvZ Fusion.",
+      "density": "Mật độ",
+      "modeRich": "Đầy đủ",
+      "modeCompact": "Gọn",
+      "useInEditor": "Dùng trong trình soạn thảo ->",
+      "mediaNote": "Các khối media (mã và video) được xử lý như các loại khối riêng bên cạnh những chú thích này trong trình soạn bài học."
     },
     "progress": {
-      "doneOfTotal": "{{done}} of {{total}} completed",
-      "barLabel": "Course completion",
-      "stepperLabel": "Progression stages",
+      "doneOfTotal": "Hoàn thành {{done}} / {{total}}",
+      "barLabel": "Tiến độ khóa học",
+      "stepperLabel": "Các giai đoạn tiến bộ",
       "stage": {
-        "setup": "Setup",
-        "build": "Build",
-        "ship": "Ship"
+        "setup": "Cài đặt",
+        "build": "Xây dựng",
+        "ship": "Phát hành"
       },
-      "allComplete": "All lessons completed. Gold unlocked!",
-      "signInToTrack": "Sign in to track your progress",
-      "resumeKicker": "Resume",
-      "resumeCta": "Continue",
-      "skip": "Skip",
-      "tocTitle": "Curriculum",
-      "moduleComplete": "Module completed",
-      "stateDone": "Completed",
-      "stateCurrent": "Current lesson",
-      "stateLocked": "Locked",
-      "markComplete": "Mark complete",
-      "completed": "Completed",
-      "markedDone": "Lesson marked as completed."
+      "allComplete": "Đã hoàn thành tất cả bài học. Mở khóa Vàng!",
+      "signInToTrack": "Đăng nhập để theo dõi tiến độ",
+      "resumeKicker": "Tiếp tục",
+      "resumeCta": "Tiếp tục",
+      "skip": "Bỏ qua",
+      "tocTitle": "Chương trình học",
+      "moduleComplete": "Đã hoàn thành mô-đun",
+      "stateDone": "Đã hoàn thành",
+      "stateCurrent": "Bài học hiện tại",
+      "stateLocked": "Đã khóa",
+      "markComplete": "Đánh dấu hoàn thành",
+      "completed": "Đã hoàn thành",
+      "markedDone": "Đã đánh dấu bài học là hoàn thành."
     },
     "reading": {
-      "onThisPage": "On this page",
-      "updated": "Updated",
-      "supporter": "Supporter",
-      "discuss": "Discuss this lesson",
-      "difficultyLabel": "Difficulty: {{value}} of {{max}}",
-      "discussStart": "Start the discussion",
-      "discussJoin": "Discuss this lesson",
-      "discussSignIn": "Sign in to discuss",
-      "modderCount": "{{count}} modders discussing"
+      "onThisPage": "Trên trang này",
+      "updated": "Đã cập nhật",
+      "supporter": "Người ủng hộ",
+      "discuss": "Thảo luận về bài học này",
+      "difficultyLabel": "Độ khó: {{value}} trên {{max}}",
+      "discussStart": "Bắt đầu thảo luận",
+      "discussJoin": "Thảo luận về bài học này",
+      "discussSignIn": "Đăng nhập để thảo luận",
+      "modderCount": "{{count}} modder đang thảo luận"
     },
     "translations": {
       "translateAction": "Dịch",
@@ -1952,28 +2048,28 @@
       "translateAllCovered": "Tất cả ngôn ngữ đã được bao phủ.",
       "translateSuccess": "Đã tạo bản dịch.",
       "translateError": "Dịch thất bại.",
-      "switcherLabel": "Available languages",
-      "availableIn": "Available in",
-      "notYetTranslated": "Not yet translated — viewing in {{language}}.",
-      "availablePrompt": "Also available in {{language}}.",
-      "viewIn": "View in {{language}}",
-      "panelTitle": "Translations",
-      "linkAction": "Link a translation",
-      "linkHint": "Enter the slug of a published item in another language to link them as translations.",
-      "linkLabel": "Target slug",
-      "linkPlaceholder": "target-slug",
-      "linkSubmit": "Link",
-      "linkSuccess": "Translation linked.",
-      "linkError": "Could not link the translation.",
+      "switcherLabel": "Ngôn ngữ khả dụng",
+      "availableIn": "Có sẵn bằng",
+      "notYetTranslated": "Chưa được dịch — đang xem bằng {{language}}.",
+      "availablePrompt": "Cũng có sẵn bằng {{language}}.",
+      "viewIn": "Xem bằng {{language}}",
+      "panelTitle": "Bản dịch",
+      "linkAction": "Liên kết bản dịch",
+      "linkHint": "Nhập slug của một mục đã đăng bằng ngôn ngữ khác để liên kết chúng thành bản dịch.",
+      "linkLabel": "Slug đích",
+      "linkPlaceholder": "slug-dich",
+      "linkSubmit": "Liên kết",
+      "linkSuccess": "Đã liên kết bản dịch.",
+      "linkError": "Không thể liên kết bản dịch.",
       "currentTag": "ngôn ngữ hiện tại",
       "missingHint": "Vẫn còn thiếu bản dịch cho:",
       "allCovered": "Tất cả ngôn ngữ được hỗ trợ đều đã có bản dịch.",
-      "none": "No translations linked yet.",
-      "addTranslation": "Add a translation",
-      "chooseLanguage": "Choose a language…",
-      "create": "Create draft",
-      "createSuccess": "Translation draft created.",
-      "createError": "Could not create the translation.",
+      "none": "Chưa có bản dịch nào được liên kết.",
+      "addTranslation": "Thêm bản dịch",
+      "chooseLanguage": "Chọn ngôn ngữ…",
+      "create": "Tạo bản nháp",
+      "createSuccess": "Đã tạo bản nháp bản dịch.",
+      "createError": "Không thể tạo bản dịch.",
       "currentLanguageLabel": "Ngôn ngữ của mô-đun này",
       "groupBadge": "Nhóm bản dịch",
       "linkedVersions": "Các phiên bản đã liên kết",
@@ -1990,47 +2086,47 @@
       "errorNotFound": "Không tìm thấy mô-đun."
     },
     "versions": {
-      "openHistory": "History",
-      "dialogTitle": "Version history",
-      "versionLabel": "Version {{version}}",
-      "view": "View",
-      "restore": "Restore",
-      "restoreConfirm": "Restore version {{version}}? Current content will be replaced.",
-      "restored": "Restored to version {{version}}.",
-      "restoreError": "Could not restore this version.",
-      "loadError": "Could not load version history.",
-      "viewError": "Could not load this version.",
-      "backToList": "Back to history",
-      "empty": "No previous versions yet.",
-      "unknownEditor": "Unknown editor"
+      "openHistory": "Lịch sử",
+      "dialogTitle": "Lịch sử phiên bản",
+      "versionLabel": "Phiên bản {{version}}",
+      "view": "Xem",
+      "restore": "Khôi phục",
+      "restoreConfirm": "Khôi phục phiên bản {{version}}? Nội dung hiện tại sẽ bị thay thế.",
+      "restored": "Đã khôi phục về phiên bản {{version}}.",
+      "restoreError": "Không thể khôi phục phiên bản này.",
+      "loadError": "Không thể tải lịch sử phiên bản.",
+      "viewError": "Không thể tải phiên bản này.",
+      "backToList": "Quay lại lịch sử",
+      "empty": "Chưa có phiên bản trước nào.",
+      "unknownEditor": "Người chỉnh sửa không xác định"
     },
     "transfer": {
-      "export": "Export",
-      "includeTranslations": "Include translations",
-      "import": "Import a module",
-      "importTitle": "Import a module",
-      "backToCurriculum": "Back to curriculum",
-      "forbidden": "Modders only.",
-      "selectFile": "Choose a file",
-      "dropHint": "Drag and drop a .zip (or .json) archive here, or choose a file.",
-      "preview": "Preview",
-      "schemaVersion": "Schema version",
-      "mediaDetected": "Media detected",
-      "incompatible": "Incompatible schema: this import cannot be applied.",
-      "lessonCount": "{{count}} lesson(s)",
-      "mode": "Import mode",
-      "modeUpsert": "Update (by slug)",
-      "modeCreate": "Create (new modules)",
-      "confirmImport": "Import",
-      "reportTitle": "Import report",
-      "created": "Created",
-      "updated": "Updated",
-      "lessonsBlocks": "{{lessons}} lesson(s), {{blocks}} block(s)",
-      "mediaImported": "{{count}} media imported",
-      "warnings": "Warnings",
-      "importAnother": "Import another module",
-      "importSuccess": "Module imported successfully.",
-      "errorGeneric": "An error occurred during transfer."
+      "export": "Xuất",
+      "includeTranslations": "Bao gồm bản dịch",
+      "import": "Nhập mô-đun",
+      "importTitle": "Nhập mô-đun",
+      "backToCurriculum": "Quay lại chương trình học",
+      "forbidden": "Chỉ dành cho modder.",
+      "selectFile": "Chọn tệp",
+      "dropHint": "Kéo thả tệp nén .zip (hoặc .json) vào đây, hoặc chọn tệp.",
+      "preview": "Xem trước",
+      "schemaVersion": "Phiên bản schema",
+      "mediaDetected": "Media được phát hiện",
+      "incompatible": "Schema không tương thích: không thể áp dụng bản nhập này.",
+      "lessonCount": "{{count}} bài học",
+      "mode": "Chế độ nhập",
+      "modeUpsert": "Cập nhật (theo slug)",
+      "modeCreate": "Tạo mới (mô-đun mới)",
+      "confirmImport": "Nhập",
+      "reportTitle": "Báo cáo nhập",
+      "created": "Đã tạo",
+      "updated": "Đã cập nhật",
+      "lessonsBlocks": "{{lessons}} bài học, {{blocks}} khối",
+      "mediaImported": "Đã nhập {{count}} media",
+      "warnings": "Cảnh báo",
+      "importAnother": "Nhập mô-đun khác",
+      "importSuccess": "Đã nhập mô-đun thành công.",
+      "errorGeneric": "Đã xảy ra lỗi trong quá trình chuyển."
     },
     "module": {
       "kicker": "Mô-đun {{order}}",
@@ -2093,82 +2189,82 @@
     "discussions": "Thảo luận chung"
   },
   "moderation": {
-    "title": "Moderation dashboard",
-    "subtitle": "Your drafts, items awaiting review and recently updated content.",
-    "error": "Could not load the dashboard.",
+    "title": "Bảng kiểm duyệt",
+    "subtitle": "Bản nháp của bạn, mục chờ duyệt và nội dung mới cập nhật.",
+    "error": "Không thể tải bảng điều khiển.",
     "sections": {
-      "myDrafts": "My drafts",
-      "needsReview": "Needs review",
-      "recentlyUpdated": "Recently updated"
+      "myDrafts": "Bản nháp của tôi",
+      "needsReview": "Cần duyệt",
+      "recentlyUpdated": "Mới cập nhật"
     },
     "empty": {
-      "myDrafts": "You have no drafts.",
-      "needsReview": "Nothing awaiting review.",
-      "recentlyUpdated": "Nothing updated recently."
+      "myDrafts": "Bạn không có bản nháp nào.",
+      "needsReview": "Không có gì chờ duyệt.",
+      "recentlyUpdated": "Không có gì mới cập nhật."
     },
     "groups": {
-      "lessons": "Lessons",
-      "topics": "Topics"
+      "lessons": "Bài học",
+      "topics": "Chủ đề"
     },
     "status": {
-      "draft": "Draft",
-      "archived": "Archived"
+      "draft": "Bản nháp",
+      "archived": "Đã lưu trữ"
     },
     "actions": {
-      "edit": "Edit"
+      "edit": "Chỉnh sửa"
     },
-    "hide": "Hide",
-    "unhide": "Unhide",
-    "freeze": "Freeze account",
-    "unfreeze": "Unfreeze account",
-    "confirm": "Confirm",
-    "cancel": "Cancel",
-    "reasonLabel": "Reason",
-    "reasonPlaceholder": "Explain why this action is taken…",
-    "reasonRequired": "A reason is required.",
-    "hiddenByMod": "Content hidden by moderation",
-    "hiddenReason": "Reason: {{reason}}",
-    "hiddenBadge": "Hidden",
-    "hideTopicTitle": "Hide this topic",
-    "hideTopicMessage": "The topic will be hidden from regular users. Staff can still see it.",
-    "hideCommentTitle": "Hide this comment",
-    "hideCommentMessage": "The comment will be hidden from regular users. Staff can still see it.",
-    "topicHidden": "Topic hidden.",
-    "topicUnhidden": "Topic restored.",
-    "commentHidden": "Comment hidden.",
-    "commentUnhidden": "Comment restored.",
-    "freezeTitle": "Freeze this account",
-    "freezeMessage": "The user will no longer be able to post, vote or send messages until unfrozen.",
-    "frozenReasonLabel": "Freeze reason",
-    "frozenAtLabel": "Frozen at",
-    "frozenBanner": "Your account is frozen: {{reason}}",
-    "frozenBannerNoReason": "Your account is frozen. You cannot post until it is unfrozen.",
-    "frozenComposerNotice": "Your account is frozen. You cannot write here.",
-    "actionError": "The moderation action failed."
+    "hide": "Ẩn",
+    "unhide": "Hiện lại",
+    "freeze": "Đóng băng tài khoản",
+    "unfreeze": "Gỡ đóng băng tài khoản",
+    "confirm": "Xác nhận",
+    "cancel": "Hủy",
+    "reasonLabel": "Lý do",
+    "reasonPlaceholder": "Giải thích vì sao thực hiện hành động này…",
+    "reasonRequired": "Cần có lý do.",
+    "hiddenByMod": "Nội dung bị ẩn bởi kiểm duyệt",
+    "hiddenReason": "Lý do: {{reason}}",
+    "hiddenBadge": "Đã ẩn",
+    "hideTopicTitle": "Ẩn chủ đề này",
+    "hideTopicMessage": "Chủ đề sẽ bị ẩn với người dùng thường. Đội ngũ vẫn xem được.",
+    "hideCommentTitle": "Ẩn bình luận này",
+    "hideCommentMessage": "Bình luận sẽ bị ẩn với người dùng thường. Đội ngũ vẫn xem được.",
+    "topicHidden": "Đã ẩn chủ đề.",
+    "topicUnhidden": "Đã khôi phục chủ đề.",
+    "commentHidden": "Đã ẩn bình luận.",
+    "commentUnhidden": "Đã khôi phục bình luận.",
+    "freezeTitle": "Đóng băng tài khoản này",
+    "freezeMessage": "Người dùng sẽ không thể đăng bài, bình chọn hay gửi tin nhắn cho đến khi được gỡ đóng băng.",
+    "frozenReasonLabel": "Lý do đóng băng",
+    "frozenAtLabel": "Đóng băng lúc",
+    "frozenBanner": "Tài khoản của bạn đã bị đóng băng: {{reason}}",
+    "frozenBannerNoReason": "Tài khoản của bạn đã bị đóng băng. Bạn không thể đăng bài cho đến khi được gỡ.",
+    "frozenComposerNotice": "Tài khoản của bạn đã bị đóng băng. Bạn không thể viết ở đây.",
+    "actionError": "Hành động kiểm duyệt thất bại."
   },
   "notifications": {
-    "title": "Notifications",
-    "empty": "No notifications yet.",
-    "markAllRead": "Mark all as read",
-    "clearAll": "Clear all",
-    "clearAllConfirm": "Delete all your notifications? This action cannot be undone.",
-    "seeAll": "See all notifications",
-    "loadError": "Unable to load notifications.",
+    "title": "Thông báo",
+    "empty": "Chưa có thông báo nào.",
+    "markAllRead": "Đánh dấu tất cả là đã đọc",
+    "clearAll": "Xóa tất cả",
+    "clearAllConfirm": "Xóa tất cả thông báo của bạn? Hành động này không thể hoàn tác.",
+    "seeAll": "Xem tất cả thông báo",
+    "loadError": "Không thể tải thông báo.",
     "bell": {
-      "aria": "Notifications ({{count}} unread)"
+      "aria": "Thông báo ({{count}} chưa đọc)"
     },
     "types": {
-      "topic_comment": "{{actorName}} commented on your topic « {{topicTitle}} »",
-      "comment_reply": "{{actorName}} replied to your comment",
-      "topic_vote": "Your topic « {{topicTitle}} » received a new vote",
-      "friend_request": "{{actorName}} sent you a friend request",
-      "friend_accept": "{{actorName}} accepted your friend request",
-      "new_message": "{{actorName}} sent you a message",
-      "content_hidden": "Your content was hidden by moderation: {{reason}}",
-      "account_frozen": "Your account has been frozen: {{reason}}",
-      "account_unfrozen": "Your account has been unfrozen"
+      "topic_comment": "{{actorName}} đã bình luận về chủ đề « {{topicTitle}} » của bạn",
+      "comment_reply": "{{actorName}} đã trả lời bình luận của bạn",
+      "topic_vote": "Chủ đề « {{topicTitle}} » của bạn nhận được một lượt bình chọn mới",
+      "friend_request": "{{actorName}} đã gửi cho bạn lời mời kết bạn",
+      "friend_accept": "{{actorName}} đã chấp nhận lời mời kết bạn của bạn",
+      "new_message": "{{actorName}} đã gửi cho bạn một tin nhắn",
+      "content_hidden": "Nội dung của bạn đã bị kiểm duyệt ẩn: {{reason}}",
+      "account_frozen": "Tài khoản của bạn đã bị đóng băng: {{reason}}",
+      "account_unfrozen": "Tài khoản của bạn đã được gỡ đóng băng"
     },
-    "kicker": "🔔 Hoạt động",
+    "kicker": "Hoạt động",
     "lead": "Phản hồi, biểu cảm, nhắc tên và kiểm duyệt khắp bãi cỏ — tất cả ở một nơi.",
     "markRead": "Đánh dấu đã đọc",
     "delete": "Xóa",
@@ -2203,20 +2299,20 @@
   },
   "messaging": {
     "imagePreviewLabel": "[Hình ảnh]",
-    "title": "Messages",
-    "conversationsTitle": "Conversations",
-    "emptyConversations": "No conversations yet.",
-    "selectConversation": "Select a conversation to start chatting.",
-    "inputPlaceholder": "Write a message…",
-    "send": "Send",
-    "back": "Back to conversations",
-    "loadOlder": "Load older messages",
-    "read": "Read",
-    "sent": "Sent",
-    "messageBtn": "Message",
-    "bellAria": "Messages ({{count}} unread)",
-    "errorSend": "Unable to send your message.",
-    "errorOpen": "Unable to open the conversation.",
+    "title": "Tin nhắn",
+    "conversationsTitle": "Cuộc trò chuyện",
+    "emptyConversations": "Chưa có cuộc trò chuyện nào.",
+    "selectConversation": "Chọn một cuộc trò chuyện để bắt đầu.",
+    "inputPlaceholder": "Viết tin nhắn…",
+    "send": "Gửi",
+    "back": "Quay lại danh sách trò chuyện",
+    "loadOlder": "Tải tin nhắn cũ hơn",
+    "read": "Đã đọc",
+    "sent": "Đã gửi",
+    "messageBtn": "Nhắn tin",
+    "bellAria": "Tin nhắn ({{count}} chưa đọc)",
+    "errorSend": "Không thể gửi tin nhắn của bạn.",
+    "errorOpen": "Không thể mở cuộc trò chuyện.",
     "attachImage": "Đính kèm ảnh",
     "openImage": "Mở ảnh",
     "imageAlt": "Ảnh đã chia sẻ",
@@ -2400,6 +2496,15 @@
           "p1": "Các điều khoản này được điều chỉnh bởi pháp luật Pháp, được bổ sung bởi các quy định hiện hành của Liên minh Châu Âu (đặc biệt là GDPR). Mọi tranh chấp không thể giải quyết hòa giải thuộc thẩm quyền của các tòa án tại Nancy (Pháp)."
         }
       }
+    }
+  },
+  "toast": {
+    "linkHint": "Nhấp để mở",
+    "type": {
+      "success": "thành công",
+      "error": "lỗi",
+      "warning": "cảnh báo",
+      "info": "thông tin"
     }
   }
 }

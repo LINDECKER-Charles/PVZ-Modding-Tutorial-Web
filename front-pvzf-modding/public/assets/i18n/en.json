@@ -67,32 +67,84 @@
       "title": "Contact",
       "description": "Report a problem or send feedback to the team."
     },
-    "checkEmail": { "title": "Email verification" },
-    "verify": { "title": "Verification" },
-    "forgotPassword": { "title": "Forgotten password" },
-    "resetPassword": { "title": "New password" },
-    "profile": { "title": "Profile" },
-    "editPassword": { "title": "Change password" },
-    "editEmail": { "title": "Change email" },
-    "editName": { "title": "Change name" },
-    "editSlug": { "title": "Change handle" },
-    "visibility": { "title": "Profile visibility" },
-    "deleteAccount": { "title": "Delete account" },
-    "publicProfile": { "title": "Public profile" },
-    "friends": { "title": "Friends" },
-    "notifications": { "title": "Notifications" },
-    "messages": { "title": "Messages" },
-    "forumNew": { "title": "New topic" },
-    "forumEdit": { "title": "Edit topic" },
-    "tutorialImport": { "title": "Import a module" },
-    "moduleNew": { "title": "New module" },
-    "moduleEdit": { "title": "Edit module" },
-    "lessonNew": { "title": "New mini-course" },
-    "lessonEdit": { "title": "Edit mini-course" },
-    "donationSuccess": { "title": "Donation completed" },
-    "donationCancel": { "title": "Donation cancelled" },
-    "donationHistory": { "title": "My donations" },
-    "admin": { "title": "Administration" }
+    "checkEmail": {
+      "title": "Email verification"
+    },
+    "verify": {
+      "title": "Verification"
+    },
+    "forgotPassword": {
+      "title": "Forgotten password"
+    },
+    "resetPassword": {
+      "title": "New password"
+    },
+    "profile": {
+      "title": "Profile"
+    },
+    "editPassword": {
+      "title": "Change password"
+    },
+    "editEmail": {
+      "title": "Change email"
+    },
+    "editName": {
+      "title": "Change name"
+    },
+    "editSlug": {
+      "title": "Change handle"
+    },
+    "visibility": {
+      "title": "Profile visibility"
+    },
+    "deleteAccount": {
+      "title": "Delete account"
+    },
+    "publicProfile": {
+      "title": "Public profile"
+    },
+    "friends": {
+      "title": "Friends"
+    },
+    "notifications": {
+      "title": "Notifications"
+    },
+    "messages": {
+      "title": "Messages"
+    },
+    "forumNew": {
+      "title": "New topic"
+    },
+    "forumEdit": {
+      "title": "Edit topic"
+    },
+    "tutorialImport": {
+      "title": "Import a module"
+    },
+    "moduleNew": {
+      "title": "New module"
+    },
+    "moduleEdit": {
+      "title": "Edit module"
+    },
+    "lessonNew": {
+      "title": "New mini-course"
+    },
+    "lessonEdit": {
+      "title": "Edit mini-course"
+    },
+    "donationSuccess": {
+      "title": "Donation completed"
+    },
+    "donationCancel": {
+      "title": "Donation cancelled"
+    },
+    "donationHistory": {
+      "title": "My donations"
+    },
+    "admin": {
+      "title": "Administration"
+    }
   },
   "common": {
     "save": "Save",
@@ -112,7 +164,8 @@
       "SUPER_ADMIN": "Super admin"
     },
     "empty": "Nothing here yet",
-    "showingRange": "Showing {{from}}–{{to}} of {{total}}"
+    "showingRange": "Showing {{from}}–{{to}} of {{total}}",
+    "plainText": "Plain text"
   },
   "nav": {
     "home": "Home",
@@ -140,7 +193,8 @@
     "moderation": "Moderation",
     "searchPlaceholder": "Search…",
     "searchLabel": "Search the site",
-    "messages": "Messages"
+    "messages": "Messages",
+    "mainNavigation": "Main navigation"
   },
   "language": {
     "label": "Language",
@@ -256,7 +310,36 @@
       "typeChooseHint": "Choose the nature of the topic.",
       "contentLanguageHint": "The language the content is written in.",
       "publishNow": "Publish now",
-      "publishHint": "Uncheck to save as a draft."
+      "publishHint": "Uncheck to save as a draft.",
+      "backToForum": "Back to forum",
+      "loading": "Loading…",
+      "titleError": "The title must be between {{min}} and {{max}} characters.",
+      "bodyError": "Content is required (≤ {{max}} characters).",
+      "snippetsEmpty": "No code snippets. Add one if needed.",
+      "removeSnippet": "Remove",
+      "fileName": "File name",
+      "language": "Language",
+      "code": "Code",
+      "codePlaceholder": "// your code here",
+      "codeError": "Code is required.",
+      "typeAria": "Topic type",
+      "questionDesc": "Ask the community for help.",
+      "tutorialDesc": "Share a guide or technique.",
+      "categoryNone": "— None —",
+      "tags": "Tags",
+      "tagsCount": "{{count}}/{{max}} — comma separated.",
+      "removeTag": "Remove tag",
+      "tagPlaceholder": "add-a-tag",
+      "addTag": "Add",
+      "tagsLimit": "Limit of {{max}} tags reached.",
+      "submitting": "Sending…",
+      "publish": "Publish",
+      "createDraft": "Create draft",
+      "formInvalid": "The form contains errors.",
+      "notFound": "Topic not found.",
+      "genericError": "An error occurred.",
+      "created": "Topic created.",
+      "updated": "Topic updated."
     },
     "topicDetail": {
       "loading": "Loading topic…",
@@ -340,7 +423,7 @@
       "sortNewest": "Newest",
       "lockedBannerTitle": "This topic is locked",
       "lockedBannerDesc": "A moderator closed replies. You can still react and save it — existing replies stay visible below.",
-      "kindReminder": "Be kind — every modder started somewhere 🌱",
+      "kindReminder": "Be kind — every modder started somewhere",
       "report": "Report",
       "reportTitle": "Report this comment",
       "reportMessage": "Tell us why you are reporting this. Our moderation team will review it.",
@@ -365,7 +448,7 @@
       "down": "Downvote",
       "score": "Score: {{count}}"
     },
-    "kicker": "🪧 Community",
+    "kicker": "Community",
     "locked": "Locked",
     "hot": "Hot",
     "clearSearch": "Clear search",
@@ -649,7 +732,8 @@
       "backBtn": "Back",
       "deleteBtn": "Delete permanently",
       "errorDeletion": "An error occurred.",
-      "errorAccessDenied": "Access denied."
+      "errorAccessDenied": "Access denied.",
+      "emailPlaceholder": "your.email@example.com"
     },
     "publicProfile": {
       "notFoundTitle": "Profile not found",
@@ -764,7 +848,8 @@
       "logsDownload": "Logs export",
       "storage": "Storage",
       "reports": "Reports",
-      "contact": "Contact requests"
+      "contact": "Contact requests",
+      "staffTeam": "{{app}} staff"
     },
     "contact": {
       "title": "Contact requests",
@@ -837,7 +922,8 @@
       "infoTitle": "Information",
       "infoId": "Identifier",
       "infoLanguage": "Language",
-      "infoLastActivity": "Last activity"
+      "infoLastActivity": "Last activity",
+      "banned": "Banned"
     },
     "userDetail": {
       "eyebrow": "Administration",
@@ -920,7 +1006,11 @@
       "emptyTitle": "No logs found",
       "emptyHint": "Adjust your filters or wait for new activity.",
       "loadError": "Failed to load audit logs.",
-      "exportJsonl": "Download .jsonl"
+      "exportJsonl": "Download .jsonl",
+      "filterActionPlaceholder": "e.g. USER_SLUG_UPDATED",
+      "filterPathPlaceholder": "e.g. /api/user",
+      "filterStatusPlaceholder": "e.g. 200",
+      "filterIpPlaceholder": "e.g. 192.168"
     },
     "allUsers": {
       "title": "All Users",
@@ -958,7 +1048,8 @@
         "currentUiSource": "from the JWT \"lang\" claim",
         "navigatorMatchSource": "client matching algorithm",
         "simulatorTitle": "Simulate navigator.languages",
-        "simulatorSub": "Comma-separated, in priority order"
+        "simulatorSub": "Comma-separated, in priority order",
+        "match": "match"
       }
     },
     "moderation": {
@@ -1295,7 +1386,16 @@
         "moddeur": "Modders",
         "admin": "Administrators"
       },
-      "noData": "No data to display."
+      "noData": "No data to display.",
+      "emptyBarsH": "Horizontal bar chart, no data",
+      "emptyDonut": "Distribution, no data",
+      "emptyGroupBars": "Grouped bar chart, no data",
+      "emptyLine": "Chart, no data",
+      "trend": "Trend",
+      "trendEmpty": "Trend, no data",
+      "donutSummary": "Distribution: {{parts}}",
+      "lineSummary": "total {{total}}, peak {{peak}} ({{label}})",
+      "lineEvolution": "Trend over {{count}} points, {{summary}}"
     },
     "common": {
       "readOnly": "Read-only",
@@ -1377,7 +1477,7 @@
   },
   "home": {
     "hero": {
-      "eyebrow": "☀ Mod PvZ: Fusion",
+      "eyebrow": "Mod PvZ: Fusion",
       "titleLine1": "Grow your first mod",
       "titleLine2": "Plants vs. Zombies: Fusion — modding docs",
       "lead": "Sunny lawn defense meets golden fusion energy. Learn to build your own <strong>Plants vs. Zombies: Fusion</strong> mods with BepInEx, CustomizeLib and C# — one clear step at a time.",
@@ -1387,33 +1487,33 @@
     },
     "mantra": "Sunny lawn + golden fusion energy",
     "path": {
-      "eyebrow": "🌱 The growing path",
+      "eyebrow": "The growing path",
       "title": "From seed to fusion in three steps",
       "intro": "Each tutorial is a plant to grow. Start in silver, finish in gold — exactly like the game's Silver → Gold progression.",
       "step1": {
         "badge": "Start here",
         "title": "Set up your lawn",
         "desc": "Install BepInEx, drop in CustomizeLib and wire up your first project skeleton.",
-        "diff": "☀ Beginner",
+        "diff": "◆ Beginner",
         "dur": "~15 min"
       },
       "step2": {
         "badge": "Grow it",
         "title": "Plant your first plugin",
         "desc": "Write a C# <code>Plugin</code>, hook <code>Awake()</code> and watch the game load your code.",
-        "diff": "☀☀ Intermediate",
+        "diff": "◆◆ Intermediate",
         "dur": "~25 min"
       },
       "step3": {
         "badge": "Fused!",
         "title": "Forge a custom fusion",
         "desc": "Combine two plants into a brand-new hybrid with its own stats, sprites and behaviour.",
-        "diff": "☀☀☀ Advanced",
+        "diff": "◆◆◆ Advanced",
         "dur": "~45 min"
       }
     },
     "teaser": {
-      "eyebrow": "📜 Real code, from line one",
+      "eyebrow": "Real code, from line one",
       "title": "Your first plugin is ten lines away",
       "intro": "No fluff — every tutorial ships copy-paste-ready C#. Here's the entry point you'll write in the very first lesson.",
       "protipLabel": "Pro-tip from Cinder",
@@ -1634,7 +1734,7 @@
       "errorReorder": "Reorder failed.",
       "blockLibrary": "Block library",
       "allLanguages": "All languages",
-      "kicker": "🌱 Learning path",
+      "kicker": "Learning path",
       "fused": "Fused",
       "addMiniCourse": "Add a mini-course",
       "resumePosition": "Module {{module}} · Lesson {{lesson}}",
@@ -1772,12 +1872,12 @@
         "Media": "Media",
         "Lore": "Lore"
       },
-      "heroKicker": "✎ MODDER studio",
+      "heroKicker": "MODDER studio",
       "heroEditing": "Editing: {{title}}",
       "heroNew": "New mini-course",
       "statusBadgePublished": "Published",
       "statusBadgeDraft": "Draft",
-      "livePreview": "👁 Live preview",
+      "livePreview": "Live preview",
       "dropTail": "Drop a block here",
       "emptyCanvasTitle": "Empty canvas",
       "emptyCanvasMessage": "Pick a block from the palette to start building this mini-course."
@@ -2164,7 +2264,7 @@
       "account_frozen": "Your account has been frozen: {{reason}}",
       "account_unfrozen": "Your account has been unfrozen"
     },
-    "kicker": "🔔 Activity",
+    "kicker": "Activity",
     "lead": "Replies, reactions, mentions and moderation across the lawn — all in one place.",
     "markRead": "Mark as read",
     "delete": "Delete",
@@ -2396,6 +2496,15 @@
           "p1": "These terms are governed by French law, supplemented by the applicable European Union regulations (in particular the GDPR). Any dispute that cannot be settled amicably falls within the jurisdiction of the competent courts of Nancy (France)."
         }
       }
+    }
+  },
+  "toast": {
+    "linkHint": "Click to open",
+    "type": {
+      "success": "success",
+      "error": "error",
+      "warning": "warning",
+      "info": "info"
     }
   }
 }

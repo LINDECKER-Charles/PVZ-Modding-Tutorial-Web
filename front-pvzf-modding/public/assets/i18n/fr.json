@@ -65,38 +65,86 @@
     },
     "contact": {
       "title": "Contact",
-      "description": "Signalez un problème ou envoyez un retour à l'équipe."
-    },
-    "contact": {
-      "title": "Contact",
       "description": "Signalez un problème ou envoyez vos retours à l'équipe."
     },
-    "checkEmail": { "title": "Vérification de l'email" },
-    "verify": { "title": "Vérification" },
-    "forgotPassword": { "title": "Mot de passe oublié" },
-    "resetPassword": { "title": "Nouveau mot de passe" },
-    "profile": { "title": "Profil" },
-    "editPassword": { "title": "Changer le mot de passe" },
-    "editEmail": { "title": "Changer l'email" },
-    "editName": { "title": "Changer le nom" },
-    "editSlug": { "title": "Changer l'identifiant" },
-    "visibility": { "title": "Visibilité du profil" },
-    "deleteAccount": { "title": "Supprimer le compte" },
-    "publicProfile": { "title": "Profil public" },
-    "friends": { "title": "Amis" },
-    "notifications": { "title": "Notifications" },
-    "messages": { "title": "Messages" },
-    "forumNew": { "title": "Nouveau sujet" },
-    "forumEdit": { "title": "Modifier le sujet" },
-    "tutorialImport": { "title": "Importer un module" },
-    "moduleNew": { "title": "Nouveau module" },
-    "moduleEdit": { "title": "Modifier le module" },
-    "lessonNew": { "title": "Nouveau mini-cours" },
-    "lessonEdit": { "title": "Modifier le mini-cours" },
-    "donationSuccess": { "title": "Don effectué" },
-    "donationCancel": { "title": "Don annulé" },
-    "donationHistory": { "title": "Mes dons" },
-    "admin": { "title": "Administration" }
+    "checkEmail": {
+      "title": "Vérification de l'email"
+    },
+    "verify": {
+      "title": "Vérification"
+    },
+    "forgotPassword": {
+      "title": "Mot de passe oublié"
+    },
+    "resetPassword": {
+      "title": "Nouveau mot de passe"
+    },
+    "profile": {
+      "title": "Profil"
+    },
+    "editPassword": {
+      "title": "Changer le mot de passe"
+    },
+    "editEmail": {
+      "title": "Changer l'email"
+    },
+    "editName": {
+      "title": "Changer le nom"
+    },
+    "editSlug": {
+      "title": "Changer l'identifiant"
+    },
+    "visibility": {
+      "title": "Visibilité du profil"
+    },
+    "deleteAccount": {
+      "title": "Supprimer le compte"
+    },
+    "publicProfile": {
+      "title": "Profil public"
+    },
+    "friends": {
+      "title": "Amis"
+    },
+    "notifications": {
+      "title": "Notifications"
+    },
+    "messages": {
+      "title": "Messages"
+    },
+    "forumNew": {
+      "title": "Nouveau sujet"
+    },
+    "forumEdit": {
+      "title": "Modifier le sujet"
+    },
+    "tutorialImport": {
+      "title": "Importer un module"
+    },
+    "moduleNew": {
+      "title": "Nouveau module"
+    },
+    "moduleEdit": {
+      "title": "Modifier le module"
+    },
+    "lessonNew": {
+      "title": "Nouveau mini-cours"
+    },
+    "lessonEdit": {
+      "title": "Modifier le mini-cours"
+    },
+    "donationSuccess": {
+      "title": "Don effectué"
+    },
+    "donationCancel": {
+      "title": "Don annulé"
+    },
+    "donationHistory": {
+      "title": "Mes dons"
+    },
+    "admin": {
+      "title": "Administration"
+    }
   },
   "common": {
     "save": "Enregistrer",
@@ -116,7 +164,8 @@
       "SUPER_ADMIN": "Super admin"
     },
     "empty": "Rien pour l'instant",
-    "showingRange": "Affichage {{from}}–{{to}} sur {{total}}"
+    "showingRange": "Affichage {{from}}–{{to}} sur {{total}}",
+    "plainText": "Texte brut"
   },
   "nav": {
     "home": "Accueil",
@@ -144,7 +193,8 @@
     "moderation": "Modération",
     "searchPlaceholder": "Rechercher…",
     "searchLabel": "Rechercher sur le site",
-    "messages": "Messagerie"
+    "messages": "Messagerie",
+    "mainNavigation": "Navigation principale"
   },
   "language": {
     "label": "Langue",
@@ -260,7 +310,36 @@
       "typeChooseHint": "Choisissez la nature du sujet.",
       "contentLanguageHint": "La langue dans laquelle le contenu est rédigé.",
       "publishNow": "Publier maintenant",
-      "publishHint": "Décochez pour enregistrer en brouillon."
+      "publishHint": "Décochez pour enregistrer en brouillon.",
+      "backToForum": "Retour au forum",
+      "loading": "Chargement…",
+      "titleError": "Le titre doit faire entre {{min}} et {{max}} caractères.",
+      "bodyError": "Le contenu est requis (≤ {{max}} caractères).",
+      "snippetsEmpty": "Aucun extrait de code. Ajoutez-en si nécessaire.",
+      "removeSnippet": "Supprimer",
+      "fileName": "Nom de fichier",
+      "language": "Langage",
+      "code": "Code",
+      "codePlaceholder": "// votre code ici",
+      "codeError": "Le code est requis.",
+      "typeAria": "Type de sujet",
+      "questionDesc": "Demander de l'aide à la communauté.",
+      "tutorialDesc": "Partager un guide ou une technique.",
+      "categoryNone": "— Aucune —",
+      "tags": "Tags",
+      "tagsCount": "{{count}}/{{max}} — séparés par virgule.",
+      "removeTag": "Retirer le tag",
+      "tagPlaceholder": "ajouter-un-tag",
+      "addTag": "Ajouter",
+      "tagsLimit": "Limite de {{max}} tags atteinte.",
+      "submitting": "Envoi…",
+      "publish": "Publier",
+      "createDraft": "Créer le brouillon",
+      "formInvalid": "Le formulaire contient des erreurs.",
+      "notFound": "Sujet introuvable.",
+      "genericError": "Une erreur est survenue.",
+      "created": "Sujet créé.",
+      "updated": "Sujet mis à jour."
     },
     "topicDetail": {
       "loading": "Chargement du sujet…",
@@ -344,7 +423,7 @@
       "sortNewest": "Récentes",
       "lockedBannerTitle": "Ce sujet est verrouillé",
       "lockedBannerDesc": "Un modérateur a fermé les réponses. Vous pouvez encore réagir et l'enregistrer — les réponses existantes restent visibles ci-dessous.",
-      "kindReminder": "Soyez bienveillant — chaque moddeur a commencé quelque part 🌱",
+      "kindReminder": "Soyez bienveillant — chaque moddeur a commencé quelque part",
       "report": "Signaler",
       "reportTitle": "Signaler ce commentaire",
       "reportMessage": "Indiquez le motif de votre signalement. Notre équipe de modération l’examinera.",
@@ -369,7 +448,7 @@
       "down": "Voter contre",
       "score": "Score : {{count}}"
     },
-    "kicker": "🪧 Communauté",
+    "kicker": "Communauté",
     "locked": "Verrouillé",
     "hot": "Tendance",
     "clearSearch": "Effacer la recherche",
@@ -653,7 +732,8 @@
       "backBtn": "Retour",
       "deleteBtn": "Supprimer définitivement",
       "errorDeletion": "Une erreur est survenue.",
-      "errorAccessDenied": "Accès refusé."
+      "errorAccessDenied": "Accès refusé.",
+      "emailPlaceholder": "votre.email@exemple.com"
     },
     "publicProfile": {
       "notFoundTitle": "Profil introuvable",
@@ -768,7 +848,8 @@
       "logsDownload": "Export des logs",
       "storage": "Stockage",
       "reports": "Signalements",
-      "contact": "Demandes de contact"
+      "contact": "Demandes de contact",
+      "staffTeam": "Équipe {{app}}"
     },
     "contact": {
       "title": "Demandes de contact",
@@ -841,7 +922,8 @@
       "infoTitle": "Informations",
       "infoId": "Identifiant",
       "infoLanguage": "Langue",
-      "infoLastActivity": "Dernière activité"
+      "infoLastActivity": "Dernière activité",
+      "banned": "Bannis"
     },
     "userDetail": {
       "eyebrow": "Administration",
@@ -924,7 +1006,11 @@
       "emptyTitle": "Aucun journal trouvé",
       "emptyHint": "Ajustez vos filtres ou attendez une nouvelle activité.",
       "loadError": "Impossible de charger les journaux d'audit.",
-      "exportJsonl": "Télécharger .jsonl"
+      "exportJsonl": "Télécharger .jsonl",
+      "filterActionPlaceholder": "ex : USER_SLUG_UPDATED",
+      "filterPathPlaceholder": "ex : /api/user",
+      "filterStatusPlaceholder": "ex : 200",
+      "filterIpPlaceholder": "ex : 192.168"
     },
     "allUsers": {
       "title": "Tous les utilisateurs",
@@ -962,7 +1048,8 @@
         "currentUiSource": "depuis le claim JWT « lang »",
         "navigatorMatchSource": "algorithme de correspondance client",
         "simulatorTitle": "Simuler navigator.languages",
-        "simulatorSub": "Séparé par des virgules, par ordre de priorité"
+        "simulatorSub": "Séparé par des virgules, par ordre de priorité",
+        "match": "concordance"
       }
     },
     "moderation": {
@@ -1299,7 +1386,16 @@
         "moddeur": "Moddeurs",
         "admin": "Administrateurs"
       },
-      "noData": "Aucune donnée à afficher."
+      "noData": "Aucune donnée à afficher.",
+      "emptyBarsH": "Barres horizontales, aucune donnée",
+      "emptyDonut": "Répartition, aucune donnée",
+      "emptyGroupBars": "Barres groupées, aucune donnée",
+      "emptyLine": "Graphique, aucune donnée",
+      "trend": "Tendance",
+      "trendEmpty": "Tendance, aucune donnée",
+      "donutSummary": "Répartition : {{parts}}",
+      "lineSummary": "total {{total}}, pic {{peak}} ({{label}})",
+      "lineEvolution": "Évolution sur {{count}} points, {{summary}}"
     },
     "common": {
       "readOnly": "Lecture seule",
@@ -1381,7 +1477,7 @@
   },
   "home": {
     "hero": {
-      "eyebrow": "☀ Modder PvZ : Fusion",
+      "eyebrow": "Modder PvZ : Fusion",
       "titleLine1": "Crée ton premier mod",
       "titleLine2": "Plants vs. Zombies : Fusion — docs de modding",
       "lead": "La défense de pelouse ensoleillée rencontre l'énergie de fusion dorée. Apprends à créer tes propres mods <strong>Plants vs. Zombies : Fusion</strong> avec BepInEx, CustomizeLib et C# — étape par étape.",
@@ -1391,33 +1487,33 @@
     },
     "mantra": "Pelouse ensoleillée + énergie de fusion dorée",
     "path": {
-      "eyebrow": "🌱 Le parcours de croissance",
+      "eyebrow": "Le parcours de croissance",
       "title": "De la graine à la fusion en trois étapes",
       "intro": "Chaque tutoriel est une plante à cultiver. Commence en argent, termine en or — exactement comme la progression Argent → Or du jeu.",
       "step1": {
         "badge": "Commence ici",
         "title": "Prépare ta pelouse",
         "desc": "Installe BepInEx, ajoute CustomizeLib et configure ton premier squelette de projet.",
-        "diff": "☀ Débutant",
+        "diff": "◆ Débutant",
         "dur": "~15 min"
       },
       "step2": {
         "badge": "Fais-le pousser",
         "title": "Plante ton premier plugin",
         "desc": "Écris un <code>Plugin</code> en C#, accroche <code>Awake()</code> et regarde le jeu charger ton code.",
-        "diff": "☀☀ Intermédiaire",
+        "diff": "◆◆ Intermédiaire",
         "dur": "~25 min"
       },
       "step3": {
         "badge": "Fusionné !",
         "title": "Forge une fusion personnalisée",
         "desc": "Combine deux plantes pour créer un hybride inédit avec ses propres statistiques, sprites et comportements.",
-        "diff": "☀☀☀ Avancé",
+        "diff": "◆◆◆ Avancé",
         "dur": "~45 min"
       }
     },
     "teaser": {
-      "eyebrow": "📜 Du vrai code, dès la première ligne",
+      "eyebrow": "Du vrai code, dès la première ligne",
       "title": "Ton premier plugin est à dix lignes",
       "intro": "Sans fioriture — chaque tutoriel livre du C# prêt à copier-coller. Voici le point d'entrée que tu écriras dès la première leçon.",
       "protipLabel": "Conseil de Cinder",
@@ -1638,7 +1734,7 @@
       "errorReorder": "Réordonnancement impossible.",
       "blockLibrary": "Bibliotheque de blocs",
       "allLanguages": "Toutes les langues",
-      "kicker": "🌱 Parcours d'apprentissage",
+      "kicker": "Parcours d'apprentissage",
       "fused": "Fusionné",
       "addMiniCourse": "Ajouter un mini-cours",
       "resumePosition": "Module {{module}} · Leçon {{lesson}}",
@@ -1776,12 +1872,12 @@
         "Media": "Média",
         "Lore": "Lore"
       },
-      "heroKicker": "✎ Studio MODDER",
+      "heroKicker": "Studio MODDER",
       "heroEditing": "Édition : {{title}}",
       "heroNew": "Nouveau mini-cours",
       "statusBadgePublished": "Publié",
       "statusBadgeDraft": "Brouillon",
-      "livePreview": "👁 Aperçu réel",
+      "livePreview": "Aperçu réel",
       "dropTail": "Déposez un bloc ici",
       "emptyCanvasTitle": "Canevas vide",
       "emptyCanvasMessage": "Choisissez un bloc dans la palette pour commencer ce mini-cours."
@@ -2168,7 +2264,7 @@
       "account_frozen": "Votre compte a été gelé : {{reason}}",
       "account_unfrozen": "Votre compte a été dégelé"
     },
-    "kicker": "🔔 Activité",
+    "kicker": "Activité",
     "lead": "Réponses, réactions, mentions et modération sur la pelouse — tout au même endroit.",
     "markRead": "Marquer comme lu",
     "delete": "Supprimer",
@@ -2400,6 +2496,15 @@
           "p1": "Les présentes conditions sont régies par le droit français, complété par la réglementation de l'Union européenne applicable (notamment le RGPD). Tout litige n'ayant pu être résolu à l'amiable relève de la compétence des tribunaux de Nancy (France)."
         }
       }
+    }
+  },
+  "toast": {
+    "linkHint": "Cliquer pour ouvrir",
+    "type": {
+      "success": "succès",
+      "error": "erreur",
+      "warning": "alerte",
+      "info": "info"
     }
   }
 }

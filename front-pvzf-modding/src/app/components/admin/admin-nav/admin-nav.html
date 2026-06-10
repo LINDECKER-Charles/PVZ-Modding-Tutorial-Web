@@ -7,7 +7,7 @@
   [attr.aria-expanded]="isOpen()"
 >
   <span aria-hidden="true">☰</span>
-  <small>Admin</small>
+  <small>{{ 'nav.admin' | translate }}</small>
 </button>
 
 @if (isOpen()) {
@@ -172,6 +172,6 @@
 
   <div class="sidebar-footer">
     <p class="sidebar-footer-label">{{ 'admin.nav.activeSession' | translate }}</p>
-    <p class="sidebar-footer-value">{{ appName }} staff</p>
+    <p class="sidebar-footer-value">{{ 'admin.nav.staffTeam' | translate:{ app: appName } }}</p>
   </div>
 </aside>

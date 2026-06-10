@@ -2,24 +2,22 @@
 
   <header class="editor-hero">
     <div class="hero-copy">
-      <p class="eyebrow">Forum</p>
+      <p class="eyebrow">{{ 'nav.forum' | translate }}</p>
       <h1 class="hero-title">
-        {{ isEdit() ? 'Modifier le sujet' : 'Nouveau sujet' }}
+        {{ (isEdit() ? 'forum.editor.editTitle' : 'forum.editor.newTitle') | translate }}
       </h1>
       <p class="hero-lead">
-        {{ isEdit()
-          ? 'Mettez à jour le contenu, les tags et les extraits de code.'
-          : 'Posez une question ou publiez un tutoriel pour la communauté.' }}
+        {{ (isEdit() ? 'forum.editor.editLead' : 'forum.editor.newLead') | translate }}
       </p>
       @if (loading()) {
         <p class="hero-loading" aria-live="polite">
           <span class="spinner" aria-hidden="true"></span>
-          Chargement...
+          {{ 'forum.editor.loading' | translate }}
         </p>
       }
     </div>
 
-    <a class="ghost-btn" [routerLink]="'/forum' | locLink">Retour au forum</a>
+    <a class="ghost-btn" [routerLink]="'/forum' | locLink">{{ 'forum.editor.backToForum' | translate }}</a>
   </header>
 
   <form class="editor-form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
@@ -33,7 +31,7 @@
         <section class="panel">
           <label class="field">
             <span class="field-label">
-              Titre
+              {{ 'forum.editor.titleField' | translate }}
               <span class="req" aria-hidden="true">*</span>
             </span>
             <input
@@ -41,13 +39,13 @@
               class="text-input"
               formControlName="title"
               [maxlength]="TITLE_MAX"
-              placeholder="Un titre clair et descriptif"
+              [placeholder]="'forum.editor.titlePlaceholder' | translate"
               autocomplete="off"
             />
             <div class="field-foot">
               @if (titleCtrl.touched && titleCtrl.invalid) {
                 <span class="field-error">
-                  Le titre doit faire entre {{ TITLE_MIN }} et {{ TITLE_MAX }} caractères.
+                  {{ 'forum.editor.titleError' | translate:{ min: TITLE_MIN, max: TITLE_MAX } }}
                 </span>
               } @else {
                 <span></span>
@@ -61,8 +59,8 @@
         <section class="panel">
           <div class="panel-header">
             <div class="panel-title">
-              <h2>Contenu</h2>
-              <p class="panel-sub">Markdown supporté. Barre d'outils et aperçu intégrés.</p>
+              <h2>{{ 'forum.editor.content' | translate }}</h2>
+              <p class="panel-sub">{{ 'forum.editor.contentHint' | translate }}</p>
             </div>
             <button
               type="button"
@@ -83,17 +81,17 @@
 
           <div class="field">
             <span class="field-label">
-              Corps
+              {{ 'forum.editor.body' | translate }}
               <span class="req" aria-hidden="true">*</span>
             </span>
             <app-markdown-editor
               [control]="bodyCtrl"
               [maxLength]="BODY_MAX"
               [rows]="16"
-              placeholder="Décrivez votre sujet en Markdown..."
+              [placeholder]="'forum.editor.bodyPlaceholder' | translate"
             ></app-markdown-editor>
             @if (bodyCtrl.touched && bodyCtrl.invalid) {
-              <span class="field-error">Le contenu est requis (≤ {{ BODY_MAX }} caractères).</span>
+              <span class="field-error">{{ 'forum.editor.bodyError' | translate:{ max: BODY_MAX } }}</span>
             }
           </div>
         </section>
@@ -102,8 +100,8 @@
         <section class="panel">
           <div class="panel-header">
             <div class="panel-title">
-              <h2>Extraits de code</h2>
-              <p class="panel-sub">{{ snippets.length }}/{{ MAX_SNIPPETS }} extraits.</p>
+              <h2>{{ 'forum.editor.snippets' | translate }}</h2>
+              <p class="panel-sub">{{ 'forum.editor.snippetsCount' | translate:{ count: snippets.length, max: MAX_SNIPPETS } }}</p>
             </div>
             <button
               type="button"
@@ -111,12 +109,12 @@
               (click)="addSnippet()"
               [disabled]="snippetsFull"
             >
-              + Ajouter
+              {{ 'forum.editor.addSnippet' | translate }}
             </button>
           </div>
 
           @if (snippets.length === 0) {
-            <p class="empty">Aucun extrait de code. Ajoutez-en si nécessaire.</p>
+            <p class="empty">{{ 'forum.editor.snippetsEmpty' | translate }}</p>
           } @else {
             <div class="snippet-list" formArrayName="snippets">
               @for (snippet of snippets.controls; track $index; let i = $index) {
@@ -128,24 +126,24 @@
                       class="danger-btn compact-btn"
                       (click)="removeSnippet(i)"
                     >
-                      Supprimer
+                      {{ 'forum.editor.removeSnippet' | translate }}
                     </button>
                   </header>
 
                   <div class="snippet-meta">
                     <label class="field">
-                      <span class="field-label">Titre</span>
+                      <span class="field-label">{{ 'forum.editor.titleField' | translate }}</span>
                       <input type="text" class="text-input" formControlName="title" placeholder="Optionnel" />
                     </label>
                     <label class="field">
-                      <span class="field-label">Nom de fichier</span>
+                      <span class="field-label">{{ 'forum.editor.fileName' | translate }}</span>
                       <input type="text" class="text-input" formControlName="fileName" placeholder="Optionnel" />
                     </label>
                     <label class="field">
-                      <span class="field-label">Langage</span>
+                      <span class="field-label">{{ 'forum.editor.language' | translate }}</span>
                       <select class="text-input" formControlName="language">
                         @for (lang of languages; track lang.value) {
-                          <option [value]="lang.value">{{ lang.label }}</option>
+                          <option [value]="lang.value">{{ lang.value === 'plaintext' ? ('common.plainText' | translate) : lang.label }}</option>
                         }
                       </select>
                     </label>
@@ -153,7 +151,7 @@
 
                   <label class="field">
                     <span class="field-label">
-                      Code
+                      {{ 'forum.editor.code' | translate }}
                       <span class="req" aria-hidden="true">*</span>
                     </span>
                     <textarea
@@ -161,10 +159,10 @@
                       formControlName="code"
                       rows="6"
                       spellcheck="false"
-                      placeholder="// votre code ici"
+                      [placeholder]="'forum.editor.codePlaceholder' | translate"
                     ></textarea>
                     @if (snippet.get('code')?.touched && snippet.get('code')?.invalid) {
-                      <span class="field-error">Le code est requis.</span>
+                      <span class="field-error">{{ 'forum.editor.codeError' | translate }}</span>
                     }
                   </label>
                 </article>
@@ -181,9 +179,9 @@
         <!-- Type -->
         <section class="panel">
           <div class="panel-title">
-            <h2>Type</h2>
+            <h2>{{ 'forum.editor.type' | translate }}</h2>
             <p class="panel-sub">
-              {{ isEdit() ? 'Non modifiable après création.' : 'Choisissez la nature du sujet.' }}
+              {{ (isEdit() ? 'forum.editor.typeLockedHint' : 'forum.editor.typeChooseHint') | translate }}
             </p>
           </div>
 
@@ -194,7 +192,7 @@
               </span>
             </div>
           } @else {
-            <div class="type-options" role="radiogroup" aria-label="Type de sujet">
+            <div class="type-options" role="radiogroup" [attr.aria-label]="'forum.editor.typeAria' | translate">
               <button
                 type="button"
                 class="type-option"
@@ -203,8 +201,8 @@
                 [class.active]="type() === 'question'"
                 (click)="selectType('question')"
               >
-                <span class="type-name">Question</span>
-                <span class="type-desc">Demander de l'aide à la communauté.</span>
+                <span class="type-name">{{ 'forum.types.question' | translate }}</span>
+                <span class="type-desc">{{ 'forum.editor.questionDesc' | translate }}</span>
               </button>
 
               @if (isModdeur()) {
@@ -216,8 +214,8 @@
                   [class.active]="type() === 'tutorial'"
                   (click)="selectType('tutorial')"
                 >
-                  <span class="type-name">Tutoriel</span>
-                  <span class="type-desc">Partager un guide ou une technique.</span>
+                  <span class="type-name">{{ 'forum.types.tutorial' | translate }}</span>
+                  <span class="type-desc">{{ 'forum.editor.tutorialDesc' | translate }}</span>
                 </button>
               }
             </div>
@@ -227,9 +225,9 @@
         <!-- Catégorie -->
         <section class="panel">
           <label class="field">
-            <span class="field-label">Catégorie</span>
+            <span class="field-label">{{ 'forum.category' | translate }}</span>
             <select class="text-input" formControlName="categoryId">
-              <option [ngValue]="null">— Aucune —</option>
+              <option [ngValue]="null">{{ 'forum.editor.categoryNone' | translate }}</option>
               @for (category of categories(); track category.id) {
                 <option [ngValue]="category.id">{{ category.name }}</option>
               }
@@ -307,8 +305,8 @@
         <!-- Tags -->
         <section class="panel">
           <div class="panel-title">
-            <h2>Tags</h2>
-            <p class="panel-sub">{{ tags().length }}/{{ MAX_TAGS }} — séparés par virgule.</p>
+            <h2>{{ 'forum.editor.tags' | translate }}</h2>
+            <p class="panel-sub">{{ 'forum.editor.tagsCount' | translate:{ count: tags().length, max: MAX_TAGS } }}</p>
           </div>
 
           @if (tags().length > 0) {
@@ -316,7 +314,7 @@
               @for (tag of tags(); track tag) {
                 <span class="chip">
                   #{{ tag }}
-                  <button type="button" class="chip-remove" (click)="removeTag(tag)" aria-label="Retirer le tag">×</button>
+                  <button type="button" class="chip-remove" (click)="removeTag(tag)" [attr.aria-label]="'forum.editor.removeTag' | translate">×</button>
                 </span>
               }
             </div>
@@ -330,7 +328,7 @@
               [ngModelOptions]="{ standalone: true }"
               (keydown)="onTagKeydown($event)"
               [disabled]="tagsFull"
-              placeholder="ajouter-un-tag"
+              [placeholder]="'forum.editor.tagPlaceholder' | translate"
               autocomplete="off"
               spellcheck="false"
             />
@@ -340,11 +338,11 @@
               (click)="addTagFromInput()"
               [disabled]="tagsFull"
             >
-              Ajouter
+              {{ 'forum.editor.addTag' | translate }}
             </button>
           </div>
           @if (tagsFull) {
-            <span class="field-hint">Limite de {{ MAX_TAGS }} tags atteinte.</span>
+            <span class="field-hint">{{ 'forum.editor.tagsLimit' | translate:{ max: MAX_TAGS } }}</span>
           }
         </section>
 
@@ -370,13 +368,13 @@
           >
             @if (submitting()) {
               <span class="spinner" aria-hidden="true"></span>
-              Envoi...
+              {{ 'forum.editor.submitting' | translate }}
             } @else {
-              {{ isEdit() ? 'Enregistrer' : (form.value.publish ? 'Publier' : 'Créer le brouillon') }}
+              {{ (isEdit() ? 'common.save' : (form.value.publish ? 'forum.editor.publish' : 'forum.editor.createDraft')) | translate }}
             }
           </button>
           <button type="button" class="ghost-btn" (click)="cancel()" [disabled]="submitting()">
-            Annuler
+            {{ 'common.cancel' | translate }}
           </button>
         </section>
 

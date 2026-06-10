@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { TranslateModule } from '@ngx-translate/core';
 import { Router } from '@angular/router';
 import { ToastService } from './toast.service';
 import { ToastItem } from '../../models/interface/toast.model';
@@ -8,6 +9,7 @@ import { localizeCommands } from '../../pipes/loc-link.pipe';
 @Component({
   selector: 'app-toast-container',
   standalone: true,
+  imports: [TranslateModule],
   templateUrl: './toast-container.component.html',
   styleUrl: './toast-container.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush

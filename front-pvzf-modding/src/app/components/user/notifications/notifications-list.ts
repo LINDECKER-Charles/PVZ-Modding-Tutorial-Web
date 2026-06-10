@@ -311,6 +311,6 @@ export class NotificationsListComponent implements OnInit {
 
   private errorMessage(error: unknown): string {
     const err = error as { error?: { message?: string } };
-    return err?.error?.message ?? 'Unable to load notifications.';
+    return err?.error?.message ?? this.translate.instant('notifications.loadError');
   }
 }

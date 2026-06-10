@@ -1,4 +1,5 @@
-import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
+import { TranslateService } from '@ngx-translate/core';
 
 import { ChartTone, DonutSlice } from '../chart.types';
 import { donutSegments, percentOf, round, sumValues } from '../chart-math';
@@ -80,16 +81,18 @@ export class Donut {
       });
   });
 
+  private readonly translate = inject(TranslateService);
+
   /** Résumé a11y : « label X% » pour chaque part. */
   protected readonly ariaLabel = computed(() => {
     const explicit = this.label().trim();
     if (!this.hasData()) {
-      return explicit || 'Répartition, aucune donnée';
+      return explicit || this.translate.instant('admin.charts.emptyDonut');
     }
     const parts = this.renderSlices()
       .map((s) => `${s.label} ${s.percent}%`)
       .join(', ');
-    return explicit ? `${explicit} : ${parts}` : `Répartition : ${parts}`;
+    return explicit ? `${explicit} : ${parts}` : this.translate.instant('admin.charts.donutSummary', { parts });
   });
 
   protected toneClass(tone: ChartTone): string {

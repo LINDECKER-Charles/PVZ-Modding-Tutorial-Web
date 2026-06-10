@@ -65,38 +65,86 @@
     },
     "contact": {
       "title": "联系我们",
-      "description": "向团队报告问题或提交反馈。"
-    },
-    "contact": {
-      "title": "联系我们",
       "description": "报告问题或向团队发送反馈。"
     },
-    "checkEmail": { "title": "邮箱验证" },
-    "verify": { "title": "验证" },
-    "forgotPassword": { "title": "忘记密码" },
-    "resetPassword": { "title": "新密码" },
-    "profile": { "title": "个人资料" },
-    "editPassword": { "title": "修改密码" },
-    "editEmail": { "title": "修改邮箱" },
-    "editName": { "title": "修改名称" },
-    "editSlug": { "title": "修改用户名" },
-    "visibility": { "title": "资料可见性" },
-    "deleteAccount": { "title": "删除账号" },
-    "publicProfile": { "title": "公开资料" },
-    "friends": { "title": "好友" },
-    "notifications": { "title": "通知" },
-    "messages": { "title": "消息" },
-    "forumNew": { "title": "新主题" },
-    "forumEdit": { "title": "编辑主题" },
-    "tutorialImport": { "title": "导入模块" },
-    "moduleNew": { "title": "新模块" },
-    "moduleEdit": { "title": "编辑模块" },
-    "lessonNew": { "title": "新迷你课程" },
-    "lessonEdit": { "title": "编辑迷你课程" },
-    "donationSuccess": { "title": "捐赠成功" },
-    "donationCancel": { "title": "捐赠已取消" },
-    "donationHistory": { "title": "我的捐赠" },
-    "admin": { "title": "管理" }
+    "checkEmail": {
+      "title": "邮箱验证"
+    },
+    "verify": {
+      "title": "验证"
+    },
+    "forgotPassword": {
+      "title": "忘记密码"
+    },
+    "resetPassword": {
+      "title": "新密码"
+    },
+    "profile": {
+      "title": "个人资料"
+    },
+    "editPassword": {
+      "title": "修改密码"
+    },
+    "editEmail": {
+      "title": "修改邮箱"
+    },
+    "editName": {
+      "title": "修改名称"
+    },
+    "editSlug": {
+      "title": "修改用户名"
+    },
+    "visibility": {
+      "title": "资料可见性"
+    },
+    "deleteAccount": {
+      "title": "删除账号"
+    },
+    "publicProfile": {
+      "title": "公开资料"
+    },
+    "friends": {
+      "title": "好友"
+    },
+    "notifications": {
+      "title": "通知"
+    },
+    "messages": {
+      "title": "消息"
+    },
+    "forumNew": {
+      "title": "新主题"
+    },
+    "forumEdit": {
+      "title": "编辑主题"
+    },
+    "tutorialImport": {
+      "title": "导入模块"
+    },
+    "moduleNew": {
+      "title": "新模块"
+    },
+    "moduleEdit": {
+      "title": "编辑模块"
+    },
+    "lessonNew": {
+      "title": "新迷你课程"
+    },
+    "lessonEdit": {
+      "title": "编辑迷你课程"
+    },
+    "donationSuccess": {
+      "title": "捐赠成功"
+    },
+    "donationCancel": {
+      "title": "捐赠已取消"
+    },
+    "donationHistory": {
+      "title": "我的捐赠"
+    },
+    "admin": {
+      "title": "管理"
+    }
   },
   "common": {
     "save": "保存",
@@ -109,14 +157,15 @@
     "required": "必填",
     "optional": "可选",
     "role": {
-      "USER": "User",
-      "MODDEUR": "Modder",
+      "USER": "用户",
+      "MODDEUR": "模组作者",
       "MODERATEUR": "版主",
-      "ADMIN": "Admin",
-      "SUPER_ADMIN": "Super admin"
+      "ADMIN": "管理员",
+      "SUPER_ADMIN": "超级管理员"
     },
     "empty": "这里还什么都没有",
-    "showingRange": "显示第 {{from}}–{{to}} 项，共 {{total}} 项"
+    "showingRange": "显示第 {{from}}–{{to}} 项，共 {{total}} 项",
+    "plainText": "纯文本"
   },
   "nav": {
     "home": "首页",
@@ -138,48 +187,49 @@
     "closeMenu": "关闭导航",
     "mobileMenu": "移动菜单",
     "tutorial": "教程",
-    "search": "Search",
+    "search": "搜索",
     "themeLight": "切换到浅色主题",
     "themeDark": "切换到深色主题",
-    "moderation": "Moderation",
+    "moderation": "审核",
     "searchPlaceholder": "搜索…",
     "searchLabel": "站内搜索",
-    "messages": "Messages"
+    "messages": "私信",
+    "mainNavigation": "主导航"
   },
   "language": {
     "label": "语言",
     "select": "选择语言"
   },
   "search": {
-    "eyebrow": "Discovery",
-    "title": "Search everything",
-    "subtitle": "Find lessons, forum topics and popular tags in one place.",
-    "inputLabel": "Search lessons and topics",
-    "placeholder": "Search lessons, topics, tags…",
-    "clear": "Clear search",
-    "scopeLabel": "Filter results by scope",
+    "eyebrow": "发现",
+    "title": "全站搜索",
+    "subtitle": "在一个地方找到课程、论坛主题和热门标签。",
+    "inputLabel": "搜索课程和主题",
+    "placeholder": "搜索课程、主题、标签…",
+    "clear": "清除搜索",
+    "scopeLabel": "按范围筛选结果",
     "scope": {
       "all": "All",
-      "tutorial": "Tutorial",
-      "forum": "Forum"
+      "tutorial": "教程",
+      "forum": "论坛"
     },
-    "hotTitle": "Hot right now",
-    "popularTags": "Popular tags",
-    "lessonsTitle": "Lessons",
-    "topicsTitle": "Topics",
-    "readingMinutes": "{{count}} min read",
+    "hotTitle": "当前热门",
+    "popularTags": "热门标签",
+    "lessonsTitle": "课程",
+    "topicsTitle": "主题",
+    "readingMinutes": "阅读约 {{count}} 分钟",
     "discoverEmpty": {
-      "title": "Nothing to show yet",
-      "hint": "Be the first to plant a lesson or a topic."
+      "title": "暂时没有可显示的内容",
+      "hint": "成为第一个种下课程或主题的人。"
     },
     "empty": {
-      "title": "No results for \"{{query}}\"",
-      "hint": "Try another wording, or ask the community directly.",
-      "ask": "Ask the community"
+      "title": "没有与“{{query}}”相关的结果",
+      "hint": "换个说法试试，或直接向社区提问。",
+      "ask": "向社区提问"
     },
     "error": {
-      "title": "Search failed",
-      "hint": "Unable to run the search right now."
+      "title": "搜索失败",
+      "hint": "目前无法执行搜索。"
     }
   },
   "forum": {
@@ -292,7 +342,7 @@
       "sortNewest": "最新",
       "lockedBannerTitle": "此主题已锁定",
       "lockedBannerDesc": "版主已关闭回复。你仍然可以回应并收藏它——现有回复依然显示在下方。",
-      "kindReminder": "请友善对待他人——每位 modder 都是从零开始的 🌱",
+      "kindReminder": "请友善对待他人——每位 modder 都是从零开始的",
       "report": "举报",
       "reportTitle": "举报此评论",
       "reportMessage": "请说明举报原因，我们的审核团队将进行审查。",
@@ -360,7 +410,36 @@
       "typeChooseHint": "选择主题的类型。",
       "contentLanguageHint": "内容所使用的语言。",
       "publishNow": "立即发布",
-      "publishHint": "取消勾选可保存为草稿。"
+      "publishHint": "取消勾选可保存为草稿。",
+      "backToForum": "返回论坛",
+      "loading": "加载中…",
+      "titleError": "标题长度须为 {{min}} 到 {{max}} 个字符。",
+      "bodyError": "内容为必填项（不超过 {{max}} 个字符）。",
+      "snippetsEmpty": "暂无代码片段。如有需要可以添加。",
+      "removeSnippet": "删除",
+      "fileName": "文件名",
+      "language": "语言",
+      "code": "代码",
+      "codePlaceholder": "// 在此输入你的代码",
+      "codeError": "代码为必填项。",
+      "typeAria": "主题类型",
+      "questionDesc": "向社区寻求帮助。",
+      "tutorialDesc": "分享指南或技巧。",
+      "categoryNone": "— 无 —",
+      "tags": "标签",
+      "tagsCount": "{{count}}/{{max}} — 以逗号分隔。",
+      "removeTag": "移除标签",
+      "tagPlaceholder": "添加标签",
+      "addTag": "添加",
+      "tagsLimit": "已达到 {{max}} 个标签的上限。",
+      "submitting": "发送中…",
+      "publish": "发布",
+      "createDraft": "创建草稿",
+      "formInvalid": "表单包含错误。",
+      "notFound": "未找到该主题。",
+      "genericError": "发生错误。",
+      "created": "主题已创建。",
+      "updated": "主题已更新。"
     },
     "draftsCount": "{count} 篇草稿",
     "vote": {
@@ -369,7 +448,7 @@
       "down": "反对",
       "score": "得分：{{count}}"
     },
-    "kicker": "🪧 社区",
+    "kicker": "社区",
     "locked": "已锁定",
     "hot": "热门",
     "clearSearch": "清除搜索",
@@ -506,7 +585,7 @@
       "role": {
         "SUPER_ADMIN": "超级管理员",
         "ADMIN": "管理员",
-        "MODDEUR": "模组制作者",
+        "MODDEUR": "模组作者",
         "MODERATEUR": "版主",
         "BANNED": "已封禁账户",
         "USER": "用户"
@@ -645,7 +724,8 @@
       "backBtn": "返回",
       "deleteBtn": "永久删除",
       "errorDeletion": "发生错误。",
-      "errorAccessDenied": "访问被拒绝。"
+      "errorAccessDenied": "访问被拒绝。",
+      "emailPlaceholder": "your.email@example.com"
     },
     "publicProfile": {
       "notFoundTitle": "未找到资料",
@@ -656,17 +736,17 @@
       "eyebrow": "公开资料",
       "avatarAlt": "{{name}} — 公开资料",
       "memberSince": "成员自 {{date}}",
-      "reputation": "Reputation",
-      "reputationLabel": "Reputation: {{count}} points",
-      "topicsTitle": "Published topics",
-      "topicsEmpty": "This user hasn't published any topics.",
-      "topicsError": "Unable to load topics.",
-      "modulesTitle": "Tutorials",
-      "modulesEmpty": "This modder hasn't published any tutorials.",
-      "modulesError": "Unable to load tutorials.",
-      "lessonsCount": "{{count}} lessons",
-      "commentsCount": "{{count}} comments",
-      "reactionsCount": "{{count}} reactions"
+      "reputation": "声望",
+      "reputationLabel": "声望：{{count}} 分",
+      "topicsTitle": "已发布的主题",
+      "topicsEmpty": "该用户尚未发布任何主题。",
+      "topicsError": "无法加载主题。",
+      "modulesTitle": "教程",
+      "modulesEmpty": "该模组作者尚未发布任何教程。",
+      "modulesError": "无法加载教程。",
+      "lessonsCount": "{{count}} 个课程",
+      "commentsCount": "{{count}} 条评论",
+      "reactionsCount": "{{count}} 个回应"
     }
   },
   "social": {
@@ -741,7 +821,7 @@
     "nav": {
       "openMenu": "打开菜单",
       "closeMenu": "关闭菜单",
-      "backOffice": "后台管理",
+      "backOffice": "后台",
       "ariaLabel": "管理导航",
       "navigationSection": "导航",
       "generalView": "总览",
@@ -753,14 +833,15 @@
       "logsDownload": "导出日志",
       "storage": "存储",
       "reports": "举报",
-      "groupAnalysis": "Analysis",
-      "groupCommunity": "Community",
-      "groupSystem": "System",
-      "overview": "Overview",
-      "analytics": "Analytics",
-      "users": "Users",
-      "i18nDiagnostic": "i18n Diagnostic",
-      "contact": "联系请求"
+      "groupAnalysis": "分析",
+      "groupCommunity": "社区",
+      "groupSystem": "系统",
+      "overview": "概览",
+      "analytics": "数据分析",
+      "users": "用户",
+      "i18nDiagnostic": "i18n 诊断",
+      "contact": "联系请求",
+      "staffTeam": "{{app}} 团队"
     },
     "contact": {
       "title": "联系请求",
@@ -820,20 +901,21 @@
       "emptyTitle": "无结果",
       "emptyHint": "请尝试调整搜索条件或筛选器。",
       "loadError": "加载用户失败。",
-      "rangeTotal": "{{total}} result(s)",
-      "colContributions": "Contributions",
-      "colRegistered": "Registered",
-      "colContent": "Content",
-      "contributions": "{{topics}} topics · {{comments}} comments",
-      "tabActivity": "Activity",
-      "metaContributions": "contributions",
-      "metaConversations": "conversations",
-      "metaMedia": "media",
-      "metaRegistered": "registered on",
-      "infoTitle": "Information",
-      "infoId": "Identifier",
-      "infoLanguage": "Language",
-      "infoLastActivity": "Last activity"
+      "rangeTotal": "{{total}} 条结果",
+      "colContributions": "贡献",
+      "colRegistered": "注册时间",
+      "colContent": "内容",
+      "contributions": "{{topics}} 个主题 · {{comments}} 条评论",
+      "tabActivity": "活动",
+      "metaContributions": "贡献",
+      "metaConversations": "会话",
+      "metaMedia": "媒体",
+      "metaRegistered": "注册于",
+      "infoTitle": "信息",
+      "infoId": "标识符",
+      "infoLanguage": "语言",
+      "infoLastActivity": "最近活动",
+      "banned": "已封禁"
     },
     "userDetail": {
       "eyebrow": "管理后台",
@@ -916,7 +998,11 @@
       "emptyTitle": "未找到日志",
       "emptyHint": "请调整筛选条件或等待新活动。",
       "loadError": "加载审计日志失败。",
-      "exportJsonl": "Download .jsonl"
+      "exportJsonl": "下载 .jsonl",
+      "filterActionPlaceholder": "如 USER_SLUG_UPDATED",
+      "filterPathPlaceholder": "如 /api/user",
+      "filterStatusPlaceholder": "如 200",
+      "filterIpPlaceholder": "如 192.168"
     },
     "allUsers": {
       "title": "所有用户",
@@ -951,10 +1037,11 @@
         "simulatorHint": "运行客户端匹配算法；忽略 “;q=” 权重（顺序即优先级）。",
         "switchLabel": "切换界面语言",
         "apiLanguages": "API 提供的语言",
-        "currentUiSource": "from the JWT \"lang\" claim",
-        "navigatorMatchSource": "client matching algorithm",
-        "simulatorTitle": "Simulate navigator.languages",
-        "simulatorSub": "Comma-separated, in priority order"
+        "currentUiSource": "来自 JWT 的 \"lang\" 声明",
+        "navigatorMatchSource": "客户端匹配算法",
+        "simulatorTitle": "模拟 navigator.languages",
+        "simulatorSub": "逗号分隔，按优先级排序",
+        "match": "匹配"
       }
     },
     "moderation": {
@@ -1100,7 +1187,7 @@
         "nextPage": "下一页",
         "paginationAriaLabel": "图片分页"
       },
-      "totalCaption": "Total uploads and resources served by the server.",
+      "totalCaption": "服务器提供的上传文件和资源总量。",
       "explorer": {
         "title": "文件浏览器",
         "breadcrumbRoot": "wwwroot",
@@ -1169,143 +1256,152 @@
       "previousPage": "上一页",
       "nextPage": "下一页",
       "pageInfo": "第 {{page}} 页，共 {{total}} 页",
-      "resultCount": "{{count}} report(s)",
-      "reporterLabel": "Reported by"
+      "resultCount": "{{count}} 条举报",
+      "reporterLabel": "举报人"
     },
     "overview": {
-      "eyebrow": "Administration",
-      "title": "Overview",
-      "lead": "Key indicators and recent platform activity.",
-      "refresh": "Refresh",
-      "loading": "Loading indicators…",
-      "loadError": "Unable to load the overview.",
+      "eyebrow": "管理",
+      "title": "概览",
+      "lead": "关键指标与平台近期动态。",
+      "refresh": "刷新",
+      "loading": "正在加载指标…",
+      "loadError": "无法加载概览。",
       "kpi": {
-        "totalUsers": "Users",
-        "totalUsersHint": "Registered accounts",
-        "newUsers7d": "New (7d)",
-        "newUsers7dHint": "Sign-ups in the last 7 days",
-        "verified": "Verified",
-        "verifiedHint": "Accounts with confirmed email",
-        "banned": "Banned",
-        "bannedHint": "Currently banned accounts",
-        "frozen": "Frozen",
-        "frozenHint": "Temporarily frozen accounts",
-        "staff": "Staff",
-        "staffHint": "Moderators + administrators",
-        "moddeurs": "Modders",
-        "moddeursHint": "Accounts with the Modder role",
-        "onlineNow": "Online",
-        "onlineNowHint": "Active sessions right now",
-        "topics": "Topics",
-        "topicsHint": "Published topics",
-        "comments": "Comments",
-        "commentsHint": "Published comments",
-        "reportsOpen": "Open reports",
-        "reportsOpenHint": "Awaiting handling",
-        "storage": "Storage",
-        "storageHint": "wwwroot usage",
-        "newUsers7dSub": "{{count}} this week",
-        "verifiedSub": "{{count}} accounts",
-        "bannedSub": "{{banned}} banned · {{frozen}} frozen",
-        "staffSub": "{{moddeurs}} modders"
+        "totalUsers": "用户",
+        "totalUsersHint": "注册账户",
+        "newUsers7d": "新增（7 天）",
+        "newUsers7dHint": "过去 7 天的注册量",
+        "verified": "已验证",
+        "verifiedHint": "邮箱已确认的账户",
+        "banned": "已封禁",
+        "bannedHint": "当前被封禁的账户",
+        "frozen": "已冻结",
+        "frozenHint": "被临时冻结的账户",
+        "staff": "团队",
+        "staffHint": "版主 + 管理员",
+        "moddeurs": "模组作者",
+        "moddeursHint": "拥有模组作者角色的账户",
+        "onlineNow": "在线",
+        "onlineNowHint": "当前活跃会话",
+        "topics": "主题",
+        "topicsHint": "已发布的主题",
+        "comments": "评论",
+        "commentsHint": "已发布的评论",
+        "reportsOpen": "未处理举报",
+        "reportsOpenHint": "等待处理",
+        "storage": "存储",
+        "storageHint": "wwwroot 使用量",
+        "newUsers7dSub": "本周 {{count}} 个",
+        "verifiedSub": "{{count}} 个账户",
+        "bannedSub": "{{banned}} 个封禁 · {{frozen}} 个冻结",
+        "staffSub": "{{moddeurs}} 位模组作者"
       },
-      "signupsTitle": "Sign-ups",
-      "signupsLead": "Sign-up trend over the period.",
-      "contentTitle": "Content activity",
-      "contentLead": "Topics and comments created per day.",
-      "reportsTitle": "Reports",
-      "reportsLead": "Open and resolved reports per day.",
-      "signupsDelta": "▲ {{count}} this week",
-      "rolesCenterCaption": "members",
-      "healthTitle": "Platform health",
-      "healthLead": "Quick back-end health snapshot.",
+      "signupsTitle": "注册",
+      "signupsLead": "期间的注册趋势。",
+      "contentTitle": "内容动态",
+      "contentLead": "每天创建的主题和评论。",
+      "reportsTitle": "举报",
+      "reportsLead": "每天的未处理与已解决举报。",
+      "signupsDelta": "▲ 本周 {{count}} 个",
+      "rolesCenterCaption": "成员",
+      "healthTitle": "平台健康状况",
+      "healthLead": "后端状态速览。",
       "health": {
-        "online": "Online now",
-        "topics": "Published topics",
-        "comments": "Comments",
-        "reportsOpen": "Open reports",
-        "storage": "wwwroot storage"
+        "online": "当前在线",
+        "topics": "已发布的主题",
+        "comments": "评论",
+        "reportsOpen": "未处理举报",
+        "storage": "wwwroot 存储"
       },
-      "recentTitle": "Recent accounts",
-      "recentLead": "Latest sign-ups."
+      "recentTitle": "最近的账户",
+      "recentLead": "最新注册。"
     },
     "analytics": {
-      "eyebrow": "Administration",
-      "title": "Analytics",
-      "lead": "Detailed trends, population distributions and API traffic.",
-      "refresh": "Refresh",
-      "loading": "Loading analytics…",
-      "loadError": "Unable to load analytics.",
-      "placeholderTitle": "Analytics under construction",
-      "placeholderHint": "This view will soon be powered by platform statistics.",
-      "rangeLabel": "Period",
-      "range7d": "7 days",
-      "range14d": "14 days",
-      "range30d": "30 days",
-      "range90d": "90 days",
-      "distributionsTitle": "Distributions",
-      "rolesTitle": "Role distribution",
-      "statusesTitle": "Status distribution",
-      "languagesTitle": "Language distribution",
-      "trafficTitle": "API traffic",
-      "methodsTitle": "Requests by method",
-      "topEndpointsTitle": "Most requested endpoints",
-      "kpiSignups": "Sign-ups / 30d",
-      "kpiSignupsSub": "over the period",
-      "kpiContent": "Content / 14d",
-      "kpiContentSub": "topics + comments",
-      "kpiReports": "Reports / 14d",
-      "kpiReportsSub": "open + resolved",
-      "kpiLanguages": "Active languages",
-      "kpiLanguagesSub": "{{lang}} leads",
-      "contentTrendTitle": "Content created",
-      "reportsTrendTitle": "Reports",
-      "daysShort": "days"
+      "eyebrow": "管理",
+      "title": "数据分析",
+      "lead": "详细趋势、用户分布与 API 流量。",
+      "refresh": "刷新",
+      "loading": "正在加载数据分析…",
+      "loadError": "无法加载数据分析。",
+      "placeholderTitle": "数据分析建设中",
+      "placeholderHint": "此视图即将接入平台统计数据。",
+      "rangeLabel": "周期",
+      "range7d": "7 天",
+      "range14d": "14 天",
+      "range30d": "30 天",
+      "range90d": "90 天",
+      "distributionsTitle": "分布",
+      "rolesTitle": "角色分布",
+      "statusesTitle": "状态分布",
+      "languagesTitle": "语言分布",
+      "trafficTitle": "API 流量",
+      "methodsTitle": "按方法统计的请求",
+      "topEndpointsTitle": "请求最多的端点",
+      "kpiSignups": "注册 / 30 天",
+      "kpiSignupsSub": "期间内",
+      "kpiContent": "内容 / 14 天",
+      "kpiContentSub": "主题 + 评论",
+      "kpiReports": "举报 / 14 天",
+      "kpiReportsSub": "未处理 + 已解决",
+      "kpiLanguages": "活跃语言",
+      "kpiLanguagesSub": "{{lang}} 居首",
+      "contentTrendTitle": "创建的内容",
+      "reportsTrendTitle": "举报",
+      "daysShort": "天"
     },
     "audit": {
-      "eyebrow": "System",
-      "title": "Audit Log",
-      "lead": "Timestamped history of sensitive actions performed on the platform."
+      "eyebrow": "系统",
+      "title": "审计日志",
+      "lead": "平台上敏感操作的带时间戳记录。"
     },
     "i18nDiag": {
-      "eyebrow": "System",
-      "title": "i18n Diagnostic",
-      "lead": "Inspect the language resolution chain (client and server)."
+      "eyebrow": "系统",
+      "title": "i18n 诊断",
+      "lead": "检查语言解析链（客户端与服务器）。"
     },
     "charts": {
-      "signups": "Sign-ups",
-      "topics": "Topics",
-      "comments": "Comments",
-      "open": "Open",
-      "resolved": "Resolved",
-      "methods": "Methods",
-      "topEndpoints": "Top endpoints",
-      "hits": "Requests",
+      "signups": "注册",
+      "topics": "主题",
+      "comments": "评论",
+      "open": "未处理",
+      "resolved": "已解决",
+      "methods": "方法",
+      "topEndpoints": "热门端点",
+      "hits": "请求",
       "status": {
-        "active": "Active",
-        "frozen": "Frozen",
-        "banned": "Banned"
+        "active": "活跃",
+        "frozen": "已冻结",
+        "banned": "已封禁"
       },
       "roles": {
-        "user": "Users",
-        "moddeur": "Modders",
-        "admin": "Administrators"
+        "user": "用户",
+        "moddeur": "模组作者",
+        "admin": "管理员"
       },
-      "noData": "No data to display."
+      "noData": "暂无可显示的数据。",
+      "emptyBarsH": "水平条形图，暂无数据",
+      "emptyDonut": "分布，暂无数据",
+      "emptyGroupBars": "分组条形图，暂无数据",
+      "emptyLine": "图表，暂无数据",
+      "trend": "趋势",
+      "trendEmpty": "趋势，暂无数据",
+      "donutSummary": "分布：{{parts}}",
+      "lineSummary": "总计 {{total}}，峰值 {{peak}}（{{label}}）",
+      "lineEvolution": "{{count}} 个数据点的走势，{{summary}}"
     },
     "common": {
-      "readOnly": "Read-only",
-      "readOnlyNotice": "Read-only access. Each consultation is recorded in the audit log (GDPR).",
-      "emptyTitle": "Nothing to display",
-      "emptyHint": "No data available yet.",
-      "loading": "Loading…",
-      "loadError": "An error occurred while loading.",
-      "refresh": "Refresh",
-      "retry": "Retry",
+      "readOnly": "只读",
+      "readOnlyNotice": "只读访问。每次查阅都会记录到审计日志（GDPR）。",
+      "emptyTitle": "暂无内容",
+      "emptyHint": "暂时没有可用数据。",
+      "loading": "加载中…",
+      "loadError": "加载时发生错误。",
+      "refresh": "刷新",
+      "retry": "重试",
       "all": "All",
-      "search": "Search",
-      "close": "Close",
-      "back": "Back"
+      "search": "搜索",
+      "close": "关闭",
+      "back": "返回"
     }
   },
   "payment": {
@@ -1373,7 +1469,7 @@
   },
   "home": {
     "hero": {
-      "eyebrow": "☀ 模组 PvZ：Fusion",
+      "eyebrow": "模组 PvZ：Fusion",
       "titleLine1": "打造你的第一个模组",
       "titleLine2": "Plants vs. Zombies: Fusion — 模组文档",
       "lead": "阳光草坪防御遇上黄金融合能量。学习使用 BepInEx、CustomizeLib 和 C# 构建你自己的 <strong>Plants vs. Zombies: Fusion</strong> 模组 — 一步一步，清晰明了。",
@@ -1383,33 +1479,33 @@
     },
     "mantra": "阳光草坪 + 黄金融合能量",
     "path": {
-      "eyebrow": "🌱 成长之路",
+      "eyebrow": "成长之路",
       "title": "从种子到融合，三步完成",
       "intro": "每个教程都是一株需要培育的植物。从白银开始，以黄金结束 — 与游戏的白银 → 黄金进阶完全一致。",
       "step1": {
         "badge": "从这里开始",
         "title": "搭建你的草坪",
         "desc": "安装 BepInEx，加入 CustomizeLib，搭建你的第一个项目骨架。",
-        "diff": "☀ 入门",
+        "diff": "◆ 入门",
         "dur": "~15 分钟"
       },
       "step2": {
         "badge": "让它生长",
         "title": "种下你的第一个插件",
         "desc": "编写一个 C# <code>Plugin</code>，挂钩 <code>Awake()</code>，然后观察游戏加载你的代码。",
-        "diff": "☀☀ 中级",
+        "diff": "◆◆ 中级",
         "dur": "~25 分钟"
       },
       "step3": {
         "badge": "已融合！",
         "title": "锻造自定义融合",
         "desc": "将两株植物合并成一个全新的混合体，拥有独特的属性、精灵图和行为。",
-        "diff": "☀☀☀ 高级",
+        "diff": "◆◆◆ 高级",
         "dur": "~45 分钟"
       }
     },
     "teaser": {
-      "eyebrow": "📜 真实代码，从第一行开始",
+      "eyebrow": "真实代码，从第一行开始",
       "title": "你的第一个插件只需十行",
       "intro": "没有废话 — 每个教程都提供可直接复制粘贴的 C# 代码。这是你在第一课就会编写的入口点。",
       "protipLabel": "Cinder 的小技巧",
@@ -1541,43 +1637,43 @@
       "years": "{{count}} 年"
     },
     "codeBlock": {
-      "copy": "Copy",
-      "copied": "Copied",
-      "copiedStatus": "Code copied to clipboard",
-      "copyAriaLabel": "Copy code {{name}}",
-      "codeAriaLabel": "{{lang}} code block",
-      "copyUnsupported": "Clipboard is not available.",
-      "copyFailed": "Copy failed."
+      "copy": "复制",
+      "copied": "已复制",
+      "copiedStatus": "代码已复制到剪贴板",
+      "copyAriaLabel": "复制代码 {{name}}",
+      "codeAriaLabel": "{{lang}} 代码块",
+      "copyUnsupported": "剪贴板不可用。",
+      "copyFailed": "复制失败。"
     },
     "videoEmbed": {
-      "openLink": "Open the video",
-      "unavailable": "Video unavailable."
+      "openLink": "打开视频",
+      "unavailable": "视频不可用。"
     },
     "media": {
-      "openImage": "Open image {{index}} of {{total}}",
-      "lightboxLabel": "Image viewer",
-      "lightboxClose": "Close",
-      "lightboxPrev": "Previous image",
-      "lightboxNext": "Next image",
-      "lightboxCounter": "Image {{index}} of {{total}}",
-      "compareBefore": "Before",
-      "compareAfter": "After",
-      "compareSlider": "Before / after comparison slider",
-      "compareValueText": "{{after}}% {{afterLabel}}, {{before}}% {{beforeLabel}}"
+      "openImage": "打开第 {{index}} 张图片，共 {{total}} 张",
+      "lightboxLabel": "图片查看器",
+      "lightboxClose": "关闭",
+      "lightboxPrev": "上一张图片",
+      "lightboxNext": "下一张图片",
+      "lightboxCounter": "第 {{index}} 张，共 {{total}} 张",
+      "compareBefore": "之前",
+      "compareAfter": "之后",
+      "compareSlider": "前后对比滑块",
+      "compareValueText": "{{after}}% {{afterLabel}}，{{before}}% {{beforeLabel}}"
     },
     "imageUpload": {
-      "insertButton": "Insert image",
-      "dropzone": "Drag & drop an image here, or click to select",
-      "constraints": "PNG, JPG, WEBP or GIF — max {{max}} MB",
-      "alt": "Alternative text",
-      "altPlaceholder": "Describe the image for screen readers",
-      "altRequired": "Alternative text is required.",
-      "upload": "Upload",
-      "uploading": "Uploading",
-      "clear": "Remove selected image",
-      "errorType": "Unsupported file type. Allowed: PNG, JPG, WEBP, GIF.",
-      "errorSize": "Image is too large (max {{max}} MB).",
-      "errorUpload": "Upload failed. Please try again."
+      "insertButton": "插入图片",
+      "dropzone": "将图片拖放到此处，或点击选择",
+      "constraints": "PNG、JPG、WEBP 或 GIF — 最大 {{max}} MB",
+      "alt": "替代文本",
+      "altPlaceholder": "为屏幕阅读器描述这张图片",
+      "altRequired": "替代文本为必填项。",
+      "upload": "上传",
+      "uploading": "上传中",
+      "clear": "移除所选图片",
+      "errorType": "不支持的文件类型。允许：PNG、JPG、WEBP、GIF。",
+      "errorSize": "图片过大（最大 {{max}} MB）。",
+      "errorUpload": "上传失败。请重试。"
     },
     "ui": {
       "errorState": {
@@ -1628,9 +1724,9 @@
       "orderModulesSaved": "模块顺序已保存。",
       "orderLessonsSaved": "课时顺序已保存。",
       "errorReorder": "重新排序失败。",
-      "blockLibrary": "Block library",
+      "blockLibrary": "区块库",
       "allLanguages": "所有语言",
-      "kicker": "🌱 学习路径",
+      "kicker": "学习路径",
       "fused": "已融合",
       "addMiniCourse": "添加小课程",
       "resumePosition": "模块 {{module}} · 课程 {{lesson}}",
@@ -1686,75 +1782,75 @@
       "deleted": "课时已删除。",
       "errorGeneric": "发生错误。",
       "errorDelete": "删除失败。",
-      "studioTitle": "Content blocks",
-      "noBlocks": "No block yet. Add one below.",
-      "addBlock": "+ Add block",
-      "dragHandle": "Drag to reorder block",
-      "moveUp": "Move block up",
-      "moveDown": "Move block down",
-      "deleteBlock": "Delete block",
-      "blockMoved": "Block moved to position {{position}}",
-      "blockDeleted": "Block deleted",
-      "blocksInvalid": "Please complete or remove the highlighted blocks.",
+      "studioTitle": "内容区块",
+      "noBlocks": "还没有区块。在下方添加一个。",
+      "addBlock": "+ 添加区块",
+      "dragHandle": "拖动以重新排序区块",
+      "moveUp": "上移区块",
+      "moveDown": "下移区块",
+      "deleteBlock": "删除区块",
+      "blockMoved": "区块已移动到位置 {{position}}",
+      "blockDeleted": "区块已删除",
+      "blocksInvalid": "请完善或删除高亮显示的区块。",
       "blockType": {
         "markdown": "Markdown",
-        "code": "Code",
-        "video": "Video",
-        "callout": "Callout",
-        "image": "Image",
-        "gallery": "Gallery",
-        "compare": "Before / after"
+        "code": "代码",
+        "video": "视频",
+        "callout": "标注",
+        "image": "图片",
+        "gallery": "图库",
+        "compare": "前 / 后"
       },
       "blockError": {
-        "markdown": "This block is empty or too long.",
-        "code": "Code is required (and within the size limit).",
-        "video": "A valid video URL and a title are required.",
-        "callout": "Pick a variant and write the callout body.",
-        "image": "An image with alt text is required.",
-        "gallery": "Add at least one image (max 12).",
-        "compare": "Both before and after images are required."
+        "markdown": "该区块为空或过长。",
+        "code": "代码为必填项（且不超过大小限制）。",
+        "video": "需要有效的视频 URL 和标题。",
+        "callout": "选择一个变体并撰写标注正文。",
+        "image": "需要一张带替代文本的图片。",
+        "gallery": "至少添加一张图片（最多 12 张）。",
+        "compare": "需要“之前”和“之后”两张图片。"
       },
-      "markdownPlaceholder": "Write this section in Markdown…",
-      "codeLanguage": "Language",
-      "codeFileName": "File name (optional)",
-      "codeFileNamePlaceholder": "e.g. Plugin.cs",
-      "codeContent": "Code",
-      "codePlaceholder": "Paste your code here…",
-      "videoUrl": "Video URL",
-      "videoUrlPlaceholder": "YouTube or Vimeo link",
-      "videoTitle": "Video title",
-      "videoTitlePlaceholder": "Describe the video",
-      "previewShow": "Show preview",
-      "previewHide": "Hide preview",
-      "previewLabel": "Live preview",
-      "calloutPaletteTitle": "Callout blocks",
-      "calloutHeading": "Heading",
-      "calloutHeadingPlaceholder": "Override the default heading (optional)",
-      "calloutBodyPlaceholder": "Write the callout body in Markdown...",
-      "fieldDifficulty": "Difficulty",
-      "difficultyNone": "None",
-      "difficultyEasy": "Easy (1 sun)",
-      "difficultyMedium": "Medium (2 suns)",
-      "difficultyHard": "Hard (3 suns)",
+      "markdownPlaceholder": "用 Markdown 撰写本节…",
+      "codeLanguage": "语言",
+      "codeFileName": "文件名（可选）",
+      "codeFileNamePlaceholder": "如 Plugin.cs",
+      "codeContent": "代码",
+      "codePlaceholder": "在此粘贴你的代码…",
+      "videoUrl": "视频 URL",
+      "videoUrlPlaceholder": "YouTube 或 Vimeo 链接",
+      "videoTitle": "视频标题",
+      "videoTitlePlaceholder": "描述这个视频",
+      "previewShow": "显示预览",
+      "previewHide": "隐藏预览",
+      "previewLabel": "实时预览",
+      "calloutPaletteTitle": "标注区块",
+      "calloutHeading": "标题",
+      "calloutHeadingPlaceholder": "覆盖默认标题（可选）",
+      "calloutBodyPlaceholder": "用 Markdown 撰写标注正文...",
+      "fieldDifficulty": "难度",
+      "difficultyNone": "无",
+      "difficultyEasy": "简单（1 个太阳）",
+      "difficultyMedium": "中等（2 个太阳）",
+      "difficultyHard": "困难（3 个太阳）",
       "media": {
-        "upload": "Upload",
-        "uploading": "Uploading...",
-        "uploadFailed": "Upload failed.",
-        "url": "Image URL",
-        "urlPlaceholder": "Uploaded path or allowed https URL",
-        "alt": "Alt text",
-        "altPlaceholder": "Describe the image for screen readers",
-        "caption": "Caption",
-        "captionPlaceholder": "Optional caption",
-        "addImage": "Add image",
-        "removeImage": "Remove image",
-        "imageUp": "Move image up",
-        "imageDown": "Move image down",
-        "before": "Before",
-        "after": "After",
-        "label": "Label (optional)",
-        "beforeLabelPlaceholder": "e.g. Before",
-        "afterLabelPlaceholder": "e.g. After"
+        "upload": "上传",
+        "uploading": "上传中...",
+        "uploadFailed": "上传失败。",
+        "url": "图片 URL",
+        "urlPlaceholder": "已上传的路径或允许的 https URL",
+        "alt": "替代文本",
+        "altPlaceholder": "为屏幕阅读器描述这张图片",
+        "caption": "图注",
+        "captionPlaceholder": "可选图注",
+        "addImage": "添加图片",
+        "removeImage": "移除图片",
+        "imageUp": "上移图片",
+        "imageDown": "下移图片",
+        "before": "之前",
+        "after": "之后",
+        "label": "标签（可选）",
+        "beforeLabelPlaceholder": "如：之前",
+        "afterLabelPlaceholder": "如：之后"
       },
       "openPalette": "添加区块",
       "paletteTitle": "区块库",
@@ -1766,14 +1862,14 @@
         "Pedagogy": "教学",
         "Alert": "提醒",
         "Media": "媒体",
-        "Lore": "设定"
+        "Lore": "背景设定"
       },
-      "heroKicker": "✎ MODDER 工作室",
+      "heroKicker": "MODDER 工作室",
       "heroEditing": "正在编辑：{{title}}",
       "heroNew": "新建小课程",
       "statusBadgePublished": "已发布",
       "statusBadgeDraft": "草稿",
-      "livePreview": "👁 实时预览",
+      "livePreview": "实时预览",
       "dropTail": "将区块拖放到此处",
       "emptyCanvasTitle": "空白画布",
       "emptyCanvasMessage": "从调色板中选择一个区块，开始构建这个小课程。"
@@ -1824,124 +1920,124 @@
     },
     "callout": {
       "family": {
-        "Structure": "Structure",
-        "Pedagogy": "Pedagogy",
-        "Alert": "Alert",
-        "Lore": "Lore"
+        "Structure": "结构",
+        "Pedagogy": "教学",
+        "Alert": "警示",
+        "Lore": "背景设定"
       },
       "variant": {
         "objectives": {
-          "name": "Objectives",
-          "tone": "Goal-setting",
-          "heading": "What you'll build",
-          "sample": "By the end of this lesson you'll have a working BepInEx plugin that adds a brand-new fusion to the game."
+          "name": "目标",
+          "tone": "目标设定",
+          "heading": "你将构建什么",
+          "sample": "完成本课后，你将拥有一个可运行的 BepInEx 插件，为游戏添加一个全新的融合体。"
         },
         "prereq": {
-          "name": "Prerequisites",
-          "tone": "Gating",
-          "heading": "Before you start",
-          "sample": "You'll need .NET SDK 6.0, BepInEx 5.4 installed, and a copy of PvZ Fusion V3.5."
+          "name": "前置条件",
+          "tone": "准入要求",
+          "heading": "开始之前",
+          "sample": "你需要 .NET SDK 6.0、已安装的 BepInEx 5.4，以及一份 PvZ Fusion V3.5。"
         },
         "steps": {
-          "name": "Steps",
-          "tone": "Procedure",
-          "heading": "Follow along",
-          "sample": "1. Create the plugin class\n2. Hook `Awake()`\n3. Register your fusion\n4. Build & test."
+          "name": "步骤",
+          "tone": "流程",
+          "heading": "跟着做",
+          "sample": "1. 创建插件类\n2. 挂接 `Awake()`\n3. 注册你的融合体\n4. 构建并测试。"
         },
         "tip": {
-          "name": "Pro-tip",
-          "tone": "Shortcut",
-          "heading": "Sunny side up",
-          "sample": "Keep CustomizeLib's hot-reload on -- you'll see fusion changes without restarting the game. Huge time-saver."
+          "name": "高手技巧",
+          "tone": "捷径",
+          "heading": "向阳而行",
+          "sample": "保持 CustomizeLib 的热重载开启——无需重启游戏即可看到融合体的变化。能省下大把时间。"
         },
         "idea": {
-          "name": "Idea",
-          "tone": "Insight",
-          "heading": "Why it works",
-          "sample": "Fusions are just data + sprites. Once you grasp that, every hybrid in the game is yours to remix."
+          "name": "思路",
+          "tone": "洞见",
+          "heading": "为什么可行",
+          "sample": "融合体本质上就是数据 + 精灵图。一旦理解这一点，游戏中的每个杂交体都任你重新混搭。"
         },
         "note": {
-          "name": "Note",
-          "tone": "Reference",
-          "heading": "Good to know",
-          "sample": "`CustomizeLib` reads your config at load time -- restart after editing the JSON manifest."
+          "name": "备注",
+          "tone": "参考",
+          "heading": "值得了解",
+          "sample": "`CustomizeLib` 在加载时读取配置——编辑 JSON 清单后请重启。"
         },
         "example": {
-          "name": "Example",
-          "tone": "Sample",
-          "heading": "In practice",
-          "sample": "Peashooter + Sunflower -> **SunPea**: fires peas that drop sun on impact. Two plants, one hybrid."
+          "name": "示例",
+          "tone": "样例",
+          "heading": "实战演示",
+          "sample": "豌豆射手 + 向日葵 -> **SunPea**：发射命中时掉落阳光的豌豆。两株植物，一个杂交体。"
         },
         "warning": {
-          "name": "Warning",
-          "tone": "Caution",
-          "heading": "Careful now",
-          "sample": "Version mismatch is the #1 crash cause. Confirm BepInEx 5.4.x -- the 6.x preview breaks CustomizeLib."
+          "name": "警告",
+          "tone": "当心",
+          "heading": "小心行事",
+          "sample": "版本不匹配是崩溃的头号原因。请确认使用 BepInEx 5.4.x——6.x 预览版会弄坏 CustomizeLib。"
         },
         "danger": {
-          "name": "Danger / Trap",
-          "tone": "Critical",
-          "heading": "Don't let the zombies in",
-          "sample": "Never ship a plugin that writes outside its own folder. It will corrupt saves and the zombies WILL eat your brains."
+          "name": "危险 / 陷阱",
+          "tone": "致命",
+          "heading": "别让僵尸进门",
+          "sample": "绝不要发布会在自身文件夹之外写入的插件。它会损坏存档，而僵尸一定会吃掉你的脑子。"
         },
         "lore": {
-          "name": "Lore / Almanac",
-          "tone": "Flavor",
-          "heading": "From the Almanac",
-          "sample": "Fusion was introduced by LanPiaoPiao in 2024 -- 474 hand-drawn hybrids and counting in V3.5."
+          "name": "背景 / 图鉴",
+          "tone": "风味",
+          "heading": "图鉴摘录",
+          "sample": "Fusion 由 LanPiaoPiao 于 2024 年推出——V3.5 已有 474 个手绘杂交体，且仍在增加。"
         },
         "recap": {
-          "name": "Recap / Bravo",
-          "tone": "Celebration",
-          "heading": "Fused! On to the next one",
-          "sample": "You built, registered and tested a fusion. That's the whole loop -- every mod from here is a variation on it."
+          "name": "回顾 / 喝彩",
+          "tone": "庆祝",
+          "heading": "融合完成！迈向下一个",
+          "sample": "你已经构建、注册并测试了一个融合体。这就是完整流程——之后的每个模组都只是它的变奏。"
         }
       }
     },
     "blockLibrary": {
-      "breadcrumb": "< Tutorial",
-      "kicker": "The differentiator",
-      "title": "Pre-built blocks & mascot callouts",
-      "subtitle": "One shared anatomy, eleven flavours. Authors drop these in to make lessons clear, friendly and unmistakably PvZ Fusion.",
-      "density": "Density",
-      "modeRich": "Rich",
-      "modeCompact": "Compact",
-      "useInEditor": "Use in editor ->",
-      "mediaNote": "Media blocks (code & video) are handled as their own block types alongside these callouts in the lesson editor."
+      "breadcrumb": "< 教程",
+      "kicker": "我们的特色",
+      "title": "预制区块与吉祥物标注",
+      "subtitle": "同一套结构，十一种风味。作者将它们嵌入课程，让内容清晰、亲切，并带着纯正的 PvZ Fusion 风格。",
+      "density": "密度",
+      "modeRich": "丰富",
+      "modeCompact": "紧凑",
+      "useInEditor": "在编辑器中使用 ->",
+      "mediaNote": "媒体区块（代码和视频）在课程编辑器中作为独立的区块类型，与这些标注并列。"
     },
     "progress": {
-      "doneOfTotal": "{{done}} of {{total}} completed",
-      "barLabel": "Course completion",
-      "stepperLabel": "Progression stages",
+      "doneOfTotal": "已完成 {{done}} / {{total}}",
+      "barLabel": "课程完成度",
+      "stepperLabel": "进度阶段",
       "stage": {
-        "setup": "Setup",
-        "build": "Build",
-        "ship": "Ship"
+        "setup": "准备",
+        "build": "构建",
+        "ship": "发布"
       },
-      "allComplete": "All lessons completed. Gold unlocked!",
-      "signInToTrack": "Sign in to track your progress",
-      "resumeKicker": "Resume",
-      "resumeCta": "Continue",
-      "skip": "Skip",
-      "tocTitle": "Curriculum",
-      "moduleComplete": "Module completed",
-      "stateDone": "Completed",
-      "stateCurrent": "Current lesson",
-      "stateLocked": "Locked",
-      "markComplete": "Mark complete",
-      "completed": "Completed",
-      "markedDone": "Lesson marked as completed."
+      "allComplete": "所有课程已完成。金牌解锁！",
+      "signInToTrack": "登录以记录你的进度",
+      "resumeKicker": "继续学习",
+      "resumeCta": "继续",
+      "skip": "跳过",
+      "tocTitle": "课程大纲",
+      "moduleComplete": "模块已完成",
+      "stateDone": "已完成",
+      "stateCurrent": "当前课程",
+      "stateLocked": "已锁定",
+      "markComplete": "标记为完成",
+      "completed": "已完成",
+      "markedDone": "课程已标记为完成。"
     },
     "reading": {
-      "onThisPage": "On this page",
-      "updated": "Updated",
-      "supporter": "Supporter",
-      "discuss": "Discuss this lesson",
-      "difficultyLabel": "Difficulty: {{value}} of {{max}}",
-      "discussStart": "Start the discussion",
-      "discussJoin": "Discuss this lesson",
-      "discussSignIn": "Sign in to discuss",
-      "modderCount": "{{count}} modders discussing"
+      "onThisPage": "本页内容",
+      "updated": "更新于",
+      "supporter": "支持者",
+      "discuss": "讨论本课",
+      "difficultyLabel": "难度：{{value}} / {{max}}",
+      "discussStart": "发起讨论",
+      "discussJoin": "讨论本课",
+      "discussSignIn": "登录后参与讨论",
+      "modderCount": "{{count}} 位模组作者正在讨论"
     },
     "translations": {
       "translateAction": "翻译",
@@ -1952,28 +2048,28 @@
       "translateAllCovered": "所有语言均已覆盖。",
       "translateSuccess": "翻译已创建。",
       "translateError": "翻译失败。",
-      "switcherLabel": "Available languages",
-      "availableIn": "Available in",
-      "notYetTranslated": "Not yet translated — viewing in {{language}}.",
-      "availablePrompt": "Also available in {{language}}.",
-      "viewIn": "View in {{language}}",
-      "panelTitle": "Translations",
-      "linkAction": "Link a translation",
-      "linkHint": "Enter the slug of a published item in another language to link them as translations.",
-      "linkLabel": "Target slug",
+      "switcherLabel": "可用语言",
+      "availableIn": "可用语言",
+      "notYetTranslated": "尚未翻译——正在以 {{language}} 查看。",
+      "availablePrompt": "也提供 {{language}} 版本。",
+      "viewIn": "以 {{language}} 查看",
+      "panelTitle": "翻译",
+      "linkAction": "关联翻译",
+      "linkHint": "输入另一语言已发布条目的 slug，将它们关联为互译版本。",
+      "linkLabel": "目标 slug",
       "linkPlaceholder": "target-slug",
-      "linkSubmit": "Link",
-      "linkSuccess": "Translation linked.",
-      "linkError": "Could not link the translation.",
+      "linkSubmit": "关联",
+      "linkSuccess": "翻译已关联。",
+      "linkError": "无法关联该翻译。",
       "currentTag": "当前语言",
       "missingHint": "仍缺少以下语言的翻译：",
       "allCovered": "所有支持的语言都已覆盖。",
-      "none": "No translations linked yet.",
-      "addTranslation": "Add a translation",
-      "chooseLanguage": "Choose a language…",
-      "create": "Create draft",
-      "createSuccess": "Translation draft created.",
-      "createError": "Could not create the translation.",
+      "none": "尚未关联任何翻译。",
+      "addTranslation": "添加翻译",
+      "chooseLanguage": "选择语言…",
+      "create": "创建草稿",
+      "createSuccess": "翻译草稿已创建。",
+      "createError": "无法创建该翻译。",
       "currentLanguageLabel": "本模块的语言",
       "groupBadge": "翻译组",
       "linkedVersions": "已关联的版本",
@@ -1990,47 +2086,47 @@
       "errorNotFound": "未找到模块。"
     },
     "versions": {
-      "openHistory": "History",
-      "dialogTitle": "Version history",
-      "versionLabel": "Version {{version}}",
-      "view": "View",
-      "restore": "Restore",
-      "restoreConfirm": "Restore version {{version}}? Current content will be replaced.",
-      "restored": "Restored to version {{version}}.",
-      "restoreError": "Could not restore this version.",
-      "loadError": "Could not load version history.",
-      "viewError": "Could not load this version.",
-      "backToList": "Back to history",
-      "empty": "No previous versions yet.",
-      "unknownEditor": "Unknown editor"
+      "openHistory": "历史",
+      "dialogTitle": "版本历史",
+      "versionLabel": "版本 {{version}}",
+      "view": "查看",
+      "restore": "恢复",
+      "restoreConfirm": "恢复版本 {{version}}？当前内容将被替换。",
+      "restored": "已恢复到版本 {{version}}。",
+      "restoreError": "无法恢复该版本。",
+      "loadError": "无法加载版本历史。",
+      "viewError": "无法加载该版本。",
+      "backToList": "返回历史",
+      "empty": "暂无历史版本。",
+      "unknownEditor": "未知编辑者"
     },
     "transfer": {
-      "export": "Export",
-      "includeTranslations": "Include translations",
-      "import": "Import a module",
-      "importTitle": "Import a module",
-      "backToCurriculum": "Back to curriculum",
-      "forbidden": "Modders only.",
-      "selectFile": "Choose a file",
-      "dropHint": "Drag and drop a .zip (or .json) archive here, or choose a file.",
-      "preview": "Preview",
-      "schemaVersion": "Schema version",
-      "mediaDetected": "Media detected",
-      "incompatible": "Incompatible schema: this import cannot be applied.",
-      "lessonCount": "{{count}} lesson(s)",
-      "mode": "Import mode",
-      "modeUpsert": "Update (by slug)",
-      "modeCreate": "Create (new modules)",
-      "confirmImport": "Import",
-      "reportTitle": "Import report",
-      "created": "Created",
-      "updated": "Updated",
-      "lessonsBlocks": "{{lessons}} lesson(s), {{blocks}} block(s)",
-      "mediaImported": "{{count}} media imported",
-      "warnings": "Warnings",
-      "importAnother": "Import another module",
-      "importSuccess": "Module imported successfully.",
-      "errorGeneric": "An error occurred during transfer."
+      "export": "导出",
+      "includeTranslations": "包含翻译",
+      "import": "导入模块",
+      "importTitle": "导入模块",
+      "backToCurriculum": "返回课程大纲",
+      "forbidden": "仅限模组作者。",
+      "selectFile": "选择文件",
+      "dropHint": "将 .zip（或 .json）归档拖放到此处，或选择文件。",
+      "preview": "预览",
+      "schemaVersion": "Schema 版本",
+      "mediaDetected": "检测到的媒体",
+      "incompatible": "Schema 不兼容：无法应用此导入。",
+      "lessonCount": "{{count}} 个课程",
+      "mode": "导入模式",
+      "modeUpsert": "更新（按 slug）",
+      "modeCreate": "创建（新模块）",
+      "confirmImport": "导入",
+      "reportTitle": "导入报告",
+      "created": "已创建",
+      "updated": "已更新",
+      "lessonsBlocks": "{{lessons}} 个课程，{{blocks}} 个区块",
+      "mediaImported": "已导入 {{count}} 个媒体",
+      "warnings": "警告",
+      "importAnother": "导入另一个模块",
+      "importSuccess": "模块导入成功。",
+      "errorGeneric": "传输过程中发生错误。"
     },
     "module": {
       "kicker": "模块 {{order}}",
@@ -2093,82 +2189,82 @@
     "discussions": "综合讨论"
   },
   "moderation": {
-    "title": "Moderation dashboard",
-    "subtitle": "Your drafts, items awaiting review and recently updated content.",
-    "error": "Could not load the dashboard.",
+    "title": "审核面板",
+    "subtitle": "你的草稿、待审条目与最近更新的内容。",
+    "error": "无法加载面板。",
     "sections": {
-      "myDrafts": "My drafts",
-      "needsReview": "Needs review",
-      "recentlyUpdated": "Recently updated"
+      "myDrafts": "我的草稿",
+      "needsReview": "待审核",
+      "recentlyUpdated": "最近更新"
     },
     "empty": {
-      "myDrafts": "You have no drafts.",
-      "needsReview": "Nothing awaiting review.",
-      "recentlyUpdated": "Nothing updated recently."
+      "myDrafts": "你没有草稿。",
+      "needsReview": "没有待审核的内容。",
+      "recentlyUpdated": "最近没有更新。"
     },
     "groups": {
-      "lessons": "Lessons",
-      "topics": "Topics"
+      "lessons": "课程",
+      "topics": "主题"
     },
     "status": {
-      "draft": "Draft",
-      "archived": "Archived"
+      "draft": "草稿",
+      "archived": "已归档"
     },
     "actions": {
-      "edit": "Edit"
+      "edit": "编辑"
     },
-    "hide": "Hide",
-    "unhide": "Unhide",
-    "freeze": "Freeze account",
-    "unfreeze": "Unfreeze account",
-    "confirm": "Confirm",
-    "cancel": "Cancel",
-    "reasonLabel": "Reason",
-    "reasonPlaceholder": "Explain why this action is taken…",
-    "reasonRequired": "A reason is required.",
-    "hiddenByMod": "Content hidden by moderation",
-    "hiddenReason": "Reason: {{reason}}",
-    "hiddenBadge": "Hidden",
-    "hideTopicTitle": "Hide this topic",
-    "hideTopicMessage": "The topic will be hidden from regular users. Staff can still see it.",
-    "hideCommentTitle": "Hide this comment",
-    "hideCommentMessage": "The comment will be hidden from regular users. Staff can still see it.",
-    "topicHidden": "Topic hidden.",
-    "topicUnhidden": "Topic restored.",
-    "commentHidden": "Comment hidden.",
-    "commentUnhidden": "Comment restored.",
-    "freezeTitle": "Freeze this account",
-    "freezeMessage": "The user will no longer be able to post, vote or send messages until unfrozen.",
-    "frozenReasonLabel": "Freeze reason",
-    "frozenAtLabel": "Frozen at",
-    "frozenBanner": "Your account is frozen: {{reason}}",
-    "frozenBannerNoReason": "Your account is frozen. You cannot post until it is unfrozen.",
-    "frozenComposerNotice": "Your account is frozen. You cannot write here.",
-    "actionError": "The moderation action failed."
+    "hide": "隐藏",
+    "unhide": "取消隐藏",
+    "freeze": "冻结账户",
+    "unfreeze": "解冻账户",
+    "confirm": "确认",
+    "cancel": "取消",
+    "reasonLabel": "原因",
+    "reasonPlaceholder": "说明采取此操作的原因…",
+    "reasonRequired": "必须填写原因。",
+    "hiddenByMod": "内容已被审核隐藏",
+    "hiddenReason": "原因：{{reason}}",
+    "hiddenBadge": "已隐藏",
+    "hideTopicTitle": "隐藏此主题",
+    "hideTopicMessage": "该主题将对普通用户隐藏。工作人员仍可查看。",
+    "hideCommentTitle": "隐藏此评论",
+    "hideCommentMessage": "该评论将对普通用户隐藏。工作人员仍可查看。",
+    "topicHidden": "主题已隐藏。",
+    "topicUnhidden": "主题已恢复。",
+    "commentHidden": "评论已隐藏。",
+    "commentUnhidden": "评论已恢复。",
+    "freezeTitle": "冻结此账户",
+    "freezeMessage": "在解冻之前，该用户将无法发帖、投票或发送消息。",
+    "frozenReasonLabel": "冻结原因",
+    "frozenAtLabel": "冻结时间",
+    "frozenBanner": "你的账户已被冻结：{{reason}}",
+    "frozenBannerNoReason": "你的账户已被冻结。在解冻之前无法发布内容。",
+    "frozenComposerNotice": "你的账户已被冻结。无法在此处发言。",
+    "actionError": "审核操作失败。"
   },
   "notifications": {
-    "title": "Notifications",
-    "empty": "No notifications yet.",
-    "markAllRead": "Mark all as read",
-    "clearAll": "Clear all",
-    "clearAllConfirm": "Delete all your notifications? This action cannot be undone.",
-    "seeAll": "See all notifications",
-    "loadError": "Unable to load notifications.",
+    "title": "通知",
+    "empty": "暂无通知。",
+    "markAllRead": "全部标记为已读",
+    "clearAll": "全部清除",
+    "clearAllConfirm": "删除你的全部通知？此操作无法撤销。",
+    "seeAll": "查看全部通知",
+    "loadError": "无法加载通知。",
     "bell": {
-      "aria": "Notifications ({{count}} unread)"
+      "aria": "通知（{{count}} 条未读）"
     },
     "types": {
-      "topic_comment": "{{actorName}} commented on your topic « {{topicTitle}} »",
-      "comment_reply": "{{actorName}} replied to your comment",
-      "topic_vote": "Your topic « {{topicTitle}} » received a new vote",
-      "friend_request": "{{actorName}} sent you a friend request",
-      "friend_accept": "{{actorName}} accepted your friend request",
-      "new_message": "{{actorName}} sent you a message",
-      "content_hidden": "Your content was hidden by moderation: {{reason}}",
-      "account_frozen": "Your account has been frozen: {{reason}}",
-      "account_unfrozen": "Your account has been unfrozen"
+      "topic_comment": "{{actorName}} 评论了你的主题《{{topicTitle}}》",
+      "comment_reply": "{{actorName}} 回复了你的评论",
+      "topic_vote": "你的主题《{{topicTitle}}》收到了新的投票",
+      "friend_request": "{{actorName}} 向你发送了好友请求",
+      "friend_accept": "{{actorName}} 接受了你的好友请求",
+      "new_message": "{{actorName}} 给你发了一条消息",
+      "content_hidden": "你的内容已被审核隐藏：{{reason}}",
+      "account_frozen": "你的账户已被冻结：{{reason}}",
+      "account_unfrozen": "你的账户已解冻"
     },
-    "kicker": "🔔 动态",
+    "kicker": "动态",
     "lead": "草坪上的回复、反应、提及与管理——尽在一处。",
     "markRead": "标记为已读",
     "delete": "删除",
@@ -2203,20 +2299,20 @@
   },
   "messaging": {
     "imagePreviewLabel": "[图片]",
-    "title": "Messages",
-    "conversationsTitle": "Conversations",
-    "emptyConversations": "No conversations yet.",
-    "selectConversation": "Select a conversation to start chatting.",
-    "inputPlaceholder": "Write a message…",
-    "send": "Send",
-    "back": "Back to conversations",
-    "loadOlder": "Load older messages",
-    "read": "Read",
-    "sent": "Sent",
-    "messageBtn": "Message",
-    "bellAria": "Messages ({{count}} unread)",
-    "errorSend": "Unable to send your message.",
-    "errorOpen": "Unable to open the conversation.",
+    "title": "私信",
+    "conversationsTitle": "会话",
+    "emptyConversations": "暂无会话。",
+    "selectConversation": "选择一个会话开始聊天。",
+    "inputPlaceholder": "输入消息…",
+    "send": "发送",
+    "back": "返回会话列表",
+    "loadOlder": "加载更早的消息",
+    "read": "已读",
+    "sent": "已发送",
+    "messageBtn": "私信",
+    "bellAria": "私信（{{count}} 条未读）",
+    "errorSend": "无法发送你的消息。",
+    "errorOpen": "无法打开会话。",
     "attachImage": "添加照片",
     "openImage": "打开图片",
     "imageAlt": "分享的照片",
@@ -2400,6 +2496,15 @@
           "p1": "本条款受法国法律管辖，并辅以适用的欧盟法规（特别是 GDPR）。任何无法友好解决的争议，均由南锡（法国）的主管法院管辖。"
         }
       }
+    }
+  },
+  "toast": {
+    "linkHint": "点击打开",
+    "type": {
+      "success": "成功",
+      "error": "错误",
+      "warning": "警告",
+      "info": "信息"
     }
   }
 }
