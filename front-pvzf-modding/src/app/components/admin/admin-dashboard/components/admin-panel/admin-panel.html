@@ -1,7 +1,15 @@
 <section class="adm-panel">
   <header class="adm-panel__head">
     @if (spriteSrc(); as src) {
-      <img class="adm-panel__icon" [src]="src" alt="" aria-hidden="true" loading="lazy" decoding="async" />
+      <picture>
+        @if (spriteAvifSrc(); as avif) {
+          <source [srcset]="avif" type="image/avif" />
+        }
+        @if (spriteWebpSrc(); as webp) {
+          <source [srcset]="webp" type="image/webp" />
+        }
+        <img class="adm-panel__icon" [src]="src" alt="" aria-hidden="true" loading="lazy" decoding="async" />
+      </picture>
     }
     <div>
       <h2 class="adm-panel__title">{{ title() }}</h2>

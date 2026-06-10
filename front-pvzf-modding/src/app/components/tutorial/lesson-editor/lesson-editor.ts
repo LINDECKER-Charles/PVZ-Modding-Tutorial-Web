@@ -41,6 +41,7 @@ import { MediaCompareComponent } from '../../shared/media-compare/media-compare'
 import { ImageUploadComponent } from '../../shared/image-upload/image-upload';
 import { UploadedImage } from '../../../services/request/forum/forum-media.service';
 import { parseVideoUrl } from '../../shared/video-embed/video-url';
+import { spriteAvif, spriteWebp } from '../../../services/utils/sprite-derivatives';
 import {
   CompareMedia,
   ContentBlock,
@@ -104,6 +105,9 @@ interface PaletteItem {
   variant?: CalloutVariant;
   /** Asset d'icône (sprite PvZ). */
   icon: string;
+  /** Dérivés optimisés de l'icône (null si la source n'est pas un PNG). */
+  iconAvif: string | null;
+  iconWebp: string | null;
   /** Clé i18n du libellé court. */
   nameKey: string;
 }
@@ -275,6 +279,8 @@ export class LessonEditorComponent implements OnInit {
         kind: 'block',
         blockType: type,
         icon: BLOCK_ICONS[type],
+        iconAvif: spriteAvif(BLOCK_ICONS[type]),
+        iconWebp: spriteWebp(BLOCK_ICONS[type]),
         nameKey: `tutorial.lessonEditor.blockType.${type}`,
       });
     }
@@ -287,6 +293,8 @@ export class LessonEditorComponent implements OnInit {
           blockType: 'callout',
           variant,
           icon: variant.icon,
+          iconAvif: spriteAvif(variant.icon),
+          iconWebp: spriteWebp(variant.icon),
           nameKey: variant.nameKey,
         });
       }

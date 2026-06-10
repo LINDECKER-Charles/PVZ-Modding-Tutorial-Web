@@ -102,7 +102,7 @@ export class TopicEditorComponent implements OnInit {
     { value: 'glsl', label: 'GLSL' },
     { value: 'hlsl', label: 'HLSL' },
     { value: 'bash', label: 'Bash' },
-    { value: 'plaintext', label: 'Texte brut' },
+    { value: 'plaintext', label: 'Plain text' },
   ];
 
   // --- État ---
@@ -241,7 +241,7 @@ export class TopicEditorComponent implements OnInit {
       this.categories.set(categories);
     } catch (error: any) {
       console.error(error);
-      this.toaster.error(error?.error?.message ?? 'Impossible de charger les catégories.');
+      this.toaster.error(error?.error?.message ?? this.translate.instant('forum.error.loadCategories'));
     }
   }
 
@@ -252,7 +252,7 @@ export class TopicEditorComponent implements OnInit {
       this.isEdit.set(true);
     } catch (error: any) {
       console.error(error);
-      this.toaster.error(error?.error?.message ?? 'Sujet introuvable.');
+      this.toaster.error(error?.error?.message ?? this.translate.instant('forum.editor.notFound'));
       await this.router.navigate(['/', this.language.current(), 'forum']);
     }
   }
@@ -335,7 +335,7 @@ export class TopicEditorComponent implements OnInit {
   }
 
   public typeLabel(type: TopicType): string {
-    return type === 'tutorial' ? 'Tutoriel' : 'Question';
+    return this.translate.instant(type === 'tutorial' ? 'forum.types.tutorial' : 'forum.types.question');
   }
 
   // --- Tags ---
@@ -420,7 +420,7 @@ export class TopicEditorComponent implements OnInit {
   public async submit(): Promise<void> {
     if (!this.form.valid) {
       this.form.markAllAsTouched();
-      this.toaster.error('Le formulaire contient des erreurs.');
+      this.toaster.error(this.translate.instant('forum.editor.formInvalid'));
       return;
     }
 
@@ -434,7 +434,7 @@ export class TopicEditorComponent implements OnInit {
       }
     } catch (error: any) {
       console.error(error);
-      this.toaster.error(error?.error?.message ?? 'Une erreur est survenue.');
+      this.toaster.error(error?.error?.message ?? this.translate.instant('forum.editor.genericError'));
     } finally {
       this.submitting.set(false);
       this.cdr.markForCheck();
@@ -456,7 +456,7 @@ export class TopicEditorComponent implements OnInit {
     const result = await firstValueFrom(this.topicService.create(req));
     const slug = result?.data;
 
-    this.toaster.success(result?.message ?? 'Sujet créé.');
+    this.toaster.success(result?.message ?? this.translate.instant('forum.editor.created'));
 
     const lang = this.language.current();
     if (!slug) {
@@ -482,7 +482,7 @@ export class TopicEditorComponent implements OnInit {
     };
 
     const result = await firstValueFrom(this.topicService.update(this.editTopicId, req));
-    this.toaster.success(result?.message ?? 'Sujet mis à jour.');
+    this.toaster.success(result?.message ?? this.translate.instant('forum.editor.updated'));
 
     await this.router.navigate(['/', this.language.current(), 'forum', this.editSlug]);
   }

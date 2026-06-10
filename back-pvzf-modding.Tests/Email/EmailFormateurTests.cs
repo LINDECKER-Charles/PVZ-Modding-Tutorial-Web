@@ -40,7 +40,8 @@ namespace BoilerplateJWT.Tests.Email
             EmailContent content = EmailFormateur.FormateResetPasswordEmail(
                 "PVZF", "https://app.test", NewUser("b@test.local"), "abc/def", "en");
 
-            Assert.Equal("PVZF - Réinitialisation de mot de passe", content.Subject);
+            // Sujet localisé selon la langue demandée (templates i18n).
+            Assert.Equal("PVZF - Password reset", content.Subject);
             Assert.Contains("https://app.test/en/reset?token=abc%2Fdef", content.Body);
         }
 

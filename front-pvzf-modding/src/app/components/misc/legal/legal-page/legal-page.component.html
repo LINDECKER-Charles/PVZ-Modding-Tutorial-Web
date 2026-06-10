@@ -1,0 +1,27 @@
+<main id="main-content" class="legal-container">
+  <article class="card-base legal-card">
+    <header class="legal-header">
+      <h1 class="legal-title">{{ titleKey() | translate }}</h1>
+      <p class="legal-updated">{{ updatedKey() | translate }}</p>
+      <p class="legal-intro">{{ introKey() | translate }}</p>
+    </header>
+
+    @for (section of sections(); track section.id) {
+      <section class="legal-section" [attr.aria-labelledby]="section.id">
+        <h2 class="legal-section-title" [id]="section.id">{{ section.titleKey | translate }}</h2>
+
+        @for (paragraphKey of section.paragraphKeys; track paragraphKey) {
+          <p class="legal-paragraph">{{ paragraphKey | translate }}</p>
+        }
+
+        @if (section.itemKeys.length > 0) {
+          <ul class="legal-list">
+            @for (itemKey of section.itemKeys; track itemKey) {
+              <li>{{ itemKey | translate }}</li>
+            }
+          </ul>
+        }
+      </section>
+    }
+  </article>
+</main>

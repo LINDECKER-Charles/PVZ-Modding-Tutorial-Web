@@ -2,6 +2,7 @@ import { Route, Routes } from '@angular/router';
 
 import { DEFAULT_LANGUAGE, SUPPORTED_LANGUAGES } from '../../models/i18n/i18n.model';
 import { buildSiteUrl } from '../../site.config';
+import { contentAlternates, ContentVariant } from './content-seo.service';
 
 type RouteData = {
   canonical?: string;
@@ -144,6 +145,91 @@ export const getSitemapEntries = (routes: Routes, lastModified: string): Sitemap
   });
 };
 
+// --- Contenu dynamique (modules / mini-cours / topics publiés, par langue) ---
+
+export type SitemapContentType = 'module' | 'lesson' | 'topic';
+
+/** Item d'inventaire renvoyé par le back (`GET /api/seo/sitemap-inventory`). */
+export interface SitemapContentItem {
+  type: SitemapContentType;
+  slug: string;
+  language: string;
+  /** Groupe de traductions partagé entre variantes (null = contenu non traduit). */
+  translationGroupId?: string | null;
+  updatedAt?: string | null;
+}
+
+/** Chemin applicatif neutre de chaque type de contenu. */
+export const CONTENT_BASE_PATHS: Readonly<Record<SitemapContentType, string>> = {
+  module: 'tutorial/module',
+  lesson: 'tutorial/lecon',
+  topic: 'forum',
+};
+
+const CONTENT_PRIORITIES: Readonly<Record<SitemapContentType, number>> = {
+  module: 0.7,
+  lesson: 0.7,
+  topic: 0.6,
+};
+
+const CONTENT_FREQUENCIES: Readonly<Record<SitemapContentType, SitemapEntry['changeFrequency']>> = {
+  module: 'weekly',
+  lesson: 'weekly',
+  topic: 'weekly',
+};
+
+/**
+ * Entrées de sitemap du contenu publié : une URL par contenu, dans SA langue
+ * (slug réel), avec les alternates hreflang réciproques du groupe de traductions
+ * (jamais de substitution naïve du préfixe de langue). `x-default` = version en
+ * langue par défaut si elle existe.
+ */
+export const getContentSitemapEntries = (
+  items: readonly SitemapContentItem[],
+  fallbackLastModified: string,
+): SitemapEntry[] => {
+  // Regroupe les variantes traduites (même type + même groupe).
+  const groups = new Map<string, SitemapContentItem[]>();
+  for (const item of items) {
+    const key = item.translationGroupId
+      ? `${item.type}:${item.translationGroupId}`
+      : `${item.type}:solo:${item.slug}`;
+    const group = groups.get(key);
+    if (group) {
+      group.push(item);
+    } else {
+      groups.set(key, [item]);
+    }
+  }
+
+  const entries: SitemapEntry[] = [];
+  const seen = new Set<string>();
+
+  for (const group of groups.values()) {
+    for (const item of group) {
+      const basePath = CONTENT_BASE_PATHS[item.type];
+      const url = localizedUrl(item.language, `${basePath}/${item.slug}`);
+      if (seen.has(url)) continue;
+      seen.add(url);
+
+      const self: ContentVariant = { language: item.language, slug: item.slug };
+      const others: ContentVariant[] = group
+        .filter((g) => g !== item)
+        .map((g) => ({ language: g.language, slug: g.slug }));
+
+      entries.push({
+        alternates: contentAlternates(basePath, self, others),
+        changeFrequency: CONTENT_FREQUENCIES[item.type],
+        lastModified: item.updatedAt?.split('T')[0] ?? fallbackLastModified,
+        priority: CONTENT_PRIORITIES[item.type],
+        url,
+      });
+    }
+  }
+
+  return entries;
+};
+
 const escapeXml = (value: string): string =>
   value
     .replaceAll('&', '&amp;')
@@ -163,8 +249,7 @@ export const buildSitemapXml = (entries: SitemapEntry[]): string => {
         .join('\n');
       return `  <url>
     <loc>${escapeXml(entry.url)}</loc>
-${links}
-    <lastmod>${entry.lastModified}</lastmod>
+${links ? `${links}\n` : ''}    <lastmod>${entry.lastModified}</lastmod>
     <changefreq>${entry.changeFrequency}</changefreq>
     <priority>${entry.priority.toFixed(1)}</priority>
   </url>`;
@@ -179,6 +264,22 @@ ${urls}
 
 export const buildRobotsTxt = (sitemapUrl: string): string => `User-agent: *
 Allow: /
+Disallow: /*/admin
+Disallow: /*/messages
+Disallow: /*/profil
+Disallow: /*/friend
+Disallow: /*/notifications
+Disallow: /*/check-email
+Disallow: /*/verify
+Disallow: /*/reset
+Disallow: /*/send-reset-password
+Disallow: /*/forum/new
+Disallow: /*/tutorial/import
+Disallow: /*/donation/success
+Disallow: /*/donation/cancel
+Disallow: /*/donation/history
+Disallow: /*/*/edit$
+Disallow: /*/*/new$
 
 Sitemap: ${sitemapUrl}
 `;

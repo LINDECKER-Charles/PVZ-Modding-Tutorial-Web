@@ -22,7 +22,11 @@
           }
           @if (isDone()) {
             <span class="badge badge-done">
-              <img src="/assets/pvzf/check.png" alt="" width="14" height="14" />
+              <picture>
+                <source srcset="/assets/pvzf/check.480.avif" type="image/avif" />
+                <source srcset="/assets/pvzf/check.480.webp" type="image/webp" />
+                <img src="/assets/pvzf/check.png" alt="" width="14" height="14" />
+              </picture>
               {{ 'tutorial.progress.stateDone' | translate }}
             </span>
           }
@@ -60,14 +64,18 @@
               [attr.aria-label]="'tutorial.reading.difficultyLabel' | translate:{ value: diff, max: 3 }"
             >
               @for (step of difficultyScale; track step) {
-                <img
-                  class="difficulty-sun"
-                  [class.is-off]="step > diff"
-                  src="/assets/pvzf/sun.png"
-                  alt=""
-                  width="16"
-                  height="16"
-                />
+                <picture>
+                  <source srcset="/assets/pvzf/sun.480.avif" type="image/avif" />
+                  <source srcset="/assets/pvzf/sun.480.webp" type="image/webp" />
+                  <img
+                    class="difficulty-sun"
+                    [class.is-off]="step > diff"
+                    src="/assets/pvzf/sun.png"
+                    alt=""
+                    width="16"
+                    height="16"
+                  />
+                </picture>
               }
             </span>
           }
@@ -111,7 +119,11 @@
             [disabled]="mutating() || isDone()"
             (click)="markComplete()"
           >
-            <img src="/assets/pvzf/check.png" alt="" width="16" height="16" />
+            <picture>
+              <source srcset="/assets/pvzf/check.480.avif" type="image/avif" />
+              <source srcset="/assets/pvzf/check.480.webp" type="image/webp" />
+              <img src="/assets/pvzf/check.png" alt="" width="16" height="16" />
+            </picture>
             {{ (isDone() ? 'tutorial.progress.completed' : 'tutorial.progress.markComplete') | translate }}
           </button>
         } @else {
@@ -125,7 +137,11 @@
             [disabled]="discussing()"
             (click)="discuss()"
           >
-            <img class="btn-icon-img" src="assets/pvzf/bubble.png" alt="" aria-hidden="true" width="18" height="18" />
+            <picture>
+              <source srcset="assets/pvzf/bubble.480.avif" type="image/avif" />
+              <source srcset="assets/pvzf/bubble.480.webp" type="image/webp" />
+              <img class="btn-icon-img" src="assets/pvzf/bubble.png" alt="" aria-hidden="true" width="18" height="18" />
+            </picture>
             @if (l.discussionTopicSlug) {
               {{ 'tutorial.reading.discussJoin' | translate }}
             } @else {
@@ -134,7 +150,11 @@
           </button>
         } @else {
           <a class="btn btn-ghost btn-discuss" [routerLink]="'/login' | locLink">
-            <img class="btn-icon-img" src="assets/pvzf/bubble.png" alt="" aria-hidden="true" width="18" height="18" /> {{ 'tutorial.reading.discussSignIn' | translate }}
+            <picture>
+              <source srcset="assets/pvzf/bubble.480.avif" type="image/avif" />
+              <source srcset="assets/pvzf/bubble.480.webp" type="image/webp" />
+              <img class="btn-icon-img" src="assets/pvzf/bubble.png" alt="" aria-hidden="true" width="18" height="18" />
+            </picture> {{ 'tutorial.reading.discussSignIn' | translate }}
           </a>
         }
 

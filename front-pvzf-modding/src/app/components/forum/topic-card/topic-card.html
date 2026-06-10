@@ -18,26 +18,42 @@
 
     @if (topic.categoryName) {
       <span class="cat-chip">
-        <img src="assets/pvzf/panneau.png" alt="" aria-hidden="true" width="14" height="14" />
+        <picture>
+          <source srcset="assets/pvzf/panneau.480.avif" type="image/avif" />
+          <source srcset="assets/pvzf/panneau.480.webp" type="image/webp" />
+          <img src="assets/pvzf/panneau.png" alt="" aria-hidden="true" width="14" height="14" />
+        </picture>
         {{ topic.categoryName }}
       </span>
     }
 
     @if (topic.isPinned) {
       <span class="cbadge cb-pinned" [title]="'forum.pinned' | translate">
-        <img src="assets/pvzf/ruban.png" alt="" aria-hidden="true" width="14" height="14" />
+        <picture>
+          <source srcset="assets/pvzf/ruban.480.avif" type="image/avif" />
+          <source srcset="assets/pvzf/ruban.480.webp" type="image/webp" />
+          <img src="assets/pvzf/ruban.png" alt="" aria-hidden="true" width="14" height="14" />
+        </picture>
         {{ 'forum.pinned' | translate }}
       </span>
     }
     @if (topic.isLocked) {
       <span class="cbadge cb-locked" [title]="'forum.locked' | translate">
-        <img src="assets/pvzf/silver-lock.png" alt="" aria-hidden="true" width="14" height="14" />
+        <picture>
+          <source srcset="assets/pvzf/silver-lock.480.avif" type="image/avif" />
+          <source srcset="assets/pvzf/silver-lock.480.webp" type="image/webp" />
+          <img src="assets/pvzf/silver-lock.png" alt="" aria-hidden="true" width="14" height="14" />
+        </picture>
         {{ 'forum.locked' | translate }}
       </span>
     }
     @if (topic.isResolved) {
       <span class="cbadge cb-resolved" [title]="'forum.resolved' | translate">
-        <img src="assets/pvzf/check.png" alt="" aria-hidden="true" width="14" height="14" />
+        <picture>
+          <source srcset="assets/pvzf/check.480.avif" type="image/avif" />
+          <source srcset="assets/pvzf/check.480.webp" type="image/webp" />
+          <img src="assets/pvzf/check.png" alt="" aria-hidden="true" width="14" height="14" />
+        </picture>
         {{ 'forum.resolved' | translate }}
       </span>
     }
@@ -106,13 +122,21 @@
         {{ topic.score }}
       </button>
 
-      <span title="comments" [title]="'forum.stats.comments' | translate">
-        <img src="assets/pvzf/bubble.png" alt="" aria-hidden="true" width="16" height="16" />
+      <span [title]="'forum.stats.comments' | translate">
+        <picture>
+          <source srcset="assets/pvzf/bubble.480.avif" type="image/avif" />
+          <source srcset="assets/pvzf/bubble.480.webp" type="image/webp" />
+          <img src="assets/pvzf/bubble.png" alt="" aria-hidden="true" width="16" height="16" />
+        </picture>
         {{ topic.commentCount }}
       </span>
 
-      <span title="reactions" [title]="'forum.stats.reactions' | translate">
-        <img src="assets/pvzf/sun.png" alt="" aria-hidden="true" width="16" height="16" />
+      <span [title]="'forum.stats.reactions' | translate">
+        <picture>
+          <source srcset="assets/pvzf/sun.480.avif" type="image/avif" />
+          <source srcset="assets/pvzf/sun.480.webp" type="image/webp" />
+          <img src="assets/pvzf/sun.png" alt="" aria-hidden="true" width="16" height="16" />
+        </picture>
         {{ topic.reactionCount }}
       </span>
 

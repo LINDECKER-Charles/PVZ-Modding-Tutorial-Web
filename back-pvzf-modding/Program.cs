@@ -190,6 +190,14 @@ builder.Services.AddScoped<BoilerplateJWT.Infrastructure.Services.Application.Mo
 
 builder.Services.AddScoped<ISearchService, SearchService>();
 
+// Inventaire SEO (feature 09) : alimente le sitemap dynamique généré par le front SSR.
+builder.Services.AddScoped<BoilerplateJWT.Infrastructure.Services.Application.Seo.ISeoInventoryService,
+    BoilerplateJWT.Infrastructure.Services.Application.Seo.SeoInventoryService>();
+
+// Formulaire de contact (feature 21) : soumission publique + back-office admin.
+builder.Services.AddScoped<BoilerplateJWT.Infrastructure.Services.Application.Support.IContactService,
+    BoilerplateJWT.Infrastructure.Services.Application.Support.ContactService>();
+
 // Admin maintenance (features 17/19) : services sans état, mémoïsés / lecture config.
 builder.Services.AddSingleton<BoilerplateJWT.Infrastructure.Services.Application.Admin.Storage.IStorageStatsService,
     BoilerplateJWT.Infrastructure.Services.Application.Admin.Storage.StorageStatsService>();

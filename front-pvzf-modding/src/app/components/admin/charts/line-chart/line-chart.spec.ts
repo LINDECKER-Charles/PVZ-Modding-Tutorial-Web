@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
 
 import { LineChart } from './line-chart';
 import { SeriesPoint } from '../chart.types';
@@ -14,7 +15,22 @@ describe('LineChart', () => {
   ];
 
   beforeEach(async () => {
-    await TestBed.configureTestingModule({ imports: [LineChart] }).compileComponents();
+    await TestBed.configureTestingModule({
+      imports: [LineChart, TranslateModule.forRoot()],
+    }).compileComponents();
+
+    const translate = TestBed.inject(TranslateService);
+    translate.setTranslation('en', {
+      admin: {
+        charts: {
+          emptyLine: 'Chart, no data',
+          lineSummary: 'total {{total}}, peak {{peak}} ({{label}})',
+          lineEvolution: 'Trend over {{count}} points, {{summary}}',
+        },
+      },
+    });
+    translate.use('en');
+
     fixture = TestBed.createComponent(LineChart);
     component = fixture.componentInstance;
   });
@@ -50,7 +66,7 @@ describe('LineChart', () => {
     fixture.componentRef.setInput('points', []);
     fixture.detectChanges();
     expect(svg().querySelector('.line')).toBeNull();
-    expect(svg().getAttribute('aria-label')).toContain('aucune donnée');
+    expect(svg().getAttribute('aria-label')).toContain('no data');
     expect(svg().innerHTML).not.toContain('NaN');
   });
 

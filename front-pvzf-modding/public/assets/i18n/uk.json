@@ -1,4 +1,151 @@
 {
+  "seo": {
+    "default": {
+      "description": "Навчіться створювати моди для Plants vs. Zombies: Fusion з BepInEx, CustomizeLib і C# — покрокові уроки та допомога спільноти."
+    },
+    "home": {
+      "title": "Моддинг Plants vs. Zombies: Fusion",
+      "description": "Покрокові уроки зі створення власних модів для Plants vs. Zombies: Fusion з BepInEx, CustomizeLib і C# — від першого плагіна до власних злиттів."
+    },
+    "login": {
+      "title": "Вхід",
+      "description": "Увійдіть до облікового запису, щоб відстежувати прогрес, писати на форумі та спілкуватися з іншими модерами."
+    },
+    "register": {
+      "title": "Реєстрація",
+      "description": "Створіть безкоштовний обліковий запис, щоб вивчати моддинг PvZ: Fusion, відстежувати прогрес і приєднатися до спільноти."
+    },
+    "forum": {
+      "title": "Форум",
+      "description": "Запитання, відповіді та спільнотні уроки з моддингу Plants vs. Zombies: Fusion."
+    },
+    "topic": {
+      "title": "Тема форуму",
+      "description": "Тема з форуму моддингу Plants vs. Zombies: Fusion."
+    },
+    "tutorial": {
+      "title": "Навчальний курс з моддингу",
+      "description": "Офіційний курс із моддингу Plants vs. Zombies: Fusion — від налаштування до власних злиттів."
+    },
+    "blocks": {
+      "title": "Бібліотека блоків",
+      "description": "Каталог приміток і навчальних блоків, що використовуються в міні-курсах PvZ: Fusion."
+    },
+    "module": {
+      "title": "Модуль",
+      "description": "Огляд модуля курсу PvZ: Fusion та його міні-курсів."
+    },
+    "lesson": {
+      "title": "Міні-курс",
+      "description": "Міні-курс із навчального курсу моддингу Plants vs. Zombies: Fusion."
+    },
+    "search": {
+      "title": "Пошук",
+      "description": "Єдиний пошук міні-курсів, тем форуму та популярних тегів."
+    },
+    "donation": {
+      "title": "Підтримати проєкт",
+      "description": "Підтримайте сайт разовим або регулярним внеском."
+    },
+    "about": {
+      "title": "Про сайт",
+      "description": "Що це за сайт, хто його створює та як долучитися."
+    },
+    "legalNotice": {
+      "title": "Юридична інформація",
+      "description": "Юридична інформація: видавець, хостинг-провайдер та інтелектуальна власність."
+    },
+    "privacy": {
+      "title": "Політика конфіденційності",
+      "description": "Політика конфіденційності (GDPR) та інформація про файли cookie."
+    },
+    "terms": {
+      "title": "Умови використання",
+      "description": "Умови використання сайту."
+    },
+    "contact": {
+      "title": "Контакт",
+      "description": "Повідомте про проблему або надішліть відгук команді."
+    },
+    "checkEmail": {
+      "title": "Підтвердження електронної пошти"
+    },
+    "verify": {
+      "title": "Підтвердження"
+    },
+    "forgotPassword": {
+      "title": "Забули пароль"
+    },
+    "resetPassword": {
+      "title": "Новий пароль"
+    },
+    "profile": {
+      "title": "Профіль"
+    },
+    "editPassword": {
+      "title": "Зміна пароля"
+    },
+    "editEmail": {
+      "title": "Зміна електронної пошти"
+    },
+    "editName": {
+      "title": "Зміна імені"
+    },
+    "editSlug": {
+      "title": "Зміна нікнейма"
+    },
+    "visibility": {
+      "title": "Видимість профілю"
+    },
+    "deleteAccount": {
+      "title": "Видалення облікового запису"
+    },
+    "publicProfile": {
+      "title": "Публічний профіль"
+    },
+    "friends": {
+      "title": "Друзі"
+    },
+    "notifications": {
+      "title": "Сповіщення"
+    },
+    "messages": {
+      "title": "Повідомлення"
+    },
+    "forumNew": {
+      "title": "Нова тема"
+    },
+    "forumEdit": {
+      "title": "Редагувати тему"
+    },
+    "tutorialImport": {
+      "title": "Імпортувати модуль"
+    },
+    "moduleNew": {
+      "title": "Новий модуль"
+    },
+    "moduleEdit": {
+      "title": "Редагувати модуль"
+    },
+    "lessonNew": {
+      "title": "Новий міні-курс"
+    },
+    "lessonEdit": {
+      "title": "Редагувати міні-курс"
+    },
+    "donationSuccess": {
+      "title": "Внесок здійснено"
+    },
+    "donationCancel": {
+      "title": "Внесок скасовано"
+    },
+    "donationHistory": {
+      "title": "Мої внески"
+    },
+    "admin": {
+      "title": "Адміністрування"
+    }
+  },
   "common": {
     "save": "Зберегти",
     "cancel": "Скасувати",
@@ -10,14 +157,15 @@
     "required": "Обов'язково",
     "optional": "Необов'язково",
     "role": {
-      "USER": "User",
-      "MODDEUR": "Modder",
+      "USER": "Користувач",
+      "MODDEUR": "Моддер",
       "MODERATEUR": "Модератор",
-      "ADMIN": "Admin",
-      "SUPER_ADMIN": "Super admin"
+      "ADMIN": "Адміністратор",
+      "SUPER_ADMIN": "Суперадміністратор"
     },
     "empty": "Тут поки що нічого немає",
-    "showingRange": "Показано {{from}}–{{to}} з {{total}}"
+    "showingRange": "Показано {{from}}–{{to}} з {{total}}",
+    "plainText": "Звичайний текст"
   },
   "nav": {
     "home": "Головна",
@@ -38,49 +186,50 @@
     "openMenu": "Відкрити навігацію",
     "closeMenu": "Закрити навігацію",
     "mobileMenu": "Мобільне меню",
-    "tutorial": "Посібник",
-    "search": "Search",
+    "tutorial": "Навчання",
+    "search": "Пошук",
     "themeLight": "Перемкнути на світлу тему",
     "themeDark": "Перемкнути на темну тему",
-    "moderation": "Moderation",
+    "moderation": "Модерація",
     "searchPlaceholder": "Пошук…",
     "searchLabel": "Пошук по сайту",
-    "messages": "Messages"
+    "messages": "Повідомлення",
+    "mainNavigation": "Головна навігація"
   },
   "language": {
     "label": "Мова",
     "select": "Обрати мову"
   },
   "search": {
-    "eyebrow": "Discovery",
-    "title": "Search everything",
-    "subtitle": "Find lessons, forum topics and popular tags in one place.",
-    "inputLabel": "Search lessons and topics",
-    "placeholder": "Search lessons, topics, tags…",
-    "clear": "Clear search",
-    "scopeLabel": "Filter results by scope",
+    "eyebrow": "Відкриття",
+    "title": "Шукати скрізь",
+    "subtitle": "Знаходьте уроки, теми форуму та популярні теги в одному місці.",
+    "inputLabel": "Пошук уроків і тем",
+    "placeholder": "Шукати уроки, теми, теги…",
+    "clear": "Очистити пошук",
+    "scopeLabel": "Фільтрувати результати за розділом",
     "scope": {
       "all": "All",
-      "tutorial": "Tutorial",
-      "forum": "Forum"
+      "tutorial": "Навчання",
+      "forum": "Форум"
     },
-    "hotTitle": "Hot right now",
-    "popularTags": "Popular tags",
-    "lessonsTitle": "Lessons",
-    "topicsTitle": "Topics",
-    "readingMinutes": "{{count}} min read",
+    "hotTitle": "Зараз у тренді",
+    "popularTags": "Популярні теги",
+    "lessonsTitle": "Уроки",
+    "topicsTitle": "Теми",
+    "readingMinutes": "{{count}} хв читання",
     "discoverEmpty": {
-      "title": "Nothing to show yet",
-      "hint": "Be the first to plant a lesson or a topic."
+      "title": "Поки що нічого показувати",
+      "hint": "Станьте першим, хто посадить урок або тему."
     },
     "empty": {
-      "title": "No results for \"{{query}}\"",
-      "hint": "Try another wording, or ask the community directly.",
-      "ask": "Ask the community"
+      "title": "Немає результатів для «{{query}}»",
+      "hint": "Спробуйте інше формулювання або запитайте спільноту напряму.",
+      "ask": "Запитати спільноту"
     },
     "error": {
-      "title": "Search failed",
-      "hint": "Unable to run the search right now."
+      "title": "Пошук не вдався",
+      "hint": "Наразі неможливо виконати пошук."
     }
   },
   "forum": {
@@ -193,7 +342,7 @@
       "sortNewest": "Найновіші",
       "lockedBannerTitle": "Цю тему заблоковано",
       "lockedBannerDesc": "Модератор закрив відповіді. Ви все ще можете реагувати та зберігати її — наявні відповіді залишаються видимими нижче.",
-      "kindReminder": "Будьте доброзичливі — кожен modder колись починав 🌱",
+      "kindReminder": "Будьте доброзичливі — кожен modder колись починав",
       "report": "Поскаржитися",
       "reportTitle": "Поскаржитися на коментар",
       "reportMessage": "Вкажіть причину скарги. Наша команда модерації її розгляне.",
@@ -261,7 +410,36 @@
       "typeChooseHint": "Виберіть тип теми.",
       "contentLanguageHint": "Мова, якою написано вміст.",
       "publishNow": "Опублікувати зараз",
-      "publishHint": "Зніміть позначку, щоб зберегти як чернетку."
+      "publishHint": "Зніміть позначку, щоб зберегти як чернетку.",
+      "backToForum": "Назад до форуму",
+      "loading": "Завантаження…",
+      "titleError": "Заголовок має містити від {{min}} до {{max}} символів.",
+      "bodyError": "Вміст обов'язковий (≤ {{max}} символів).",
+      "snippetsEmpty": "Немає фрагментів коду. Додайте за потреби.",
+      "removeSnippet": "Видалити",
+      "fileName": "Назва файлу",
+      "language": "Мова",
+      "code": "Код",
+      "codePlaceholder": "// ваш код тут",
+      "codeError": "Код обов'язковий.",
+      "typeAria": "Тип теми",
+      "questionDesc": "Попросити допомоги у спільноти.",
+      "tutorialDesc": "Поділитися посібником або технікою.",
+      "categoryNone": "— Немає —",
+      "tags": "Теги",
+      "tagsCount": "{{count}}/{{max}} — через кому.",
+      "removeTag": "Видалити тег",
+      "tagPlaceholder": "додати-тег",
+      "addTag": "Додати",
+      "tagsLimit": "Досягнуто ліміту в {{max}} тегів.",
+      "submitting": "Надсилання…",
+      "publish": "Опублікувати",
+      "createDraft": "Створити чернетку",
+      "formInvalid": "Форма містить помилки.",
+      "notFound": "Тему не знайдено.",
+      "genericError": "Сталася помилка.",
+      "created": "Тему створено.",
+      "updated": "Тему оновлено."
     },
     "draftsCount": "{count} чернеток",
     "vote": {
@@ -270,7 +448,7 @@
       "down": "Не підтримати",
       "score": "Оцінка: {{count}}"
     },
-    "kicker": "🪧 Спільнота",
+    "kicker": "Спільнота",
     "locked": "Заблоковано",
     "hot": "Популярне",
     "clearSearch": "Очистити пошук",
@@ -541,12 +719,13 @@
       "continueBtn": "Продовжити",
       "step2Title": "Крок 2 — Автентифікація",
       "step2Instruction": "Щоб завершити видалення, підтвердіть особу за допомогою e-mail і пароля.",
-      "emailLabel": "E-mail",
+      "emailLabel": "Ел. пошта",
       "passwordLabel": "Пароль",
       "backBtn": "Назад",
       "deleteBtn": "Видалити назавжди",
       "errorDeletion": "Сталася помилка.",
-      "errorAccessDenied": "Доступ заборонено."
+      "errorAccessDenied": "Доступ заборонено.",
+      "emailPlaceholder": "your.email@example.com"
     },
     "publicProfile": {
       "notFoundTitle": "Профіль не знайдено",
@@ -557,17 +736,17 @@
       "eyebrow": "Публічний профіль",
       "avatarAlt": "{{name}} — публічний профіль",
       "memberSince": "Учасник з {{date}}",
-      "reputation": "Reputation",
-      "reputationLabel": "Reputation: {{count}} points",
-      "topicsTitle": "Published topics",
-      "topicsEmpty": "This user hasn't published any topics.",
-      "topicsError": "Unable to load topics.",
-      "modulesTitle": "Tutorials",
-      "modulesEmpty": "This modder hasn't published any tutorials.",
-      "modulesError": "Unable to load tutorials.",
-      "lessonsCount": "{{count}} lessons",
-      "commentsCount": "{{count}} comments",
-      "reactionsCount": "{{count}} reactions"
+      "reputation": "Репутація",
+      "reputationLabel": "Репутація: {{count}} балів",
+      "topicsTitle": "Опубліковані теми",
+      "topicsEmpty": "Цей користувач ще не публікував тем.",
+      "topicsError": "Не вдалося завантажити теми.",
+      "modulesTitle": "Навчальні матеріали",
+      "modulesEmpty": "Цей моддер ще не публікував навчальних матеріалів.",
+      "modulesError": "Не вдалося завантажити навчальні матеріали.",
+      "lessonsCount": "{{count}} уроків",
+      "commentsCount": "{{count}} коментарів",
+      "reactionsCount": "{{count}} реакцій"
     }
   },
   "social": {
@@ -654,13 +833,45 @@
       "logsDownload": "Експорт журналів",
       "storage": "Сховище",
       "reports": "Скарги",
-      "groupAnalysis": "Analysis",
-      "groupCommunity": "Community",
-      "groupSystem": "System",
-      "overview": "Overview",
-      "analytics": "Analytics",
-      "users": "Users",
-      "i18nDiagnostic": "i18n Diagnostic"
+      "groupAnalysis": "Аналіз",
+      "groupCommunity": "Спільнота",
+      "groupSystem": "Система",
+      "overview": "Огляд",
+      "analytics": "Аналітика",
+      "users": "Користувачі",
+      "i18nDiagnostic": "Діагностика i18n",
+      "contact": "Запити контакту",
+      "staffTeam": "Команда {{app}}"
+    },
+    "contact": {
+      "title": "Запити з форми контакту",
+      "subtitle": "Запити, надіслані через публічну форму контакту (проблеми та відгуки).",
+      "filterType": "Тип",
+      "filterStatus": "Статус",
+      "refresh": "Оновити",
+      "resultCount": "Запитів: {{count}}",
+      "loading": "Завантаження запитів…",
+      "emptyTitle": "Немає запитів",
+      "emptyHint": "Жоден запит не відповідає поточним фільтрам.",
+      "fromLabel": "Від:",
+      "registeredAs": "Зареєстрований як {{name}}",
+      "showMessage": "Показати повідомлення",
+      "hideMessage": "Сховати повідомлення",
+      "markProcessed": "Позначити опрацьованим",
+      "reopen": "Відкрити знову",
+      "loadError": "Не вдалося завантажити запити.",
+      "actionSuccess": "Запит оновлено.",
+      "actionError": "Не вдалося оновити запит.",
+      "type": {
+        "all": "Усі типи",
+        "problem": "Проблема",
+        "feedback": "Відгук"
+      },
+      "status": {
+        "all": "Усі статуси",
+        "new": "Новий",
+        "processed": "Опрацьований"
+      }
     },
     "users": {
       "eyebrow": "Адміністрування",
@@ -677,7 +888,7 @@
       "loading": "Завантаження користувачів…",
       "tableAriaLabel": "Таблиця користувачів",
       "colUser": "Користувач",
-      "colEmail": "Email",
+      "colEmail": "Ел. пошта",
       "colRole": "Роль",
       "colStatus": "Статус",
       "manage": "Управляти",
@@ -690,20 +901,21 @@
       "emptyTitle": "Результатів немає",
       "emptyHint": "Спробуйте змінити пошуковий запит або фільтри.",
       "loadError": "Не вдалося завантажити користувачів.",
-      "rangeTotal": "{{total}} result(s)",
-      "colContributions": "Contributions",
-      "colRegistered": "Registered",
-      "colContent": "Content",
-      "contributions": "{{topics}} topics · {{comments}} comments",
-      "tabActivity": "Activity",
-      "metaContributions": "contributions",
-      "metaConversations": "conversations",
-      "metaMedia": "media",
-      "metaRegistered": "registered on",
-      "infoTitle": "Information",
-      "infoId": "Identifier",
-      "infoLanguage": "Language",
-      "infoLastActivity": "Last activity"
+      "rangeTotal": "{{total}} результат(ів)",
+      "colContributions": "Внески",
+      "colRegistered": "Реєстрація",
+      "colContent": "Вміст",
+      "contributions": "{{topics}} тем · {{comments}} коментарів",
+      "tabActivity": "Активність",
+      "metaContributions": "внесків",
+      "metaConversations": "розмов",
+      "metaMedia": "медіа",
+      "metaRegistered": "зареєстровано",
+      "infoTitle": "Інформація",
+      "infoId": "Ідентифікатор",
+      "infoLanguage": "Мова",
+      "infoLastActivity": "Остання активність",
+      "banned": "Заблоковані"
     },
     "userDetail": {
       "eyebrow": "Адміністрування",
@@ -786,13 +998,17 @@
       "emptyTitle": "Журналів не знайдено",
       "emptyHint": "Налаштуйте фільтри або зачекайте на нову активність.",
       "loadError": "Не вдалося завантажити журнал аудиту.",
-      "exportJsonl": "Download .jsonl"
+      "exportJsonl": "Завантажити .jsonl",
+      "filterActionPlaceholder": "напр. USER_SLUG_UPDATED",
+      "filterPathPlaceholder": "напр. /api/user",
+      "filterStatusPlaceholder": "напр. 200",
+      "filterIpPlaceholder": "напр. 192.168"
     },
     "allUsers": {
       "title": "Усі користувачі",
       "loading": "Завантаження…",
       "colName": "Ім'я",
-      "colEmail": "Email",
+      "colEmail": "Ел. пошта",
       "colRole": "Роль",
       "colVerified": "Підтверджено",
       "colActions": "Дії",
@@ -821,10 +1037,11 @@
         "simulatorHint": "Запускає клієнтський алгоритм зіставлення; ваги «;q=» ігноруються (порядок = пріоритет).",
         "switchLabel": "Змінити мову інтерфейсу",
         "apiLanguages": "Мови з API",
-        "currentUiSource": "from the JWT \"lang\" claim",
-        "navigatorMatchSource": "client matching algorithm",
-        "simulatorTitle": "Simulate navigator.languages",
-        "simulatorSub": "Comma-separated, in priority order"
+        "currentUiSource": "з клейму \"lang\" у JWT",
+        "navigatorMatchSource": "клієнтський алгоритм зіставлення",
+        "simulatorTitle": "Симулювати navigator.languages",
+        "simulatorSub": "Через кому, у порядку пріоритету",
+        "match": "збіг"
       }
     },
     "moderation": {
@@ -970,7 +1187,7 @@
         "nextPage": "Наступна сторінка",
         "paginationAriaLabel": "Пагінація зображень"
       },
-      "totalCaption": "Total uploads and resources served by the server.",
+      "totalCaption": "Загальний обсяг завантажень і ресурсів, які роздає сервер.",
       "explorer": {
         "title": "Провідник файлів",
         "breadcrumbRoot": "wwwroot",
@@ -1039,143 +1256,152 @@
       "previousPage": "Назад",
       "nextPage": "Далі",
       "pageInfo": "Сторінка {{page}} з {{total}}",
-      "resultCount": "{{count}} report(s)",
-      "reporterLabel": "Reported by"
+      "resultCount": "{{count}} скарг(и)",
+      "reporterLabel": "Повідомив"
     },
     "overview": {
-      "eyebrow": "Administration",
-      "title": "Overview",
-      "lead": "Key indicators and recent platform activity.",
-      "refresh": "Refresh",
-      "loading": "Loading indicators…",
-      "loadError": "Unable to load the overview.",
+      "eyebrow": "Адміністрування",
+      "title": "Огляд",
+      "lead": "Ключові показники та нещодавня активність платформи.",
+      "refresh": "Оновити",
+      "loading": "Завантаження показників…",
+      "loadError": "Не вдалося завантажити огляд.",
       "kpi": {
-        "totalUsers": "Users",
-        "totalUsersHint": "Registered accounts",
-        "newUsers7d": "New (7d)",
-        "newUsers7dHint": "Sign-ups in the last 7 days",
-        "verified": "Verified",
-        "verifiedHint": "Accounts with confirmed email",
-        "banned": "Banned",
-        "bannedHint": "Currently banned accounts",
-        "frozen": "Frozen",
-        "frozenHint": "Temporarily frozen accounts",
-        "staff": "Staff",
-        "staffHint": "Moderators + administrators",
-        "moddeurs": "Modders",
-        "moddeursHint": "Accounts with the Modder role",
-        "onlineNow": "Online",
-        "onlineNowHint": "Active sessions right now",
-        "topics": "Topics",
-        "topicsHint": "Published topics",
-        "comments": "Comments",
-        "commentsHint": "Published comments",
-        "reportsOpen": "Open reports",
-        "reportsOpenHint": "Awaiting handling",
-        "storage": "Storage",
-        "storageHint": "wwwroot usage",
-        "newUsers7dSub": "{{count}} this week",
-        "verifiedSub": "{{count}} accounts",
-        "bannedSub": "{{banned}} banned · {{frozen}} frozen",
-        "staffSub": "{{moddeurs}} modders"
+        "totalUsers": "Користувачі",
+        "totalUsersHint": "Зареєстровані облікові записи",
+        "newUsers7d": "Нові (7 дн)",
+        "newUsers7dHint": "Реєстрації за останні 7 днів",
+        "verified": "Підтверджені",
+        "verifiedHint": "Облікові записи з підтвердженою поштою",
+        "banned": "Заблоковані",
+        "bannedHint": "Наразі заблоковані облікові записи",
+        "frozen": "Заморожені",
+        "frozenHint": "Тимчасово заморожені облікові записи",
+        "staff": "Персонал",
+        "staffHint": "Модератори + адміністратори",
+        "moddeurs": "Моддери",
+        "moddeursHint": "Облікові записи з роллю «Моддер»",
+        "onlineNow": "Онлайн",
+        "onlineNowHint": "Активні сеанси просто зараз",
+        "topics": "Теми",
+        "topicsHint": "Опубліковані теми",
+        "comments": "Коментарі",
+        "commentsHint": "Опубліковані коментарі",
+        "reportsOpen": "Відкриті скарги",
+        "reportsOpenHint": "Очікують опрацювання",
+        "storage": "Сховище",
+        "storageHint": "Використання wwwroot",
+        "newUsers7dSub": "{{count}} цього тижня",
+        "verifiedSub": "{{count}} облікових записів",
+        "bannedSub": "{{banned}} заблоковано · {{frozen}} заморожено",
+        "staffSub": "{{moddeurs}} моддерів"
       },
-      "signupsTitle": "Sign-ups",
-      "signupsLead": "Sign-up trend over the period.",
-      "contentTitle": "Content activity",
-      "contentLead": "Topics and comments created per day.",
-      "reportsTitle": "Reports",
-      "reportsLead": "Open and resolved reports per day.",
-      "signupsDelta": "▲ {{count}} this week",
-      "rolesCenterCaption": "members",
-      "healthTitle": "Platform health",
-      "healthLead": "Quick back-end health snapshot.",
+      "signupsTitle": "Реєстрації",
+      "signupsLead": "Динаміка реєстрацій за період.",
+      "contentTitle": "Активність вмісту",
+      "contentLead": "Теми та коментарі, створені за день.",
+      "reportsTitle": "Скарги",
+      "reportsLead": "Відкриті та вирішені скарги за день.",
+      "signupsDelta": "▲ {{count}} цього тижня",
+      "rolesCenterCaption": "учасників",
+      "healthTitle": "Стан платформи",
+      "healthLead": "Швидкий знімок стану бекенду.",
       "health": {
-        "online": "Online now",
-        "topics": "Published topics",
-        "comments": "Comments",
-        "reportsOpen": "Open reports",
-        "storage": "wwwroot storage"
+        "online": "Зараз онлайн",
+        "topics": "Опубліковані теми",
+        "comments": "Коментарі",
+        "reportsOpen": "Відкриті скарги",
+        "storage": "Сховище wwwroot"
       },
-      "recentTitle": "Recent accounts",
-      "recentLead": "Latest sign-ups."
+      "recentTitle": "Нещодавні облікові записи",
+      "recentLead": "Останні реєстрації."
     },
     "analytics": {
-      "eyebrow": "Administration",
-      "title": "Analytics",
-      "lead": "Detailed trends, population distributions and API traffic.",
-      "refresh": "Refresh",
-      "loading": "Loading analytics…",
-      "loadError": "Unable to load analytics.",
-      "placeholderTitle": "Analytics under construction",
-      "placeholderHint": "This view will soon be powered by platform statistics.",
-      "rangeLabel": "Period",
-      "range7d": "7 days",
-      "range14d": "14 days",
-      "range30d": "30 days",
-      "range90d": "90 days",
-      "distributionsTitle": "Distributions",
-      "rolesTitle": "Role distribution",
-      "statusesTitle": "Status distribution",
-      "languagesTitle": "Language distribution",
-      "trafficTitle": "API traffic",
-      "methodsTitle": "Requests by method",
-      "topEndpointsTitle": "Most requested endpoints",
-      "kpiSignups": "Sign-ups / 30d",
-      "kpiSignupsSub": "over the period",
-      "kpiContent": "Content / 14d",
-      "kpiContentSub": "topics + comments",
-      "kpiReports": "Reports / 14d",
-      "kpiReportsSub": "open + resolved",
-      "kpiLanguages": "Active languages",
-      "kpiLanguagesSub": "{{lang}} leads",
-      "contentTrendTitle": "Content created",
-      "reportsTrendTitle": "Reports",
-      "daysShort": "days"
+      "eyebrow": "Адміністрування",
+      "title": "Аналітика",
+      "lead": "Детальні тренди, розподіли користувачів і трафік API.",
+      "refresh": "Оновити",
+      "loading": "Завантаження аналітики…",
+      "loadError": "Не вдалося завантажити аналітику.",
+      "placeholderTitle": "Аналітика в розробці",
+      "placeholderHint": "Незабаром це подання живитиметься статистикою платформи.",
+      "rangeLabel": "Період",
+      "range7d": "7 днів",
+      "range14d": "14 днів",
+      "range30d": "30 днів",
+      "range90d": "90 днів",
+      "distributionsTitle": "Розподіли",
+      "rolesTitle": "Розподіл ролей",
+      "statusesTitle": "Розподіл статусів",
+      "languagesTitle": "Розподіл мов",
+      "trafficTitle": "Трафік API",
+      "methodsTitle": "Запити за методами",
+      "topEndpointsTitle": "Найзапитуваніші ендпоїнти",
+      "kpiSignups": "Реєстрації / 30 дн",
+      "kpiSignupsSub": "за період",
+      "kpiContent": "Вміст / 14 дн",
+      "kpiContentSub": "теми + коментарі",
+      "kpiReports": "Скарги / 14 дн",
+      "kpiReportsSub": "відкриті + вирішені",
+      "kpiLanguages": "Активні мови",
+      "kpiLanguagesSub": "{{lang}} лідирує",
+      "contentTrendTitle": "Створений вміст",
+      "reportsTrendTitle": "Скарги",
+      "daysShort": "днів"
     },
     "audit": {
-      "eyebrow": "System",
-      "title": "Audit Log",
-      "lead": "Timestamped history of sensitive actions performed on the platform."
+      "eyebrow": "Система",
+      "title": "Журнал аудиту",
+      "lead": "Хронологія чутливих дій на платформі з позначками часу."
     },
     "i18nDiag": {
-      "eyebrow": "System",
-      "title": "i18n Diagnostic",
-      "lead": "Inspect the language resolution chain (client and server)."
+      "eyebrow": "Система",
+      "title": "Діагностика i18n",
+      "lead": "Перевірка ланцюжка визначення мови (клієнт і сервер)."
     },
     "charts": {
-      "signups": "Sign-ups",
-      "topics": "Topics",
-      "comments": "Comments",
-      "open": "Open",
-      "resolved": "Resolved",
-      "methods": "Methods",
-      "topEndpoints": "Top endpoints",
-      "hits": "Requests",
+      "signups": "Реєстрації",
+      "topics": "Теми",
+      "comments": "Коментарі",
+      "open": "Відкриті",
+      "resolved": "Вирішені",
+      "methods": "Методи",
+      "topEndpoints": "Топ ендпоїнтів",
+      "hits": "Запити",
       "status": {
-        "active": "Active",
-        "frozen": "Frozen",
-        "banned": "Banned"
+        "active": "Активні",
+        "frozen": "Заморожені",
+        "banned": "Заблоковані"
       },
       "roles": {
-        "user": "Users",
-        "moddeur": "Modders",
-        "admin": "Administrators"
+        "user": "Користувачі",
+        "moddeur": "Моддери",
+        "admin": "Адміністратори"
       },
-      "noData": "No data to display."
+      "noData": "Немає даних для відображення.",
+      "emptyBarsH": "Горизонтальна стовпчикова діаграма, даних немає",
+      "emptyDonut": "Розподіл, даних немає",
+      "emptyGroupBars": "Групована стовпчикова діаграма, даних немає",
+      "emptyLine": "Діаграма, даних немає",
+      "trend": "Тренд",
+      "trendEmpty": "Тренд, даних немає",
+      "donutSummary": "Розподіл: {{parts}}",
+      "lineSummary": "усього {{total}}, пік {{peak}} ({{label}})",
+      "lineEvolution": "Динаміка за {{count}} точками, {{summary}}"
     },
     "common": {
-      "readOnly": "Read-only",
-      "readOnlyNotice": "Read-only access. Each consultation is recorded in the audit log (GDPR).",
-      "emptyTitle": "Nothing to display",
-      "emptyHint": "No data available yet.",
-      "loading": "Loading…",
-      "loadError": "An error occurred while loading.",
-      "refresh": "Refresh",
-      "retry": "Retry",
+      "readOnly": "Лише читання",
+      "readOnlyNotice": "Доступ лише для читання. Кожен перегляд фіксується в журналі аудиту (GDPR).",
+      "emptyTitle": "Нічого показувати",
+      "emptyHint": "Даних поки немає.",
+      "loading": "Завантаження…",
+      "loadError": "Під час завантаження сталася помилка.",
+      "refresh": "Оновити",
+      "retry": "Повторити",
       "all": "All",
-      "search": "Search",
-      "close": "Close",
-      "back": "Back"
+      "search": "Пошук",
+      "close": "Закрити",
+      "back": "Назад"
     }
   },
   "payment": {
@@ -1243,7 +1469,7 @@
   },
   "home": {
     "hero": {
-      "eyebrow": "☀ Мод PvZ: Fusion",
+      "eyebrow": "Мод PvZ: Fusion",
       "titleLine1": "Виростіть свій перший мод",
       "titleLine2": "Plants vs. Zombies: Fusion — документація для моддингу",
       "lead": "Сонячний захист газону зустрічає золоту енергію злиття. Навчіться створювати власні моди <strong>Plants vs. Zombies: Fusion</strong> за допомогою BepInEx, CustomizeLib та C# — крок за кроком.",
@@ -1253,33 +1479,33 @@
     },
     "mantra": "Сонячний газон + золота енергія злиття",
     "path": {
-      "eyebrow": "🌱 Шлях зростання",
+      "eyebrow": "Шлях зростання",
       "title": "Від насіння до злиття у три кроки",
       "intro": "Кожен туторіал — це рослина, яку треба виростити. Починайте з срібла, закінчуйте золотом — так само як прогресія Срібло → Золото в грі.",
       "step1": {
         "badge": "Починай тут",
         "title": "Підготуй газон",
         "desc": "Встановіть BepInEx, додайте CustomizeLib і налаштуйте перший скелет проєкту.",
-        "diff": "☀ Початківець",
+        "diff": "◆ Початківець",
         "dur": "~15 хв"
       },
       "step2": {
         "badge": "Зростай",
         "title": "Посади перший плагін",
         "desc": "Напишіть C# <code>Plugin</code>, підключіть <code>Awake()</code> і спостерігайте, як гра завантажує ваш код.",
-        "diff": "☀☀ Середній рівень",
+        "diff": "◆◆ Середній рівень",
         "dur": "~25 хв"
       },
       "step3": {
         "badge": "Злито!",
         "title": "Викуй власне злиття",
         "desc": "Поєднайте дві рослини в абсолютно новий гібрид з власними характеристиками, спрайтами та поведінкою.",
-        "diff": "☀☀☀ Просунутий",
+        "diff": "◆◆◆ Просунутий",
         "dur": "~45 хв"
       }
     },
     "teaser": {
-      "eyebrow": "📜 Справжній код з першого рядка",
+      "eyebrow": "Справжній код з першого рядка",
       "title": "Перший плагін — це лише десять рядків",
       "intro": "Без зайвого — кожен туторіал містить готовий до копіювання C#. Ось точка входу, яку ви напишете на самому першому уроці.",
       "protipLabel": "Порада від Cinder",
@@ -1305,6 +1531,32 @@
       "subtitle": "Увійдіть, щоб зберегти результати та відстежувати прогрес."
     }
   },
+  "contact": {
+    "eyebrow": "Підтримка",
+    "title": "Зв'язатися з нами",
+    "lead": "Повідомте про проблему або поділіться відгуком — ми читаємо все.",
+    "typeLabel": "Тип запиту",
+    "typeProblem": "Повідомити про проблему",
+    "typeFeedback": "Відгук",
+    "emailLabel": "Ваш email",
+    "emailPlaceholder": "you@example.com",
+    "subjectLabel": "Тема",
+    "subjectPlaceholder": "Короткий опис вашого запиту",
+    "messageLabel": "Повідомлення",
+    "messagePlaceholder": "Опишіть проблему або відгук…",
+    "errors": {
+      "email": "Введіть дійсну адресу електронної пошти.",
+      "subject": "Тема має містити від 3 до 150 символів.",
+      "message": "Повідомлення має містити від 10 до 4000 символів."
+    },
+    "sending": "Надсилання…",
+    "submit": "Надіслати",
+    "sendAnother": "Надіслати інший запит",
+    "successTitle": "Запит надіслано",
+    "successMessage": "Дякуємо! Ваш запит надіслано. За потреби ми з вами зв'яжемося.",
+    "errorRateLimited": "Забагато запитів. Зачекайте трохи та спробуйте ще раз.",
+    "errorGeneric": "Не вдалося надіслати запит. Спробуйте пізніше."
+  },
   "footer": {
     "tagline": "Спільнотні туторіали для моддингу Plants vs. Zombies: Fusion з BepInEx, CustomizeLib та C#.",
     "mantra": "Сонячний газон + золота енергія злиття",
@@ -1319,16 +1571,24 @@
       "ariaLabel": "Контакти",
       "title": "Контакти",
       "maintainerLabel": "Мейнтейнер",
-      "emailLabel": "Email"
+      "emailLabel": "Ел. пошта"
     },
-    "copyright": "© {{year}} Fusion Docs — фан-проєкт, не пов'язаний з PopCap Games або Electronic Arts. Plants vs. Zombies™ належить відповідним власникам."
+    "copyright": "© {{year}} Fusion Docs — фан-проєкт, не пов'язаний з PopCap Games або Electronic Arts. Plants vs. Zombies™ належить відповідним власникам.",
+    "legal": {
+      "ariaLabel": "Правова інформація",
+      "title": "Правова інформація",
+      "notice": "Юридична інформація",
+      "privacy": "Політика конфіденційності",
+      "terms": "Умови використання",
+      "contact": "Контакт"
+    }
   },
   "about": {
     "title": "Про {{appName}}",
     "contact": {
       "title": "Контакти",
       "developerLabel": "Розробник:",
-      "emailLabel": "Email:",
+      "emailLabel": "Ел. пошта:",
       "githubLabel": "GitHub:"
     },
     "backHome": "Повернутися на головну"
@@ -1377,43 +1637,43 @@
       "years": "{{count}} р"
     },
     "codeBlock": {
-      "copy": "Copy",
-      "copied": "Copied",
-      "copiedStatus": "Code copied to clipboard",
-      "copyAriaLabel": "Copy code {{name}}",
-      "codeAriaLabel": "{{lang}} code block",
-      "copyUnsupported": "Clipboard is not available.",
-      "copyFailed": "Copy failed."
+      "copy": "Копіювати",
+      "copied": "Скопійовано",
+      "copiedStatus": "Код скопійовано в буфер обміну",
+      "copyAriaLabel": "Копіювати код {{name}}",
+      "codeAriaLabel": "Блок коду {{lang}}",
+      "copyUnsupported": "Буфер обміну недоступний.",
+      "copyFailed": "Не вдалося скопіювати."
     },
     "videoEmbed": {
-      "openLink": "Open the video",
-      "unavailable": "Video unavailable."
+      "openLink": "Відкрити відео",
+      "unavailable": "Відео недоступне."
     },
     "media": {
-      "openImage": "Open image {{index}} of {{total}}",
-      "lightboxLabel": "Image viewer",
-      "lightboxClose": "Close",
-      "lightboxPrev": "Previous image",
-      "lightboxNext": "Next image",
-      "lightboxCounter": "Image {{index}} of {{total}}",
-      "compareBefore": "Before",
-      "compareAfter": "After",
-      "compareSlider": "Before / after comparison slider",
+      "openImage": "Відкрити зображення {{index}} з {{total}}",
+      "lightboxLabel": "Переглядач зображень",
+      "lightboxClose": "Закрити",
+      "lightboxPrev": "Попереднє зображення",
+      "lightboxNext": "Наступне зображення",
+      "lightboxCounter": "Зображення {{index}} з {{total}}",
+      "compareBefore": "До",
+      "compareAfter": "Після",
+      "compareSlider": "Повзунок порівняння «до / після»",
       "compareValueText": "{{after}}% {{afterLabel}}, {{before}}% {{beforeLabel}}"
     },
     "imageUpload": {
-      "insertButton": "Insert image",
-      "dropzone": "Drag & drop an image here, or click to select",
-      "constraints": "PNG, JPG, WEBP or GIF — max {{max}} MB",
-      "alt": "Alternative text",
-      "altPlaceholder": "Describe the image for screen readers",
-      "altRequired": "Alternative text is required.",
-      "upload": "Upload",
-      "uploading": "Uploading",
-      "clear": "Remove selected image",
-      "errorType": "Unsupported file type. Allowed: PNG, JPG, WEBP, GIF.",
-      "errorSize": "Image is too large (max {{max}} MB).",
-      "errorUpload": "Upload failed. Please try again."
+      "insertButton": "Вставити зображення",
+      "dropzone": "Перетягніть зображення сюди або натисніть, щоб вибрати",
+      "constraints": "PNG, JPG, WEBP або GIF — макс. {{max}} МБ",
+      "alt": "Альтернативний текст",
+      "altPlaceholder": "Опишіть зображення для програм читання з екрана",
+      "altRequired": "Альтернативний текст обов'язковий.",
+      "upload": "Завантажити",
+      "uploading": "Завантаження",
+      "clear": "Прибрати вибране зображення",
+      "errorType": "Непідтримуваний тип файлу. Дозволено: PNG, JPG, WEBP, GIF.",
+      "errorSize": "Зображення завелике (макс. {{max}} МБ).",
+      "errorUpload": "Не вдалося завантажити. Спробуйте ще раз."
     },
     "ui": {
       "errorState": {
@@ -1464,9 +1724,9 @@
       "orderModulesSaved": "Порядок модулів збережено.",
       "orderLessonsSaved": "Порядок уроків збережено.",
       "errorReorder": "Зміна порядку не вдалася.",
-      "blockLibrary": "Block library",
+      "blockLibrary": "Бібліотека блоків",
       "allLanguages": "Усі мови",
-      "kicker": "🌱 Навчальний шлях",
+      "kicker": "Навчальний шлях",
       "fused": "Злито",
       "addMiniCourse": "Додати міні-курс",
       "resumePosition": "Модуль {{module}} · Урок {{lesson}}",
@@ -1522,75 +1782,75 @@
       "deleted": "Урок видалено.",
       "errorGeneric": "Сталася помилка.",
       "errorDelete": "Видалення не вдалося.",
-      "studioTitle": "Content blocks",
-      "noBlocks": "No block yet. Add one below.",
-      "addBlock": "+ Add block",
-      "dragHandle": "Drag to reorder block",
-      "moveUp": "Move block up",
-      "moveDown": "Move block down",
-      "deleteBlock": "Delete block",
-      "blockMoved": "Block moved to position {{position}}",
-      "blockDeleted": "Block deleted",
-      "blocksInvalid": "Please complete or remove the highlighted blocks.",
+      "studioTitle": "Блоки вмісту",
+      "noBlocks": "Блоків поки немає. Додайте нижче.",
+      "addBlock": "+ Додати блок",
+      "dragHandle": "Перетягніть, щоб змінити порядок блоку",
+      "moveUp": "Перемістити блок вище",
+      "moveDown": "Перемістити блок нижче",
+      "deleteBlock": "Видалити блок",
+      "blockMoved": "Блок переміщено на позицію {{position}}",
+      "blockDeleted": "Блок видалено",
+      "blocksInvalid": "Заповніть або видаліть виділені блоки.",
       "blockType": {
         "markdown": "Markdown",
-        "code": "Code",
-        "video": "Video",
-        "callout": "Callout",
-        "image": "Image",
-        "gallery": "Gallery",
-        "compare": "Before / after"
+        "code": "Код",
+        "video": "Відео",
+        "callout": "Виноска",
+        "image": "Зображення",
+        "gallery": "Галерея",
+        "compare": "До / після"
       },
       "blockError": {
-        "markdown": "This block is empty or too long.",
-        "code": "Code is required (and within the size limit).",
-        "video": "A valid video URL and a title are required.",
-        "callout": "Pick a variant and write the callout body.",
-        "image": "An image with alt text is required.",
-        "gallery": "Add at least one image (max 12).",
-        "compare": "Both before and after images are required."
+        "markdown": "Цей блок порожній або задовгий.",
+        "code": "Код обов'язковий (у межах ліміту розміру).",
+        "video": "Потрібні дійсна URL-адреса відео та заголовок.",
+        "callout": "Виберіть варіант і напишіть текст виноски.",
+        "image": "Потрібне зображення з альтернативним текстом.",
+        "gallery": "Додайте щонайменше одне зображення (макс. 12).",
+        "compare": "Потрібні обидва зображення: до і після."
       },
-      "markdownPlaceholder": "Write this section in Markdown…",
-      "codeLanguage": "Language",
-      "codeFileName": "File name (optional)",
-      "codeFileNamePlaceholder": "e.g. Plugin.cs",
-      "codeContent": "Code",
-      "codePlaceholder": "Paste your code here…",
-      "videoUrl": "Video URL",
-      "videoUrlPlaceholder": "YouTube or Vimeo link",
-      "videoTitle": "Video title",
-      "videoTitlePlaceholder": "Describe the video",
-      "previewShow": "Show preview",
-      "previewHide": "Hide preview",
-      "previewLabel": "Live preview",
-      "calloutPaletteTitle": "Callout blocks",
-      "calloutHeading": "Heading",
-      "calloutHeadingPlaceholder": "Override the default heading (optional)",
-      "calloutBodyPlaceholder": "Write the callout body in Markdown...",
-      "fieldDifficulty": "Difficulty",
-      "difficultyNone": "None",
-      "difficultyEasy": "Easy (1 sun)",
-      "difficultyMedium": "Medium (2 suns)",
-      "difficultyHard": "Hard (3 suns)",
+      "markdownPlaceholder": "Напишіть цей розділ у Markdown…",
+      "codeLanguage": "Мова",
+      "codeFileName": "Назва файлу (необов'язково)",
+      "codeFileNamePlaceholder": "напр. Plugin.cs",
+      "codeContent": "Код",
+      "codePlaceholder": "Вставте свій код сюди…",
+      "videoUrl": "URL відео",
+      "videoUrlPlaceholder": "Посилання YouTube або Vimeo",
+      "videoTitle": "Назва відео",
+      "videoTitlePlaceholder": "Опишіть відео",
+      "previewShow": "Показати попередній перегляд",
+      "previewHide": "Сховати попередній перегляд",
+      "previewLabel": "Живий попередній перегляд",
+      "calloutPaletteTitle": "Блоки-виноски",
+      "calloutHeading": "Заголовок",
+      "calloutHeadingPlaceholder": "Замінити стандартний заголовок (необов'язково)",
+      "calloutBodyPlaceholder": "Напишіть текст виноски у Markdown...",
+      "fieldDifficulty": "Складність",
+      "difficultyNone": "Немає",
+      "difficultyEasy": "Легко (1 сонце)",
+      "difficultyMedium": "Середньо (2 сонця)",
+      "difficultyHard": "Складно (3 сонця)",
       "media": {
-        "upload": "Upload",
-        "uploading": "Uploading...",
-        "uploadFailed": "Upload failed.",
-        "url": "Image URL",
-        "urlPlaceholder": "Uploaded path or allowed https URL",
-        "alt": "Alt text",
-        "altPlaceholder": "Describe the image for screen readers",
-        "caption": "Caption",
-        "captionPlaceholder": "Optional caption",
-        "addImage": "Add image",
-        "removeImage": "Remove image",
-        "imageUp": "Move image up",
-        "imageDown": "Move image down",
-        "before": "Before",
-        "after": "After",
-        "label": "Label (optional)",
-        "beforeLabelPlaceholder": "e.g. Before",
-        "afterLabelPlaceholder": "e.g. After"
+        "upload": "Завантажити",
+        "uploading": "Завантаження...",
+        "uploadFailed": "Не вдалося завантажити.",
+        "url": "URL зображення",
+        "urlPlaceholder": "Завантажений шлях або дозволена https URL-адреса",
+        "alt": "Альтернативний текст",
+        "altPlaceholder": "Опишіть зображення для програм читання з екрана",
+        "caption": "Підпис",
+        "captionPlaceholder": "Необов'язковий підпис",
+        "addImage": "Додати зображення",
+        "removeImage": "Прибрати зображення",
+        "imageUp": "Перемістити зображення вище",
+        "imageDown": "Перемістити зображення нижче",
+        "before": "До",
+        "after": "Після",
+        "label": "Мітка (необов'язково)",
+        "beforeLabelPlaceholder": "напр. До",
+        "afterLabelPlaceholder": "напр. Після"
       },
       "openPalette": "Додати блок",
       "paletteTitle": "Бібліотека блоків",
@@ -1604,12 +1864,12 @@
         "Media": "Медіа",
         "Lore": "Лор"
       },
-      "heroKicker": "✎ Студія MODDER",
+      "heroKicker": "Студія MODDER",
       "heroEditing": "Редагування: {{title}}",
       "heroNew": "Новий міні-курс",
       "statusBadgePublished": "Опубліковано",
       "statusBadgeDraft": "Чернетка",
-      "livePreview": "👁 Живий перегляд",
+      "livePreview": "Живий перегляд",
       "dropTail": "Перетягніть блок сюди",
       "emptyCanvasTitle": "Порожнє полотно",
       "emptyCanvasMessage": "Виберіть блок із палітри, щоб почати створювати цей міні-курс."
@@ -1660,124 +1920,124 @@
     },
     "callout": {
       "family": {
-        "Structure": "Structure",
-        "Pedagogy": "Pedagogy",
-        "Alert": "Alert",
-        "Lore": "Lore"
+        "Structure": "Структура",
+        "Pedagogy": "Педагогіка",
+        "Alert": "Попередження",
+        "Lore": "Лор"
       },
       "variant": {
         "objectives": {
-          "name": "Objectives",
-          "tone": "Goal-setting",
-          "heading": "What you'll build",
-          "sample": "By the end of this lesson you'll have a working BepInEx plugin that adds a brand-new fusion to the game."
+          "name": "Цілі",
+          "tone": "Постановка мети",
+          "heading": "Що ви створите",
+          "sample": "Наприкінці цього уроку у вас буде робочий плагін BepInEx, який додає до гри абсолютно новий ф'южн."
         },
         "prereq": {
-          "name": "Prerequisites",
-          "tone": "Gating",
-          "heading": "Before you start",
-          "sample": "You'll need .NET SDK 6.0, BepInEx 5.4 installed, and a copy of PvZ Fusion V3.5."
+          "name": "Передумови",
+          "tone": "Вимоги",
+          "heading": "Перш ніж почати",
+          "sample": "Вам знадобляться .NET SDK 6.0, встановлений BepInEx 5.4 і копія PvZ Fusion V3.5."
         },
         "steps": {
-          "name": "Steps",
-          "tone": "Procedure",
-          "heading": "Follow along",
-          "sample": "1. Create the plugin class\n2. Hook `Awake()`\n3. Register your fusion\n4. Build & test."
+          "name": "Кроки",
+          "tone": "Процедура",
+          "heading": "Повторюйте за нами",
+          "sample": "1. Створіть клас плагіна\n2. Зачепіть `Awake()`\n3. Зареєструйте свій ф'южн\n4. Зберіть і протестуйте."
         },
         "tip": {
-          "name": "Pro-tip",
-          "tone": "Shortcut",
-          "heading": "Sunny side up",
-          "sample": "Keep CustomizeLib's hot-reload on -- you'll see fusion changes without restarting the game. Huge time-saver."
+          "name": "Профі-порада",
+          "tone": "Скорочення",
+          "heading": "Сонячна сторона",
+          "sample": "Тримайте гаряче перезавантаження CustomizeLib увімкненим — побачите зміни ф'южнів без перезапуску гри. Величезна економія часу."
         },
         "idea": {
-          "name": "Idea",
-          "tone": "Insight",
-          "heading": "Why it works",
-          "sample": "Fusions are just data + sprites. Once you grasp that, every hybrid in the game is yours to remix."
+          "name": "Ідея",
+          "tone": "Інсайт",
+          "heading": "Чому це працює",
+          "sample": "Ф'южни — це лише дані + спрайти. Щойно ви це зрозумієте, кожен гібрид у грі можна реміксувати."
         },
         "note": {
-          "name": "Note",
-          "tone": "Reference",
-          "heading": "Good to know",
-          "sample": "`CustomizeLib` reads your config at load time -- restart after editing the JSON manifest."
+          "name": "Нотатка",
+          "tone": "Довідка",
+          "heading": "Корисно знати",
+          "sample": "`CustomizeLib` читає вашу конфігурацію під час завантаження — перезапустіть після редагування JSON-маніфесту."
         },
         "example": {
-          "name": "Example",
-          "tone": "Sample",
-          "heading": "In practice",
-          "sample": "Peashooter + Sunflower -> **SunPea**: fires peas that drop sun on impact. Two plants, one hybrid."
+          "name": "Приклад",
+          "tone": "Зразок",
+          "heading": "На практиці",
+          "sample": "Горохостріл + Соняшник -> **SunPea**: стріляє горошинами, що скидають сонце при влучанні. Дві рослини — один гібрид."
         },
         "warning": {
-          "name": "Warning",
-          "tone": "Caution",
-          "heading": "Careful now",
-          "sample": "Version mismatch is the #1 crash cause. Confirm BepInEx 5.4.x -- the 6.x preview breaks CustomizeLib."
+          "name": "Попередження",
+          "tone": "Обережно",
+          "heading": "Будьте уважні",
+          "sample": "Невідповідність версій — причина №1 збоїв. Перевірте BepInEx 5.4.x — прев'ю 6.x ламає CustomizeLib."
         },
         "danger": {
-          "name": "Danger / Trap",
-          "tone": "Critical",
-          "heading": "Don't let the zombies in",
-          "sample": "Never ship a plugin that writes outside its own folder. It will corrupt saves and the zombies WILL eat your brains."
+          "name": "Небезпека / Пастка",
+          "tone": "Критично",
+          "heading": "Не впускайте зомбі",
+          "sample": "Ніколи не випускайте плагін, який пише за межами власної теки. Це зіпсує збереження, і зомбі З'ЇДЯТЬ ваш мозок."
         },
         "lore": {
-          "name": "Lore / Almanac",
-          "tone": "Flavor",
-          "heading": "From the Almanac",
-          "sample": "Fusion was introduced by LanPiaoPiao in 2024 -- 474 hand-drawn hybrids and counting in V3.5."
+          "name": "Лор / Альманах",
+          "tone": "Атмосфера",
+          "heading": "З Альманаху",
+          "sample": "Fusion створив LanPiaoPiao у 2024 році — 474 намальовані вручну гібриди у V3.5, і їх стає дедалі більше."
         },
         "recap": {
-          "name": "Recap / Bravo",
-          "tone": "Celebration",
-          "heading": "Fused! On to the next one",
-          "sample": "You built, registered and tested a fusion. That's the whole loop -- every mod from here is a variation on it."
+          "name": "Підсумок / Браво",
+          "tone": "Святкування",
+          "heading": "Ф'южн готовий! До наступного",
+          "sample": "Ви створили, зареєстрували й протестували ф'южн. Це і є весь цикл — кожен мод далі лише його варіація."
         }
       }
     },
     "blockLibrary": {
-      "breadcrumb": "< Tutorial",
-      "kicker": "The differentiator",
-      "title": "Pre-built blocks & mascot callouts",
-      "subtitle": "One shared anatomy, eleven flavours. Authors drop these in to make lessons clear, friendly and unmistakably PvZ Fusion.",
-      "density": "Density",
-      "modeRich": "Rich",
-      "modeCompact": "Compact",
-      "useInEditor": "Use in editor ->",
-      "mediaNote": "Media blocks (code & video) are handled as their own block types alongside these callouts in the lesson editor."
+      "breadcrumb": "< Навчання",
+      "kicker": "Наша відмінність",
+      "title": "Готові блоки та виноски з маскотами",
+      "subtitle": "Одна спільна анатомія, одинадцять смаків. Автори вставляють їх, щоб уроки були зрозумілими, дружніми та безпомилково в стилі PvZ Fusion.",
+      "density": "Щільність",
+      "modeRich": "Розгорнуто",
+      "modeCompact": "Компактно",
+      "useInEditor": "Використати в редакторі ->",
+      "mediaNote": "Медіаблоки (код і відео) обробляються як окремі типи блоків поруч із цими виносками в редакторі уроків."
     },
     "progress": {
-      "doneOfTotal": "{{done}} of {{total}} completed",
-      "barLabel": "Course completion",
-      "stepperLabel": "Progression stages",
+      "doneOfTotal": "{{done}} з {{total}} завершено",
+      "barLabel": "Прогрес курсу",
+      "stepperLabel": "Етапи проходження",
       "stage": {
-        "setup": "Setup",
-        "build": "Build",
-        "ship": "Ship"
+        "setup": "Налаштування",
+        "build": "Збірка",
+        "ship": "Випуск"
       },
-      "allComplete": "All lessons completed. Gold unlocked!",
-      "signInToTrack": "Sign in to track your progress",
-      "resumeKicker": "Resume",
-      "resumeCta": "Continue",
-      "skip": "Skip",
-      "tocTitle": "Curriculum",
-      "moduleComplete": "Module completed",
-      "stateDone": "Completed",
-      "stateCurrent": "Current lesson",
-      "stateLocked": "Locked",
-      "markComplete": "Mark complete",
-      "completed": "Completed",
-      "markedDone": "Lesson marked as completed."
+      "allComplete": "Усі уроки завершено. Золото розблоковано!",
+      "signInToTrack": "Увійдіть, щоб відстежувати прогрес",
+      "resumeKicker": "Продовжити",
+      "resumeCta": "Далі",
+      "skip": "Пропустити",
+      "tocTitle": "Навчальний план",
+      "moduleComplete": "Модуль завершено",
+      "stateDone": "Завершено",
+      "stateCurrent": "Поточний урок",
+      "stateLocked": "Заблоковано",
+      "markComplete": "Позначити завершеним",
+      "completed": "Завершено",
+      "markedDone": "Урок позначено як завершений."
     },
     "reading": {
-      "onThisPage": "On this page",
-      "updated": "Updated",
-      "supporter": "Supporter",
-      "discuss": "Discuss this lesson",
-      "difficultyLabel": "Difficulty: {{value}} of {{max}}",
-      "discussStart": "Start the discussion",
-      "discussJoin": "Discuss this lesson",
-      "discussSignIn": "Sign in to discuss",
-      "modderCount": "{{count}} modders discussing"
+      "onThisPage": "На цій сторінці",
+      "updated": "Оновлено",
+      "supporter": "Прихильник",
+      "discuss": "Обговорити цей урок",
+      "difficultyLabel": "Складність: {{value}} з {{max}}",
+      "discussStart": "Розпочати обговорення",
+      "discussJoin": "Обговорити цей урок",
+      "discussSignIn": "Увійдіть, щоб обговорювати",
+      "modderCount": "{{count}} моддерів обговорюють"
     },
     "translations": {
       "translateAction": "Перекласти",
@@ -1788,28 +2048,28 @@
       "translateAllCovered": "Усі мови вже охоплені.",
       "translateSuccess": "Переклад створено.",
       "translateError": "Не вдалося створити переклад.",
-      "switcherLabel": "Available languages",
-      "availableIn": "Available in",
-      "notYetTranslated": "Not yet translated — viewing in {{language}}.",
-      "availablePrompt": "Also available in {{language}}.",
-      "viewIn": "View in {{language}}",
-      "panelTitle": "Translations",
-      "linkAction": "Link a translation",
-      "linkHint": "Enter the slug of a published item in another language to link them as translations.",
-      "linkLabel": "Target slug",
+      "switcherLabel": "Доступні мови",
+      "availableIn": "Доступно",
+      "notYetTranslated": "Ще не перекладено — перегляд {{language}}.",
+      "availablePrompt": "Також доступно {{language}}.",
+      "viewIn": "Переглянути {{language}}",
+      "panelTitle": "Переклади",
+      "linkAction": "Прив'язати переклад",
+      "linkHint": "Введіть slug опублікованого елемента іншою мовою, щоб зв'язати їх як переклади.",
+      "linkLabel": "Цільовий slug",
       "linkPlaceholder": "target-slug",
-      "linkSubmit": "Link",
-      "linkSuccess": "Translation linked.",
-      "linkError": "Could not link the translation.",
+      "linkSubmit": "Зв'язати",
+      "linkSuccess": "Переклад зв'язано.",
+      "linkError": "Не вдалося зв'язати переклад.",
       "currentTag": "поточна мова",
       "missingHint": "Досі бракує перекладу для:",
       "allCovered": "Усі підтримувані мови охоплено.",
-      "none": "No translations linked yet.",
-      "addTranslation": "Add a translation",
-      "chooseLanguage": "Choose a language…",
-      "create": "Create draft",
-      "createSuccess": "Translation draft created.",
-      "createError": "Could not create the translation.",
+      "none": "Зв'язаних перекладів поки немає.",
+      "addTranslation": "Додати переклад",
+      "chooseLanguage": "Виберіть мову…",
+      "create": "Створити чернетку",
+      "createSuccess": "Чернетку перекладу створено.",
+      "createError": "Не вдалося створити переклад.",
       "currentLanguageLabel": "Мова цього модуля",
       "groupBadge": "Група перекладів",
       "linkedVersions": "Пов'язані версії",
@@ -1826,47 +2086,47 @@
       "errorNotFound": "Модуль не знайдено."
     },
     "versions": {
-      "openHistory": "History",
-      "dialogTitle": "Version history",
-      "versionLabel": "Version {{version}}",
-      "view": "View",
-      "restore": "Restore",
-      "restoreConfirm": "Restore version {{version}}? Current content will be replaced.",
-      "restored": "Restored to version {{version}}.",
-      "restoreError": "Could not restore this version.",
-      "loadError": "Could not load version history.",
-      "viewError": "Could not load this version.",
-      "backToList": "Back to history",
-      "empty": "No previous versions yet.",
-      "unknownEditor": "Unknown editor"
+      "openHistory": "Історія",
+      "dialogTitle": "Історія версій",
+      "versionLabel": "Версія {{version}}",
+      "view": "Переглянути",
+      "restore": "Відновити",
+      "restoreConfirm": "Відновити версію {{version}}? Поточний вміст буде замінено.",
+      "restored": "Відновлено до версії {{version}}.",
+      "restoreError": "Не вдалося відновити цю версію.",
+      "loadError": "Не вдалося завантажити історію версій.",
+      "viewError": "Не вдалося завантажити цю версію.",
+      "backToList": "Назад до історії",
+      "empty": "Попередніх версій поки немає.",
+      "unknownEditor": "Невідомий редактор"
     },
     "transfer": {
-      "export": "Export",
-      "includeTranslations": "Include translations",
-      "import": "Import a module",
-      "importTitle": "Import a module",
-      "backToCurriculum": "Back to curriculum",
-      "forbidden": "Modders only.",
-      "selectFile": "Choose a file",
-      "dropHint": "Drag and drop a .zip (or .json) archive here, or choose a file.",
-      "preview": "Preview",
-      "schemaVersion": "Schema version",
-      "mediaDetected": "Media detected",
-      "incompatible": "Incompatible schema: this import cannot be applied.",
-      "lessonCount": "{{count}} lesson(s)",
-      "mode": "Import mode",
-      "modeUpsert": "Update (by slug)",
-      "modeCreate": "Create (new modules)",
-      "confirmImport": "Import",
-      "reportTitle": "Import report",
-      "created": "Created",
-      "updated": "Updated",
-      "lessonsBlocks": "{{lessons}} lesson(s), {{blocks}} block(s)",
-      "mediaImported": "{{count}} media imported",
-      "warnings": "Warnings",
-      "importAnother": "Import another module",
-      "importSuccess": "Module imported successfully.",
-      "errorGeneric": "An error occurred during transfer."
+      "export": "Експорт",
+      "includeTranslations": "Включити переклади",
+      "import": "Імпортувати модуль",
+      "importTitle": "Імпортувати модуль",
+      "backToCurriculum": "Назад до навчального плану",
+      "forbidden": "Лише для моддерів.",
+      "selectFile": "Вибрати файл",
+      "dropHint": "Перетягніть архів .zip (або .json) сюди або виберіть файл.",
+      "preview": "Попередній перегляд",
+      "schemaVersion": "Версія схеми",
+      "mediaDetected": "Виявлено медіа",
+      "incompatible": "Несумісна схема: цей імпорт неможливо застосувати.",
+      "lessonCount": "{{count}} урок(ів)",
+      "mode": "Режим імпорту",
+      "modeUpsert": "Оновити (за slug)",
+      "modeCreate": "Створити (нові модулі)",
+      "confirmImport": "Імпортувати",
+      "reportTitle": "Звіт про імпорт",
+      "created": "Створено",
+      "updated": "Оновлено",
+      "lessonsBlocks": "{{lessons}} урок(ів), {{blocks}} блок(ів)",
+      "mediaImported": "Імпортовано {{count}} медіа",
+      "warnings": "Попередження",
+      "importAnother": "Імпортувати інший модуль",
+      "importSuccess": "Модуль успішно імпортовано.",
+      "errorGeneric": "Під час перенесення сталася помилка."
     },
     "module": {
       "kicker": "Модуль {{order}}",
@@ -1929,82 +2189,82 @@
     "discussions": "Загальні обговорення"
   },
   "moderation": {
-    "title": "Moderation dashboard",
-    "subtitle": "Your drafts, items awaiting review and recently updated content.",
-    "error": "Could not load the dashboard.",
+    "title": "Панель модерації",
+    "subtitle": "Ваші чернетки, елементи на перевірці та нещодавно оновлений вміст.",
+    "error": "Не вдалося завантажити панель.",
     "sections": {
-      "myDrafts": "My drafts",
-      "needsReview": "Needs review",
-      "recentlyUpdated": "Recently updated"
+      "myDrafts": "Мої чернетки",
+      "needsReview": "Потребує перевірки",
+      "recentlyUpdated": "Нещодавно оновлено"
     },
     "empty": {
-      "myDrafts": "You have no drafts.",
-      "needsReview": "Nothing awaiting review.",
-      "recentlyUpdated": "Nothing updated recently."
+      "myDrafts": "У вас немає чернеток.",
+      "needsReview": "Нічого не очікує перевірки.",
+      "recentlyUpdated": "Нічого не оновлювалося нещодавно."
     },
     "groups": {
-      "lessons": "Lessons",
-      "topics": "Topics"
+      "lessons": "Уроки",
+      "topics": "Теми"
     },
     "status": {
-      "draft": "Draft",
-      "archived": "Archived"
+      "draft": "Чернетка",
+      "archived": "Архівовано"
     },
     "actions": {
-      "edit": "Edit"
+      "edit": "Редагувати"
     },
-    "hide": "Hide",
-    "unhide": "Unhide",
-    "freeze": "Freeze account",
-    "unfreeze": "Unfreeze account",
-    "confirm": "Confirm",
-    "cancel": "Cancel",
-    "reasonLabel": "Reason",
-    "reasonPlaceholder": "Explain why this action is taken…",
-    "reasonRequired": "A reason is required.",
-    "hiddenByMod": "Content hidden by moderation",
-    "hiddenReason": "Reason: {{reason}}",
-    "hiddenBadge": "Hidden",
-    "hideTopicTitle": "Hide this topic",
-    "hideTopicMessage": "The topic will be hidden from regular users. Staff can still see it.",
-    "hideCommentTitle": "Hide this comment",
-    "hideCommentMessage": "The comment will be hidden from regular users. Staff can still see it.",
-    "topicHidden": "Topic hidden.",
-    "topicUnhidden": "Topic restored.",
-    "commentHidden": "Comment hidden.",
-    "commentUnhidden": "Comment restored.",
-    "freezeTitle": "Freeze this account",
-    "freezeMessage": "The user will no longer be able to post, vote or send messages until unfrozen.",
-    "frozenReasonLabel": "Freeze reason",
-    "frozenAtLabel": "Frozen at",
-    "frozenBanner": "Your account is frozen: {{reason}}",
-    "frozenBannerNoReason": "Your account is frozen. You cannot post until it is unfrozen.",
-    "frozenComposerNotice": "Your account is frozen. You cannot write here.",
-    "actionError": "The moderation action failed."
+    "hide": "Сховати",
+    "unhide": "Показати знову",
+    "freeze": "Заморозити обліковий запис",
+    "unfreeze": "Розморозити обліковий запис",
+    "confirm": "Підтвердити",
+    "cancel": "Скасувати",
+    "reasonLabel": "Причина",
+    "reasonPlaceholder": "Поясніть, чому вживається цей захід…",
+    "reasonRequired": "Причина обов'язкова.",
+    "hiddenByMod": "Вміст приховано модерацією",
+    "hiddenReason": "Причина: {{reason}}",
+    "hiddenBadge": "Приховано",
+    "hideTopicTitle": "Сховати цю тему",
+    "hideTopicMessage": "Тему буде приховано від звичайних користувачів. Персонал бачитиме її й надалі.",
+    "hideCommentTitle": "Сховати цей коментар",
+    "hideCommentMessage": "Коментар буде приховано від звичайних користувачів. Персонал бачитиме його й надалі.",
+    "topicHidden": "Тему приховано.",
+    "topicUnhidden": "Тему відновлено.",
+    "commentHidden": "Коментар приховано.",
+    "commentUnhidden": "Коментар відновлено.",
+    "freezeTitle": "Заморозити цей обліковий запис",
+    "freezeMessage": "Користувач більше не зможе публікувати, голосувати чи надсилати повідомлення до розморожування.",
+    "frozenReasonLabel": "Причина заморожування",
+    "frozenAtLabel": "Заморожено",
+    "frozenBanner": "Ваш обліковий запис заморожено: {{reason}}",
+    "frozenBannerNoReason": "Ваш обліковий запис заморожено. Ви не можете публікувати, доки його не розморозять.",
+    "frozenComposerNotice": "Ваш обліковий запис заморожено. Ви не можете тут писати.",
+    "actionError": "Дія модерації не вдалася."
   },
   "notifications": {
-    "title": "Notifications",
-    "empty": "No notifications yet.",
-    "markAllRead": "Mark all as read",
-    "clearAll": "Clear all",
-    "clearAllConfirm": "Delete all your notifications? This action cannot be undone.",
-    "seeAll": "See all notifications",
-    "loadError": "Unable to load notifications.",
+    "title": "Сповіщення",
+    "empty": "Сповіщень поки немає.",
+    "markAllRead": "Позначити всі прочитаними",
+    "clearAll": "Видалити всі",
+    "clearAllConfirm": "Видалити всі ваші сповіщення? Цю дію неможливо скасувати.",
+    "seeAll": "Переглянути всі сповіщення",
+    "loadError": "Не вдалося завантажити сповіщення.",
     "bell": {
-      "aria": "Notifications ({{count}} unread)"
+      "aria": "Сповіщення ({{count}} непрочитаних)"
     },
     "types": {
-      "topic_comment": "{{actorName}} commented on your topic « {{topicTitle}} »",
-      "comment_reply": "{{actorName}} replied to your comment",
-      "topic_vote": "Your topic « {{topicTitle}} » received a new vote",
-      "friend_request": "{{actorName}} sent you a friend request",
-      "friend_accept": "{{actorName}} accepted your friend request",
-      "new_message": "{{actorName}} sent you a message",
-      "content_hidden": "Your content was hidden by moderation: {{reason}}",
-      "account_frozen": "Your account has been frozen: {{reason}}",
-      "account_unfrozen": "Your account has been unfrozen"
+      "topic_comment": "{{actorName}} прокоментував(ла) вашу тему «{{topicTitle}}»",
+      "comment_reply": "{{actorName}} відповів(ла) на ваш коментар",
+      "topic_vote": "Ваша тема «{{topicTitle}}» отримала новий голос",
+      "friend_request": "{{actorName}} надіслав(ла) вам запит у друзі",
+      "friend_accept": "{{actorName}} прийняв(ла) ваш запит у друзі",
+      "new_message": "{{actorName}} надіслав(ла) вам повідомлення",
+      "content_hidden": "Ваш вміст приховано модерацією: {{reason}}",
+      "account_frozen": "Ваш обліковий запис заморожено: {{reason}}",
+      "account_unfrozen": "Ваш обліковий запис розморожено"
     },
-    "kicker": "🔔 Активність",
+    "kicker": "Активність",
     "lead": "Відповіді, реакції, згадки та модерація на всьому газоні — усе в одному місці.",
     "markRead": "Позначити прочитаним",
     "delete": "Видалити",
@@ -2039,20 +2299,20 @@
   },
   "messaging": {
     "imagePreviewLabel": "[Зображення]",
-    "title": "Messages",
-    "conversationsTitle": "Conversations",
-    "emptyConversations": "No conversations yet.",
-    "selectConversation": "Select a conversation to start chatting.",
-    "inputPlaceholder": "Write a message…",
-    "send": "Send",
-    "back": "Back to conversations",
-    "loadOlder": "Load older messages",
-    "read": "Read",
-    "sent": "Sent",
-    "messageBtn": "Message",
-    "bellAria": "Messages ({{count}} unread)",
-    "errorSend": "Unable to send your message.",
-    "errorOpen": "Unable to open the conversation.",
+    "title": "Повідомлення",
+    "conversationsTitle": "Розмови",
+    "emptyConversations": "Розмов поки немає.",
+    "selectConversation": "Виберіть розмову, щоб почати спілкування.",
+    "inputPlaceholder": "Напишіть повідомлення…",
+    "send": "Надіслати",
+    "back": "Назад до розмов",
+    "loadOlder": "Завантажити давніші повідомлення",
+    "read": "Прочитано",
+    "sent": "Надіслано",
+    "messageBtn": "Повідомлення",
+    "bellAria": "Повідомлення ({{count}} непрочитаних)",
+    "errorSend": "Не вдалося надіслати ваше повідомлення.",
+    "errorOpen": "Не вдалося відкрити розмову.",
     "attachImage": "Прикріпити фото",
     "openImage": "Відкрити зображення",
     "imageAlt": "Надіслане фото",
@@ -2082,5 +2342,169 @@
     "reportMessage": "Вкажіть причину скарги. Наша команда модерації її розгляне.",
     "reportSuccess": "Скаргу на повідомлення надіслано. Дякуємо.",
     "reportError": "Не вдалося поскаржитися на повідомлення."
+  },
+  "legal": {
+    "notice": {
+      "title": "Юридична інформація",
+      "updated": "Останнє оновлення: 10 червня 2026 р.",
+      "intro": "Відповідно до чинного законодавства щодо онлайн-публікацій, користувачів цього сайту інформують про осіб, які беруть участь у його створенні та роботі.",
+      "sections": {
+        "editor": {
+          "title": "Видавець сайту",
+          "p1": "Цей сайт видається Charles LINDECKER, фізична особа-підприємець (французький статус micro-entreprise), за адресою 9 rue Lothaire, 54000 Nancy, France.",
+          "p2": "Контакт з питань публікації: charles.lindecker@outlook.fr."
+        },
+        "director": {
+          "title": "Директор з публікацій",
+          "p1": "Директором з публікацій є Charles LINDECKER."
+        },
+        "hosting": {
+          "title": "Хостинг-провайдер",
+          "p1": "Сайт розміщено на хостингу Hostinger International Ltd, 61 Lordou Vironos str., 6023 Larnaca, Cyprus — https://www.hostinger.com."
+        },
+        "contact": {
+          "title": "Контакти",
+          "p1": "З будь-яких питань щодо сайту або для повідомлення про контент пишіть на charles.lindecker@outlook.fr."
+        },
+        "ip": {
+          "title": "Інтелектуальна власність",
+          "p1": "Структура сайту, його вихідний код, тексти та оригінальні графічні елементи захищені правом інтелектуальної власності. Будь-яке відтворення чи розповсюдження без попереднього дозволу заборонено, окрім суто приватного використання.",
+          "p2": "Цей сайт є некомерційним фан-проєктом. Plants vs. Zombies та всі пов'язані матеріали належать їхнім відповідним власникам (PopCap Games / Electronic Arts). Сайт не є афілійованим з ними, не схвалений і не спонсорований ними."
+        },
+        "liability": {
+          "title": "Відповідальність",
+          "p1": "Видавець докладає зусиль для підтримки точності та актуальності опублікованої інформації, але не може гарантувати її повноту. Посібники надаються виключно в інформаційних цілях; їх застосування здійснюється на власний ризик користувача.",
+          "p2": "Сайт розміщує контент, опублікований користувачами (форум, посібники, зображення, повідомлення). Такий контент відображає лише погляди його авторів; будь-який протиправний контент, про який повідомлено, буде оперативно видалено. Видавець не несе відповідальності за вміст зовнішніх сайтів, на які ведуть посилання."
+        }
+      }
+    },
+    "privacy": {
+      "title": "Політика конфіденційності",
+      "updated": "Останнє оновлення: 10 червня 2026 р.",
+      "intro": "Ця політика пояснює, які персональні дані збирає цей сайт, з якою метою, а також як вони використовуються та захищаються відповідно до Загального регламенту захисту даних (GDPR).",
+      "sections": {
+        "controller": {
+          "title": "Контролер даних",
+          "p1": "Контролером даних є Charles LINDECKER, з яким можна зв'язатися за адресою charles.lindecker@outlook.fr."
+        },
+        "data": {
+          "title": "Дані, які ми збираємо",
+          "p1": "Під час користування сайтом збираються такі дані:",
+          "items": {
+            "account": "дані облікового запису: адреса електронної пошти, ім'я користувача, пароль (зберігається у хешованому вигляді) та слаг публічного профілю;",
+            "profile": "необов'язкові дані профілю: аватар, видимість профілю та мовні налаштування;",
+            "content": "опублікований вами контент: теми та відповіді на форумі, посібники, приватні повідомлення та завантажені зображення;",
+            "technical": "технічні дані: IP-адреса та ідентифікатор браузера (user agent), що записуються в журнали безпеки та аудиту;",
+            "donations": "дані про пожертви: історія пожертв (сума, дата, статус); банківські реквізити обробляються виключно нашим платіжним провайдером Stripe і ніколи не потрапляють на наші сервери;",
+            "prefs": "локальні налаштування (тема, мова, фільтри списків), що зберігаються лише в локальному сховищі вашого браузера."
+          }
+        },
+        "purposes": {
+          "title": "Цілі обробки",
+          "p1": "Ці дані обробляються з метою:",
+          "items": {
+            "service": "надання сервісу: керування обліковим записом, публікація контенту, приватні повідомлення та сповіщення;",
+            "security": "забезпечення безпеки платформи: автентифікація, обмеження частоти запитів, запобігання зловживанням і шахрайству;",
+            "moderation": "модерація опублікованого контенту та забезпечення дотримання умов використання;",
+            "communication": "надсилання транзакційних листів (підтвердження облікового запису, скидання пароля);",
+            "legal": "виконання юридичних зобов'язань."
+          }
+        },
+        "bases": {
+          "title": "Правові підстави",
+          "p1": "Обробка ґрунтується на таких правових підставах:",
+          "items": {
+            "contract": "виконання договору (умов використання) для керування обліковим записом, контентом і повідомленнями;",
+            "legitimate": "законний інтерес для безпеки, журналів аудиту та модерації;",
+            "consent": "згода щодо необов'язкових даних профілю (аватар, публічна видимість);",
+            "legal": "юридичний обов'язок щодо записів, пов'язаних із пожертвами."
+          }
+        },
+        "retention": {
+          "title": "Строки зберігання",
+          "p1": "Дані зберігаються протягом таких строків:",
+          "items": {
+            "account": "дані облікового запису: протягом існування облікового запису, після чого видаляються разом із ним;",
+            "content": "опублікований контент: доки він залишається онлайн або до його видалення;",
+            "logs": "журнали безпеки та аудиту (IP-адреса, user agent): 12 місяців;",
+            "donations": "записи про пожертви: протягом установленого законом строку зберігання бухгалтерських документів."
+          }
+        },
+        "rights": {
+          "title": "Ваші права",
+          "p1": "Ви маєте права на доступ, виправлення, видалення, обмеження обробки, перенесення даних та заперечення щодо ваших персональних даних. Ви можете будь-коли видалити свій обліковий запис зі сторінки профілю.",
+          "p2": "Для реалізації цих прав звертайтеся на charles.lindecker@outlook.fr (контакт із захисту даних: charles.lindecker@outlook.fr). Ви також маєте право подати скаргу до вашого наглядового органу."
+        },
+        "recipients": {
+          "title": "Одержувачі даних",
+          "p1": "Доступ до персональних даних мають лише адміністратори та модератори сайту, суворо в межах, необхідних для їхньої ролі. Дані ніколи не продаються та не передаються в рекламних цілях.",
+          "p2": "Обробники: Hostinger International Ltd (хостинг) та Stripe (обробка платежів за пожертвами). Ці постачальники обробляють дані виключно за нашими вказівками."
+        },
+        "cookies": {
+          "title": "Файли cookie та локальне сховище",
+          "p1": "Сайт використовує лише файли cookie та локальне сховище, суворо необхідні для його роботи: HTTP-only cookie автентифікації (сесія) та локальні налаштування (тема, мова, фільтри списків), що зберігаються у вашому браузері.",
+          "p2": "Жодні рекламні, аналітичні чи сторонні відстежувальні cookie не використовуються. Саме тому банер згоди на cookie не відображається.",
+          "p3": "Якщо в майбутньому буде впроваджено необов'язкові трекери, вашу попередню згоду буде отримано відповідно до чинних правил."
+        },
+        "contact": {
+          "title": "Контакти",
+          "p1": "З будь-яких питань щодо цієї політики або ваших даних: charles.lindecker@outlook.fr."
+        }
+      }
+    },
+    "terms": {
+      "title": "Умови використання",
+      "updated": "Останнє оновлення: 10 червня 2026 р.",
+      "intro": "Ці умови регулюють користування цим сайтом (посібники, форум, приватні повідомлення, облікові записи користувачів). Створюючи обліковий запис або користуючись сайтом, ви приймаєте їх беззастережно.",
+      "sections": {
+        "object": {
+          "title": "Предмет",
+          "p1": "Сайт пропонує посібники з моддингу гри Plants vs. Zombies: Fusion, форум спільноти, систему приватних повідомлень та облікові записи користувачів. Доступ до публічного контенту є вільним; деякі функції потребують облікового запису."
+        },
+        "account": {
+          "title": "Обліковий запис користувача",
+          "p1": "Для створення облікового запису потрібні дійсна адреса електронної пошти, ім'я користувача та пароль. Ви зобов'язуєтеся надавати точну інформацію та зберігати конфіденційність своїх облікових даних; будь-яка активність, здійснена з вашого облікового запису, є вашою відповідальністю.",
+          "p2": "Ви можете будь-коли оновити свої дані, змінити видимість профілю або видалити обліковий запис зі сторінки профілю."
+        },
+        "content": {
+          "title": "Користувацький контент і модерація",
+          "p1": "Ви несете одноосібну відповідальність за контент, який публікуєте (теми, відповіді, посібники, зображення, повідомлення). Ви гарантуєте, що володієте правами, необхідними для його публікації.",
+          "p2": "Команда модерації може видаляти, редагувати або знімати з публікації будь-який контент, що порушує ці умови чи чинне законодавство, а також призупиняти відповідні облікові записи. Про контент можна повідомити за допомогою інструментів, доступних на сайті."
+        },
+        "conduct": {
+          "title": "Правила поведінки",
+          "p1": "Користуючись сайтом, ви, зокрема, зобов'язуєтеся не:",
+          "items": {
+            "illegal": "публікувати протиправний, наклепницький, ненависницький чи дискримінаційний контент;",
+            "harassment": "переслідувати, погрожувати чи видавати себе за інших користувачів;",
+            "infringement": "публікувати контент, що порушує права третіх осіб (авторське право, торговельні марки), зокрема ігрові матеріали, які ви не маєте права розповсюджувати;",
+            "security": "посягати на безпеку чи цілісність сервісу (спроби втручання, зловживання скрапінгом, обхід обмежень частоти запитів);",
+            "spam": "розповсюджувати спам або небажану рекламу."
+          }
+        },
+        "ownership": {
+          "title": "Право власності на контент",
+          "p1": "Ви зберігаєте всі права на контент, який публікуєте. Публікуючи його на сайті, ви надаєте видавцеві невиключну безоплатну ліцензію на розміщення, відображення та відтворення цього контенту для цілей роботи сервісу.",
+          "p2": "Сайт, його назва та оригінальні елементи залишаються власністю видавця. Матеріали Plants vs. Zombies: Fusion належать їхнім відповідним власникам; сайт є неафілійованим фан-проєктом."
+        },
+        "termination": {
+          "title": "Припинення",
+          "p1": "Ви можете будь-коли видалити свій обліковий запис. Видавець може призупинити або видалити обліковий запис у разі серйозного чи повторюваного порушення цих умов, за можливості після попереднього повідомлення. Положення, які за своєю природою діють після припинення, залишаються чинними."
+        },
+        "law": {
+          "title": "Застосовне право",
+          "p1": "Ці умови регулюються правом Франції, доповненим застосовним законодавством Європейського Союзу (зокрема GDPR). Будь-який спір, що не може бути вирішений мирним шляхом, належить до юрисдикції компетентних судів міста Нансі (Франція)."
+        }
+      }
+    }
+  },
+  "toast": {
+    "linkHint": "Натисніть, щоб відкрити",
+    "type": {
+      "success": "успіх",
+      "error": "помилка",
+      "warning": "увага",
+      "info": "інфо"
+    }
   }
 }

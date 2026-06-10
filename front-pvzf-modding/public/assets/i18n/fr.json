@@ -1,4 +1,151 @@
 {
+  "seo": {
+    "default": {
+      "description": "Apprenez à modder Plants vs. Zombies: Fusion avec BepInEx, CustomizeLib et C# — tutoriels pas à pas et entraide communautaire."
+    },
+    "home": {
+      "title": "Modder Plants vs. Zombies: Fusion",
+      "description": "Tutoriels pas à pas pour créer vos propres mods Plants vs. Zombies: Fusion avec BepInEx, CustomizeLib et C# — de votre premier plugin aux fusions personnalisées."
+    },
+    "login": {
+      "title": "Connexion",
+      "description": "Connectez-vous à votre compte pour suivre votre progression, publier sur le forum et échanger avec les autres moddeurs."
+    },
+    "register": {
+      "title": "Inscription",
+      "description": "Créez un compte gratuit pour apprendre le modding de PvZ: Fusion, suivre votre progression et rejoindre la communauté."
+    },
+    "forum": {
+      "title": "Forum",
+      "description": "Questions, réponses et tutoriels communautaires sur le modding de Plants vs. Zombies: Fusion."
+    },
+    "topic": {
+      "title": "Sujet du forum",
+      "description": "Un sujet du forum de modding Plants vs. Zombies: Fusion."
+    },
+    "tutorial": {
+      "title": "Cursus de modding",
+      "description": "Le cursus officiel pour apprendre le modding de Plants vs. Zombies: Fusion, de l'installation aux fusions personnalisées."
+    },
+    "blocks": {
+      "title": "Bibliothèque de blocs",
+      "description": "Catalogue des encadrés et blocs pédagogiques utilisés dans les mini-cours PvZ: Fusion."
+    },
+    "module": {
+      "title": "Module",
+      "description": "Aperçu d'un module du cursus PvZ: Fusion et de ses mini-cours."
+    },
+    "lesson": {
+      "title": "Mini-cours",
+      "description": "Un mini-cours du cursus de modding Plants vs. Zombies: Fusion."
+    },
+    "search": {
+      "title": "Recherche",
+      "description": "Recherche unifiée des mini-cours, sujets du forum et tags populaires."
+    },
+    "donation": {
+      "title": "Soutenir le projet",
+      "description": "Soutenez le site par un don unique ou récurrent."
+    },
+    "about": {
+      "title": "À propos",
+      "description": "Ce qu'est ce site, qui le construit et comment contribuer."
+    },
+    "legalNotice": {
+      "title": "Mentions légales",
+      "description": "Mentions légales : éditeur, hébergeur et propriété intellectuelle."
+    },
+    "privacy": {
+      "title": "Politique de confidentialité",
+      "description": "Politique de confidentialité (RGPD) et information sur les cookies."
+    },
+    "terms": {
+      "title": "Conditions d'utilisation",
+      "description": "Conditions générales d'utilisation du site."
+    },
+    "contact": {
+      "title": "Contact",
+      "description": "Signalez un problème ou envoyez vos retours à l'équipe."
+    },
+    "checkEmail": {
+      "title": "Vérification de l'email"
+    },
+    "verify": {
+      "title": "Vérification"
+    },
+    "forgotPassword": {
+      "title": "Mot de passe oublié"
+    },
+    "resetPassword": {
+      "title": "Nouveau mot de passe"
+    },
+    "profile": {
+      "title": "Profil"
+    },
+    "editPassword": {
+      "title": "Changer le mot de passe"
+    },
+    "editEmail": {
+      "title": "Changer l'email"
+    },
+    "editName": {
+      "title": "Changer le nom"
+    },
+    "editSlug": {
+      "title": "Changer l'identifiant"
+    },
+    "visibility": {
+      "title": "Visibilité du profil"
+    },
+    "deleteAccount": {
+      "title": "Supprimer le compte"
+    },
+    "publicProfile": {
+      "title": "Profil public"
+    },
+    "friends": {
+      "title": "Amis"
+    },
+    "notifications": {
+      "title": "Notifications"
+    },
+    "messages": {
+      "title": "Messages"
+    },
+    "forumNew": {
+      "title": "Nouveau sujet"
+    },
+    "forumEdit": {
+      "title": "Modifier le sujet"
+    },
+    "tutorialImport": {
+      "title": "Importer un module"
+    },
+    "moduleNew": {
+      "title": "Nouveau module"
+    },
+    "moduleEdit": {
+      "title": "Modifier le module"
+    },
+    "lessonNew": {
+      "title": "Nouveau mini-cours"
+    },
+    "lessonEdit": {
+      "title": "Modifier le mini-cours"
+    },
+    "donationSuccess": {
+      "title": "Don effectué"
+    },
+    "donationCancel": {
+      "title": "Don annulé"
+    },
+    "donationHistory": {
+      "title": "Mes dons"
+    },
+    "admin": {
+      "title": "Administration"
+    }
+  },
   "common": {
     "save": "Enregistrer",
     "cancel": "Annuler",
@@ -17,7 +164,8 @@
       "SUPER_ADMIN": "Super admin"
     },
     "empty": "Rien pour l'instant",
-    "showingRange": "Affichage {{from}}–{{to}} sur {{total}}"
+    "showingRange": "Affichage {{from}}–{{to}} sur {{total}}",
+    "plainText": "Texte brut"
   },
   "nav": {
     "home": "Accueil",
@@ -45,7 +193,8 @@
     "moderation": "Modération",
     "searchPlaceholder": "Rechercher…",
     "searchLabel": "Rechercher sur le site",
-    "messages": "Messagerie"
+    "messages": "Messagerie",
+    "mainNavigation": "Navigation principale"
   },
   "language": {
     "label": "Langue",
@@ -161,7 +310,36 @@
       "typeChooseHint": "Choisissez la nature du sujet.",
       "contentLanguageHint": "La langue dans laquelle le contenu est rédigé.",
       "publishNow": "Publier maintenant",
-      "publishHint": "Décochez pour enregistrer en brouillon."
+      "publishHint": "Décochez pour enregistrer en brouillon.",
+      "backToForum": "Retour au forum",
+      "loading": "Chargement…",
+      "titleError": "Le titre doit faire entre {{min}} et {{max}} caractères.",
+      "bodyError": "Le contenu est requis (≤ {{max}} caractères).",
+      "snippetsEmpty": "Aucun extrait de code. Ajoutez-en si nécessaire.",
+      "removeSnippet": "Supprimer",
+      "fileName": "Nom de fichier",
+      "language": "Langage",
+      "code": "Code",
+      "codePlaceholder": "// votre code ici",
+      "codeError": "Le code est requis.",
+      "typeAria": "Type de sujet",
+      "questionDesc": "Demander de l'aide à la communauté.",
+      "tutorialDesc": "Partager un guide ou une technique.",
+      "categoryNone": "— Aucune —",
+      "tags": "Tags",
+      "tagsCount": "{{count}}/{{max}} — séparés par virgule.",
+      "removeTag": "Retirer le tag",
+      "tagPlaceholder": "ajouter-un-tag",
+      "addTag": "Ajouter",
+      "tagsLimit": "Limite de {{max}} tags atteinte.",
+      "submitting": "Envoi…",
+      "publish": "Publier",
+      "createDraft": "Créer le brouillon",
+      "formInvalid": "Le formulaire contient des erreurs.",
+      "notFound": "Sujet introuvable.",
+      "genericError": "Une erreur est survenue.",
+      "created": "Sujet créé.",
+      "updated": "Sujet mis à jour."
     },
     "topicDetail": {
       "loading": "Chargement du sujet…",
@@ -245,7 +423,7 @@
       "sortNewest": "Récentes",
       "lockedBannerTitle": "Ce sujet est verrouillé",
       "lockedBannerDesc": "Un modérateur a fermé les réponses. Vous pouvez encore réagir et l'enregistrer — les réponses existantes restent visibles ci-dessous.",
-      "kindReminder": "Soyez bienveillant — chaque moddeur a commencé quelque part 🌱",
+      "kindReminder": "Soyez bienveillant — chaque moddeur a commencé quelque part",
       "report": "Signaler",
       "reportTitle": "Signaler ce commentaire",
       "reportMessage": "Indiquez le motif de votre signalement. Notre équipe de modération l’examinera.",
@@ -270,7 +448,7 @@
       "down": "Voter contre",
       "score": "Score : {{count}}"
     },
-    "kicker": "🪧 Communauté",
+    "kicker": "Communauté",
     "locked": "Verrouillé",
     "hot": "Tendance",
     "clearSearch": "Effacer la recherche",
@@ -554,7 +732,8 @@
       "backBtn": "Retour",
       "deleteBtn": "Supprimer définitivement",
       "errorDeletion": "Une erreur est survenue.",
-      "errorAccessDenied": "Accès refusé."
+      "errorAccessDenied": "Accès refusé.",
+      "emailPlaceholder": "votre.email@exemple.com"
     },
     "publicProfile": {
       "notFoundTitle": "Profil introuvable",
@@ -668,7 +847,39 @@
       "moderation": "Modération",
       "logsDownload": "Export des logs",
       "storage": "Stockage",
-      "reports": "Signalements"
+      "reports": "Signalements",
+      "contact": "Demandes de contact",
+      "staffTeam": "Équipe {{app}}"
+    },
+    "contact": {
+      "title": "Demandes de contact",
+      "subtitle": "Demandes envoyées via le formulaire de contact public (problèmes et retours).",
+      "filterType": "Type",
+      "filterStatus": "Statut",
+      "refresh": "Actualiser",
+      "resultCount": "{{count}} demande(s)",
+      "loading": "Chargement des demandes…",
+      "emptyTitle": "Aucune demande",
+      "emptyHint": "Aucune demande de contact ne correspond aux filtres actuels.",
+      "fromLabel": "De :",
+      "registeredAs": "Inscrit en tant que {{name}}",
+      "showMessage": "Voir le message",
+      "hideMessage": "Masquer le message",
+      "markProcessed": "Marquer traité",
+      "reopen": "Rouvrir",
+      "loadError": "Impossible de charger les demandes de contact.",
+      "actionSuccess": "Demande mise à jour.",
+      "actionError": "La demande n'a pas pu être mise à jour.",
+      "type": {
+        "all": "Tous les types",
+        "problem": "Problème",
+        "feedback": "Retour"
+      },
+      "status": {
+        "all": "Tous les statuts",
+        "new": "Nouvelle",
+        "processed": "Traitée"
+      }
     },
     "users": {
       "eyebrow": "Administration",
@@ -711,7 +922,8 @@
       "infoTitle": "Informations",
       "infoId": "Identifiant",
       "infoLanguage": "Langue",
-      "infoLastActivity": "Dernière activité"
+      "infoLastActivity": "Dernière activité",
+      "banned": "Bannis"
     },
     "userDetail": {
       "eyebrow": "Administration",
@@ -794,7 +1006,11 @@
       "emptyTitle": "Aucun journal trouvé",
       "emptyHint": "Ajustez vos filtres ou attendez une nouvelle activité.",
       "loadError": "Impossible de charger les journaux d'audit.",
-      "exportJsonl": "Télécharger .jsonl"
+      "exportJsonl": "Télécharger .jsonl",
+      "filterActionPlaceholder": "ex : USER_SLUG_UPDATED",
+      "filterPathPlaceholder": "ex : /api/user",
+      "filterStatusPlaceholder": "ex : 200",
+      "filterIpPlaceholder": "ex : 192.168"
     },
     "allUsers": {
       "title": "Tous les utilisateurs",
@@ -832,7 +1048,8 @@
         "currentUiSource": "depuis le claim JWT « lang »",
         "navigatorMatchSource": "algorithme de correspondance client",
         "simulatorTitle": "Simuler navigator.languages",
-        "simulatorSub": "Séparé par des virgules, par ordre de priorité"
+        "simulatorSub": "Séparé par des virgules, par ordre de priorité",
+        "match": "concordance"
       }
     },
     "moderation": {
@@ -1169,7 +1386,16 @@
         "moddeur": "Moddeurs",
         "admin": "Administrateurs"
       },
-      "noData": "Aucune donnée à afficher."
+      "noData": "Aucune donnée à afficher.",
+      "emptyBarsH": "Barres horizontales, aucune donnée",
+      "emptyDonut": "Répartition, aucune donnée",
+      "emptyGroupBars": "Barres groupées, aucune donnée",
+      "emptyLine": "Graphique, aucune donnée",
+      "trend": "Tendance",
+      "trendEmpty": "Tendance, aucune donnée",
+      "donutSummary": "Répartition : {{parts}}",
+      "lineSummary": "total {{total}}, pic {{peak}} ({{label}})",
+      "lineEvolution": "Évolution sur {{count}} points, {{summary}}"
     },
     "common": {
       "readOnly": "Lecture seule",
@@ -1251,7 +1477,7 @@
   },
   "home": {
     "hero": {
-      "eyebrow": "☀ Modder PvZ : Fusion",
+      "eyebrow": "Modder PvZ : Fusion",
       "titleLine1": "Crée ton premier mod",
       "titleLine2": "Plants vs. Zombies : Fusion — docs de modding",
       "lead": "La défense de pelouse ensoleillée rencontre l'énergie de fusion dorée. Apprends à créer tes propres mods <strong>Plants vs. Zombies : Fusion</strong> avec BepInEx, CustomizeLib et C# — étape par étape.",
@@ -1261,33 +1487,33 @@
     },
     "mantra": "Pelouse ensoleillée + énergie de fusion dorée",
     "path": {
-      "eyebrow": "🌱 Le parcours de croissance",
+      "eyebrow": "Le parcours de croissance",
       "title": "De la graine à la fusion en trois étapes",
       "intro": "Chaque tutoriel est une plante à cultiver. Commence en argent, termine en or — exactement comme la progression Argent → Or du jeu.",
       "step1": {
         "badge": "Commence ici",
         "title": "Prépare ta pelouse",
         "desc": "Installe BepInEx, ajoute CustomizeLib et configure ton premier squelette de projet.",
-        "diff": "☀ Débutant",
+        "diff": "◆ Débutant",
         "dur": "~15 min"
       },
       "step2": {
         "badge": "Fais-le pousser",
         "title": "Plante ton premier plugin",
         "desc": "Écris un <code>Plugin</code> en C#, accroche <code>Awake()</code> et regarde le jeu charger ton code.",
-        "diff": "☀☀ Intermédiaire",
+        "diff": "◆◆ Intermédiaire",
         "dur": "~25 min"
       },
       "step3": {
         "badge": "Fusionné !",
         "title": "Forge une fusion personnalisée",
         "desc": "Combine deux plantes pour créer un hybride inédit avec ses propres statistiques, sprites et comportements.",
-        "diff": "☀☀☀ Avancé",
+        "diff": "◆◆◆ Avancé",
         "dur": "~45 min"
       }
     },
     "teaser": {
-      "eyebrow": "📜 Du vrai code, dès la première ligne",
+      "eyebrow": "Du vrai code, dès la première ligne",
       "title": "Ton premier plugin est à dix lignes",
       "intro": "Sans fioriture — chaque tutoriel livre du C# prêt à copier-coller. Voici le point d'entrée que tu écriras dès la première leçon.",
       "protipLabel": "Conseil de Cinder",
@@ -1313,6 +1539,32 @@
       "subtitle": "Connecte-toi pour enregistrer tes scores et suivre ta progression."
     }
   },
+  "contact": {
+    "eyebrow": "Support",
+    "title": "Nous contacter",
+    "lead": "Signalez un problème ou partagez un retour — nous lisons tout.",
+    "typeLabel": "Type de demande",
+    "typeProblem": "Signaler un problème",
+    "typeFeedback": "Faire un retour",
+    "emailLabel": "Votre email",
+    "emailPlaceholder": "vous@exemple.com",
+    "subjectLabel": "Sujet",
+    "subjectPlaceholder": "Résumé bref de votre demande",
+    "messageLabel": "Message",
+    "messagePlaceholder": "Décrivez votre problème ou votre retour…",
+    "errors": {
+      "email": "Veuillez saisir une adresse email valide.",
+      "subject": "Le sujet doit contenir entre 3 et 150 caractères.",
+      "message": "Le message doit contenir entre 10 et 4000 caractères."
+    },
+    "sending": "Envoi…",
+    "submit": "Envoyer",
+    "sendAnother": "Envoyer une autre demande",
+    "successTitle": "Demande envoyée",
+    "successMessage": "Merci ! Votre demande a bien été envoyée. Nous reviendrons vers vous si nécessaire.",
+    "errorRateLimited": "Trop de demandes. Patientez un instant puis réessayez.",
+    "errorGeneric": "Votre demande n'a pas pu être envoyée. Réessayez plus tard."
+  },
   "footer": {
     "tagline": "Tutoriels communautaires pour modder Plants vs. Zombies : Fusion avec BepInEx, CustomizeLib et C#.",
     "mantra": "Pelouse ensoleillée + énergie de fusion dorée",
@@ -1329,7 +1581,15 @@
       "maintainerLabel": "Mainteneur",
       "emailLabel": "Email"
     },
-    "copyright": "© {{year}} Fusion Docs — projet fan, non affilié à PopCap Games ou Electronic Arts. Plants vs. Zombies™ appartient à ses propriétaires respectifs."
+    "copyright": "© {{year}} Fusion Docs — projet fan, non affilié à PopCap Games ou Electronic Arts. Plants vs. Zombies™ appartient à ses propriétaires respectifs.",
+    "legal": {
+      "ariaLabel": "Informations légales",
+      "title": "Légal",
+      "notice": "Mentions légales",
+      "privacy": "Politique de confidentialité",
+      "terms": "Conditions générales d'utilisation",
+      "contact": "Contact"
+    }
   },
   "about": {
     "title": "À propos de {{appName}}",
@@ -1474,7 +1734,7 @@
       "errorReorder": "Réordonnancement impossible.",
       "blockLibrary": "Bibliotheque de blocs",
       "allLanguages": "Toutes les langues",
-      "kicker": "🌱 Parcours d'apprentissage",
+      "kicker": "Parcours d'apprentissage",
       "fused": "Fusionné",
       "addMiniCourse": "Ajouter un mini-cours",
       "resumePosition": "Module {{module}} · Leçon {{lesson}}",
@@ -1612,12 +1872,12 @@
         "Media": "Média",
         "Lore": "Lore"
       },
-      "heroKicker": "✎ Studio MODDER",
+      "heroKicker": "Studio MODDER",
       "heroEditing": "Édition : {{title}}",
       "heroNew": "Nouveau mini-cours",
       "statusBadgePublished": "Publié",
       "statusBadgeDraft": "Brouillon",
-      "livePreview": "👁 Aperçu réel",
+      "livePreview": "Aperçu réel",
       "dropTail": "Déposez un bloc ici",
       "emptyCanvasTitle": "Canevas vide",
       "emptyCanvasMessage": "Choisissez un bloc dans la palette pour commencer ce mini-cours."
@@ -2004,7 +2264,7 @@
       "account_frozen": "Votre compte a été gelé : {{reason}}",
       "account_unfrozen": "Votre compte a été dégelé"
     },
-    "kicker": "🔔 Activité",
+    "kicker": "Activité",
     "lead": "Réponses, réactions, mentions et modération sur la pelouse — tout au même endroit.",
     "markRead": "Marquer comme lu",
     "delete": "Supprimer",
@@ -2082,5 +2342,169 @@
     "reportMessage": "Indiquez le motif de votre signalement. Notre équipe de modération l’examinera.",
     "reportSuccess": "Message signalé. Merci.",
     "reportError": "Impossible de signaler ce message."
+  },
+  "legal": {
+    "notice": {
+      "title": "Mentions légales",
+      "updated": "Dernière mise à jour : 10 juin 2026",
+      "intro": "Conformément à la réglementation applicable à la publication en ligne, les utilisateurs de ce site sont informés de l'identité des intervenants dans sa création et son exploitation.",
+      "sections": {
+        "editor": {
+          "title": "Éditeur du site",
+          "p1": "Ce site est édité par Charles LINDECKER, entrepreneur individuel (micro-entreprise), domicilié au 9 rue Lothaire, 54000 Nancy, France.",
+          "p2": "Contact de publication : charles.lindecker@outlook.fr."
+        },
+        "director": {
+          "title": "Directeur de la publication",
+          "p1": "Le directeur de la publication est Charles LINDECKER."
+        },
+        "hosting": {
+          "title": "Hébergeur",
+          "p1": "Le site est hébergé par Hostinger International Ltd, 61 Lordou Vironos str., 6023 Larnaca, Cyprus — https://www.hostinger.com."
+        },
+        "contact": {
+          "title": "Contact",
+          "p1": "Pour toute question relative au site ou pour signaler un contenu, vous pouvez écrire à charles.lindecker@outlook.fr."
+        },
+        "ip": {
+          "title": "Propriété intellectuelle",
+          "p1": "La structure du site, son code source, ses textes et éléments graphiques originaux sont protégés par le droit de la propriété intellectuelle. Toute reproduction ou rediffusion sans autorisation préalable est interdite, hors usage strictement privé.",
+          "p2": "Ce site est un projet de fans à but non commercial. Plants vs. Zombies et l'ensemble des éléments associés appartiennent à leurs propriétaires respectifs (PopCap Games / Electronic Arts). Le site n'est ni affilié, ni approuvé, ni sponsorisé par ces derniers."
+        },
+        "liability": {
+          "title": "Responsabilité",
+          "p1": "L'éditeur s'efforce de maintenir des informations exactes et à jour, sans pouvoir en garantir l'exhaustivité. Les tutoriels sont fournis à titre informatif ; leur mise en œuvre se fait sous la seule responsabilité de l'utilisateur.",
+          "p2": "Le site héberge des contenus publiés par ses utilisateurs (forum, tutoriels, images, messages). Ces contenus n'engagent que leurs auteurs ; tout contenu illicite signalé sera retiré dans les meilleurs délais. L'éditeur ne saurait être tenu responsable du contenu des sites externes accessibles par lien."
+        }
+      }
+    },
+    "privacy": {
+      "title": "Politique de confidentialité",
+      "updated": "Dernière mise à jour : 10 juin 2026",
+      "intro": "Cette politique explique quelles données personnelles ce site collecte, pourquoi, et comment elles sont utilisées et protégées, conformément au Règlement général sur la protection des données (RGPD).",
+      "sections": {
+        "controller": {
+          "title": "Responsable du traitement",
+          "p1": "Le responsable du traitement est Charles LINDECKER, joignable à charles.lindecker@outlook.fr."
+        },
+        "data": {
+          "title": "Données collectées",
+          "p1": "Les données suivantes sont collectées lors de l'utilisation du site :",
+          "items": {
+            "account": "données de compte : adresse email, pseudonyme, mot de passe (stocké haché) et slug de profil public ;",
+            "profile": "données de profil facultatives : avatar, visibilité du profil et préférence de langue ;",
+            "content": "contenus publiés : sujets et réponses du forum, tutoriels, messages privés et images téléversées ;",
+            "technical": "données techniques : adresse IP et identifiant de navigateur (user agent), enregistrés dans les journaux de sécurité et d'audit ;",
+            "donations": "données de don : historique des dons (montant, date, statut) ; les coordonnées bancaires sont traitées exclusivement par notre prestataire de paiement Stripe et ne transitent jamais par nos serveurs ;",
+            "prefs": "préférences locales (thème, langue, filtres de listes), stockées uniquement dans le stockage local de votre navigateur."
+          }
+        },
+        "purposes": {
+          "title": "Finalités",
+          "p1": "Ces données sont traitées afin de :",
+          "items": {
+            "service": "fournir le service : gestion du compte, publication de contenus, messagerie privée et notifications ;",
+            "security": "assurer la sécurité de la plateforme : authentification, limitation de débit, prévention des abus et de la fraude ;",
+            "moderation": "modérer les contenus publiés et faire respecter les conditions d'utilisation ;",
+            "communication": "envoyer les emails transactionnels (vérification du compte, réinitialisation du mot de passe) ;",
+            "legal": "respecter les obligations légales."
+          }
+        },
+        "bases": {
+          "title": "Bases légales",
+          "p1": "Les traitements reposent sur les bases légales suivantes :",
+          "items": {
+            "contract": "l'exécution du contrat (conditions d'utilisation) pour la gestion du compte, des contenus et de la messagerie ;",
+            "legitimate": "l'intérêt légitime pour la sécurité, les journaux d'audit et la modération ;",
+            "consent": "le consentement pour les données de profil facultatives (avatar, visibilité publique) ;",
+            "legal": "l'obligation légale pour les enregistrements liés aux dons."
+          }
+        },
+        "retention": {
+          "title": "Durées de conservation",
+          "p1": "Les données sont conservées pour les durées suivantes :",
+          "items": {
+            "account": "données de compte : pendant la durée de vie du compte, puis supprimées à la suppression du compte ;",
+            "content": "contenus publiés : tant qu'ils restent en ligne ou jusqu'à leur retrait ;",
+            "logs": "journaux de sécurité et d'audit (adresse IP, user agent) : 12 mois ;",
+            "donations": "enregistrements de dons : pendant la durée légale de conservation applicable aux documents comptables."
+          }
+        },
+        "rights": {
+          "title": "Vos droits",
+          "p1": "Vous disposez des droits d'accès, de rectification, d'effacement, de limitation, de portabilité et d'opposition sur vos données personnelles. Vous pouvez supprimer votre compte à tout moment depuis votre page de profil.",
+          "p2": "Pour exercer ces droits, contactez charles.lindecker@outlook.fr (contact protection des données : charles.lindecker@outlook.fr). Vous pouvez également introduire une réclamation auprès de votre autorité de contrôle (en France, la CNIL)."
+        },
+        "recipients": {
+          "title": "Destinataires",
+          "p1": "Les données personnelles ne sont accessibles qu'aux administrateurs et modérateurs du site, strictement dans la mesure requise par leur rôle. Elles ne sont jamais vendues ni partagées à des fins publicitaires.",
+          "p2": "Sous-traitants : Hostinger International Ltd (hébergement) et Stripe (traitement des paiements pour les dons). Ces prestataires traitent les données uniquement sur nos instructions."
+        },
+        "cookies": {
+          "title": "Cookies et stockage local",
+          "p1": "Le site n'utilise que des cookies et un stockage local strictement nécessaires à son fonctionnement : un cookie d'authentification HTTP-only (session) et des préférences locales (thème, langue, filtres de listes) stockées dans votre navigateur.",
+          "p2": "Aucun cookie publicitaire, d'analyse d'audience ou de suivi tiers n'est utilisé. C'est pourquoi aucune bannière de consentement aux cookies n'est affichée.",
+          "p3": "Si des traceurs non essentiels venaient à être introduits, votre consentement préalable serait recueilli conformément aux règles applicables."
+        },
+        "contact": {
+          "title": "Contact",
+          "p1": "Pour toute question sur cette politique ou sur vos données : charles.lindecker@outlook.fr."
+        }
+      }
+    },
+    "terms": {
+      "title": "Conditions générales d'utilisation",
+      "updated": "Dernière mise à jour : 10 juin 2026",
+      "intro": "Les présentes conditions régissent l'utilisation de ce site (tutoriels, forum, messagerie privée, comptes utilisateurs). En créant un compte ou en utilisant le site, vous les acceptez sans réserve.",
+      "sections": {
+        "object": {
+          "title": "Objet",
+          "p1": "Le site propose des tutoriels dédiés au modding du jeu Plants vs. Zombies: Fusion, un forum communautaire, une messagerie privée et des comptes utilisateurs. L'accès aux contenus publics est libre ; certaines fonctionnalités nécessitent un compte."
+        },
+        "account": {
+          "title": "Compte utilisateur",
+          "p1": "La création d'un compte nécessite une adresse email valide, un pseudonyme et un mot de passe. Vous vous engagez à fournir des informations exactes et à garder vos identifiants confidentiels ; toute activité réalisée depuis votre compte relève de votre responsabilité.",
+          "p2": "Vous pouvez modifier vos informations, changer la visibilité de votre profil ou supprimer votre compte à tout moment depuis votre page de profil."
+        },
+        "content": {
+          "title": "Contenu utilisateur et modération",
+          "p1": "Vous êtes seul responsable des contenus que vous publiez (sujets, réponses, tutoriels, images, messages). Vous garantissez détenir les droits nécessaires à leur publication.",
+          "p2": "L'équipe de modération peut retirer, modifier ou dépublier tout contenu contraire aux présentes conditions ou à la loi, et suspendre les comptes concernés. Les contenus peuvent être signalés via les outils mis à disposition sur le site."
+        },
+        "conduct": {
+          "title": "Règles de comportement",
+          "p1": "Dans le cadre de l'utilisation du site, vous vous engagez notamment à ne pas :",
+          "items": {
+            "illegal": "publier des contenus illicites, diffamatoires, haineux ou discriminatoires ;",
+            "harassment": "harceler, menacer ou usurper l'identité d'autres utilisateurs ;",
+            "infringement": "publier des contenus portant atteinte aux droits de tiers (droit d'auteur, marques), y compris des éléments du jeu que vous n'êtes pas autorisé à redistribuer ;",
+            "security": "porter atteinte à la sécurité ou à l'intégrité du service (tentatives d'intrusion, scraping abusif, contournement des limitations de débit) ;",
+            "spam": "diffuser du spam ou de la publicité non sollicitée."
+          }
+        },
+        "ownership": {
+          "title": "Propriété des contenus",
+          "p1": "Vous conservez l'intégralité de vos droits sur les contenus que vous publiez. En les publiant sur le site, vous accordez à l'éditeur une licence non exclusive et gratuite pour héberger, afficher et reproduire ces contenus aux fins du fonctionnement du service.",
+          "p2": "Le site, son nom et ses éléments originaux restent la propriété de l'éditeur. Les éléments de Plants vs. Zombies: Fusion appartiennent à leurs propriétaires respectifs ; le site est un projet de fans non affilié."
+        },
+        "termination": {
+          "title": "Résiliation",
+          "p1": "Vous pouvez supprimer votre compte à tout moment. L'éditeur peut suspendre ou supprimer un compte en cas de manquement grave ou répété aux présentes conditions, si possible après mise en demeure préalable. Les stipulations qui, par nature, survivent à la résiliation restent en vigueur."
+        },
+        "law": {
+          "title": "Droit applicable",
+          "p1": "Les présentes conditions sont régies par le droit français, complété par la réglementation de l'Union européenne applicable (notamment le RGPD). Tout litige n'ayant pu être résolu à l'amiable relève de la compétence des tribunaux de Nancy (France)."
+        }
+      }
+    }
+  },
+  "toast": {
+    "linkHint": "Cliquer pour ouvrir",
+    "type": {
+      "success": "succès",
+      "error": "erreur",
+      "warning": "alerte",
+      "info": "info"
+    }
   }
 }

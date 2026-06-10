@@ -10,15 +10,15 @@
       (click)="handleClick(item)">
 
       <div class="toast-content">
-        <span class="toast-badge">{{ item.type }}</span>
+        <span class="toast-badge">{{ 'toast.type.' + item.type | translate }}</span>
         <p class="toast-message">{{ item.message }}</p>
 
         @if (item.link) {
-          <span class="toast-link-hint">Cliquer pour ouvrir</span>
+          <span class="toast-link-hint">{{ 'toast.linkHint' | translate }}</span>
         }
       </div>
 
-      <button class="toast-close" (click)="$event.stopPropagation(); dismiss(item.id)">✕</button>
+      <button class="toast-close" [attr.aria-label]="'common.close' | translate" (click)="$event.stopPropagation(); dismiss(item.id)">✕</button>
     </article>
   }
 </section>

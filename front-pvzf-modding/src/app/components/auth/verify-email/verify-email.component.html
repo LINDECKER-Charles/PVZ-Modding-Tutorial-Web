@@ -18,7 +18,11 @@
   @if (!loading() && successMessage()) {
     <section class="action-result action-result-success" role="status">
       <span class="action-result-icon" aria-hidden="true">
-        <img src="assets/pvzf/check.png" alt="" width="22" height="22" />
+        <picture>
+          <source srcset="assets/pvzf/check.480.avif" type="image/avif" />
+          <source srcset="assets/pvzf/check.480.webp" type="image/webp" />
+          <img src="assets/pvzf/check.png" alt="" width="22" height="22" />
+        </picture>
       </span>
       <h2>{{ successMessage() }}</h2>
       <p>

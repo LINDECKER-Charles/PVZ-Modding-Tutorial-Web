@@ -1,7 +1,15 @@
 <article class="adm-kpi" [class]="toneClass()">
   <div class="adm-kpi__top">
     @if (spriteSrc(); as src) {
-      <img class="adm-kpi__icon" [src]="src" alt="" aria-hidden="true" loading="lazy" decoding="async" />
+      <picture>
+        @if (spriteAvifSrc(); as avif) {
+          <source [srcset]="avif" type="image/avif" />
+        }
+        @if (spriteWebpSrc(); as webp) {
+          <source [srcset]="webp" type="image/webp" />
+        }
+        <img class="adm-kpi__icon" [src]="src" alt="" aria-hidden="true" loading="lazy" decoding="async" />
+      </picture>
     }
     <span class="adm-kpi__label">{{ label() }}</span>
   </div>

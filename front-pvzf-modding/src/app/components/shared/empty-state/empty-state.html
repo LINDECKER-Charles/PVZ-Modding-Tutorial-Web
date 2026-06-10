@@ -1,5 +1,13 @@
 <div class="state-box" role="status">
-  <img class="state-mascot" [src]="mascotSrc()" alt="" aria-hidden="true" width="148" height="148" />
+  <picture>
+    @if (mascotAvif(); as avif) {
+      <source [srcset]="avif" type="image/avif" />
+    }
+    @if (mascotWebp(); as webp) {
+      <source [srcset]="webp" type="image/webp" />
+    }
+    <img class="state-mascot" [src]="mascotSrc()" alt="" aria-hidden="true" width="148" height="148" />
+  </picture>
   <h3 class="state-title">
     @if (title(); as t) {
       {{ t }}

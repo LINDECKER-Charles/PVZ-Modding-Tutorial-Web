@@ -1,0 +1,168 @@
+<main class="contact-page" [attr.aria-labelledby]="'contact-admin-title'">
+  <!-- Toolbar : filtres type / statut + actualiser -->
+  <div class="adm-toolbar" role="group" [attr.aria-label]="'admin.contact.title' | translate">
+    <div class="adm-field">
+      <label class="adm-field__label" for="contact-type">{{ 'admin.contact.filterType' | translate }}</label>
+      <select
+        id="contact-type"
+        class="adm-select"
+        [value]="typeFilter()"
+        (change)="setTypeFilter($any($event.target).value)"
+      >
+        @for (opt of typeOptions; track opt) {
+          <option [value]="opt">{{ 'admin.contact.type.' + opt | translate }}</option>
+        }
+      </select>
+    </div>
+
+    <div class="adm-field">
+      <label class="adm-field__label" for="contact-status">{{ 'admin.contact.filterStatus' | translate }}</label>
+      <select
+        id="contact-status"
+        class="adm-select"
+        [value]="statusFilter()"
+        (change)="setStatusFilter($any($event.target).value)"
+      >
+        @for (opt of statusOptions; track opt) {
+          <option [value]="opt">{{ 'admin.contact.status.' + opt | translate }}</option>
+        }
+      </select>
+    </div>
+
+    <span class="tb-spacer"></span>
+
+    @if (!loading()) {
+      <span class="tb-result">{{ 'admin.contact.resultCount' | translate:{ count: total() } }}</span>
+    }
+
+    <button
+      type="button"
+      class="btn-secondary btn-compact"
+      [disabled]="loading()"
+      (click)="reload()"
+    >
+      <svg class="adm-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M21 12a9 9 0 1 1-2.64-6.36" />
+        <polyline points="21 3 21 9 15 9" />
+      </svg>
+      {{ 'admin.contact.refresh' | translate }}
+    </button>
+  </div>
+
+  <p class="contact-lead" id="contact-admin-title">{{ 'admin.contact.subtitle' | translate }}</p>
+
+  @if (error()) {
+    <div class="adm-readonly-note" role="alert">{{ error() }}</div>
+  }
+
+  @if (loading()) {
+    <ul class="contact-list" aria-busy="true" [attr.aria-label]="'admin.contact.loading' | translate">
+      @for (i of [1, 2, 3, 4]; track i) {
+        <li class="contact-card is-skeleton" aria-hidden="true">
+          <div class="cc-ic skeleton-box"></div>
+          <div class="cc-body">
+            <div class="skeleton-line w-60"></div>
+            <div class="skeleton-line w-40"></div>
+          </div>
+        </li>
+      }
+    </ul>
+  } @else if (isEmpty()) {
+    <app-empty-state
+      mascot="idle"
+      [title]="'admin.contact.emptyTitle' | translate"
+      [message]="'admin.contact.emptyHint' | translate"
+    />
+  } @else {
+    <ul class="contact-list">
+      @for (request of requests(); track trackRequest($index, request)) {
+        <li class="contact-card" [attr.data-kind]="request.type">
+          <span class="cc-ic" aria-hidden="true">
+            @if (request.type === 'problem') {
+              <svg class="adm-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round">
+                <path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" />
+                <line x1="12" y1="9" x2="12" y2="13" /><line x1="12" y1="17" x2="12.01" y2="17" />
+              </svg>
+            } @else {
+              <svg class="adm-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5Z" />
+              </svg>
+            }
+          </span>
+
+          <div class="cc-body">
+            <div class="cc-top">
+              <span class="status-pill st-rejected cc-kind">
+                {{ 'admin.contact.type.' + request.type | translate }}
+              </span>
+              <span class="status-pill" [ngClass]="request.status === 'new' ? 'st-open' : 'st-resolved'">
+                {{ 'admin.contact.status.' + request.status | translate }}
+              </span>
+              <time class="cc-when mono" [attr.datetime]="request.createdAt">
+                {{ request.createdAt | date:'short' }}
+              </time>
+            </div>
+
+            <p class="cc-subject">{{ request.subject }}</p>
+
+            <div class="cc-meta">
+              <span>
+                {{ 'admin.contact.fromLabel' | translate }}
+                <a class="cc-mail" [href]="'mailto:' + request.email">{{ request.email }}</a>
+              </span>
+              @if (request.username) {
+                <span>{{ 'admin.contact.registeredAs' | translate:{ name: request.username } }}</span>
+              }
+            </div>
+
+            @if (expandedId() === request.id) {
+              <p class="cc-message">{{ request.message }}</p>
+            }
+          </div>
+
+          <div class="cc-act">
+            <button type="button" class="btn-secondary btn-compact" (click)="toggleDetail(request)">
+              {{ (expandedId() === request.id ? 'admin.contact.hideMessage' : 'admin.contact.showMessage') | translate }}
+            </button>
+
+            @if (request.status === 'new') {
+              <button
+                type="button"
+                class="btn-primary btn-compact"
+                [disabled]="processingId() !== null"
+                (click)="toggleStatus(request)"
+              >
+                <svg class="adm-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"
+                  stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polyline points="20 6 9 17 4 12" />
+                </svg>
+                {{ 'admin.contact.markProcessed' | translate }}
+              </button>
+            } @else {
+              <button
+                type="button"
+                class="btn-secondary btn-compact"
+                [disabled]="processingId() !== null"
+                (click)="toggleStatus(request)"
+              >
+                {{ 'admin.contact.reopen' | translate }}
+              </button>
+            }
+          </div>
+        </li>
+      }
+    </ul>
+
+    @if (totalPages() > 1) {
+      <app-pagination
+        [page]="page()"
+        [pageSize]="pageSize"
+        [total]="total()"
+        (pageChange)="goToPage($event)"
+      />
+    }
+  }
+</main>

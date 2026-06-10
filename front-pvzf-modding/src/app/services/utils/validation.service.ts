@@ -2,8 +2,8 @@ import { Injectable } from '@angular/core';
 import { AbstractControl, ValidationErrors, ValidatorFn } from '@angular/forms';
 
 export interface PasswordRequirement {
+  /** Suffixe de clé i18n (le libellé est rendu par les composants via `…passwordReq.<key>` / `…req.<key>`). */
   key: string;
-  label: string;
   met: boolean;
 }
 
@@ -24,11 +24,11 @@ export class ValidationService {
   public passwordRequirements(password: string): PasswordRequirement[] {
     const value = password ?? '';
     return [
-      { key: 'length', label: `Au moins ${ValidationService.PASSWORD_MIN_LENGTH} caractères`, met: value.length >= ValidationService.PASSWORD_MIN_LENGTH },
-      { key: 'uppercase', label: 'Une lettre majuscule (A-Z)', met: /[A-Z]/.test(value) },
-      { key: 'lowercase', label: 'Une lettre minuscule (a-z)', met: /[a-z]/.test(value) },
-      { key: 'digit', label: 'Un chiffre (0-9)', met: /\d/.test(value) },
-      { key: 'special', label: 'Un caractère spécial (!@#$…)', met: /[^A-Za-z0-9]/.test(value) },
+      { key: 'length', met: value.length >= ValidationService.PASSWORD_MIN_LENGTH },
+      { key: 'uppercase', met: /[A-Z]/.test(value) },
+      { key: 'lowercase', met: /[a-z]/.test(value) },
+      { key: 'digit', met: /\d/.test(value) },
+      { key: 'special', met: /[^A-Za-z0-9]/.test(value) },
     ];
   }
 

@@ -39,9 +39,9 @@ export class AuthService {
 
   /**
    * Résolution paresseuse du service SignalR via l'injecteur. Évite l'import
-   * statique (et le cycle de modules AbstractRequestService -> Auth -> SignalR ->
-   * store -> NotificationService -> AbstractRequestService) qui casse l'extraction
-   * de routes SSR ("Class extends value undefined").
+   * statique de la stack SignalR au chargement d'AuthService (poids du bundle
+   * initial) et toute réintroduction d'un cycle de modules via NotificationService
+   * -> AbstractRequestService ("Class extends value undefined" à l'extraction SSR).
    */
   private async signalR(): Promise<NotificationSignalRService> {
     if (!this.signalRRef) {

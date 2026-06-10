@@ -1,5 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 
+import { spriteAvif, spriteWebp } from '../../../../../services/utils/sprite-derivatives';
+
 /**
  * Carte de section (charte `.adm-panel`) : en-tête (sprite + titre + sous-titre +
  * slot d'actions) et corps projeté. Le corps peut être « flush » (sans padding)
@@ -24,4 +26,6 @@ export class AdminPanel {
     const name = this.sprite();
     return name ? `assets/pvzf/${name}.png` : null;
   });
+  protected readonly spriteAvifSrc = computed(() => spriteAvif(this.spriteSrc()));
+  protected readonly spriteWebpSrc = computed(() => spriteWebp(this.spriteSrc()));
 }

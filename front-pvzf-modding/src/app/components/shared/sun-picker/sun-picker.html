@@ -18,7 +18,11 @@
         [attr.aria-label]="levelKey(n) | translate"
         (click)="select(n)"
       >
-        <img src="/assets/pvzf/sun.png" alt="" width="22" height="22" />
+        <picture>
+          <source srcset="/assets/pvzf/sun.480.avif" type="image/avif" />
+          <source srcset="/assets/pvzf/sun.480.webp" type="image/webp" />
+          <img src="/assets/pvzf/sun.png" alt="" width="22" height="22" />
+        </picture>
       </button>
     }
   </div>

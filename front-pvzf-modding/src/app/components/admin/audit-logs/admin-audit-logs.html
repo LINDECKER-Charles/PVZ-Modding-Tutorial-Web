@@ -20,7 +20,7 @@
         id="flt-action"
         class="adm-input"
         type="text"
-        placeholder="ex: USER_SLUG_UPDATED"
+        [placeholder]="'admin.auditLogs.filterActionPlaceholder' | translate"
         [(ngModel)]="actionFilter"
         (keyup.enter)="search()"
       >
@@ -50,7 +50,7 @@
         id="flt-path"
         class="adm-input"
         type="text"
-        placeholder="ex: /api/user"
+        [placeholder]="'admin.auditLogs.filterPathPlaceholder' | translate"
         [(ngModel)]="pathFilter"
         (keyup.enter)="search()"
       >
@@ -64,7 +64,7 @@
         type="number"
         min="100"
         max="599"
-        placeholder="ex: 200"
+        [placeholder]="'admin.auditLogs.filterStatusPlaceholder' | translate"
         [(ngModel)]="statusFilter"
         (keyup.enter)="search()"
       >
@@ -76,7 +76,7 @@
         id="flt-ip"
         class="adm-input"
         type="text"
-        placeholder="ex: 192.168"
+        [placeholder]="'admin.auditLogs.filterIpPlaceholder' | translate"
         [(ngModel)]="ipFilter"
         (keyup.enter)="search()"
       >

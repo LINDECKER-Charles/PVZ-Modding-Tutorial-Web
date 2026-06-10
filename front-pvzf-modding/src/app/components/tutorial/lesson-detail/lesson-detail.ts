@@ -27,6 +27,7 @@ import { AuthorLinkComponent } from '../../shared/author-link/author-link';
 import { TranslationSwitcherComponent } from '../../shared/translation-switcher/translation-switcher';
 import { LocLinkPipe } from '../../../pipes/loc-link.pipe';
 import { LanguageService } from '../../../services/core/language';
+import { ContentSeoService } from '../../../services/meta/content-seo.service';
 
 interface TocEntry {
   id: string;
@@ -53,6 +54,7 @@ export class LessonDetailComponent implements OnInit {
   private readonly toaster = inject(ToastService);
   private readonly cdr = inject(ChangeDetectorRef);
   private readonly translate = inject(TranslateService);
+  private readonly contentSeo = inject(ContentSeoService);
   private readonly isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
 
   private readonly bodyRef = viewChild('lessonBody', { read: ElementRef });
@@ -120,6 +122,24 @@ export class LessonDetailComponent implements OnInit {
       const lesson = await firstValueFrom(this.lessonService.getBySlug(slug, this.isModdeur()));
       this.lesson.set(lesson);
 
+      // SEO du contenu (canonical par langue, hreflang via TranslationGroupId,
+      // OG/Twitter, JSON-LD TechArticle inLanguage) — rendu côté serveur.
+      this.contentSeo.apply({
+        kind: 'lesson',
+        basePath: 'tutorial/lecon',
+        slug: lesson.slug,
+        language: lesson.language,
+        title: lesson.title,
+        description: lesson.summary ?? this.firstMarkdown(lesson),
+        translations: lesson.translations,
+        indexable: lesson.status === 'published',
+        authorName: lesson.author?.username?.trim() || lesson.author?.slug,
+        createdAt: lesson.createdAt,
+        updatedAt: lesson.updatedAt,
+        breadcrumbSectionKey: 'nav.tutorial',
+        breadcrumbSectionPath: 'tutorial',
+      });
+
       // Progression du module pour refléter l'état « terminé » (connectés uniquement).
       if (this.isLogged()) {
         await firstValueFrom(this.progressService.getProgress(lesson.moduleSlug));
@@ -128,6 +148,7 @@ export class LessonDetailComponent implements OnInit {
       console.error(error);
       if (error?.status === 404) {
         this.notFound.set(true);
+        this.contentSeo.applyNotFound();
       } else {
         this.toaster.error(error?.error?.message ?? this.translate.instant('tutorial.lesson.errorLoad'));
       }
@@ -140,6 +161,12 @@ export class LessonDetailComponent implements OnInit {
         setTimeout(() => this.buildToc(), 0);
       }
     }
+  }
+
+  /** Premier bloc markdown du mini-cours : repli de description meta si pas de résumé. */
+  private firstMarkdown(lesson: LessonDetail): string | null {
+    const block = lesson.contentBlocks?.find((b) => b.type === 'markdown' && b.markdown?.trim());
+    return block?.markdown ?? lesson.bodyMarkdown ?? null;
   }
 
   /** Scanne les h2 rendus, leur assigne un id slugifié et alimente le sommaire. */

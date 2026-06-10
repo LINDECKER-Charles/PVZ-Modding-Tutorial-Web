@@ -1,6 +1,6 @@
 @if (auth.isFrozenSignal()) {
   <div class="frozen-banner" role="alert">
-    <span class="frozen-banner-icon" aria-hidden="true">⚠</span>
+    <svg class="frozen-banner-icon" aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
     <span class="frozen-banner-text">
       @if (auth.frozenReasonSignal()) {
         {{ 'moderation.frozenBanner' | translate:{ reason: auth.frozenReasonSignal() } }}
@@ -13,12 +13,16 @@
 
 <div class="nav-container">
   <a [routerLink]="'/' | locLink" class="nav-brand">
-    <img class="nav-brand-logo" src="assets/pvzf/fusion-logo.png" alt="" aria-hidden="true" />
+    <picture>
+      <source srcset="assets/pvzf/fusion-logo.480.avif" type="image/avif" />
+      <source srcset="assets/pvzf/fusion-logo.480.webp" type="image/webp" />
+      <img class="nav-brand-logo" src="assets/pvzf/fusion-logo.png" alt="" aria-hidden="true" />
+    </picture>
     <span class="nav-brand-name">Fusion</span>
     <span class="nav-brand-accent">Docs</span>
   </a>
 
-  <nav class="nav-desktop" aria-label="Main navigation">
+  <nav class="nav-desktop" [attr.aria-label]="'nav.mainNavigation' | translate">
     <ul class="nav-menu">
       <li>
         <a
@@ -176,7 +180,11 @@
 >
   <header class="drawer-header">
     <span class="drawer-brand">
-      <img class="nav-brand-logo" src="assets/pvzf/fusion-logo.png" alt="" aria-hidden="true" />
+      <picture>
+        <source srcset="assets/pvzf/fusion-logo.480.avif" type="image/avif" />
+        <source srcset="assets/pvzf/fusion-logo.480.webp" type="image/webp" />
+        <img class="nav-brand-logo" src="assets/pvzf/fusion-logo.png" alt="" aria-hidden="true" />
+      </picture>
       <span class="nav-brand-name">Fusion</span>
       <span class="nav-brand-accent">Docs</span>
     </span>
@@ -195,7 +203,7 @@
     </button>
   </header>
 
-  <nav class="drawer-nav" aria-label="Mobile navigation">
+  <nav class="drawer-nav" [attr.aria-label]="'nav.mobileMenu' | translate">
     <a
       [routerLink]="'/' | locLink"
       routerLinkActive="is-active"

@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
 
 import { Donut } from './donut';
 import { DonutSlice } from '../chart.types';
@@ -14,7 +15,21 @@ describe('Donut', () => {
   ];
 
   beforeEach(async () => {
-    await TestBed.configureTestingModule({ imports: [Donut] }).compileComponents();
+    await TestBed.configureTestingModule({
+      imports: [Donut, TranslateModule.forRoot()],
+    }).compileComponents();
+
+    const translate = TestBed.inject(TranslateService);
+    translate.setTranslation('en', {
+      admin: {
+        charts: {
+          emptyDonut: 'Distribution, no data',
+          donutSummary: 'Distribution: {{parts}}',
+        },
+      },
+    });
+    translate.use('en');
+
     fixture = TestBed.createComponent(Donut);
     component = fixture.componentInstance;
   });

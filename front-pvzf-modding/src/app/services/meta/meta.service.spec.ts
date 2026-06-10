@@ -19,8 +19,10 @@ describe('MetaService', () => {
   });
 
   afterEach(() => {
-    doc.querySelectorAll("link[rel='canonical'], link[rel='alternate'][data-managed-hreflang]")
-      .forEach((n) => n.remove());
+    doc.querySelectorAll(
+      "link[rel='canonical'], link[rel='alternate'][data-managed-hreflang], " +
+      "meta[property='og:locale:alternate'], script[data-seo-jsonld]",
+    ).forEach((n) => n.remove());
   });
 
   it('should be created', () => {
@@ -62,6 +64,76 @@ describe('MetaService', () => {
     service.updateTwitterImage('i');
     expect(spy).toHaveBeenCalledWith({ name: 'twitter:card', content: 'summary' });
     expect(spy).toHaveBeenCalledWith({ name: 'twitter:image', content: 'i' });
+  });
+
+  it('updateOgLocale pose og:locale', () => {
+    const spy = spyOn(meta, 'updateTag');
+    service.updateOgLocale('zh_CN');
+    expect(spy).toHaveBeenCalledWith({ property: 'og:locale', content: 'zh_CN' });
+  });
+
+  describe('updateOgLocaleAlternates', () => {
+    it('émet une balise par locale alternative', () => {
+      service.updateOgLocaleAlternates(['fr_FR', 'ja_JP']);
+      const tags = doc.querySelectorAll("meta[property='og:locale:alternate']");
+      expect(tags.length).toBe(2);
+      expect(tags[0].getAttribute('content')).toBe('fr_FR');
+      expect(tags[1].getAttribute('content')).toBe('ja_JP');
+    });
+
+    it('purge les anciennes avant de réémettre', () => {
+      service.updateOgLocaleAlternates(['fr_FR', 'ja_JP']);
+      service.updateOgLocaleAlternates(['ko_KR']);
+      const tags = doc.querySelectorAll("meta[property='og:locale:alternate']");
+      expect(tags.length).toBe(1);
+      expect(tags[0].getAttribute('content')).toBe('ko_KR');
+    });
+
+    it('liste vide => purge complète', () => {
+      service.updateOgLocaleAlternates(['fr_FR']);
+      service.updateOgLocaleAlternates([]);
+      expect(doc.querySelectorAll("meta[property='og:locale:alternate']").length).toBe(0);
+    });
+  });
+
+  describe('setJsonLd / clearJsonLd', () => {
+    it('pose un script ld+json identifié avec le contenu sérialisé', () => {
+      service.setJsonLd('content', { '@type': 'TechArticle', inLanguage: 'ja' });
+      const script = doc.querySelector("script[data-seo-jsonld='content']");
+      expect(script).not.toBeNull();
+      expect(script!.getAttribute('type')).toBe('application/ld+json');
+      const parsed = JSON.parse(script!.textContent ?? '');
+      expect(parsed['@type']).toBe('TechArticle');
+      expect(parsed.inLanguage).toBe('ja');
+    });
+
+    it('remplace le script de même id (pas de doublon)', () => {
+      service.setJsonLd('content', { a: 1 });
+      service.setJsonLd('content', { a: 2 });
+      const scripts = doc.querySelectorAll("script[data-seo-jsonld='content']");
+      expect(scripts.length).toBe(1);
+      expect(JSON.parse(scripts[0].textContent ?? '').a).toBe(2);
+    });
+
+    it('data null => suppression du script', () => {
+      service.setJsonLd('content', { a: 1 });
+      service.setJsonLd('content', null);
+      expect(doc.querySelector("script[data-seo-jsonld='content']")).toBeNull();
+    });
+
+    it('échappe < pour neutraliser toute fermeture de balise', () => {
+      service.setJsonLd('content', { name: '</script><script>alert(1)' });
+      const script = doc.querySelector("script[data-seo-jsonld='content']");
+      expect(script!.textContent).not.toContain('</script>');
+      expect(script!.textContent).toContain('\\u003c');
+    });
+
+    it('clearJsonLd purge tous les scripts gérés', () => {
+      service.setJsonLd('content', { a: 1 });
+      service.setJsonLd('breadcrumb', { b: 2 });
+      service.clearJsonLd();
+      expect(doc.querySelectorAll('script[data-seo-jsonld]').length).toBe(0);
+    });
   });
 
   describe('updateCanonical', () => {

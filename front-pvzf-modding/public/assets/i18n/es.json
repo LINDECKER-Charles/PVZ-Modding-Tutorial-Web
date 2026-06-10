@@ -1,4 +1,151 @@
 {
+  "seo": {
+    "default": {
+      "description": "Aprende a crear mods para Plants vs. Zombies: Fusion con BepInEx, CustomizeLib y C# — tutoriales paso a paso y ayuda de la comunidad."
+    },
+    "home": {
+      "title": "Crea mods para Plants vs. Zombies: Fusion",
+      "description": "Tutoriales paso a paso para crear tus propios mods de Plants vs. Zombies: Fusion con BepInEx, CustomizeLib y C# — desde tu primer plugin hasta fusiones personalizadas."
+    },
+    "login": {
+      "title": "Iniciar sesión",
+      "description": "Inicia sesión en tu cuenta para seguir tu progreso, publicar en el foro y hablar con otros modders."
+    },
+    "register": {
+      "title": "Crear cuenta",
+      "description": "Crea una cuenta gratuita para aprender modding de PvZ: Fusion, seguir tu progreso y unirte a la comunidad."
+    },
+    "forum": {
+      "title": "Foro",
+      "description": "Preguntas, respuestas y tutoriales de la comunidad sobre el modding de Plants vs. Zombies: Fusion."
+    },
+    "topic": {
+      "title": "Tema del foro",
+      "description": "Un tema del foro de modding de Plants vs. Zombies: Fusion."
+    },
+    "tutorial": {
+      "title": "Currículo de modding",
+      "description": "El currículo oficial para aprender modding de Plants vs. Zombies: Fusion, desde la instalación hasta las fusiones personalizadas."
+    },
+    "blocks": {
+      "title": "Biblioteca de bloques",
+      "description": "Catálogo de avisos y bloques didácticos usados en los minicursos de PvZ: Fusion."
+    },
+    "module": {
+      "title": "Módulo",
+      "description": "Resumen de un módulo del currículo de PvZ: Fusion y de sus minicursos."
+    },
+    "lesson": {
+      "title": "Minicurso",
+      "description": "Un minicurso del currículo de modding de Plants vs. Zombies: Fusion."
+    },
+    "search": {
+      "title": "Búsqueda",
+      "description": "Búsqueda unificada de minicursos, temas del foro y etiquetas populares."
+    },
+    "donation": {
+      "title": "Apoya el proyecto",
+      "description": "Apoya el sitio con una donación única o recurrente."
+    },
+    "about": {
+      "title": "Acerca de",
+      "description": "Qué es este sitio, quién lo construye y cómo contribuir."
+    },
+    "legalNotice": {
+      "title": "Aviso legal",
+      "description": "Aviso legal: editor, proveedor de alojamiento y propiedad intelectual."
+    },
+    "privacy": {
+      "title": "Política de privacidad",
+      "description": "Política de privacidad (RGPD) e información sobre cookies."
+    },
+    "terms": {
+      "title": "Condiciones de uso",
+      "description": "Condiciones de uso del sitio."
+    },
+    "contact": {
+      "title": "Contacto",
+      "description": "Informa de un problema o envía tus comentarios al equipo."
+    },
+    "checkEmail": {
+      "title": "Verificación del correo"
+    },
+    "verify": {
+      "title": "Verificación"
+    },
+    "forgotPassword": {
+      "title": "Contraseña olvidada"
+    },
+    "resetPassword": {
+      "title": "Nueva contraseña"
+    },
+    "profile": {
+      "title": "Perfil"
+    },
+    "editPassword": {
+      "title": "Cambiar contraseña"
+    },
+    "editEmail": {
+      "title": "Cambiar correo"
+    },
+    "editName": {
+      "title": "Cambiar nombre"
+    },
+    "editSlug": {
+      "title": "Cambiar identificador"
+    },
+    "visibility": {
+      "title": "Visibilidad del perfil"
+    },
+    "deleteAccount": {
+      "title": "Eliminar cuenta"
+    },
+    "publicProfile": {
+      "title": "Perfil público"
+    },
+    "friends": {
+      "title": "Amigos"
+    },
+    "notifications": {
+      "title": "Notificaciones"
+    },
+    "messages": {
+      "title": "Mensajes"
+    },
+    "forumNew": {
+      "title": "Nuevo tema"
+    },
+    "forumEdit": {
+      "title": "Editar tema"
+    },
+    "tutorialImport": {
+      "title": "Importar un módulo"
+    },
+    "moduleNew": {
+      "title": "Nuevo módulo"
+    },
+    "moduleEdit": {
+      "title": "Editar módulo"
+    },
+    "lessonNew": {
+      "title": "Nuevo minicurso"
+    },
+    "lessonEdit": {
+      "title": "Editar minicurso"
+    },
+    "donationSuccess": {
+      "title": "Donación completada"
+    },
+    "donationCancel": {
+      "title": "Donación cancelada"
+    },
+    "donationHistory": {
+      "title": "Mis donaciones"
+    },
+    "admin": {
+      "title": "Administración"
+    }
+  },
   "common": {
     "save": "Guardar",
     "cancel": "Cancelar",
@@ -10,14 +157,15 @@
     "required": "Obligatorio",
     "optional": "Opcional",
     "role": {
-      "USER": "User",
+      "USER": "Usuario",
       "MODDEUR": "Modder",
       "MODERATEUR": "Moderador",
-      "ADMIN": "Admin",
-      "SUPER_ADMIN": "Super admin"
+      "ADMIN": "Administrador",
+      "SUPER_ADMIN": "Superadministrador"
     },
     "empty": "Aún no hay nada aquí",
-    "showingRange": "Mostrando {{from}}–{{to}} de {{total}}"
+    "showingRange": "Mostrando {{from}}–{{to}} de {{total}}",
+    "plainText": "Texto sin formato"
   },
   "nav": {
     "home": "Inicio",
@@ -39,48 +187,49 @@
     "closeMenu": "Cerrar navegación",
     "mobileMenu": "Menú móvil",
     "tutorial": "Tutorial",
-    "search": "Search",
+    "search": "Buscar",
     "themeLight": "Cambiar al tema claro",
     "themeDark": "Cambiar al tema oscuro",
-    "moderation": "Moderation",
+    "moderation": "Moderación",
     "searchPlaceholder": "Buscar…",
     "searchLabel": "Buscar en el sitio",
-    "messages": "Messages"
+    "messages": "Mensajes",
+    "mainNavigation": "Navegación principal"
   },
   "language": {
     "label": "Idioma",
     "select": "Elegir un idioma"
   },
   "search": {
-    "eyebrow": "Discovery",
-    "title": "Search everything",
-    "subtitle": "Find lessons, forum topics and popular tags in one place.",
-    "inputLabel": "Search lessons and topics",
-    "placeholder": "Search lessons, topics, tags…",
-    "clear": "Clear search",
-    "scopeLabel": "Filter results by scope",
+    "eyebrow": "Descubrir",
+    "title": "Busca en todo el sitio",
+    "subtitle": "Encuentra lecciones, temas del foro y etiquetas populares en un solo lugar.",
+    "inputLabel": "Buscar lecciones y temas",
+    "placeholder": "Buscar lecciones, temas, etiquetas…",
+    "clear": "Borrar la búsqueda",
+    "scopeLabel": "Filtrar resultados por ámbito",
     "scope": {
       "all": "All",
       "tutorial": "Tutorial",
-      "forum": "Forum"
+      "forum": "Foro"
     },
-    "hotTitle": "Hot right now",
-    "popularTags": "Popular tags",
-    "lessonsTitle": "Lessons",
-    "topicsTitle": "Topics",
-    "readingMinutes": "{{count}} min read",
+    "hotTitle": "Tendencias ahora",
+    "popularTags": "Etiquetas populares",
+    "lessonsTitle": "Lecciones",
+    "topicsTitle": "Temas",
+    "readingMinutes": "{{count}} min de lectura",
     "discoverEmpty": {
-      "title": "Nothing to show yet",
-      "hint": "Be the first to plant a lesson or a topic."
+      "title": "Nada que mostrar todavía",
+      "hint": "Sé el primero en plantar una lección o un tema."
     },
     "empty": {
-      "title": "No results for \"{{query}}\"",
-      "hint": "Try another wording, or ask the community directly.",
-      "ask": "Ask the community"
+      "title": "Sin resultados para \"{{query}}\"",
+      "hint": "Prueba otra formulación o pregunta directamente a la comunidad.",
+      "ask": "Preguntar a la comunidad"
     },
     "error": {
-      "title": "Search failed",
-      "hint": "Unable to run the search right now."
+      "title": "La búsqueda falló",
+      "hint": "No se puede ejecutar la búsqueda ahora mismo."
     }
   },
   "forum": {
@@ -193,7 +342,7 @@
       "sortNewest": "Más recientes",
       "lockedBannerTitle": "Este tema está bloqueado",
       "lockedBannerDesc": "Un moderador cerró las respuestas. Aún puedes reaccionar y guardarlo: las respuestas existentes siguen visibles abajo.",
-      "kindReminder": "Sé amable: todos los modders empezaron desde cero 🌱",
+      "kindReminder": "Sé amable: todos los modders empezaron desde cero",
       "report": "Denunciar",
       "reportTitle": "Denunciar este comentario",
       "reportMessage": "Indica el motivo de tu denuncia. Nuestro equipo de moderación la revisará.",
@@ -261,7 +410,36 @@
       "typeChooseHint": "Elige la naturaleza del tema.",
       "contentLanguageHint": "El idioma en el que está escrito el contenido.",
       "publishNow": "Publicar ahora",
-      "publishHint": "Desmarca para guardar como borrador."
+      "publishHint": "Desmarca para guardar como borrador.",
+      "backToForum": "Volver al foro",
+      "loading": "Cargando…",
+      "titleError": "El título debe tener entre {{min}} y {{max}} caracteres.",
+      "bodyError": "El contenido es obligatorio (≤ {{max}} caracteres).",
+      "snippetsEmpty": "Sin fragmentos de código. Añade uno si lo necesitas.",
+      "removeSnippet": "Eliminar",
+      "fileName": "Nombre de archivo",
+      "language": "Lenguaje",
+      "code": "Código",
+      "codePlaceholder": "// tu código aquí",
+      "codeError": "El código es obligatorio.",
+      "typeAria": "Tipo de tema",
+      "questionDesc": "Pide ayuda a la comunidad.",
+      "tutorialDesc": "Comparte una guía o una técnica.",
+      "categoryNone": "— Ninguna —",
+      "tags": "Etiquetas",
+      "tagsCount": "{{count}}/{{max}} — separadas por comas.",
+      "removeTag": "Quitar la etiqueta",
+      "tagPlaceholder": "añadir-etiqueta",
+      "addTag": "Añadir",
+      "tagsLimit": "Límite de {{max}} etiquetas alcanzado.",
+      "submitting": "Enviando…",
+      "publish": "Publicar",
+      "createDraft": "Crear borrador",
+      "formInvalid": "El formulario contiene errores.",
+      "notFound": "Tema no encontrado.",
+      "genericError": "Se ha producido un error.",
+      "created": "Tema creado.",
+      "updated": "Tema actualizado."
     },
     "draftsCount": "{count} borradores",
     "vote": {
@@ -270,7 +448,7 @@
       "down": "Voto negativo",
       "score": "Puntuación: {{count}}"
     },
-    "kicker": "🪧 Comunidad",
+    "kicker": "Comunidad",
     "locked": "Bloqueado",
     "hot": "Popular",
     "clearSearch": "Borrar búsqueda",
@@ -546,7 +724,8 @@
       "backBtn": "Volver",
       "deleteBtn": "Eliminar definitivamente",
       "errorDeletion": "Ocurrió un error.",
-      "errorAccessDenied": "Acceso denegado."
+      "errorAccessDenied": "Acceso denegado.",
+      "emailPlaceholder": "tu.correo@ejemplo.com"
     },
     "publicProfile": {
       "notFoundTitle": "Perfil no encontrado",
@@ -557,17 +736,17 @@
       "eyebrow": "Perfil público",
       "avatarAlt": "{{name}} — perfil público",
       "memberSince": "Miembro desde el {{date}}",
-      "reputation": "Reputation",
-      "reputationLabel": "Reputation: {{count}} points",
-      "topicsTitle": "Published topics",
-      "topicsEmpty": "This user hasn't published any topics.",
-      "topicsError": "Unable to load topics.",
-      "modulesTitle": "Tutorials",
-      "modulesEmpty": "This modder hasn't published any tutorials.",
-      "modulesError": "Unable to load tutorials.",
-      "lessonsCount": "{{count}} lessons",
-      "commentsCount": "{{count}} comments",
-      "reactionsCount": "{{count}} reactions"
+      "reputation": "Reputación",
+      "reputationLabel": "Reputación: {{count}} puntos",
+      "topicsTitle": "Temas publicados",
+      "topicsEmpty": "Este usuario no ha publicado ningún tema.",
+      "topicsError": "No se pueden cargar los temas.",
+      "modulesTitle": "Tutoriales",
+      "modulesEmpty": "Este modder no ha publicado ningún tutorial.",
+      "modulesError": "No se pueden cargar los tutoriales.",
+      "lessonsCount": "{{count}} lecciones",
+      "commentsCount": "{{count}} comentarios",
+      "reactionsCount": "{{count}} reacciones"
     }
   },
   "social": {
@@ -654,13 +833,45 @@
       "logsDownload": "Exportar registros",
       "storage": "Almacenamiento",
       "reports": "Denuncias",
-      "groupAnalysis": "Analysis",
-      "groupCommunity": "Community",
-      "groupSystem": "System",
-      "overview": "Overview",
-      "analytics": "Analytics",
-      "users": "Users",
-      "i18nDiagnostic": "i18n Diagnostic"
+      "groupAnalysis": "Análisis",
+      "groupCommunity": "Comunidad",
+      "groupSystem": "Sistema",
+      "overview": "Resumen",
+      "analytics": "Analítica",
+      "users": "Usuarios",
+      "i18nDiagnostic": "Diagnóstico i18n",
+      "contact": "Solicitudes de contacto",
+      "staffTeam": "Equipo {{app}}"
+    },
+    "contact": {
+      "title": "Solicitudes de contacto",
+      "subtitle": "Solicitudes enviadas mediante el formulario de contacto público (problemas y comentarios).",
+      "filterType": "Tipo",
+      "filterStatus": "Estado",
+      "refresh": "Actualizar",
+      "resultCount": "{{count}} solicitud(es)",
+      "loading": "Cargando solicitudes…",
+      "emptyTitle": "Sin solicitudes",
+      "emptyHint": "Ninguna solicitud de contacto coincide con los filtros actuales.",
+      "fromLabel": "De:",
+      "registeredAs": "Registrado como {{name}}",
+      "showMessage": "Ver mensaje",
+      "hideMessage": "Ocultar mensaje",
+      "markProcessed": "Marcar como tratada",
+      "reopen": "Reabrir",
+      "loadError": "No se pudieron cargar las solicitudes de contacto.",
+      "actionSuccess": "Solicitud actualizada.",
+      "actionError": "No se pudo actualizar la solicitud.",
+      "type": {
+        "all": "Todos los tipos",
+        "problem": "Problema",
+        "feedback": "Comentarios"
+      },
+      "status": {
+        "all": "Todos los estados",
+        "new": "Nueva",
+        "processed": "Tratada"
+      }
     },
     "users": {
       "eyebrow": "Administración",
@@ -690,20 +901,21 @@
       "emptyTitle": "Sin resultados",
       "emptyHint": "Intente ajustar su búsqueda o filtros.",
       "loadError": "Error al cargar usuarios.",
-      "rangeTotal": "{{total}} result(s)",
-      "colContributions": "Contributions",
-      "colRegistered": "Registered",
-      "colContent": "Content",
-      "contributions": "{{topics}} topics · {{comments}} comments",
-      "tabActivity": "Activity",
-      "metaContributions": "contributions",
-      "metaConversations": "conversations",
-      "metaMedia": "media",
-      "metaRegistered": "registered on",
-      "infoTitle": "Information",
-      "infoId": "Identifier",
-      "infoLanguage": "Language",
-      "infoLastActivity": "Last activity"
+      "rangeTotal": "{{total}} resultado(s)",
+      "colContributions": "Contribuciones",
+      "colRegistered": "Registro",
+      "colContent": "Contenido",
+      "contributions": "{{topics}} temas · {{comments}} comentarios",
+      "tabActivity": "Actividad",
+      "metaContributions": "contribuciones",
+      "metaConversations": "conversaciones",
+      "metaMedia": "medios",
+      "metaRegistered": "registrado el",
+      "infoTitle": "Información",
+      "infoId": "Identificador",
+      "infoLanguage": "Idioma",
+      "infoLastActivity": "Última actividad",
+      "banned": "Baneados"
     },
     "userDetail": {
       "eyebrow": "Administración",
@@ -786,7 +998,11 @@
       "emptyTitle": "No se encontraron registros",
       "emptyHint": "Ajuste sus filtros o espere nueva actividad.",
       "loadError": "Error al cargar los registros de auditoría.",
-      "exportJsonl": "Download .jsonl"
+      "exportJsonl": "Descargar .jsonl",
+      "filterActionPlaceholder": "p. ej. USER_SLUG_UPDATED",
+      "filterPathPlaceholder": "p. ej. /api/user",
+      "filterStatusPlaceholder": "p. ej. 200",
+      "filterIpPlaceholder": "p. ej. 192.168"
     },
     "allUsers": {
       "title": "Todos los usuarios",
@@ -821,10 +1037,11 @@
         "simulatorHint": "Ejecuta el algoritmo de coincidencia del cliente; los pesos «;q=» se ignoran (orden = prioridad).",
         "switchLabel": "Cambiar el idioma de la interfaz",
         "apiLanguages": "Idiomas de la API",
-        "currentUiSource": "from the JWT \"lang\" claim",
-        "navigatorMatchSource": "client matching algorithm",
-        "simulatorTitle": "Simulate navigator.languages",
-        "simulatorSub": "Comma-separated, in priority order"
+        "currentUiSource": "del claim \"lang\" del JWT",
+        "navigatorMatchSource": "algoritmo de coincidencia del cliente",
+        "simulatorTitle": "Simular navigator.languages",
+        "simulatorSub": "Separados por comas, en orden de prioridad",
+        "match": "coincide"
       }
     },
     "moderation": {
@@ -970,7 +1187,7 @@
         "nextPage": "Página siguiente",
         "paginationAriaLabel": "Paginación de imágenes"
       },
-      "totalCaption": "Total uploads and resources served by the server.",
+      "totalCaption": "Total de archivos subidos y recursos servidos por el servidor.",
       "explorer": {
         "title": "Explorador de archivos",
         "breadcrumbRoot": "wwwroot",
@@ -1039,143 +1256,152 @@
       "previousPage": "Anterior",
       "nextPage": "Siguiente",
       "pageInfo": "Página {{page}} de {{total}}",
-      "resultCount": "{{count}} report(s)",
-      "reporterLabel": "Reported by"
+      "resultCount": "{{count}} reporte(s)",
+      "reporterLabel": "Reportado por"
     },
     "overview": {
-      "eyebrow": "Administration",
-      "title": "Overview",
-      "lead": "Key indicators and recent platform activity.",
-      "refresh": "Refresh",
-      "loading": "Loading indicators…",
-      "loadError": "Unable to load the overview.",
+      "eyebrow": "Administración",
+      "title": "Resumen",
+      "lead": "Indicadores clave y actividad reciente de la plataforma.",
+      "refresh": "Actualizar",
+      "loading": "Cargando indicadores…",
+      "loadError": "No se puede cargar el resumen.",
       "kpi": {
-        "totalUsers": "Users",
-        "totalUsersHint": "Registered accounts",
-        "newUsers7d": "New (7d)",
-        "newUsers7dHint": "Sign-ups in the last 7 days",
-        "verified": "Verified",
-        "verifiedHint": "Accounts with confirmed email",
-        "banned": "Banned",
-        "bannedHint": "Currently banned accounts",
-        "frozen": "Frozen",
-        "frozenHint": "Temporarily frozen accounts",
-        "staff": "Staff",
-        "staffHint": "Moderators + administrators",
+        "totalUsers": "Usuarios",
+        "totalUsersHint": "Cuentas registradas",
+        "newUsers7d": "Nuevos (7 d)",
+        "newUsers7dHint": "Registros en los últimos 7 días",
+        "verified": "Verificadas",
+        "verifiedHint": "Cuentas con correo confirmado",
+        "banned": "Baneadas",
+        "bannedHint": "Cuentas baneadas actualmente",
+        "frozen": "Congeladas",
+        "frozenHint": "Cuentas congeladas temporalmente",
+        "staff": "Equipo",
+        "staffHint": "Moderadores + administradores",
         "moddeurs": "Modders",
-        "moddeursHint": "Accounts with the Modder role",
-        "onlineNow": "Online",
-        "onlineNowHint": "Active sessions right now",
-        "topics": "Topics",
-        "topicsHint": "Published topics",
-        "comments": "Comments",
-        "commentsHint": "Published comments",
-        "reportsOpen": "Open reports",
-        "reportsOpenHint": "Awaiting handling",
-        "storage": "Storage",
-        "storageHint": "wwwroot usage",
-        "newUsers7dSub": "{{count}} this week",
-        "verifiedSub": "{{count}} accounts",
-        "bannedSub": "{{banned}} banned · {{frozen}} frozen",
+        "moddeursHint": "Cuentas con el rol Modder",
+        "onlineNow": "En línea",
+        "onlineNowHint": "Sesiones activas ahora mismo",
+        "topics": "Temas",
+        "topicsHint": "Temas publicados",
+        "comments": "Comentarios",
+        "commentsHint": "Comentarios publicados",
+        "reportsOpen": "Reportes abiertos",
+        "reportsOpenHint": "Pendientes de tratamiento",
+        "storage": "Almacenamiento",
+        "storageHint": "Uso de wwwroot",
+        "newUsers7dSub": "{{count}} esta semana",
+        "verifiedSub": "{{count}} cuentas",
+        "bannedSub": "{{banned}} baneadas · {{frozen}} congeladas",
         "staffSub": "{{moddeurs}} modders"
       },
-      "signupsTitle": "Sign-ups",
-      "signupsLead": "Sign-up trend over the period.",
-      "contentTitle": "Content activity",
-      "contentLead": "Topics and comments created per day.",
-      "reportsTitle": "Reports",
-      "reportsLead": "Open and resolved reports per day.",
-      "signupsDelta": "▲ {{count}} this week",
-      "rolesCenterCaption": "members",
-      "healthTitle": "Platform health",
-      "healthLead": "Quick back-end health snapshot.",
+      "signupsTitle": "Registros",
+      "signupsLead": "Tendencia de registros durante el período.",
+      "contentTitle": "Actividad de contenido",
+      "contentLead": "Temas y comentarios creados por día.",
+      "reportsTitle": "Reportes",
+      "reportsLead": "Reportes abiertos y resueltos por día.",
+      "signupsDelta": "▲ {{count}} esta semana",
+      "rolesCenterCaption": "miembros",
+      "healthTitle": "Salud de la plataforma",
+      "healthLead": "Vistazo rápido al estado del back-end.",
       "health": {
-        "online": "Online now",
-        "topics": "Published topics",
-        "comments": "Comments",
-        "reportsOpen": "Open reports",
-        "storage": "wwwroot storage"
+        "online": "En línea ahora",
+        "topics": "Temas publicados",
+        "comments": "Comentarios",
+        "reportsOpen": "Reportes abiertos",
+        "storage": "Almacenamiento wwwroot"
       },
-      "recentTitle": "Recent accounts",
-      "recentLead": "Latest sign-ups."
+      "recentTitle": "Cuentas recientes",
+      "recentLead": "Últimos registros."
     },
     "analytics": {
-      "eyebrow": "Administration",
-      "title": "Analytics",
-      "lead": "Detailed trends, population distributions and API traffic.",
-      "refresh": "Refresh",
-      "loading": "Loading analytics…",
-      "loadError": "Unable to load analytics.",
-      "placeholderTitle": "Analytics under construction",
-      "placeholderHint": "This view will soon be powered by platform statistics.",
-      "rangeLabel": "Period",
-      "range7d": "7 days",
-      "range14d": "14 days",
-      "range30d": "30 days",
-      "range90d": "90 days",
-      "distributionsTitle": "Distributions",
-      "rolesTitle": "Role distribution",
-      "statusesTitle": "Status distribution",
-      "languagesTitle": "Language distribution",
-      "trafficTitle": "API traffic",
-      "methodsTitle": "Requests by method",
-      "topEndpointsTitle": "Most requested endpoints",
-      "kpiSignups": "Sign-ups / 30d",
-      "kpiSignupsSub": "over the period",
-      "kpiContent": "Content / 14d",
-      "kpiContentSub": "topics + comments",
-      "kpiReports": "Reports / 14d",
-      "kpiReportsSub": "open + resolved",
-      "kpiLanguages": "Active languages",
-      "kpiLanguagesSub": "{{lang}} leads",
-      "contentTrendTitle": "Content created",
-      "reportsTrendTitle": "Reports",
-      "daysShort": "days"
+      "eyebrow": "Administración",
+      "title": "Analítica",
+      "lead": "Tendencias detalladas, distribuciones de población y tráfico de la API.",
+      "refresh": "Actualizar",
+      "loading": "Cargando analítica…",
+      "loadError": "No se puede cargar la analítica.",
+      "placeholderTitle": "Analítica en construcción",
+      "placeholderHint": "Esta vista pronto se alimentará de las estadísticas de la plataforma.",
+      "rangeLabel": "Período",
+      "range7d": "7 días",
+      "range14d": "14 días",
+      "range30d": "30 días",
+      "range90d": "90 días",
+      "distributionsTitle": "Distribuciones",
+      "rolesTitle": "Distribución de roles",
+      "statusesTitle": "Distribución de estados",
+      "languagesTitle": "Distribución de idiomas",
+      "trafficTitle": "Tráfico de la API",
+      "methodsTitle": "Solicitudes por método",
+      "topEndpointsTitle": "Endpoints más solicitados",
+      "kpiSignups": "Registros / 30 d",
+      "kpiSignupsSub": "durante el período",
+      "kpiContent": "Contenido / 14 d",
+      "kpiContentSub": "temas + comentarios",
+      "kpiReports": "Reportes / 14 d",
+      "kpiReportsSub": "abiertos + resueltos",
+      "kpiLanguages": "Idiomas activos",
+      "kpiLanguagesSub": "{{lang}} lidera",
+      "contentTrendTitle": "Contenido creado",
+      "reportsTrendTitle": "Reportes",
+      "daysShort": "días"
     },
     "audit": {
-      "eyebrow": "System",
-      "title": "Audit Log",
-      "lead": "Timestamped history of sensitive actions performed on the platform."
+      "eyebrow": "Sistema",
+      "title": "Registro de auditoría",
+      "lead": "Historial con marca de tiempo de las acciones sensibles realizadas en la plataforma."
     },
     "i18nDiag": {
-      "eyebrow": "System",
-      "title": "i18n Diagnostic",
-      "lead": "Inspect the language resolution chain (client and server)."
+      "eyebrow": "Sistema",
+      "title": "Diagnóstico i18n",
+      "lead": "Inspecciona la cadena de resolución de idioma (cliente y servidor)."
     },
     "charts": {
-      "signups": "Sign-ups",
-      "topics": "Topics",
-      "comments": "Comments",
-      "open": "Open",
-      "resolved": "Resolved",
-      "methods": "Methods",
-      "topEndpoints": "Top endpoints",
-      "hits": "Requests",
+      "signups": "Registros",
+      "topics": "Temas",
+      "comments": "Comentarios",
+      "open": "Abiertos",
+      "resolved": "Resueltos",
+      "methods": "Métodos",
+      "topEndpoints": "Endpoints principales",
+      "hits": "Solicitudes",
       "status": {
-        "active": "Active",
-        "frozen": "Frozen",
-        "banned": "Banned"
+        "active": "Activas",
+        "frozen": "Congeladas",
+        "banned": "Baneadas"
       },
       "roles": {
-        "user": "Users",
+        "user": "Usuarios",
         "moddeur": "Modders",
-        "admin": "Administrators"
+        "admin": "Administradores"
       },
-      "noData": "No data to display."
+      "noData": "No hay datos que mostrar.",
+      "emptyBarsH": "Gráfico de barras horizontales, sin datos",
+      "emptyDonut": "Distribución, sin datos",
+      "emptyGroupBars": "Gráfico de barras agrupadas, sin datos",
+      "emptyLine": "Gráfico, sin datos",
+      "trend": "Tendencia",
+      "trendEmpty": "Tendencia, sin datos",
+      "donutSummary": "Distribución: {{parts}}",
+      "lineSummary": "total {{total}}, pico {{peak}} ({{label}})",
+      "lineEvolution": "Evolución en {{count}} puntos, {{summary}}"
     },
     "common": {
-      "readOnly": "Read-only",
-      "readOnlyNotice": "Read-only access. Each consultation is recorded in the audit log (GDPR).",
-      "emptyTitle": "Nothing to display",
-      "emptyHint": "No data available yet.",
-      "loading": "Loading…",
-      "loadError": "An error occurred while loading.",
-      "refresh": "Refresh",
-      "retry": "Retry",
+      "readOnly": "Solo lectura",
+      "readOnlyNotice": "Acceso de solo lectura. Cada consulta queda registrada en el registro de auditoría (RGPD).",
+      "emptyTitle": "Nada que mostrar",
+      "emptyHint": "Aún no hay datos disponibles.",
+      "loading": "Cargando…",
+      "loadError": "Se produjo un error durante la carga.",
+      "refresh": "Actualizar",
+      "retry": "Reintentar",
       "all": "All",
-      "search": "Search",
-      "close": "Close",
-      "back": "Back"
+      "search": "Buscar",
+      "close": "Cerrar",
+      "back": "Volver"
     }
   },
   "payment": {
@@ -1243,7 +1469,7 @@
   },
   "home": {
     "hero": {
-      "eyebrow": "☀ Modea PvZ: Fusion",
+      "eyebrow": "Modea PvZ: Fusion",
       "titleLine1": "Crea tu primer mod",
       "titleLine2": "Plants vs. Zombies: Fusion — docs de modding",
       "lead": "La defensa del césped soleado se une a la energía de fusión dorada. Aprende a crear tus propios mods de <strong>Plants vs. Zombies: Fusion</strong> con BepInEx, CustomizeLib y C# — un paso claro a la vez.",
@@ -1253,33 +1479,33 @@
     },
     "mantra": "Césped soleado + energía de fusión dorada",
     "path": {
-      "eyebrow": "🌱 El camino de crecimiento",
+      "eyebrow": "El camino de crecimiento",
       "title": "De semilla a fusión en tres pasos",
       "intro": "Cada tutorial es una planta que cultivar. Empieza en plata, termina en oro — igual que la progresión Plata → Oro del juego.",
       "step1": {
         "badge": "Empieza aquí",
         "title": "Prepara tu césped",
         "desc": "Instala BepInEx, añade CustomizeLib y configura el esqueleto de tu primer proyecto.",
-        "diff": "☀ Principiante",
+        "diff": "◆ Principiante",
         "dur": "~15 min"
       },
       "step2": {
         "badge": "Hazlo crecer",
         "title": "Planta tu primer plugin",
         "desc": "Escribe un <code>Plugin</code> en C#, engancha <code>Awake()</code> y observa cómo el juego carga tu código.",
-        "diff": "☀☀ Intermedio",
+        "diff": "◆◆ Intermedio",
         "dur": "~25 min"
       },
       "step3": {
         "badge": "¡Fusionado!",
         "title": "Forja una fusión personalizada",
         "desc": "Combina dos plantas en un híbrido completamente nuevo con sus propias estadísticas, sprites y comportamiento.",
-        "diff": "☀☀☀ Avanzado",
+        "diff": "◆◆◆ Avanzado",
         "dur": "~45 min"
       }
     },
     "teaser": {
-      "eyebrow": "📜 Código real, desde la primera línea",
+      "eyebrow": "Código real, desde la primera línea",
       "title": "Tu primer plugin está a diez líneas",
       "intro": "Sin rodeos — cada tutorial incluye C# listo para copiar y pegar. Aquí está el punto de entrada que escribirás en la primera lección.",
       "protipLabel": "Consejo de Cinder",
@@ -1305,6 +1531,32 @@
       "subtitle": "Inicia sesión para guardar tus puntuaciones y seguir tu progreso."
     }
   },
+  "contact": {
+    "eyebrow": "Soporte",
+    "title": "Contáctanos",
+    "lead": "Informa de un problema o comparte tu opinión: lo leemos todo.",
+    "typeLabel": "Tipo de solicitud",
+    "typeProblem": "Informar de un problema",
+    "typeFeedback": "Enviar comentarios",
+    "emailLabel": "Tu correo electrónico",
+    "emailPlaceholder": "tu@ejemplo.com",
+    "subjectLabel": "Asunto",
+    "subjectPlaceholder": "Resumen breve de tu solicitud",
+    "messageLabel": "Mensaje",
+    "messagePlaceholder": "Describe tu problema o tus comentarios…",
+    "errors": {
+      "email": "Introduce una dirección de correo válida.",
+      "subject": "El asunto debe tener entre 3 y 150 caracteres.",
+      "message": "El mensaje debe tener entre 10 y 4000 caracteres."
+    },
+    "sending": "Enviando…",
+    "submit": "Enviar",
+    "sendAnother": "Enviar otra solicitud",
+    "successTitle": "Solicitud enviada",
+    "successMessage": "¡Gracias! Tu solicitud se ha enviado. Te responderemos si es necesario.",
+    "errorRateLimited": "Demasiadas solicitudes. Espera un momento y vuelve a intentarlo.",
+    "errorGeneric": "No se pudo enviar tu solicitud. Inténtalo de nuevo más tarde."
+  },
   "footer": {
     "tagline": "Tutoriales comunitarios para modear Plants vs. Zombies: Fusion con BepInEx, CustomizeLib y C#.",
     "mantra": "Césped soleado + energía de fusión dorada",
@@ -1321,7 +1573,15 @@
       "maintainerLabel": "Mantenedor",
       "emailLabel": "Email"
     },
-    "copyright": "© {{year}} Fusion Docs — proyecto de fans, no afiliado con PopCap Games ni Electronic Arts. Plants vs. Zombies™ pertenece a sus respectivos propietarios."
+    "copyright": "© {{year}} Fusion Docs — proyecto de fans, no afiliado con PopCap Games ni Electronic Arts. Plants vs. Zombies™ pertenece a sus respectivos propietarios.",
+    "legal": {
+      "ariaLabel": "Información legal",
+      "title": "Legal",
+      "notice": "Aviso legal",
+      "privacy": "Política de privacidad",
+      "terms": "Condiciones de uso",
+      "contact": "Contacto"
+    }
   },
   "about": {
     "title": "Acerca de {{appName}}",
@@ -1377,43 +1637,43 @@
       "years": "{{count}} años"
     },
     "codeBlock": {
-      "copy": "Copy",
-      "copied": "Copied",
-      "copiedStatus": "Code copied to clipboard",
-      "copyAriaLabel": "Copy code {{name}}",
-      "codeAriaLabel": "{{lang}} code block",
-      "copyUnsupported": "Clipboard is not available.",
-      "copyFailed": "Copy failed."
+      "copy": "Copiar",
+      "copied": "Copiado",
+      "copiedStatus": "Código copiado al portapapeles",
+      "copyAriaLabel": "Copiar el código {{name}}",
+      "codeAriaLabel": "Bloque de código {{lang}}",
+      "copyUnsupported": "El portapapeles no está disponible.",
+      "copyFailed": "Error al copiar."
     },
     "videoEmbed": {
-      "openLink": "Open the video",
-      "unavailable": "Video unavailable."
+      "openLink": "Abrir el vídeo",
+      "unavailable": "Vídeo no disponible."
     },
     "media": {
-      "openImage": "Open image {{index}} of {{total}}",
-      "lightboxLabel": "Image viewer",
-      "lightboxClose": "Close",
-      "lightboxPrev": "Previous image",
-      "lightboxNext": "Next image",
-      "lightboxCounter": "Image {{index}} of {{total}}",
-      "compareBefore": "Before",
-      "compareAfter": "After",
-      "compareSlider": "Before / after comparison slider",
+      "openImage": "Abrir imagen {{index}} de {{total}}",
+      "lightboxLabel": "Visor de imágenes",
+      "lightboxClose": "Cerrar",
+      "lightboxPrev": "Imagen anterior",
+      "lightboxNext": "Imagen siguiente",
+      "lightboxCounter": "Imagen {{index}} de {{total}}",
+      "compareBefore": "Antes",
+      "compareAfter": "Después",
+      "compareSlider": "Control deslizante de comparación antes / después",
       "compareValueText": "{{after}}% {{afterLabel}}, {{before}}% {{beforeLabel}}"
     },
     "imageUpload": {
-      "insertButton": "Insert image",
-      "dropzone": "Drag & drop an image here, or click to select",
-      "constraints": "PNG, JPG, WEBP or GIF — max {{max}} MB",
-      "alt": "Alternative text",
-      "altPlaceholder": "Describe the image for screen readers",
-      "altRequired": "Alternative text is required.",
-      "upload": "Upload",
-      "uploading": "Uploading",
-      "clear": "Remove selected image",
-      "errorType": "Unsupported file type. Allowed: PNG, JPG, WEBP, GIF.",
-      "errorSize": "Image is too large (max {{max}} MB).",
-      "errorUpload": "Upload failed. Please try again."
+      "insertButton": "Insertar una imagen",
+      "dropzone": "Arrastra y suelta una imagen aquí, o haz clic para seleccionar",
+      "constraints": "PNG, JPG, WEBP o GIF — máx. {{max}} MB",
+      "alt": "Texto alternativo",
+      "altPlaceholder": "Describe la imagen para los lectores de pantalla",
+      "altRequired": "El texto alternativo es obligatorio.",
+      "upload": "Subir",
+      "uploading": "Subiendo",
+      "clear": "Quitar la imagen seleccionada",
+      "errorType": "Tipo de archivo no compatible. Permitidos: PNG, JPG, WEBP, GIF.",
+      "errorSize": "La imagen es demasiado grande (máx. {{max}} MB).",
+      "errorUpload": "Error al subir. Inténtalo de nuevo."
     },
     "ui": {
       "errorState": {
@@ -1464,9 +1724,9 @@
       "orderModulesSaved": "Orden de módulos guardado.",
       "orderLessonsSaved": "Orden de lecciones guardado.",
       "errorReorder": "Reordenación fallida.",
-      "blockLibrary": "Block library",
+      "blockLibrary": "Biblioteca de bloques",
       "allLanguages": "Todos los idiomas",
-      "kicker": "🌱 Ruta de aprendizaje",
+      "kicker": "Ruta de aprendizaje",
       "fused": "Fusionado",
       "addMiniCourse": "Añadir un minicurso",
       "resumePosition": "Módulo {{module}} · Lección {{lesson}}",
@@ -1522,75 +1782,75 @@
       "deleted": "Lección eliminada.",
       "errorGeneric": "Se ha producido un error.",
       "errorDelete": "Eliminación fallida.",
-      "studioTitle": "Content blocks",
-      "noBlocks": "No block yet. Add one below.",
-      "addBlock": "+ Add block",
-      "dragHandle": "Drag to reorder block",
-      "moveUp": "Move block up",
-      "moveDown": "Move block down",
-      "deleteBlock": "Delete block",
-      "blockMoved": "Block moved to position {{position}}",
-      "blockDeleted": "Block deleted",
-      "blocksInvalid": "Please complete or remove the highlighted blocks.",
+      "studioTitle": "Bloques de contenido",
+      "noBlocks": "Aún no hay bloques. Añade uno abajo.",
+      "addBlock": "+ Añadir un bloque",
+      "dragHandle": "Arrastra para reordenar el bloque",
+      "moveUp": "Subir el bloque",
+      "moveDown": "Bajar el bloque",
+      "deleteBlock": "Eliminar el bloque",
+      "blockMoved": "Bloque movido a la posición {{position}}",
+      "blockDeleted": "Bloque eliminado",
+      "blocksInvalid": "Completa o elimina los bloques resaltados.",
       "blockType": {
         "markdown": "Markdown",
-        "code": "Code",
-        "video": "Video",
-        "callout": "Callout",
-        "image": "Image",
-        "gallery": "Gallery",
-        "compare": "Before / after"
+        "code": "Código",
+        "video": "Vídeo",
+        "callout": "Llamada",
+        "image": "Imagen",
+        "gallery": "Galería",
+        "compare": "Antes / después"
       },
       "blockError": {
-        "markdown": "This block is empty or too long.",
-        "code": "Code is required (and within the size limit).",
-        "video": "A valid video URL and a title are required.",
-        "callout": "Pick a variant and write the callout body.",
-        "image": "An image with alt text is required.",
-        "gallery": "Add at least one image (max 12).",
-        "compare": "Both before and after images are required."
+        "markdown": "Este bloque está vacío o es demasiado largo.",
+        "code": "El código es obligatorio (y dentro del límite de tamaño).",
+        "video": "Se requieren una URL de vídeo válida y un título.",
+        "callout": "Elige una variante y escribe el cuerpo de la llamada.",
+        "image": "Se requiere una imagen con texto alternativo.",
+        "gallery": "Añade al menos una imagen (máx. 12).",
+        "compare": "Se requieren las imágenes de antes y de después."
       },
-      "markdownPlaceholder": "Write this section in Markdown…",
-      "codeLanguage": "Language",
-      "codeFileName": "File name (optional)",
-      "codeFileNamePlaceholder": "e.g. Plugin.cs",
-      "codeContent": "Code",
-      "codePlaceholder": "Paste your code here…",
-      "videoUrl": "Video URL",
-      "videoUrlPlaceholder": "YouTube or Vimeo link",
-      "videoTitle": "Video title",
-      "videoTitlePlaceholder": "Describe the video",
-      "previewShow": "Show preview",
-      "previewHide": "Hide preview",
-      "previewLabel": "Live preview",
-      "calloutPaletteTitle": "Callout blocks",
-      "calloutHeading": "Heading",
-      "calloutHeadingPlaceholder": "Override the default heading (optional)",
-      "calloutBodyPlaceholder": "Write the callout body in Markdown...",
-      "fieldDifficulty": "Difficulty",
-      "difficultyNone": "None",
-      "difficultyEasy": "Easy (1 sun)",
-      "difficultyMedium": "Medium (2 suns)",
-      "difficultyHard": "Hard (3 suns)",
+      "markdownPlaceholder": "Escribe esta sección en Markdown…",
+      "codeLanguage": "Lenguaje",
+      "codeFileName": "Nombre de archivo (opcional)",
+      "codeFileNamePlaceholder": "p. ej. Plugin.cs",
+      "codeContent": "Código",
+      "codePlaceholder": "Pega tu código aquí…",
+      "videoUrl": "URL del vídeo",
+      "videoUrlPlaceholder": "Enlace de YouTube o Vimeo",
+      "videoTitle": "Título del vídeo",
+      "videoTitlePlaceholder": "Describe el vídeo",
+      "previewShow": "Mostrar la vista previa",
+      "previewHide": "Ocultar la vista previa",
+      "previewLabel": "Vista previa en vivo",
+      "calloutPaletteTitle": "Bloques de llamada",
+      "calloutHeading": "Encabezado",
+      "calloutHeadingPlaceholder": "Sustituye el encabezado por defecto (opcional)",
+      "calloutBodyPlaceholder": "Escribe el cuerpo de la llamada en Markdown...",
+      "fieldDifficulty": "Dificultad",
+      "difficultyNone": "Ninguna",
+      "difficultyEasy": "Fácil (1 sol)",
+      "difficultyMedium": "Media (2 soles)",
+      "difficultyHard": "Difícil (3 soles)",
       "media": {
-        "upload": "Upload",
-        "uploading": "Uploading...",
-        "uploadFailed": "Upload failed.",
-        "url": "Image URL",
-        "urlPlaceholder": "Uploaded path or allowed https URL",
-        "alt": "Alt text",
-        "altPlaceholder": "Describe the image for screen readers",
-        "caption": "Caption",
-        "captionPlaceholder": "Optional caption",
-        "addImage": "Add image",
-        "removeImage": "Remove image",
-        "imageUp": "Move image up",
-        "imageDown": "Move image down",
-        "before": "Before",
-        "after": "After",
-        "label": "Label (optional)",
-        "beforeLabelPlaceholder": "e.g. Before",
-        "afterLabelPlaceholder": "e.g. After"
+        "upload": "Subir",
+        "uploading": "Subiendo...",
+        "uploadFailed": "Error al subir.",
+        "url": "URL de la imagen",
+        "urlPlaceholder": "Ruta subida o URL https permitida",
+        "alt": "Texto alternativo",
+        "altPlaceholder": "Describe la imagen para los lectores de pantalla",
+        "caption": "Leyenda",
+        "captionPlaceholder": "Leyenda opcional",
+        "addImage": "Añadir una imagen",
+        "removeImage": "Quitar la imagen",
+        "imageUp": "Subir la imagen",
+        "imageDown": "Bajar la imagen",
+        "before": "Antes",
+        "after": "Después",
+        "label": "Etiqueta (opcional)",
+        "beforeLabelPlaceholder": "p. ej. Antes",
+        "afterLabelPlaceholder": "p. ej. Después"
       },
       "openPalette": "Añadir bloque",
       "paletteTitle": "Biblioteca de bloques",
@@ -1604,12 +1864,12 @@
         "Media": "Medios",
         "Lore": "Lore"
       },
-      "heroKicker": "✎ Estudio MODDER",
+      "heroKicker": "Estudio MODDER",
       "heroEditing": "Editando: {{title}}",
       "heroNew": "Nuevo minicurso",
       "statusBadgePublished": "Publicado",
       "statusBadgeDraft": "Borrador",
-      "livePreview": "👁 Vista previa en vivo",
+      "livePreview": "Vista previa en vivo",
       "dropTail": "Suelta un bloque aquí",
       "emptyCanvasTitle": "Lienzo vacío",
       "emptyCanvasMessage": "Elige un bloque de la paleta para empezar a construir este minicurso."
@@ -1660,124 +1920,124 @@
     },
     "callout": {
       "family": {
-        "Structure": "Structure",
-        "Pedagogy": "Pedagogy",
-        "Alert": "Alert",
+        "Structure": "Estructura",
+        "Pedagogy": "Pedagogía",
+        "Alert": "Alerta",
         "Lore": "Lore"
       },
       "variant": {
         "objectives": {
-          "name": "Objectives",
-          "tone": "Goal-setting",
-          "heading": "What you'll build",
-          "sample": "By the end of this lesson you'll have a working BepInEx plugin that adds a brand-new fusion to the game."
+          "name": "Objetivos",
+          "tone": "Definición de metas",
+          "heading": "Lo que vas a construir",
+          "sample": "Al final de esta lección tendrás un plugin BepInEx funcional que añade una fusión totalmente nueva al juego."
         },
         "prereq": {
-          "name": "Prerequisites",
-          "tone": "Gating",
-          "heading": "Before you start",
-          "sample": "You'll need .NET SDK 6.0, BepInEx 5.4 installed, and a copy of PvZ Fusion V3.5."
+          "name": "Requisitos previos",
+          "tone": "Condiciones",
+          "heading": "Antes de empezar",
+          "sample": "Necesitarás el SDK de .NET 6.0, BepInEx 5.4 instalado y una copia de PvZ Fusion V3.5."
         },
         "steps": {
-          "name": "Steps",
-          "tone": "Procedure",
-          "heading": "Follow along",
-          "sample": "1. Create the plugin class\n2. Hook `Awake()`\n3. Register your fusion\n4. Build & test."
+          "name": "Pasos",
+          "tone": "Procedimiento",
+          "heading": "Sigue los pasos",
+          "sample": "1. Crea la clase del plugin\n2. Engancha `Awake()`\n3. Registra tu fusión\n4. Compila y prueba."
         },
         "tip": {
-          "name": "Pro-tip",
-          "tone": "Shortcut",
-          "heading": "Sunny side up",
-          "sample": "Keep CustomizeLib's hot-reload on -- you'll see fusion changes without restarting the game. Huge time-saver."
+          "name": "Consejo pro",
+          "tone": "Atajo",
+          "heading": "Con el sol a favor",
+          "sample": "Mantén activado el hot-reload de CustomizeLib: verás los cambios de fusión sin reiniciar el juego. Un gran ahorro de tiempo."
         },
         "idea": {
           "name": "Idea",
-          "tone": "Insight",
-          "heading": "Why it works",
-          "sample": "Fusions are just data + sprites. Once you grasp that, every hybrid in the game is yours to remix."
+          "tone": "Perspectiva",
+          "heading": "Por qué funciona",
+          "sample": "Las fusiones son solo datos + sprites. Una vez que lo entiendes, cada híbrido del juego es tuyo para remezclar."
         },
         "note": {
-          "name": "Note",
-          "tone": "Reference",
-          "heading": "Good to know",
-          "sample": "`CustomizeLib` reads your config at load time -- restart after editing the JSON manifest."
+          "name": "Nota",
+          "tone": "Referencia",
+          "heading": "Bueno saberlo",
+          "sample": "`CustomizeLib` lee tu configuración al cargar: reinicia después de editar el manifiesto JSON."
         },
         "example": {
-          "name": "Example",
-          "tone": "Sample",
-          "heading": "In practice",
-          "sample": "Peashooter + Sunflower -> **SunPea**: fires peas that drop sun on impact. Two plants, one hybrid."
+          "name": "Ejemplo",
+          "tone": "Muestra",
+          "heading": "En la práctica",
+          "sample": "Lanzaguisantes + Girasol -> **SunPea**: dispara guisantes que sueltan sol al impactar. Dos plantas, un híbrido."
         },
         "warning": {
-          "name": "Warning",
-          "tone": "Caution",
-          "heading": "Careful now",
-          "sample": "Version mismatch is the #1 crash cause. Confirm BepInEx 5.4.x -- the 6.x preview breaks CustomizeLib."
+          "name": "Advertencia",
+          "tone": "Precaución",
+          "heading": "Cuidado ahora",
+          "sample": "La incompatibilidad de versiones es la causa nº 1 de cierres inesperados. Confirma BepInEx 5.4.x: la preview 6.x rompe CustomizeLib."
         },
         "danger": {
-          "name": "Danger / Trap",
-          "tone": "Critical",
-          "heading": "Don't let the zombies in",
-          "sample": "Never ship a plugin that writes outside its own folder. It will corrupt saves and the zombies WILL eat your brains."
+          "name": "Peligro / Trampa",
+          "tone": "Crítico",
+          "heading": "No dejes entrar a los zombis",
+          "sample": "Nunca publiques un plugin que escriba fuera de su propia carpeta. Corromperá las partidas guardadas y los zombis SE COMERÁN tu cerebro."
         },
         "lore": {
-          "name": "Lore / Almanac",
-          "tone": "Flavor",
-          "heading": "From the Almanac",
-          "sample": "Fusion was introduced by LanPiaoPiao in 2024 -- 474 hand-drawn hybrids and counting in V3.5."
+          "name": "Lore / Almanaque",
+          "tone": "Ambientación",
+          "heading": "Del Almanaque",
+          "sample": "Fusion fue creado por LanPiaoPiao en 2024: 474 híbridos dibujados a mano y subiendo en la V3.5."
         },
         "recap": {
-          "name": "Recap / Bravo",
-          "tone": "Celebration",
-          "heading": "Fused! On to the next one",
-          "sample": "You built, registered and tested a fusion. That's the whole loop -- every mod from here is a variation on it."
+          "name": "Resumen / Bravo",
+          "tone": "Celebración",
+          "heading": "¡Fusionado! A por la siguiente",
+          "sample": "Construiste, registraste y probaste una fusión. Ese es todo el ciclo: cada mod a partir de aquí es una variación del mismo."
         }
       }
     },
     "blockLibrary": {
       "breadcrumb": "< Tutorial",
-      "kicker": "The differentiator",
-      "title": "Pre-built blocks & mascot callouts",
-      "subtitle": "One shared anatomy, eleven flavours. Authors drop these in to make lessons clear, friendly and unmistakably PvZ Fusion.",
-      "density": "Density",
-      "modeRich": "Rich",
-      "modeCompact": "Compact",
-      "useInEditor": "Use in editor ->",
-      "mediaNote": "Media blocks (code & video) are handled as their own block types alongside these callouts in the lesson editor."
+      "kicker": "El diferenciador",
+      "title": "Bloques predefinidos y llamadas con mascota",
+      "subtitle": "Una anatomía compartida, once sabores. Los autores los insertan para que las lecciones sean claras, amigables e inconfundiblemente PvZ Fusion.",
+      "density": "Densidad",
+      "modeRich": "Rico",
+      "modeCompact": "Compacto",
+      "useInEditor": "Usar en el editor ->",
+      "mediaNote": "Los bloques multimedia (código y vídeo) se gestionan como tipos de bloque propios junto a estas llamadas en el editor de lecciones."
     },
     "progress": {
-      "doneOfTotal": "{{done}} of {{total}} completed",
-      "barLabel": "Course completion",
-      "stepperLabel": "Progression stages",
+      "doneOfTotal": "{{done}} de {{total}} completadas",
+      "barLabel": "Progreso del curso",
+      "stepperLabel": "Etapas de progresión",
       "stage": {
-        "setup": "Setup",
-        "build": "Build",
-        "ship": "Ship"
+        "setup": "Preparación",
+        "build": "Construcción",
+        "ship": "Publicación"
       },
-      "allComplete": "All lessons completed. Gold unlocked!",
-      "signInToTrack": "Sign in to track your progress",
-      "resumeKicker": "Resume",
-      "resumeCta": "Continue",
-      "skip": "Skip",
-      "tocTitle": "Curriculum",
-      "moduleComplete": "Module completed",
-      "stateDone": "Completed",
-      "stateCurrent": "Current lesson",
-      "stateLocked": "Locked",
-      "markComplete": "Mark complete",
-      "completed": "Completed",
-      "markedDone": "Lesson marked as completed."
+      "allComplete": "Todas las lecciones completadas. ¡Oro desbloqueado!",
+      "signInToTrack": "Inicia sesión para seguir tu progreso",
+      "resumeKicker": "Reanudar",
+      "resumeCta": "Continuar",
+      "skip": "Omitir",
+      "tocTitle": "Plan de estudios",
+      "moduleComplete": "Módulo completado",
+      "stateDone": "Completada",
+      "stateCurrent": "Lección actual",
+      "stateLocked": "Bloqueada",
+      "markComplete": "Marcar como completada",
+      "completed": "Completada",
+      "markedDone": "Lección marcada como completada."
     },
     "reading": {
-      "onThisPage": "On this page",
-      "updated": "Updated",
-      "supporter": "Supporter",
-      "discuss": "Discuss this lesson",
-      "difficultyLabel": "Difficulty: {{value}} of {{max}}",
-      "discussStart": "Start the discussion",
-      "discussJoin": "Discuss this lesson",
-      "discussSignIn": "Sign in to discuss",
-      "modderCount": "{{count}} modders discussing"
+      "onThisPage": "En esta página",
+      "updated": "Actualizado",
+      "supporter": "Patrocinador",
+      "discuss": "Comentar esta lección",
+      "difficultyLabel": "Dificultad: {{value}} de {{max}}",
+      "discussStart": "Iniciar la discusión",
+      "discussJoin": "Comentar esta lección",
+      "discussSignIn": "Inicia sesión para comentar",
+      "modderCount": "{{count}} modders debatiendo"
     },
     "translations": {
       "translateAction": "Traducir",
@@ -1788,28 +2048,28 @@
       "translateAllCovered": "Todos los idiomas ya están cubiertos.",
       "translateSuccess": "Traducción creada.",
       "translateError": "Error en la traducción.",
-      "switcherLabel": "Available languages",
-      "availableIn": "Available in",
-      "notYetTranslated": "Not yet translated — viewing in {{language}}.",
-      "availablePrompt": "Also available in {{language}}.",
-      "viewIn": "View in {{language}}",
-      "panelTitle": "Translations",
-      "linkAction": "Link a translation",
-      "linkHint": "Enter the slug of a published item in another language to link them as translations.",
-      "linkLabel": "Target slug",
-      "linkPlaceholder": "target-slug",
-      "linkSubmit": "Link",
-      "linkSuccess": "Translation linked.",
-      "linkError": "Could not link the translation.",
+      "switcherLabel": "Idiomas disponibles",
+      "availableIn": "Disponible en",
+      "notYetTranslated": "Aún sin traducir — viendo en {{language}}.",
+      "availablePrompt": "También disponible en {{language}}.",
+      "viewIn": "Ver en {{language}}",
+      "panelTitle": "Traducciones",
+      "linkAction": "Vincular una traducción",
+      "linkHint": "Introduce el slug de un elemento publicado en otro idioma para vincularlos como traducciones.",
+      "linkLabel": "Slug de destino",
+      "linkPlaceholder": "slug-de-destino",
+      "linkSubmit": "Vincular",
+      "linkSuccess": "Traducción vinculada.",
+      "linkError": "No se pudo vincular la traducción.",
       "currentTag": "idioma actual",
       "missingHint": "Aún falta una traducción para:",
       "allCovered": "Todos los idiomas compatibles están cubiertos.",
-      "none": "No translations linked yet.",
-      "addTranslation": "Add a translation",
-      "chooseLanguage": "Choose a language…",
-      "create": "Create draft",
-      "createSuccess": "Translation draft created.",
-      "createError": "Could not create the translation.",
+      "none": "Aún no hay traducciones vinculadas.",
+      "addTranslation": "Añadir una traducción",
+      "chooseLanguage": "Elige un idioma…",
+      "create": "Crear borrador",
+      "createSuccess": "Borrador de traducción creado.",
+      "createError": "No se pudo crear la traducción.",
       "currentLanguageLabel": "Idioma de este módulo",
       "groupBadge": "Grupo de traducciones",
       "linkedVersions": "Versiones vinculadas",
@@ -1826,47 +2086,47 @@
       "errorNotFound": "Módulo no encontrado."
     },
     "versions": {
-      "openHistory": "History",
-      "dialogTitle": "Version history",
-      "versionLabel": "Version {{version}}",
-      "view": "View",
-      "restore": "Restore",
-      "restoreConfirm": "Restore version {{version}}? Current content will be replaced.",
-      "restored": "Restored to version {{version}}.",
-      "restoreError": "Could not restore this version.",
-      "loadError": "Could not load version history.",
-      "viewError": "Could not load this version.",
-      "backToList": "Back to history",
-      "empty": "No previous versions yet.",
-      "unknownEditor": "Unknown editor"
+      "openHistory": "Historial",
+      "dialogTitle": "Historial de versiones",
+      "versionLabel": "Versión {{version}}",
+      "view": "Ver",
+      "restore": "Restaurar",
+      "restoreConfirm": "¿Restaurar la versión {{version}}? El contenido actual será reemplazado.",
+      "restored": "Restaurado a la versión {{version}}.",
+      "restoreError": "No se pudo restaurar esta versión.",
+      "loadError": "No se pudo cargar el historial de versiones.",
+      "viewError": "No se pudo cargar esta versión.",
+      "backToList": "Volver al historial",
+      "empty": "Aún no hay versiones anteriores.",
+      "unknownEditor": "Editor desconocido"
     },
     "transfer": {
-      "export": "Export",
-      "includeTranslations": "Include translations",
-      "import": "Import a module",
-      "importTitle": "Import a module",
-      "backToCurriculum": "Back to curriculum",
-      "forbidden": "Modders only.",
-      "selectFile": "Choose a file",
-      "dropHint": "Drag and drop a .zip (or .json) archive here, or choose a file.",
-      "preview": "Preview",
-      "schemaVersion": "Schema version",
-      "mediaDetected": "Media detected",
-      "incompatible": "Incompatible schema: this import cannot be applied.",
-      "lessonCount": "{{count}} lesson(s)",
-      "mode": "Import mode",
-      "modeUpsert": "Update (by slug)",
-      "modeCreate": "Create (new modules)",
-      "confirmImport": "Import",
-      "reportTitle": "Import report",
-      "created": "Created",
-      "updated": "Updated",
-      "lessonsBlocks": "{{lessons}} lesson(s), {{blocks}} block(s)",
-      "mediaImported": "{{count}} media imported",
-      "warnings": "Warnings",
-      "importAnother": "Import another module",
-      "importSuccess": "Module imported successfully.",
-      "errorGeneric": "An error occurred during transfer."
+      "export": "Exportar",
+      "includeTranslations": "Incluir las traducciones",
+      "import": "Importar un módulo",
+      "importTitle": "Importar un módulo",
+      "backToCurriculum": "Volver al plan de estudios",
+      "forbidden": "Solo para modders.",
+      "selectFile": "Elegir un archivo",
+      "dropHint": "Arrastra y suelta un archivo .zip (o .json) aquí, o elige un archivo.",
+      "preview": "Vista previa",
+      "schemaVersion": "Versión del esquema",
+      "mediaDetected": "Medios detectados",
+      "incompatible": "Esquema incompatible: esta importación no se puede aplicar.",
+      "lessonCount": "{{count}} lección(es)",
+      "mode": "Modo de importación",
+      "modeUpsert": "Actualizar (por slug)",
+      "modeCreate": "Crear (módulos nuevos)",
+      "confirmImport": "Importar",
+      "reportTitle": "Informe de importación",
+      "created": "Creados",
+      "updated": "Actualizados",
+      "lessonsBlocks": "{{lessons}} lección(es), {{blocks}} bloque(s)",
+      "mediaImported": "{{count}} medios importados",
+      "warnings": "Advertencias",
+      "importAnother": "Importar otro módulo",
+      "importSuccess": "Módulo importado correctamente.",
+      "errorGeneric": "Se produjo un error durante la transferencia."
     },
     "module": {
       "kicker": "Módulo {{order}}",
@@ -1929,82 +2189,82 @@
     "discussions": "Discusiones generales"
   },
   "moderation": {
-    "title": "Moderation dashboard",
-    "subtitle": "Your drafts, items awaiting review and recently updated content.",
-    "error": "Could not load the dashboard.",
+    "title": "Panel de moderación",
+    "subtitle": "Tus borradores, los elementos pendientes de revisión y el contenido actualizado recientemente.",
+    "error": "No se pudo cargar el panel.",
     "sections": {
-      "myDrafts": "My drafts",
-      "needsReview": "Needs review",
-      "recentlyUpdated": "Recently updated"
+      "myDrafts": "Mis borradores",
+      "needsReview": "Pendiente de revisión",
+      "recentlyUpdated": "Actualizado recientemente"
     },
     "empty": {
-      "myDrafts": "You have no drafts.",
-      "needsReview": "Nothing awaiting review.",
-      "recentlyUpdated": "Nothing updated recently."
+      "myDrafts": "No tienes borradores.",
+      "needsReview": "Nada pendiente de revisión.",
+      "recentlyUpdated": "Nada actualizado recientemente."
     },
     "groups": {
-      "lessons": "Lessons",
-      "topics": "Topics"
+      "lessons": "Lecciones",
+      "topics": "Temas"
     },
     "status": {
-      "draft": "Draft",
-      "archived": "Archived"
+      "draft": "Borrador",
+      "archived": "Archivado"
     },
     "actions": {
-      "edit": "Edit"
+      "edit": "Editar"
     },
-    "hide": "Hide",
-    "unhide": "Unhide",
-    "freeze": "Freeze account",
-    "unfreeze": "Unfreeze account",
-    "confirm": "Confirm",
-    "cancel": "Cancel",
-    "reasonLabel": "Reason",
-    "reasonPlaceholder": "Explain why this action is taken…",
-    "reasonRequired": "A reason is required.",
-    "hiddenByMod": "Content hidden by moderation",
-    "hiddenReason": "Reason: {{reason}}",
-    "hiddenBadge": "Hidden",
-    "hideTopicTitle": "Hide this topic",
-    "hideTopicMessage": "The topic will be hidden from regular users. Staff can still see it.",
-    "hideCommentTitle": "Hide this comment",
-    "hideCommentMessage": "The comment will be hidden from regular users. Staff can still see it.",
-    "topicHidden": "Topic hidden.",
-    "topicUnhidden": "Topic restored.",
-    "commentHidden": "Comment hidden.",
-    "commentUnhidden": "Comment restored.",
-    "freezeTitle": "Freeze this account",
-    "freezeMessage": "The user will no longer be able to post, vote or send messages until unfrozen.",
-    "frozenReasonLabel": "Freeze reason",
-    "frozenAtLabel": "Frozen at",
-    "frozenBanner": "Your account is frozen: {{reason}}",
-    "frozenBannerNoReason": "Your account is frozen. You cannot post until it is unfrozen.",
-    "frozenComposerNotice": "Your account is frozen. You cannot write here.",
-    "actionError": "The moderation action failed."
+    "hide": "Ocultar",
+    "unhide": "Mostrar de nuevo",
+    "freeze": "Congelar la cuenta",
+    "unfreeze": "Descongelar la cuenta",
+    "confirm": "Confirmar",
+    "cancel": "Cancelar",
+    "reasonLabel": "Motivo",
+    "reasonPlaceholder": "Explica por qué se toma esta medida…",
+    "reasonRequired": "Se requiere un motivo.",
+    "hiddenByMod": "Contenido ocultado por moderación",
+    "hiddenReason": "Motivo: {{reason}}",
+    "hiddenBadge": "Oculto",
+    "hideTopicTitle": "Ocultar este tema",
+    "hideTopicMessage": "El tema quedará oculto para los usuarios normales. El equipo podrá seguir viéndolo.",
+    "hideCommentTitle": "Ocultar este comentario",
+    "hideCommentMessage": "El comentario quedará oculto para los usuarios normales. El equipo podrá seguir viéndolo.",
+    "topicHidden": "Tema ocultado.",
+    "topicUnhidden": "Tema restaurado.",
+    "commentHidden": "Comentario ocultado.",
+    "commentUnhidden": "Comentario restaurado.",
+    "freezeTitle": "Congelar esta cuenta",
+    "freezeMessage": "El usuario ya no podrá publicar, votar ni enviar mensajes hasta que se descongele.",
+    "frozenReasonLabel": "Motivo de la congelación",
+    "frozenAtLabel": "Congelada el",
+    "frozenBanner": "Tu cuenta está congelada: {{reason}}",
+    "frozenBannerNoReason": "Tu cuenta está congelada. No puedes publicar hasta que se descongele.",
+    "frozenComposerNotice": "Tu cuenta está congelada. No puedes escribir aquí.",
+    "actionError": "La acción de moderación falló."
   },
   "notifications": {
-    "title": "Notifications",
-    "empty": "No notifications yet.",
-    "markAllRead": "Mark all as read",
-    "clearAll": "Clear all",
-    "clearAllConfirm": "Delete all your notifications? This action cannot be undone.",
-    "seeAll": "See all notifications",
-    "loadError": "Unable to load notifications.",
+    "title": "Notificaciones",
+    "empty": "Aún no hay notificaciones.",
+    "markAllRead": "Marcar todas como leídas",
+    "clearAll": "Borrar todas",
+    "clearAllConfirm": "¿Eliminar todas tus notificaciones? Esta acción no se puede deshacer.",
+    "seeAll": "Ver todas las notificaciones",
+    "loadError": "No se pueden cargar las notificaciones.",
     "bell": {
-      "aria": "Notifications ({{count}} unread)"
+      "aria": "Notificaciones ({{count}} sin leer)"
     },
     "types": {
-      "topic_comment": "{{actorName}} commented on your topic « {{topicTitle}} »",
-      "comment_reply": "{{actorName}} replied to your comment",
-      "topic_vote": "Your topic « {{topicTitle}} » received a new vote",
-      "friend_request": "{{actorName}} sent you a friend request",
-      "friend_accept": "{{actorName}} accepted your friend request",
-      "new_message": "{{actorName}} sent you a message",
-      "content_hidden": "Your content was hidden by moderation: {{reason}}",
-      "account_frozen": "Your account has been frozen: {{reason}}",
-      "account_unfrozen": "Your account has been unfrozen"
+      "topic_comment": "{{actorName}} comentó tu tema « {{topicTitle}} »",
+      "comment_reply": "{{actorName}} respondió a tu comentario",
+      "topic_vote": "Tu tema « {{topicTitle}} » recibió un nuevo voto",
+      "friend_request": "{{actorName}} te envió una solicitud de amistad",
+      "friend_accept": "{{actorName}} aceptó tu solicitud de amistad",
+      "new_message": "{{actorName}} te envió un mensaje",
+      "content_hidden": "Tu contenido fue ocultado por moderación: {{reason}}",
+      "account_frozen": "Tu cuenta ha sido congelada: {{reason}}",
+      "account_unfrozen": "Tu cuenta ha sido descongelada"
     },
-    "kicker": "🔔 Actividad",
+    "kicker": "Actividad",
     "lead": "Respuestas, reacciones, menciones y moderación en todo el césped: todo en un solo lugar.",
     "markRead": "Marcar como leído",
     "delete": "Eliminar",
@@ -2039,20 +2299,20 @@
   },
   "messaging": {
     "imagePreviewLabel": "[Imagen]",
-    "title": "Messages",
-    "conversationsTitle": "Conversations",
-    "emptyConversations": "No conversations yet.",
-    "selectConversation": "Select a conversation to start chatting.",
-    "inputPlaceholder": "Write a message…",
-    "send": "Send",
-    "back": "Back to conversations",
-    "loadOlder": "Load older messages",
-    "read": "Read",
-    "sent": "Sent",
-    "messageBtn": "Message",
-    "bellAria": "Messages ({{count}} unread)",
-    "errorSend": "Unable to send your message.",
-    "errorOpen": "Unable to open the conversation.",
+    "title": "Mensajes",
+    "conversationsTitle": "Conversaciones",
+    "emptyConversations": "Aún no hay conversaciones.",
+    "selectConversation": "Selecciona una conversación para empezar a chatear.",
+    "inputPlaceholder": "Escribe un mensaje…",
+    "send": "Enviar",
+    "back": "Volver a las conversaciones",
+    "loadOlder": "Cargar mensajes anteriores",
+    "read": "Leído",
+    "sent": "Enviado",
+    "messageBtn": "Mensaje",
+    "bellAria": "Mensajes ({{count}} sin leer)",
+    "errorSend": "No se puede enviar tu mensaje.",
+    "errorOpen": "No se puede abrir la conversación.",
     "attachImage": "Adjuntar una foto",
     "openImage": "Abrir imagen",
     "imageAlt": "Foto compartida",
@@ -2082,5 +2342,169 @@
     "reportMessage": "Indica el motivo de tu denuncia. Nuestro equipo de moderación la revisará.",
     "reportSuccess": "Mensaje denunciado. Gracias.",
     "reportError": "No se pudo denunciar este mensaje."
+  },
+  "legal": {
+    "notice": {
+      "title": "Aviso legal",
+      "updated": "Última actualización: 10 de junio de 2026",
+      "intro": "De conformidad con la normativa aplicable a la publicación en línea, se informa a los usuarios de este sitio de la identidad de quienes intervienen en su creación y explotación.",
+      "sections": {
+        "editor": {
+          "title": "Editor del sitio",
+          "p1": "Este sitio es editado por Charles LINDECKER, empresario individual (micro-entreprise francesa), con domicilio en 9 rue Lothaire, 54000 Nancy, France.",
+          "p2": "Contacto de publicación: charles.lindecker@outlook.fr."
+        },
+        "director": {
+          "title": "Director de publicación",
+          "p1": "El director de publicación es Charles LINDECKER."
+        },
+        "hosting": {
+          "title": "Proveedor de alojamiento",
+          "p1": "El sitio está alojado por Hostinger International Ltd, 61 Lordou Vironos str., 6023 Larnaca, Cyprus — https://www.hostinger.com."
+        },
+        "contact": {
+          "title": "Contacto",
+          "p1": "Para cualquier consulta sobre el sitio o para denunciar un contenido, puede escribir a charles.lindecker@outlook.fr."
+        },
+        "ip": {
+          "title": "Propiedad intelectual",
+          "p1": "La estructura del sitio, su código fuente, sus textos y elementos gráficos originales están protegidos por el derecho de propiedad intelectual. Queda prohibida toda reproducción o redifusión sin autorización previa, salvo para uso estrictamente privado.",
+          "p2": "Este sitio es un proyecto de fans sin fines comerciales. Plants vs. Zombies y todos los elementos asociados pertenecen a sus respectivos propietarios (PopCap Games / Electronic Arts). El sitio no está afiliado, aprobado ni patrocinado por ellos."
+        },
+        "liability": {
+          "title": "Responsabilidad",
+          "p1": "El editor procura mantener la información exacta y actualizada, sin poder garantizar su exhaustividad. Los tutoriales se ofrecen a título informativo; su aplicación se realiza bajo la exclusiva responsabilidad del usuario.",
+          "p2": "El sitio aloja contenidos publicados por sus usuarios (foro, tutoriales, imágenes, mensajes). Dichos contenidos solo comprometen a sus autores; todo contenido ilícito denunciado será retirado a la mayor brevedad. El editor no se hace responsable del contenido de los sitios externos enlazados."
+        }
+      }
+    },
+    "privacy": {
+      "title": "Política de privacidad",
+      "updated": "Última actualización: 10 de junio de 2026",
+      "intro": "Esta política explica qué datos personales recopila este sitio, con qué fines y cómo se utilizan y protegen, de conformidad con el Reglamento General de Protección de Datos (RGPD).",
+      "sections": {
+        "controller": {
+          "title": "Responsable del tratamiento",
+          "p1": "El responsable del tratamiento es Charles LINDECKER, localizable en charles.lindecker@outlook.fr."
+        },
+        "data": {
+          "title": "Datos recopilados",
+          "p1": "Se recopilan los siguientes datos al utilizar el sitio:",
+          "items": {
+            "account": "datos de cuenta: dirección de correo electrónico, nombre de usuario, contraseña (almacenada con hash) y slug de perfil público;",
+            "profile": "datos de perfil opcionales: avatar, visibilidad del perfil y preferencia de idioma;",
+            "content": "contenidos publicados: temas y respuestas del foro, tutoriales, mensajes privados e imágenes subidas;",
+            "technical": "datos técnicos: dirección IP e identificador del navegador (user agent), registrados en los registros de seguridad y auditoría;",
+            "donations": "datos de donaciones: historial de donaciones (importe, fecha, estado); los datos bancarios son tratados exclusivamente por nuestro proveedor de pagos Stripe y nunca pasan por nuestros servidores;",
+            "prefs": "preferencias locales (tema, idioma, filtros de listas), almacenadas únicamente en el almacenamiento local de su navegador."
+          }
+        },
+        "purposes": {
+          "title": "Finalidades",
+          "p1": "Estos datos se tratan con el fin de:",
+          "items": {
+            "service": "prestar el servicio: gestión de la cuenta, publicación de contenidos, mensajería privada y notificaciones;",
+            "security": "garantizar la seguridad de la plataforma: autenticación, limitación de peticiones, prevención de abusos y fraudes;",
+            "moderation": "moderar los contenidos publicados y hacer cumplir las condiciones de uso;",
+            "communication": "enviar correos transaccionales (verificación de la cuenta, restablecimiento de la contraseña);",
+            "legal": "cumplir las obligaciones legales."
+          }
+        },
+        "bases": {
+          "title": "Bases jurídicas",
+          "p1": "Los tratamientos se basan en las siguientes bases jurídicas:",
+          "items": {
+            "contract": "la ejecución del contrato (condiciones de uso) para la gestión de la cuenta, los contenidos y la mensajería;",
+            "legitimate": "el interés legítimo para la seguridad, los registros de auditoría y la moderación;",
+            "consent": "el consentimiento para los datos de perfil opcionales (avatar, visibilidad pública);",
+            "legal": "la obligación legal para los registros relacionados con las donaciones."
+          }
+        },
+        "retention": {
+          "title": "Plazos de conservación",
+          "p1": "Los datos se conservan durante los siguientes plazos:",
+          "items": {
+            "account": "datos de cuenta: durante la vida de la cuenta, y se eliminan al suprimirla;",
+            "content": "contenidos publicados: mientras permanezcan en línea o hasta su retirada;",
+            "logs": "registros de seguridad y auditoría (dirección IP, user agent): 12 meses;",
+            "donations": "registros de donaciones: durante el plazo legal de conservación aplicable a los documentos contables."
+          }
+        },
+        "rights": {
+          "title": "Sus derechos",
+          "p1": "Usted dispone de los derechos de acceso, rectificación, supresión, limitación, portabilidad y oposición sobre sus datos personales. Puede eliminar su cuenta en cualquier momento desde su página de perfil.",
+          "p2": "Para ejercer estos derechos, contacte con charles.lindecker@outlook.fr (contacto de protección de datos: charles.lindecker@outlook.fr). También puede presentar una reclamación ante su autoridad de control."
+        },
+        "recipients": {
+          "title": "Destinatarios",
+          "p1": "Los datos personales solo son accesibles para los administradores y moderadores del sitio, estrictamente en la medida que exige su función. Nunca se venden ni se comparten con fines publicitarios.",
+          "p2": "Encargados del tratamiento: Hostinger International Ltd (alojamiento) y Stripe (procesamiento de pagos de donaciones). Estos proveedores tratan los datos únicamente siguiendo nuestras instrucciones."
+        },
+        "cookies": {
+          "title": "Cookies y almacenamiento local",
+          "p1": "El sitio solo utiliza cookies y almacenamiento local estrictamente necesarios para su funcionamiento: una cookie de autenticación HTTP-only (sesión) y preferencias locales (tema, idioma, filtros de listas) almacenadas en su navegador.",
+          "p2": "No se utiliza ninguna cookie publicitaria, de analítica ni de seguimiento de terceros. Por ello, no se muestra ningún banner de consentimiento de cookies.",
+          "p3": "Si en el futuro se introdujeran rastreadores no esenciales, se solicitaría su consentimiento previo conforme a las normas aplicables."
+        },
+        "contact": {
+          "title": "Contacto",
+          "p1": "Para cualquier consulta sobre esta política o sobre sus datos: charles.lindecker@outlook.fr."
+        }
+      }
+    },
+    "terms": {
+      "title": "Condiciones de uso",
+      "updated": "Última actualización: 10 de junio de 2026",
+      "intro": "Las presentes condiciones regulan el uso de este sitio (tutoriales, foro, mensajería privada, cuentas de usuario). Al crear una cuenta o utilizar el sitio, usted las acepta sin reservas.",
+      "sections": {
+        "object": {
+          "title": "Objeto",
+          "p1": "El sitio ofrece tutoriales dedicados al modding del juego Plants vs. Zombies: Fusion, un foro comunitario, una mensajería privada y cuentas de usuario. El acceso a los contenidos públicos es libre; algunas funciones requieren una cuenta."
+        },
+        "account": {
+          "title": "Cuenta de usuario",
+          "p1": "La creación de una cuenta requiere una dirección de correo válida, un nombre de usuario y una contraseña. Usted se compromete a facilitar información exacta y a mantener sus credenciales confidenciales; toda actividad realizada desde su cuenta es de su responsabilidad.",
+          "p2": "Puede modificar su información, cambiar la visibilidad de su perfil o eliminar su cuenta en cualquier momento desde su página de perfil."
+        },
+        "content": {
+          "title": "Contenido del usuario y moderación",
+          "p1": "Usted es el único responsable de los contenidos que publica (temas, respuestas, tutoriales, imágenes, mensajes). Garantiza poseer los derechos necesarios para su publicación.",
+          "p2": "El equipo de moderación puede retirar, modificar o despublicar cualquier contenido contrario a estas condiciones o a la ley, y suspender las cuentas implicadas. Los contenidos pueden denunciarse mediante las herramientas disponibles en el sitio."
+        },
+        "conduct": {
+          "title": "Normas de conducta",
+          "p1": "Al utilizar el sitio, usted se compromete en particular a no:",
+          "items": {
+            "illegal": "publicar contenidos ilícitos, difamatorios, de odio o discriminatorios;",
+            "harassment": "acosar, amenazar o suplantar la identidad de otros usuarios;",
+            "infringement": "publicar contenidos que vulneren derechos de terceros (derechos de autor, marcas), incluidos elementos del juego que no esté autorizado a redistribuir;",
+            "security": "atentar contra la seguridad o la integridad del servicio (intentos de intrusión, scraping abusivo, elusión de los límites de peticiones);",
+            "spam": "difundir spam o publicidad no solicitada."
+          }
+        },
+        "ownership": {
+          "title": "Propiedad de los contenidos",
+          "p1": "Usted conserva todos sus derechos sobre los contenidos que publica. Al publicarlos en el sitio, concede al editor una licencia no exclusiva y gratuita para alojar, mostrar y reproducir dichos contenidos a efectos del funcionamiento del servicio.",
+          "p2": "El sitio, su nombre y sus elementos originales siguen siendo propiedad del editor. Los elementos de Plants vs. Zombies: Fusion pertenecen a sus respectivos propietarios; el sitio es un proyecto de fans no afiliado."
+        },
+        "termination": {
+          "title": "Resolución",
+          "p1": "Puede eliminar su cuenta en cualquier momento. El editor puede suspender o eliminar una cuenta en caso de incumplimiento grave o reiterado de estas condiciones, en la medida de lo posible tras un requerimiento previo. Las estipulaciones que por su naturaleza sobreviven a la resolución permanecen en vigor."
+        },
+        "law": {
+          "title": "Ley aplicable",
+          "p1": "Las presentes condiciones se rigen por el Derecho francés, completado por la normativa aplicable de la Unión Europea (en particular el RGPD). Cualquier litigio que no pueda resolverse amistosamente será competencia de los tribunales de Nancy (Francia)."
+        }
+      }
+    }
+  },
+  "toast": {
+    "linkHint": "Haz clic para abrir",
+    "type": {
+      "success": "éxito",
+      "error": "error",
+      "warning": "aviso",
+      "info": "info"
+    }
   }
 }

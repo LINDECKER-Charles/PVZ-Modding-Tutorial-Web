@@ -13,6 +13,7 @@ import {
   CalloutVariant,
   getCalloutVariant,
 } from '../../../models/tutorial/callout-catalog';
+import { spriteAvif, spriteWebp } from '../../../services/utils/sprite-derivatives';
 
 export type CalloutMode = 'rich' | 'compact';
 
@@ -78,6 +79,12 @@ export class CalloutComponent {
     const e = this.variantSignal();
     return e?.mascotImage ?? e?.icon ?? '';
   });
+  protected readonly mascotAvif = computed(() => spriteAvif(this.mascotSrc()));
+  protected readonly mascotWebp = computed(() => spriteWebp(this.mascotSrc()));
+
+  /** Dérivés optimisés de la pastille icône (variante non-mascotte). */
+  protected readonly iconAvif = computed(() => spriteAvif(this.variantSignal()?.icon));
+  protected readonly iconWebp = computed(() => spriteWebp(this.variantSignal()?.icon));
 
   /** Heading effectif : override saisi, sinon clé i18n du heading par défaut. */
   protected readonly headingOverride = this.headingSignal.asReadonly();

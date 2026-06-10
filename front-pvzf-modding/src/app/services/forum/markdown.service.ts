@@ -71,6 +71,10 @@ export class MarkdownService {
       if (srcIndex >= 0 && token.attrs) {
         token.attrs[srcIndex][1] = this.resolveMediaUrl(token.attrs[srcIndex][1]);
       }
+      // Perf SEO (feature 09) : les images de contenu sont sous la ligne de
+      // flottaison -> chargement différé, décodage asynchrone.
+      token.attrSet('loading', 'lazy');
+      token.attrSet('decoding', 'async');
       return defaultImage(tokens, idx, options, env, self);
     };
   }

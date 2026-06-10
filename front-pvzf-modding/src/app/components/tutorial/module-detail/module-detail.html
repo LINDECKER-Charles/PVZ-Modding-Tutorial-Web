@@ -66,7 +66,11 @@
           <!-- Sommaire des mini-cours -->
           <div class="md-panel">
             <div class="md-panel-head">
-              <img src="/assets/pvzf/book.png" alt="" aria-hidden="true" width="18" height="18" />
+              <picture>
+                <source srcset="/assets/pvzf/book.480.avif" type="image/avif" />
+                <source srcset="/assets/pvzf/book.480.webp" type="image/webp" />
+                <img src="/assets/pvzf/book.png" alt="" aria-hidden="true" width="18" height="18" />
+              </picture>
               {{ 'tutorial.module.tocTitle' | translate }}
             </div>
             @if (sequence().length > 0) {
@@ -76,7 +80,11 @@
                     @if (stateOf(lesson) === 'locked') {
                       <span class="md-toc-link is-locked">
                         <span class="md-tick s-locked" aria-hidden="true">
-                          <img src="/assets/pvzf/silver-lock.png" alt="" width="14" height="14" />
+                          <picture>
+                            <source srcset="/assets/pvzf/silver-lock.480.avif" type="image/avif" />
+                            <source srcset="/assets/pvzf/silver-lock.480.webp" type="image/webp" />
+                            <img src="/assets/pvzf/silver-lock.png" alt="" width="14" height="14" />
+                          </picture>
                         </span>
                         {{ lesson.title }}
                       </span>
@@ -88,8 +96,16 @@
                       >
                         <span class="md-tick s-{{ stateOf(lesson) }}" aria-hidden="true">
                           @switch (stateOf(lesson)) {
-                            @case ('done') { <img src="/assets/pvzf/check.png" alt="" width="14" height="14" /> }
-                            @default { <img src="/assets/pvzf/plant.png" alt="" width="14" height="14" /> }
+                            @case ('done') { <picture>
+  <source srcset="/assets/pvzf/check.480.avif" type="image/avif" />
+  <source srcset="/assets/pvzf/check.480.webp" type="image/webp" />
+  <img src="/assets/pvzf/check.png" alt="" width="14" height="14" />
+</picture> }
+                            @default { <picture>
+  <source srcset="/assets/pvzf/plant.480.avif" type="image/avif" />
+  <source srcset="/assets/pvzf/plant.480.webp" type="image/webp" />
+  <img src="/assets/pvzf/plant.png" alt="" width="14" height="14" />
+</picture> }
                           }
                         </span>
                         {{ lesson.title }}
@@ -148,7 +164,11 @@
         <!-- Barre moderateur (MODDER+) -->
         @if (isModdeur()) {
           <div class="md-modbar">
-            <img class="md-modbar-sign" src="/assets/pvzf/panneau.png" alt="" aria-hidden="true" width="34" height="34" />
+            <picture>
+              <source srcset="/assets/pvzf/panneau.480.avif" type="image/avif" />
+              <source srcset="/assets/pvzf/panneau.480.webp" type="image/webp" />
+              <img class="md-modbar-sign" src="/assets/pvzf/panneau.png" alt="" aria-hidden="true" width="34" height="34" />
+            </picture>
             <span class="md-modbar-text">{{ 'tutorial.module.modBar' | translate }}</span>
             <span class="md-modbar-spacer"></span>
             <a class="btn-wood" [routerLink]="(['/tutorial/module', m.id, 'lecon', 'new']) | locLink">
@@ -178,14 +198,24 @@
                     {{ 'tutorial.module.fusedCount' | translate:{ done: stats().done, total: stats().total } }}
                   </span>
                 </div>
-                <img
-                  class="md-prog-badge"
-                  [src]="stats().complete ? '/assets/pvzf/gold-badge.png' : '/assets/pvzf/golden-bean.png'"
-                  alt=""
-                  aria-hidden="true"
-                  width="60"
-                  height="60"
-                />
+                <picture>
+                  <source
+                    [srcset]="stats().complete ? '/assets/pvzf/gold-badge.480.avif' : '/assets/pvzf/golden-bean.480.avif'"
+                    type="image/avif"
+                  />
+                  <source
+                    [srcset]="stats().complete ? '/assets/pvzf/gold-badge.480.webp' : '/assets/pvzf/golden-bean.480.webp'"
+                    type="image/webp"
+                  />
+                  <img
+                    class="md-prog-badge"
+                    [src]="stats().complete ? '/assets/pvzf/gold-badge.png' : '/assets/pvzf/golden-bean.png'"
+                    alt=""
+                    aria-hidden="true"
+                    width="60"
+                    height="60"
+                  />
+                </picture>
               </div>
               <app-prog-bar [value]="stats().pct" [label]="'tutorial.module.progressBarLabel' | translate"></app-prog-bar>
             </div>
@@ -212,7 +242,11 @@
             } @else {
               <div class="md-resume-card is-complete">
                 <span class="md-resume-kicker">
-                  <img src="/assets/pvzf/gold-badge.png" alt="" width="22" height="22" />
+                  <picture>
+                    <source srcset="/assets/pvzf/gold-badge.480.avif" type="image/avif" />
+                    <source srcset="/assets/pvzf/gold-badge.480.webp" type="image/webp" />
+                    <img src="/assets/pvzf/gold-badge.png" alt="" width="22" height="22" />
+                  </picture>
                   {{ 'tutorial.module.allDoneTitle' | translate }}
                 </span>
                 <p class="md-resume-meta">{{ 'tutorial.module.allDoneMessage' | translate }}</p>
@@ -239,7 +273,11 @@
               }
             </span>
             <span class="md-meta-item">
-              <img src="/assets/pvzf/book.png" alt="" aria-hidden="true" width="16" height="16" />
+              <picture>
+                <source srcset="/assets/pvzf/book.480.avif" type="image/avif" />
+                <source srcset="/assets/pvzf/book.480.webp" type="image/webp" />
+                <img src="/assets/pvzf/book.png" alt="" aria-hidden="true" width="16" height="16" />
+              </picture>
               {{ 'tutorial.module.lessonCount' | translate:{ count: stats().total } }}
             </span>
             <span class="md-meta-item">
@@ -258,7 +296,11 @@
 
           <!-- Liste des mini-cours -->
           <h2 class="md-section-title">
-            <img src="/assets/pvzf/plant.png" alt="" aria-hidden="true" width="22" height="22" />
+            <picture>
+              <source srcset="/assets/pvzf/plant.480.avif" type="image/avif" />
+              <source srcset="/assets/pvzf/plant.480.webp" type="image/webp" />
+              <img src="/assets/pvzf/plant.png" alt="" aria-hidden="true" width="22" height="22" />
+            </picture>
             {{ 'tutorial.module.lessonsTitle' | translate }}
           </h2>
           <ol class="md-list">
@@ -267,9 +309,21 @@
                 <span class="md-idx" aria-hidden="true">{{ i + 1 }}</span>
                 <span class="md-row-state s-{{ stateOf(lesson) }}" aria-hidden="true">
                   @switch (stateOf(lesson)) {
-                    @case ('done') { <img src="/assets/pvzf/check.png" alt="" width="18" height="18" /> }
-                    @case ('locked') { <img src="/assets/pvzf/silver-lock.png" alt="" width="16" height="16" /> }
-                    @default { <img src="/assets/pvzf/plant.png" alt="" width="16" height="16" /> }
+                    @case ('done') { <picture>
+  <source srcset="/assets/pvzf/check.480.avif" type="image/avif" />
+  <source srcset="/assets/pvzf/check.480.webp" type="image/webp" />
+  <img src="/assets/pvzf/check.png" alt="" width="18" height="18" />
+</picture> }
+                    @case ('locked') { <picture>
+  <source srcset="/assets/pvzf/silver-lock.480.avif" type="image/avif" />
+  <source srcset="/assets/pvzf/silver-lock.480.webp" type="image/webp" />
+  <img src="/assets/pvzf/silver-lock.png" alt="" width="16" height="16" />
+</picture> }
+                    @default { <picture>
+  <source srcset="/assets/pvzf/plant.480.avif" type="image/avif" />
+  <source srcset="/assets/pvzf/plant.480.webp" type="image/webp" />
+  <img src="/assets/pvzf/plant.png" alt="" width="16" height="16" />
+</picture> }
                   }
                 </span>
 
@@ -321,7 +375,11 @@
           <!-- Pont forum -->
           <app-fusion-sep></app-fusion-sep>
           <div class="form-card md-forum-bridge">
-            <img src="/assets/pvzf/bubble.png" alt="" aria-hidden="true" width="44" height="44" />
+            <picture>
+              <source srcset="/assets/pvzf/bubble.480.avif" type="image/avif" />
+              <source srcset="/assets/pvzf/bubble.480.webp" type="image/webp" />
+              <img src="/assets/pvzf/bubble.png" alt="" aria-hidden="true" width="44" height="44" />
+            </picture>
             <div class="md-forum-text">
               <h3>{{ 'tutorial.module.discussTitle' | translate }}</h3>
               <p>{{ 'tutorial.module.discussMessage' | translate }}</p>

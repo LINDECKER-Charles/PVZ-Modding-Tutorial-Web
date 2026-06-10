@@ -58,7 +58,11 @@
             class="public-reputation"
             [attr.aria-label]="'profile.publicProfile.reputationLabel' | translate:{ count: profileData.reputation }"
           >
-            <img class="reputation-icon" src="/assets/pvzf/golden-bean.png" alt="" width="18" height="18" />
+            <picture>
+              <source srcset="/assets/pvzf/golden-bean.480.avif" type="image/avif" />
+              <source srcset="/assets/pvzf/golden-bean.480.webp" type="image/webp" />
+              <img class="reputation-icon" src="/assets/pvzf/golden-bean.png" alt="" width="18" height="18" />
+            </picture>
             <span class="reputation-value">{{ profileData.reputation }}</span>
             <span class="reputation-label">{{ 'profile.publicProfile.reputation' | translate }}</span>
           </p>

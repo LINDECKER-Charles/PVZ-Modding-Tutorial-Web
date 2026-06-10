@@ -21,10 +21,10 @@
       <span class="adm-field__label">{{ 'admin.users.colRole' | translate }}</span>
       <select class="adm-select" [(ngModel)]="roleFilter" (ngModelChange)="onFilterChange()">
         <option value="ALL">{{ 'admin.users.allRoles' | translate }}</option>
-        <option value="USER">USER</option>
-        <option value="ADMIN">ADMIN</option>
-        <option value="SUPER_ADMIN">SUPER_ADMIN</option>
-        <option value="BANNED">BANNED</option>
+        <option value="USER">{{ 'common.role.USER' | translate }}</option>
+        <option value="ADMIN">{{ 'common.role.ADMIN' | translate }}</option>
+        <option value="SUPER_ADMIN">{{ 'common.role.SUPER_ADMIN' | translate }}</option>
+        <option value="BANNED">{{ 'admin.users.banned' | translate }}</option>
       </select>
     </label>
 

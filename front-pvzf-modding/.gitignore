@@ -46,3 +46,9 @@ __screenshots__/
 # System files
 .DS_Store
 Thumbs.db
+
+# Derives d'images statiques (WebP/AVIF) generes au build par
+# scripts/generate-image-derivatives.mjs — ne pas committer.
+/public/assets/**/*.webp
+/public/assets/**/*.avif
+/.cache/

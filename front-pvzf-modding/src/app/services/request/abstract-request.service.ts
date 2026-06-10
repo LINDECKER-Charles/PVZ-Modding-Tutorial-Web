@@ -1,6 +1,5 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { inject, Injectable, PLATFORM_ID } from '@angular/core';
-import { AuthService } from './auth.service';
 import { Router } from '@angular/router';
 import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
@@ -20,7 +19,6 @@ export abstract class AbstractRequestService {
   protected baseUrl = environment.apiUrl + "/api";
 
   protected http: HttpClient = inject(HttpClient);
-  protected auth: AuthService = inject(AuthService);
   protected router: Router = inject(Router);
   protected platformId = inject(PLATFORM_ID);
 

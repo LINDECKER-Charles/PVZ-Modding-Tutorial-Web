@@ -5,7 +5,9 @@ import { FooterComponent } from './components/misc/footer/footer.component';
 import { Theme } from './services/core/theme';
 import { CommonModule } from '@angular/common';
 import { MetaService } from './services/meta/meta.service';
-import { filter, map, mergeMap } from 'rxjs';
+import { ogLocale } from './services/meta/content-seo.service';
+import { TranslateService } from '@ngx-translate/core';
+import { filter, map, mergeMap, switchMap } from 'rxjs';
 import { AuthService } from './services/request/auth.service';
 import { ToastContainerComponent } from './services/toaster/toast-container.component';
 import { siteConfig, buildSiteUrl } from './site.config';
@@ -30,6 +32,7 @@ export class App implements OnInit {
   private readonly router = inject(Router);
   private readonly auth: AuthService = inject(AuthService);
   private readonly activatedRoute = inject(ActivatedRoute);
+  private readonly translate = inject(TranslateService);
 
   async ngOnInit() {
     this.auth.ensureSession().subscribe({
@@ -47,26 +50,68 @@ export class App implements OnInit {
           return route;
         }),
         filter((route) => route.outlet === 'primary'),
-        mergeMap((route) => route.data)
+        mergeMap((route) => route.data),
+        // Titres/descriptions par clés i18n, résolus dans la langue de l'URL.
+        // `translate.get` attend la fin du chargement du catalogue (HTTP côté
+        // navigateur, lecture disque côté SSR) : les meta traduits sont donc
+        // présents dans le HTML rendu côté serveur.
+        switchMap((data) => {
+          const titleKey = data['titleKey'] as string | undefined;
+          const descriptionKey =
+            (data['descriptionKey'] as string | undefined) ?? 'seo.default.description';
+          const keys = titleKey ? [titleKey, descriptionKey] : [descriptionKey];
+          return this.translate
+            .get(keys)
+            .pipe(map((translations: Record<string, string>) => ({ data, translations })));
+        }),
       )
-      .subscribe((event) => {
+      .subscribe(({ data, translations }) => {
         const lang = this.activeLanguage();
-        const neutralPath = this.neutralPath(event['canonical']);
+        const neutralPath = this.neutralPath(data['canonical']);
         const canonical = this.localizedUrl(lang, neutralPath);
+        const indexable = data['robots'] !== 'noindex, nofollow';
+        // Pages de contenu (module/leçon/topic) : canonical, hreflang, OG et
+        // JSON-LD sont posés par le composant détail via ContentSeoService, avec
+        // les slugs réels par langue. Ici : seulement les replis (titre/robots).
+        const contentSeo = data['contentSeo'] === true;
 
-        this.metaService.updateTitle(event['title'] ?? siteConfig.name);
-        this.metaService.updateDescription(event['description']);
+        const titleKey = data['titleKey'] as string | undefined;
+        const descriptionKey =
+          (data['descriptionKey'] as string | undefined) ?? 'seo.default.description';
+        const title = titleKey
+          ? `${translations[titleKey]} - ${siteConfig.name}`
+          : siteConfig.name;
+        const description = translations[descriptionKey];
+
+        // Purge le JSON-LD de la page précédente (les pages contenu reposent le
+        // leur après chargement des données).
+        this.metaService.clearJsonLd();
+
+        this.metaService.updateTitle(title);
+        this.metaService.updateDescription(description);
+        this.metaService.updateRobots(data['robots']);
+
+        this.metaService.updateOgTitle(title);
+        this.metaService.updateOgDescription(description);
+        this.metaService.updateOgImage(data['ogImage']);
+        this.metaService.updateOgType(data['ogType']);
+        this.metaService.updateOgLocale(ogLocale(lang));
+
+        this.metaService.updateTwitterCard('summary_large_image');
+        this.metaService.updateTwitterTitle(title);
+        this.metaService.updateTwitterDescription(description);
+        this.metaService.updateTwitterImage(data['ogImage']);
+
+        if (contentSeo) return;
+
+        // Canonical SANS paramètres (tri/pagination/recherche) : construit à
+        // partir du chemin applicatif neutre uniquement.
         this.metaService.updateCanonical(canonical);
-        this.metaService.updateRobots(event['robots']);
-
-        this.metaService.updateOgTitle(event['ogTitle']);
-        this.metaService.updateOgDescription(event['ogDescription']);
-        this.metaService.updateOgImage(event['ogImage']);
         this.metaService.updateOgUrl(canonical);
-        this.metaService.updateOgType(event['ogType']);
 
-        // Alternates hreflang : seulement pour les pages indexables.
-        if (event['robots'] !== 'noindex, nofollow') {
+        // Alternates hreflang : seulement pour les pages indexables. Valide pour
+        // les pages statiques (même chemin dans toutes les langues).
+        if (indexable) {
           this.metaService.updateAlternates([
             ...SUPPORTED_LANGUAGES.map((code) => ({
               hreflang: code,
@@ -74,8 +119,12 @@ export class App implements OnInit {
             })),
             { hreflang: 'x-default', href: this.localizedUrl(DEFAULT_LANGUAGE, neutralPath) },
           ]);
+          this.metaService.updateOgLocaleAlternates(
+            SUPPORTED_LANGUAGES.filter((code) => code !== lang).map((code) => ogLocale(code)),
+          );
         } else {
           this.metaService.updateAlternates([]);
+          this.metaService.updateOgLocaleAlternates([]);
         }
       });
   }

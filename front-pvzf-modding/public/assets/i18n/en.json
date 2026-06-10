@@ -1,4 +1,151 @@
 {
+  "seo": {
+    "default": {
+      "description": "Learn to mod Plants vs. Zombies: Fusion with BepInEx, CustomizeLib and C# — step-by-step tutorials and community help."
+    },
+    "home": {
+      "title": "Mod Plants vs. Zombies: Fusion",
+      "description": "Step-by-step tutorials to build your own Plants vs. Zombies: Fusion mods with BepInEx, CustomizeLib and C# — from your first plugin to custom fusions."
+    },
+    "login": {
+      "title": "Log in",
+      "description": "Log in to your account to track your progress, post on the forum and message other modders."
+    },
+    "register": {
+      "title": "Sign up",
+      "description": "Create a free account to learn PvZ: Fusion modding, track your progress and join the community."
+    },
+    "forum": {
+      "title": "Forum",
+      "description": "Questions, answers and community tutorials about Plants vs. Zombies: Fusion modding."
+    },
+    "topic": {
+      "title": "Forum topic",
+      "description": "A topic from the Plants vs. Zombies: Fusion modding forum."
+    },
+    "tutorial": {
+      "title": "Modding curriculum",
+      "description": "The official curriculum to learn Plants vs. Zombies: Fusion modding, from setup to custom fusions."
+    },
+    "blocks": {
+      "title": "Block library",
+      "description": "Catalogue of callouts and teaching blocks used in the PvZ: Fusion mini-courses."
+    },
+    "module": {
+      "title": "Module",
+      "description": "Overview of a PvZ: Fusion curriculum module and its mini-courses."
+    },
+    "lesson": {
+      "title": "Mini-course",
+      "description": "A mini-course from the Plants vs. Zombies: Fusion modding curriculum."
+    },
+    "search": {
+      "title": "Search",
+      "description": "Unified search across mini-courses, forum topics and popular tags."
+    },
+    "donation": {
+      "title": "Support the project",
+      "description": "Support the site with a one-time or recurring donation."
+    },
+    "about": {
+      "title": "About",
+      "description": "What this site is, who builds it and how to contribute."
+    },
+    "legalNotice": {
+      "title": "Legal notice",
+      "description": "Legal notice: publisher, hosting provider and intellectual property."
+    },
+    "privacy": {
+      "title": "Privacy policy",
+      "description": "Privacy policy (GDPR) and cookie information."
+    },
+    "terms": {
+      "title": "Terms of use",
+      "description": "Terms of use of the site."
+    },
+    "contact": {
+      "title": "Contact",
+      "description": "Report a problem or send feedback to the team."
+    },
+    "checkEmail": {
+      "title": "Email verification"
+    },
+    "verify": {
+      "title": "Verification"
+    },
+    "forgotPassword": {
+      "title": "Forgotten password"
+    },
+    "resetPassword": {
+      "title": "New password"
+    },
+    "profile": {
+      "title": "Profile"
+    },
+    "editPassword": {
+      "title": "Change password"
+    },
+    "editEmail": {
+      "title": "Change email"
+    },
+    "editName": {
+      "title": "Change name"
+    },
+    "editSlug": {
+      "title": "Change handle"
+    },
+    "visibility": {
+      "title": "Profile visibility"
+    },
+    "deleteAccount": {
+      "title": "Delete account"
+    },
+    "publicProfile": {
+      "title": "Public profile"
+    },
+    "friends": {
+      "title": "Friends"
+    },
+    "notifications": {
+      "title": "Notifications"
+    },
+    "messages": {
+      "title": "Messages"
+    },
+    "forumNew": {
+      "title": "New topic"
+    },
+    "forumEdit": {
+      "title": "Edit topic"
+    },
+    "tutorialImport": {
+      "title": "Import a module"
+    },
+    "moduleNew": {
+      "title": "New module"
+    },
+    "moduleEdit": {
+      "title": "Edit module"
+    },
+    "lessonNew": {
+      "title": "New mini-course"
+    },
+    "lessonEdit": {
+      "title": "Edit mini-course"
+    },
+    "donationSuccess": {
+      "title": "Donation completed"
+    },
+    "donationCancel": {
+      "title": "Donation cancelled"
+    },
+    "donationHistory": {
+      "title": "My donations"
+    },
+    "admin": {
+      "title": "Administration"
+    }
+  },
   "common": {
     "save": "Save",
     "cancel": "Cancel",
@@ -17,7 +164,8 @@
       "SUPER_ADMIN": "Super admin"
     },
     "empty": "Nothing here yet",
-    "showingRange": "Showing {{from}}–{{to}} of {{total}}"
+    "showingRange": "Showing {{from}}–{{to}} of {{total}}",
+    "plainText": "Plain text"
   },
   "nav": {
     "home": "Home",
@@ -45,7 +193,8 @@
     "moderation": "Moderation",
     "searchPlaceholder": "Search…",
     "searchLabel": "Search the site",
-    "messages": "Messages"
+    "messages": "Messages",
+    "mainNavigation": "Main navigation"
   },
   "language": {
     "label": "Language",
@@ -161,7 +310,36 @@
       "typeChooseHint": "Choose the nature of the topic.",
       "contentLanguageHint": "The language the content is written in.",
       "publishNow": "Publish now",
-      "publishHint": "Uncheck to save as a draft."
+      "publishHint": "Uncheck to save as a draft.",
+      "backToForum": "Back to forum",
+      "loading": "Loading…",
+      "titleError": "The title must be between {{min}} and {{max}} characters.",
+      "bodyError": "Content is required (≤ {{max}} characters).",
+      "snippetsEmpty": "No code snippets. Add one if needed.",
+      "removeSnippet": "Remove",
+      "fileName": "File name",
+      "language": "Language",
+      "code": "Code",
+      "codePlaceholder": "// your code here",
+      "codeError": "Code is required.",
+      "typeAria": "Topic type",
+      "questionDesc": "Ask the community for help.",
+      "tutorialDesc": "Share a guide or technique.",
+      "categoryNone": "— None —",
+      "tags": "Tags",
+      "tagsCount": "{{count}}/{{max}} — comma separated.",
+      "removeTag": "Remove tag",
+      "tagPlaceholder": "add-a-tag",
+      "addTag": "Add",
+      "tagsLimit": "Limit of {{max}} tags reached.",
+      "submitting": "Sending…",
+      "publish": "Publish",
+      "createDraft": "Create draft",
+      "formInvalid": "The form contains errors.",
+      "notFound": "Topic not found.",
+      "genericError": "An error occurred.",
+      "created": "Topic created.",
+      "updated": "Topic updated."
     },
     "topicDetail": {
       "loading": "Loading topic…",
@@ -245,7 +423,7 @@
       "sortNewest": "Newest",
       "lockedBannerTitle": "This topic is locked",
       "lockedBannerDesc": "A moderator closed replies. You can still react and save it — existing replies stay visible below.",
-      "kindReminder": "Be kind — every modder started somewhere 🌱",
+      "kindReminder": "Be kind — every modder started somewhere",
       "report": "Report",
       "reportTitle": "Report this comment",
       "reportMessage": "Tell us why you are reporting this. Our moderation team will review it.",
@@ -270,7 +448,7 @@
       "down": "Downvote",
       "score": "Score: {{count}}"
     },
-    "kicker": "🪧 Community",
+    "kicker": "Community",
     "locked": "Locked",
     "hot": "Hot",
     "clearSearch": "Clear search",
@@ -554,7 +732,8 @@
       "backBtn": "Back",
       "deleteBtn": "Delete permanently",
       "errorDeletion": "An error occurred.",
-      "errorAccessDenied": "Access denied."
+      "errorAccessDenied": "Access denied.",
+      "emailPlaceholder": "your.email@example.com"
     },
     "publicProfile": {
       "notFoundTitle": "Profile not found",
@@ -668,7 +847,39 @@
       "moderation": "Moderation",
       "logsDownload": "Logs export",
       "storage": "Storage",
-      "reports": "Reports"
+      "reports": "Reports",
+      "contact": "Contact requests",
+      "staffTeam": "{{app}} staff"
+    },
+    "contact": {
+      "title": "Contact requests",
+      "subtitle": "Requests sent via the public contact form (problems and feedback).",
+      "filterType": "Type",
+      "filterStatus": "Status",
+      "refresh": "Refresh",
+      "resultCount": "{{count}} request(s)",
+      "loading": "Loading requests…",
+      "emptyTitle": "No requests",
+      "emptyHint": "No contact request matches the current filters.",
+      "fromLabel": "From:",
+      "registeredAs": "Registered as {{name}}",
+      "showMessage": "Show message",
+      "hideMessage": "Hide message",
+      "markProcessed": "Mark as processed",
+      "reopen": "Reopen",
+      "loadError": "Unable to load contact requests.",
+      "actionSuccess": "Request updated.",
+      "actionError": "The request could not be updated.",
+      "type": {
+        "all": "All types",
+        "problem": "Problem",
+        "feedback": "Feedback"
+      },
+      "status": {
+        "all": "All statuses",
+        "new": "New",
+        "processed": "Processed"
+      }
     },
     "users": {
       "eyebrow": "Administration",
@@ -711,7 +922,8 @@
       "infoTitle": "Information",
       "infoId": "Identifier",
       "infoLanguage": "Language",
-      "infoLastActivity": "Last activity"
+      "infoLastActivity": "Last activity",
+      "banned": "Banned"
     },
     "userDetail": {
       "eyebrow": "Administration",
@@ -794,7 +1006,11 @@
       "emptyTitle": "No logs found",
       "emptyHint": "Adjust your filters or wait for new activity.",
       "loadError": "Failed to load audit logs.",
-      "exportJsonl": "Download .jsonl"
+      "exportJsonl": "Download .jsonl",
+      "filterActionPlaceholder": "e.g. USER_SLUG_UPDATED",
+      "filterPathPlaceholder": "e.g. /api/user",
+      "filterStatusPlaceholder": "e.g. 200",
+      "filterIpPlaceholder": "e.g. 192.168"
     },
     "allUsers": {
       "title": "All Users",
@@ -832,7 +1048,8 @@
         "currentUiSource": "from the JWT \"lang\" claim",
         "navigatorMatchSource": "client matching algorithm",
         "simulatorTitle": "Simulate navigator.languages",
-        "simulatorSub": "Comma-separated, in priority order"
+        "simulatorSub": "Comma-separated, in priority order",
+        "match": "match"
       }
     },
     "moderation": {
@@ -1169,7 +1386,16 @@
         "moddeur": "Modders",
         "admin": "Administrators"
       },
-      "noData": "No data to display."
+      "noData": "No data to display.",
+      "emptyBarsH": "Horizontal bar chart, no data",
+      "emptyDonut": "Distribution, no data",
+      "emptyGroupBars": "Grouped bar chart, no data",
+      "emptyLine": "Chart, no data",
+      "trend": "Trend",
+      "trendEmpty": "Trend, no data",
+      "donutSummary": "Distribution: {{parts}}",
+      "lineSummary": "total {{total}}, peak {{peak}} ({{label}})",
+      "lineEvolution": "Trend over {{count}} points, {{summary}}"
     },
     "common": {
       "readOnly": "Read-only",
@@ -1251,7 +1477,7 @@
   },
   "home": {
     "hero": {
-      "eyebrow": "☀ Mod PvZ: Fusion",
+      "eyebrow": "Mod PvZ: Fusion",
       "titleLine1": "Grow your first mod",
       "titleLine2": "Plants vs. Zombies: Fusion — modding docs",
       "lead": "Sunny lawn defense meets golden fusion energy. Learn to build your own <strong>Plants vs. Zombies: Fusion</strong> mods with BepInEx, CustomizeLib and C# — one clear step at a time.",
@@ -1261,33 +1487,33 @@
     },
     "mantra": "Sunny lawn + golden fusion energy",
     "path": {
-      "eyebrow": "🌱 The growing path",
+      "eyebrow": "The growing path",
       "title": "From seed to fusion in three steps",
       "intro": "Each tutorial is a plant to grow. Start in silver, finish in gold — exactly like the game's Silver → Gold progression.",
       "step1": {
         "badge": "Start here",
         "title": "Set up your lawn",
         "desc": "Install BepInEx, drop in CustomizeLib and wire up your first project skeleton.",
-        "diff": "☀ Beginner",
+        "diff": "◆ Beginner",
         "dur": "~15 min"
       },
       "step2": {
         "badge": "Grow it",
         "title": "Plant your first plugin",
         "desc": "Write a C# <code>Plugin</code>, hook <code>Awake()</code> and watch the game load your code.",
-        "diff": "☀☀ Intermediate",
+        "diff": "◆◆ Intermediate",
         "dur": "~25 min"
       },
       "step3": {
         "badge": "Fused!",
         "title": "Forge a custom fusion",
         "desc": "Combine two plants into a brand-new hybrid with its own stats, sprites and behaviour.",
-        "diff": "☀☀☀ Advanced",
+        "diff": "◆◆◆ Advanced",
         "dur": "~45 min"
       }
     },
     "teaser": {
-      "eyebrow": "📜 Real code, from line one",
+      "eyebrow": "Real code, from line one",
       "title": "Your first plugin is ten lines away",
       "intro": "No fluff — every tutorial ships copy-paste-ready C#. Here's the entry point you'll write in the very first lesson.",
       "protipLabel": "Pro-tip from Cinder",
@@ -1313,6 +1539,32 @@
       "subtitle": "Log in to save your scores and track your progress."
     }
   },
+  "contact": {
+    "eyebrow": "Support",
+    "title": "Contact us",
+    "lead": "Report a problem or share feedback — we read everything.",
+    "typeLabel": "Request type",
+    "typeProblem": "Report a problem",
+    "typeFeedback": "Feedback",
+    "emailLabel": "Your email",
+    "emailPlaceholder": "you@example.com",
+    "subjectLabel": "Subject",
+    "subjectPlaceholder": "Brief summary of your request",
+    "messageLabel": "Message",
+    "messagePlaceholder": "Describe your problem or feedback…",
+    "errors": {
+      "email": "Please enter a valid email address.",
+      "subject": "The subject must be between 3 and 150 characters.",
+      "message": "The message must be between 10 and 4000 characters."
+    },
+    "sending": "Sending…",
+    "submit": "Send",
+    "sendAnother": "Send another request",
+    "successTitle": "Request sent",
+    "successMessage": "Thank you! Your request has been sent. We will get back to you if needed.",
+    "errorRateLimited": "Too many requests. Please wait a moment and try again.",
+    "errorGeneric": "Your request could not be sent. Please try again later."
+  },
   "footer": {
     "tagline": "Community tutorials for modding Plants vs. Zombies: Fusion with BepInEx, CustomizeLib and C#.",
     "mantra": "Sunny lawn + golden fusion energy",
@@ -1329,7 +1581,15 @@
       "maintainerLabel": "Maintainer",
       "emailLabel": "Email"
     },
-    "copyright": "© {{year}} Fusion Docs — a fan project, not affiliated with PopCap Games or Electronic Arts. Plants vs. Zombies™ belongs to its respective owners."
+    "copyright": "© {{year}} Fusion Docs — a fan project, not affiliated with PopCap Games or Electronic Arts. Plants vs. Zombies™ belongs to its respective owners.",
+    "legal": {
+      "ariaLabel": "Legal",
+      "title": "Legal",
+      "notice": "Legal notice",
+      "privacy": "Privacy policy",
+      "terms": "Terms of use",
+      "contact": "Contact"
+    }
   },
   "about": {
     "title": "About {{appName}}",
@@ -1474,7 +1734,7 @@
       "errorReorder": "Reorder failed.",
       "blockLibrary": "Block library",
       "allLanguages": "All languages",
-      "kicker": "🌱 Learning path",
+      "kicker": "Learning path",
       "fused": "Fused",
       "addMiniCourse": "Add a mini-course",
       "resumePosition": "Module {{module}} · Lesson {{lesson}}",
@@ -1612,12 +1872,12 @@
         "Media": "Media",
         "Lore": "Lore"
       },
-      "heroKicker": "✎ MODDER studio",
+      "heroKicker": "MODDER studio",
       "heroEditing": "Editing: {{title}}",
       "heroNew": "New mini-course",
       "statusBadgePublished": "Published",
       "statusBadgeDraft": "Draft",
-      "livePreview": "👁 Live preview",
+      "livePreview": "Live preview",
       "dropTail": "Drop a block here",
       "emptyCanvasTitle": "Empty canvas",
       "emptyCanvasMessage": "Pick a block from the palette to start building this mini-course."
@@ -2004,7 +2264,7 @@
       "account_frozen": "Your account has been frozen: {{reason}}",
       "account_unfrozen": "Your account has been unfrozen"
     },
-    "kicker": "🔔 Activity",
+    "kicker": "Activity",
     "lead": "Replies, reactions, mentions and moderation across the lawn — all in one place.",
     "markRead": "Mark as read",
     "delete": "Delete",
@@ -2082,5 +2342,169 @@
     "reportMessage": "Tell us why you are reporting this. Our moderation team will review it.",
     "reportSuccess": "Message reported. Thank you.",
     "reportError": "Unable to report this message."
+  },
+  "legal": {
+    "notice": {
+      "title": "Legal notice",
+      "updated": "Last updated: June 10, 2026",
+      "intro": "In accordance with the applicable regulations on online publishing, users of this site are hereby informed of the identity of the parties involved in its creation and operation.",
+      "sections": {
+        "editor": {
+          "title": "Site publisher",
+          "p1": "This site is published by Charles LINDECKER, sole proprietor (French micro-entreprise), located at 9 rue Lothaire, 54000 Nancy, France.",
+          "p2": "Publication contact: charles.lindecker@outlook.fr."
+        },
+        "director": {
+          "title": "Publication director",
+          "p1": "The publication director is Charles LINDECKER."
+        },
+        "hosting": {
+          "title": "Hosting provider",
+          "p1": "The site is hosted by Hostinger International Ltd, 61 Lordou Vironos str., 6023 Larnaca, Cyprus — https://www.hostinger.com."
+        },
+        "contact": {
+          "title": "Contact",
+          "p1": "For any question about the site or to report content, you can write to charles.lindecker@outlook.fr."
+        },
+        "ip": {
+          "title": "Intellectual property",
+          "p1": "The structure of the site, its source code, original texts and graphic elements are protected by intellectual property law. Any reproduction or redistribution without prior authorisation is prohibited, except for strictly private use.",
+          "p2": "This site is a non-commercial fan project. Plants vs. Zombies and all related assets belong to their respective owners (PopCap Games / Electronic Arts). The site is not affiliated with, endorsed or sponsored by them."
+        },
+        "liability": {
+          "title": "Liability",
+          "p1": "The publisher strives to keep the published information accurate and up to date but cannot guarantee its completeness. The tutorials are provided for information purposes only; applying them is done at the user's own risk.",
+          "p2": "The site hosts content posted by its users (forum, tutorials, images, messages). Such content reflects only the views of its authors; any unlawful content reported will be removed promptly. The publisher cannot be held liable for the content of external sites linked from this site."
+        }
+      }
+    },
+    "privacy": {
+      "title": "Privacy policy",
+      "updated": "Last updated: June 10, 2026",
+      "intro": "This policy explains which personal data this site collects, why, and how they are used and protected, in accordance with the General Data Protection Regulation (GDPR).",
+      "sections": {
+        "controller": {
+          "title": "Data controller",
+          "p1": "The data controller is Charles LINDECKER, reachable at charles.lindecker@outlook.fr."
+        },
+        "data": {
+          "title": "Data we collect",
+          "p1": "The following data are collected when you use the site:",
+          "items": {
+            "account": "account data: email address, username, password (stored hashed) and public profile slug;",
+            "profile": "optional profile data: avatar, profile visibility and language preference;",
+            "content": "content you publish: forum topics and replies, tutorials, private messages and uploaded images;",
+            "technical": "technical data: IP address and browser identifier (user agent), recorded in security and audit logs;",
+            "donations": "donation data: donation history (amount, date, status); banking details are processed exclusively by our payment provider Stripe and never reach our servers;",
+            "prefs": "local preferences (theme, language, list filters), stored only in your browser's local storage."
+          }
+        },
+        "purposes": {
+          "title": "Purposes",
+          "p1": "These data are processed in order to:",
+          "items": {
+            "service": "provide the service: account management, content publishing, private messaging and notifications;",
+            "security": "ensure platform security: authentication, rate limiting, abuse and fraud prevention;",
+            "moderation": "moderate published content and enforce the terms of use;",
+            "communication": "send transactional emails (account verification, password reset);",
+            "legal": "comply with legal obligations."
+          }
+        },
+        "bases": {
+          "title": "Legal bases",
+          "p1": "Processing relies on the following legal bases:",
+          "items": {
+            "contract": "performance of the contract (terms of use) for account, content and messaging management;",
+            "legitimate": "legitimate interest for security, audit logs and moderation;",
+            "consent": "consent for optional profile data (avatar, public visibility);",
+            "legal": "legal obligation for records related to donations."
+          }
+        },
+        "retention": {
+          "title": "Data retention",
+          "p1": "Data are kept for the following periods:",
+          "items": {
+            "account": "account data: for the lifetime of the account, then removed when the account is deleted;",
+            "content": "published content: as long as it remains online or until it is removed;",
+            "logs": "security and audit logs (IP address, user agent): 12 months;",
+            "donations": "donation records: for the legal retention period applicable to accounting documents."
+          }
+        },
+        "rights": {
+          "title": "Your rights",
+          "p1": "You have the rights of access, rectification, erasure, restriction, portability and objection regarding your personal data. You can delete your account at any time from your profile page.",
+          "p2": "To exercise these rights, contact charles.lindecker@outlook.fr (data protection contact: charles.lindecker@outlook.fr). You may also lodge a complaint with your supervisory authority."
+        },
+        "recipients": {
+          "title": "Recipients",
+          "p1": "Personal data are accessible only to the site's administrators and moderators, strictly to the extent required by their role. They are never sold or shared for advertising purposes.",
+          "p2": "Processors: Hostinger International Ltd (hosting) and Stripe (payment processing for donations). These providers process data solely on our instructions."
+        },
+        "cookies": {
+          "title": "Cookies and local storage",
+          "p1": "The site only uses cookies and local storage strictly necessary for its operation: an HTTP-only authentication cookie (session) and local preferences (theme, language, list filters) stored in your browser.",
+          "p2": "No advertising, analytics or third-party tracking cookie is used. For this reason, no cookie consent banner is displayed.",
+          "p3": "If non-essential trackers were ever introduced, your prior consent would be requested in accordance with the applicable rules."
+        },
+        "contact": {
+          "title": "Contact",
+          "p1": "For any question about this policy or your data: charles.lindecker@outlook.fr."
+        }
+      }
+    },
+    "terms": {
+      "title": "Terms of use",
+      "updated": "Last updated: June 10, 2026",
+      "intro": "These terms govern the use of this site (tutorials, forum, private messaging, user accounts). By creating an account or using the site, you accept them without reservation.",
+      "sections": {
+        "object": {
+          "title": "Purpose",
+          "p1": "The site provides tutorials dedicated to modding the game Plants vs. Zombies: Fusion, a community forum, a private messaging system and user accounts. Access to public content is free; some features require an account."
+        },
+        "account": {
+          "title": "User account",
+          "p1": "Creating an account requires a valid email address, a username and a password. You agree to provide accurate information and to keep your credentials confidential; any activity performed from your account is your responsibility.",
+          "p2": "You can update your information, change your profile visibility or delete your account at any time from your profile page."
+        },
+        "content": {
+          "title": "User content and moderation",
+          "p1": "You are solely responsible for the content you publish (topics, replies, tutorials, images, messages). You warrant that you hold the rights required to publish it.",
+          "p2": "The moderation team may remove, edit or unpublish any content that breaches these terms or applicable law, and may suspend the related accounts. Content can be reported using the tools provided on the site."
+        },
+        "conduct": {
+          "title": "Code of conduct",
+          "p1": "When using the site, you agree in particular not to:",
+          "items": {
+            "illegal": "publish unlawful, defamatory, hateful or discriminatory content;",
+            "harassment": "harass, threaten or impersonate other users;",
+            "infringement": "publish content infringing third-party rights (copyright, trademarks), including game assets you are not allowed to redistribute;",
+            "security": "undermine the security or integrity of the service (intrusion attempts, abusive scraping, circumvention of rate limits);",
+            "spam": "post spam or unsolicited advertising."
+          }
+        },
+        "ownership": {
+          "title": "Content ownership",
+          "p1": "You retain all rights over the content you publish. By publishing it on the site, you grant the publisher a non-exclusive, royalty-free licence to host, display and reproduce this content for the operation of the service.",
+          "p2": "The site, its name and its original elements remain the property of the publisher. Plants vs. Zombies: Fusion assets belong to their respective owners; the site is an unaffiliated fan project."
+        },
+        "termination": {
+          "title": "Termination",
+          "p1": "You may delete your account at any time. The publisher may suspend or delete an account in the event of a serious or repeated breach of these terms, where possible after prior notice. Provisions which by nature survive termination remain in force."
+        },
+        "law": {
+          "title": "Governing law",
+          "p1": "These terms are governed by French law, supplemented by the applicable European Union regulations (in particular the GDPR). Any dispute that cannot be settled amicably falls within the jurisdiction of the competent courts of Nancy (France)."
+        }
+      }
+    }
+  },
+  "toast": {
+    "linkHint": "Click to open",
+    "type": {
+      "success": "success",
+      "error": "error",
+      "warning": "warning",
+      "info": "info"
+    }
   }
 }

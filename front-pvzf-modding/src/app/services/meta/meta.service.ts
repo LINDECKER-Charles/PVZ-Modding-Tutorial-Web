@@ -73,6 +73,48 @@ export class MetaService {
     this.meta.updateTag({ property: 'og:type', content: value });
   }
 
+  updateOgLocale(value: string): void {
+    this.meta.updateTag({ property: 'og:locale', content: value });
+  }
+
+  /**
+   * Réécrit l'ensemble des `og:locale:alternate` (plusieurs balises de même
+   * propriété : purge puis réémission, comme pour les hreflang).
+   */
+  updateOgLocaleAlternates(locales: string[]): void {
+    this.document
+      .querySelectorAll("meta[property='og:locale:alternate']")
+      .forEach((node) => node.remove());
+
+    for (const locale of locales) {
+      this.meta.addTag({ property: 'og:locale:alternate', content: locale });
+    }
+  }
+
+  /**
+   * Pose (ou remplace) un script JSON-LD identifié, rendu côté serveur comme côté
+   * client. `data` null => suppression du script.
+   */
+  setJsonLd(id: string, data: object | null): void {
+    const selector = `script[type='application/ld+json'][data-seo-jsonld='${id}']`;
+    this.document.querySelectorAll(selector).forEach((node) => node.remove());
+    if (!data) return;
+
+    const script = this.document.createElement('script');
+    script.setAttribute('type', 'application/ld+json');
+    script.setAttribute('data-seo-jsonld', id);
+    // `<` échappé : neutralise toute fermeture de balise via contenu utilisateur.
+    script.textContent = JSON.stringify(data).replaceAll('<', '\\u003c');
+    this.document.head.appendChild(script);
+  }
+
+  /** Purge tous les scripts JSON-LD gérés (changement de page). */
+  clearJsonLd(): void {
+    this.document
+      .querySelectorAll("script[type='application/ld+json'][data-seo-jsonld]")
+      .forEach((node) => node.remove());
+  }
+
   updateTwitterTitle(value: string): void {
     this.meta.updateTag({ name: 'twitter:title', content: value });
   }

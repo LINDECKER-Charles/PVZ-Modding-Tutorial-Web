@@ -1,4 +1,151 @@
 {
+  "seo": {
+    "default": {
+      "description": "BepInEx、CustomizeLib、C# で Plants vs. Zombies: Fusion の MOD 制作を学ぼう — ステップバイステップのチュートリアルとコミュニティのサポート。"
+    },
+    "home": {
+      "title": "Plants vs. Zombies: Fusion の MOD を作ろう",
+      "description": "BepInEx、CustomizeLib、C# を使って Plants vs. Zombies: Fusion の MOD を作るステップバイステップのチュートリアル — 初めてのプラグインからカスタム融合まで。"
+    },
+    "login": {
+      "title": "ログイン",
+      "description": "アカウントにログインして、学習の進捗を記録し、フォーラムに投稿し、他のモッダーと交流しましょう。"
+    },
+    "register": {
+      "title": "新規登録",
+      "description": "無料アカウントを作成して、PvZ: Fusion の MOD 制作を学び、進捗を記録し、コミュニティに参加しましょう。"
+    },
+    "forum": {
+      "title": "フォーラム",
+      "description": "Plants vs. Zombies: Fusion の MOD 制作に関する質問・回答・コミュニティチュートリアル。"
+    },
+    "topic": {
+      "title": "フォーラムのトピック",
+      "description": "Plants vs. Zombies: Fusion MOD フォーラムのトピック。"
+    },
+    "tutorial": {
+      "title": "MOD 制作カリキュラム",
+      "description": "環境構築からカスタム融合まで、Plants vs. Zombies: Fusion の MOD 制作を学ぶ公式カリキュラム。"
+    },
+    "blocks": {
+      "title": "ブロックライブラリ",
+      "description": "PvZ: Fusion のミニコースで使われるコールアウトと教材ブロックのカタログ。"
+    },
+    "module": {
+      "title": "モジュール",
+      "description": "PvZ: Fusion カリキュラムのモジュールとそのミニコースの概要。"
+    },
+    "lesson": {
+      "title": "ミニコース",
+      "description": "Plants vs. Zombies: Fusion MOD 制作カリキュラムのミニコース。"
+    },
+    "search": {
+      "title": "検索",
+      "description": "ミニコース、フォーラムのトピック、人気タグの横断検索。"
+    },
+    "donation": {
+      "title": "プロジェクトを支援",
+      "description": "単発または継続的な寄付でサイトを支援してください。"
+    },
+    "about": {
+      "title": "このサイトについて",
+      "description": "このサイトの目的、制作者、貢献の方法について。"
+    },
+    "legalNotice": {
+      "title": "法的表記",
+      "description": "法的表記：発行者、ホスティング事業者、知的財産。"
+    },
+    "privacy": {
+      "title": "プライバシーポリシー",
+      "description": "プライバシーポリシー（GDPR）と Cookie に関する情報。"
+    },
+    "terms": {
+      "title": "利用規約",
+      "description": "本サイトの利用規約。"
+    },
+    "contact": {
+      "title": "お問い合わせ",
+      "description": "問題の報告やフィードバックをチームに送ってください。"
+    },
+    "checkEmail": {
+      "title": "メール確認"
+    },
+    "verify": {
+      "title": "確認"
+    },
+    "forgotPassword": {
+      "title": "パスワードを忘れた場合"
+    },
+    "resetPassword": {
+      "title": "新しいパスワード"
+    },
+    "profile": {
+      "title": "プロフィール"
+    },
+    "editPassword": {
+      "title": "パスワード変更"
+    },
+    "editEmail": {
+      "title": "メールアドレス変更"
+    },
+    "editName": {
+      "title": "名前の変更"
+    },
+    "editSlug": {
+      "title": "ハンドルの変更"
+    },
+    "visibility": {
+      "title": "プロフィールの公開設定"
+    },
+    "deleteAccount": {
+      "title": "アカウント削除"
+    },
+    "publicProfile": {
+      "title": "公開プロフィール"
+    },
+    "friends": {
+      "title": "フレンド"
+    },
+    "notifications": {
+      "title": "通知"
+    },
+    "messages": {
+      "title": "メッセージ"
+    },
+    "forumNew": {
+      "title": "新しいトピック"
+    },
+    "forumEdit": {
+      "title": "トピックを編集"
+    },
+    "tutorialImport": {
+      "title": "モジュールをインポート"
+    },
+    "moduleNew": {
+      "title": "新しいモジュール"
+    },
+    "moduleEdit": {
+      "title": "モジュールを編集"
+    },
+    "lessonNew": {
+      "title": "新しいミニコース"
+    },
+    "lessonEdit": {
+      "title": "ミニコースを編集"
+    },
+    "donationSuccess": {
+      "title": "寄付が完了しました"
+    },
+    "donationCancel": {
+      "title": "寄付がキャンセルされました"
+    },
+    "donationHistory": {
+      "title": "寄付履歴"
+    },
+    "admin": {
+      "title": "管理"
+    }
+  },
   "common": {
     "save": "保存",
     "cancel": "キャンセル",
@@ -10,14 +157,15 @@
     "required": "必須",
     "optional": "任意",
     "role": {
-      "USER": "User",
-      "MODDEUR": "Modder",
+      "USER": "ユーザー",
+      "MODDEUR": "モッダー",
       "MODERATEUR": "モデレーター",
-      "ADMIN": "Admin",
-      "SUPER_ADMIN": "Super admin"
+      "ADMIN": "管理者",
+      "SUPER_ADMIN": "スーパー管理者"
     },
     "empty": "まだ何もありません",
-    "showingRange": "{{total}} 件中 {{from}}–{{to}} 件を表示"
+    "showingRange": "{{total}} 件中 {{from}}–{{to}} 件を表示",
+    "plainText": "プレーンテキスト"
   },
   "nav": {
     "home": "ホーム",
@@ -39,48 +187,49 @@
     "closeMenu": "ナビゲーションを閉じる",
     "mobileMenu": "モバイルメニュー",
     "tutorial": "チュートリアル",
-    "search": "Search",
+    "search": "検索",
     "themeLight": "ライトテーマに切り替え",
     "themeDark": "ダークテーマに切り替え",
-    "moderation": "Moderation",
+    "moderation": "モデレーション",
     "searchPlaceholder": "検索…",
     "searchLabel": "サイト内を検索",
-    "messages": "Messages"
+    "messages": "メッセージ",
+    "mainNavigation": "メインナビゲーション"
   },
   "language": {
     "label": "言語",
     "select": "言語を選択"
   },
   "search": {
-    "eyebrow": "Discovery",
-    "title": "Search everything",
-    "subtitle": "Find lessons, forum topics and popular tags in one place.",
-    "inputLabel": "Search lessons and topics",
-    "placeholder": "Search lessons, topics, tags…",
-    "clear": "Clear search",
-    "scopeLabel": "Filter results by scope",
+    "eyebrow": "発見",
+    "title": "まとめて検索",
+    "subtitle": "レッスン、フォーラムのトピック、人気タグを一か所で探せます。",
+    "inputLabel": "レッスンとトピックを検索",
+    "placeholder": "レッスン、トピック、タグを検索…",
+    "clear": "検索をクリア",
+    "scopeLabel": "検索範囲で絞り込む",
     "scope": {
       "all": "All",
-      "tutorial": "Tutorial",
-      "forum": "Forum"
+      "tutorial": "チュートリアル",
+      "forum": "フォーラム"
     },
-    "hotTitle": "Hot right now",
-    "popularTags": "Popular tags",
-    "lessonsTitle": "Lessons",
-    "topicsTitle": "Topics",
-    "readingMinutes": "{{count}} min read",
+    "hotTitle": "いま話題",
+    "popularTags": "人気のタグ",
+    "lessonsTitle": "レッスン",
+    "topicsTitle": "トピック",
+    "readingMinutes": "読了 {{count}} 分",
     "discoverEmpty": {
-      "title": "Nothing to show yet",
-      "hint": "Be the first to plant a lesson or a topic."
+      "title": "まだ表示するものがありません",
+      "hint": "最初のレッスンやトピックを植えてみましょう。"
     },
     "empty": {
-      "title": "No results for \"{{query}}\"",
-      "hint": "Try another wording, or ask the community directly.",
-      "ask": "Ask the community"
+      "title": "「{{query}}」に一致する結果はありません",
+      "hint": "言い回しを変えるか、コミュニティに直接質問してみてください。",
+      "ask": "コミュニティに質問する"
     },
     "error": {
-      "title": "Search failed",
-      "hint": "Unable to run the search right now."
+      "title": "検索に失敗しました",
+      "hint": "現在、検索を実行できません。"
     }
   },
   "forum": {
@@ -193,7 +342,7 @@
       "sortNewest": "新着順",
       "lockedBannerTitle": "このトピックはロックされています",
       "lockedBannerDesc": "モデレーターが返信を締め切りました。リアクションや保存は引き続き可能で、既存の返信は下に表示されたままです。",
-      "kindReminder": "やさしく接しましょう。どんな modder も最初は初心者でした 🌱",
+      "kindReminder": "やさしく接しましょう。どんな modder も最初は初心者でした",
       "report": "通報",
       "reportTitle": "このコメントを通報",
       "reportMessage": "通報の理由を入力してください。モデレーションチームが確認します。",
@@ -261,7 +410,36 @@
       "typeChooseHint": "トピックの種類を選択してください。",
       "contentLanguageHint": "コンテンツが書かれている言語。",
       "publishNow": "今すぐ公開",
-      "publishHint": "チェックを外すと下書きとして保存します。"
+      "publishHint": "チェックを外すと下書きとして保存します。",
+      "backToForum": "フォーラムに戻る",
+      "loading": "読み込み中…",
+      "titleError": "タイトルは {{min}}〜{{max}} 文字で入力してください。",
+      "bodyError": "本文は必須です（{{max}} 文字以内）。",
+      "snippetsEmpty": "コードスニペットはありません。必要なら追加してください。",
+      "removeSnippet": "削除",
+      "fileName": "ファイル名",
+      "language": "言語",
+      "code": "コード",
+      "codePlaceholder": "// ここにコードを入力",
+      "codeError": "コードは必須です。",
+      "typeAria": "トピックの種類",
+      "questionDesc": "コミュニティに助けを求める。",
+      "tutorialDesc": "ガイドやテクニックを共有する。",
+      "categoryNone": "— なし —",
+      "tags": "タグ",
+      "tagsCount": "{{count}}/{{max}} — カンマ区切り。",
+      "removeTag": "タグを削除",
+      "tagPlaceholder": "タグを追加",
+      "addTag": "追加",
+      "tagsLimit": "タグの上限（{{max}} 個）に達しました。",
+      "submitting": "送信中…",
+      "publish": "公開",
+      "createDraft": "下書きを作成",
+      "formInvalid": "フォームにエラーがあります。",
+      "notFound": "トピックが見つかりません。",
+      "genericError": "エラーが発生しました。",
+      "created": "トピックを作成しました。",
+      "updated": "トピックを更新しました。"
     },
     "draftsCount": "下書き {count} 件",
     "vote": {
@@ -270,7 +448,7 @@
       "down": "低評価",
       "score": "スコア: {{count}}"
     },
-    "kicker": "🪧 コミュニティ",
+    "kicker": "コミュニティ",
     "locked": "ロック中",
     "hot": "人気",
     "clearSearch": "検索をクリア",
@@ -407,7 +585,7 @@
       "role": {
         "SUPER_ADMIN": "スーパー管理者",
         "ADMIN": "管理者",
-        "MODDEUR": "Modder",
+        "MODDEUR": "モッダー",
         "MODERATEUR": "モデレーター",
         "BANNED": "BANされたアカウント",
         "USER": "ユーザー"
@@ -546,7 +724,8 @@
       "backBtn": "戻る",
       "deleteBtn": "完全に削除",
       "errorDeletion": "エラーが発生しました。",
-      "errorAccessDenied": "アクセスが拒否されました。"
+      "errorAccessDenied": "アクセスが拒否されました。",
+      "emailPlaceholder": "your.email@example.com"
     },
     "publicProfile": {
       "notFoundTitle": "プロフィールが見つかりません",
@@ -557,17 +736,17 @@
       "eyebrow": "公開プロフィール",
       "avatarAlt": "{{name}} — 公開プロフィール",
       "memberSince": "メンバー登録日：{{date}}",
-      "reputation": "Reputation",
-      "reputationLabel": "Reputation: {{count}} points",
-      "topicsTitle": "Published topics",
-      "topicsEmpty": "This user hasn't published any topics.",
-      "topicsError": "Unable to load topics.",
-      "modulesTitle": "Tutorials",
-      "modulesEmpty": "This modder hasn't published any tutorials.",
-      "modulesError": "Unable to load tutorials.",
-      "lessonsCount": "{{count}} lessons",
-      "commentsCount": "{{count}} comments",
-      "reactionsCount": "{{count}} reactions"
+      "reputation": "評価",
+      "reputationLabel": "評価: {{count}} ポイント",
+      "topicsTitle": "公開したトピック",
+      "topicsEmpty": "このユーザーはまだトピックを公開していません。",
+      "topicsError": "トピックを読み込めません。",
+      "modulesTitle": "チュートリアル",
+      "modulesEmpty": "このモッダーはまだチュートリアルを公開していません。",
+      "modulesError": "チュートリアルを読み込めません。",
+      "lessonsCount": "{{count}} レッスン",
+      "commentsCount": "{{count}} コメント",
+      "reactionsCount": "{{count}} リアクション"
     }
   },
   "social": {
@@ -654,13 +833,45 @@
       "logsDownload": "ログのエクスポート",
       "storage": "ストレージ",
       "reports": "通報",
-      "groupAnalysis": "Analysis",
-      "groupCommunity": "Community",
-      "groupSystem": "System",
-      "overview": "Overview",
-      "analytics": "Analytics",
-      "users": "Users",
-      "i18nDiagnostic": "i18n Diagnostic"
+      "groupAnalysis": "分析",
+      "groupCommunity": "コミュニティ",
+      "groupSystem": "システム",
+      "overview": "概要",
+      "analytics": "アナリティクス",
+      "users": "ユーザー",
+      "i18nDiagnostic": "i18n 診断",
+      "contact": "お問い合わせ",
+      "staffTeam": "{{app}} スタッフ"
+    },
+    "contact": {
+      "title": "お問い合わせ一覧",
+      "subtitle": "公開のお問い合わせフォームから送信されたリクエスト（問題報告とフィードバック）。",
+      "filterType": "種類",
+      "filterStatus": "ステータス",
+      "refresh": "更新",
+      "resultCount": "{{count}} 件",
+      "loading": "お問い合わせを読み込み中…",
+      "emptyTitle": "お問い合わせはありません",
+      "emptyHint": "現在のフィルターに一致するお問い合わせはありません。",
+      "fromLabel": "送信者:",
+      "registeredAs": "登録ユーザー: {{name}}",
+      "showMessage": "メッセージを表示",
+      "hideMessage": "メッセージを隠す",
+      "markProcessed": "対応済みにする",
+      "reopen": "再オープン",
+      "loadError": "お問い合わせを読み込めませんでした。",
+      "actionSuccess": "更新しました。",
+      "actionError": "更新できませんでした。",
+      "type": {
+        "all": "すべての種類",
+        "problem": "問題報告",
+        "feedback": "フィードバック"
+      },
+      "status": {
+        "all": "すべてのステータス",
+        "new": "新規",
+        "processed": "対応済み"
+      }
     },
     "users": {
       "eyebrow": "管理",
@@ -690,20 +901,21 @@
       "emptyTitle": "結果なし",
       "emptyHint": "検索条件やフィルターを調整してください。",
       "loadError": "ユーザーの読み込みに失敗しました。",
-      "rangeTotal": "{{total}} result(s)",
-      "colContributions": "Contributions",
-      "colRegistered": "Registered",
-      "colContent": "Content",
-      "contributions": "{{topics}} topics · {{comments}} comments",
-      "tabActivity": "Activity",
-      "metaContributions": "contributions",
-      "metaConversations": "conversations",
-      "metaMedia": "media",
-      "metaRegistered": "registered on",
-      "infoTitle": "Information",
-      "infoId": "Identifier",
-      "infoLanguage": "Language",
-      "infoLastActivity": "Last activity"
+      "rangeTotal": "{{total}} 件",
+      "colContributions": "投稿",
+      "colRegistered": "登録日",
+      "colContent": "コンテンツ",
+      "contributions": "トピック {{topics}} · コメント {{comments}}",
+      "tabActivity": "アクティビティ",
+      "metaContributions": "投稿",
+      "metaConversations": "会話",
+      "metaMedia": "メディア",
+      "metaRegistered": "登録日",
+      "infoTitle": "情報",
+      "infoId": "識別子",
+      "infoLanguage": "言語",
+      "infoLastActivity": "最終アクティビティ",
+      "banned": "BAN 済み"
     },
     "userDetail": {
       "eyebrow": "管理",
@@ -786,7 +998,11 @@
       "emptyTitle": "ログが見つかりません",
       "emptyHint": "フィルターを調整するか、新しい活動をお待ちください。",
       "loadError": "監査ログの読み込みに失敗しました。",
-      "exportJsonl": "Download .jsonl"
+      "exportJsonl": ".jsonl をダウンロード",
+      "filterActionPlaceholder": "例: USER_SLUG_UPDATED",
+      "filterPathPlaceholder": "例: /api/user",
+      "filterStatusPlaceholder": "例: 200",
+      "filterIpPlaceholder": "例: 192.168"
     },
     "allUsers": {
       "title": "全ユーザー",
@@ -821,10 +1037,11 @@
         "simulatorHint": "クライアントのマッチングアルゴリズムを実行します。「;q=」の重みは無視されます（順序＝優先度）。",
         "switchLabel": "インターフェース言語を切り替え",
         "apiLanguages": "API の言語",
-        "currentUiSource": "from the JWT \"lang\" claim",
-        "navigatorMatchSource": "client matching algorithm",
-        "simulatorTitle": "Simulate navigator.languages",
-        "simulatorSub": "Comma-separated, in priority order"
+        "currentUiSource": "JWT の \"lang\" クレームから",
+        "navigatorMatchSource": "クライアント側マッチングアルゴリズム",
+        "simulatorTitle": "navigator.languages をシミュレート",
+        "simulatorSub": "カンマ区切り、優先順",
+        "match": "一致"
       }
     },
     "moderation": {
@@ -970,7 +1187,7 @@
         "nextPage": "次のページ",
         "paginationAriaLabel": "画像のページネーション"
       },
-      "totalCaption": "Total uploads and resources served by the server.",
+      "totalCaption": "サーバーが配信するアップロードとリソースの合計。",
       "explorer": {
         "title": "ファイルエクスプローラー",
         "breadcrumbRoot": "wwwroot",
@@ -1039,143 +1256,152 @@
       "previousPage": "前へ",
       "nextPage": "次へ",
       "pageInfo": "{{total}} ページ中 {{page}} ページ",
-      "resultCount": "{{count}} report(s)",
-      "reporterLabel": "Reported by"
+      "resultCount": "{{count}} 件の報告",
+      "reporterLabel": "報告者"
     },
     "overview": {
-      "eyebrow": "Administration",
-      "title": "Overview",
-      "lead": "Key indicators and recent platform activity.",
-      "refresh": "Refresh",
-      "loading": "Loading indicators…",
-      "loadError": "Unable to load the overview.",
+      "eyebrow": "管理",
+      "title": "概要",
+      "lead": "主要指標とプラットフォームの最近のアクティビティ。",
+      "refresh": "更新",
+      "loading": "指標を読み込み中…",
+      "loadError": "概要を読み込めません。",
       "kpi": {
-        "totalUsers": "Users",
-        "totalUsersHint": "Registered accounts",
-        "newUsers7d": "New (7d)",
-        "newUsers7dHint": "Sign-ups in the last 7 days",
-        "verified": "Verified",
-        "verifiedHint": "Accounts with confirmed email",
-        "banned": "Banned",
-        "bannedHint": "Currently banned accounts",
-        "frozen": "Frozen",
-        "frozenHint": "Temporarily frozen accounts",
-        "staff": "Staff",
-        "staffHint": "Moderators + administrators",
-        "moddeurs": "Modders",
-        "moddeursHint": "Accounts with the Modder role",
-        "onlineNow": "Online",
-        "onlineNowHint": "Active sessions right now",
-        "topics": "Topics",
-        "topicsHint": "Published topics",
-        "comments": "Comments",
-        "commentsHint": "Published comments",
-        "reportsOpen": "Open reports",
-        "reportsOpenHint": "Awaiting handling",
-        "storage": "Storage",
-        "storageHint": "wwwroot usage",
-        "newUsers7dSub": "{{count}} this week",
-        "verifiedSub": "{{count}} accounts",
-        "bannedSub": "{{banned}} banned · {{frozen}} frozen",
-        "staffSub": "{{moddeurs}} modders"
+        "totalUsers": "ユーザー",
+        "totalUsersHint": "登録アカウント",
+        "newUsers7d": "新規（7日）",
+        "newUsers7dHint": "過去 7 日間の登録",
+        "verified": "確認済み",
+        "verifiedHint": "メール確認済みのアカウント",
+        "banned": "BAN 済み",
+        "bannedHint": "現在 BAN 中のアカウント",
+        "frozen": "凍結中",
+        "frozenHint": "一時的に凍結中のアカウント",
+        "staff": "スタッフ",
+        "staffHint": "モデレーター + 管理者",
+        "moddeurs": "モッダー",
+        "moddeursHint": "モッダーロールを持つアカウント",
+        "onlineNow": "オンライン",
+        "onlineNowHint": "現在アクティブなセッション",
+        "topics": "トピック",
+        "topicsHint": "公開済みトピック",
+        "comments": "コメント",
+        "commentsHint": "公開済みコメント",
+        "reportsOpen": "未対応の報告",
+        "reportsOpenHint": "対応待ち",
+        "storage": "ストレージ",
+        "storageHint": "wwwroot の使用量",
+        "newUsers7dSub": "今週 {{count}} 件",
+        "verifiedSub": "{{count}} アカウント",
+        "bannedSub": "BAN {{banned}} · 凍結 {{frozen}}",
+        "staffSub": "モッダー {{moddeurs}} 名"
       },
-      "signupsTitle": "Sign-ups",
-      "signupsLead": "Sign-up trend over the period.",
-      "contentTitle": "Content activity",
-      "contentLead": "Topics and comments created per day.",
-      "reportsTitle": "Reports",
-      "reportsLead": "Open and resolved reports per day.",
-      "signupsDelta": "▲ {{count}} this week",
-      "rolesCenterCaption": "members",
-      "healthTitle": "Platform health",
-      "healthLead": "Quick back-end health snapshot.",
+      "signupsTitle": "登録",
+      "signupsLead": "期間中の登録の推移。",
+      "contentTitle": "コンテンツのアクティビティ",
+      "contentLead": "1 日あたりに作成されたトピックとコメント。",
+      "reportsTitle": "報告",
+      "reportsLead": "1 日あたりの未対応・解決済みの報告。",
+      "signupsDelta": "▲ 今週 {{count}} 件",
+      "rolesCenterCaption": "メンバー",
+      "healthTitle": "プラットフォームの状態",
+      "healthLead": "バックエンドの状態のスナップショット。",
       "health": {
-        "online": "Online now",
-        "topics": "Published topics",
-        "comments": "Comments",
-        "reportsOpen": "Open reports",
-        "storage": "wwwroot storage"
+        "online": "現在オンライン",
+        "topics": "公開済みトピック",
+        "comments": "コメント",
+        "reportsOpen": "未対応の報告",
+        "storage": "wwwroot ストレージ"
       },
-      "recentTitle": "Recent accounts",
-      "recentLead": "Latest sign-ups."
+      "recentTitle": "最近のアカウント",
+      "recentLead": "最新の登録。"
     },
     "analytics": {
-      "eyebrow": "Administration",
-      "title": "Analytics",
-      "lead": "Detailed trends, population distributions and API traffic.",
-      "refresh": "Refresh",
-      "loading": "Loading analytics…",
-      "loadError": "Unable to load analytics.",
-      "placeholderTitle": "Analytics under construction",
-      "placeholderHint": "This view will soon be powered by platform statistics.",
-      "rangeLabel": "Period",
-      "range7d": "7 days",
-      "range14d": "14 days",
-      "range30d": "30 days",
-      "range90d": "90 days",
-      "distributionsTitle": "Distributions",
-      "rolesTitle": "Role distribution",
-      "statusesTitle": "Status distribution",
-      "languagesTitle": "Language distribution",
-      "trafficTitle": "API traffic",
-      "methodsTitle": "Requests by method",
-      "topEndpointsTitle": "Most requested endpoints",
-      "kpiSignups": "Sign-ups / 30d",
-      "kpiSignupsSub": "over the period",
-      "kpiContent": "Content / 14d",
-      "kpiContentSub": "topics + comments",
-      "kpiReports": "Reports / 14d",
-      "kpiReportsSub": "open + resolved",
-      "kpiLanguages": "Active languages",
-      "kpiLanguagesSub": "{{lang}} leads",
-      "contentTrendTitle": "Content created",
-      "reportsTrendTitle": "Reports",
-      "daysShort": "days"
+      "eyebrow": "管理",
+      "title": "アナリティクス",
+      "lead": "詳細なトレンド、ユーザー分布、API トラフィック。",
+      "refresh": "更新",
+      "loading": "アナリティクスを読み込み中…",
+      "loadError": "アナリティクスを読み込めません。",
+      "placeholderTitle": "アナリティクスは準備中",
+      "placeholderHint": "このビューはまもなくプラットフォーム統計と連携します。",
+      "rangeLabel": "期間",
+      "range7d": "7 日",
+      "range14d": "14 日",
+      "range30d": "30 日",
+      "range90d": "90 日",
+      "distributionsTitle": "分布",
+      "rolesTitle": "ロールの分布",
+      "statusesTitle": "ステータスの分布",
+      "languagesTitle": "言語の分布",
+      "trafficTitle": "API トラフィック",
+      "methodsTitle": "メソッド別リクエスト",
+      "topEndpointsTitle": "リクエストの多いエンドポイント",
+      "kpiSignups": "登録 / 30 日",
+      "kpiSignupsSub": "期間中",
+      "kpiContent": "コンテンツ / 14 日",
+      "kpiContentSub": "トピック + コメント",
+      "kpiReports": "報告 / 14 日",
+      "kpiReportsSub": "未対応 + 解決済み",
+      "kpiLanguages": "アクティブな言語",
+      "kpiLanguagesSub": "{{lang}} が最多",
+      "contentTrendTitle": "作成されたコンテンツ",
+      "reportsTrendTitle": "報告",
+      "daysShort": "日"
     },
     "audit": {
-      "eyebrow": "System",
-      "title": "Audit Log",
-      "lead": "Timestamped history of sensitive actions performed on the platform."
+      "eyebrow": "システム",
+      "title": "監査ログ",
+      "lead": "プラットフォーム上の機微な操作のタイムスタンプ付き履歴。"
     },
     "i18nDiag": {
-      "eyebrow": "System",
-      "title": "i18n Diagnostic",
-      "lead": "Inspect the language resolution chain (client and server)."
+      "eyebrow": "システム",
+      "title": "i18n 診断",
+      "lead": "言語解決チェーン（クライアントとサーバー）を確認します。"
     },
     "charts": {
-      "signups": "Sign-ups",
-      "topics": "Topics",
-      "comments": "Comments",
-      "open": "Open",
-      "resolved": "Resolved",
-      "methods": "Methods",
-      "topEndpoints": "Top endpoints",
-      "hits": "Requests",
+      "signups": "登録",
+      "topics": "トピック",
+      "comments": "コメント",
+      "open": "未対応",
+      "resolved": "解決済み",
+      "methods": "メソッド",
+      "topEndpoints": "上位エンドポイント",
+      "hits": "リクエスト",
       "status": {
-        "active": "Active",
-        "frozen": "Frozen",
-        "banned": "Banned"
+        "active": "アクティブ",
+        "frozen": "凍結中",
+        "banned": "BAN 済み"
       },
       "roles": {
-        "user": "Users",
-        "moddeur": "Modders",
-        "admin": "Administrators"
+        "user": "ユーザー",
+        "moddeur": "モッダー",
+        "admin": "管理者"
       },
-      "noData": "No data to display."
+      "noData": "表示するデータがありません。",
+      "emptyBarsH": "横棒グラフ、データなし",
+      "emptyDonut": "分布、データなし",
+      "emptyGroupBars": "グループ棒グラフ、データなし",
+      "emptyLine": "グラフ、データなし",
+      "trend": "トレンド",
+      "trendEmpty": "トレンド、データなし",
+      "donutSummary": "分布: {{parts}}",
+      "lineSummary": "合計 {{total}}、ピーク {{peak}}（{{label}}）",
+      "lineEvolution": "{{count}} ポイントの推移、{{summary}}"
     },
     "common": {
-      "readOnly": "Read-only",
-      "readOnlyNotice": "Read-only access. Each consultation is recorded in the audit log (GDPR).",
-      "emptyTitle": "Nothing to display",
-      "emptyHint": "No data available yet.",
-      "loading": "Loading…",
-      "loadError": "An error occurred while loading.",
-      "refresh": "Refresh",
-      "retry": "Retry",
+      "readOnly": "読み取り専用",
+      "readOnlyNotice": "読み取り専用アクセスです。閲覧はすべて監査ログに記録されます（GDPR）。",
+      "emptyTitle": "表示するものがありません",
+      "emptyHint": "まだ利用できるデータがありません。",
+      "loading": "読み込み中…",
+      "loadError": "読み込み中にエラーが発生しました。",
+      "refresh": "更新",
+      "retry": "再試行",
       "all": "All",
-      "search": "Search",
-      "close": "Close",
-      "back": "Back"
+      "search": "検索",
+      "close": "閉じる",
+      "back": "戻る"
     }
   },
   "payment": {
@@ -1243,7 +1469,7 @@
   },
   "home": {
     "hero": {
-      "eyebrow": "☀ PvZ: Fusion をモッドしよう",
+      "eyebrow": "PvZ: Fusion をモッドしよう",
       "titleLine1": "最初のモッドを育てよう",
       "titleLine2": "Plants vs. Zombies: Fusion — モッドドキュメント",
       "lead": "晴れた芝生の防衛と黄金の融合エネルギーが出会う。BepInEx、CustomizeLib、C# を使って自分だけの <strong>Plants vs. Zombies: Fusion</strong> モッドを作ろう — 一歩一歩、わかりやすく。",
@@ -1253,33 +1479,33 @@
     },
     "mantra": "晴れた芝生 + 黄金の融合エネルギー",
     "path": {
-      "eyebrow": "🌱 成長のパス",
+      "eyebrow": "成長のパス",
       "title": "種から融合へ、三つのステップ",
       "intro": "各チュートリアルは育てる植物です。シルバーから始めてゴールドで終わる — ゲームのシルバー → ゴールド進行と同じです。",
       "step1": {
         "badge": "ここから始める",
         "title": "芝生を準備する",
         "desc": "BepInEx をインストールし、CustomizeLib を追加して、最初のプロジェクトの骨格を構築します。",
-        "diff": "☀ 初心者",
+        "diff": "◆ 初心者",
         "dur": "~15 分"
       },
       "step2": {
         "badge": "育てよう",
         "title": "最初のプラグインを植える",
         "desc": "C# の <code>Plugin</code> を書き、<code>Awake()</code> をフックして、ゲームがコードを読み込むのを見よう。",
-        "diff": "☀☀ 中級",
+        "diff": "◆◆ 中級",
         "dur": "~25 分"
       },
       "step3": {
         "badge": "融合済み！",
         "title": "カスタム融合を鍛える",
         "desc": "二つの植物を組み合わせて、独自のステータス、スプライト、動作を持つ全く新しいハイブリッドを作ろう。",
-        "diff": "☀☀☀ 上級",
+        "diff": "◆◆◆ 上級",
         "dur": "~45 分"
       }
     },
     "teaser": {
-      "eyebrow": "📜 リアルコード、最初の行から",
+      "eyebrow": "リアルコード、最初の行から",
       "title": "最初のプラグインは十行で書ける",
       "intro": "無駄なし — すべてのチュートリアルにはコピペ可能な C# が含まれています。最初のレッスンで書くエントリポイントはこちらです。",
       "protipLabel": "Cinder からのプロのヒント",
@@ -1305,6 +1531,32 @@
       "subtitle": "ログインしてスコアを保存し、進捗を追跡しよう。"
     }
   },
+  "contact": {
+    "eyebrow": "サポート",
+    "title": "お問い合わせ",
+    "lead": "問題の報告やフィードバックをお送りください。すべて読んでいます。",
+    "typeLabel": "お問い合わせの種類",
+    "typeProblem": "問題を報告",
+    "typeFeedback": "フィードバック",
+    "emailLabel": "メールアドレス",
+    "emailPlaceholder": "you@example.com",
+    "subjectLabel": "件名",
+    "subjectPlaceholder": "お問い合わせ内容の簡単な要約",
+    "messageLabel": "メッセージ",
+    "messagePlaceholder": "問題やフィードバックの内容をご記入ください…",
+    "errors": {
+      "email": "有効なメールアドレスを入力してください。",
+      "subject": "件名は3〜150文字で入力してください。",
+      "message": "メッセージは10〜4000文字で入力してください。"
+    },
+    "sending": "送信中…",
+    "submit": "送信",
+    "sendAnother": "別のお問い合わせを送る",
+    "successTitle": "送信されました",
+    "successMessage": "ありがとうございます。お問い合わせを送信しました。必要に応じてご連絡いたします。",
+    "errorRateLimited": "リクエストが多すぎます。しばらく待ってからもう一度お試しください。",
+    "errorGeneric": "お問い合わせを送信できませんでした。後でもう一度お試しください。"
+  },
   "footer": {
     "tagline": "BepInEx、CustomizeLib、C# で Plants vs. Zombies: Fusion をモッドするためのコミュニティチュートリアル。",
     "mantra": "晴れた芝生 + 黄金の融合エネルギー",
@@ -1321,7 +1573,15 @@
       "maintainerLabel": "メンテナー",
       "emailLabel": "メール"
     },
-    "copyright": "© {{year}} Fusion Docs — PopCap Games や Electronic Arts とは無関係のファンプロジェクト。Plants vs. Zombies™ は各権利者に帰属します。"
+    "copyright": "© {{year}} Fusion Docs — PopCap Games や Electronic Arts とは無関係のファンプロジェクト。Plants vs. Zombies™ は各権利者に帰属します。",
+    "legal": {
+      "ariaLabel": "法的情報",
+      "title": "法的情報",
+      "notice": "特定商取引法・運営者情報",
+      "privacy": "プライバシーポリシー",
+      "terms": "利用規約",
+      "contact": "お問い合わせ"
+    }
   },
   "about": {
     "title": "{{appName}} について",
@@ -1377,43 +1637,43 @@
       "years": "{{count}} 年"
     },
     "codeBlock": {
-      "copy": "Copy",
-      "copied": "Copied",
-      "copiedStatus": "Code copied to clipboard",
-      "copyAriaLabel": "Copy code {{name}}",
-      "codeAriaLabel": "{{lang}} code block",
-      "copyUnsupported": "Clipboard is not available.",
-      "copyFailed": "Copy failed."
+      "copy": "コピー",
+      "copied": "コピーしました",
+      "copiedStatus": "コードをクリップボードにコピーしました",
+      "copyAriaLabel": "コード {{name}} をコピー",
+      "codeAriaLabel": "{{lang}} のコードブロック",
+      "copyUnsupported": "クリップボードを利用できません。",
+      "copyFailed": "コピーに失敗しました。"
     },
     "videoEmbed": {
-      "openLink": "Open the video",
-      "unavailable": "Video unavailable."
+      "openLink": "動画を開く",
+      "unavailable": "動画は利用できません。"
     },
     "media": {
-      "openImage": "Open image {{index}} of {{total}}",
-      "lightboxLabel": "Image viewer",
-      "lightboxClose": "Close",
-      "lightboxPrev": "Previous image",
-      "lightboxNext": "Next image",
-      "lightboxCounter": "Image {{index}} of {{total}}",
-      "compareBefore": "Before",
-      "compareAfter": "After",
-      "compareSlider": "Before / after comparison slider",
-      "compareValueText": "{{after}}% {{afterLabel}}, {{before}}% {{beforeLabel}}"
+      "openImage": "画像 {{index}} / {{total}} を開く",
+      "lightboxLabel": "画像ビューア",
+      "lightboxClose": "閉じる",
+      "lightboxPrev": "前の画像",
+      "lightboxNext": "次の画像",
+      "lightboxCounter": "画像 {{index}} / {{total}}",
+      "compareBefore": "前",
+      "compareAfter": "後",
+      "compareSlider": "前後比較スライダー",
+      "compareValueText": "{{after}}% {{afterLabel}}、{{before}}% {{beforeLabel}}"
     },
     "imageUpload": {
-      "insertButton": "Insert image",
-      "dropzone": "Drag & drop an image here, or click to select",
-      "constraints": "PNG, JPG, WEBP or GIF — max {{max}} MB",
-      "alt": "Alternative text",
-      "altPlaceholder": "Describe the image for screen readers",
-      "altRequired": "Alternative text is required.",
-      "upload": "Upload",
-      "uploading": "Uploading",
-      "clear": "Remove selected image",
-      "errorType": "Unsupported file type. Allowed: PNG, JPG, WEBP, GIF.",
-      "errorSize": "Image is too large (max {{max}} MB).",
-      "errorUpload": "Upload failed. Please try again."
+      "insertButton": "画像を挿入",
+      "dropzone": "ここに画像をドラッグ＆ドロップ、またはクリックして選択",
+      "constraints": "PNG、JPG、WEBP、GIF — 最大 {{max}} MB",
+      "alt": "代替テキスト",
+      "altPlaceholder": "スクリーンリーダー向けに画像を説明してください",
+      "altRequired": "代替テキストは必須です。",
+      "upload": "アップロード",
+      "uploading": "アップロード中",
+      "clear": "選択した画像を削除",
+      "errorType": "対応していないファイル形式です。利用可能: PNG、JPG、WEBP、GIF。",
+      "errorSize": "画像が大きすぎます（最大 {{max}} MB）。",
+      "errorUpload": "アップロードに失敗しました。もう一度お試しください。"
     },
     "ui": {
       "errorState": {
@@ -1464,9 +1724,9 @@
       "orderModulesSaved": "モジュールの順序を保存しました。",
       "orderLessonsSaved": "レッスンの順序を保存しました。",
       "errorReorder": "並び替えに失敗しました。",
-      "blockLibrary": "Block library",
+      "blockLibrary": "ブロックライブラリ",
       "allLanguages": "すべての言語",
-      "kicker": "🌱 学習パス",
+      "kicker": "学習パス",
       "fused": "融合済み",
       "addMiniCourse": "ミニコースを追加",
       "resumePosition": "モジュール {{module}} · レッスン {{lesson}}",
@@ -1522,75 +1782,75 @@
       "deleted": "レッスンを削除しました。",
       "errorGeneric": "エラーが発生しました。",
       "errorDelete": "削除に失敗しました。",
-      "studioTitle": "Content blocks",
-      "noBlocks": "No block yet. Add one below.",
-      "addBlock": "+ Add block",
-      "dragHandle": "Drag to reorder block",
-      "moveUp": "Move block up",
-      "moveDown": "Move block down",
-      "deleteBlock": "Delete block",
-      "blockMoved": "Block moved to position {{position}}",
-      "blockDeleted": "Block deleted",
-      "blocksInvalid": "Please complete or remove the highlighted blocks.",
+      "studioTitle": "コンテンツブロック",
+      "noBlocks": "まだブロックがありません。下から追加してください。",
+      "addBlock": "+ ブロックを追加",
+      "dragHandle": "ドラッグしてブロックを並べ替え",
+      "moveUp": "ブロックを上へ移動",
+      "moveDown": "ブロックを下へ移動",
+      "deleteBlock": "ブロックを削除",
+      "blockMoved": "ブロックを位置 {{position}} に移動しました",
+      "blockDeleted": "ブロックを削除しました",
+      "blocksInvalid": "ハイライトされたブロックを完成させるか削除してください。",
       "blockType": {
         "markdown": "Markdown",
-        "code": "Code",
-        "video": "Video",
-        "callout": "Callout",
-        "image": "Image",
-        "gallery": "Gallery",
-        "compare": "Before / after"
+        "code": "コード",
+        "video": "動画",
+        "callout": "コールアウト",
+        "image": "画像",
+        "gallery": "ギャラリー",
+        "compare": "ビフォー / アフター"
       },
       "blockError": {
-        "markdown": "This block is empty or too long.",
-        "code": "Code is required (and within the size limit).",
-        "video": "A valid video URL and a title are required.",
-        "callout": "Pick a variant and write the callout body.",
-        "image": "An image with alt text is required.",
-        "gallery": "Add at least one image (max 12).",
-        "compare": "Both before and after images are required."
+        "markdown": "このブロックは空か、長すぎます。",
+        "code": "コードは必須です（サイズ制限内で）。",
+        "video": "有効な動画 URL とタイトルが必要です。",
+        "callout": "バリアントを選び、コールアウトの本文を書いてください。",
+        "image": "代替テキスト付きの画像が必要です。",
+        "gallery": "少なくとも 1 枚の画像を追加してください（最大 12 枚）。",
+        "compare": "ビフォーとアフターの両方の画像が必要です。"
       },
-      "markdownPlaceholder": "Write this section in Markdown…",
-      "codeLanguage": "Language",
-      "codeFileName": "File name (optional)",
-      "codeFileNamePlaceholder": "e.g. Plugin.cs",
-      "codeContent": "Code",
-      "codePlaceholder": "Paste your code here…",
-      "videoUrl": "Video URL",
-      "videoUrlPlaceholder": "YouTube or Vimeo link",
-      "videoTitle": "Video title",
-      "videoTitlePlaceholder": "Describe the video",
-      "previewShow": "Show preview",
-      "previewHide": "Hide preview",
-      "previewLabel": "Live preview",
-      "calloutPaletteTitle": "Callout blocks",
-      "calloutHeading": "Heading",
-      "calloutHeadingPlaceholder": "Override the default heading (optional)",
-      "calloutBodyPlaceholder": "Write the callout body in Markdown...",
-      "fieldDifficulty": "Difficulty",
-      "difficultyNone": "None",
-      "difficultyEasy": "Easy (1 sun)",
-      "difficultyMedium": "Medium (2 suns)",
-      "difficultyHard": "Hard (3 suns)",
+      "markdownPlaceholder": "このセクションを Markdown で書いてください…",
+      "codeLanguage": "言語",
+      "codeFileName": "ファイル名（任意）",
+      "codeFileNamePlaceholder": "例: Plugin.cs",
+      "codeContent": "コード",
+      "codePlaceholder": "ここにコードを貼り付け…",
+      "videoUrl": "動画 URL",
+      "videoUrlPlaceholder": "YouTube または Vimeo のリンク",
+      "videoTitle": "動画タイトル",
+      "videoTitlePlaceholder": "動画の説明",
+      "previewShow": "プレビューを表示",
+      "previewHide": "プレビューを隠す",
+      "previewLabel": "ライブプレビュー",
+      "calloutPaletteTitle": "コールアウトブロック",
+      "calloutHeading": "見出し",
+      "calloutHeadingPlaceholder": "デフォルトの見出しを上書き（任意）",
+      "calloutBodyPlaceholder": "コールアウトの本文を Markdown で書いてください...",
+      "fieldDifficulty": "難易度",
+      "difficultyNone": "なし",
+      "difficultyEasy": "やさしい（太陽 1）",
+      "difficultyMedium": "ふつう（太陽 2）",
+      "difficultyHard": "むずかしい（太陽 3）",
       "media": {
-        "upload": "Upload",
-        "uploading": "Uploading...",
-        "uploadFailed": "Upload failed.",
-        "url": "Image URL",
-        "urlPlaceholder": "Uploaded path or allowed https URL",
-        "alt": "Alt text",
-        "altPlaceholder": "Describe the image for screen readers",
-        "caption": "Caption",
-        "captionPlaceholder": "Optional caption",
-        "addImage": "Add image",
-        "removeImage": "Remove image",
-        "imageUp": "Move image up",
-        "imageDown": "Move image down",
-        "before": "Before",
-        "after": "After",
-        "label": "Label (optional)",
-        "beforeLabelPlaceholder": "e.g. Before",
-        "afterLabelPlaceholder": "e.g. After"
+        "upload": "アップロード",
+        "uploading": "アップロード中...",
+        "uploadFailed": "アップロードに失敗しました。",
+        "url": "画像 URL",
+        "urlPlaceholder": "アップロード済みパスまたは許可された https URL",
+        "alt": "代替テキスト",
+        "altPlaceholder": "スクリーンリーダー向けに画像を説明してください",
+        "caption": "キャプション",
+        "captionPlaceholder": "キャプション（任意）",
+        "addImage": "画像を追加",
+        "removeImage": "画像を削除",
+        "imageUp": "画像を上へ移動",
+        "imageDown": "画像を下へ移動",
+        "before": "前",
+        "after": "後",
+        "label": "ラベル（任意）",
+        "beforeLabelPlaceholder": "例: 前",
+        "afterLabelPlaceholder": "例: 後"
       },
       "openPalette": "ブロックを追加",
       "paletteTitle": "ブロックライブラリ",
@@ -1604,12 +1864,12 @@
         "Media": "メディア",
         "Lore": "ロア"
       },
-      "heroKicker": "✎ MODDER スタジオ",
+      "heroKicker": "MODDER スタジオ",
       "heroEditing": "編集中：{{title}}",
       "heroNew": "新しいミニコース",
       "statusBadgePublished": "公開済み",
       "statusBadgeDraft": "下書き",
-      "livePreview": "👁 ライブプレビュー",
+      "livePreview": "ライブプレビュー",
       "dropTail": "ここにブロックをドロップ",
       "emptyCanvasTitle": "空のキャンバス",
       "emptyCanvasMessage": "パレットからブロックを選んで、このミニコースを作り始めましょう。"
@@ -1660,124 +1920,124 @@
     },
     "callout": {
       "family": {
-        "Structure": "Structure",
-        "Pedagogy": "Pedagogy",
-        "Alert": "Alert",
-        "Lore": "Lore"
+        "Structure": "構成",
+        "Pedagogy": "学習",
+        "Alert": "注意",
+        "Lore": "ロア"
       },
       "variant": {
         "objectives": {
-          "name": "Objectives",
-          "tone": "Goal-setting",
-          "heading": "What you'll build",
-          "sample": "By the end of this lesson you'll have a working BepInEx plugin that adds a brand-new fusion to the game."
+          "name": "目標",
+          "tone": "ゴール設定",
+          "heading": "作るもの",
+          "sample": "このレッスンを終えると、まったく新しいフュージョンをゲームに追加する動作する BepInEx プラグインが完成します。"
         },
         "prereq": {
-          "name": "Prerequisites",
-          "tone": "Gating",
-          "heading": "Before you start",
-          "sample": "You'll need .NET SDK 6.0, BepInEx 5.4 installed, and a copy of PvZ Fusion V3.5."
+          "name": "前提条件",
+          "tone": "事前確認",
+          "heading": "始める前に",
+          "sample": ".NET SDK 6.0、インストール済みの BepInEx 5.4、PvZ Fusion V3.5 のコピーが必要です。"
         },
         "steps": {
-          "name": "Steps",
-          "tone": "Procedure",
-          "heading": "Follow along",
-          "sample": "1. Create the plugin class\n2. Hook `Awake()`\n3. Register your fusion\n4. Build & test."
+          "name": "手順",
+          "tone": "プロシージャ",
+          "heading": "一緒にやってみよう",
+          "sample": "1. プラグインクラスを作成\n2. `Awake()` をフック\n3. フュージョンを登録\n4. ビルドしてテスト。"
         },
         "tip": {
-          "name": "Pro-tip",
-          "tone": "Shortcut",
-          "heading": "Sunny side up",
-          "sample": "Keep CustomizeLib's hot-reload on -- you'll see fusion changes without restarting the game. Huge time-saver."
+          "name": "プロのコツ",
+          "tone": "ショートカット",
+          "heading": "太陽を味方に",
+          "sample": "CustomizeLib のホットリロードはオンのままに。ゲームを再起動せずにフュージョンの変更を確認できます。大幅な時短になります。"
         },
         "idea": {
-          "name": "Idea",
-          "tone": "Insight",
-          "heading": "Why it works",
-          "sample": "Fusions are just data + sprites. Once you grasp that, every hybrid in the game is yours to remix."
+          "name": "アイデア",
+          "tone": "気づき",
+          "heading": "なぜ動くのか",
+          "sample": "フュージョンの正体はデータ + スプライト。それが分かれば、ゲーム内のあらゆるハイブリッドを自由にリミックスできます。"
         },
         "note": {
-          "name": "Note",
-          "tone": "Reference",
-          "heading": "Good to know",
-          "sample": "`CustomizeLib` reads your config at load time -- restart after editing the JSON manifest."
+          "name": "メモ",
+          "tone": "リファレンス",
+          "heading": "知っておくと便利",
+          "sample": "`CustomizeLib` は読み込み時に設定を読みます。JSON マニフェストを編集したら再起動してください。"
         },
         "example": {
-          "name": "Example",
-          "tone": "Sample",
-          "heading": "In practice",
-          "sample": "Peashooter + Sunflower -> **SunPea**: fires peas that drop sun on impact. Two plants, one hybrid."
+          "name": "例",
+          "tone": "サンプル",
+          "heading": "実際には",
+          "sample": "ピーシューター + ヒマワリ -> **SunPea**: 命中時に太陽を落とす豆を発射。2 つの植物がひとつのハイブリッドに。"
         },
         "warning": {
-          "name": "Warning",
-          "tone": "Caution",
-          "heading": "Careful now",
-          "sample": "Version mismatch is the #1 crash cause. Confirm BepInEx 5.4.x -- the 6.x preview breaks CustomizeLib."
+          "name": "警告",
+          "tone": "注意",
+          "heading": "気をつけて",
+          "sample": "バージョン不一致はクラッシュ原因の第 1 位。BepInEx 5.4.x を確認してください。6.x プレビューは CustomizeLib を壊します。"
         },
         "danger": {
-          "name": "Danger / Trap",
-          "tone": "Critical",
-          "heading": "Don't let the zombies in",
-          "sample": "Never ship a plugin that writes outside its own folder. It will corrupt saves and the zombies WILL eat your brains."
+          "name": "危険 / 罠",
+          "tone": "クリティカル",
+          "heading": "ゾンビを入れないで",
+          "sample": "自分のフォルダの外に書き込むプラグインは絶対に公開しないこと。セーブデータが壊れ、ゾンビに脳みそを食べられます。"
         },
         "lore": {
-          "name": "Lore / Almanac",
-          "tone": "Flavor",
-          "heading": "From the Almanac",
-          "sample": "Fusion was introduced by LanPiaoPiao in 2024 -- 474 hand-drawn hybrids and counting in V3.5."
+          "name": "ロア / 図鑑",
+          "tone": "フレーバー",
+          "heading": "図鑑より",
+          "sample": "Fusion は 2024 年に LanPiaoPiao が公開。V3.5 時点で手描きのハイブリッドは 474 体、今も増え続けています。"
         },
         "recap": {
-          "name": "Recap / Bravo",
-          "tone": "Celebration",
-          "heading": "Fused! On to the next one",
-          "sample": "You built, registered and tested a fusion. That's the whole loop -- every mod from here is a variation on it."
+          "name": "まとめ / ブラボー",
+          "tone": "お祝い",
+          "heading": "フュージョン完了！次へ進もう",
+          "sample": "フュージョンを作り、登録し、テストしました。これがすべてのループです。ここから先のモッドはすべてその応用です。"
         }
       }
     },
     "blockLibrary": {
-      "breadcrumb": "< Tutorial",
-      "kicker": "The differentiator",
-      "title": "Pre-built blocks & mascot callouts",
-      "subtitle": "One shared anatomy, eleven flavours. Authors drop these in to make lessons clear, friendly and unmistakably PvZ Fusion.",
-      "density": "Density",
-      "modeRich": "Rich",
-      "modeCompact": "Compact",
-      "useInEditor": "Use in editor ->",
-      "mediaNote": "Media blocks (code & video) are handled as their own block types alongside these callouts in the lesson editor."
+      "breadcrumb": "< チュートリアル",
+      "kicker": "差別化ポイント",
+      "title": "プリセットブロックとマスコット付きコールアウト",
+      "subtitle": "共通の構造に 11 のフレーバー。作者がこれらを挿入することで、レッスンは明確で親しみやすく、まぎれもなく PvZ Fusion らしくなります。",
+      "density": "密度",
+      "modeRich": "リッチ",
+      "modeCompact": "コンパクト",
+      "useInEditor": "エディタで使う ->",
+      "mediaNote": "メディアブロック（コードと動画）は、レッスンエディタではこれらのコールアウトと並ぶ独立したブロックタイプとして扱われます。"
     },
     "progress": {
-      "doneOfTotal": "{{done}} of {{total}} completed",
-      "barLabel": "Course completion",
-      "stepperLabel": "Progression stages",
+      "doneOfTotal": "{{done}} / {{total}} 完了",
+      "barLabel": "コースの進捗",
+      "stepperLabel": "進捗ステージ",
       "stage": {
-        "setup": "Setup",
-        "build": "Build",
-        "ship": "Ship"
+        "setup": "セットアップ",
+        "build": "ビルド",
+        "ship": "リリース"
       },
-      "allComplete": "All lessons completed. Gold unlocked!",
-      "signInToTrack": "Sign in to track your progress",
-      "resumeKicker": "Resume",
-      "resumeCta": "Continue",
-      "skip": "Skip",
-      "tocTitle": "Curriculum",
-      "moduleComplete": "Module completed",
-      "stateDone": "Completed",
-      "stateCurrent": "Current lesson",
-      "stateLocked": "Locked",
-      "markComplete": "Mark complete",
-      "completed": "Completed",
-      "markedDone": "Lesson marked as completed."
+      "allComplete": "全レッスン完了。ゴールドを解除しました！",
+      "signInToTrack": "サインインして進捗を記録",
+      "resumeKicker": "再開",
+      "resumeCta": "続ける",
+      "skip": "スキップ",
+      "tocTitle": "カリキュラム",
+      "moduleComplete": "モジュール完了",
+      "stateDone": "完了",
+      "stateCurrent": "現在のレッスン",
+      "stateLocked": "ロック中",
+      "markComplete": "完了にする",
+      "completed": "完了",
+      "markedDone": "レッスンを完了にしました。"
     },
     "reading": {
-      "onThisPage": "On this page",
-      "updated": "Updated",
-      "supporter": "Supporter",
-      "discuss": "Discuss this lesson",
-      "difficultyLabel": "Difficulty: {{value}} of {{max}}",
-      "discussStart": "Start the discussion",
-      "discussJoin": "Discuss this lesson",
-      "discussSignIn": "Sign in to discuss",
-      "modderCount": "{{count}} modders discussing"
+      "onThisPage": "このページの内容",
+      "updated": "更新",
+      "supporter": "サポーター",
+      "discuss": "このレッスンについて話す",
+      "difficultyLabel": "難易度: {{value}} / {{max}}",
+      "discussStart": "ディスカッションを始める",
+      "discussJoin": "このレッスンについて話す",
+      "discussSignIn": "サインインして参加",
+      "modderCount": "{{count}} 人のモッダーが議論中"
     },
     "translations": {
       "translateAction": "翻訳",
@@ -1788,28 +2048,28 @@
       "translateAllCovered": "すべての言語がすでに対応済みです。",
       "translateSuccess": "翻訳を作成しました。",
       "translateError": "翻訳に失敗しました。",
-      "switcherLabel": "Available languages",
-      "availableIn": "Available in",
-      "notYetTranslated": "Not yet translated — viewing in {{language}}.",
-      "availablePrompt": "Also available in {{language}}.",
-      "viewIn": "View in {{language}}",
-      "panelTitle": "Translations",
-      "linkAction": "Link a translation",
-      "linkHint": "Enter the slug of a published item in another language to link them as translations.",
-      "linkLabel": "Target slug",
+      "switcherLabel": "利用可能な言語",
+      "availableIn": "利用可能:",
+      "notYetTranslated": "未翻訳 — {{language}} で表示中。",
+      "availablePrompt": "{{language}} でも閲覧できます。",
+      "viewIn": "{{language}} で表示",
+      "panelTitle": "翻訳",
+      "linkAction": "翻訳をリンク",
+      "linkHint": "別の言語で公開済みのアイテムの slug を入力すると、翻訳としてリンクされます。",
+      "linkLabel": "対象の slug",
       "linkPlaceholder": "target-slug",
-      "linkSubmit": "Link",
-      "linkSuccess": "Translation linked.",
-      "linkError": "Could not link the translation.",
+      "linkSubmit": "リンク",
+      "linkSuccess": "翻訳をリンクしました。",
+      "linkError": "翻訳をリンクできませんでした。",
       "currentTag": "現在の言語",
       "missingHint": "次の言語の翻訳がまだありません:",
       "allCovered": "サポートされているすべての言語が揃っています。",
-      "none": "No translations linked yet.",
-      "addTranslation": "Add a translation",
-      "chooseLanguage": "Choose a language…",
-      "create": "Create draft",
-      "createSuccess": "Translation draft created.",
-      "createError": "Could not create the translation.",
+      "none": "まだリンクされた翻訳はありません。",
+      "addTranslation": "翻訳を追加",
+      "chooseLanguage": "言語を選択…",
+      "create": "下書きを作成",
+      "createSuccess": "翻訳の下書きを作成しました。",
+      "createError": "翻訳を作成できませんでした。",
       "currentLanguageLabel": "このモジュールの言語",
       "groupBadge": "翻訳グループ",
       "linkedVersions": "リンクされたバージョン",
@@ -1826,47 +2086,47 @@
       "errorNotFound": "モジュールが見つかりません。"
     },
     "versions": {
-      "openHistory": "History",
-      "dialogTitle": "Version history",
-      "versionLabel": "Version {{version}}",
-      "view": "View",
-      "restore": "Restore",
-      "restoreConfirm": "Restore version {{version}}? Current content will be replaced.",
-      "restored": "Restored to version {{version}}.",
-      "restoreError": "Could not restore this version.",
-      "loadError": "Could not load version history.",
-      "viewError": "Could not load this version.",
-      "backToList": "Back to history",
-      "empty": "No previous versions yet.",
-      "unknownEditor": "Unknown editor"
+      "openHistory": "履歴",
+      "dialogTitle": "バージョン履歴",
+      "versionLabel": "バージョン {{version}}",
+      "view": "表示",
+      "restore": "復元",
+      "restoreConfirm": "バージョン {{version}} を復元しますか？現在の内容は置き換えられます。",
+      "restored": "バージョン {{version}} に復元しました。",
+      "restoreError": "このバージョンを復元できませんでした。",
+      "loadError": "バージョン履歴を読み込めませんでした。",
+      "viewError": "このバージョンを読み込めませんでした。",
+      "backToList": "履歴に戻る",
+      "empty": "まだ以前のバージョンはありません。",
+      "unknownEditor": "不明な編集者"
     },
     "transfer": {
-      "export": "Export",
-      "includeTranslations": "Include translations",
-      "import": "Import a module",
-      "importTitle": "Import a module",
-      "backToCurriculum": "Back to curriculum",
-      "forbidden": "Modders only.",
-      "selectFile": "Choose a file",
-      "dropHint": "Drag and drop a .zip (or .json) archive here, or choose a file.",
-      "preview": "Preview",
-      "schemaVersion": "Schema version",
-      "mediaDetected": "Media detected",
-      "incompatible": "Incompatible schema: this import cannot be applied.",
-      "lessonCount": "{{count}} lesson(s)",
-      "mode": "Import mode",
-      "modeUpsert": "Update (by slug)",
-      "modeCreate": "Create (new modules)",
-      "confirmImport": "Import",
-      "reportTitle": "Import report",
-      "created": "Created",
-      "updated": "Updated",
-      "lessonsBlocks": "{{lessons}} lesson(s), {{blocks}} block(s)",
-      "mediaImported": "{{count}} media imported",
-      "warnings": "Warnings",
-      "importAnother": "Import another module",
-      "importSuccess": "Module imported successfully.",
-      "errorGeneric": "An error occurred during transfer."
+      "export": "エクスポート",
+      "includeTranslations": "翻訳を含める",
+      "import": "モジュールをインポート",
+      "importTitle": "モジュールをインポート",
+      "backToCurriculum": "カリキュラムに戻る",
+      "forbidden": "モッダー限定です。",
+      "selectFile": "ファイルを選択",
+      "dropHint": ".zip（または .json）アーカイブをここにドラッグ＆ドロップするか、ファイルを選択してください。",
+      "preview": "プレビュー",
+      "schemaVersion": "スキーマバージョン",
+      "mediaDetected": "検出されたメディア",
+      "incompatible": "互換性のないスキーマ: このインポートは適用できません。",
+      "lessonCount": "{{count}} レッスン",
+      "mode": "インポートモード",
+      "modeUpsert": "更新（slug で照合）",
+      "modeCreate": "作成（新規モジュール）",
+      "confirmImport": "インポート",
+      "reportTitle": "インポートレポート",
+      "created": "作成",
+      "updated": "更新",
+      "lessonsBlocks": "{{lessons}} レッスン、{{blocks}} ブロック",
+      "mediaImported": "{{count}} 件のメディアをインポート",
+      "warnings": "警告",
+      "importAnother": "別のモジュールをインポート",
+      "importSuccess": "モジュールをインポートしました。",
+      "errorGeneric": "転送中にエラーが発生しました。"
     },
     "module": {
       "kicker": "モジュール {{order}}",
@@ -1929,82 +2189,82 @@
     "discussions": "一般ディスカッション"
   },
   "moderation": {
-    "title": "Moderation dashboard",
-    "subtitle": "Your drafts, items awaiting review and recently updated content.",
-    "error": "Could not load the dashboard.",
+    "title": "モデレーションダッシュボード",
+    "subtitle": "あなたの下書き、レビュー待ちのアイテム、最近更新されたコンテンツ。",
+    "error": "ダッシュボードを読み込めませんでした。",
     "sections": {
-      "myDrafts": "My drafts",
-      "needsReview": "Needs review",
-      "recentlyUpdated": "Recently updated"
+      "myDrafts": "自分の下書き",
+      "needsReview": "レビュー待ち",
+      "recentlyUpdated": "最近の更新"
     },
     "empty": {
-      "myDrafts": "You have no drafts.",
-      "needsReview": "Nothing awaiting review.",
-      "recentlyUpdated": "Nothing updated recently."
+      "myDrafts": "下書きはありません。",
+      "needsReview": "レビュー待ちはありません。",
+      "recentlyUpdated": "最近更新されたものはありません。"
     },
     "groups": {
-      "lessons": "Lessons",
-      "topics": "Topics"
+      "lessons": "レッスン",
+      "topics": "トピック"
     },
     "status": {
-      "draft": "Draft",
-      "archived": "Archived"
+      "draft": "下書き",
+      "archived": "アーカイブ済み"
     },
     "actions": {
-      "edit": "Edit"
+      "edit": "編集"
     },
-    "hide": "Hide",
-    "unhide": "Unhide",
-    "freeze": "Freeze account",
-    "unfreeze": "Unfreeze account",
-    "confirm": "Confirm",
-    "cancel": "Cancel",
-    "reasonLabel": "Reason",
-    "reasonPlaceholder": "Explain why this action is taken…",
-    "reasonRequired": "A reason is required.",
-    "hiddenByMod": "Content hidden by moderation",
-    "hiddenReason": "Reason: {{reason}}",
-    "hiddenBadge": "Hidden",
-    "hideTopicTitle": "Hide this topic",
-    "hideTopicMessage": "The topic will be hidden from regular users. Staff can still see it.",
-    "hideCommentTitle": "Hide this comment",
-    "hideCommentMessage": "The comment will be hidden from regular users. Staff can still see it.",
-    "topicHidden": "Topic hidden.",
-    "topicUnhidden": "Topic restored.",
-    "commentHidden": "Comment hidden.",
-    "commentUnhidden": "Comment restored.",
-    "freezeTitle": "Freeze this account",
-    "freezeMessage": "The user will no longer be able to post, vote or send messages until unfrozen.",
-    "frozenReasonLabel": "Freeze reason",
-    "frozenAtLabel": "Frozen at",
-    "frozenBanner": "Your account is frozen: {{reason}}",
-    "frozenBannerNoReason": "Your account is frozen. You cannot post until it is unfrozen.",
-    "frozenComposerNotice": "Your account is frozen. You cannot write here.",
-    "actionError": "The moderation action failed."
+    "hide": "非表示",
+    "unhide": "再表示",
+    "freeze": "アカウントを凍結",
+    "unfreeze": "凍結を解除",
+    "confirm": "確認",
+    "cancel": "キャンセル",
+    "reasonLabel": "理由",
+    "reasonPlaceholder": "この措置を取る理由を説明してください…",
+    "reasonRequired": "理由は必須です。",
+    "hiddenByMod": "モデレーションにより非表示のコンテンツ",
+    "hiddenReason": "理由: {{reason}}",
+    "hiddenBadge": "非表示",
+    "hideTopicTitle": "このトピックを非表示にする",
+    "hideTopicMessage": "トピックは一般ユーザーから非表示になります。スタッフは引き続き閲覧できます。",
+    "hideCommentTitle": "このコメントを非表示にする",
+    "hideCommentMessage": "コメントは一般ユーザーから非表示になります。スタッフは引き続き閲覧できます。",
+    "topicHidden": "トピックを非表示にしました。",
+    "topicUnhidden": "トピックを復元しました。",
+    "commentHidden": "コメントを非表示にしました。",
+    "commentUnhidden": "コメントを復元しました。",
+    "freezeTitle": "このアカウントを凍結する",
+    "freezeMessage": "凍結が解除されるまで、このユーザーは投稿、投票、メッセージ送信ができなくなります。",
+    "frozenReasonLabel": "凍結の理由",
+    "frozenAtLabel": "凍結日時",
+    "frozenBanner": "あなたのアカウントは凍結されています: {{reason}}",
+    "frozenBannerNoReason": "あなたのアカウントは凍結されています。解除されるまで投稿できません。",
+    "frozenComposerNotice": "あなたのアカウントは凍結されています。ここには書き込めません。",
+    "actionError": "モデレーション操作に失敗しました。"
   },
   "notifications": {
-    "title": "Notifications",
-    "empty": "No notifications yet.",
-    "markAllRead": "Mark all as read",
-    "clearAll": "Clear all",
-    "clearAllConfirm": "Delete all your notifications? This action cannot be undone.",
-    "seeAll": "See all notifications",
-    "loadError": "Unable to load notifications.",
+    "title": "通知",
+    "empty": "まだ通知はありません。",
+    "markAllRead": "すべて既読にする",
+    "clearAll": "すべて削除",
+    "clearAllConfirm": "すべての通知を削除しますか？この操作は取り消せません。",
+    "seeAll": "すべての通知を見る",
+    "loadError": "通知を読み込めません。",
     "bell": {
-      "aria": "Notifications ({{count}} unread)"
+      "aria": "通知（未読 {{count}} 件）"
     },
     "types": {
-      "topic_comment": "{{actorName}} commented on your topic « {{topicTitle}} »",
-      "comment_reply": "{{actorName}} replied to your comment",
-      "topic_vote": "Your topic « {{topicTitle}} » received a new vote",
-      "friend_request": "{{actorName}} sent you a friend request",
-      "friend_accept": "{{actorName}} accepted your friend request",
-      "new_message": "{{actorName}} sent you a message",
-      "content_hidden": "Your content was hidden by moderation: {{reason}}",
-      "account_frozen": "Your account has been frozen: {{reason}}",
-      "account_unfrozen": "Your account has been unfrozen"
+      "topic_comment": "{{actorName}} さんがあなたのトピック「{{topicTitle}}」にコメントしました",
+      "comment_reply": "{{actorName}} さんがあなたのコメントに返信しました",
+      "topic_vote": "あなたのトピック「{{topicTitle}}」に新しい投票がありました",
+      "friend_request": "{{actorName}} さんからフレンド申請が届きました",
+      "friend_accept": "{{actorName}} さんがフレンド申請を承認しました",
+      "new_message": "{{actorName}} さんからメッセージが届きました",
+      "content_hidden": "あなたのコンテンツはモデレーションにより非表示になりました: {{reason}}",
+      "account_frozen": "あなたのアカウントは凍結されました: {{reason}}",
+      "account_unfrozen": "あなたのアカウントの凍結が解除されました"
     },
-    "kicker": "🔔 アクティビティ",
+    "kicker": "アクティビティ",
     "lead": "芝生中の返信・リアクション・メンション・モデレーションを——すべて一か所に。",
     "markRead": "既読にする",
     "delete": "削除",
@@ -2039,20 +2299,20 @@
   },
   "messaging": {
     "imagePreviewLabel": "[画像]",
-    "title": "Messages",
-    "conversationsTitle": "Conversations",
-    "emptyConversations": "No conversations yet.",
-    "selectConversation": "Select a conversation to start chatting.",
-    "inputPlaceholder": "Write a message…",
-    "send": "Send",
-    "back": "Back to conversations",
-    "loadOlder": "Load older messages",
-    "read": "Read",
-    "sent": "Sent",
-    "messageBtn": "Message",
-    "bellAria": "Messages ({{count}} unread)",
-    "errorSend": "Unable to send your message.",
-    "errorOpen": "Unable to open the conversation.",
+    "title": "メッセージ",
+    "conversationsTitle": "会話",
+    "emptyConversations": "まだ会話はありません。",
+    "selectConversation": "会話を選択してチャットを始めましょう。",
+    "inputPlaceholder": "メッセージを入力…",
+    "send": "送信",
+    "back": "会話一覧に戻る",
+    "loadOlder": "過去のメッセージを読み込む",
+    "read": "既読",
+    "sent": "送信済み",
+    "messageBtn": "メッセージ",
+    "bellAria": "メッセージ（未読 {{count}} 件）",
+    "errorSend": "メッセージを送信できません。",
+    "errorOpen": "会話を開けません。",
     "attachImage": "写真を添付",
     "openImage": "画像を開く",
     "imageAlt": "共有された写真",
@@ -2082,5 +2342,169 @@
     "reportMessage": "通報の理由を入力してください。モデレーションチームが確認します。",
     "reportSuccess": "メッセージを通報しました。ありがとうございます。",
     "reportError": "このメッセージを通報できませんでした。"
+  },
+  "legal": {
+    "notice": {
+      "title": "運営者情報（法的表示）",
+      "updated": "最終更新日：2026年6月10日",
+      "intro": "オンライン公開に関する適用法令に基づき、本サイトの利用者に対して、本サイトの制作および運営に関わる者の情報を以下のとおり開示します。",
+      "sections": {
+        "editor": {
+          "title": "サイト運営者",
+          "p1": "本サイトは Charles LINDECKER（フランスの個人事業主「micro-entreprise」、所在地：9 rue Lothaire, 54000 Nancy, France）が運営しています。",
+          "p2": "掲載に関する連絡先：charles.lindecker@outlook.fr"
+        },
+        "director": {
+          "title": "発行責任者",
+          "p1": "発行責任者は Charles LINDECKER です。"
+        },
+        "hosting": {
+          "title": "ホスティング事業者",
+          "p1": "本サイトは Hostinger International Ltd（61 Lordou Vironos str., 6023 Larnaca, Cyprus — https://www.hostinger.com）にホスティングされています。"
+        },
+        "contact": {
+          "title": "お問い合わせ",
+          "p1": "本サイトに関するご質問やコンテンツの通報は、charles.lindecker@outlook.fr までご連絡ください。"
+        },
+        "ip": {
+          "title": "知的財産権",
+          "p1": "本サイトの構成、ソースコード、文章およびオリジナルのグラフィック要素は、知的財産権法によって保護されています。私的利用の範囲を超える無断複製・再配布は禁止されています。",
+          "p2": "本サイトは非営利のファンプロジェクトです。Plants vs. Zombies および関連するすべての素材は、それぞれの権利者（PopCap Games / Electronic Arts）に帰属します。本サイトはこれらの企業と提携、承認、後援の関係にありません。"
+        },
+        "liability": {
+          "title": "免責事項",
+          "p1": "運営者は掲載情報の正確性と最新性の維持に努めますが、その完全性を保証するものではありません。チュートリアルは情報提供のみを目的としており、その実施は利用者自身の責任で行うものとします。",
+          "p2": "本サイトには利用者が投稿したコンテンツ（フォーラム、チュートリアル、画像、メッセージ）が含まれます。これらは投稿者個人の見解であり、違法なコンテンツは通報され次第速やかに削除されます。リンク先の外部サイトの内容について、運営者は責任を負いません。"
+        }
+      }
+    },
+    "privacy": {
+      "title": "プライバシーポリシー",
+      "updated": "最終更新日：2026年6月10日",
+      "intro": "本ポリシーは、EU一般データ保護規則（GDPR）に従い、本サイトがどの個人データを、どのような目的で収集し、どのように利用・保護するかを説明するものです。",
+      "sections": {
+        "controller": {
+          "title": "データ管理者",
+          "p1": "データ管理者は Charles LINDECKER であり、charles.lindecker@outlook.fr にて連絡可能です。"
+        },
+        "data": {
+          "title": "収集するデータ",
+          "p1": "本サイトの利用時に、以下のデータが収集されます。",
+          "items": {
+            "account": "アカウントデータ：メールアドレス、ユーザー名、パスワード（ハッシュ化して保存）、公開プロフィールのスラッグ",
+            "profile": "任意のプロフィールデータ：アバター、プロフィールの公開設定、言語設定",
+            "content": "投稿コンテンツ：フォーラムのトピックと返信、チュートリアル、プライベートメッセージ、アップロード画像",
+            "technical": "技術データ：IPアドレスおよびブラウザ識別子（ユーザーエージェント）。セキュリティおよび監査ログに記録されます",
+            "donations": "寄付データ：寄付履歴（金額、日付、ステータス）。銀行情報は決済事業者 Stripe のみが処理し、当方のサーバーを経由することはありません",
+            "prefs": "ローカル設定（テーマ、言語、リストのフィルター）。お使いのブラウザのローカルストレージにのみ保存されます"
+          }
+        },
+        "purposes": {
+          "title": "利用目的",
+          "p1": "これらのデータは、以下の目的で処理されます。",
+          "items": {
+            "service": "サービスの提供：アカウント管理、コンテンツ公開、プライベートメッセージ、通知",
+            "security": "プラットフォームの安全確保：認証、レート制限、不正利用および詐欺の防止",
+            "moderation": "投稿コンテンツのモデレーションおよび利用規約の執行",
+            "communication": "トランザクションメールの送信（アカウント確認、パスワード再設定）",
+            "legal": "法的義務の遵守"
+          }
+        },
+        "bases": {
+          "title": "法的根拠",
+          "p1": "処理は以下の法的根拠に基づいて行われます。",
+          "items": {
+            "contract": "アカウント、コンテンツ、メッセージの管理に関する契約（利用規約）の履行",
+            "legitimate": "セキュリティ、監査ログ、モデレーションに関する正当な利益",
+            "consent": "任意のプロフィールデータ（アバター、公開設定）に関する同意",
+            "legal": "寄付に関する記録についての法的義務"
+          }
+        },
+        "retention": {
+          "title": "保存期間",
+          "p1": "データは以下の期間保存されます。",
+          "items": {
+            "account": "アカウントデータ：アカウントの存続期間中。アカウント削除時に削除されます",
+            "content": "公開コンテンツ：オンラインに掲載されている間、または削除されるまで",
+            "logs": "セキュリティおよび監査ログ（IPアドレス、ユーザーエージェント）：12か月",
+            "donations": "寄付の記録：会計書類に適用される法定保存期間"
+          }
+        },
+        "rights": {
+          "title": "あなたの権利",
+          "p1": "あなたは、自身の個人データに関して、アクセス、訂正、消去、処理の制限、データポータビリティおよび異議申立ての権利を有します。アカウントはプロフィールページからいつでも削除できます。",
+          "p2": "これらの権利を行使するには、charles.lindecker@outlook.fr（データ保護窓口：charles.lindecker@outlook.fr）までご連絡ください。監督機関に苦情を申し立てる権利もあります。"
+        },
+        "recipients": {
+          "title": "データの提供先",
+          "p1": "個人データにアクセスできるのは、本サイトの管理者およびモデレーターのみであり、その役割に必要な範囲に厳密に限定されます。データが販売されたり、広告目的で共有されることはありません。",
+          "p2": "処理受託者：Hostinger International Ltd（ホスティング）および Stripe（寄付の決済処理）。これらの事業者は当方の指示に基づいてのみデータを処理します。"
+        },
+        "cookies": {
+          "title": "Cookie とローカルストレージ",
+          "p1": "本サイトは、動作に厳密に必要な Cookie とローカルストレージのみを使用します。具体的には、HTTP-only の認証 Cookie（セッション）と、ブラウザに保存されるローカル設定（テーマ、言語、リストのフィルター）です。",
+          "p2": "広告、アクセス解析、第三者によるトラッキングの Cookie は一切使用していません。そのため、Cookie 同意バナーは表示していません。",
+          "p3": "将来、必須ではないトラッカーを導入する場合は、適用される規則に従って事前に同意を取得します。"
+        },
+        "contact": {
+          "title": "お問い合わせ",
+          "p1": "本ポリシーまたはあなたのデータに関するご質問は charles.lindecker@outlook.fr までお寄せください。"
+        }
+      }
+    },
+    "terms": {
+      "title": "利用規約",
+      "updated": "最終更新日：2026年6月10日",
+      "intro": "本規約は、本サイト（チュートリアル、フォーラム、プライベートメッセージ、ユーザーアカウント）の利用を規律するものです。アカウントの作成または本サイトの利用により、あなたは本規約に無条件で同意したものとみなされます。",
+      "sections": {
+        "object": {
+          "title": "目的",
+          "p1": "本サイトは、ゲーム Plants vs. Zombies: Fusion のモッディングに特化したチュートリアル、コミュニティフォーラム、プライベートメッセージ機能およびユーザーアカウントを提供します。公開コンテンツへのアクセスは自由ですが、一部の機能にはアカウントが必要です。"
+        },
+        "account": {
+          "title": "ユーザーアカウント",
+          "p1": "アカウントの作成には、有効なメールアドレス、ユーザー名およびパスワードが必要です。あなたは正確な情報を提供し、認証情報を秘密に保つことに同意するものとします。あなたのアカウントから行われたすべての活動は、あなたの責任となります。",
+          "p2": "プロフィールページから、いつでも情報の更新、プロフィールの公開設定の変更、アカウントの削除を行うことができます。"
+        },
+        "content": {
+          "title": "ユーザーコンテンツとモデレーション",
+          "p1": "あなたは、自身が公開するコンテンツ（トピック、返信、チュートリアル、画像、メッセージ）について単独で責任を負います。あなたは、その公開に必要な権利を保有していることを保証します。",
+          "p2": "モデレーションチームは、本規約または適用法に違反するコンテンツを削除、編集または非公開にし、関連するアカウントを停止することができます。コンテンツはサイト上のツールを通じて通報できます。"
+        },
+        "conduct": {
+          "title": "行動規範",
+          "p1": "本サイトの利用にあたり、あなたは特に以下の行為を行わないことに同意します。",
+          "items": {
+            "illegal": "違法、中傷的、憎悪的または差別的なコンテンツを公開すること",
+            "harassment": "他の利用者への嫌がらせ、脅迫、なりすましを行うこと",
+            "infringement": "第三者の権利（著作権、商標）を侵害するコンテンツ（再配布が許可されていないゲーム素材を含む）を公開すること",
+            "security": "サービスの安全性または完全性を損なうこと（侵入の試み、過度なスクレイピング、レート制限の回避）",
+            "spam": "スパムや未承諾の広告を投稿すること"
+          }
+        },
+        "ownership": {
+          "title": "コンテンツの帰属",
+          "p1": "あなたは、公開したコンテンツに関するすべての権利を保持します。本サイトへの公開により、あなたは運営者に対し、サービスの運営に必要な範囲で当該コンテンツをホスティング、表示、複製するための非独占的かつ無償のライセンスを付与します。",
+          "p2": "本サイト、その名称およびオリジナル要素は運営者に帰属します。Plants vs. Zombies: Fusion の素材はそれぞれの権利者に帰属し、本サイトは権利者と無関係のファンプロジェクトです。"
+        },
+        "termination": {
+          "title": "契約の終了",
+          "p1": "アカウントはいつでも削除できます。運営者は、本規約への重大または反復的な違反があった場合、可能な限り事前通知の上で、アカウントを停止または削除することができます。性質上終了後も存続すべき条項は、引き続き効力を有します。"
+        },
+        "law": {
+          "title": "準拠法",
+          "p1": "本規約はフランス法に準拠し、適用される欧州連合の規則（特にGDPR）によって補完されます。友好的に解決できない紛争は、ナンシー（フランス）の裁判所の管轄に服します。"
+        }
+      }
+    }
+  },
+  "toast": {
+    "linkHint": "クリックして開く",
+    "type": {
+      "success": "成功",
+      "error": "エラー",
+      "warning": "警告",
+      "info": "情報"
+    }
   }
 }

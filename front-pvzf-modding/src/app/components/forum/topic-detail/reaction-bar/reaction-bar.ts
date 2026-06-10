@@ -19,10 +19,13 @@ import {
 import { ReactionService } from '../../../../services/request/forum/reaction.service';
 import { AuthService } from '../../../../services/request/auth.service';
 import { ToastService } from '../../../../services/toaster/toast.service';
+import { spriteAvif, spriteWebp } from '../../../../services/utils/sprite-derivatives';
 
 interface ReactionView {
   type: ReactionType;
   icon: string;
+  iconAvif: string | null;
+  iconWebp: string | null;
   label: string;
   labelKey: string;
   count: number;
@@ -77,6 +80,8 @@ export class ReactionBarComponent {
       return {
         type: def.type,
         icon: def.icon,
+        iconAvif: spriteAvif(def.icon),
+        iconWebp: spriteWebp(def.icon),
         label: this.translate.instant(def.labelKey),
         labelKey: def.labelKey,
         count: match?.count ?? 0,
