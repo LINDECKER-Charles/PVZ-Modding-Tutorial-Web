@@ -1,129 +1,258 @@
 @import "tailwindcss";
 
-:host {
-  display: block;
-}
+/* Vue « Diagnostic i18n » (1er niveau). Charte admin globale : .adm-panel* /
+   .adm-grid-2 / .adm-input / .adm-field__label / .adm-pill-row / .status-pill /
+   .mono proviennent de admin-theme.css. Ici : en-tête de page, grille de cartes
+   de diagnostic, chaîne de résolution, simulateur et sélecteur de langue. */
 
-.ldt {
-  display: flex;
-  flex-direction: column;
-  gap: 0.6rem;
-}
+@layer components {
+  .i18n-diag {
+    @apply py-4 md:py-6;
+  }
 
-.ldt-row {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 1rem;
-  padding: 0.5rem 0.65rem;
-  border: 1px solid var(--border, rgba(0, 0, 0, 0.1));
-  border-radius: var(--radius-md, 8px);
-  background: var(--surface-1, transparent);
-}
+  .i18n-diag .adm-ic {
+    width: 1em;
+    height: 1em;
+    flex-shrink: 0;
+  }
 
-.ldt-row-highlight {
-  background: var(--accent-soft, rgba(0, 0, 0, 0.04));
-  border-color: var(--accent, currentColor);
-}
+  .i18n-diag .adm-ic--head {
+    font-size: 20px;
+    color: var(--accent);
+  }
 
-.ldt-label {
-  color: var(--ink-muted, currentColor);
-  font-size: 0.85rem;
-}
+  /* ===== En-tête de page ===== */
+  .i18n-diag__head {
+    margin-bottom: var(--space-5);
+  }
 
-.ldt-value {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  text-align: right;
-  color: var(--ink-strong, currentColor);
-}
+  .i18n-diag .adm-eyebrow {
+    font-family: var(--font-head);
+    font-weight: 700;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    color: var(--ink-muted);
+  }
 
-.ldt-native {
-  color: var(--ink-muted, currentColor);
-  font-size: 0.85rem;
-}
+  .i18n-diag__title {
+    font-family: var(--font-display);
+    font-size: 30px;
+    line-height: 1.1;
+    color: var(--ink-strong);
+    margin-top: 4px;
+  }
 
-.ldt-mono {
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  font-size: 0.82rem;
-}
+  .i18n-diag__lead {
+    margin-top: var(--space-2);
+    font-size: 13.5px;
+    color: var(--ink-muted);
+  }
 
-.ldt-muted { color: var(--ink-muted, currentColor); }
-.ldt-error { color: #d4453b; }
+  /* ===== Grille de cartes de diagnostic ===== */
+  .i18n-diag .diag-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: var(--space-4);
+  }
 
-.ldt-hint {
-  margin: -0.2rem 0 0.2rem;
-  font-size: 0.78rem;
-  color: var(--ink-muted, currentColor);
-}
+  .i18n-diag .diag-card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    padding: var(--space-4);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    background: var(--surface-sunk);
+  }
 
-.ldt-btn-mini {
-  font-size: 0.75rem;
-  padding: 0.15rem 0.5rem;
-  border: 1px solid var(--border, rgba(0, 0, 0, 0.15));
-  border-radius: 999px;
-  background: transparent;
-  color: inherit;
-  cursor: pointer;
-}
-.ldt-btn-mini:hover { border-color: var(--accent, currentColor); }
+  .i18n-diag .diag-card.is-match {
+    border-color: var(--success-border);
+    background: var(--success-bg);
+  }
 
-.ldt-sim, .ldt-switch {
-  margin-top: 0.4rem;
-  padding-top: 0.7rem;
-  border-top: 1px dashed var(--divider, rgba(0, 0, 0, 0.12));
-}
+  .i18n-diag .diag-label {
+    font-family: var(--font-head);
+    font-weight: 700;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--ink-muted);
+  }
 
-.ldt-sim-label {
-  display: block;
-  font-size: 0.85rem;
-  font-weight: 600;
-  margin-bottom: 0.4rem;
-  color: var(--ink-strong, currentColor);
-}
+  .i18n-diag .diag-value {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+  }
 
-.ldt-input {
-  width: 100%;
-  padding: 0.45rem 0.6rem;
-  border: 1px solid var(--border, rgba(0, 0, 0, 0.15));
-  border-radius: var(--radius-md, 8px);
-  background: var(--surface-1, transparent);
-  color: inherit;
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  font-size: 0.85rem;
-}
-.ldt-input:focus-visible { outline: 2px solid var(--accent, currentColor); outline-offset: 1px; }
+  .i18n-diag .diag-flag {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 40px;
+    height: 40px;
+    padding: 0 10px;
+    border-radius: var(--radius-md);
+    background: var(--accent);
+    color: var(--surface-card);
+    font-family: var(--font-head);
+    font-weight: 700;
+    font-size: 14px;
+    border: 2px solid var(--border-strong);
+  }
 
-.ldt-sim-result {
-  margin: 0.5rem 0 0;
-  font-size: 0.9rem;
-}
+  .i18n-diag .diag-flag.is-gold {
+    background: var(--warning);
+  }
+  .i18n-diag .diag-flag.is-info {
+    background: var(--info);
+  }
+  .i18n-diag .diag-flag.is-wood {
+    background: var(--ink-muted);
+  }
+  .i18n-diag .diag-flag.is-leaf {
+    background: var(--success);
+  }
+  .i18n-diag .diag-flag.is-error {
+    background: var(--danger);
+  }
 
-.ldt-switch-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr));
-  gap: 0.5rem;
-}
+  .i18n-diag .diag-nm {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    font-family: var(--font-head);
+    font-weight: 700;
+    font-size: 14px;
+    color: var(--ink-strong);
+  }
 
-.ldt-lang-btn {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 0.1rem;
-  padding: 0.45rem 0.6rem;
-  border: 1px solid var(--border, rgba(0, 0, 0, 0.15));
-  border-radius: var(--radius-md, 8px);
-  background: var(--surface-1, transparent);
-  color: inherit;
-  cursor: pointer;
-  transition: border-color 0.15s ease, background-color 0.15s ease;
-}
-.ldt-lang-btn:hover { border-color: var(--accent, currentColor); }
-.ldt-lang-btn.is-active {
-  border-color: var(--accent, currentColor);
-  background: var(--accent-soft, rgba(0, 0, 0, 0.05));
-}
+  .i18n-diag .diag-nm.is-error {
+    color: var(--danger);
+  }
 
-.ldt-lang-code { font-weight: 600; font-size: 0.85rem; }
-.ldt-lang-native { font-size: 0.78rem; color: var(--ink-muted, currentColor); }
+  .i18n-diag .diag-sub {
+    font-size: 12px;
+    color: var(--ink-muted);
+  }
+
+  .i18n-diag .diag-muted {
+    color: var(--ink-muted);
+    font-style: italic;
+  }
+
+  .i18n-diag .diag-retry {
+    font-family: var(--font-head);
+    font-weight: 700;
+    font-size: 12px;
+    color: var(--accent);
+    background: none;
+    border: none;
+    padding: 2px 0 0;
+    cursor: pointer;
+  }
+  .i18n-diag .diag-retry:hover {
+    text-decoration: underline;
+  }
+
+  /* ===== Chaîne de résolution ===== */
+  .i18n-diag .diag-chain-box {
+    margin-top: var(--space-4);
+    padding: var(--space-4);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-md);
+    background: var(--surface-sunk);
+  }
+
+  .i18n-diag .diag-chain {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    margin-top: var(--space-2);
+  }
+
+  .i18n-diag .diag-tok {
+    font-family: var(--font-mono);
+    font-size: 12.5px;
+    padding: 3px 9px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-strong);
+    background: var(--surface-2);
+    color: var(--ink);
+  }
+
+  .i18n-diag .diag-tok.is-hit {
+    border-color: var(--success-border);
+    background: var(--success-bg);
+    color: var(--success);
+    font-weight: 700;
+  }
+
+  .i18n-diag .diag-arr {
+    color: var(--ink-subtle);
+  }
+
+  .i18n-diag .diag-hint {
+    margin-top: var(--space-3);
+    font-size: 12.5px;
+    color: var(--ink-muted);
+  }
+
+  /* ===== Simulateur ===== */
+  .i18n-diag .diag-sim-input {
+    width: 100%;
+    font-family: var(--font-mono);
+    margin-top: var(--space-2);
+  }
+
+  .i18n-diag .diag-sim-result {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    margin-top: var(--space-4);
+  }
+
+  /* ===== Sélecteur de langue ===== */
+  .i18n-diag .diag-lang-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    font-family: var(--font-head);
+    font-weight: 700;
+    font-size: 13px;
+    color: var(--ink);
+    background: var(--surface-sunk);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-pill);
+    padding: 6px 12px;
+    cursor: pointer;
+    transition:
+      border-color var(--duration-fast) var(--ease-out),
+      background-color var(--duration-fast) var(--ease-out);
+  }
+
+  .i18n-diag .diag-lang-btn:hover {
+    border-color: var(--accent);
+  }
+
+  .i18n-diag .diag-lang-btn.is-active {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+    color: var(--accent);
+  }
+
+  .i18n-diag .diag-lang-code {
+    font-size: 10px;
+    padding: 1px 6px;
+    border-radius: var(--radius-sm);
+    background: var(--surface-2);
+    color: var(--ink-muted);
+  }
+
+  .i18n-diag .diag-lang-btn.is-active .diag-lang-code {
+    background: var(--accent);
+    color: var(--surface-card);
+  }
+}

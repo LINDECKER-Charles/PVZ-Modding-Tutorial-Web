@@ -549,8 +549,10 @@
       "errorAccessDenied": "アクセスが拒否されました。"
     },
     "publicProfile": {
-      "notFoundTitle": "非公開または存在しないプロフィール",
-      "notFoundDesc": "このプロフィールは存在しないか、非公開です。公開プロフィールのみ友達以外でも閲覧できます。",
+      "notFoundTitle": "プロフィールが見つかりません",
+      "notFoundDesc": "このリンクに一致するプロフィールはありません。",
+      "privateTitle": "このプロフィールは非公開です",
+      "privateBody": "このユーザーはプロフィールを非公開に設定しています。コンテンツは友達のみが閲覧できます。",
       "backHome": "ホームに戻る",
       "eyebrow": "公開プロフィール",
       "avatarAlt": "{{name}} — 公開プロフィール",
@@ -602,7 +604,8 @@
       "errorSlugInvalid": "無効なスラッグ（3〜30文字、a-z・0-9・ハイフン）。",
       "errorSendRequest": "リクエストを送れませんでした。",
       "errorGeneric": "エラーが発生しました。"
-    }
+    },
+    "viewProfileOf": "{{name}} のプロフィールを表示"
   },
   "admin": {
     "dashboard": {
@@ -650,7 +653,14 @@
       "moderation": "モデレーション",
       "logsDownload": "ログのエクスポート",
       "storage": "ストレージ",
-      "reports": "通報"
+      "reports": "通報",
+      "groupAnalysis": "Analysis",
+      "groupCommunity": "Community",
+      "groupSystem": "System",
+      "overview": "Overview",
+      "analytics": "Analytics",
+      "users": "Users",
+      "i18nDiagnostic": "i18n Diagnostic"
     },
     "users": {
       "eyebrow": "管理",
@@ -679,7 +689,21 @@
       "pageInfo": "{{total}}ページ中 {{page}}ページ目",
       "emptyTitle": "結果なし",
       "emptyHint": "検索条件やフィルターを調整してください。",
-      "loadError": "ユーザーの読み込みに失敗しました。"
+      "loadError": "ユーザーの読み込みに失敗しました。",
+      "rangeTotal": "{{total}} result(s)",
+      "colContributions": "Contributions",
+      "colRegistered": "Registered",
+      "colContent": "Content",
+      "contributions": "{{topics}} topics · {{comments}} comments",
+      "tabActivity": "Activity",
+      "metaContributions": "contributions",
+      "metaConversations": "conversations",
+      "metaMedia": "media",
+      "metaRegistered": "registered on",
+      "infoTitle": "Information",
+      "infoId": "Identifier",
+      "infoLanguage": "Language",
+      "infoLastActivity": "Last activity"
     },
     "userDetail": {
       "eyebrow": "管理",
@@ -761,7 +785,8 @@
       "pageIndicator": "{{page}} ページ目",
       "emptyTitle": "ログが見つかりません",
       "emptyHint": "フィルターを調整するか、新しい活動をお待ちください。",
-      "loadError": "監査ログの読み込みに失敗しました。"
+      "loadError": "監査ログの読み込みに失敗しました。",
+      "exportJsonl": "Download .jsonl"
     },
     "allUsers": {
       "title": "全ユーザー",
@@ -795,7 +820,11 @@
         "simulatorResult": "解決結果：",
         "simulatorHint": "クライアントのマッチングアルゴリズムを実行します。「;q=」の重みは無視されます（順序＝優先度）。",
         "switchLabel": "インターフェース言語を切り替え",
-        "apiLanguages": "API の言語"
+        "apiLanguages": "API の言語",
+        "currentUiSource": "from the JWT \"lang\" claim",
+        "navigatorMatchSource": "client matching algorithm",
+        "simulatorTitle": "Simulate navigator.languages",
+        "simulatorSub": "Comma-separated, in priority order"
       }
     },
     "moderation": {
@@ -940,7 +969,8 @@
         "previousPage": "前のページ",
         "nextPage": "次のページ",
         "paginationAriaLabel": "画像のページネーション"
-      }
+      },
+      "totalCaption": "Total uploads and resources served by the server."
     },
     "reports": {
       "eyebrow": "モデレーション",
@@ -983,7 +1013,144 @@
       "paginationAriaLabel": "ページネーション",
       "previousPage": "前へ",
       "nextPage": "次へ",
-      "pageInfo": "{{total}} ページ中 {{page}} ページ"
+      "pageInfo": "{{total}} ページ中 {{page}} ページ",
+      "resultCount": "{{count}} report(s)",
+      "reporterLabel": "Reported by"
+    },
+    "overview": {
+      "eyebrow": "Administration",
+      "title": "Overview",
+      "lead": "Key indicators and recent platform activity.",
+      "refresh": "Refresh",
+      "loading": "Loading indicators…",
+      "loadError": "Unable to load the overview.",
+      "kpi": {
+        "totalUsers": "Users",
+        "totalUsersHint": "Registered accounts",
+        "newUsers7d": "New (7d)",
+        "newUsers7dHint": "Sign-ups in the last 7 days",
+        "verified": "Verified",
+        "verifiedHint": "Accounts with confirmed email",
+        "banned": "Banned",
+        "bannedHint": "Currently banned accounts",
+        "frozen": "Frozen",
+        "frozenHint": "Temporarily frozen accounts",
+        "staff": "Staff",
+        "staffHint": "Moderators + administrators",
+        "moddeurs": "Modders",
+        "moddeursHint": "Accounts with the Modder role",
+        "onlineNow": "Online",
+        "onlineNowHint": "Active sessions right now",
+        "topics": "Topics",
+        "topicsHint": "Published topics",
+        "comments": "Comments",
+        "commentsHint": "Published comments",
+        "reportsOpen": "Open reports",
+        "reportsOpenHint": "Awaiting handling",
+        "storage": "Storage",
+        "storageHint": "wwwroot usage",
+        "newUsers7dSub": "{{count}} this week",
+        "verifiedSub": "{{count}} accounts",
+        "bannedSub": "{{banned}} banned · {{frozen}} frozen",
+        "staffSub": "{{moddeurs}} modders"
+      },
+      "signupsTitle": "Sign-ups",
+      "signupsLead": "Sign-up trend over the period.",
+      "contentTitle": "Content activity",
+      "contentLead": "Topics and comments created per day.",
+      "reportsTitle": "Reports",
+      "reportsLead": "Open and resolved reports per day.",
+      "signupsDelta": "▲ {{count}} this week",
+      "rolesCenterCaption": "members",
+      "healthTitle": "Platform health",
+      "healthLead": "Quick back-end health snapshot.",
+      "health": {
+        "online": "Online now",
+        "topics": "Published topics",
+        "comments": "Comments",
+        "reportsOpen": "Open reports",
+        "storage": "wwwroot storage"
+      },
+      "recentTitle": "Recent accounts",
+      "recentLead": "Latest sign-ups."
+    },
+    "analytics": {
+      "eyebrow": "Administration",
+      "title": "Analytics",
+      "lead": "Detailed trends, population distributions and API traffic.",
+      "refresh": "Refresh",
+      "loading": "Loading analytics…",
+      "loadError": "Unable to load analytics.",
+      "placeholderTitle": "Analytics under construction",
+      "placeholderHint": "This view will soon be powered by platform statistics.",
+      "rangeLabel": "Period",
+      "range7d": "7 days",
+      "range14d": "14 days",
+      "range30d": "30 days",
+      "range90d": "90 days",
+      "distributionsTitle": "Distributions",
+      "rolesTitle": "Role distribution",
+      "statusesTitle": "Status distribution",
+      "languagesTitle": "Language distribution",
+      "trafficTitle": "API traffic",
+      "methodsTitle": "Requests by method",
+      "topEndpointsTitle": "Most requested endpoints",
+      "kpiSignups": "Sign-ups / 30d",
+      "kpiSignupsSub": "over the period",
+      "kpiContent": "Content / 14d",
+      "kpiContentSub": "topics + comments",
+      "kpiReports": "Reports / 14d",
+      "kpiReportsSub": "open + resolved",
+      "kpiLanguages": "Active languages",
+      "kpiLanguagesSub": "{{lang}} leads",
+      "contentTrendTitle": "Content created",
+      "reportsTrendTitle": "Reports",
+      "daysShort": "days"
+    },
+    "audit": {
+      "eyebrow": "System",
+      "title": "Audit Log",
+      "lead": "Timestamped history of sensitive actions performed on the platform."
+    },
+    "i18nDiag": {
+      "eyebrow": "System",
+      "title": "i18n Diagnostic",
+      "lead": "Inspect the language resolution chain (client and server)."
+    },
+    "charts": {
+      "signups": "Sign-ups",
+      "topics": "Topics",
+      "comments": "Comments",
+      "open": "Open",
+      "resolved": "Resolved",
+      "methods": "Methods",
+      "topEndpoints": "Top endpoints",
+      "hits": "Requests",
+      "status": {
+        "active": "Active",
+        "frozen": "Frozen",
+        "banned": "Banned"
+      },
+      "roles": {
+        "user": "Users",
+        "moddeur": "Modders",
+        "admin": "Administrators"
+      },
+      "noData": "No data to display."
+    },
+    "common": {
+      "readOnly": "Read-only",
+      "readOnlyNotice": "Read-only access. Each consultation is recorded in the audit log (GDPR).",
+      "emptyTitle": "Nothing to display",
+      "emptyHint": "No data available yet.",
+      "loading": "Loading…",
+      "loadError": "An error occurred while loading.",
+      "refresh": "Refresh",
+      "retry": "Retry",
+      "all": "All",
+      "search": "Search",
+      "close": "Close",
+      "back": "Back"
     }
   },
   "payment": {
@@ -1310,6 +1477,9 @@
       "titleError": "タイトルは {{min}} 文字以上 {{max}} 文字以下で入力してください。",
       "fieldSummary": "概要",
       "summaryPlaceholder": "短い説明（任意）",
+      "fieldLanguage": "ミニコースの言語",
+      "languageHint": "このミニコースのコンテンツの言語。",
+      "languageLocked": "ロック中",
       "fieldBody": "コンテンツ（Markdown）",
       "bodyPlaceholder": "Markdown でレッスンを記述してください…",
       "bodyError": "コンテンツは必須です（最大 {{max}} 文字）。",
@@ -1429,6 +1599,7 @@
       "fieldSummary": "概要",
       "summaryPlaceholder": "モジュールの短い説明（任意）",
       "fieldLanguage": "言語",
+      "languageDefaultHint": "ミニコースのデフォルト言語（ミニコースごとに変更可能）。",
       "publishNow": "すぐに公開する",
       "fieldStatus": "ステータス",
       "statusDraft": "下書き",
@@ -1565,6 +1736,14 @@
       "modderCount": "{{count}} modders discussing"
     },
     "translations": {
+      "translateAction": "翻訳",
+      "translateHint": "このミニコースを別の言語に複製します（下書き、ブロックはコピーされます）。",
+      "translateLabel": "対象言語",
+      "translatePlaceholder": "言語を選択…",
+      "translateSubmit": "翻訳を作成",
+      "translateAllCovered": "すべての言語がすでに対応済みです。",
+      "translateSuccess": "翻訳を作成しました。",
+      "translateError": "翻訳に失敗しました。",
       "switcherLabel": "Available languages",
       "availableIn": "Available in",
       "notYetTranslated": "Not yet translated — viewing in {{language}}.",
@@ -1656,6 +1835,7 @@
       },
       "tocTitle": "このモジュールの内容",
       "availableIn": "対応言語",
+      "contentLanguages": "ミニコースの言語",
       "sourceLang": "原文",
       "noLessons": "まだミニコースがありません。",
       "modBar": "このモジュールを編集できます",
@@ -1834,6 +2014,8 @@
     "imageAlt": "共有された写真",
     "imageUploading": "写真をアップロード中…",
     "imageSendError": "写真を送信できませんでした。",
+    "imageRetry": "再試行",
+    "imageDismiss": "送信をキャンセル",
     "imageInvalidType": "対応していない画像形式です（PNG、JPG、WebP、GIF のみ）。",
     "imageTooLarge": "画像が大きすぎます（最大 10 MB）。",
     "searchPlaceholder": "会話を検索…",

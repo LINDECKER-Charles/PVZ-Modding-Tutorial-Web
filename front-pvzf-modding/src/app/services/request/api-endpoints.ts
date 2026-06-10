@@ -142,6 +142,8 @@ export const API = {
     translations: (slug: string) => `/tutorial/lessons/${slug}/translations`,
     discussion: (id: number) => `/tutorial/lessons/${id}/discussion`,
     linkTranslation: (id: number) => `/tutorial/lessons/${id}/translations/link`,
+    /** POST : duplique le mini-cours dans une langue cible (brouillon, blocs copiés, même groupe). */
+    translate: (id: number) => `/tutorial/lessons/${id}/translations`,
     progress: (id: number) => `/tutorial/lessons/${id}/progress`,
     versions: (id: number) => `/tutorial/lessons/${id}/versions`,
     version: (id: number, versionNumber: number) =>
@@ -188,6 +190,13 @@ export const API = {
     content: (type: string, id: number) => `/admin/content/${type}/${id}`,
     /** GET (blob zip) : export des logs système + audit, filtré par période. */
     logsDownload: '/admin/logs/download',
+    /** Tableau de bord analytique (`admin/stats/*`) : agrégats consommés par overview/analytics. */
+    statsOverview: '/admin/stats/overview',
+    statsSignups: '/admin/stats/signups',
+    statsContent: '/admin/stats/content',
+    statsReports: '/admin/stats/reports',
+    statsDistributions: '/admin/stats/distributions',
+    statsTraffic: '/admin/stats/traffic',
     /** GET : statistiques d'occupation de wwwroot (mémoïsées). */
     storage: '/admin/storage',
     /** GET : images d'un dossier de stockage (miniatures + plein format), paginées. */

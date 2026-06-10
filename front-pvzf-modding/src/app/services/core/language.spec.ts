@@ -80,6 +80,19 @@ describe('LanguageService', () => {
     expect(inject().detect()).toBe('en');
   });
 
+  it('detectedLang : 1re visite -> fige la langue détectée (navigateur) sous pvzf.lang.detected', () => {
+    spyOnProperty(navigator, 'languages').and.returnValue(['fr-FR']);
+    const service = inject();
+    expect(service.detectedLang()).toBe('fr');
+    expect(store['pvzf.lang.detected']).toBe('fr');
+  });
+
+  it('detectedLang : valeur figée -> indépendante du navigateur courant', () => {
+    store['pvzf.lang.detected'] = 'es';
+    spyOnProperty(navigator, 'languages').and.returnValue(['fr-FR']);
+    expect(inject().detectedLang()).toBe('es'); // figée, pas recalculée
+  });
+
   it('init : choix explicite persistant -> applique sans renavigation', async () => {
     store['lang'] = 'fr';
     store['lang-explicit'] = '1';

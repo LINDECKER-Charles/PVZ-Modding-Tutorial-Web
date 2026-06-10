@@ -549,8 +549,10 @@
       "errorAccessDenied": "Доступ заборонено."
     },
     "publicProfile": {
-      "notFoundTitle": "Приватний або неіснуючий профіль",
-      "notFoundDesc": "Цей профіль не існує або є приватним. Без дружби можна переглядати лише публічні профілі.",
+      "notFoundTitle": "Профіль не знайдено",
+      "notFoundDesc": "Жоден профіль не відповідає цьому посиланню.",
+      "privateTitle": "Цей профіль приватний",
+      "privateBody": "Цей користувач вирішив зробити свій профіль приватним. Його вміст бачать лише друзі.",
       "backHome": "На головну",
       "eyebrow": "Публічний профіль",
       "avatarAlt": "{{name}} — публічний профіль",
@@ -602,7 +604,8 @@
       "errorSlugInvalid": "Недійсний слаг (3-30 символів, a-z, 0-9, дефіси).",
       "errorSendRequest": "Не вдалося надіслати запит.",
       "errorGeneric": "Сталася помилка."
-    }
+    },
+    "viewProfileOf": "Переглянути профіль {{name}}"
   },
   "admin": {
     "dashboard": {
@@ -650,7 +653,14 @@
       "moderation": "Модерація",
       "logsDownload": "Експорт журналів",
       "storage": "Сховище",
-      "reports": "Скарги"
+      "reports": "Скарги",
+      "groupAnalysis": "Analysis",
+      "groupCommunity": "Community",
+      "groupSystem": "System",
+      "overview": "Overview",
+      "analytics": "Analytics",
+      "users": "Users",
+      "i18nDiagnostic": "i18n Diagnostic"
     },
     "users": {
       "eyebrow": "Адміністрування",
@@ -679,7 +689,21 @@
       "pageInfo": "Сторінка {{page}} з {{total}}",
       "emptyTitle": "Результатів немає",
       "emptyHint": "Спробуйте змінити пошуковий запит або фільтри.",
-      "loadError": "Не вдалося завантажити користувачів."
+      "loadError": "Не вдалося завантажити користувачів.",
+      "rangeTotal": "{{total}} result(s)",
+      "colContributions": "Contributions",
+      "colRegistered": "Registered",
+      "colContent": "Content",
+      "contributions": "{{topics}} topics · {{comments}} comments",
+      "tabActivity": "Activity",
+      "metaContributions": "contributions",
+      "metaConversations": "conversations",
+      "metaMedia": "media",
+      "metaRegistered": "registered on",
+      "infoTitle": "Information",
+      "infoId": "Identifier",
+      "infoLanguage": "Language",
+      "infoLastActivity": "Last activity"
     },
     "userDetail": {
       "eyebrow": "Адміністрування",
@@ -761,7 +785,8 @@
       "pageIndicator": "Сторінка {{page}}",
       "emptyTitle": "Журналів не знайдено",
       "emptyHint": "Налаштуйте фільтри або зачекайте на нову активність.",
-      "loadError": "Не вдалося завантажити журнал аудиту."
+      "loadError": "Не вдалося завантажити журнал аудиту.",
+      "exportJsonl": "Download .jsonl"
     },
     "allUsers": {
       "title": "Усі користувачі",
@@ -795,7 +820,11 @@
         "simulatorResult": "Визначено:",
         "simulatorHint": "Запускає клієнтський алгоритм зіставлення; ваги «;q=» ігноруються (порядок = пріоритет).",
         "switchLabel": "Змінити мову інтерфейсу",
-        "apiLanguages": "Мови з API"
+        "apiLanguages": "Мови з API",
+        "currentUiSource": "from the JWT \"lang\" claim",
+        "navigatorMatchSource": "client matching algorithm",
+        "simulatorTitle": "Simulate navigator.languages",
+        "simulatorSub": "Comma-separated, in priority order"
       }
     },
     "moderation": {
@@ -940,7 +969,8 @@
         "previousPage": "Попередня сторінка",
         "nextPage": "Наступна сторінка",
         "paginationAriaLabel": "Пагінація зображень"
-      }
+      },
+      "totalCaption": "Total uploads and resources served by the server."
     },
     "reports": {
       "eyebrow": "Модерація",
@@ -983,7 +1013,144 @@
       "paginationAriaLabel": "Пагінація",
       "previousPage": "Назад",
       "nextPage": "Далі",
-      "pageInfo": "Сторінка {{page}} з {{total}}"
+      "pageInfo": "Сторінка {{page}} з {{total}}",
+      "resultCount": "{{count}} report(s)",
+      "reporterLabel": "Reported by"
+    },
+    "overview": {
+      "eyebrow": "Administration",
+      "title": "Overview",
+      "lead": "Key indicators and recent platform activity.",
+      "refresh": "Refresh",
+      "loading": "Loading indicators…",
+      "loadError": "Unable to load the overview.",
+      "kpi": {
+        "totalUsers": "Users",
+        "totalUsersHint": "Registered accounts",
+        "newUsers7d": "New (7d)",
+        "newUsers7dHint": "Sign-ups in the last 7 days",
+        "verified": "Verified",
+        "verifiedHint": "Accounts with confirmed email",
+        "banned": "Banned",
+        "bannedHint": "Currently banned accounts",
+        "frozen": "Frozen",
+        "frozenHint": "Temporarily frozen accounts",
+        "staff": "Staff",
+        "staffHint": "Moderators + administrators",
+        "moddeurs": "Modders",
+        "moddeursHint": "Accounts with the Modder role",
+        "onlineNow": "Online",
+        "onlineNowHint": "Active sessions right now",
+        "topics": "Topics",
+        "topicsHint": "Published topics",
+        "comments": "Comments",
+        "commentsHint": "Published comments",
+        "reportsOpen": "Open reports",
+        "reportsOpenHint": "Awaiting handling",
+        "storage": "Storage",
+        "storageHint": "wwwroot usage",
+        "newUsers7dSub": "{{count}} this week",
+        "verifiedSub": "{{count}} accounts",
+        "bannedSub": "{{banned}} banned · {{frozen}} frozen",
+        "staffSub": "{{moddeurs}} modders"
+      },
+      "signupsTitle": "Sign-ups",
+      "signupsLead": "Sign-up trend over the period.",
+      "contentTitle": "Content activity",
+      "contentLead": "Topics and comments created per day.",
+      "reportsTitle": "Reports",
+      "reportsLead": "Open and resolved reports per day.",
+      "signupsDelta": "▲ {{count}} this week",
+      "rolesCenterCaption": "members",
+      "healthTitle": "Platform health",
+      "healthLead": "Quick back-end health snapshot.",
+      "health": {
+        "online": "Online now",
+        "topics": "Published topics",
+        "comments": "Comments",
+        "reportsOpen": "Open reports",
+        "storage": "wwwroot storage"
+      },
+      "recentTitle": "Recent accounts",
+      "recentLead": "Latest sign-ups."
+    },
+    "analytics": {
+      "eyebrow": "Administration",
+      "title": "Analytics",
+      "lead": "Detailed trends, population distributions and API traffic.",
+      "refresh": "Refresh",
+      "loading": "Loading analytics…",
+      "loadError": "Unable to load analytics.",
+      "placeholderTitle": "Analytics under construction",
+      "placeholderHint": "This view will soon be powered by platform statistics.",
+      "rangeLabel": "Period",
+      "range7d": "7 days",
+      "range14d": "14 days",
+      "range30d": "30 days",
+      "range90d": "90 days",
+      "distributionsTitle": "Distributions",
+      "rolesTitle": "Role distribution",
+      "statusesTitle": "Status distribution",
+      "languagesTitle": "Language distribution",
+      "trafficTitle": "API traffic",
+      "methodsTitle": "Requests by method",
+      "topEndpointsTitle": "Most requested endpoints",
+      "kpiSignups": "Sign-ups / 30d",
+      "kpiSignupsSub": "over the period",
+      "kpiContent": "Content / 14d",
+      "kpiContentSub": "topics + comments",
+      "kpiReports": "Reports / 14d",
+      "kpiReportsSub": "open + resolved",
+      "kpiLanguages": "Active languages",
+      "kpiLanguagesSub": "{{lang}} leads",
+      "contentTrendTitle": "Content created",
+      "reportsTrendTitle": "Reports",
+      "daysShort": "days"
+    },
+    "audit": {
+      "eyebrow": "System",
+      "title": "Audit Log",
+      "lead": "Timestamped history of sensitive actions performed on the platform."
+    },
+    "i18nDiag": {
+      "eyebrow": "System",
+      "title": "i18n Diagnostic",
+      "lead": "Inspect the language resolution chain (client and server)."
+    },
+    "charts": {
+      "signups": "Sign-ups",
+      "topics": "Topics",
+      "comments": "Comments",
+      "open": "Open",
+      "resolved": "Resolved",
+      "methods": "Methods",
+      "topEndpoints": "Top endpoints",
+      "hits": "Requests",
+      "status": {
+        "active": "Active",
+        "frozen": "Frozen",
+        "banned": "Banned"
+      },
+      "roles": {
+        "user": "Users",
+        "moddeur": "Modders",
+        "admin": "Administrators"
+      },
+      "noData": "No data to display."
+    },
+    "common": {
+      "readOnly": "Read-only",
+      "readOnlyNotice": "Read-only access. Each consultation is recorded in the audit log (GDPR).",
+      "emptyTitle": "Nothing to display",
+      "emptyHint": "No data available yet.",
+      "loading": "Loading…",
+      "loadError": "An error occurred while loading.",
+      "refresh": "Refresh",
+      "retry": "Retry",
+      "all": "All",
+      "search": "Search",
+      "close": "Close",
+      "back": "Back"
     }
   },
   "payment": {
@@ -1310,6 +1477,9 @@
       "titleError": "Заголовок повинен містити від {{min}} до {{max}} символів.",
       "fieldSummary": "Короткий опис",
       "summaryPlaceholder": "Короткий опис (необов'язково)",
+      "fieldLanguage": "Мова міні-курсу",
+      "languageHint": "Мова вмісту цього міні-курсу.",
+      "languageLocked": "заблоковано",
       "fieldBody": "Зміст (Markdown)",
       "bodyPlaceholder": "Напишіть урок у форматі Markdown…",
       "bodyError": "Зміст є обов'язковим (максимум {{max}} символів).",
@@ -1429,6 +1599,7 @@
       "fieldSummary": "Короткий опис",
       "summaryPlaceholder": "Короткий опис модуля (необов'язково)",
       "fieldLanguage": "Мова",
+      "languageDefaultHint": "Мова за замовчуванням для міні-курсів (можна змінити для кожного міні-курсу).",
       "publishNow": "Опублікувати зараз",
       "fieldStatus": "Статус",
       "statusDraft": "Чернетка",
@@ -1565,6 +1736,14 @@
       "modderCount": "{{count}} modders discussing"
     },
     "translations": {
+      "translateAction": "Перекласти",
+      "translateHint": "Дублювати цей міні-курс іншою мовою (чернетка, блоки скопійовано).",
+      "translateLabel": "Цільова мова",
+      "translatePlaceholder": "Виберіть мову…",
+      "translateSubmit": "Створити переклад",
+      "translateAllCovered": "Усі мови вже охоплені.",
+      "translateSuccess": "Переклад створено.",
+      "translateError": "Не вдалося створити переклад.",
       "switcherLabel": "Available languages",
       "availableIn": "Available in",
       "notYetTranslated": "Not yet translated — viewing in {{language}}.",
@@ -1656,6 +1835,7 @@
       },
       "tocTitle": "У цьому модулі",
       "availableIn": "Доступно мовами",
+      "contentLanguages": "Мови міні-курсів",
       "sourceLang": "оригінал",
       "noLessons": "Поки що немає міні-курсів.",
       "modBar": "Ви можете редагувати цей модуль",
@@ -1834,6 +2014,8 @@
     "imageAlt": "Надіслане фото",
     "imageUploading": "Завантаження фото…",
     "imageSendError": "Не вдалося надіслати фото.",
+    "imageRetry": "Повторити",
+    "imageDismiss": "Скасувати надсилання",
     "imageInvalidType": "Непідтримуваний формат зображення (лише PNG, JPG, WebP або GIF).",
     "imageTooLarge": "Зображення завелике (максимум 10 МБ).",
     "searchPlaceholder": "Пошук розмов…",
