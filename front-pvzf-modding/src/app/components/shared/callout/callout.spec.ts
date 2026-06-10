@@ -33,8 +33,8 @@ describe('CalloutComponent', () => {
   }
 
   beforeEach(async () => {
-    md = jasmine.createSpyObj<MarkdownService>('MarkdownService', ['render']);
-    md.render.and.callFake((s: string | null | undefined) => `<p>${s}</p>`);
+    md = jasmine.createSpyObj<MarkdownService>('MarkdownService', ['renderTrusted']);
+    md.renderTrusted.and.callFake((s: string | null | undefined) => `<p>${s}</p>`);
 
     await TestBed.configureTestingModule({
       imports: [HostComponent, TranslateModule.forRoot()],
@@ -101,7 +101,7 @@ describe('CalloutComponent', () => {
     host.body = '**x**';
     fixture.detectChanges();
     expect(cmp()['bodyHtml']()).toBe('<p>**x**</p>');
-    expect(md.render).toHaveBeenCalledWith('**x**');
+    expect(md.renderTrusted).toHaveBeenCalledWith('**x**');
   });
 
   it('heading override : trim, vide -> null', () => {

@@ -72,7 +72,7 @@ describe('TopicDetailComponent (logic)', () => {
         { provide: ModerationService, useValue: moderation },
         { provide: UserRequestService, useValue: userRequest },
         { provide: ToastService, useValue: toaster },
-        { provide: MarkdownService, useValue: { render: (s: string) => `<p>${s ?? ''}</p>` } },
+        { provide: MarkdownService, useValue: { renderTrusted: (s: string) => `<p>${s ?? ''}</p>` } },
         { provide: LanguageService, useValue: { current: () => 'en' } },
         {
           provide: AuthService,

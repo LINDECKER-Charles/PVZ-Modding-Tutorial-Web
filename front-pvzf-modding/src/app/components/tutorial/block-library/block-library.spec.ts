@@ -11,8 +11,9 @@ describe('BlockLibraryComponent', () => {
   let c: BlockLibraryComponent;
 
   beforeEach(async () => {
-    const md = jasmine.createSpyObj<MarkdownService>('MarkdownService', ['render']);
+    const md = jasmine.createSpyObj<MarkdownService>('MarkdownService', ['render', 'renderTrusted']);
     md.render.and.returnValue('');
+    md.renderTrusted.and.returnValue('');
 
     await TestBed.configureTestingModule({
       imports: [BlockLibraryComponent, TranslateModule.forRoot()],

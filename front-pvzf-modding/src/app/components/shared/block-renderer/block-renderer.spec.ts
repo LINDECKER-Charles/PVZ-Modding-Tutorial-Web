@@ -16,8 +16,8 @@ describe('BlockRendererComponent', () => {
   }
 
   beforeEach(async () => {
-    md = jasmine.createSpyObj<MarkdownService>('MarkdownService', ['render', 'highlightCode']);
-    md.render.and.callFake((s: string | undefined) => `<p>${s ?? ''}</p>`);
+    md = jasmine.createSpyObj<MarkdownService>('MarkdownService', ['renderTrusted', 'highlightCode']);
+    md.renderTrusted.and.callFake((s: string | null | undefined) => `<p>${s ?? ''}</p>`);
     md.highlightCode.and.returnValue('hl');
 
     await TestBed.configureTestingModule({
@@ -39,7 +39,7 @@ describe('BlockRendererComponent', () => {
   it('renderMarkdown délègue au MarkdownService', () => {
     set([]);
     expect(c['renderMarkdown']('hi')).toBe('<p>hi</p>');
-    expect(md.render).toHaveBeenCalledWith('hi');
+    expect(md.renderTrusted).toHaveBeenCalledWith('hi');
   });
 
   it('blocks null -> liste vide', () => {
