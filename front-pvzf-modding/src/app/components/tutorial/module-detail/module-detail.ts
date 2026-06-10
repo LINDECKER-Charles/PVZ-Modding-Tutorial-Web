@@ -16,6 +16,7 @@ import { ModuleService } from '../../../services/request/tutorial/module.service
 import { ProgressService } from '../../../services/request/tutorial/progress.service';
 import { AuthService } from '../../../services/request/auth.service';
 import { ToastService } from '../../../services/toaster/toast.service';
+import { ContentSeoService } from '../../../services/meta/content-seo.service';
 import {
   LessonListItem,
   ModuleDetail,
@@ -103,6 +104,7 @@ export class ModuleDetailComponent implements OnInit {
   private readonly toaster = inject(ToastService);
   private readonly cdr = inject(ChangeDetectorRef);
   private readonly translate = inject(TranslateService);
+  private readonly contentSeo = inject(ContentSeoService);
 
   protected readonly module = signal<ModuleDetail | null>(null);
   protected readonly loading = signal<boolean>(true);
@@ -211,6 +213,24 @@ export class ModuleDetailComponent implements OnInit {
       const module = await firstValueFrom(this.moduleService.getBySlug(slug, this.isModdeur()));
       this.module.set(module);
 
+      // SEO du contenu (canonical par langue, hreflang via TranslationGroupId,
+      // OG/Twitter, JSON-LD inLanguage) — rendu côté serveur via MetaService.
+      this.contentSeo.apply({
+        kind: 'module',
+        basePath: 'tutorial/module',
+        slug: module.slug,
+        language: module.language,
+        title: module.title,
+        description: module.summary,
+        translations: module.translations,
+        indexable: module.status === 'published',
+        authorName: module.author?.username?.trim() || module.author?.slug,
+        createdAt: module.createdAt,
+        updatedAt: module.updatedAt,
+        breadcrumbSectionKey: 'nav.tutorial',
+        breadcrumbSectionPath: 'tutorial',
+      });
+
       // Progression du module pour refleter les etats (connectes uniquement).
       if (this.isLogged()) {
         await firstValueFrom(this.progressService.getProgress(module.slug));
@@ -221,6 +241,7 @@ export class ModuleDetailComponent implements OnInit {
       console.error(error);
       if (error?.status === 404) {
         this.notFound.set(true);
+        this.contentSeo.applyNotFound();
       } else {
         this.hasError.set(true);
         this.toaster.error(error?.error?.message ?? this.translate.instant('tutorial.module.errorLoad'));

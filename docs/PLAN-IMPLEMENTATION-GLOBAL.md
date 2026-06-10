@@ -56,9 +56,9 @@ Lots avant pré-prod             :  FIX-PREPROD (PP-*) puis FIX-PREPROD-2 (PP2-*
 | 38 | Admin — explorateur de fichiers wwwroot | Feature | 19, 35 | [fiche](./feature/38-storage-explorateur-fichiers.md) | ☑ |
 | 40 | Storage — organisation des uploads par utilisateur | Feature | 01, 16, 18, 20, 38 | [fiche](./feature/40-storage-organisation-par-utilisateur.md) | ☑ |
 | 07 | Page mentions légales | Pré-prod | — | [fiche](./feature/07-preprod-mentions-legales.md) | ☑ |
-| 21 | Formulaire de contact | Pré-prod | 07 | [fiche](./feature/21-preprod-formulaire-contact.md) | ☐ |
+| 21 | Formulaire de contact | Pré-prod | 07 | [fiche](./feature/21-preprod-formulaire-contact.md) | ☑ |
 | 08 | Sharp assets statiques | Pré-prod | 02 | [fiche](./feature/08-preprod-sharp-assets-statiques.md) | ☑ |
-| 09 | Mise en place SEO | Pré-prod | 01,02,06,07 | [fiche](./feature/09-preprod-seo.md) | ☐ |
+| 09 | Mise en place SEO | Pré-prod | 01,02,06,07 | [fiche](./feature/09-preprod-seo.md) | ☑ |
 | 10 | Check final i18n | Pré-prod | toutes features | [fiche](./feature/10-preprod-check-i18n.md) | ☐ |
 | 11 | Tests unitaires 85% | Test | toutes features | [fiche](./feature/11-test-unitaires-coverage.md) | ☐ |
 | 12 | A11y · Playwright · Lighthouse | Test | 11 + pré-prod | [fiche](./feature/12-test-accessibilite-e2e-lighthouse.md) | ☐ |

@@ -3,7 +3,9 @@ import { environment } from '../environments/environment';
 export const siteConfig = {
   name: environment.appName,
   siteUrl: environment.siteUrl.replace(/\/+$/, ''),
-  defaultOgImagePath: '/favicon.svg',
+  // Image de partage par défaut : PNG optimisé (feature 08) — les scrapers OG
+  // (Facebook/Discord/Twitter) ne supportent pas le SVG.
+  defaultOgImagePath: '/assets/pvzf/fusion-logo.png',
 } as const;
 
 export const buildSiteUrl = (path = '/'): string => {

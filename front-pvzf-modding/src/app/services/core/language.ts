@@ -64,12 +64,14 @@ export class LanguageService {
     return detected;
   }
 
+  /** Au moins un `translate.use()` effectué (catalogue chargé pour la langue courante). */
+  private translationsApplied = false;
+
   constructor() {
     this.translate.addLangs([...SUPPORTED_LANGUAGES]);
-    // Fallback déclenché uniquement côté navigateur pour éviter tout fetch durant le SSR.
-    if (this.isBrowser) {
-      this.translate.setFallbackLang(DEFAULT_LANGUAGE);
-    }
+    // Le fallback est sûr sur les deux plateformes : loader HTTP côté navigateur,
+    // loader fichier (TranslateServerLoader) côté SSR — aucun fetch relatif serveur.
+    this.translate.setFallbackLang(DEFAULT_LANGUAGE);
   }
 
   /**
@@ -80,7 +82,9 @@ export class LanguageService {
    */
   public async init(): Promise<void> {
     if (!this.isBrowser) {
-      this.currentState.set(DEFAULT_LANGUAGE); // SSR : pas de HTTP, pas de translate.use
+      // SSR : langue par défaut en attendant l'alignement sur l'URL (langGuard ->
+      // alignToUrl), qui chargera le catalogue via le loader fichier.
+      this.currentState.set(DEFAULT_LANGUAGE);
       return;
     }
 
@@ -129,7 +133,9 @@ export class LanguageService {
     // cas SSR où currentState part du défaut sans passer par apply()).
     this.document.documentElement.setAttribute('lang', lang);
 
-    if (lang === this.currentState()) return;
+    // SSR : même si la langue est déjà la bonne (cas du défaut), le catalogue n'a
+    // peut-être jamais été chargé -> on force un apply() au premier passage.
+    if (lang === this.currentState() && this.translationsApplied) return;
 
     void this.apply(lang, false);
 
@@ -181,13 +187,16 @@ export class LanguageService {
     // `<html lang>` synchronisé côté SSR (SEO/a11y) comme côté navigateur.
     this.document.documentElement.setAttribute('lang', lang);
 
-    if (!this.isBrowser) return;
-
-    this.write(LanguageService.STORAGE_KEY, lang);
-    if (explicit) {
-      this.write(LanguageService.EXPLICIT_KEY, '1');
+    if (this.isBrowser) {
+      this.write(LanguageService.STORAGE_KEY, lang);
+      if (explicit) {
+        this.write(LanguageService.EXPLICIT_KEY, '1');
+      }
     }
 
+    // Chargement du catalogue sur les deux plateformes : HTTP côté navigateur,
+    // lecture disque côté SSR (titres/meta traduits rendus côté serveur).
+    this.translationsApplied = true;
     await firstValueFrom(this.translate.use(lang));
   }
 

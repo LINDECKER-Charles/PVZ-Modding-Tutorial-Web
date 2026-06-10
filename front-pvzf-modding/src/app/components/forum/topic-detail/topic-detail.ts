@@ -25,6 +25,7 @@ import { TranslationSwitcherComponent } from '../../shared/translation-switcher/
 import { ModerationModalComponent } from '../../shared/moderation-modal/moderation-modal';
 import { LocLinkPipe } from '../../../pipes/loc-link.pipe';
 import { LanguageService } from '../../../services/core/language';
+import { ContentSeoService } from '../../../services/meta/content-seo.service';
 import { AvatarComponent } from '../../shared/avatar/avatar.component';
 import { IconComponent } from '../../shared/icon/icon.component';
 
@@ -48,6 +49,7 @@ export class TopicDetailComponent implements OnInit, OnDestroy {
   private readonly cdr = inject(ChangeDetectorRef);
   private readonly translate = inject(TranslateService);
   private readonly language = inject(LanguageService);
+  private readonly contentSeo = inject(ContentSeoService);
 
   protected readonly topic = signal<TopicDetail | null>(null);
   protected readonly loading = signal<boolean>(true);
@@ -164,6 +166,25 @@ export class TopicDetailComponent implements OnInit, OnDestroy {
     try {
       const topic = await firstValueFrom(this.topicService.getBySlug(this.slug()));
       this.topic.set(topic);
+
+      // SEO du contenu (canonical par langue, hreflang via le groupe de
+      // traductions, OG/Twitter, JSON-LD QAPage/DiscussionForumPosting).
+      this.contentSeo.apply({
+        kind: topic.type === 'question' ? 'topic-question' : 'topic-tutorial',
+        basePath: 'forum',
+        slug: topic.slug,
+        language: topic.language,
+        title: topic.title,
+        description: topic.bodyMarkdown,
+        translations: topic.translations,
+        indexable: topic.status === 'published' && !topic.isHidden,
+        authorName: topic.author?.username?.trim() || topic.author?.slug,
+        createdAt: topic.createdAt,
+        updatedAt: topic.updatedAt,
+        breadcrumbSectionKey: 'nav.forum',
+        breadcrumbSectionPath: 'forum',
+      });
+
       this.score.set(topic.score ?? 0);
       this.myVote.set(topic.myVote ?? null);
       // `isSaved` absent (endpoint favori non livré) => bookmark indisponible (null).
@@ -172,6 +193,7 @@ export class TopicDetailComponent implements OnInit, OnDestroy {
       console.error(error);
       if (error?.status === 404) {
         this.notFound.set(true);
+        this.contentSeo.applyNotFound();
       } else {
         this.toaster.error(error?.error?.message ?? this.translate.instant('forum.topicDetail.loadError'));
       }

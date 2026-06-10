@@ -1,0 +1,55 @@
+using BoilerplateJWT.API_Layer.Dtos.Seo;
+using BoilerplateJWT.Domain.Entities.Forum;
+using BoilerplateJWT.Domain.Entities.Tutorial;
+using BoilerplateJWT.Infrastructure.Data;
+using Microsoft.EntityFrameworkCore;
+
+namespace BoilerplateJWT.Infrastructure.Services.Application.Seo
+{
+    public class SeoInventoryService : ISeoInventoryService
+    {
+        private readonly AppDbContext _context;
+
+        public SeoInventoryService(AppDbContext context)
+        {
+            _context = context;
+        }
+
+        // Trois requêtes séparées, concaténées en mémoire : un Concat/UNION EF sur des
+        // projections hétérogènes n'est pas garanti traduisible (piège Npgsql connu).
+        public async Task<IReadOnlyList<SitemapInventoryItem>> GetInventory()
+        {
+            List<SitemapInventoryItem> modules = await _context.Modules
+                .AsNoTracking()
+                .Where(m => m.Status == ContentStatus.Published)
+                .Select(m => new SitemapInventoryItem(
+                    "module", m.Slug, m.Language, m.TranslationGroupId, m.UpdatedAt ?? m.CreatedAt))
+                .ToListAsync();
+
+            // Mini-cours publiés d'un module publié : un mini-cours publié dans un
+            // module brouillon n'est pas atteignable publiquement.
+            List<SitemapInventoryItem> lessons = await _context.Lessons
+                .AsNoTracking()
+                .Where(l => l.Status == ContentStatus.Published
+                         && l.Module.Status == ContentStatus.Published)
+                .Select(l => new SitemapInventoryItem(
+                    "lesson", l.Slug, l.Language, l.TranslationGroupId, l.UpdatedAt ?? l.CreatedAt))
+                .ToListAsync();
+
+            List<SitemapInventoryItem> topics = await _context.Topics
+                .AsNoTracking()
+                .Where(t => t.Status == TopicStatus.Published
+                         && !t.IsDeleted
+                         && t.HiddenByUserId == null)
+                .Select(t => new SitemapInventoryItem(
+                    "topic", t.Slug, t.Language, t.TranslationGroupId, t.UpdatedAt ?? t.CreatedAt))
+                .ToListAsync();
+
+            List<SitemapInventoryItem> inventory = new(modules.Count + lessons.Count + topics.Count);
+            inventory.AddRange(modules);
+            inventory.AddRange(lessons);
+            inventory.AddRange(topics);
+            return inventory;
+        }
+    }
+}
