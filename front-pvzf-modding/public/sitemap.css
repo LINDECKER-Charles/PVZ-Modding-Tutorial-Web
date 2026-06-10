@@ -1,0 +1,113 @@
+/*
+ * Rendu lisible de /sitemap.xml pour les visiteurs humains. Chrome 145+ a retiré
+ * son visualiseur XML natif (dépréciation XSLT) : sans feuille de style, le XML
+ * s'affiche en texte plat. Sans effet sur les crawlers (le document reste du XML pur).
+ */
+@namespace url(http://www.sitemaps.org/schemas/sitemap/0.9);
+@namespace xhtml url(http://www.w3.org/1999/xhtml);
+
+urlset {
+  display: block;
+  max-width: 72rem;
+  margin: 2rem auto;
+  padding: 0 1.5rem;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.875rem;
+  line-height: 1.6;
+  color: #1f2937;
+  background: #ffffff;
+}
+
+urlset::before {
+  content: "sitemap.xml";
+  display: block;
+  margin-bottom: 1.5rem;
+  padding-bottom: 0.75rem;
+  border-bottom: 2px solid #e5e7eb;
+  font-size: 1.125rem;
+  font-weight: 700;
+  color: #111827;
+}
+
+url {
+  display: block;
+  margin-bottom: 0.75rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid #e5e7eb;
+  border-radius: 0.5rem;
+}
+
+loc {
+  display: block;
+  font-weight: 600;
+  color: #1d4ed8;
+  word-break: break-all;
+}
+
+lastmod,
+changefreq,
+priority {
+  display: inline-block;
+  margin-right: 1rem;
+  font-size: 0.75rem;
+  color: #6b7280;
+}
+
+lastmod::before {
+  content: "lastmod ";
+  color: #9ca3af;
+}
+
+changefreq::before {
+  content: "changefreq ";
+  color: #9ca3af;
+}
+
+priority::before {
+  content: "priority ";
+  color: #9ca3af;
+}
+
+xhtml|link {
+  display: block;
+  font-size: 0.75rem;
+  color: #6b7280;
+  word-break: break-all;
+}
+
+xhtml|link::before {
+  content: attr(hreflang) " → " attr(href);
+}
+
+@media (prefers-color-scheme: dark) {
+  urlset {
+    color: #d1d5db;
+    background: #111827;
+  }
+
+  urlset::before {
+    border-bottom-color: #374151;
+    color: #f9fafb;
+  }
+
+  url {
+    border-color: #374151;
+  }
+
+  loc {
+    color: #93c5fd;
+  }
+
+  lastmod,
+  changefreq,
+  priority,
+  xhtml|link {
+    color: #9ca3af;
+  }
+
+  lastmod::before,
+  changefreq::before,
+  priority::before {
+    color: #6b7280;
+  }
+}
