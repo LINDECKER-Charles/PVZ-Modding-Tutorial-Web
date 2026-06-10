@@ -33,6 +33,7 @@ namespace BoilerplateJWT.Tests.Controllers.Users
             public Task<ServiceResult<ConversationDto>> GetOrCreateConversation(int actorId, int otherUserId) => Task.FromResult(ConvResult);
             public Task<ServiceResult<MessageDto>> SendMessage(int actorId, string? actorRole, int conversationId, string body) => Task.FromResult(SendResult);
             public Task<ServiceResult<MessageDto>> SendImageMessage(int actorId, string? actorRole, int conversationId, IFormFile file) => Task.FromResult(SendResult);
+            public Task<MessageMediaFile?> ResolveMediaAsync(int actorId, int ownerId, int conversationId, string fileName) => Task.FromResult(Media);
             public Task<MessageMediaFile?> ResolveMediaAsync(int actorId, int conversationId, string fileName) => Task.FromResult(Media);
             public Task<PagedResult<ConversationDto>> ListConversations(int actorId, int limit, int offset) => Task.FromResult(Conversations);
             public Task<ServiceResult<PagedResult<MessageDto>>> ListMessages(int actorId, int conversationId, int limit, int offset) => Task.FromResult(ListMessagesResult);
@@ -111,7 +112,29 @@ namespace BoilerplateJWT.Tests.Controllers.Users
         [Fact]
         public async Task GetMedia_NotFound_WhenServiceNull()
         {
-            Assert.IsType<NotFoundResult>(await Make().GetMedia(1, "x.webp"));
+            // Schéma par utilisateur (feature 40) : ownerId + conversationId + fileName.
+            Assert.IsType<NotFoundResult>(await Make().GetMedia(5, 1, "x.webp"));
+        }
+
+        [Fact]
+        public async Task GetMediaLegacy_NotFound_WhenServiceNull()
+        {
+            Assert.IsType<NotFoundResult>(await Make().GetMediaLegacy(1, "x.webp"));
+        }
+
+        [Fact]
+        public async Task GetMedia_Found_ReturnsPhysicalFile()
+        {
+            string tmp = Path.Combine(Path.GetTempPath(), $"mm-{Guid.NewGuid():N}.webp");
+            File.WriteAllBytes(tmp, new byte[8]);
+            try
+            {
+                FakeMessagingService svc = new() { Media = new MessageMediaFile(tmp, "image/webp") };
+                IActionResult result = await Make(svc).GetMedia(5, 1, "x.webp");
+                PhysicalFileResult file = Assert.IsType<PhysicalFileResult>(result);
+                Assert.Equal("image/webp", file.ContentType);
+            }
+            finally { try { File.Delete(tmp); } catch (IOException) { } }
         }
 
         [Fact]

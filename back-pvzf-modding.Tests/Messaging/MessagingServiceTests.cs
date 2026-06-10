@@ -44,7 +44,7 @@ namespace BoilerplateJWT.Tests.Messaging
             SeedUsers();
             _service = new MessagingService(
                 _db, _notifications, _presence, new NoOpHubContext(), new AllowAllRateLimiter(),
-                new NoOpFileUploadService(), new NoOpImageProcessingService(),
+                new NoOpFileUploadService(),
                 new FakeWebHostEnvironment(), new HttpContextAccessor());
         }
 
@@ -345,16 +345,8 @@ namespace BoilerplateJWT.Tests.Messaging
                 => Task.FromResult($"{targetFolder}/{fileName ?? Guid.NewGuid() + ".png"}".Replace("\\", "/"));
             public Task DeleteAsync(string relativePath) => Task.CompletedTask;
             public Task DeleteWithDerivativesAsync(string relativePath) => Task.CompletedTask;
-        }
-
-        /// <summary>Traitement d'image no-op : retombe sur l'original (pas de I/O).</summary>
-        private sealed class NoOpImageProcessingService : IImageProcessingService
-        {
-            public Task<ImageDerivativesResult> GenerateDerivativesAsync(string relativeOriginalPath)
-                => Task.FromResult(new ImageDerivativesResult(relativeOriginalPath, string.Empty, 0, 0));
-
-            public Task<ImageDerivativesResult> GenerateDerivativesAsync(string relativeOriginalPath, IReadOnlyCollection<int> targetWidths)
-                => Task.FromResult(new ImageDerivativesResult(relativeOriginalPath, string.Empty, 0, 0));
+            public Task<string?> MoveWithDerivativesAsync(string sourceRelative, string destFolder) =>
+                Task.FromResult<string?>($"{destFolder.TrimEnd('/')}/{Path.GetFileName(sourceRelative)}");
         }
 
         private sealed class FakeWebHostEnvironment : IWebHostEnvironment
