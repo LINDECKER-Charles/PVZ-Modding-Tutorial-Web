@@ -2093,25 +2093,25 @@
   "legal": {
     "notice": {
       "title": "Aviso legal",
-      "updated": "Última actualización: [DERNIERE_MAJ_DATE]",
+      "updated": "Última actualización: 10 de junio de 2026",
       "intro": "De conformidad con la normativa aplicable a la publicación en línea, se informa a los usuarios de este sitio de la identidad de quienes intervienen en su creación y explotación.",
       "sections": {
         "editor": {
           "title": "Editor del sitio",
-          "p1": "Este sitio es editado por [EDITEUR_NOM], [EDITEUR_STATUT], con domicilio en [EDITEUR_ADRESSE].",
-          "p2": "Contacto de publicación: [CONTACT_EMAIL]."
+          "p1": "Este sitio es editado por Charles LINDECKER, empresario individual (micro-entreprise francesa), con domicilio en 9 rue Lothaire, 54000 Nancy, France.",
+          "p2": "Contacto de publicación: charles.lindecker@outlook.fr."
         },
         "director": {
           "title": "Director de publicación",
-          "p1": "El director de publicación es [DIRECTEUR_PUBLICATION]."
+          "p1": "El director de publicación es Charles LINDECKER."
         },
         "hosting": {
           "title": "Proveedor de alojamiento",
-          "p1": "El sitio está alojado por [HEBERGEUR_NOM], [HEBERGEUR_ADRESSE] — [HEBERGEUR_SITE]."
+          "p1": "El sitio está alojado por Hostinger International Ltd, 61 Lordou Vironos str., 6023 Larnaca, Cyprus — https://www.hostinger.com."
         },
         "contact": {
           "title": "Contacto",
-          "p1": "Para cualquier consulta sobre el sitio o para denunciar un contenido, puede escribir a [CONTACT_EMAIL]."
+          "p1": "Para cualquier consulta sobre el sitio o para denunciar un contenido, puede escribir a charles.lindecker@outlook.fr."
         },
         "ip": {
           "title": "Propiedad intelectual",
@@ -2127,12 +2127,12 @@
     },
     "privacy": {
       "title": "Política de privacidad",
-      "updated": "Última actualización: [DERNIERE_MAJ_DATE]",
+      "updated": "Última actualización: 10 de junio de 2026",
       "intro": "Esta política explica qué datos personales recopila este sitio, con qué fines y cómo se utilizan y protegen, de conformidad con el Reglamento General de Protección de Datos (RGPD).",
       "sections": {
         "controller": {
           "title": "Responsable del tratamiento",
-          "p1": "El responsable del tratamiento es [EDITEUR_NOM], localizable en [CONTACT_EMAIL]."
+          "p1": "El responsable del tratamiento es Charles LINDECKER, localizable en charles.lindecker@outlook.fr."
         },
         "data": {
           "title": "Datos recopilados",
@@ -2173,19 +2173,19 @@
           "items": {
             "account": "datos de cuenta: durante la vida de la cuenta, y se eliminan al suprimirla;",
             "content": "contenidos publicados: mientras permanezcan en línea o hasta su retirada;",
-            "logs": "registros de seguridad y auditoría (dirección IP, user agent): [DUREE_CONSERVATION_LOGS];",
+            "logs": "registros de seguridad y auditoría (dirección IP, user agent): 12 meses;",
             "donations": "registros de donaciones: durante el plazo legal de conservación aplicable a los documentos contables."
           }
         },
         "rights": {
           "title": "Sus derechos",
           "p1": "Usted dispone de los derechos de acceso, rectificación, supresión, limitación, portabilidad y oposición sobre sus datos personales. Puede eliminar su cuenta en cualquier momento desde su página de perfil.",
-          "p2": "Para ejercer estos derechos, contacte con [CONTACT_EMAIL] (contacto de protección de datos: [DPO_CONTACT]). También puede presentar una reclamación ante su autoridad de control."
+          "p2": "Para ejercer estos derechos, contacte con charles.lindecker@outlook.fr (contacto de protección de datos: charles.lindecker@outlook.fr). También puede presentar una reclamación ante su autoridad de control."
         },
         "recipients": {
           "title": "Destinatarios",
           "p1": "Los datos personales solo son accesibles para los administradores y moderadores del sitio, estrictamente en la medida que exige su función. Nunca se venden ni se comparten con fines publicitarios.",
-          "p2": "Encargados del tratamiento: [HEBERGEUR_NOM] (alojamiento) y Stripe (procesamiento de pagos de donaciones). Estos proveedores tratan los datos únicamente siguiendo nuestras instrucciones."
+          "p2": "Encargados del tratamiento: Hostinger International Ltd (alojamiento) y Stripe (procesamiento de pagos de donaciones). Estos proveedores tratan los datos únicamente siguiendo nuestras instrucciones."
         },
         "cookies": {
           "title": "Cookies y almacenamiento local",
@@ -2195,13 +2195,13 @@
         },
         "contact": {
           "title": "Contacto",
-          "p1": "Para cualquier consulta sobre esta política o sobre sus datos: [CONTACT_EMAIL]."
+          "p1": "Para cualquier consulta sobre esta política o sobre sus datos: charles.lindecker@outlook.fr."
         }
       }
     },
     "terms": {
       "title": "Condiciones de uso",
-      "updated": "Última actualización: [DERNIERE_MAJ_DATE]",
+      "updated": "Última actualización: 10 de junio de 2026",
       "intro": "Las presentes condiciones regulan el uso de este sitio (tutoriales, foro, mensajería privada, cuentas de usuario). Al crear una cuenta o utilizar el sitio, usted las acepta sin reservas.",
       "sections": {
         "object": {
@@ -2240,7 +2240,7 @@
         },
         "law": {
           "title": "Ley aplicable",
-          "p1": "Las presentes condiciones se rigen por el derecho de [DROIT_PAYS]. Cualquier litigio que no pueda resolverse amistosamente será competencia de [TRIBUNAL_COMPETENT]."
+          "p1": "Las presentes condiciones se rigen por el Derecho francés, completado por la normativa aplicable de la Unión Europea (en particular el RGPD). Cualquier litigio que no pueda resolverse amistosamente será competencia de los tribunales de Nancy (Francia)."
         }
       }
     }

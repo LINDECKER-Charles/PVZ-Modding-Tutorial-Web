@@ -2093,25 +2093,25 @@
   "legal": {
     "notice": {
       "title": "Mentions légales",
-      "updated": "Dernière mise à jour : [DERNIERE_MAJ_DATE]",
+      "updated": "Dernière mise à jour : 10 juin 2026",
       "intro": "Conformément à la réglementation applicable à la publication en ligne, les utilisateurs de ce site sont informés de l'identité des intervenants dans sa création et son exploitation.",
       "sections": {
         "editor": {
           "title": "Éditeur du site",
-          "p1": "Ce site est édité par [EDITEUR_NOM], [EDITEUR_STATUT], domicilié à [EDITEUR_ADRESSE].",
-          "p2": "Contact de publication : [CONTACT_EMAIL]."
+          "p1": "Ce site est édité par Charles LINDECKER, entrepreneur individuel (micro-entreprise), domicilié au 9 rue Lothaire, 54000 Nancy, France.",
+          "p2": "Contact de publication : charles.lindecker@outlook.fr."
         },
         "director": {
           "title": "Directeur de la publication",
-          "p1": "Le directeur de la publication est [DIRECTEUR_PUBLICATION]."
+          "p1": "Le directeur de la publication est Charles LINDECKER."
         },
         "hosting": {
           "title": "Hébergeur",
-          "p1": "Le site est hébergé par [HEBERGEUR_NOM], [HEBERGEUR_ADRESSE] — [HEBERGEUR_SITE]."
+          "p1": "Le site est hébergé par Hostinger International Ltd, 61 Lordou Vironos str., 6023 Larnaca, Cyprus — https://www.hostinger.com."
         },
         "contact": {
           "title": "Contact",
-          "p1": "Pour toute question relative au site ou pour signaler un contenu, vous pouvez écrire à [CONTACT_EMAIL]."
+          "p1": "Pour toute question relative au site ou pour signaler un contenu, vous pouvez écrire à charles.lindecker@outlook.fr."
         },
         "ip": {
           "title": "Propriété intellectuelle",
@@ -2127,12 +2127,12 @@
     },
     "privacy": {
       "title": "Politique de confidentialité",
-      "updated": "Dernière mise à jour : [DERNIERE_MAJ_DATE]",
+      "updated": "Dernière mise à jour : 10 juin 2026",
       "intro": "Cette politique explique quelles données personnelles ce site collecte, pourquoi, et comment elles sont utilisées et protégées, conformément au Règlement général sur la protection des données (RGPD).",
       "sections": {
         "controller": {
           "title": "Responsable du traitement",
-          "p1": "Le responsable du traitement est [EDITEUR_NOM], joignable à [CONTACT_EMAIL]."
+          "p1": "Le responsable du traitement est Charles LINDECKER, joignable à charles.lindecker@outlook.fr."
         },
         "data": {
           "title": "Données collectées",
@@ -2173,19 +2173,19 @@
           "items": {
             "account": "données de compte : pendant la durée de vie du compte, puis supprimées à la suppression du compte ;",
             "content": "contenus publiés : tant qu'ils restent en ligne ou jusqu'à leur retrait ;",
-            "logs": "journaux de sécurité et d'audit (adresse IP, user agent) : [DUREE_CONSERVATION_LOGS] ;",
+            "logs": "journaux de sécurité et d'audit (adresse IP, user agent) : 12 mois ;",
             "donations": "enregistrements de dons : pendant la durée légale de conservation applicable aux documents comptables."
           }
         },
         "rights": {
           "title": "Vos droits",
           "p1": "Vous disposez des droits d'accès, de rectification, d'effacement, de limitation, de portabilité et d'opposition sur vos données personnelles. Vous pouvez supprimer votre compte à tout moment depuis votre page de profil.",
-          "p2": "Pour exercer ces droits, contactez [CONTACT_EMAIL] (contact protection des données : [DPO_CONTACT]). Vous pouvez également introduire une réclamation auprès de votre autorité de contrôle (en France, la CNIL)."
+          "p2": "Pour exercer ces droits, contactez charles.lindecker@outlook.fr (contact protection des données : charles.lindecker@outlook.fr). Vous pouvez également introduire une réclamation auprès de votre autorité de contrôle (en France, la CNIL)."
         },
         "recipients": {
           "title": "Destinataires",
           "p1": "Les données personnelles ne sont accessibles qu'aux administrateurs et modérateurs du site, strictement dans la mesure requise par leur rôle. Elles ne sont jamais vendues ni partagées à des fins publicitaires.",
-          "p2": "Sous-traitants : [HEBERGEUR_NOM] (hébergement) et Stripe (traitement des paiements pour les dons). Ces prestataires traitent les données uniquement sur nos instructions."
+          "p2": "Sous-traitants : Hostinger International Ltd (hébergement) et Stripe (traitement des paiements pour les dons). Ces prestataires traitent les données uniquement sur nos instructions."
         },
         "cookies": {
           "title": "Cookies et stockage local",
@@ -2195,13 +2195,13 @@
         },
         "contact": {
           "title": "Contact",
-          "p1": "Pour toute question sur cette politique ou sur vos données : [CONTACT_EMAIL]."
+          "p1": "Pour toute question sur cette politique ou sur vos données : charles.lindecker@outlook.fr."
         }
       }
     },
     "terms": {
       "title": "Conditions générales d'utilisation",
-      "updated": "Dernière mise à jour : [DERNIERE_MAJ_DATE]",
+      "updated": "Dernière mise à jour : 10 juin 2026",
       "intro": "Les présentes conditions régissent l'utilisation de ce site (tutoriels, forum, messagerie privée, comptes utilisateurs). En créant un compte ou en utilisant le site, vous les acceptez sans réserve.",
       "sections": {
         "object": {
@@ -2240,7 +2240,7 @@
         },
         "law": {
           "title": "Droit applicable",
-          "p1": "Les présentes conditions sont régies par le droit de [DROIT_PAYS]. Tout litige n'ayant pu être résolu à l'amiable relève de la compétence de [TRIBUNAL_COMPETENT]."
+          "p1": "Les présentes conditions sont régies par le droit français, complété par la réglementation de l'Union européenne applicable (notamment le RGPD). Tout litige n'ayant pu être résolu à l'amiable relève de la compétence des tribunaux de Nancy (France)."
         }
       }
     }

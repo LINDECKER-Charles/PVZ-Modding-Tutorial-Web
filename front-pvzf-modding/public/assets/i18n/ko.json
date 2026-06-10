@@ -2093,25 +2093,25 @@
   "legal": {
     "notice": {
       "title": "법적 고지",
-      "updated": "최종 업데이트: [DERNIERE_MAJ_DATE]",
+      "updated": "최종 업데이트: 2026년 6월 10일",
       "intro": "온라인 게시에 적용되는 관련 법규에 따라, 본 사이트 이용자에게 사이트의 제작 및 운영에 참여하는 주체의 정보를 다음과 같이 고지합니다.",
       "sections": {
         "editor": {
           "title": "사이트 운영자",
-          "p1": "본 사이트는 [EDITEUR_NOM]([EDITEUR_STATUT], 소재지: [EDITEUR_ADRESSE])이 운영합니다.",
-          "p2": "게시 관련 연락처: [CONTACT_EMAIL]"
+          "p1": "본 사이트는 Charles LINDECKER(프랑스 micro-entreprise 개인사업자, 소재지: 9 rue Lothaire, 54000 Nancy, France)이 운영합니다.",
+          "p2": "게시 관련 연락처: charles.lindecker@outlook.fr"
         },
         "director": {
           "title": "발행 책임자",
-          "p1": "발행 책임자는 [DIRECTEUR_PUBLICATION]입니다."
+          "p1": "발행 책임자는 Charles LINDECKER입니다."
         },
         "hosting": {
           "title": "호스팅 제공자",
-          "p1": "본 사이트는 [HEBERGEUR_NOM]([HEBERGEUR_ADRESSE] — [HEBERGEUR_SITE])에서 호스팅됩니다."
+          "p1": "본 사이트는 Hostinger International Ltd(61 Lordou Vironos str., 6023 Larnaca, Cyprus — https://www.hostinger.com)에서 호스팅됩니다."
         },
         "contact": {
           "title": "문의",
-          "p1": "사이트에 관한 문의나 콘텐츠 신고는 [CONTACT_EMAIL]로 연락해 주시기 바랍니다."
+          "p1": "사이트에 관한 문의나 콘텐츠 신고는 charles.lindecker@outlook.fr로 연락해 주시기 바랍니다."
         },
         "ip": {
           "title": "지식재산권",
@@ -2127,12 +2127,12 @@
     },
     "privacy": {
       "title": "개인정보 처리방침",
-      "updated": "최종 업데이트: [DERNIERE_MAJ_DATE]",
+      "updated": "최종 업데이트: 2026년 6월 10일",
       "intro": "본 방침은 EU 일반개인정보보호법(GDPR)에 따라 본 사이트가 어떤 개인정보를, 어떤 목적으로 수집하며, 어떻게 이용하고 보호하는지 설명합니다.",
       "sections": {
         "controller": {
           "title": "개인정보 처리 책임자",
-          "p1": "개인정보 처리 책임자는 [EDITEUR_NOM]이며, [CONTACT_EMAIL]로 연락할 수 있습니다."
+          "p1": "개인정보 처리 책임자는 Charles LINDECKER이며, charles.lindecker@outlook.fr로 연락할 수 있습니다."
         },
         "data": {
           "title": "수집하는 정보",
@@ -2173,19 +2173,19 @@
           "items": {
             "account": "계정 정보: 계정 존속 기간 동안 보유하며, 계정 삭제 시 함께 삭제",
             "content": "게시 콘텐츠: 온라인에 게시되어 있는 동안 또는 삭제될 때까지",
-            "logs": "보안 및 감사 로그(IP 주소, User-Agent): [DUREE_CONSERVATION_LOGS]",
+            "logs": "보안 및 감사 로그(IP 주소, User-Agent): 12개월",
             "donations": "후원 기록: 회계 문서에 적용되는 법정 보존 기간"
           }
         },
         "rights": {
           "title": "이용자의 권리",
           "p1": "이용자는 자신의 개인정보에 대해 열람, 정정, 삭제, 처리 제한, 이동 및 처리 반대의 권리를 가집니다. 프로필 페이지에서 언제든지 계정을 삭제할 수 있습니다.",
-          "p2": "이러한 권리를 행사하려면 [CONTACT_EMAIL](개인정보 보호 담당: [DPO_CONTACT])로 연락하시기 바랍니다. 감독 기관에 민원을 제기할 권리도 있습니다."
+          "p2": "이러한 권리를 행사하려면 charles.lindecker@outlook.fr(개인정보 보호 담당: charles.lindecker@outlook.fr)로 연락하시기 바랍니다. 감독 기관에 민원을 제기할 권리도 있습니다."
         },
         "recipients": {
           "title": "정보 수령자",
           "p1": "개인정보는 사이트 관리자 및 모더레이터만, 그 역할에 필요한 범위 내에서 엄격히 접근할 수 있습니다. 정보는 판매되거나 광고 목적으로 공유되지 않습니다.",
-          "p2": "수탁 처리자: [HEBERGEUR_NOM](호스팅), Stripe(후원 결제 처리). 이들 제공자는 당사의 지시에 따라서만 정보를 처리합니다."
+          "p2": "수탁 처리자: Hostinger International Ltd(호스팅), Stripe(후원 결제 처리). 이들 제공자는 당사의 지시에 따라서만 정보를 처리합니다."
         },
         "cookies": {
           "title": "쿠키 및 로컬 스토리지",
@@ -2195,13 +2195,13 @@
         },
         "contact": {
           "title": "문의",
-          "p1": "본 방침 또는 개인정보에 관한 문의: [CONTACT_EMAIL]"
+          "p1": "본 방침 또는 개인정보에 관한 문의: charles.lindecker@outlook.fr"
         }
       }
     },
     "terms": {
       "title": "이용약관",
-      "updated": "최종 업데이트: [DERNIERE_MAJ_DATE]",
+      "updated": "최종 업데이트: 2026년 6월 10일",
       "intro": "본 약관은 본 사이트(튜토리얼, 포럼, 비공개 메시지, 사용자 계정)의 이용을 규율합니다. 계정을 생성하거나 사이트를 이용함으로써 귀하는 본 약관에 유보 없이 동의하는 것으로 간주됩니다.",
       "sections": {
         "object": {
@@ -2240,7 +2240,7 @@
         },
         "law": {
           "title": "준거법",
-          "p1": "본 약관은 [DROIT_PAYS]의 법률을 따릅니다. 원만히 해결되지 않는 모든 분쟁은 [TRIBUNAL_COMPETENT]의 관할에 속합니다."
+          "p1": "본 약관은 프랑스 법률을 따르며, 적용되는 유럽연합 규정(특히 GDPR)이 이를 보완합니다. 원만히 해결되지 않는 모든 분쟁은 낭시(프랑스) 법원의 관할에 속합니다."
         }
       }
     }

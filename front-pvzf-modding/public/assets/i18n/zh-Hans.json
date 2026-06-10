@@ -2093,25 +2093,25 @@
   "legal": {
     "notice": {
       "title": "法律声明",
-      "updated": "最后更新：[DERNIERE_MAJ_DATE]",
+      "updated": "最后更新：2026年6月10日",
       "intro": "根据适用于网络发布的相关法规，特此向本站用户告知参与本站创建与运营的相关方信息。",
       "sections": {
         "editor": {
           "title": "网站发布者",
-          "p1": "本站由 [EDITEUR_NOM]（[EDITEUR_STATUT]，地址：[EDITEUR_ADRESSE]）发布。",
-          "p2": "发布联系方式：[CONTACT_EMAIL]。"
+          "p1": "本站由 Charles LINDECKER（法国 micro-entreprise 个体经营者，地址：9 rue Lothaire, 54000 Nancy, France）发布。",
+          "p2": "发布联系方式：charles.lindecker@outlook.fr。"
         },
         "director": {
           "title": "发布负责人",
-          "p1": "发布负责人为 [DIRECTEUR_PUBLICATION]。"
+          "p1": "发布负责人为 Charles LINDECKER。"
         },
         "hosting": {
           "title": "托管服务商",
-          "p1": "本站由 [HEBERGEUR_NOM]（[HEBERGEUR_ADRESSE] — [HEBERGEUR_SITE]）托管。"
+          "p1": "本站由 Hostinger International Ltd（61 Lordou Vironos str., 6023 Larnaca, Cyprus — https://www.hostinger.com）托管。"
         },
         "contact": {
           "title": "联系方式",
-          "p1": "如对本站有任何疑问或需要举报内容，请发送邮件至 [CONTACT_EMAIL]。"
+          "p1": "如对本站有任何疑问或需要举报内容，请发送邮件至 charles.lindecker@outlook.fr。"
         },
         "ip": {
           "title": "知识产权",
@@ -2127,12 +2127,12 @@
     },
     "privacy": {
       "title": "隐私政策",
-      "updated": "最后更新：[DERNIERE_MAJ_DATE]",
+      "updated": "最后更新：2026年6月10日",
       "intro": "本政策依照《通用数据保护条例》（GDPR），说明本站收集哪些个人数据、收集目的，以及如何使用和保护这些数据。",
       "sections": {
         "controller": {
           "title": "数据控制者",
-          "p1": "数据控制者为 [EDITEUR_NOM]，可通过 [CONTACT_EMAIL] 联系。"
+          "p1": "数据控制者为 Charles LINDECKER，可通过 charles.lindecker@outlook.fr 联系。"
         },
         "data": {
           "title": "收集的数据",
@@ -2173,19 +2173,19 @@
           "items": {
             "account": "账户数据：在账户存续期间保存，账户删除时一并删除；",
             "content": "已发布内容：在其保持在线期间或直至被移除；",
-            "logs": "安全与审计日志（IP 地址、user agent）：[DUREE_CONSERVATION_LOGS]；",
+            "logs": "安全与审计日志（IP 地址、user agent）：12个月；",
             "donations": "捐赠记录：按适用于会计凭证的法定保存期限保存。"
           }
         },
         "rights": {
           "title": "您的权利",
           "p1": "您对自己的个人数据享有访问、更正、删除、限制处理、可携带及反对处理的权利。您可以随时在个人资料页面删除自己的账户。",
-          "p2": "如需行使上述权利，请联系 [CONTACT_EMAIL]（数据保护联系人：[DPO_CONTACT]）。您也有权向您所在地的监管机构投诉。"
+          "p2": "如需行使上述权利，请联系 charles.lindecker@outlook.fr（数据保护联系人：charles.lindecker@outlook.fr）。您也有权向您所在地的监管机构投诉。"
         },
         "recipients": {
           "title": "数据接收方",
           "p1": "个人数据仅限本站管理员和版主在其职责严格必需的范围内访问。数据绝不会被出售，也不会出于广告目的被共享。",
-          "p2": "受托处理方：[HEBERGEUR_NOM]（托管）和 Stripe（捐赠支付处理）。这些服务商仅按照我们的指示处理数据。"
+          "p2": "受托处理方：Hostinger International Ltd（托管）和 Stripe（捐赠支付处理）。这些服务商仅按照我们的指示处理数据。"
         },
         "cookies": {
           "title": "Cookie 与本地存储",
@@ -2195,13 +2195,13 @@
         },
         "contact": {
           "title": "联系方式",
-          "p1": "如对本政策或您的数据有任何疑问，请联系：[CONTACT_EMAIL]。"
+          "p1": "如对本政策或您的数据有任何疑问，请联系：charles.lindecker@outlook.fr。"
         }
       }
     },
     "terms": {
       "title": "使用条款",
-      "updated": "最后更新：[DERNIERE_MAJ_DATE]",
+      "updated": "最后更新：2026年6月10日",
       "intro": "本条款规范本站（教程、论坛、私信、用户账户）的使用。创建账户或使用本站，即表示您无保留地接受本条款。",
       "sections": {
         "object": {
@@ -2240,7 +2240,7 @@
         },
         "law": {
           "title": "适用法律",
-          "p1": "本条款受 [DROIT_PAYS] 法律管辖。任何无法友好解决的争议，均由 [TRIBUNAL_COMPETENT] 管辖。"
+          "p1": "本条款受法国法律管辖，并辅以适用的欧盟法规（特别是 GDPR）。任何无法友好解决的争议，均由南锡（法国）的主管法院管辖。"
         }
       }
     }

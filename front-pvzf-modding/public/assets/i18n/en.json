@@ -2093,25 +2093,25 @@
   "legal": {
     "notice": {
       "title": "Legal notice",
-      "updated": "Last updated: [DERNIERE_MAJ_DATE]",
+      "updated": "Last updated: June 10, 2026",
       "intro": "In accordance with the applicable regulations on online publishing, users of this site are hereby informed of the identity of the parties involved in its creation and operation.",
       "sections": {
         "editor": {
           "title": "Site publisher",
-          "p1": "This site is published by [EDITEUR_NOM], [EDITEUR_STATUT], located at [EDITEUR_ADRESSE].",
-          "p2": "Publication contact: [CONTACT_EMAIL]."
+          "p1": "This site is published by Charles LINDECKER, sole proprietor (French micro-entreprise), located at 9 rue Lothaire, 54000 Nancy, France.",
+          "p2": "Publication contact: charles.lindecker@outlook.fr."
         },
         "director": {
           "title": "Publication director",
-          "p1": "The publication director is [DIRECTEUR_PUBLICATION]."
+          "p1": "The publication director is Charles LINDECKER."
         },
         "hosting": {
           "title": "Hosting provider",
-          "p1": "The site is hosted by [HEBERGEUR_NOM], [HEBERGEUR_ADRESSE] — [HEBERGEUR_SITE]."
+          "p1": "The site is hosted by Hostinger International Ltd, 61 Lordou Vironos str., 6023 Larnaca, Cyprus — https://www.hostinger.com."
         },
         "contact": {
           "title": "Contact",
-          "p1": "For any question about the site or to report content, you can write to [CONTACT_EMAIL]."
+          "p1": "For any question about the site or to report content, you can write to charles.lindecker@outlook.fr."
         },
         "ip": {
           "title": "Intellectual property",
@@ -2127,12 +2127,12 @@
     },
     "privacy": {
       "title": "Privacy policy",
-      "updated": "Last updated: [DERNIERE_MAJ_DATE]",
+      "updated": "Last updated: June 10, 2026",
       "intro": "This policy explains which personal data this site collects, why, and how they are used and protected, in accordance with the General Data Protection Regulation (GDPR).",
       "sections": {
         "controller": {
           "title": "Data controller",
-          "p1": "The data controller is [EDITEUR_NOM], reachable at [CONTACT_EMAIL]."
+          "p1": "The data controller is Charles LINDECKER, reachable at charles.lindecker@outlook.fr."
         },
         "data": {
           "title": "Data we collect",
@@ -2173,19 +2173,19 @@
           "items": {
             "account": "account data: for the lifetime of the account, then removed when the account is deleted;",
             "content": "published content: as long as it remains online or until it is removed;",
-            "logs": "security and audit logs (IP address, user agent): [DUREE_CONSERVATION_LOGS];",
+            "logs": "security and audit logs (IP address, user agent): 12 months;",
             "donations": "donation records: for the legal retention period applicable to accounting documents."
           }
         },
         "rights": {
           "title": "Your rights",
           "p1": "You have the rights of access, rectification, erasure, restriction, portability and objection regarding your personal data. You can delete your account at any time from your profile page.",
-          "p2": "To exercise these rights, contact [CONTACT_EMAIL] (data protection contact: [DPO_CONTACT]). You may also lodge a complaint with your supervisory authority."
+          "p2": "To exercise these rights, contact charles.lindecker@outlook.fr (data protection contact: charles.lindecker@outlook.fr). You may also lodge a complaint with your supervisory authority."
         },
         "recipients": {
           "title": "Recipients",
           "p1": "Personal data are accessible only to the site's administrators and moderators, strictly to the extent required by their role. They are never sold or shared for advertising purposes.",
-          "p2": "Processors: [HEBERGEUR_NOM] (hosting) and Stripe (payment processing for donations). These providers process data solely on our instructions."
+          "p2": "Processors: Hostinger International Ltd (hosting) and Stripe (payment processing for donations). These providers process data solely on our instructions."
         },
         "cookies": {
           "title": "Cookies and local storage",
@@ -2195,13 +2195,13 @@
         },
         "contact": {
           "title": "Contact",
-          "p1": "For any question about this policy or your data: [CONTACT_EMAIL]."
+          "p1": "For any question about this policy or your data: charles.lindecker@outlook.fr."
         }
       }
     },
     "terms": {
       "title": "Terms of use",
-      "updated": "Last updated: [DERNIERE_MAJ_DATE]",
+      "updated": "Last updated: June 10, 2026",
       "intro": "These terms govern the use of this site (tutorials, forum, private messaging, user accounts). By creating an account or using the site, you accept them without reservation.",
       "sections": {
         "object": {
@@ -2240,7 +2240,7 @@
         },
         "law": {
           "title": "Governing law",
-          "p1": "These terms are governed by the law of [DROIT_PAYS]. Any dispute that cannot be settled amicably falls within the jurisdiction of [TRIBUNAL_COMPETENT]."
+          "p1": "These terms are governed by French law, supplemented by the applicable European Union regulations (in particular the GDPR). Any dispute that cannot be settled amicably falls within the jurisdiction of the competent courts of Nancy (France)."
         }
       }
     }

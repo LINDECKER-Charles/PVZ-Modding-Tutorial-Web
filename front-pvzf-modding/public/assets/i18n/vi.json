@@ -2093,25 +2093,25 @@
   "legal": {
     "notice": {
       "title": "Thông tin pháp lý",
-      "updated": "Cập nhật lần cuối: [DERNIERE_MAJ_DATE]",
+      "updated": "Cập nhật lần cuối: ngày 10 tháng 6 năm 2026",
       "intro": "Theo quy định hiện hành về xuất bản trực tuyến, người dùng của trang web này được thông báo về danh tính của các bên tham gia vào việc tạo lập và vận hành trang.",
       "sections": {
         "editor": {
           "title": "Đơn vị xuất bản trang web",
-          "p1": "Trang web này được xuất bản bởi [EDITEUR_NOM], [EDITEUR_STATUT], có địa chỉ tại [EDITEUR_ADRESSE].",
-          "p2": "Liên hệ xuất bản: [CONTACT_EMAIL]."
+          "p1": "Trang web này được xuất bản bởi Charles LINDECKER, cá nhân kinh doanh (micro-entreprise theo luật Pháp), có địa chỉ tại 9 rue Lothaire, 54000 Nancy, France.",
+          "p2": "Liên hệ xuất bản: charles.lindecker@outlook.fr."
         },
         "director": {
           "title": "Giám đốc xuất bản",
-          "p1": "Giám đốc xuất bản là [DIRECTEUR_PUBLICATION]."
+          "p1": "Giám đốc xuất bản là Charles LINDECKER."
         },
         "hosting": {
           "title": "Nhà cung cấp lưu trữ",
-          "p1": "Trang web được lưu trữ bởi [HEBERGEUR_NOM], [HEBERGEUR_ADRESSE] — [HEBERGEUR_SITE]."
+          "p1": "Trang web được lưu trữ bởi Hostinger International Ltd, 61 Lordou Vironos str., 6023 Larnaca, Cyprus — https://www.hostinger.com."
         },
         "contact": {
           "title": "Liên hệ",
-          "p1": "Mọi câu hỏi về trang web hoặc để báo cáo nội dung, vui lòng gửi thư đến [CONTACT_EMAIL]."
+          "p1": "Mọi câu hỏi về trang web hoặc để báo cáo nội dung, vui lòng gửi thư đến charles.lindecker@outlook.fr."
         },
         "ip": {
           "title": "Sở hữu trí tuệ",
@@ -2127,12 +2127,12 @@
     },
     "privacy": {
       "title": "Chính sách quyền riêng tư",
-      "updated": "Cập nhật lần cuối: [DERNIERE_MAJ_DATE]",
+      "updated": "Cập nhật lần cuối: ngày 10 tháng 6 năm 2026",
       "intro": "Chính sách này giải thích trang web thu thập những dữ liệu cá nhân nào, vì mục đích gì, và cách chúng được sử dụng và bảo vệ, phù hợp với Quy định chung về bảo vệ dữ liệu (GDPR).",
       "sections": {
         "controller": {
           "title": "Bên kiểm soát dữ liệu",
-          "p1": "Bên kiểm soát dữ liệu là [EDITEUR_NOM], có thể liên hệ qua [CONTACT_EMAIL]."
+          "p1": "Bên kiểm soát dữ liệu là Charles LINDECKER, có thể liên hệ qua charles.lindecker@outlook.fr."
         },
         "data": {
           "title": "Dữ liệu được thu thập",
@@ -2173,19 +2173,19 @@
           "items": {
             "account": "dữ liệu tài khoản: trong suốt vòng đời của tài khoản, sau đó bị xóa khi tài khoản bị xóa;",
             "content": "nội dung đã đăng: chừng nào còn trực tuyến hoặc cho đến khi bị gỡ bỏ;",
-            "logs": "nhật ký bảo mật và kiểm toán (địa chỉ IP, user agent): [DUREE_CONSERVATION_LOGS];",
+            "logs": "nhật ký bảo mật và kiểm toán (địa chỉ IP, user agent): 12 tháng;",
             "donations": "bản ghi quyên góp: trong thời hạn lưu giữ theo luật định áp dụng cho chứng từ kế toán."
           }
         },
         "rights": {
           "title": "Quyền của bạn",
           "p1": "Bạn có quyền truy cập, chỉnh sửa, xóa, hạn chế xử lý, di chuyển dữ liệu và phản đối đối với dữ liệu cá nhân của mình. Bạn có thể xóa tài khoản bất cứ lúc nào từ trang hồ sơ của mình.",
-          "p2": "Để thực hiện các quyền này, hãy liên hệ [CONTACT_EMAIL] (đầu mối bảo vệ dữ liệu: [DPO_CONTACT]). Bạn cũng có thể khiếu nại lên cơ quan giám sát có thẩm quyền."
+          "p2": "Để thực hiện các quyền này, hãy liên hệ charles.lindecker@outlook.fr (đầu mối bảo vệ dữ liệu: charles.lindecker@outlook.fr). Bạn cũng có thể khiếu nại lên cơ quan giám sát có thẩm quyền."
         },
         "recipients": {
           "title": "Bên nhận dữ liệu",
           "p1": "Dữ liệu cá nhân chỉ có thể được truy cập bởi quản trị viên và điều hành viên của trang, trong phạm vi nghiêm ngặt mà vai trò của họ yêu cầu. Dữ liệu không bao giờ được bán hay chia sẻ cho mục đích quảng cáo.",
-          "p2": "Bên xử lý thay mặt: [HEBERGEUR_NOM] (lưu trữ) và Stripe (xử lý thanh toán quyên góp). Các nhà cung cấp này chỉ xử lý dữ liệu theo chỉ thị của chúng tôi."
+          "p2": "Bên xử lý thay mặt: Hostinger International Ltd (lưu trữ) và Stripe (xử lý thanh toán quyên góp). Các nhà cung cấp này chỉ xử lý dữ liệu theo chỉ thị của chúng tôi."
         },
         "cookies": {
           "title": "Cookie và bộ nhớ cục bộ",
@@ -2195,13 +2195,13 @@
         },
         "contact": {
           "title": "Liên hệ",
-          "p1": "Mọi câu hỏi về chính sách này hoặc về dữ liệu của bạn: [CONTACT_EMAIL]."
+          "p1": "Mọi câu hỏi về chính sách này hoặc về dữ liệu của bạn: charles.lindecker@outlook.fr."
         }
       }
     },
     "terms": {
       "title": "Điều khoản sử dụng",
-      "updated": "Cập nhật lần cuối: [DERNIERE_MAJ_DATE]",
+      "updated": "Cập nhật lần cuối: ngày 10 tháng 6 năm 2026",
       "intro": "Các điều khoản này điều chỉnh việc sử dụng trang web (hướng dẫn, diễn đàn, nhắn tin riêng, tài khoản người dùng). Bằng việc tạo tài khoản hoặc sử dụng trang, bạn chấp nhận chúng không bảo lưu.",
       "sections": {
         "object": {
@@ -2240,7 +2240,7 @@
         },
         "law": {
           "title": "Luật áp dụng",
-          "p1": "Các điều khoản này được điều chỉnh bởi pháp luật của [DROIT_PAYS]. Mọi tranh chấp không thể giải quyết hòa giải thuộc thẩm quyền của [TRIBUNAL_COMPETENT]."
+          "p1": "Các điều khoản này được điều chỉnh bởi pháp luật Pháp, được bổ sung bởi các quy định hiện hành của Liên minh Châu Âu (đặc biệt là GDPR). Mọi tranh chấp không thể giải quyết hòa giải thuộc thẩm quyền của các tòa án tại Nancy (Pháp)."
         }
       }
     }

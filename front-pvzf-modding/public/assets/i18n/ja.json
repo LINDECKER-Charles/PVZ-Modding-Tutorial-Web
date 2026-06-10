@@ -2093,25 +2093,25 @@
   "legal": {
     "notice": {
       "title": "運営者情報（法的表示）",
-      "updated": "最終更新日：[DERNIERE_MAJ_DATE]",
+      "updated": "最終更新日：2026年6月10日",
       "intro": "オンライン公開に関する適用法令に基づき、本サイトの利用者に対して、本サイトの制作および運営に関わる者の情報を以下のとおり開示します。",
       "sections": {
         "editor": {
           "title": "サイト運営者",
-          "p1": "本サイトは [EDITEUR_NOM]（[EDITEUR_STATUT]、所在地：[EDITEUR_ADRESSE]）が運営しています。",
-          "p2": "掲載に関する連絡先：[CONTACT_EMAIL]"
+          "p1": "本サイトは Charles LINDECKER（フランスの個人事業主「micro-entreprise」、所在地：9 rue Lothaire, 54000 Nancy, France）が運営しています。",
+          "p2": "掲載に関する連絡先：charles.lindecker@outlook.fr"
         },
         "director": {
           "title": "発行責任者",
-          "p1": "発行責任者は [DIRECTEUR_PUBLICATION] です。"
+          "p1": "発行責任者は Charles LINDECKER です。"
         },
         "hosting": {
           "title": "ホスティング事業者",
-          "p1": "本サイトは [HEBERGEUR_NOM]（[HEBERGEUR_ADRESSE] — [HEBERGEUR_SITE]）にホスティングされています。"
+          "p1": "本サイトは Hostinger International Ltd（61 Lordou Vironos str., 6023 Larnaca, Cyprus — https://www.hostinger.com）にホスティングされています。"
         },
         "contact": {
           "title": "お問い合わせ",
-          "p1": "本サイトに関するご質問やコンテンツの通報は、[CONTACT_EMAIL] までご連絡ください。"
+          "p1": "本サイトに関するご質問やコンテンツの通報は、charles.lindecker@outlook.fr までご連絡ください。"
         },
         "ip": {
           "title": "知的財産権",
@@ -2127,12 +2127,12 @@
     },
     "privacy": {
       "title": "プライバシーポリシー",
-      "updated": "最終更新日：[DERNIERE_MAJ_DATE]",
+      "updated": "最終更新日：2026年6月10日",
       "intro": "本ポリシーは、EU一般データ保護規則（GDPR）に従い、本サイトがどの個人データを、どのような目的で収集し、どのように利用・保護するかを説明するものです。",
       "sections": {
         "controller": {
           "title": "データ管理者",
-          "p1": "データ管理者は [EDITEUR_NOM] であり、[CONTACT_EMAIL] にて連絡可能です。"
+          "p1": "データ管理者は Charles LINDECKER であり、charles.lindecker@outlook.fr にて連絡可能です。"
         },
         "data": {
           "title": "収集するデータ",
@@ -2173,19 +2173,19 @@
           "items": {
             "account": "アカウントデータ：アカウントの存続期間中。アカウント削除時に削除されます",
             "content": "公開コンテンツ：オンラインに掲載されている間、または削除されるまで",
-            "logs": "セキュリティおよび監査ログ（IPアドレス、ユーザーエージェント）：[DUREE_CONSERVATION_LOGS]",
+            "logs": "セキュリティおよび監査ログ（IPアドレス、ユーザーエージェント）：12か月",
             "donations": "寄付の記録：会計書類に適用される法定保存期間"
           }
         },
         "rights": {
           "title": "あなたの権利",
           "p1": "あなたは、自身の個人データに関して、アクセス、訂正、消去、処理の制限、データポータビリティおよび異議申立ての権利を有します。アカウントはプロフィールページからいつでも削除できます。",
-          "p2": "これらの権利を行使するには、[CONTACT_EMAIL]（データ保護窓口：[DPO_CONTACT]）までご連絡ください。監督機関に苦情を申し立てる権利もあります。"
+          "p2": "これらの権利を行使するには、charles.lindecker@outlook.fr（データ保護窓口：charles.lindecker@outlook.fr）までご連絡ください。監督機関に苦情を申し立てる権利もあります。"
         },
         "recipients": {
           "title": "データの提供先",
           "p1": "個人データにアクセスできるのは、本サイトの管理者およびモデレーターのみであり、その役割に必要な範囲に厳密に限定されます。データが販売されたり、広告目的で共有されることはありません。",
-          "p2": "処理受託者：[HEBERGEUR_NOM]（ホスティング）および Stripe（寄付の決済処理）。これらの事業者は当方の指示に基づいてのみデータを処理します。"
+          "p2": "処理受託者：Hostinger International Ltd（ホスティング）および Stripe（寄付の決済処理）。これらの事業者は当方の指示に基づいてのみデータを処理します。"
         },
         "cookies": {
           "title": "Cookie とローカルストレージ",
@@ -2195,13 +2195,13 @@
         },
         "contact": {
           "title": "お問い合わせ",
-          "p1": "本ポリシーまたはあなたのデータに関するご質問は [CONTACT_EMAIL] までお寄せください。"
+          "p1": "本ポリシーまたはあなたのデータに関するご質問は charles.lindecker@outlook.fr までお寄せください。"
         }
       }
     },
     "terms": {
       "title": "利用規約",
-      "updated": "最終更新日：[DERNIERE_MAJ_DATE]",
+      "updated": "最終更新日：2026年6月10日",
       "intro": "本規約は、本サイト（チュートリアル、フォーラム、プライベートメッセージ、ユーザーアカウント）の利用を規律するものです。アカウントの作成または本サイトの利用により、あなたは本規約に無条件で同意したものとみなされます。",
       "sections": {
         "object": {
@@ -2240,7 +2240,7 @@
         },
         "law": {
           "title": "準拠法",
-          "p1": "本規約は [DROIT_PAYS] の法律に準拠します。友好的に解決できない紛争は、[TRIBUNAL_COMPETENT] の管轄に服します。"
+          "p1": "本規約はフランス法に準拠し、適用される欧州連合の規則（特にGDPR）によって補完されます。友好的に解決できない紛争は、ナンシー（フランス）の裁判所の管轄に服します。"
         }
       }
     }
