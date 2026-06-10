@@ -68,16 +68,12 @@
 
   <div class="tc-foot">
     <div class="author-meta tc-author">
-      <app-avatar
-        [slug]="topic.author.slug"
-        [username]="authorName(topic.author)"
-        [size]="30"
-      ></app-avatar>
       <div class="author-lines">
         <span class="nm">
           <app-author-link
             [slug]="topic.author.slug"
             [username]="authorName(topic.author)"
+            [size]="30"
             [showName]="true"
             [stopPropagation]="true"
           ></app-author-link>
