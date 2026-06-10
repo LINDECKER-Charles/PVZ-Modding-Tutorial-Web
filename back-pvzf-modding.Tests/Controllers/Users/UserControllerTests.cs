@@ -24,7 +24,7 @@ namespace BoilerplateJWT.Tests.Controllers.Users
             public UpdateSlugResult SlugResult = UpdateSlugResult.Ok("new-slug");
             public UpdateVisibilityResult VisibilityResult = UpdateVisibilityResult.Updated(true);
             public UpdateLanguageResult LanguageResult = UpdateLanguageResult.Updated("fr");
-            public PublicProfileResponse? PublicProfile = new("slug", "user", null, DateTime.UtcNow, null, 0, Roles.User);
+            public PublicProfileResult PublicProfile = PublicProfileResult.Found(new("slug", "user", null, DateTime.UtcNow, null, 0, Roles.User));
             public User? PublicUser;
             public bool UpdatePdpResult = true;
             public SendVerificationResult SendVerification = SendVerificationResult.Queued();
@@ -36,7 +36,7 @@ namespace BoilerplateJWT.Tests.Controllers.Users
             public Task<UpdateSlugResult> UpdateSlugAsync(string? slug, UpdateSlugRequest request, CancellationToken ct = default) => Task.FromResult(SlugResult);
             public Task<UpdateVisibilityResult> UpdateVisibilityAsync(string? slug, bool isPublic, CancellationToken ct = default) => Task.FromResult(VisibilityResult);
             public Task<UpdateLanguageResult> UpdateLanguageAsync(string? slug, string? language, CancellationToken ct = default) => Task.FromResult(LanguageResult);
-            public Task<PublicProfileResponse?> GetPublicProfileAsync(string slug, CancellationToken ct = default) => Task.FromResult(PublicProfile);
+            public Task<PublicProfileResult> GetPublicProfileAsync(string slug, CancellationToken ct = default) => Task.FromResult(PublicProfile);
             public Task<User?> GetPublicUserAsync(string slug, CancellationToken ct = default) => Task.FromResult(PublicUser);
             public Task<bool> UpdatePdpPathAsync(string? slug, string filePath, CancellationToken ct = default) => Task.FromResult(UpdatePdpResult);
             public Task<SendVerificationResult> SendVerificationEmailAsync(string? slug, CancellationToken ct = default) => Task.FromResult(SendVerification);
@@ -144,10 +144,21 @@ namespace BoilerplateJWT.Tests.Controllers.Users
         }
 
         [Fact]
-        public async Task GetPublicProfile_Found_And_NotFound()
+        public async Task GetPublicProfile_Found_Private_NotFound()
         {
             Assert.IsType<OkObjectResult>(await Make(new FakeUserAccountService()).GetPublicProfile("slug"));
-            Assert.IsType<NotFoundObjectResult>(await Make(new FakeUserAccountService { PublicProfile = null }).GetPublicProfile("slug"));
+
+            // Profil privé -> 403 ProblemDetails (distinct du 404 introuvable).
+            IActionResult priv = await Make(new FakeUserAccountService { PublicProfile = PublicProfileResult.Private() }).GetPublicProfile("slug");
+            ObjectResult privResult = Assert.IsType<ObjectResult>(priv);
+            Assert.Equal(StatusCodes.Status403Forbidden, privResult.StatusCode);
+            Assert.IsType<ProblemDetails>(privResult.Value);
+
+            // Slug inexistant -> 404 ProblemDetails.
+            IActionResult missing = await Make(new FakeUserAccountService { PublicProfile = PublicProfileResult.NotFound() }).GetPublicProfile("slug");
+            ObjectResult missingResult = Assert.IsType<ObjectResult>(missing);
+            Assert.Equal(StatusCodes.Status404NotFound, missingResult.StatusCode);
+            Assert.IsType<ProblemDetails>(missingResult.Value);
         }
 
         [Fact]

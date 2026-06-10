@@ -244,16 +244,28 @@ namespace BoilerplateJWT.Tests.Users
         // ---- Public profile ----
 
         [Fact]
-        public async Task GetPublicProfile_PrivateUser_ReturnsNull()
+        public async Task GetPublicProfile_PrivateUser_ReturnsPrivate_NoPayload()
         {
             Seed("private", isPublic: false);
-            Assert.Null(await _service.GetPublicProfileAsync("private"));
+            PublicProfileResult result = await _service.GetPublicProfileAsync("private");
+            Assert.Equal(PublicProfileStatus.Private, result.Status);
+            // Aucune donnée sensible ne fuit sur un profil privé.
+            Assert.Null(result.Profile);
         }
 
         [Fact]
-        public async Task GetPublicProfile_EmptySlug_ReturnsNull()
+        public async Task GetPublicProfile_UnknownSlug_ReturnsNotFound()
         {
-            Assert.Null(await _service.GetPublicProfileAsync("   "));
+            PublicProfileResult result = await _service.GetPublicProfileAsync("ghost");
+            Assert.Equal(PublicProfileStatus.NotFound, result.Status);
+            Assert.Null(result.Profile);
+        }
+
+        [Fact]
+        public async Task GetPublicProfile_EmptySlug_ReturnsNotFound()
+        {
+            PublicProfileResult result = await _service.GetPublicProfileAsync("   ");
+            Assert.Equal(PublicProfileStatus.NotFound, result.Status);
         }
 
         [Fact]
@@ -278,10 +290,11 @@ namespace BoilerplateJWT.Tests.Users
                 new Domain.Entities.Forum.Reaction { CommentId = comment.Id, UserId = 997, Type = Domain.Entities.Forum.ReactionType.Rocket });
             _db.SaveChanges();
 
-            PublicProfileResponse? profile = await _service.GetPublicProfileAsync("pub");
+            PublicProfileResult result = await _service.GetPublicProfileAsync("pub");
 
-            Assert.NotNull(profile);
-            Assert.Equal(Roles.User, profile!.Role); // ADMIN masqué en USER
+            Assert.Equal(PublicProfileStatus.Found, result.Status);
+            PublicProfileResponse profile = Assert.IsType<PublicProfileResponse>(result.Profile);
+            Assert.Equal(Roles.User, profile.Role); // ADMIN masqué en USER
             Assert.Equal(3, profile.Reputation);
         }
 
