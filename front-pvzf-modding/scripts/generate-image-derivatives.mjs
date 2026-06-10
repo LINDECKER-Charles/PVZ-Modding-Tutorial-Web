@@ -52,12 +52,13 @@ const AVIF_QUALITY = 60;
 
 /**
  * Largeurs cibles. 480 est toujours produit (borne a la largeur source, jamais d'upscale)
- * pour garantir une URL stable aux usages "sprite affiche petit". 960 couvre le plus grand
- * affichage du site (mascotte hero 380 px CSS, soit 760 px en dpr 2) ; pas de tier 1440,
- * aucun usage ne l'exige.
+ * pour garantir une URL stable aux usages "sprite affiche dynamiquement". 96/192 couvrent
+ * les sprites UI affiches petits (logo nav 32 px, icones 18-92 px) jusqu'en dpr 2-3 ;
+ * 640 couvre la mascotte hero (380 px CSS) en dpr 1.5 ; 960 le meme usage en dpr 2.
+ * Pas de tier 1440, aucun usage ne l'exige.
  */
 const ALWAYS_WIDTH = 480;
-const CONDITIONAL_WIDTHS = [960];
+const CONDITIONAL_WIDTHS = [96, 192, 640, 960];
 
 const force = process.argv.includes('--force');
 
