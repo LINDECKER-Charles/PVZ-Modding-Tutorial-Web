@@ -4,14 +4,11 @@ import { of, throwError } from 'rxjs';
 
 import { CommentThreadComponent } from './comment-thread';
 import { CommentService } from '../../../../services/request/forum/comment.service';
-import { TopicService } from '../../../../services/request/forum/topic.service';
-import { ModerationService } from '../../../../services/request/moderation/moderation.service';
 import { UserRequestService } from '../../../../services/request/user/user-request.service';
 import { AuthService } from '../../../../services/request/auth.service';
 import { ToastService } from '../../../../services/toaster/toast.service';
-import { MarkdownService } from '../../../../services/forum/markdown.service';
 import { commonTestProviders } from '../../../../../testing/test-setup';
-import { CommentDto, ServiceResult, TopicDetail, UserPreview } from '../../../../models/forum/forum.model';
+import { CommentDto, ServiceResult, TopicDetail } from '../../../../models/forum/forum.model';
 import { PagedResult } from '../../../../models/interface/paged';
 import { UserModel } from '../../../../models/user/user.model';
 
@@ -57,8 +54,6 @@ function makeTopic(over: Partial<TopicDetail> = {}): TopicDetail {
 
 describe('CommentThreadComponent (logic)', () => {
   let commentService: jasmine.SpyObj<CommentService>;
-  let topicService: jasmine.SpyObj<TopicService>;
-  let moderation: jasmine.SpyObj<ModerationService>;
   let userRequest: jasmine.SpyObj<UserRequestService>;
   let toaster: jasmine.SpyObj<ToastService>;
   let authState: {
@@ -74,16 +69,6 @@ describe('CommentThreadComponent (logic)', () => {
     commentService.update.and.returnValue(of({} as ServiceResult));
     commentService.delete.and.returnValue(of({} as ServiceResult));
 
-    topicService = jasmine.createSpyObj<TopicService>('TopicService', ['acceptAnswer']);
-    topicService.acceptAnswer.and.returnValue(of({} as ServiceResult));
-
-    moderation = jasmine.createSpyObj<ModerationService>('ModerationService', [
-      'hideComment', 'unhideComment', 'reportComment',
-    ]);
-    moderation.hideComment.and.returnValue(of({} as ServiceResult));
-    moderation.unhideComment.and.returnValue(of({} as ServiceResult));
-    moderation.reportComment.and.returnValue(of({} as ServiceResult));
-
     userRequest = jasmine.createSpyObj<UserRequestService>('UserRequestService', ['getUser']);
     userRequest.getUser.and.returnValue(of({ slug: 'bob' } as unknown as UserModel));
 
@@ -96,11 +81,8 @@ describe('CommentThreadComponent (logic)', () => {
       providers: [
         ...commonTestProviders(),
         { provide: CommentService, useValue: commentService },
-        { provide: TopicService, useValue: topicService },
-        { provide: ModerationService, useValue: moderation },
         { provide: UserRequestService, useValue: userRequest },
         { provide: ToastService, useValue: toaster },
-        { provide: MarkdownService, useValue: { renderTrusted: (s: string) => `<p>${s ?? ''}</p>` } },
         {
           provide: AuthService,
           useValue: {
@@ -181,132 +163,15 @@ describe('CommentThreadComponent (logic)', () => {
     expect(commentService.listForTopic).toHaveBeenCalledWith(7, 20, 0, 'Newest');
   });
 
-  // ===== helpers affichage =====
+  // ===== orchestration des comment-item =====
 
-  it('displayName retombe sur slug puis sur libellé inconnu', () => {
-    const c = build();
-    expect(c['displayName']({ username: '  ', slug: 'bob' } as unknown as UserPreview)).toBe('bob');
-    expect(c['displayName']({ username: 'Bob', slug: 'bob' } as unknown as UserPreview)).toBe('Bob');
-    expect(c['displayName'](null)).toBe('forum.topicDetail.unknownUser');
-  });
-
-  it('isHidden / canShowBody gèrent suppression et masquage modération', () => {
-    const c = build();
-    expect(c['isHidden'](makeComment({ isDeleted: true }))).toBeTrue();
-    expect(c['isHidden'](makeComment({ bodyMarkdown: '' }))).toBeTrue();
-    expect(c['canShowBody'](makeComment({ isDeleted: true }))).toBeFalse();
-
-    const hidden = makeComment({ isHidden: true, bodyMarkdown: 'secret' });
-    expect(c['canShowBody'](hidden)).toBeFalse(); // non staff
-    authState.moderator.set(true);
-    expect(c['canShowBody'](hidden)).toBeTrue(); // staff voit le corps
-    expect(c['isModHidden'](hidden)).toBeTrue();
-  });
-
-  // ===== gating =====
-
-  it('isOwner / canEdit / canDelete suivent l ownership et le rôle', async () => {
-    const c = build();
-    await c.ngOnInit(); // slug = bob
-    const own = makeComment({ author: { slug: 'bob' } as unknown as CommentDto['author'] });
-    const other = makeComment({ author: { slug: 'alice' } as unknown as CommentDto['author'] });
-    expect(c['isOwner'](own)).toBeTrue();
-    expect(c['canEdit'](own)).toBeTrue();
-    expect(c['canEdit'](other)).toBeFalse();
-    expect(c['canDelete'](other)).toBeFalse();
-    authState.moderator.set(true);
-    expect(c['canDelete'](other)).toBeTrue();
-  });
-
-  it('canAcceptAnswer : question + auteur du topic, racine seulement', async () => {
-    const c = build();
-    await c.ngOnInit();
-    c['currentUserSlug'].set('author'); // = topic.author.slug
-    expect(c['canAcceptAnswer'](makeComment())).toBeTrue();
-    expect(c['canAcceptAnswer'](makeComment({ parentCommentId: 5 }))).toBeFalse();
-    c['currentUserSlug'].set('bob');
-    expect(c['canAcceptAnswer'](makeComment())).toBeFalse();
-  });
-
-  it('canAcceptAnswer false hors question', async () => {
-    const c = build({ topic: { type: 'tutorial' } });
-    await c.ngOnInit();
-    expect(c['canAcceptAnswer'](makeComment())).toBeFalse();
-  });
-
-  it('canReport : connecté, non gelé, pas le sien, pas staff', async () => {
-    const c = build();
-    await c.ngOnInit();
-    const other = makeComment({ author: { slug: 'alice' } as unknown as CommentDto['author'] });
-    expect(c['canReport'](other)).toBeTrue();
-    expect(c['canReport'](makeComment({ author: { slug: 'bob' } as unknown as CommentDto['author'] }))).toBeFalse(); // le sien
-    authState.frozen.set(true);
-    expect(c['canReport'](other)).toBeFalse();
-    authState.frozen.set(false);
-    authState.moderator.set(true);
-    expect(c['canReport'](other)).toBeFalse(); // staff
-  });
-
-  it('canModerateComment exige staff et non supprimé', () => {
-    const c = build();
-    expect(c['canModerateComment'](makeComment())).toBeFalse();
-    authState.moderator.set(true);
-    expect(c['canModerateComment'](makeComment())).toBeTrue();
-    expect(c['canModerateComment'](makeComment({ isDeleted: true }))).toBeFalse();
-  });
-
-  // ===== masquage =====
-
-  it('toggleHide ouvre la modale motif quand non masqué', () => {
-    const c = build();
-    c['toggleHide'](makeComment({ id: 5, isHidden: false }));
-    expect(c['hideTargetId']()).toBe(5);
-    c['cancelHide']();
-    expect(c['hideTargetId']()).toBeNull();
-  });
-
-  it('toggleHide réaffiche immédiatement quand masqué', async () => {
-    const c = build();
-    await c['toggleHide'](makeComment({ id: 5, isHidden: true }));
-    expect(moderation.unhideComment).toHaveBeenCalledWith(5);
-    expect(toaster.success).toHaveBeenCalled();
-  });
-
-  it('confirmHide masque puis recharge et émet changed', async () => {
+  it('onItemChanged recharge le fil et propage changed', async () => {
     const c = build();
     const changed = jasmine.createSpy('changed');
     c.changed.subscribe(changed);
-    c['hideTargetId'].set(8);
-    await c['confirmHide']('spam');
-    expect(moderation.hideComment).toHaveBeenCalledWith(8, 'spam');
+    await c['onItemChanged']();
+    expect(commentService.listForTopic).toHaveBeenCalledWith(7, 20, 0, 'Top');
     expect(changed).toHaveBeenCalled();
-    expect(c['hideTargetId']()).toBeNull();
-  });
-
-  it('confirmHide no-op sans cible', async () => {
-    const c = build();
-    await c['confirmHide']('x');
-    expect(moderation.hideComment).not.toHaveBeenCalled();
-  });
-
-  // ===== signalement =====
-
-  it('openReport / confirmReport / cancelReport', async () => {
-    const c = build();
-    c['openReport'](makeComment({ id: 3 }));
-    expect(c['reportTargetId']()).toBe(3);
-    await c['confirmReport']('abuse');
-    expect(moderation.reportComment).toHaveBeenCalledWith(3, 'abuse');
-    expect(toaster.success).toHaveBeenCalled();
-    expect(c['reportTargetId']()).toBeNull();
-  });
-
-  it('confirmReport remonte l erreur', async () => {
-    const c = build();
-    c['reportTargetId'].set(3);
-    moderation.reportComment.and.returnValue(throwError(() => ({ error: { message: 'rep-fail' } })));
-    await c['confirmReport']('x');
-    expect(toaster.error).toHaveBeenCalledWith('rep-fail');
   });
 
   // ===== brouillons / inputs =====
@@ -397,61 +262,5 @@ describe('CommentThreadComponent (logic)', () => {
     c['rootDraft'].set('a comment');
     await c['submitRoot']();
     expect(toaster.error).toHaveBeenCalledWith('sub-fail');
-  });
-
-  // ===== édition =====
-
-  it('startEdit / cancelEdit pilotent le buffer', () => {
-    const c = build();
-    c['startEdit'](makeComment({ id: 9, bodyMarkdown: 'orig' }));
-    expect(c['editingId']()).toBe(9);
-    expect(c['editDraft']()).toBe('orig');
-    c['cancelEdit']();
-    expect(c['editingId']()).toBeNull();
-    expect(c['editDraft']()).toBe('');
-  });
-
-  it('submitEdit met à jour puis recharge', async () => {
-    const c = build();
-    c['startEdit'](makeComment({ id: 9 }));
-    c['editDraft'].set('edited');
-    await c['submitEdit'](makeComment({ id: 9 }));
-    expect(commentService.update).toHaveBeenCalledWith(9, { bodyMarkdown: 'edited' });
-    expect(c['editingId']()).toBeNull();
-  });
-
-  it('submitEdit refuse un corps vide', async () => {
-    const c = build();
-    c['editDraft'].set('  ');
-    await c['submitEdit'](makeComment());
-    expect(commentService.update).not.toHaveBeenCalled();
-  });
-
-  // ===== delete / accept =====
-
-  it('deleteComment supprime et recharge', async () => {
-    const c = build();
-    await c['deleteComment'](makeComment({ id: 9 }));
-    expect(commentService.delete).toHaveBeenCalledWith(9);
-    expect(toaster.success).toHaveBeenCalled();
-  });
-
-  it('deleteComment remonte l erreur', async () => {
-    const c = build();
-    commentService.delete.and.returnValue(throwError(() => ({ error: { message: 'del-fail' } })));
-    await c['deleteComment'](makeComment({ id: 9 }));
-    expect(toaster.error).toHaveBeenCalledWith('del-fail');
-  });
-
-  it('acceptAnswer accepte la réponse et recharge', async () => {
-    const c = build();
-    await c['acceptAnswer'](makeComment({ id: 9 }));
-    expect(topicService.acceptAnswer).toHaveBeenCalledWith(7, 9);
-    expect(toaster.success).toHaveBeenCalled();
-  });
-
-  it('renderBody passe par le service markdown', () => {
-    const c = build();
-    expect(c['renderBody'](makeComment({ bodyMarkdown: 'x' }))).toBe('<p>x</p>');
   });
 });

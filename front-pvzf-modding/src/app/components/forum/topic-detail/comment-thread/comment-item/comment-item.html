@@ -1,0 +1,172 @@
+<article class="comment-card" [class.is-reply]="!root()" [class.is-accepted]="view().isAcceptedAnswer">
+  <div class="comment-head">
+    <div class="comment-author">
+      <app-avatar
+        [slug]="view().author.slug"
+        [username]="displayName(view().author)"
+        [size]="36"
+      />
+      <div class="author-meta">
+        <a class="author-name" [routerLink]="(['/profil', view().author.slug]) | locLink">
+          {{ displayName(view().author) }}
+        </a>
+        <time class="comment-date">{{ view().createdAt | date:'short' }}</time>
+      </div>
+    </div>
+
+    @if (view().isAcceptedAnswer) {
+      <span class="solution-badge"><app-pvzf-sprite name="golden-bean" [displaySize]="16" imgClass="solution-badge-icon" loading="eager" />{{ 'forum.comments.solution' | translate }}</span>
+    }
+  </div>
+
+  @if (view().isDeleted) {
+    <p class="comment-deleted"><em>{{ 'forum.comments.deleted' | translate }}</em></p>
+  } @else if (isModHidden()) {
+    <div class="mod-hidden-notice is-compact" role="note">
+      <p class="mod-hidden-title">{{ 'moderation.hiddenByMod' | translate }}</p>
+      @if (view().hiddenReason) {
+        <p class="mod-hidden-reason">{{ 'moderation.hiddenReason' | translate:{ reason: view().hiddenReason } }}</p>
+      }
+    </div>
+    @if (canShowBody()) {
+      <span class="mod-hidden-badge">{{ 'moderation.hiddenBadge' | translate }}</span>
+      <div class="comment-body markdown-body" [innerHTML]="renderedBody()"></div>
+    }
+  } @else if (editing()) {
+    <form class="comment-form edit-form" (ngSubmit)="submitEdit()">
+      <textarea
+        class="comment-textarea"
+        rows="3"
+        [value]="editDraft()"
+        [disabled]="submitting()"
+        (input)="onEditInput($event)"
+      ></textarea>
+      <div class="form-actions">
+        <button type="button" class="ghost-btn compact-btn" (click)="cancelEdit()">{{ 'common.cancel' | translate }}</button>
+        <button type="submit" class="primary-btn compact-btn" [disabled]="submitting()">
+          {{ 'common.save' | translate }}
+        </button>
+      </div>
+    </form>
+  } @else {
+    <div class="comment-body markdown-body" [innerHTML]="renderedBody()"></div>
+  }
+
+  @if (!view().isDeleted && !isModHidden()) {
+    <div class="comment-footer">
+      <div
+        class="comment-vote"
+        role="group"
+        [attr.aria-label]="'forum.vote.label' | translate"
+      >
+        <button
+          type="button"
+          class="vote-btn vote-up"
+          [class.is-active]="view().myVote === 'up'"
+          [attr.aria-pressed]="view().myVote === 'up'"
+          [attr.aria-label]="'forum.vote.up' | translate"
+          [disabled]="voting()"
+          (click)="vote('up')"
+        >
+          <svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="6 14 12 8 18 14"></polyline>
+          </svg>
+        </button>
+        <span class="vote-score" aria-live="polite" [attr.aria-label]="'forum.vote.score' | translate:{ count: view().score }">
+          {{ view().score }}
+        </span>
+        <button
+          type="button"
+          class="vote-btn vote-down"
+          [class.is-active]="view().myVote === 'down'"
+          [attr.aria-pressed]="view().myVote === 'down'"
+          [attr.aria-label]="'forum.vote.down' | translate"
+          [disabled]="voting()"
+          (click)="vote('down')"
+        >
+          <svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="6 10 12 16 18 10"></polyline>
+          </svg>
+        </button>
+      </div>
+
+      <app-reaction-bar
+        [target]="'comment'"
+        [targetId]="view().id"
+        [reactions]="view().reactions"
+        (changed)="reactionsChanged.emit()"
+      ></app-reaction-bar>
+
+      <div class="comment-actions">
+        @if (root() && !topic().isLocked && !isFrozen()) {
+          <button type="button" class="ghost-btn compact-btn" (click)="replyToggled.emit()">
+            {{ 'forum.comments.reply' | translate }}
+          </button>
+        }
+        @if (canAcceptAnswer()) {
+          <button type="button" class="solution-btn compact-btn" (click)="acceptAnswer()">
+            {{ 'forum.comments.markAsSolution' | translate }}
+          </button>
+        }
+        @if (canEdit()) {
+          <button type="button" class="ghost-btn compact-btn" (click)="startEdit()">
+            {{ 'forum.comments.edit' | translate }}
+          </button>
+        }
+        @if (canDelete()) {
+          <button type="button" class="danger-btn compact-btn" (click)="deleteComment()">
+            {{ 'forum.comments.delete' | translate }}
+          </button>
+        }
+        @if (canModerateComment()) {
+          <button type="button" class="danger-btn compact-btn" (click)="toggleHide()">
+            {{ 'moderation.hide' | translate }}
+          </button>
+        }
+        @if (canReport()) {
+          <button
+            type="button"
+            class="ghost-btn compact-btn icon-btn"
+            (click)="openReport()"
+            [attr.aria-label]="'forum.comments.report' | translate"
+          >
+            <app-icon name="flag" aria-hidden="true" />
+            <span>{{ 'forum.comments.report' | translate }}</span>
+          </button>
+        }
+      </div>
+    </div>
+  } @else if (isModHidden() && canModerateComment()) {
+    <div class="comment-actions">
+      <button type="button" class="ghost-btn compact-btn" (click)="toggleHide()">
+        {{ 'moderation.unhide' | translate }}
+      </button>
+    </div>
+  }
+</article>
+
+<!-- Modale de masquage de commentaire (MODDER+) -->
+<app-moderation-modal
+  [open]="hideModalOpen()"
+  [title]="'moderation.hideCommentTitle' | translate"
+  [message]="'moderation.hideCommentMessage' | translate"
+  [requireReason]="true"
+  [danger]="true"
+  [pending]="hiding()"
+  [confirmLabel]="'moderation.hide' | translate"
+  (confirm)="confirmHide($event)"
+  (dismissed)="cancelHide()"
+></app-moderation-modal>
+
+<!-- Modale de signalement de commentaire -->
+<app-moderation-modal
+  [open]="reportModalOpen()"
+  [title]="'forum.comments.reportTitle' | translate"
+  [message]="'forum.comments.reportMessage' | translate"
+  [requireReason]="true"
+  [danger]="false"
+  [pending]="reporting()"
+  [confirmLabel]="'forum.comments.report' | translate"
+  (confirm)="confirmReport($event)"
+  (dismissed)="cancelReport()"
+></app-moderation-modal>
