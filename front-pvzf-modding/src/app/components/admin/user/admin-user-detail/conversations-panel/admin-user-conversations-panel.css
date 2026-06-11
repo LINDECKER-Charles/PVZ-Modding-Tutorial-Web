@@ -149,6 +149,30 @@
   border-radius: var(--radius-sm);
 }
 
+/* État de l'image (blob authentifié en chargement / indisponible). */
+.message-image-state {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 160px;
+  height: 100px;
+  color: var(--ink-muted);
+  background: var(--surface-sunk);
+}
+.message-image-state .thumb-ic {
+  width: 24px;
+  height: 24px;
+}
+.message-image-state .spinner {
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  border-radius: var(--radius-pill);
+  border: 2px solid var(--border-strong);
+  border-top-color: var(--accent);
+  animation: adm-spin 0.7s linear infinite;
+}
+
 /* ===== États de chargement ===== */
 .state-loading {
   display: inline-flex;

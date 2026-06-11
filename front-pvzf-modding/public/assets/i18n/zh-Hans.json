@@ -1089,6 +1089,8 @@
         "loadError": "无法加载媒体。",
         "empty": "该用户尚未上传任何图片。",
         "imageAlt": "用户上传的图片",
+        "fullSize": "打开原图",
+        "unavailable": "预览不可用",
         "viewResource": "查看来源",
         "source": {
           "forum": "论坛",

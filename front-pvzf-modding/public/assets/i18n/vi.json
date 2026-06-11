@@ -1089,6 +1089,8 @@
         "loadError": "Không thể tải phương tiện.",
         "empty": "Người dùng này chưa tải lên hình ảnh nào.",
         "imageAlt": "Hình ảnh do người dùng tải lên",
+        "fullSize": "Mở kích thước đầy đủ",
+        "unavailable": "Không có bản xem trước",
         "viewResource": "Xem nguồn",
         "source": {
           "forum": "Diễn đàn",

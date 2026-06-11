@@ -1,4 +1,4 @@
-import {ChangeDetectionStrategy, Component, DestroyRef, OnInit, PLATFORM_ID, computed, inject, signal} from '@angular/core';
+import {ChangeDetectionStrategy, Component, DestroyRef, OnInit, PLATFORM_ID, WritableSignal, computed, inject, signal} from '@angular/core';
 import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
 import {isPlatformBrowser} from '@angular/common';
 import {ActivatedRoute, Router, RouterModule} from '@angular/router';
@@ -18,7 +18,7 @@ import {AdminConversationMessageItem, AdminUserConversationItem, AdminUserMediaI
 import {LanguageService} from '../../../../services/core/language';
 import { LocLinkPipe } from '../../../../pipes/loc-link.pipe';
 import { ModerationModalComponent } from '../../../shared/moderation-modal/moderation-modal';
-import { AdminUserDetailTab, contentItemKey, pageCount } from './admin-user-detail.utils';
+import { AdminUserDetailTab, MediaThumbState, contentItemKey, pageCount } from './admin-user-detail.utils';
 import { AdminUserProfileHead } from './profile-head/admin-user-profile-head';
 import { AdminUserModerationPanel } from './moderation-panel/admin-user-moderation-panel';
 import { AdminUserInfoPanel } from './info-panel/admin-user-info-panel';
@@ -95,6 +95,9 @@ export class AdminUserDetail implements OnInit {
   public readonly convoMessagesPageSize = 30;
   public readonly convoMessagesLoading = signal(false);
   public readonly convoMessagesError = signal<string | null>(null);
+  /** Vignettes des images de la conversation ouverte (blob authentifié), par chemin de stockage. */
+  public readonly convoThumbs = signal<Record<string, MediaThumbState>>({});
+  private readonly convoThumbUrls = new Set<string>();
 
   // ===== Onglet "Médias" (images uploadées, feature 20) =====
   public readonly media = signal<AdminUserMediaItem[]>([]);
@@ -104,6 +107,9 @@ export class AdminUserDetail implements OnInit {
   public readonly mediaLoading = signal(false);
   public readonly mediaError = signal<string | null>(null);
   public readonly mediaLoaded = signal(false);
+  /** Vignettes de l'onglet Médias (blob authentifié), par chemin de stockage. */
+  public readonly mediaThumbs = signal<Record<string, MediaThumbState>>({});
+  private readonly mediaThumbUrls = new Set<string>();
 
   /** Clé `${type}:${id}` de l'item en attente de confirmation de suppression. */
   public readonly pendingDeleteKey = signal<string | null>(null);
@@ -138,6 +144,13 @@ export class AdminUserDetail implements OnInit {
   public readonly conversationsTotalPages = computed(() => pageCount(this.conversationsTotal(), this.conversationsPageSize));
   public readonly convoMessagesTotalPages = computed(() => pageCount(this.convoMessagesTotal(), this.convoMessagesPageSize));
   public readonly mediaTotalPages = computed(() => pageCount(this.mediaTotal(), this.mediaPageSize));
+
+  constructor() {
+    this.destroyRef.onDestroy(() => {
+      this.revokeThumbUrls(this.mediaThumbUrls);
+      this.revokeThumbUrls(this.convoThumbUrls);
+    });
+  }
 
   /** Rôle de l'admin courant (transmis au panneau de modération). */
   public actorRole(): Role | string | undefined {
@@ -424,6 +437,8 @@ export class AdminUserDetail implements OnInit {
     this.convoMessages.set([]);
     this.convoMessagesTotal.set(0);
     this.convoMessagesError.set(null);
+    this.revokeThumbUrls(this.convoThumbUrls);
+    this.convoThumbs.set({});
   }
 
   public goToConvoMessagesPage(target: number): void {
@@ -449,6 +464,11 @@ export class AdminUserDetail implements OnInit {
         next: (res) => {
           this.convoMessages.set(res.items);
           this.convoMessagesTotal.set(res.total);
+          this.loadThumbs(
+            this.convoThumbs,
+            this.convoThumbUrls,
+            res.items.filter((m) => m.type === 'image' && m.imagePath).map((m) => m.imagePath!),
+          );
         },
         error: () => {
           this.convoMessagesError.set(this.translate.instant('admin.moderation.conversations.messagesLoadError'));
@@ -482,11 +502,51 @@ export class AdminUserDetail implements OnInit {
         next: (res) => {
           this.media.set(res.items);
           this.mediaTotal.set(res.total);
+          this.loadThumbs(this.mediaThumbs, this.mediaThumbUrls, res.items.map((i) => i.path));
         },
         error: () => {
           this.mediaError.set(this.translate.instant('admin.moderation.media.loadError'));
         }
       });
+  }
+
+  // ===== Vignettes (aperçu authentifié, cf. Stockage>Statistique) =====
+
+  /**
+   * Charge chaque vignette via l'aperçu authentifié (blob → objectURL) : la diffusion
+   * statique des uploads n'est pas garantie en production, et l'endpoint média de
+   * messagerie est réservé aux membres de la conversation. Révoque les objectURLs du
+   * lot précédent avant de recharger (pagination, changement de conversation).
+   */
+  private loadThumbs(
+    thumbs: WritableSignal<Record<string, MediaThumbState>>,
+    objectUrls: Set<string>,
+    paths: string[],
+  ): void {
+    const userId = this.user()?.id;
+    this.revokeThumbUrls(objectUrls);
+
+    const unique = [...new Set(paths.filter((p) => !!p))];
+    thumbs.set(Object.fromEntries(unique.map((p) => [p, { status: 'loading' } as MediaThumbState])));
+    if (userId == null) return;
+
+    for (const path of unique) {
+      this.adminRequest.getUserMediaFile(userId, path)
+        .pipe(takeUntilDestroyed(this.destroyRef))
+        .subscribe({
+          next: (blob) => {
+            const url = URL.createObjectURL(blob);
+            objectUrls.add(url);
+            thumbs.update((m) => ({ ...m, [path]: { status: 'ok', url } }));
+          },
+          error: () => thumbs.update((m) => ({ ...m, [path]: { status: 'error' } })),
+        });
+    }
+  }
+
+  private revokeThumbUrls(objectUrls: Set<string>): void {
+    for (const url of objectUrls) URL.revokeObjectURL(url);
+    objectUrls.clear();
   }
 
   private loadContent(page: number): void {

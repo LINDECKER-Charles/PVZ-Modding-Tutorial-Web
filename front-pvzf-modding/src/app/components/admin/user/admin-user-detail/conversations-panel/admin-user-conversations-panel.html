@@ -31,7 +31,26 @@
                   </span>
                   <time class="mono" [attr.datetime]="msg.createdAt">{{ msg.createdAt | date:'yyyy-MM-dd HH:mm' : 'UTC' }}</time>
                 </div>
-                @if (msg.type === 'image' && msg.imageUrl) {
+                @if (imageThumb(msg); as t) {
+                  @if (t.status === 'ok') {
+                    <img class="message-image" [src]="t.url" loading="lazy" [attr.alt]="'admin.moderation.conversations.imageAlt' | translate">
+                  } @else if (t.status === 'loading') {
+                    <span class="message-image message-image-state" aria-live="polite">
+                      <span class="spinner" aria-hidden="true"></span>
+                    </span>
+                  } @else {
+                    <span class="message-image message-image-state"
+                      [attr.title]="'admin.moderation.media.unavailable' | translate">
+                      <svg class="thumb-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                        stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M21 15l-5-5L5 21" />
+                        <path d="M3 3l18 18" />
+                        <path d="M3 16V5a2 2 0 0 1 2-2h11" />
+                      </svg>
+                    </span>
+                  }
+                } @else if (msg.type === 'image' && msg.imageUrl) {
+                  <!-- Repli (réponse sans imagePath) : URL gatée d'origine, au mieux. -->
                   <img class="message-image" [src]="msg.imageUrl" [attr.srcset]="msg.srcset || null" loading="lazy" [attr.alt]="'admin.moderation.conversations.imageAlt' | translate">
                 } @else {
                   <p class="convo-bubble-body">{{ msg.body }}</p>

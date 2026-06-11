@@ -9,6 +9,7 @@ function makeMedia(over: Partial<AdminUserMediaItem> = {}): AdminUserMediaItem {
   return {
     source: 'forum',
     url: 'http://img/1.png',
+    path: 'uploads/forum-media/1.png',
     createdAt: '2026-01-01T00:00:00Z',
     resourceLink: 'topic-slug',
     ...over,
@@ -57,5 +58,32 @@ describe('AdminUserMediaPanel', () => {
     c.pageChange.subscribe((p) => pages.push(p));
     c.pageChange.emit(2);
     expect(pages).toEqual([2]);
+  });
+
+  it('thumb retourne l état chargé par le parent, sinon loading', () => {
+    const { fixture, c } = build();
+    const item = makeMedia();
+    expect(c.thumb(item)).toEqual({ status: 'loading' });
+    fixture.componentRef.setInput('thumbs', { [item.path]: { status: 'ok', url: 'blob:1' } });
+    expect(c.thumb(item)).toEqual({ status: 'ok', url: 'blob:1' });
+  });
+
+  it('lightbox : ouverture gated sur vignette prête, fermeture remet à null', () => {
+    const { fixture, c } = build();
+    const item = makeMedia();
+
+    // Vignette pas prête : no-op.
+    c.openLightbox(item);
+    expect(c.lightboxOpen()).toBeFalse();
+
+    fixture.componentRef.setInput('thumbs', { [item.path]: { status: 'ok', url: 'blob:1' } });
+    c.openLightbox(item);
+    expect(c.lightboxOpen()).toBeTrue();
+    expect(c.lightboxPath()).toBe(item.path);
+    expect(c.lightboxUrl()).toBe('blob:1');
+
+    c.closeLightbox();
+    expect(c.lightboxOpen()).toBeFalse();
+    expect(c.lightboxUrl()).toBeNull();
   });
 });

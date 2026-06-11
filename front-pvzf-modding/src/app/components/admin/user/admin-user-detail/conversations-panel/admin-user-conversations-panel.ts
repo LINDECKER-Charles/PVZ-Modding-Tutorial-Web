@@ -9,7 +9,7 @@ import {
 import { EmptyStateComponent } from '../../../../shared/empty-state/empty-state';
 import { PaginationComponent } from '../../../../shared/pagination/pagination';
 import { PvzfSpriteComponent } from '../../../../shared/pvzf-sprite/pvzf-sprite';
-import { pageCount, pageRangeFrom, pageRangeTo } from '../admin-user-detail.utils';
+import { MediaThumbState, pageCount, pageRangeFrom, pageRangeTo } from '../admin-user-detail.utils';
 
 /**
  * Onglet « Conversations » (lecture seule) : liste des conversations privées
@@ -44,6 +44,12 @@ export class AdminUserConversationsPanel {
   public readonly messagesPageSize = input(30);
   public readonly messagesLoading = input(false);
   public readonly messagesError = input<string | null>(null);
+  /**
+   * Images du fil chargées par le parent (blob authentifié → objectURL), indexées par
+   * `imagePath` : l'endpoint média gaté (`imageUrl`) est réservé aux membres de la
+   * conversation, donc inaccessible à la vue modération.
+   */
+  public readonly thumbs = input<Record<string, MediaThumbState>>({});
 
   public readonly conversationOpen = output<AdminUserConversationItem>();
   public readonly conversationClose = output<void>();
@@ -58,5 +64,11 @@ export class AdminUserConversationsPanel {
   /** True si le message a été envoyé par l'utilisateur inspecté (bulle à droite). */
   public isOwnMessage(msg: AdminConversationMessageItem): boolean {
     return msg.senderId === this.userId();
+  }
+
+  /** État de l'image d'un message (par défaut : en chargement), null si non affichable. */
+  public imageThumb(msg: AdminConversationMessageItem): MediaThumbState | null {
+    if (msg.type !== 'image' || !msg.imagePath) return null;
+    return this.thumbs()[msg.imagePath] ?? { status: 'loading' };
   }
 }

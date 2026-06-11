@@ -27,6 +27,107 @@
   height: 100%;
   object-fit: cover;
 }
+
+/* Vignette cliquable (ouvre la lightbox) : reset bouton + état chargement/erreur. */
+.media-thumb-btn {
+  width: 100%;
+  padding: 0;
+  border: none;
+  cursor: zoom-in;
+}
+.media-thumb-btn[disabled] {
+  cursor: default;
+}
+.media-thumb-state {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  color: var(--ink-muted);
+}
+.media-thumb-state .thumb-ic {
+  width: 28px;
+  height: 28px;
+}
+.media-thumb-state .spinner {
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  border-radius: var(--radius-pill);
+  border: 2px solid var(--border-strong);
+  border-top-color: var(--accent);
+  animation: adm-spin 0.7s linear infinite;
+}
+
+/* ===== Lightbox (aperçu plein format) ===== */
+.media-lightbox-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: color-mix(in srgb, var(--ink-strong) 55%, transparent);
+}
+.media-lightbox {
+  position: fixed;
+  z-index: 61;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  display: flex;
+  flex-direction: column;
+  width: min(960px, 94vw);
+  max-height: 90vh;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface-card);
+  box-shadow: var(--shadow-lg, 0 20px 60px rgba(0, 0, 0, 0.35));
+  overflow: hidden;
+}
+.media-lightbox-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border-bottom: 1px solid var(--border);
+}
+.media-lightbox-title {
+  margin: 0;
+  font-family: var(--font-head);
+  font-weight: 700;
+  font-size: 14px;
+  color: var(--ink-strong);
+}
+.media-lightbox-close {
+  flex-shrink: 0;
+  min-width: 32px;
+  min-height: 32px;
+  padding: 6px;
+  font-size: 16px;
+  line-height: 1;
+  color: var(--ink-muted);
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+.media-lightbox-close:hover {
+  color: var(--ink-strong);
+}
+.media-lightbox-body {
+  padding: var(--space-4);
+  overflow: auto;
+}
+.media-lightbox-body img {
+  display: block;
+  max-width: 100%;
+  max-height: 78vh;
+  margin: 0 auto;
+  object-fit: contain;
+}
+
+.break-all {
+  word-break: break-all;
+}
 .media-info {
   display: flex;
   flex-direction: column;

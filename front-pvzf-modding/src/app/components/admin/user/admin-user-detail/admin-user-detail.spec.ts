@@ -73,6 +73,7 @@ function makeMedia(over: Partial<AdminUserMediaItem> = {}): AdminUserMediaItem {
   return {
     source: 'forum',
     url: 'http://img/1.png',
+    path: 'uploads/forum-media/1.png',
     createdAt: '2026-01-01T00:00:00Z',
     resourceLink: 'topic-slug',
     ...over,
@@ -91,6 +92,7 @@ describe('AdminUserDetail (orchestration)', () => {
     admin = jasmine.createSpyObj<AdminRequest>('AdminRequest', [
       'getUser', 'getUserPdp', 'getAuditLogs', 'banUser', 'updateUserRole', 'deleteUser',
       'getUserContent', 'deleteContent', 'getUserConversations', 'getConversationMessages', 'getUserMedia',
+      'getUserMediaFile',
     ]);
     admin.getUser.and.returnValue(of(makeUser()));
     admin.getUserPdp.and.returnValue(of(null as unknown as Blob));
@@ -103,6 +105,7 @@ describe('AdminUserDetail (orchestration)', () => {
     admin.getUserConversations.and.returnValue(of({ items: [makeConversation()], total: 1 } as unknown as PagedResult<AdminUserConversationItem>));
     admin.getConversationMessages.and.returnValue(of({ items: [makeConvoMessage()], total: 1 } as unknown as PagedResult<AdminConversationMessageItem>));
     admin.getUserMedia.and.returnValue(of({ items: [makeMedia()], total: 1 } as unknown as AdminUserMediaPage));
+    admin.getUserMediaFile.and.returnValue(of(new Blob(['x'], { type: 'image/png' })));
 
     moderation = jasmine.createSpyObj<ModerationService>('ModerationService', ['freezeUser', 'unfreezeUser']);
     moderation.freezeUser.and.returnValue(of({} as ServiceResult));
@@ -470,6 +473,42 @@ describe('AdminUserDetail (orchestration)', () => {
     expect(c.media().length).toBe(1);
     expect(c.mediaTotal()).toBe(1);
     expect(c.mediaLoaded()).toBeTrue();
+  });
+
+  it('loadMedia charge les vignettes via l aperçu authentifié (blob -> objectURL)', () => {
+    const c = build();
+    c.user.set(makeUser());
+    c.selectTab('media');
+
+    expect(admin.getUserMediaFile).toHaveBeenCalledWith(42, 'uploads/forum-media/1.png');
+    const thumb = c.mediaThumbs()['uploads/forum-media/1.png'];
+    expect(thumb.status).toBe('ok');
+    expect(thumb.url).toMatch(/^blob:/);
+  });
+
+  it('vignette en erreur si l aperçu authentifié échoue', () => {
+    const c = build();
+    c.user.set(makeUser());
+    admin.getUserMediaFile.and.returnValue(throwError(() => new Error('403')));
+    c.selectTab('media');
+
+    expect(c.mediaThumbs()['uploads/forum-media/1.png']).toEqual({ status: 'error' });
+  });
+
+  it('les images d une conversation passent par l aperçu authentifié, purgé à la fermeture', () => {
+    const c = build();
+    c.user.set(makeUser());
+    admin.getConversationMessages.and.returnValue(of({
+      items: [makeConvoMessage({ type: 'image', imagePath: 'uploads/users/42/messages/7/p.webp' })],
+      total: 1,
+    } as unknown as PagedResult<AdminConversationMessageItem>));
+
+    c.openConversation(makeConversation());
+    expect(admin.getUserMediaFile).toHaveBeenCalledWith(42, 'uploads/users/42/messages/7/p.webp');
+    expect(c.convoThumbs()['uploads/users/42/messages/7/p.webp'].status).toBe('ok');
+
+    c.closeConversation();
+    expect(c.convoThumbs()).toEqual({});
   });
 
   // ===== extractError =====
