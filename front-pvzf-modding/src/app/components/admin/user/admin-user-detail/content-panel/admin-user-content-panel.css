@@ -1,0 +1,94 @@
+/* Onglet « Questions / Contenu ». Panel, table et pills (.adm-panel*,
+   .adm-table*, .status-pill, .adm-pill-row, .mono) viennent de la charte
+   admin-theme.css. */
+
+.ct-title {
+  font-family: var(--font-head);
+  font-weight: 700;
+  color: var(--ink-strong);
+  font-size: 13.5px;
+}
+.ct-excerpt {
+  font-size: 12.5px;
+  color: var(--ink-muted);
+}
+.adm-table tbody tr.is-deleted {
+  opacity: 0.55;
+}
+.confirm-inline {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+}
+.confirm-text {
+  font-size: 12.5px;
+  color: var(--ink-muted);
+}
+
+.adm-manage {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-family: var(--font-head);
+  font-weight: 700;
+  font-size: 13px;
+  color: var(--accent);
+  text-decoration: none;
+  white-space: nowrap;
+}
+.adm-manage:hover { text-decoration: underline; }
+
+/* Boutons d'action (sous-ensemble .mod-btn : base + danger + ghost). */
+.mod-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-family: var(--font-head);
+  font-weight: 700;
+  font-size: 13px;
+  color: var(--ink);
+  background: var(--surface-2);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  padding: 8px 13px;
+  cursor: pointer;
+  transition: border-color var(--duration-fast) var(--ease-out),
+    background var(--duration-fast) var(--ease-out);
+}
+.mod-btn:hover:not(:disabled) {
+  border-color: var(--accent);
+}
+.mod-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.mod-btn.danger {
+  color: var(--danger);
+  background: var(--danger-bg);
+  border-color: var(--danger-border);
+}
+.mod-btn.ghost {
+  background: transparent;
+}
+
+/* ===== États de chargement ===== */
+.state-loading {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: 13.5px;
+  color: var(--ink-muted);
+}
+.state-loading .spinner {
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  border-radius: var(--radius-pill);
+  border: 2px solid var(--border-strong);
+  border-top-color: var(--accent);
+  animation: adm-spin 0.7s linear infinite;
+}
+@keyframes adm-spin {
+  to { transform: rotate(360deg); }
+}

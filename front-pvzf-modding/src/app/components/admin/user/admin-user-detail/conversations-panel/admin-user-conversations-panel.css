@@ -1,0 +1,171 @@
+/* Onglet « Conversations » (lecture seule). Panel et bandeau
+   (.adm-panel*, .adm-readonly-note, .mono) viennent de la charte
+   admin-theme.css. Sizing du sprite silver-lock via [displaySize]
+   (l'<img> rendu en vue enfant échappe au CSS scopé) ; l'hôte porte
+   .note-sprite pour la tenue dans le bandeau flex. */
+
+.note-sprite {
+  flex-shrink: 0;
+}
+
+/* Avatar monogramme compact (variante locale de l'en-tête profil). */
+.profile-avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 72px;
+  height: 72px;
+  border-radius: var(--radius-pill);
+  font-family: var(--font-display);
+  font-size: 30px;
+  color: var(--ink-on-accent, #fff);
+  background: var(--accent);
+  flex-shrink: 0;
+  overflow: hidden;
+}
+.profile-avatar.sm {
+  width: 40px;
+  height: 40px;
+  font-size: 16px;
+}
+
+/* Bouton retour (sous-ensemble .mod-btn : base + ghost). */
+.mod-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-family: var(--font-head);
+  font-weight: 700;
+  font-size: 13px;
+  color: var(--ink);
+  background: var(--surface-2);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  padding: 8px 13px;
+  cursor: pointer;
+  transition: border-color var(--duration-fast) var(--ease-out),
+    background var(--duration-fast) var(--ease-out);
+}
+.mod-btn:hover:not(:disabled) {
+  border-color: var(--accent);
+}
+.mod-btn.ghost {
+  background: transparent;
+}
+
+/* ===== Liste des conversations ===== */
+.convo-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.convo-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  text-align: left;
+  padding: var(--space-3);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  transition: border-color var(--duration-fast) var(--ease-out);
+}
+.convo-row:hover {
+  border-color: var(--accent);
+}
+.cv-body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.cv-name {
+  font-family: var(--font-head);
+  font-weight: 700;
+  color: var(--ink-strong);
+  font-size: 13.5px;
+}
+.cv-last {
+  font-size: 12.5px;
+  color: var(--ink-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.cv-meta {
+  font-size: 11px;
+  color: var(--ink-subtle);
+  text-align: right;
+  flex-shrink: 0;
+}
+.cv-chevron {
+  color: var(--ink-muted);
+  font-size: 18px;
+}
+
+/* ===== Fil de messages ===== */
+.convo-thread {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+.convo-bubble-row {
+  display: flex;
+  justify-content: flex-start;
+}
+.convo-bubble-row.is-own {
+  justify-content: flex-end;
+}
+.convo-bubble {
+  max-width: min(560px, 80%);
+  padding: var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+}
+.convo-bubble-row.is-own .convo-bubble {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+}
+.convo-bubble-meta {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
+  font-size: 11px;
+  color: var(--ink-muted);
+  margin-bottom: 4px;
+}
+.convo-bubble-body {
+  font-size: 13.5px;
+  color: var(--ink);
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+.message-image {
+  max-width: 240px;
+  border-radius: var(--radius-sm);
+}
+
+/* ===== États de chargement ===== */
+.state-loading {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: 13.5px;
+  color: var(--ink-muted);
+}
+.state-loading .spinner {
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  border-radius: var(--radius-pill);
+  border: 2px solid var(--border-strong);
+  border-top-color: var(--accent);
+  animation: adm-spin 0.7s linear infinite;
+}
+@keyframes adm-spin {
+  to { transform: rotate(360deg); }
+}

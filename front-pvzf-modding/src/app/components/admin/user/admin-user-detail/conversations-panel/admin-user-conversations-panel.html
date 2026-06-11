@@ -1,0 +1,109 @@
+<section id="panel-messages" role="tabpanel" aria-labelledby="tab-messages" class="adm-panel">
+  @if (selected(); as convo) {
+    <div class="adm-panel__head">
+      <button type="button" class="mod-btn ghost" (click)="conversationClose.emit()">
+        <span aria-hidden="true">←</span> {{ 'admin.moderation.conversations.back' | translate }}
+      </button>
+      <h2 class="adm-panel__title">{{ 'admin.moderation.conversations.detailTitle' | translate:{ name: convo.otherParticipantUsername || ('admin.moderation.conversations.unknownUser' | translate) } }}</h2>
+    </div>
+    <div class="adm-panel__body">
+      <div class="adm-readonly-note">
+        <app-pvzf-sprite name="silver-lock" class="note-sprite" [displaySize]="18" loading="eager" />
+        {{ 'admin.common.readOnlyNotice' | translate }}
+      </div>
+
+      @if (messagesError()) {
+        <div class="adm-readonly-note" role="alert" style="color: var(--danger); border-color: var(--danger-border); background: var(--danger-bg);">{{ messagesError() }}</div>
+      }
+      @if (messagesLoading()) {
+        <div class="state-loading"><span class="spinner" aria-hidden="true"></span>{{ 'admin.moderation.conversations.messagesLoading' | translate }}</div>
+      }
+
+      @if (!messagesLoading() && messages().length) {
+        <ol class="convo-thread">
+          @for (msg of messages(); track msg.id) {
+            <li class="convo-bubble-row" [class.is-own]="isOwnMessage(msg)">
+              <div class="convo-bubble">
+                <div class="convo-bubble-meta">
+                  <span>
+                    @if (isOwnMessage(msg)) { {{ 'admin.moderation.conversations.sentByUser' | translate }} }
+                    @else { {{ 'admin.moderation.conversations.receivedFromOther' | translate:{ name: msg.senderUsername || ('admin.moderation.conversations.unknownUser' | translate) } }} }
+                  </span>
+                  <time class="mono" [attr.datetime]="msg.createdAt">{{ msg.createdAt | date:'yyyy-MM-dd HH:mm' : 'UTC' }}</time>
+                </div>
+                @if (msg.type === 'image' && msg.imageUrl) {
+                  <img class="message-image" [src]="msg.imageUrl" [attr.srcset]="msg.srcset || null" loading="lazy" [attr.alt]="'admin.moderation.conversations.imageAlt' | translate">
+                } @else {
+                  <p class="convo-bubble-body">{{ msg.body }}</p>
+                }
+              </div>
+            </li>
+          }
+        </ol>
+
+        @if (messagesTotalPages() > 1) {
+          <app-pagination [page]="messagesPage()" [pageSize]="messagesPageSize()" [total]="messagesTotal()" (pageChange)="messagesPageChange.emit($event)"></app-pagination>
+        }
+      }
+
+      @if (!messagesLoading() && !messages().length && !messagesError()) {
+        <app-empty-state mascot="idle" [title]="'admin.moderation.conversations.messagesEmpty' | translate"></app-empty-state>
+      }
+    </div>
+  } @else {
+    <div class="adm-panel__head">
+      <div>
+        <h2 class="adm-panel__title">{{ 'admin.moderation.conversations.title' | translate }}</h2>
+        <p class="adm-panel__sub">{{ 'admin.moderation.conversations.lead' | translate }}</p>
+      </div>
+      @if (total() > 0) {
+        <span class="adm-panel__actions tb-result">
+          {{ 'admin.userContent.rangeInfo' | translate:{ from: rangeFrom(), to: rangeTo(), total: total() } }}
+        </span>
+      }
+    </div>
+    <div class="adm-panel__body">
+      <div class="adm-readonly-note">
+        <app-pvzf-sprite name="silver-lock" class="note-sprite" [displaySize]="18" loading="eager" />
+        {{ 'admin.common.readOnlyNotice' | translate }}
+      </div>
+
+      @if (error()) {
+        <div class="adm-readonly-note" role="alert" style="color: var(--danger); border-color: var(--danger-border); background: var(--danger-bg);">{{ error() }}</div>
+      }
+      @if (loading()) {
+        <div class="state-loading"><span class="spinner" aria-hidden="true"></span>{{ 'admin.moderation.conversations.loading' | translate }}</div>
+      }
+
+      @if (!loading() && conversations().length) {
+        <div class="convo-list">
+          @for (convo of conversations(); track convo.conversationId) {
+            <button type="button" class="convo-row" (click)="conversationOpen.emit(convo)" [attr.aria-label]="'admin.moderation.conversations.open' | translate">
+              <span class="profile-avatar sm" aria-hidden="true">{{ (convo.otherParticipantUsername || '?').charAt(0).toUpperCase() }}</span>
+              <span class="cv-body">
+                <span class="cv-name">{{ 'admin.moderation.conversations.withLabel' | translate:{ name: convo.otherParticipantUsername || ('admin.moderation.conversations.unknownUser' | translate) } }}</span>
+                <span class="cv-last">
+                  {{ 'admin.moderation.conversations.messageCount' | translate:{ count: convo.messageCount } }}
+                  @if (convo.lastMessageBody) { · « {{ convo.lastMessageBody }} » }
+                </span>
+              </span>
+              <span class="cv-meta mono">
+                @if (convo.lastMessageAt) { {{ convo.lastMessageAt | date:'yyyy-MM-dd HH:mm' : 'UTC' }}<br /> }
+                {{ 'admin.common.readOnly' | translate }}
+              </span>
+              <span class="cv-chevron" aria-hidden="true">›</span>
+            </button>
+          }
+        </div>
+
+        @if (totalPages() > 1) {
+          <app-pagination [page]="page()" [pageSize]="pageSize()" [total]="total()" (pageChange)="pageChange.emit($event)"></app-pagination>
+        }
+      }
+
+      @if (!loading() && !conversations().length && !error()) {
+        <app-empty-state mascot="idle" [title]="'admin.moderation.conversations.empty' | translate"></app-empty-state>
+      }
+    </div>
+  }
+</section>

@@ -1,0 +1,60 @@
+/* Onglet « Activité » (journal d'audit). Panel, table et pills (.adm-panel*,
+   .adm-table*, .method-pill, .status-pill, .mono) viennent de la charte
+   admin-theme.css. Sizing du sprite book via [displaySize]. */
+
+.head-sprite {
+  flex-shrink: 0;
+}
+
+.adm-soft { color: var(--ink-muted); }
+
+.adm-manage {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-family: var(--font-head);
+  font-weight: 700;
+  font-size: 13px;
+  color: var(--accent);
+  text-decoration: none;
+  white-space: nowrap;
+}
+.adm-manage:hover { text-decoration: underline; }
+
+/* ===== Méthode / statut HTTP ===== */
+.status-pill.status-pill-danger {
+  background: var(--danger-bg);
+  color: var(--danger);
+  border-color: var(--danger-border);
+}
+.status-pill.status-pill-warning {
+  background: var(--warning-bg);
+  color: var(--warning);
+  border-color: var(--warning-border);
+}
+.status-pill.status-pill-off {
+  background: var(--surface-sunk);
+  color: var(--ink-muted);
+  border-color: var(--border-strong);
+}
+
+/* ===== États de chargement ===== */
+.state-loading {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: 13.5px;
+  color: var(--ink-muted);
+}
+.state-loading .spinner {
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  border-radius: var(--radius-pill);
+  border: 2px solid var(--border-strong);
+  border-top-color: var(--accent);
+  animation: adm-spin 0.7s linear infinite;
+}
+@keyframes adm-spin {
+  to { transform: rotate(360deg); }
+}

@@ -26,593 +26,103 @@
   }
 
   @if (!loading() && user(); as u) {
-    <!-- ===== En-tête profil ===== -->
-    <section class="adm-panel">
-      <div class="adm-panel__body profile-head">
-        <span class="profile-avatar" [attr.data-role]="u.role" aria-hidden="true">
-          @if (userImage()) {
-            <img [src]="userImage()" alt="" />
-          } @else {
-            {{ initial(u) }}
-          }
-        </span>
-
-        <div class="profile-info">
-          <p class="profile-name">
-            {{ u.username }}
-            <span class="role-pill" [ngClass]="rolePillClass(u.role)">{{ u.role }}</span>
-          </p>
-          <p class="profile-mail mono">{{ u.email }}</p>
-
-          <div class="profile-meta">
-            <span class="pm"><b>{{ contentLoaded() ? contentTotal() : '—' }}</b> {{ 'admin.users.metaContributions' | translate }}</span>
-            <span class="pm"><b>{{ conversationsLoaded() ? conversationsTotal() : '—' }}</b> {{ 'admin.users.metaConversations' | translate }}</span>
-            <span class="pm"><b>{{ mediaLoaded() ? mediaTotal() : '—' }}</b> {{ 'admin.users.metaMedia' | translate }}</span>
-            @if (extra('createdAt'); as created) {
-              <span class="pm"><b>{{ created | date:'yyyy-MM-dd' }}</b> {{ 'admin.users.metaRegistered' | translate }}</span>
-            }
-          </div>
-        </div>
-
-        <div class="profile-aside">
-          <div class="adm-pill-row">
-            <span class="status-pill" [ngClass]="statusPillClass(u.role)">{{ statusPillClass(u.role) === 'st-banned' ? ('admin.userDetail.banned' | translate) : ('admin.userDetail.active' | translate) }}</span>
-            <span class="status-pill" [ngClass]="u.isVerified ? 'st-verified' : 'st-unverified'">
-              {{ (u.isVerified ? 'admin.userDetail.verified' : 'admin.userDetail.unverified') | translate }}
-            </span>
-          </div>
-        </div>
-      </div>
-
-      <!-- ===== Onglets ===== -->
-      <div class="adm-tabs" role="tablist" [attr.aria-label]="'admin.userContent.tabsAriaLabel' | translate">
-        <button
-          type="button" role="tab" id="tab-details" aria-controls="panel-details"
-          [class.is-active]="activeTab() === 'details'"
-          [attr.aria-selected]="activeTab() === 'details'"
-          [attr.tabindex]="activeTab() === 'details' ? 0 : -1"
-          (click)="selectTab('details')"
-        >{{ 'admin.userContent.tabDetails' | translate }}</button>
-
-        <button
-          type="button" role="tab" id="tab-content" aria-controls="panel-content"
-          [class.is-active]="activeTab() === 'content'"
-          [attr.aria-selected]="activeTab() === 'content'"
-          [attr.tabindex]="activeTab() === 'content' ? 0 : -1"
-          (click)="selectTab('content')"
-        >
-          {{ 'admin.userContent.tab' | translate }}
-          @if (contentLoaded()) { <span class="adm-tab__count">{{ contentTotal() }}</span> }
-        </button>
-
-        <button
-          type="button" role="tab" id="tab-messages" aria-controls="panel-messages"
-          [class.is-active]="activeTab() === 'messages'"
-          [attr.aria-selected]="activeTab() === 'messages'"
-          [attr.tabindex]="activeTab() === 'messages' ? 0 : -1"
-          (click)="selectTab('messages')"
-        >
-          {{ 'admin.moderation.conversations.tab' | translate }}
-          @if (conversationsLoaded()) { <span class="adm-tab__count">{{ conversationsTotal() }}</span> }
-        </button>
-
-        <button
-          type="button" role="tab" id="tab-media" aria-controls="panel-media"
-          [class.is-active]="activeTab() === 'media'"
-          [attr.aria-selected]="activeTab() === 'media'"
-          [attr.tabindex]="activeTab() === 'media' ? 0 : -1"
-          (click)="selectTab('media')"
-        >
-          {{ 'admin.moderation.media.tab' | translate }}
-          @if (mediaLoaded()) { <span class="adm-tab__count">{{ mediaTotal() }}</span> }
-        </button>
-
-        <button
-          type="button" role="tab" id="tab-activity" aria-controls="panel-activity"
-          [class.is-active]="activeTab() === 'activity'"
-          [attr.aria-selected]="activeTab() === 'activity'"
-          [attr.tabindex]="activeTab() === 'activity' ? 0 : -1"
-          (click)="selectTab('activity')"
-        >
-          {{ 'admin.users.tabActivity' | translate }}
-          <span class="adm-tab__count">{{ recentActions().length }}</span>
-        </button>
-      </div>
-    </section>
+    <!-- ===== En-tête profil + onglets ===== -->
+    <app-admin-user-profile-head
+      [user]="u"
+      [userImage]="userImage()"
+      [activeTab]="activeTab()"
+      [contentLoaded]="contentLoaded()"
+      [contentTotal]="contentTotal()"
+      [conversationsLoaded]="conversationsLoaded()"
+      [conversationsTotal]="conversationsTotal()"
+      [mediaLoaded]="mediaLoaded()"
+      [mediaTotal]="mediaTotal()"
+      [activityCount]="recentActions().length"
+      (tabSelect)="selectTab($event)"
+    />
 
     <!-- ===== Onglet Détails ===== -->
     @if (activeTab() === 'details') {
       <div id="panel-details" role="tabpanel" aria-labelledby="tab-details" class="adm-grid-2-1">
-        <!-- Actions de modération -->
-        <section class="adm-panel">
-          <div class="adm-panel__head">
-            <picture>
-              <source srcset="/assets/pvzf/glove.480.avif" type="image/avif" />
-              <source srcset="/assets/pvzf/glove.480.webp" type="image/webp" />
-              <img src="/assets/pvzf/glove.png" alt="" aria-hidden="true" class="head-sprite" />
-            </picture>
-            <div>
-              <h2 class="adm-panel__title">{{ 'admin.userDetail.moderationActions' | translate }}</h2>
-              <p class="adm-panel__sub">{{ 'admin.userDetail.moderationActionsLead' | translate }}</p>
-            </div>
-          </div>
-          <div class="adm-panel__body">
-            <div class="mod-actions">
-              <!-- Bannir / Lever le ban -->
-              <button
-                type="button"
-                class="mod-btn"
-                [class.danger]="u.role !== 'BANNED'"
-                [class.good]="u.role === 'BANNED'"
-                [disabled]="!canModerate()"
-                [title]="canModerate() ? '' : ('admin.userDetail.forbiddenAction' | translate)"
-                (click)="banUnban(u.role !== 'BANNED')"
-              >
-                <span class="mi" aria-hidden="true">
-                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <circle cx="12" cy="12" r="9"></circle><line x1="5" y1="5" x2="19" y2="19"></line>
-                  </svg>
-                </span>
-                {{ (u.role === 'BANNED' ? 'admin.userDetail.unban' : 'admin.userDetail.ban') | translate }}
-              </button>
-
-              <!-- Geler / Dégeler -->
-              @if (isTargetFrozen()) {
-                <button type="button" class="mod-btn good" [disabled]="freezing()" (click)="unfreeze()">
-                  <span class="mi" aria-hidden="true">
-                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                      <circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.2" y1="4.2" x2="5.6" y2="5.6"></line><line x1="18.4" y1="18.4" x2="19.8" y2="19.8"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.2" y1="19.8" x2="5.6" y2="18.4"></line><line x1="18.4" y1="5.6" x2="19.8" y2="4.2"></line>
-                    </svg>
-                  </span>
-                  {{ 'moderation.unfreeze' | translate }}
-                </button>
-              } @else if (canModerate()) {
-                <button type="button" class="mod-btn warn" [disabled]="freezing()" (click)="openFreezeModal()">
-                  <span class="mi" aria-hidden="true">
-                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                      <line x1="12" y1="2" x2="12" y2="22"></line><line x1="2" y1="12" x2="22" y2="12"></line><line x1="4.9" y1="4.9" x2="19.1" y2="19.1"></line><line x1="19.1" y1="4.9" x2="4.9" y2="19.1"></line>
-                    </svg>
-                  </span>
-                  {{ 'moderation.freeze' | translate }}
-                </button>
-              }
-
-              <!-- Promotions / rétrogradations (logique serveur via canGrantRole) -->
-              @if (isTargetUser() && canGrantRole('MODDEUR')) {
-                <button type="button" class="mod-btn good" (click)="changeRole('MODDEUR')">
-                  <span class="mi" aria-hidden="true"><picture>
-  <source srcset="/assets/pvzf/brain.480.avif" type="image/avif" />
-  <source srcset="/assets/pvzf/brain.480.webp" type="image/webp" />
-  <img src="/assets/pvzf/brain.png" alt="" />
-</picture></span>
-                  {{ 'admin.userDetail.promoteModder' | translate }}
-                </button>
-              }
-              @if (isTargetModder() && canGrantRole('USER')) {
-                <button type="button" class="mod-btn warn" (click)="changeRole('USER')">
-                  <span class="mi" aria-hidden="true">
-                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><polyline points="19 12 12 19 5 12"></polyline></svg>
-                  </span>
-                  {{ 'admin.userDetail.revokeModder' | translate }}
-                </button>
-              }
-              @if (isTargetUser() && canGrantRole('MODERATEUR')) {
-                <button type="button" class="mod-btn good" (click)="changeRole('MODERATEUR')">
-                  <span class="mi" aria-hidden="true">
-                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 4 5v6c0 5 3.4 8.5 8 11 4.6-2.5 8-6 8-11V5z"></path></svg>
-                  </span>
-                  {{ 'admin.userDetail.promoteModerator' | translate }}
-                </button>
-              }
-              @if (isTargetModerator() && canGrantRole('USER')) {
-                <button type="button" class="mod-btn warn" (click)="changeRole('USER')">
-                  <span class="mi" aria-hidden="true">
-                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><polyline points="19 12 12 19 5 12"></polyline></svg>
-                  </span>
-                  {{ 'admin.userDetail.revokeModerator' | translate }}
-                </button>
-              }
-              @if (isTargetUser() && canGrantRole('ADMIN')) {
-                <button type="button" class="mod-btn warn" (click)="changeRole('ADMIN')">
-                  <span class="mi" aria-hidden="true"><picture>
-  <source srcset="/assets/pvzf/gold-badge.480.avif" type="image/avif" />
-  <source srcset="/assets/pvzf/gold-badge.480.webp" type="image/webp" />
-  <img src="/assets/pvzf/gold-badge.png" alt="" />
-</picture></span>
-                  {{ 'admin.userDetail.promoteAdmin' | translate }}
-                </button>
-              }
-              @if (isTargetAdmin() && canGrantRole('USER')) {
-                <button type="button" class="mod-btn warn" (click)="changeRole('USER')">
-                  <span class="mi" aria-hidden="true">
-                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><polyline points="19 12 12 19 5 12"></polyline></svg>
-                  </span>
-                  {{ 'admin.userDetail.demoteUser' | translate }}
-                </button>
-              }
-
-              <!-- Suppression -->
-              <button
-                type="button"
-                class="mod-btn danger"
-                [disabled]="!canModerate()"
-                [title]="canModerate() ? '' : ('admin.userDetail.forbiddenAction' | translate)"
-                (click)="delete()"
-              >
-                <span class="mi" aria-hidden="true"><picture>
-  <source srcset="/assets/pvzf/warning.480.avif" type="image/avif" />
-  <source srcset="/assets/pvzf/warning.480.webp" type="image/webp" />
-  <img src="/assets/pvzf/warning.png" alt="" />
-</picture></span>
-                {{ 'admin.userDetail.deleteAccount' | translate }}
-              </button>
-            </div>
-
-            @if (isTargetFrozen() && u.frozenReason) {
-              <p class="frozen-note">
-                <strong>{{ 'moderation.frozenReasonLabel' | translate }} :</strong> {{ u.frozenReason }}
-                @if (u.frozenAt) { <span class="mono"> · {{ u.frozenAt | date:'medium' }}</span> }
-              </p>
-            }
-          </div>
-        </section>
-
-        <!-- Bloc Informations -->
-        <section class="adm-panel">
-          <div class="adm-panel__head">
-            <picture>
-              <source srcset="/assets/pvzf/paper.480.avif" type="image/avif" />
-              <source srcset="/assets/pvzf/paper.480.webp" type="image/webp" />
-              <img src="/assets/pvzf/paper.png" alt="" aria-hidden="true" class="head-sprite" />
-            </picture>
-            <h2 class="adm-panel__title">{{ 'admin.users.infoTitle' | translate }}</h2>
-          </div>
-          <div class="adm-panel__body">
-            <dl class="info-list">
-              <div class="info-row"><dt>{{ 'admin.users.infoId' | translate }}</dt><dd class="mono">{{ u.id != null ? '#' + u.id : '—' }}</dd></div>
-              <div class="info-row"><dt>{{ 'admin.users.colRole' | translate }}</dt><dd><span class="role-pill" [ngClass]="rolePillClass(u.role)">{{ u.role }}</span></dd></div>
-              <div class="info-row"><dt>{{ 'admin.userDetail.statusLabel' | translate }}</dt><dd>{{ (u.role === 'BANNED' ? 'admin.userDetail.banned' : 'admin.userDetail.active') | translate }}</dd></div>
-              <div class="info-row"><dt>{{ 'admin.userDetail.verificationLabel' | translate }}</dt><dd>{{ (u.isVerified ? 'admin.userDetail.verified' : 'admin.userDetail.unverified') | translate }}</dd></div>
-              <div class="info-row"><dt>{{ 'admin.users.infoLanguage' | translate }}</dt><dd class="mono">{{ extra('language') ? (extra('language') || '') : '—' }}</dd></div>
-              <div class="info-row"><dt>{{ 'admin.users.metaRegistered' | translate }}</dt><dd class="mono">{{ extra('createdAt') ? (extra('createdAt') | date:'yyyy-MM-dd HH:mm') : '—' }}</dd></div>
-              <div class="info-row"><dt>{{ 'admin.users.infoLastActivity' | translate }}</dt><dd class="mono">{{ extra('lastActivity') ? (extra('lastActivity') | date:'yyyy-MM-dd HH:mm') : '—' }}</dd></div>
-            </dl>
-          </div>
-        </section>
+        <app-admin-user-moderation-panel
+          [user]="u"
+          [actorRole]="actorRole()"
+          [canModerate]="canModerate()"
+          [freezing]="freezing()"
+          (ban)="banUnban($event)"
+          (roleChange)="changeRole($event)"
+          (deleteAccount)="delete()"
+          (freezeRequest)="openFreezeModal()"
+          (unfreezeRequest)="unfreeze()"
+        />
+        <app-admin-user-info-panel [user]="u" />
       </div>
     }
 
     <!-- ===== Onglet Questions / Contenu ===== -->
     @if (activeTab() === 'content') {
-      <section id="panel-content" role="tabpanel" aria-labelledby="tab-content" class="adm-panel">
-        <div class="adm-panel__head">
-          <div>
-            <h2 class="adm-panel__title">{{ 'admin.userContent.title' | translate }}</h2>
-            <p class="adm-panel__sub">{{ 'admin.userContent.lead' | translate }}</p>
-          </div>
-          @if (contentTotal() > 0) {
-            <span class="adm-panel__actions tb-result">
-              {{ 'admin.userContent.rangeInfo' | translate:{ from: contentRangeFrom(), to: contentRangeTo(), total: contentTotal() } }}
-            </span>
-          }
-        </div>
-
-        @if (contentError()) {
-          <div class="adm-panel__body"><div class="adm-readonly-note" role="alert" style="color: var(--danger); border-color: var(--danger-border); background: var(--danger-bg);">{{ contentError() }}</div></div>
-        }
-        @if (contentLoading()) {
-          <div class="adm-panel__body"><div class="state-loading"><span class="spinner" aria-hidden="true"></span>{{ 'admin.userContent.loading' | translate }}</div></div>
-        }
-
-        @if (!contentLoading() && content().length) {
-          <div class="adm-table-wrap">
-            <table class="adm-table">
-              <thead><tr>
-                <th>{{ 'admin.userContent.typeTopic' | translate }} / {{ 'admin.userContent.typeComment' | translate }}</th>
-                <th>{{ 'admin.userDetail.colTimestamp' | translate }}</th>
-                <th>{{ 'admin.users.colContent' | translate }}</th>
-                <th></th>
-              </tr></thead>
-              <tbody>
-                @for (item of content(); track itemKey(item)) {
-                  <tr [class.is-deleted]="item.isDeleted">
-                    <td>
-                      <span class="status-pill st-open">
-                        {{ (item.type === 'topic' ? 'admin.userContent.typeTopic' : 'admin.userContent.typeComment') | translate }}
-                      </span>
-                    </td>
-                    <td class="mono">{{ item.createdAt | date:'yyyy-MM-dd HH:mm' : 'UTC' }}</td>
-                    <td>
-                      @if (item.title) { <div class="ct-title">{{ item.title }}</div> }
-                      <div class="ct-excerpt">{{ item.excerpt }}</div>
-                      @if (item.isDeleted) { <span class="status-pill st-rejected">{{ 'admin.userContent.deleted' | translate }}</span> }
-                    </td>
-                    <td>
-                      <div class="adm-pill-row">
-                        @if (contentLinkFor(item); as link) {
-                          <a class="adm-manage" [routerLink]="link">{{ 'admin.userContent.view' | translate }}</a>
-                        }
-                        @if (item.isDeleted) {
-                          <button type="button" class="mod-btn ghost" disabled>{{ 'admin.userContent.deleted' | translate }}</button>
-                        } @else if (pendingDeleteKey() === itemKey(item)) {
-                          <span class="confirm-inline" role="group" [attr.aria-label]="'admin.userContent.confirmDeletePrompt' | translate">
-                            <span class="confirm-text">{{ 'admin.userContent.confirmDeletePrompt' | translate }}</span>
-                            <button type="button" class="mod-btn danger" [disabled]="deletingKey() === itemKey(item)" (click)="confirmDelete(item)">
-                              {{ 'admin.userContent.confirmDelete' | translate }}
-                            </button>
-                            <button type="button" class="mod-btn ghost" [disabled]="deletingKey() === itemKey(item)" (click)="cancelDelete()">
-                              {{ 'admin.userContent.cancel' | translate }}
-                            </button>
-                          </span>
-                        } @else {
-                          <button
-                            type="button" class="mod-btn danger"
-                            [disabled]="!canModerate()"
-                            [title]="canModerate() ? '' : ('admin.userDetail.forbiddenAction' | translate)"
-                            (click)="requestDelete(item)"
-                          >{{ 'admin.userContent.delete' | translate }}</button>
-                        }
-                      </div>
-                    </td>
-                  </tr>
-                }
-              </tbody>
-            </table>
-          </div>
-
-          @if (contentTotalPages() > 1) {
-            <div class="adm-panel__body">
-              <app-pagination [page]="contentPage()" [pageSize]="contentPageSize" [total]="contentTotal()" (pageChange)="goToContentPage($event)"></app-pagination>
-            </div>
-          }
-        }
-
-        @if (!contentLoading() && !content().length && !contentError()) {
-          <app-empty-state mascot="idle" [title]="'admin.userContent.empty' | translate"></app-empty-state>
-        }
-      </section>
+      <app-admin-user-content-panel
+        [items]="content()"
+        [total]="contentTotal()"
+        [page]="contentPage()"
+        [pageSize]="contentPageSize"
+        [loading]="contentLoading()"
+        [error]="contentError()"
+        [canModerate]="canModerate()"
+        [pendingDeleteKey]="pendingDeleteKey()"
+        [deletingKey]="deletingKey()"
+        (pageChange)="goToContentPage($event)"
+        (deleteRequest)="requestDelete($event)"
+        (deleteConfirm)="confirmDelete($event)"
+        (deleteCancel)="cancelDelete()"
+      />
     }
 
     <!-- ===== Onglet Conversations ===== -->
     @if (activeTab() === 'messages') {
-      <section id="panel-messages" role="tabpanel" aria-labelledby="tab-messages" class="adm-panel">
-        @if (selectedConversation(); as convo) {
-          <div class="adm-panel__head">
-            <button type="button" class="mod-btn ghost" (click)="closeConversation()">
-              <span aria-hidden="true">←</span> {{ 'admin.moderation.conversations.back' | translate }}
-            </button>
-            <h2 class="adm-panel__title">{{ 'admin.moderation.conversations.detailTitle' | translate:{ name: convo.otherParticipantUsername || ('admin.moderation.conversations.unknownUser' | translate) } }}</h2>
-          </div>
-          <div class="adm-panel__body">
-            <div class="adm-readonly-note">
-              <picture>
-                <source srcset="/assets/pvzf/silver-lock.480.avif" type="image/avif" />
-                <source srcset="/assets/pvzf/silver-lock.480.webp" type="image/webp" />
-                <img src="/assets/pvzf/silver-lock.png" alt="" aria-hidden="true" class="note-sprite" />
-              </picture>
-              {{ 'admin.common.readOnlyNotice' | translate }}
-            </div>
-
-            @if (convoMessagesError()) {
-              <div class="adm-readonly-note" role="alert" style="color: var(--danger); border-color: var(--danger-border); background: var(--danger-bg);">{{ convoMessagesError() }}</div>
-            }
-            @if (convoMessagesLoading()) {
-              <div class="state-loading"><span class="spinner" aria-hidden="true"></span>{{ 'admin.moderation.conversations.messagesLoading' | translate }}</div>
-            }
-
-            @if (!convoMessagesLoading() && convoMessages().length) {
-              <ol class="convo-thread">
-                @for (msg of convoMessages(); track msg.id) {
-                  <li class="convo-bubble-row" [class.is-own]="isOwnMessage(msg)">
-                    <div class="convo-bubble">
-                      <div class="convo-bubble-meta">
-                        <span>
-                          @if (isOwnMessage(msg)) { {{ 'admin.moderation.conversations.sentByUser' | translate }} }
-                          @else { {{ 'admin.moderation.conversations.receivedFromOther' | translate:{ name: msg.senderUsername || ('admin.moderation.conversations.unknownUser' | translate) } }} }
-                        </span>
-                        <time class="mono" [attr.datetime]="msg.createdAt">{{ msg.createdAt | date:'yyyy-MM-dd HH:mm' : 'UTC' }}</time>
-                      </div>
-                      @if (msg.type === 'image' && msg.imageUrl) {
-                        <img class="message-image" [src]="msg.imageUrl" [attr.srcset]="msg.srcset || null" loading="lazy" [attr.alt]="'admin.moderation.conversations.imageAlt' | translate">
-                      } @else {
-                        <p class="convo-bubble-body">{{ msg.body }}</p>
-                      }
-                    </div>
-                  </li>
-                }
-              </ol>
-
-              @if (convoMessagesTotalPages() > 1) {
-                <app-pagination [page]="convoMessagesPage()" [pageSize]="convoMessagesPageSize" [total]="convoMessagesTotal()" (pageChange)="goToConvoMessagesPage($event)"></app-pagination>
-              }
-            }
-
-            @if (!convoMessagesLoading() && !convoMessages().length && !convoMessagesError()) {
-              <app-empty-state mascot="idle" [title]="'admin.moderation.conversations.messagesEmpty' | translate"></app-empty-state>
-            }
-          </div>
-        } @else {
-          <div class="adm-panel__head">
-            <div>
-              <h2 class="adm-panel__title">{{ 'admin.moderation.conversations.title' | translate }}</h2>
-              <p class="adm-panel__sub">{{ 'admin.moderation.conversations.lead' | translate }}</p>
-            </div>
-            @if (conversationsTotal() > 0) {
-              <span class="adm-panel__actions tb-result">
-                {{ 'admin.userContent.rangeInfo' | translate:{ from: conversationsRangeFrom(), to: conversationsRangeTo(), total: conversationsTotal() } }}
-              </span>
-            }
-          </div>
-          <div class="adm-panel__body">
-            <div class="adm-readonly-note">
-              <picture>
-                <source srcset="/assets/pvzf/silver-lock.480.avif" type="image/avif" />
-                <source srcset="/assets/pvzf/silver-lock.480.webp" type="image/webp" />
-                <img src="/assets/pvzf/silver-lock.png" alt="" aria-hidden="true" class="note-sprite" />
-              </picture>
-              {{ 'admin.common.readOnlyNotice' | translate }}
-            </div>
-
-            @if (conversationsError()) {
-              <div class="adm-readonly-note" role="alert" style="color: var(--danger); border-color: var(--danger-border); background: var(--danger-bg);">{{ conversationsError() }}</div>
-            }
-            @if (conversationsLoading()) {
-              <div class="state-loading"><span class="spinner" aria-hidden="true"></span>{{ 'admin.moderation.conversations.loading' | translate }}</div>
-            }
-
-            @if (!conversationsLoading() && conversations().length) {
-              <div class="convo-list">
-                @for (convo of conversations(); track convo.conversationId) {
-                  <button type="button" class="convo-row" (click)="openConversation(convo)" [attr.aria-label]="'admin.moderation.conversations.open' | translate">
-                    <span class="profile-avatar sm" aria-hidden="true">{{ (convo.otherParticipantUsername || '?').charAt(0).toUpperCase() }}</span>
-                    <span class="cv-body">
-                      <span class="cv-name">{{ 'admin.moderation.conversations.withLabel' | translate:{ name: convo.otherParticipantUsername || ('admin.moderation.conversations.unknownUser' | translate) } }}</span>
-                      <span class="cv-last">
-                        {{ 'admin.moderation.conversations.messageCount' | translate:{ count: convo.messageCount } }}
-                        @if (convo.lastMessageBody) { · « {{ convo.lastMessageBody }} » }
-                      </span>
-                    </span>
-                    <span class="cv-meta mono">
-                      @if (convo.lastMessageAt) { {{ convo.lastMessageAt | date:'yyyy-MM-dd HH:mm' : 'UTC' }}<br /> }
-                      {{ 'admin.common.readOnly' | translate }}
-                    </span>
-                    <span class="cv-chevron" aria-hidden="true">›</span>
-                  </button>
-                }
-              </div>
-
-              @if (conversationsTotalPages() > 1) {
-                <app-pagination [page]="conversationsPage()" [pageSize]="conversationsPageSize" [total]="conversationsTotal()" (pageChange)="goToConversationsPage($event)"></app-pagination>
-              }
-            }
-
-            @if (!conversationsLoading() && !conversations().length && !conversationsError()) {
-              <app-empty-state mascot="idle" [title]="'admin.moderation.conversations.empty' | translate"></app-empty-state>
-            }
-          </div>
-        }
-      </section>
+      <app-admin-user-conversations-panel
+        [userId]="u.id ?? null"
+        [conversations]="conversations()"
+        [total]="conversationsTotal()"
+        [page]="conversationsPage()"
+        [pageSize]="conversationsPageSize"
+        [loading]="conversationsLoading()"
+        [error]="conversationsError()"
+        [selected]="selectedConversation()"
+        [messages]="convoMessages()"
+        [messagesTotal]="convoMessagesTotal()"
+        [messagesPage]="convoMessagesPage()"
+        [messagesPageSize]="convoMessagesPageSize"
+        [messagesLoading]="convoMessagesLoading()"
+        [messagesError]="convoMessagesError()"
+        (conversationOpen)="openConversation($event)"
+        (conversationClose)="closeConversation()"
+        (pageChange)="goToConversationsPage($event)"
+        (messagesPageChange)="goToConvoMessagesPage($event)"
+      />
     }
 
     <!-- ===== Onglet Médias ===== -->
     @if (activeTab() === 'media') {
-      <section id="panel-media" role="tabpanel" aria-labelledby="tab-media" class="adm-panel">
-        <div class="adm-panel__head">
-          <div>
-            <h2 class="adm-panel__title">{{ 'admin.moderation.media.title' | translate }}</h2>
-            <p class="adm-panel__sub">{{ 'admin.moderation.media.lead' | translate }}</p>
-          </div>
-          @if (mediaTotal() > 0) {
-            <span class="adm-panel__actions tb-result">
-              {{ 'admin.userContent.rangeInfo' | translate:{ from: mediaRangeFrom(), to: mediaRangeTo(), total: mediaTotal() } }}
-            </span>
-          }
-        </div>
-        <div class="adm-panel__body">
-          <div class="adm-readonly-note">
-            <picture>
-              <source srcset="/assets/pvzf/silver-lock.480.avif" type="image/avif" />
-              <source srcset="/assets/pvzf/silver-lock.480.webp" type="image/webp" />
-              <img src="/assets/pvzf/silver-lock.png" alt="" aria-hidden="true" class="note-sprite" />
-            </picture>
-            {{ 'admin.common.readOnlyNotice' | translate }}
-          </div>
-
-          @if (mediaError()) {
-            <div class="adm-readonly-note" role="alert" style="color: var(--danger); border-color: var(--danger-border); background: var(--danger-bg);">{{ mediaError() }}</div>
-          }
-          @if (mediaLoading()) {
-            <div class="state-loading"><span class="spinner" aria-hidden="true"></span>{{ 'admin.moderation.media.loading' | translate }}</div>
-          }
-
-          @if (!mediaLoading() && media().length) {
-            <ul class="media-grid">
-              @for (item of media(); track $index) {
-                <li class="media-card">
-                  <a class="media-thumb" [href]="item.url" target="_blank" rel="noopener">
-                    <img [src]="item.url" [attr.srcset]="item.srcset || null" loading="lazy" [attr.alt]="'admin.moderation.media.imageAlt' | translate">
-                  </a>
-                  <div class="media-info">
-                    <span class="status-pill st-open">{{ ('admin.moderation.media.source.' + item.source) | translate }}</span>
-                    <time class="mono" [attr.datetime]="item.createdAt">{{ item.createdAt | date:'yyyy-MM-dd HH:mm' : 'UTC' }}</time>
-                    @if (mediaLinkFor(item); as link) {
-                      <a class="adm-manage" [routerLink]="link">{{ 'admin.moderation.media.viewResource' | translate }}</a>
-                    }
-                  </div>
-                </li>
-              }
-            </ul>
-
-            @if (mediaTotalPages() > 1) {
-              <app-pagination [page]="mediaPage()" [pageSize]="mediaPageSize" [total]="mediaTotal()" (pageChange)="goToMediaPage($event)"></app-pagination>
-            }
-          }
-
-          @if (!mediaLoading() && !media().length && !mediaError()) {
-            <app-empty-state mascot="idle" [title]="'admin.moderation.media.empty' | translate"></app-empty-state>
-          }
-        </div>
-      </section>
+      <app-admin-user-media-panel
+        [items]="media()"
+        [total]="mediaTotal()"
+        [page]="mediaPage()"
+        [pageSize]="mediaPageSize"
+        [loading]="mediaLoading()"
+        [error]="mediaError()"
+        (pageChange)="goToMediaPage($event)"
+      />
     }
 
     <!-- ===== Onglet Activité (journal d'audit de l'utilisateur) ===== -->
     @if (activeTab() === 'activity') {
-      <section id="panel-activity" role="tabpanel" aria-labelledby="tab-activity" class="adm-panel">
-        <div class="adm-panel__head">
-          <picture>
-            <source srcset="/assets/pvzf/book.480.avif" type="image/avif" />
-            <source srcset="/assets/pvzf/book.480.webp" type="image/webp" />
-            <img src="/assets/pvzf/book.png" alt="" aria-hidden="true" class="head-sprite" />
-          </picture>
-          <div>
-            <h2 class="adm-panel__title">{{ 'admin.userDetail.recentActions' | translate }}</h2>
-            <p class="adm-panel__sub">{{ 'admin.userDetail.recentActionsCount' | translate:{ count: recentActions().length } }}</p>
-          </div>
-          @if (u.id != null) {
-            <a class="adm-panel__actions adm-manage" [routerLink]="(['/admin/audit-logs']) | locLink" [queryParams]="{ userId: u.id }">
-              {{ 'admin.userDetail.viewAll' | translate }} <span aria-hidden="true">→</span>
-            </a>
-          }
-        </div>
-
-        @if (logsError()) {
-          <div class="adm-panel__body"><div class="adm-readonly-note" role="alert" style="color: var(--danger); border-color: var(--danger-border); background: var(--danger-bg);">{{ logsError() }}</div></div>
-        }
-        @if (logsLoading()) {
-          <div class="adm-panel__body"><div class="state-loading"><span class="spinner" aria-hidden="true"></span>{{ 'admin.userDetail.loadingActions' | translate }}</div></div>
-        }
-
-        @if (!logsLoading() && recentActions().length) {
-          <div class="adm-table-wrap">
-            <table class="adm-table" [attr.aria-label]="'admin.userDetail.recentActionsAriaLabel' | translate">
-              <thead><tr>
-                <th>{{ 'admin.userDetail.colTimestamp' | translate }}</th>
-                <th>{{ 'admin.userDetail.colAction' | translate }}</th>
-                <th>{{ 'admin.userDetail.colMethod' | translate }}</th>
-                <th>{{ 'admin.userDetail.colPath' | translate }}</th>
-                <th>{{ 'admin.userDetail.colStatus' | translate }}</th>
-                <th>{{ 'admin.userDetail.colIp' | translate }}</th>
-              </tr></thead>
-              <tbody>
-                @for (e of recentActions(); track $index) {
-                  <tr>
-                    <td class="mono">{{ e.ts | date:'yyyy-MM-dd HH:mm:ss' : 'UTC' }}</td>
-                    <td class="mono adm-soft">{{ e.action }}</td>
-                    <td><span class="method-pill" [ngClass]="methodClass(e.method)">{{ e.method || '—' }}</span></td>
-                    <td class="mono">{{ e.path || '—' }}</td>
-                    <td><span class="status-pill" [ngClass]="statusClass(e.status)">{{ e.status ?? '—' }}</span></td>
-                    <td class="mono adm-soft">{{ e.ip || '—' }}</td>
-                  </tr>
-                }
-              </tbody>
-            </table>
-          </div>
-        }
-
-        @if (!logsLoading() && !recentActions().length && !logsError()) {
-          <app-empty-state mascot="idle" [title]="'admin.userDetail.noActions' | translate"></app-empty-state>
-        }
-      </section>
+      <app-admin-user-activity-panel
+        [entries]="recentActions()"
+        [loading]="logsLoading()"
+        [error]="logsError()"
+        [userId]="u.id ?? null"
+      />
     }
   }
 
