@@ -41,7 +41,10 @@ namespace BoilerplateJWT.Tests.Tutorial
             IAuditLogger audit = new NoOpAuditLogger();
 
             Modules = new ModuleService(Db, slugService, audit);
-            Lessons = new LessonService(Db, slugService, audit, new FakeTopicService(Db, slugService), new NoOpFileUploadService());
+            // Façade construite avec ses vrais collaborateurs : le versioning partage le même DbContext
+            // (équivalent du scope DI requête) pour que SnapshotLesson soit commité par Update.
+            ILessonVersioningService versioning = new LessonVersioningService(Db, audit);
+            Lessons = new LessonService(Db, slugService, audit, new FakeTopicService(Db, slugService), new NoOpFileUploadService(), versioning);
             Progress = new ProgressService(Db);
         }
 

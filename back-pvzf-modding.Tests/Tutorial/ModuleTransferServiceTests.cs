@@ -53,9 +53,15 @@ namespace BoilerplateJWT.Tests.Tutorial
 
             IWebHostEnvironment env = new FakeEnv(_webRoot);
             IFileUploadService upload = new FileUploadService(env);
+            IImageProcessingService imaging = new NoOpImageProcessing();
+            IAuditLogger audit = new NoOpAudit();
 
+            // Façade construite avec les VRAIS sous-services (mêmes collaborateurs qu'avant le
+            // découpage) : la couverture reste de bout en bout.
             _svc = new ModuleTransferService(
-                _db, new SlugService(_db), upload, new NoOpImageProcessing(), env, new NoOpAudit());
+                new ModuleExportService(_db, env, audit),
+                new ModuleImportService(_db, upload, imaging, audit),
+                new ModuleDuplicationService(_db, new SlugService(_db), upload, imaging, env, audit));
         }
 
         // --- Round-trip export -> import ---
