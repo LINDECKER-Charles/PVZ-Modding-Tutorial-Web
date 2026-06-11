@@ -6,13 +6,16 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Abstractions;
 using Microsoft.AspNetCore.Mvc.Filters;
 using Microsoft.AspNetCore.Routing;
+using Microsoft.Extensions.FileProviders;
+using Microsoft.Extensions.Hosting;
 using Xunit;
 
 namespace BoilerplateJWT.Tests.Security
 {
     /// <summary>
     /// Couvre <see cref="RateLimitFilter"/> : passage au handler suivant sous le plafond,
-    /// 429 au-delà, et composition de la clé de bucket (uid: si authentifié, ip: sinon).
+    /// 429 au-delà, composition de la clé de bucket (uid: si authentifié, ip: sinon),
+    /// et assouplissement du plafond (x10) en environnement Development.
     /// </summary>
     public sealed class RateLimitFilterTests
     {
@@ -33,6 +36,15 @@ namespace BoilerplateJWT.Tests.Security
                 controller: null!);
         }
 
+        private static RateLimitFilter MakeFilter(
+            IRateLimiter limiter,
+            int max,
+            TimeSpan window,
+            string environmentName = "Production")
+        {
+            return new RateLimitFilter(limiter, new FakeHostEnvironment(environmentName), max, window);
+        }
+
         private static async Task<bool> Invoke(RateLimitFilter filter, ActionExecutingContext ctx)
         {
             bool nextCalled = false;
@@ -47,7 +59,7 @@ namespace BoilerplateJWT.Tests.Security
         [Fact]
         public async Task Allowed_CallsNext_NoResult()
         {
-            RateLimitFilter filter = new(new CapturingLimiter(allow: true), 5, TimeSpan.FromMinutes(1));
+            RateLimitFilter filter = MakeFilter(new CapturingLimiter(allow: true), 5, TimeSpan.FromMinutes(1));
             ActionExecutingContext ctx = MakeContext();
 
             bool next = await Invoke(filter, ctx);
@@ -59,7 +71,7 @@ namespace BoilerplateJWT.Tests.Security
         [Fact]
         public async Task Rejected_Sets429_DoesNotCallNext()
         {
-            RateLimitFilter filter = new(new CapturingLimiter(allow: false), 5, TimeSpan.FromMinutes(1));
+            RateLimitFilter filter = MakeFilter(new CapturingLimiter(allow: false), 5, TimeSpan.FromMinutes(1));
             ActionExecutingContext ctx = MakeContext();
 
             bool next = await Invoke(filter, ctx);
@@ -73,7 +85,7 @@ namespace BoilerplateJWT.Tests.Security
         public async Task Authenticated_KeyUsesUserId()
         {
             CapturingLimiter limiter = new(allow: true);
-            RateLimitFilter filter = new(limiter, 5, TimeSpan.FromMinutes(1));
+            RateLimitFilter filter = MakeFilter(limiter, 5, TimeSpan.FromMinutes(1));
 
             await Invoke(filter, MakeContext(userId: 42, path: "/api/auth/login"));
 
@@ -84,7 +96,7 @@ namespace BoilerplateJWT.Tests.Security
         public async Task Anonymous_KeyUsesIp()
         {
             CapturingLimiter limiter = new(allow: true);
-            RateLimitFilter filter = new(limiter, 5, TimeSpan.FromMinutes(1));
+            RateLimitFilter filter = MakeFilter(limiter, 5, TimeSpan.FromMinutes(1));
 
             await Invoke(filter, MakeContext(ip: "203.0.113.7", path: "/api/auth/login"));
 
@@ -96,12 +108,46 @@ namespace BoilerplateJWT.Tests.Security
         {
             CapturingLimiter limiter = new(allow: true);
             TimeSpan window = TimeSpan.FromSeconds(30);
-            RateLimitFilter filter = new(limiter, 9, window);
+            RateLimitFilter filter = MakeFilter(limiter, 9, window);
 
             await Invoke(filter, MakeContext());
 
             Assert.Equal(9, limiter.LastLimit);
             Assert.Equal(window, limiter.LastWindow);
+        }
+
+        [Theory]
+        [InlineData("Production")]
+        [InlineData("Staging")]
+        public async Task NonDevelopmentEnvironment_KeepsConfiguredLimit(string environmentName)
+        {
+            CapturingLimiter limiter = new(allow: true);
+            RateLimitFilter filter = MakeFilter(limiter, 3, TimeSpan.FromMinutes(1), environmentName);
+
+            await Invoke(filter, MakeContext());
+
+            Assert.Equal(3, limiter.LastLimit);
+        }
+
+        [Fact]
+        public async Task DevelopmentEnvironment_MultipliesLimit()
+        {
+            CapturingLimiter limiter = new(allow: true);
+            RateLimitFilter filter = MakeFilter(limiter, 3, TimeSpan.FromMinutes(1), Environments.Development);
+
+            await Invoke(filter, MakeContext());
+
+            Assert.Equal(3 * RateLimitFilter.DevelopmentMultiplier, limiter.LastLimit);
+        }
+
+        private sealed class FakeHostEnvironment : IHostEnvironment
+        {
+            public FakeHostEnvironment(string environmentName) => EnvironmentName = environmentName;
+
+            public string EnvironmentName { get; set; }
+            public string ApplicationName { get; set; } = "tests";
+            public string ContentRootPath { get; set; } = string.Empty;
+            public IFileProvider ContentRootFileProvider { get; set; } = new NullFileProvider();
         }
 
         private sealed class CapturingLimiter : IRateLimiter

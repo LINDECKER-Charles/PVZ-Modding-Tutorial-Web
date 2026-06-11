@@ -27,29 +27,81 @@ namespace BoilerplateJWT.Infrastructure.Services.Security.Auth
                 ExpiresAt = DateTime.UtcNow.AddDays(7),
                 UserId = user.Id
             };
+
             _context.RefreshTokens.Add(token);
-            await _context.SaveChangesAsync();
+            try
+            {
+                await _context.SaveChangesAsync();
+            }
+            catch (DbUpdateException)
+            {
+                // Index unique sur UserId (relation 1-1) : un login concurrent du même
+                // user a inséré son token entre notre delete et notre insert. Sémantique
+                // conservée (un seul RT actif, le dernier login gagne) : on purge le
+                // token concurrent puis on retente une seule fois.
+                _context.Entry(token).State = EntityState.Detached;
+                await RemoveTokensForUserAsync(user.Id);
+                _context.RefreshTokens.Add(token);
+                await _context.SaveChangesAsync();
+            }
+
             return plain;
         }
 
         public async Task<string> RefreshTokenAsync(User user)
         {
-            if (user.RefreshToken != null)
-            {
-                _context.RefreshTokens.Remove(user.RefreshToken);
-                await _context.SaveChangesAsync();
-            }
-            string newRefreshToken = await CreateRefreshTokenAsync(user);
-
-            return newRefreshToken;
+            await RemoveTrackedTokenAsync(user.RefreshToken);
+            return await CreateRefreshTokenAsync(user);
         }
 
-        public async Task InvalidateRefreshTokenAsync(User user)
+        public Task InvalidateRefreshTokenAsync(User user)
+            => RemoveTrackedTokenAsync(user.RefreshToken);
+
+        /// <summary>
+        /// Supprime le RT déjà chargé (nav 1-1) en tolérant la course : si une requête
+        /// concurrente (login/refresh/logout du même user) a déjà supprimé ou roté la
+        /// ligne, le DELETE affecte 0 ligne et EF lève DbUpdateConcurrencyException.
+        /// L'état cible "token absent" étant atteint, on détache l'entrée et on continue.
+        /// </summary>
+        private async Task RemoveTrackedTokenAsync(RefreshToken? token)
         {
-            if (user.RefreshToken != null)
+            if (token == null)
+                return;
+
+            _context.RefreshTokens.Remove(token);
+            try
             {
-                _context.RefreshTokens.Remove(user.RefreshToken);
                 await _context.SaveChangesAsync();
+            }
+            catch (DbUpdateConcurrencyException)
+            {
+                _context.Entry(token).State = EntityState.Detached;
+            }
+        }
+
+        /// <summary>
+        /// Purge tous les RT du user via load + Remove (et non ExecuteDelete : chemin
+        /// emprunté au login, couvert par les tests InMemory qui ne le supportent pas).
+        /// Tolère la suppression concurrente de la même manière que le delete principal.
+        /// </summary>
+        private async Task RemoveTokensForUserAsync(int userId)
+        {
+            List<RefreshToken> stale = await _context.RefreshTokens
+                .Where(rt => rt.UserId == userId)
+                .ToListAsync();
+
+            if (stale.Count == 0)
+                return;
+
+            _context.RefreshTokens.RemoveRange(stale);
+            try
+            {
+                await _context.SaveChangesAsync();
+            }
+            catch (DbUpdateConcurrencyException)
+            {
+                foreach (RefreshToken rt in stale)
+                    _context.Entry(rt).State = EntityState.Detached;
             }
         }
 
