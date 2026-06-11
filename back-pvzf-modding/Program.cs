@@ -142,6 +142,8 @@ builder.Services.AddSingleton<BoilerplateJWT.Infrastructure.Services.Application
     BoilerplateJWT.Infrastructure.Services.Application.Messaging.PresenceService>();
 
 builder.Services.AddScoped<INotificationService, NotificationService>();
+builder.Services.AddScoped<IMessageMediaService, MessageMediaService>();
+builder.Services.AddScoped<MessagingProjections>();
 builder.Services.AddScoped<IMessagingService, MessagingService>();
 
 
@@ -171,6 +173,9 @@ builder.Services.AddScoped<ISecurityService, SecurityService>();
 builder.Services.AddScoped<IUserAccountService, UserAccountService>();
 builder.Services.AddScoped<IAdminUserService, AdminUserService>();
 
+builder.Services.AddScoped<ITopicQueryService, TopicQueryService>();
+builder.Services.AddScoped<ITopicControlService, TopicControlService>();
+builder.Services.AddScoped<ITopicTranslationService, TopicTranslationService>();
 builder.Services.AddScoped<ITopicService, TopicService>();
 builder.Services.AddScoped<ICommentService, CommentService>();
 builder.Services.AddScoped<IReactionService, ReactionService>();
@@ -181,6 +186,10 @@ builder.Services.AddScoped<ICategoryService, CategoryService>();
 
 builder.Services.AddScoped<IModuleService, ModuleService>();
 builder.Services.AddScoped<IModuleTransferService, ModuleTransferService>();
+builder.Services.AddScoped<IModuleExportService, ModuleExportService>();
+builder.Services.AddScoped<IModuleImportService, ModuleImportService>();
+builder.Services.AddScoped<IModuleDuplicationService, ModuleDuplicationService>();
+builder.Services.AddScoped<ILessonVersioningService, LessonVersioningService>();
 builder.Services.AddScoped<ILessonService, LessonService>();
 builder.Services.AddScoped<IProgressService, ProgressService>();
 builder.Services.AddScoped<IAdminContentService, AdminContentService>();
