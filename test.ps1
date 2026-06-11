@@ -56,6 +56,7 @@ $BackCovDir = Join-Path $RepoRoot '.coverage\back'
 $FrontCovDir = Join-Path $FrontDir 'coverage'
 $FrontCovFile = Join-Path $FrontCovDir 'cobertura-coverage.xml'
 $BackPort = 5050
+$ArtifactsRoot = Join-Path $RepoRoot '.test-artifacts'
 
 if ($Help) {
   Get-Help -Detailed $PSCommandPath
@@ -102,9 +103,33 @@ function Add-Result([string]$Name, [string]$Status, [double]$Seconds, [string]$D
   $results.Add([pscustomobject]@{ Name = $Name; Status = $Status; Seconds = $Seconds; Detail = $Detail })
 }
 
+# Archive les artefacts Playwright (playwright-report + test-results) sous
+# .test-artifacts/<suite>/ : l'orchestrateur enchaine plusieurs suites Playwright
+# qui ecraseraient sinon mutuellement leurs rapports/traces.
+function Save-PlaywrightArtifacts([string]$Suite) {
+  $safeName = $Suite -replace '[^A-Za-z0-9_-]', '-'
+  $dest = Join-Path $ArtifactsRoot $safeName
+  foreach ($dirName in @('playwright-report', 'test-results')) {
+    $src = Join-Path $FrontDir $dirName
+    if (-not (Test-Path $src)) { continue }
+    if (-not (Test-Path $dest)) { New-Item -ItemType Directory -Force -Path $dest | Out-Null }
+    $target = Join-Path $dest $dirName
+    if (Test-Path $target) { Remove-Item -Recurse -Force $target }
+    try {
+      Move-Item -Path $src -Destination $target -Force -ErrorAction Stop
+    } catch {
+      Write-Host ("  (artefacts non archivables : {0})" -f $_.Exception.Message) -ForegroundColor DarkYellow
+    }
+  }
+  if (Test-Path $dest) {
+    Write-Host ("  artefacts Playwright -> {0}" -f $dest) -ForegroundColor DarkGray
+  }
+}
+
 # Execute une suite : $Action doit renvoyer $true (succes) ou $false (echec).
-# $SkipReason non vide => SKIP immediat.
-function Invoke-Suite([string]$Name, [string]$SkipReason, [scriptblock]$Action) {
+# $SkipReason non vide => SKIP immediat. -ArchivePlaywright : apres execution
+# (PASS ou FAIL), deplace les artefacts Playwright vers .test-artifacts/<suite>/.
+function Invoke-Suite([string]$Name, [string]$SkipReason, [scriptblock]$Action, [switch]$ArchivePlaywright) {
   Write-Host ''
   if ($SkipReason) {
     Write-Host ("[{0}] SKIP - {1}" -f $Name, $SkipReason) -ForegroundColor DarkYellow
@@ -121,6 +146,7 @@ function Invoke-Suite([string]$Name, [string]$SkipReason, [scriptblock]$Action) 
     $ok = if ($null -eq $res) { $false } else { [bool](@($res)[-1]) }
   } catch { Write-Host $_.Exception.Message -ForegroundColor Red; $ok = $false }
   $sw.Stop()
+  if ($ArchivePlaywright) { Save-PlaywrightArtifacts $Name }
   $secs = [math]::Round($sw.Elapsed.TotalSeconds, 1)
   if ($ok) {
     Write-Host ("[{0}] PASS ({1}s)" -f $Name, $secs) -ForegroundColor Green
@@ -140,6 +166,13 @@ function Invoke-Npm([string]$Script) {
 Write-Host '=========================================================================' -ForegroundColor Cyan
 Write-Host ' PVZ-Modding - orchestrateur de tests' -ForegroundColor Cyan
 Write-Host '=========================================================================' -ForegroundColor Cyan
+
+# Purge des artefacts Playwright du run precedent (uniquement si une suite
+# Playwright va tourner, pour ne pas effacer les archives d'un run anterieur
+# lors d'un run unitaires/lint seul).
+if (($runE2e -or $runA11y -or $runResponsive -or $runContrast) -and (Test-Path $ArtifactsRoot)) {
+  Remove-Item -Recurse -Force $ArtifactsRoot
+}
 
 # --- BACK : tests unitaires + coverage ---------------------------------------
 if ($runUnit) {
@@ -188,19 +221,19 @@ if ($runLint) {
 # --- E2E Playwright -----------------------------------------------------------
 if ($runE2e) {
   $skip = if (-not $hasPlaywright) { 'Playwright absent (npm install + npx playwright install)' } else { '' }
-  Invoke-Suite 'e2e' $skip { return (Invoke-Npm 'e2e') }
+  Invoke-Suite 'e2e' $skip { return (Invoke-Npm 'e2e') } -ArchivePlaywright
 }
 
 # --- A11y axe-core ------------------------------------------------------------
 if ($runA11y) {
   $skip = if (-not $hasPlaywright) { 'Playwright absent (npm install + npx playwright install)' } else { '' }
-  Invoke-Suite 'a11y' $skip { return (Invoke-Npm 'test:a11y') }
+  Invoke-Suite 'a11y' $skip { return (Invoke-Npm 'test:a11y') } -ArchivePlaywright
 }
 
 # --- Responsive ---------------------------------------------------------------
 if ($runResponsive) {
   $skip = if (-not $hasPlaywright) { 'Playwright absent (npm install + npx playwright install)' } else { '' }
-  Invoke-Suite 'responsive' $skip { return (Invoke-Npm 'test:responsive') }
+  Invoke-Suite 'responsive' $skip { return (Invoke-Npm 'test:responsive') } -ArchivePlaywright
 }
 
 # --- Contraste : audit tokens (Node) + axe color-contrast (Playwright) --------
@@ -208,7 +241,7 @@ if ($runContrast) {
   $skipTok = if (-not $hasNpm) { 'npm introuvable' } elseif (-not $frontNodeModules) { 'node_modules absent (npm install)' } else { '' }
   Invoke-Suite 'contrast:tokens' $skipTok { return (Invoke-Npm 'audit:contrast') }
   $skipPw = if (-not $hasPlaywright) { 'Playwright absent (npm install + npx playwright install)' } else { '' }
-  Invoke-Suite 'contrast:axe' $skipPw { return (Invoke-Npm 'test:contrast') }
+  Invoke-Suite 'contrast:axe' $skipPw { return (Invoke-Npm 'test:contrast') } -ArchivePlaywright
 }
 
 # --- Lighthouse ---------------------------------------------------------------

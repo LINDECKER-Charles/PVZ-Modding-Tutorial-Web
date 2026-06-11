@@ -7,6 +7,9 @@ scripts/__pycache__/
 **/TestResults/
 front-pvzf-modding/coverage/
 
+# Artefacts Playwright archives par suite (test.ps1)
+.test-artifacts/
+
 # Configs devops spécifiques à ce déploiement (générées localement)
 # Les dossiers restent présents (vides dans le boilerplate) pour être peuplés
 # lors de la génération d'un nouveau projet.

@@ -29,7 +29,7 @@ export async function loginViaUi(page: Page, creds: TestCredentials): Promise<vo
   await page.locator('input#email').fill(creds.email);
   await passwordField(page, 'password').fill(creds.password);
 
-  const submit = page.locator('form button[type="submit"]');
+  const submit = page.getByTestId('login-submit');
   await expect(submit).toBeEnabled();
   await submit.click();
 
@@ -38,9 +38,9 @@ export async function loginViaUi(page: Page, creds: TestCredentials): Promise<vo
 
 /** Desktop navbar "Account" dropdown trigger (visible only when logged in). */
 export function accountMenuTrigger(page: Page): Locator {
-  return page
-    .locator('nav.nav-desktop button.nav-menu-trigger')
-    .filter({ hasText: 'Account' });
+  // The testid sits on the `app-nav-menu` host; the trigger is its only
+  // `aria-haspopup` button (the panel items are plain menu entries).
+  return page.getByTestId('account-menu').locator('button[aria-haspopup="true"]');
 }
 
 /**
@@ -50,7 +50,7 @@ export function accountMenuTrigger(page: Page): Locator {
 export async function logoutViaUi(page: Page): Promise<void> {
   await accountMenuTrigger(page).click();
 
-  const logoutItem = page.locator('nav.nav-desktop button.nav-menu-item.is-danger');
+  const logoutItem = page.getByTestId('logout');
   await expect(logoutItem).toBeVisible();
   await logoutItem.click();
 

@@ -102,7 +102,7 @@ test.describe('journeys: public navigation and forms (no backend)', () => {
     const homeLink = page.locator('nav.nav-desktop a.nav-link').first();
     await expect(homeLink).toHaveText('Home');
 
-    await page.locator('select.lang-select').selectOption('fr');
+    await page.getByTestId('lang-select').selectOption('fr');
 
     await expect(page).toHaveURL(/\/fr(\/|$)/);
     await expect(homeLink).toHaveText('Accueil');
@@ -132,7 +132,7 @@ test.describe('journeys: public navigation and forms (no backend)', () => {
     await gotoReady(page, '/en');
 
     const root = page.locator('html');
-    const toggle = page.locator('button.theme-toggle');
+    const toggle = page.getByTestId('theme-toggle');
 
     // The Theme service reflects the mode on <html> once initialized.
     await expect(root).toHaveAttribute('data-theme', /^(light|dark)$/);
@@ -157,7 +157,7 @@ test.describe('journeys: public navigation and forms (no backend)', () => {
   test('login form gates submission and surfaces errors', async ({ page }) => {
     await gotoReady(page, '/en/login');
 
-    const submit = page.locator('form button[type="submit"]');
+    const submit = page.getByTestId('login-submit');
     await expect(submit).toBeDisabled();
 
     await page.locator('input#email').fill('not-an-email');
@@ -170,7 +170,7 @@ test.describe('journeys: public navigation and forms (no backend)', () => {
     await expect(submit).toBeEnabled();
     await submit.click();
 
-    await expect(page.locator('.action-alert-danger[role="alert"]')).toBeVisible({
+    await expect(page.getByTestId('form-alert')).toBeVisible({
       timeout: 15_000,
     });
     await expect(page).toHaveURL(/\/en\/login$/);
@@ -179,7 +179,9 @@ test.describe('journeys: public navigation and forms (no backend)', () => {
   test('register form: password checklist reacts and mismatch blocks submit', async ({ page }) => {
     await gotoReady(page, '/en/register');
 
-    const checklistSuccess = page.locator('ul.password-checklist li.field-status-success');
+    const checklistSuccess = page
+      .getByTestId('password-checklist')
+      .locator('[data-testid="password-requirement"][data-met="true"]');
     const password = passwordField(page, 'password');
 
     // A single lowercase letter satisfies exactly one requirement.
@@ -195,8 +197,10 @@ test.describe('journeys: public navigation and forms (no backend)', () => {
     await page.locator('input#email').fill('e2e-checker@example.test');
     await passwordField(page, 'passwordConfirm').fill('E2e!Different1');
 
-    await expect(page.locator('.field-status-danger')).toBeVisible();
-    await expect(page.locator('form button[type="submit"]')).toBeDisabled();
+    const match = page.getByTestId('password-match');
+    await expect(match).toBeVisible();
+    await expect(match).toHaveAttribute('data-match', 'false');
+    await expect(page.getByTestId('register-submit')).toBeDisabled();
   });
 
   test('keyboard navigation: navbar links are focusable with visible focus', async ({ page }) => {
@@ -264,11 +268,11 @@ test.describe('journeys: backend flows', () => {
     await page.locator('input#email').fill('nobody@example.test');
     await passwordField(page, 'password').fill('Wrong!Password1');
 
-    const submit = page.locator('form button[type="submit"]');
+    const submit = page.getByTestId('login-submit');
     await expect(submit).toBeEnabled();
     await submit.click();
 
-    await expect(page.locator('.action-alert-danger[role="alert"]')).toBeVisible({
+    await expect(page.getByTestId('form-alert')).toBeVisible({
       timeout: 15_000,
     });
     await expect(page).toHaveURL(/\/en\/login$/);
@@ -284,7 +288,7 @@ test.describe('journeys: backend flows', () => {
     await passwordField(page, 'password').fill('E2e!Passw0rd');
     await passwordField(page, 'passwordConfirm').fill('E2e!Passw0rd');
 
-    const submit = page.locator('form button[type="submit"]');
+    const submit = page.getByTestId('register-submit');
     await expect(submit).toBeEnabled();
 
     // The register endpoint is rate-limited (3 requests / 60s). Repeated suite
@@ -300,7 +304,7 @@ test.describe('journeys: backend flows', () => {
     ]);
 
     if (registerResponse.status() === 429) {
-      await expect(page.locator('.action-alert-danger[role="alert"]')).toBeVisible({
+      await expect(page.getByTestId('form-alert')).toBeVisible({
         timeout: 15_000,
       });
       test.skip(true, 'register endpoint rate-limited (429), error surfaced correctly');

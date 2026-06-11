@@ -88,6 +88,42 @@ Variables d'environnement :
 | `PVZF_E2E_EMAIL` / `PVZF_E2E_PASSWORD` | compte de test pré-vérifié pour les parcours authentifiés (SKIP si absents) |
 | `PVZF_E2E_API` | surcharge de l'URL de l'API (défaut `http://localhost:5050`) |
 
+**Compte E2E seedé en Development.** Au démarrage du back en `Development`
+(et uniquement dans cet environnement), `Program.cs` applique les migrations EF
+(`Database.MigrateAsync()`) puis exécute `DevelopmentSeeder`
+(`Infrastructure/Data/DevelopmentSeeder.cs`) : création idempotente d'un compte
+**email vérifié** (`IsVerified = true`), rôle `USER`, via le même chemin que
+l'inscription réelle (`UserFactory` : hash bcrypt + slug unique). Identifiants lus
+dans `appsettings.Development.json`, section `E2e:TestUser` :
+
+| Clé | Défaut |
+|-----|--------|
+| `E2e:TestUser:Email` | `e2e@local.test` |
+| `E2e:TestUser:Password` | `E2e!Local-Passw0rd` |
+
+Ce mot de passe par défaut est **local-only** (DB de dev / DB éphémère CI), versionné
+sciemment — ce n'est pas un secret. Le seed est silencieux si le compte existe déjà ;
+il ne resynchronise pas le mot de passe (supprimer la ligne en DB pour re-seeder).
+
+**Défaut automatique de `test-e2e`.** Si `PVZF_E2E_EMAIL`/`PVZF_E2E_PASSWORD` sont
+absents **et** que le back répond sur `localhost:5050`, `test-e2e.ps1` pose les
+identifiants du compte seedé ci-dessus avant de déléguer à `test.ps1` — les parcours
+authentifiés (groupe C) s'exercent donc sans configuration dès que le back tourne en
+Development. Toute valeur déjà présente dans l'environnement reste prioritaire ;
+sans back joignable, comportement inchangé (SKIP).
+
+**Intégration CI.** Workflow [`e2e-pvzf-modding.yml`](../.github/workflows/e2e-pvzf-modding.yml)
+(`pull_request` vers `dev`/`main` + `workflow_dispatch`) :
+
+1. service `postgres:16` éphémère (DB `pvzf_e2e`) ;
+2. back lancé en `Development` (`dotnet run --no-launch-profile`, connection string
+   surchargée par `ConnectionStrings__DefaultConnection`) → migrations + seed au
+   démarrage, attente du port 5050 puis vérification du login du compte seedé (200) ;
+3. `npm ci` + `npx playwright install --with-deps chromium` ;
+4. `npm run e2e` puis `npm run test:a11y` avec `CI=1` et `PVZF_E2E_*` du compte seedé
+   (le dev server `:4200` est lancé par le `webServer` Playwright) ;
+5. en cas d'échec : upload de `playwright-report/`, `test-results/` et du log du back.
+
 **Artefacts.** `front-pvzf-modding/playwright-report/` (rapport HTML, traces, captures)
 et `front-pvzf-modding/.lighthouseci/` (rapports Lighthouse par URL).
 
