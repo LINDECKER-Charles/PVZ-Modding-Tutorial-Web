@@ -88,4 +88,16 @@ describe('AdminUserConversationsPanel', () => {
     expect(pages).toEqual([2]);
     expect(msgPages).toEqual([3]);
   });
+
+  it('imageThumb : null hors image, loading par défaut, état du parent sinon', () => {
+    const { fixture, c } = build();
+    expect(c.imageThumb(makeConvoMessage())).toBeNull(); // texte
+    expect(c.imageThumb(makeConvoMessage({ type: 'image' }))).toBeNull(); // sans imagePath
+
+    const msg = makeConvoMessage({ type: 'image', imagePath: 'uploads/users/42/messages/7/p.webp' });
+    expect(c.imageThumb(msg)).toEqual({ status: 'loading' });
+
+    fixture.componentRef.setInput('thumbs', { [msg.imagePath!]: { status: 'ok', url: 'blob:1' } });
+    expect(c.imageThumb(msg)).toEqual({ status: 'ok', url: 'blob:1' });
+  });
 });

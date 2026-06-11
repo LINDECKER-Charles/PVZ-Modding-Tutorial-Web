@@ -252,6 +252,26 @@ namespace BoilerplateJWT.API_Layer.Controllers.Admin
             return Ok(result);
         }
 
+        // Aperçu authentifié d'un média listé par GetUserMedia/GetConversationMessages : la
+        // diffusion statique n'est pas garantie en production et l'endpoint média de messagerie
+        // est réservé aux MEMBRES de la conversation. La consultation de la liste est déjà
+        // auditée (ADMIN_USER_MEDIA_VIEWED / ADMIN_CONVERSATION_MESSAGES_VIEWED) ; on n'audite
+        // pas chaque vignette pour ne pas noyer le journal (N fetches par page listée).
+        [Authorize(Roles = Roles.ModerationPolicy)]
+        [HttpGet("users/{userId:int}/media/file")]
+        public async Task<IActionResult> GetUserMediaFile(int userId, [FromQuery] string? path = null)
+        {
+            IActionResult? guard = await GuardInspectAsync(userId);
+            if (guard != null)
+                return guard;
+
+            AdminUserMediaFile? file = await _adminModerationService.ResolveUserMediaFileAsync(userId, path);
+            if (file == null)
+                return NotFound(new { message = "Média introuvable." });
+
+            return PhysicalFile(file.PhysicalPath, file.ContentType);
+        }
+
         // Conversations privées auxquelles l'utilisateur participe (liste cliquable), triées par
         // dernière activité. Consultation MP = donnée sensible -> MODERATEUR+, audité.
         [Authorize(Roles = Roles.ModerationPolicy)]

@@ -190,6 +190,8 @@ export const API = {
       `/admin/users/${userId}/conversations/${conversationId}/messages`,
     /** GET (MODDER+) : toutes les images uploadées par l'utilisateur, paginées. */
     userMedia: (userId: number) => `/admin/users/${userId}/media`,
+    /** GET (MODDER+, blob) : aperçu authentifié d'un média listé (diffusion statique non garantie). */
+    userMediaFile: (userId: number) => `/admin/users/${userId}/media/file`,
     content: (type: string, id: number) => `/admin/content/${type}/${id}`,
     /** GET (blob zip) : export des logs système + audit, filtré par période. */
     logsDownload: '/admin/logs/download',

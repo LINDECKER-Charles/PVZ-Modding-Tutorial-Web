@@ -1089,6 +1089,8 @@
         "loadError": "미디어를 불러올 수 없습니다.",
         "empty": "이 사용자는 이미지를 업로드한 적이 없습니다.",
         "imageAlt": "사용자가 업로드한 이미지",
+        "fullSize": "원본 크기로 열기",
+        "unavailable": "미리보기를 사용할 수 없습니다",
         "viewResource": "출처 보기",
         "source": {
           "forum": "포럼",

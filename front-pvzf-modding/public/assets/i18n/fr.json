@@ -1097,6 +1097,8 @@
         "loadError": "Impossible de charger les médias.",
         "empty": "Cet utilisateur n'a uploadé aucune image.",
         "imageAlt": "Image uploadée par l'utilisateur",
+        "fullSize": "Ouvrir en plein format",
+        "unavailable": "Aperçu indisponible",
         "viewResource": "Voir la source",
         "source": {
           "forum": "Forum",

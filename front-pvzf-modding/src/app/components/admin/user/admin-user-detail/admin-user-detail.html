@@ -95,6 +95,7 @@
         [messagesPageSize]="convoMessagesPageSize"
         [messagesLoading]="convoMessagesLoading()"
         [messagesError]="convoMessagesError()"
+        [thumbs]="convoThumbs()"
         (conversationOpen)="openConversation($event)"
         (conversationClose)="closeConversation()"
         (pageChange)="goToConversationsPage($event)"
@@ -111,6 +112,7 @@
         [pageSize]="mediaPageSize"
         [loading]="mediaLoading()"
         [error]="mediaError()"
+        [thumbs]="mediaThumbs()"
         (pageChange)="goToMediaPage($event)"
       />
     }

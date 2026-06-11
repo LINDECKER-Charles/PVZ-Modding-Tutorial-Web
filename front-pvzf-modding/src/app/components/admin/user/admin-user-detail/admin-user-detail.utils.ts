@@ -4,6 +4,14 @@ import { UserContentItem } from '../../../../models/admin/admin-user-content.mod
 /** Onglets de la fiche utilisateur admin. */
 export type AdminUserDetailTab = 'details' | 'content' | 'messages' | 'media' | 'activity';
 
+/**
+ * État d'une vignette média : récupérée via l'aperçu authentifié
+ * (`GET /api/admin/users/{userId}/media/file`) en blob → objectURL, plutôt que par son
+ * URL publique (diffusion statique non garantie en production ; endpoint média de
+ * messagerie réservé aux membres). Indexée par chemin de stockage relatif.
+ */
+export type MediaThumbState = { status: 'loading' | 'ok' | 'error'; url?: string };
+
 /** Classe de pill de rôle de la charte (`.role-*`). */
 export function rolePillClass(role: string): string {
   switch (role) {

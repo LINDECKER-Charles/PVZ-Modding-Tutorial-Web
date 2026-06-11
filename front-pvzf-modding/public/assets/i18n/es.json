@@ -1089,6 +1089,8 @@
         "loadError": "No se pudo cargar la multimedia.",
         "empty": "Este usuario no ha subido ninguna imagen.",
         "imageAlt": "Imagen subida por el usuario",
+        "fullSize": "Abrir a tamaño completo",
+        "unavailable": "Vista previa no disponible",
         "viewResource": "Ver origen",
         "source": {
           "forum": "Foro",

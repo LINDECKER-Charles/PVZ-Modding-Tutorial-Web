@@ -1097,6 +1097,8 @@
         "loadError": "Unable to load the media.",
         "empty": "This user hasn't uploaded any image.",
         "imageAlt": "Image uploaded by the user",
+        "fullSize": "Open full size",
+        "unavailable": "Preview unavailable",
         "viewResource": "View source",
         "source": {
           "forum": "Forum",

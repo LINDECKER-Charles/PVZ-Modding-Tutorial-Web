@@ -1,9 +1,12 @@
+using System.Text.RegularExpressions;
 using BoilerplateJWT.API_Layer.Dtos;
 using BoilerplateJWT.API_Layer.Dtos.Admin;
 using BoilerplateJWT.Domain.Entities.Users;
 using BoilerplateJWT.Infrastructure.Data;
 using BoilerplateJWT.Infrastructure.Services.External.Upload;
+using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.StaticFiles;
 using Microsoft.EntityFrameworkCore;
 
 namespace BoilerplateJWT.Infrastructure.Services.Application.Admin
@@ -25,13 +28,32 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Admin
         private const int MaxPageSize = 100;
         private const int PreviewLength = 140;
 
+        private static readonly FileExtensionContentTypeProvider MimeProvider = new();
+
+        // Médias PUBLICS (servis statiquement par ailleurs) : forum/leçon/avatar, schémas
+        // hérités par type ET rangés par utilisateur. Aucune restriction d'appartenance.
+        private static readonly Regex PublicMediaPath = new(
+            @"^uploads/(?:forum-media|lesson-media|profile-pictures)/|^uploads/users/\d+/(?:forum|lesson|avatar)/",
+            RegexOptions.Compiled | RegexOptions.IgnoreCase);
+
+        // Médias de message (confidentiels) : nouveau schéma par utilisateur et schéma hérité.
+        private static readonly Regex UserScopedMessagePath = new(
+            @"^uploads/users/(?<owner>\d+)/messages/(?<conv>\d+)/",
+            RegexOptions.Compiled | RegexOptions.IgnoreCase);
+        private static readonly Regex LegacyMessagePath = new(
+            @"^uploads/messages/(?<conv>\d+)/",
+            RegexOptions.Compiled | RegexOptions.IgnoreCase);
+
         private readonly AppDbContext _context;
         private readonly IHttpContextAccessor _httpContext;
+        private readonly IWebHostEnvironment _env;
 
-        public AdminModerationService(AppDbContext context, IHttpContextAccessor httpContext)
+        public AdminModerationService(
+            AppDbContext context, IHttpContextAccessor httpContext, IWebHostEnvironment env)
         {
             _context = context;
             _httpContext = httpContext;
+            _env = env;
         }
 
         public async Task<PagedResult<AdminUserMessageItem>> GetUserMessages(int userId, int page, int pageSize)
@@ -217,12 +239,89 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Admin
                     TypeToken(m.Type),
                     m.Body,
                     MessageMediaUrl(m.ImageUrl),
+                    m.ImageUrl == null ? null : NormalizeRelative(m.ImageUrl),
                     RewriteMessageSrcset(m.Srcset),
                     m.CreatedAt,
                     m.ReadAt))
                 .ToList();
 
             return new PagedResult<AdminConversationMessageItem>(items, total, pageSize, offset);
+        }
+
+        public async Task<AdminUserMediaFile?> ResolveUserMediaFileAsync(int userId, string? relativePath)
+        {
+            if (userId <= 0 || string.IsNullOrWhiteSpace(relativePath))
+                return null;
+
+            string normalized = NormalizeRelative(relativePath);
+
+            // Anti path-traversal : aucun segment relatif ni chemin enraciné/lecteur.
+            if (normalized.Contains("..", StringComparison.Ordinal)
+                || normalized.Contains(':', StringComparison.Ordinal)
+                || Path.IsPathRooted(normalized))
+                return null;
+
+            if (!await IsAllowedUserMediaPathAsync(userId, normalized))
+                return null;
+
+            string webRoot = Path.GetFullPath(_env.WebRootPath);
+            string fullPath = Path.GetFullPath(Path.Combine(
+                webRoot, normalized.Replace('/', Path.DirectorySeparatorChar)));
+
+            string rootWithSep = webRoot.EndsWith(Path.DirectorySeparatorChar)
+                ? webRoot
+                : webRoot + Path.DirectorySeparatorChar;
+            if (!fullPath.StartsWith(rootWithSep, StringComparison.OrdinalIgnoreCase))
+                return null;
+
+            if (!File.Exists(fullPath))
+                return null;
+
+            // L'aperçu modération ne sert QUE des images : tout autre type est refusé.
+            if (!MimeProvider.TryGetContentType(fullPath, out string? contentType)
+                || contentType == null
+                || !contentType.StartsWith("image/", StringComparison.OrdinalIgnoreCase))
+                return null;
+
+            return new AdminUserMediaFile(fullPath, contentType);
+        }
+
+        /// <summary>
+        /// Politique d'accès par catégorie d'upload : médias publics (forum/leçon/avatar, anciens
+        /// schémas inclus) librement consultables par la modération ; médias de message
+        /// (confidentiels) uniquement si l'utilisateur INSPECTÉ est membre de la conversation —
+        /// même règle d'appartenance que <c>GetConversationMessages</c>, qui liste ces images.
+        /// </summary>
+        private async Task<bool> IsAllowedUserMediaPathAsync(int userId, string normalizedPath)
+        {
+            Match userScoped = UserScopedMessagePath.Match(normalizedPath);
+            if (userScoped.Success)
+            {
+                // Le propriétaire du dossier doit aussi être membre (cf. MessageMediaService) :
+                // on ne sert jamais un dossier rattaché à une conversation étrangère.
+                if (!int.TryParse(userScoped.Groups["owner"].Value, out int ownerId)
+                    || !int.TryParse(userScoped.Groups["conv"].Value, out int conversationId))
+                    return false;
+                return await IsConversationMemberAsync(conversationId, userId)
+                    && await IsConversationMemberAsync(conversationId, ownerId);
+            }
+
+            Match legacy = LegacyMessagePath.Match(normalizedPath);
+            if (legacy.Success)
+            {
+                return int.TryParse(legacy.Groups["conv"].Value, out int conversationId)
+                    && await IsConversationMemberAsync(conversationId, userId);
+            }
+
+            return PublicMediaPath.IsMatch(normalizedPath);
+        }
+
+        private async Task<bool> IsConversationMemberAsync(int conversationId, int memberId)
+        {
+            return await _context.Conversations
+                .AsNoTracking()
+                .AnyAsync(c => c.Id == conversationId
+                    && (c.ParticipantAId == memberId || c.ParticipantBId == memberId));
         }
 
         // ------------------------- collecte média par source -------------------------
@@ -243,7 +342,7 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Admin
             {
                 foreach (string path in UploadReferenceScanner.Scan(t.BodyMarkdown))
                     media.Add(new AdminUserMediaItem(
-                        AdminMediaSource.Forum, StaticUrl(path), null, t.CreatedAt, t.Slug, t.Title));
+                        AdminMediaSource.Forum, StaticUrl(path), NormalizeRelative(path), null, t.CreatedAt, t.Slug, t.Title));
             }
 
             var comments = await _context.Comments
@@ -256,7 +355,7 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Admin
             {
                 foreach (string path in UploadReferenceScanner.Scan(c.BodyMarkdown))
                     media.Add(new AdminUserMediaItem(
-                        AdminMediaSource.Forum, StaticUrl(path), null, c.CreatedAt, c.TopicSlug, null));
+                        AdminMediaSource.Forum, StaticUrl(path), NormalizeRelative(path), null, c.CreatedAt, c.TopicSlug, null));
             }
 
             return media;
@@ -290,7 +389,7 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Admin
                     b.Markdown, b.ImagesJson, b.CompareBeforeUrl, b.CompareAfterUrl))
                 {
                     media.Add(new AdminUserMediaItem(
-                        AdminMediaSource.Tutorial, StaticUrl(path), null, b.Created, b.LessonSlug, b.LessonTitle));
+                        AdminMediaSource.Tutorial, StaticUrl(path), NormalizeRelative(path), null, b.Created, b.LessonSlug, b.LessonTitle));
                 }
             }
 
@@ -317,6 +416,7 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Admin
                         : new AdminUserMediaItem(
                             AdminMediaSource.Message,
                             url,
+                            NormalizeRelative(m.ImageUrl!),
                             RewriteMessageSrcset(m.Srcset),
                             m.CreatedAt,
                             null,
@@ -348,18 +448,20 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Admin
             return new[]
             {
                 new AdminUserMediaItem(
-                    AdminMediaSource.Avatar, StaticUrl(user.PdpPath), null, user.CreatedAt, null, null)
+                    AdminMediaSource.Avatar, StaticUrl(user.PdpPath), NormalizeRelative(user.PdpPath),
+                    null, user.CreatedAt, null, null)
             };
         }
 
         // ------------------------- helpers URL -------------------------
 
         // forum/tuto/avatar : chemins servis statiquement -> URL absolue directe.
-        private string StaticUrl(string relativePath)
-        {
-            string normalized = relativePath.Replace('\\', '/').TrimStart('/');
-            return $"{BaseUrl()}/{normalized}";
-        }
+        private string StaticUrl(string relativePath) =>
+            $"{BaseUrl()}/{NormalizeRelative(relativePath)}";
+
+        /// <summary>Chemin de stockage canonique relatif à <c>wwwroot</c> (séparateurs /, sans slash de tête).</summary>
+        private static string NormalizeRelative(string relativePath) =>
+            relativePath.Replace('\\', '/').TrimStart('/');
 
         // Médias de message : transforme un chemin de stockage relatif (schéma par utilisateur ou
         // hérité) en URL de l'endpoint gaté. Logique partagée avec MessagingService via

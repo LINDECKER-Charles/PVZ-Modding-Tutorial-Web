@@ -27,9 +27,30 @@
       <ul class="media-grid">
         @for (item of items(); track $index) {
           <li class="media-card">
-            <a class="media-thumb" [href]="item.url" target="_blank" rel="noopener">
-              <img [src]="item.url" [attr.srcset]="item.srcset || null" loading="lazy" [attr.alt]="'admin.moderation.media.imageAlt' | translate">
-            </a>
+            @if (thumb(item); as t) {
+              <button type="button" class="media-thumb media-thumb-btn"
+                [disabled]="t.status !== 'ok'"
+                (click)="openLightbox(item)"
+                [attr.aria-label]="'admin.moderation.media.fullSize' | translate">
+                @if (t.status === 'ok') {
+                  <img [src]="t.url" loading="lazy" [attr.alt]="'admin.moderation.media.imageAlt' | translate">
+                } @else if (t.status === 'loading') {
+                  <span class="media-thumb-state" aria-live="polite">
+                    <span class="spinner" aria-hidden="true"></span>
+                  </span>
+                } @else {
+                  <span class="media-thumb-state"
+                    [attr.title]="'admin.moderation.media.unavailable' | translate">
+                    <svg class="thumb-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                      stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M21 15l-5-5L5 21" />
+                      <path d="M3 3l18 18" />
+                      <path d="M3 16V5a2 2 0 0 1 2-2h11" />
+                    </svg>
+                  </span>
+                }
+              </button>
+            }
             <div class="media-info">
               <span class="status-pill st-open">{{ ('admin.moderation.media.source.' + item.source) | translate }}</span>
               <time class="mono" [attr.datetime]="item.createdAt">{{ item.createdAt | date:'yyyy-MM-dd HH:mm' : 'UTC' }}</time>
@@ -51,3 +72,21 @@
     }
   </div>
 </section>
+
+<!-- Aperçu plein format (lightbox), source = blob authentifié déjà chargé -->
+@if (lightboxOpen()) {
+  <div class="media-lightbox-backdrop" (click)="closeLightbox()" aria-hidden="true"></div>
+  <section class="media-lightbox" role="dialog" aria-modal="true"
+    [attr.aria-label]="('admin.moderation.media.fullSize' | translate) + ' — ' + lightboxPath()">
+    <header class="media-lightbox-head">
+      <h3 class="media-lightbox-title break-all">{{ lightboxPath() }}</h3>
+      <button type="button" class="media-lightbox-close" (click)="closeLightbox()"
+        [attr.aria-label]="'common.close' | translate">✕</button>
+    </header>
+    <div class="media-lightbox-body">
+      @if (lightboxUrl(); as url) {
+        <img [src]="url" [attr.alt]="'admin.moderation.media.imageAlt' | translate">
+      }
+    </div>
+  </section>
+}

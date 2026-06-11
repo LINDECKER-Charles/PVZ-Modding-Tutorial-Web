@@ -134,6 +134,20 @@ export class AdminRequest extends AbstractRequestService {
     return this.httpGet<AdminUserMediaPage>(API.admin.userMedia(userId), { page, pageSize });
   }
 
+  /**
+   * Aperçu authentifié d'un média listé (vignettes de la fiche utilisateur) en `Blob` :
+   * la diffusion statique des uploads n'est pas garantie en production, et l'endpoint
+   * média de messagerie est réservé aux membres de la conversation. SSR : flux vide.
+   */
+  public getUserMediaFile(userId: number, path: string): Observable<Blob> {
+    if (!isPlatformBrowser(this.platformId)) {
+      return of(new Blob());
+    }
+    const params = new HttpParams().set('path', path);
+    const url = `${this.baseUrl}${API.admin.userMediaFile(userId)}?${params.toString()}`;
+    return this.http.get(url, { responseType: 'blob', withCredentials: true });
+  }
+
   // --- FIX-3 : conversations privées d'un utilisateur (modération) ---
 
   /** Conversations de l'utilisateur (interlocuteur + dernier message), paginées (consultation auditée). */

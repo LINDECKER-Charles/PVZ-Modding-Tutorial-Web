@@ -5,8 +5,10 @@ using BoilerplateJWT.Domain.Entities.Tutorial;
 using BoilerplateJWT.Domain.Entities.Users;
 using BoilerplateJWT.Infrastructure.Data;
 using BoilerplateJWT.Infrastructure.Services.Application.Admin;
+using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.FileProviders;
 using Xunit;
 
 namespace BoilerplateJWT.Tests.Admin
@@ -26,6 +28,7 @@ namespace BoilerplateJWT.Tests.Admin
 
         private readonly AppDbContext _db;
         private readonly AdminModerationService _service;
+        private readonly string _webRoot;
 
         public AdminModerationServiceTests()
         {
@@ -35,7 +38,35 @@ namespace BoilerplateJWT.Tests.Admin
             _db = new AppDbContext(options);
             _db.Users.AddRange(NewUser(Alice, "alice"), NewUser(Bob, "bob"), NewUser(Carol, "carol"));
             _db.SaveChanges();
-            _service = new AdminModerationService(_db, HttpContextWith("https", "host.test"));
+            _webRoot = Path.Combine(Path.GetTempPath(), $"adminmod-webroot-{Guid.NewGuid():N}");
+            Directory.CreateDirectory(_webRoot);
+            _service = new AdminModerationService(
+                _db, HttpContextWith("https", "host.test"), new FakeWebHostEnvironment(_webRoot));
+        }
+
+        private sealed class FakeWebHostEnvironment : IWebHostEnvironment
+        {
+            public FakeWebHostEnvironment(string webRoot)
+            {
+                WebRootPath = webRoot;
+                ContentRootPath = webRoot;
+            }
+
+            public string EnvironmentName { get; set; } = "Development";
+            public string ApplicationName { get; set; } = "test";
+            public string WebRootPath { get; set; }
+            public IFileProvider WebRootFileProvider { get; set; } = new NullFileProvider();
+            public string ContentRootPath { get; set; }
+            public IFileProvider ContentRootFileProvider { get; set; } = new NullFileProvider();
+        }
+
+        /// <summary>Crée un fichier (vide par défaut) sous le webroot temporaire et retourne son chemin relatif.</summary>
+        private string SeedFile(string relativePath)
+        {
+            string fullPath = Path.Combine(_webRoot, relativePath.Replace('/', Path.DirectorySeparatorChar));
+            Directory.CreateDirectory(Path.GetDirectoryName(fullPath)!);
+            File.WriteAllBytes(fullPath, new byte[] { 0x1 });
+            return relativePath;
         }
 
         private static User NewUser(int id, string slug) => new()
@@ -54,6 +85,7 @@ namespace BoilerplateJWT.Tests.Admin
         public void Dispose()
         {
             _db.Dispose();
+            try { Directory.Delete(_webRoot, recursive: true); } catch { /* best effort */ }
             GC.SuppressFinalize(this);
         }
 
@@ -146,6 +178,14 @@ namespace BoilerplateJWT.Tests.Admin
             Assert.Contains(page.Items, m => m.Source == AdminMediaSource.Message);
             Assert.Contains(page.Items, m => m.Source == AdminMediaSource.Forum && m.Url.Contains("uploads/forum-media/a.png"));
             Assert.Contains(page.Items, m => m.Source == AdminMediaSource.Avatar);
+
+            // Chaque item expose son chemin de stockage relatif pour l'aperçu authentifié.
+            Assert.Equal("uploads/messages/9/m.webp",
+                page.Items.Single(m => m.Source == AdminMediaSource.Message).Path);
+            Assert.Equal("uploads/forum-media/a.png",
+                page.Items.Single(m => m.Source == AdminMediaSource.Forum).Path);
+            Assert.Equal("uploads/profile-pictures/alice.webp",
+                page.Items.Single(m => m.Source == AdminMediaSource.Avatar).Path);
         }
 
         [Fact]
@@ -232,6 +272,94 @@ namespace BoilerplateJWT.Tests.Admin
             Assert.Equal(2, page!.Total); // fil complet (envoyés + reçus)
             Assert.Equal("newer", page.Items[0].Body); // plus récent d'abord
             Assert.Equal(Bob, page.Items[0].SenderId);
+        }
+
+        [Fact]
+        public async Task GetConversationMessages_ImageMessage_ExposesImagePath()
+        {
+            Conversation conv = SeedConversation(Alice, Bob);
+            SeedImageMessage(conv.Id, Bob, $"uploads/users/{Bob}/messages/{conv.Id}/x.webp", DateTime.UtcNow);
+
+            PagedResult<AdminConversationMessageItem>? page = await _service.GetConversationMessages(Alice, conv.Id, 1, 20);
+
+            AdminConversationMessageItem item = Assert.Single(page!.Items);
+            Assert.Equal($"uploads/users/{Bob}/messages/{conv.Id}/x.webp", item.ImagePath);
+        }
+
+        // ---- ResolveUserMediaFileAsync ----
+
+        [Fact]
+        public async Task ResolveUserMediaFile_PublicForumImage_Resolves()
+        {
+            string path = SeedFile("uploads/forum-media/a.png");
+
+            AdminUserMediaFile? file = await _service.ResolveUserMediaFileAsync(Alice, path);
+
+            Assert.NotNull(file);
+            Assert.Equal("image/png", file!.ContentType);
+            Assert.True(File.Exists(file.PhysicalPath));
+        }
+
+        [Fact]
+        public async Task ResolveUserMediaFile_UserScopedPublicCategories_Resolve()
+        {
+            // forum/lesson/avatar rangés par utilisateur : publics, y compris ceux d'un AUTRE
+            // utilisateur (une image d'autrui peut être référencée dans les posts de l'inspecté).
+            Assert.NotNull(await _service.ResolveUserMediaFileAsync(Alice, SeedFile($"uploads/users/{Alice}/forum/f.webp")));
+            Assert.NotNull(await _service.ResolveUserMediaFileAsync(Alice, SeedFile($"uploads/users/{Bob}/lesson/l.jpg")));
+            Assert.NotNull(await _service.ResolveUserMediaFileAsync(Alice, SeedFile($"uploads/users/{Alice}/avatar/a.webp")));
+        }
+
+        [Fact]
+        public async Task ResolveUserMediaFile_MessageMedia_RequiresInspectedUserMembership()
+        {
+            Conversation conv = SeedConversation(Alice, Bob);
+            string path = SeedFile($"uploads/users/{Alice}/messages/{conv.Id}/m.webp");
+
+            // Membres (expéditeur ET interlocuteur inspectés) : OK.
+            Assert.NotNull(await _service.ResolveUserMediaFileAsync(Alice, path));
+            Assert.NotNull(await _service.ResolveUserMediaFileAsync(Bob, path));
+            // Carol n'est pas membre : refus même si le fichier existe.
+            Assert.Null(await _service.ResolveUserMediaFileAsync(Carol, path));
+        }
+
+        [Fact]
+        public async Task ResolveUserMediaFile_LegacyMessageMedia_RequiresMembership()
+        {
+            Conversation conv = SeedConversation(Alice, Bob);
+            string path = SeedFile($"uploads/messages/{conv.Id}/m.webp");
+
+            Assert.NotNull(await _service.ResolveUserMediaFileAsync(Alice, path));
+            Assert.Null(await _service.ResolveUserMediaFileAsync(Carol, path));
+        }
+
+        [Fact]
+        public async Task ResolveUserMediaFile_MessageMedia_OwnerMustBeMember()
+        {
+            Conversation conv = SeedConversation(Alice, Bob);
+            // Dossier rattaché à Carol (non-membre) : jamais servi, même pour un membre inspecté.
+            string path = SeedFile($"uploads/users/{Carol}/messages/{conv.Id}/m.webp");
+
+            Assert.Null(await _service.ResolveUserMediaFileAsync(Alice, path));
+        }
+
+        [Fact]
+        public async Task ResolveUserMediaFile_RejectsTraversalDisallowedRootsAndNonImages()
+        {
+            SeedFile("appsettings.json");
+            SeedFile("uploads/forum-media/notes.txt");
+
+            // Traversal hors racine autorisée.
+            Assert.Null(await _service.ResolveUserMediaFileAsync(Alice, "uploads/forum-media/../../appsettings.json"));
+            // Racine hors catégories médias (fichier applicatif).
+            Assert.Null(await _service.ResolveUserMediaFileAsync(Alice, "appsettings.json"));
+            // Type non-image sous une racine autorisée.
+            Assert.Null(await _service.ResolveUserMediaFileAsync(Alice, "uploads/forum-media/notes.txt"));
+            // Fichier inexistant.
+            Assert.Null(await _service.ResolveUserMediaFileAsync(Alice, "uploads/forum-media/missing.png"));
+            // Entrées vides.
+            Assert.Null(await _service.ResolveUserMediaFileAsync(Alice, null));
+            Assert.Null(await _service.ResolveUserMediaFileAsync(Alice, "  "));
         }
     }
 }

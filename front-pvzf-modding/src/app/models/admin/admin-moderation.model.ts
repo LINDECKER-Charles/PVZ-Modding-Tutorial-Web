@@ -51,11 +51,15 @@ export type AdminMediaSource = 'forum' | 'tutorial' | 'message' | 'avatar';
 
 /**
  * Image uploadée par un utilisateur, agrégée toutes sources confondues (lecture seule).
- * `url` est prête à l'affichage ; `resourceLink` pointe la ressource d'origine si navigable.
+ * `url` reste exposée mais la vignette passe par `path` (chemin de stockage relatif) via
+ * l'aperçu authentifié `GET /api/admin/users/{userId}/media/file` : la diffusion statique
+ * n'est pas garantie en production et l'endpoint média de messagerie est réservé aux
+ * membres de la conversation. `resourceLink` pointe la ressource d'origine si navigable.
  */
 export interface AdminUserMediaItem {
   source: AdminMediaSource;
   url: string;
+  path: string;
   srcset?: string | null;
   createdAt: string;
   resourceLink?: string | null;
@@ -87,6 +91,8 @@ export interface AdminUserConversationItem {
 /**
  * Message d'une conversation (envoyé OU reçu), vue modération (lecture seule).
  * `senderId` permet d'orienter la bulle (gauche/droite) selon l'utilisateur inspecté.
+ * Pour un message image, l'affichage passe par `imagePath` (aperçu authentifié) :
+ * `imageUrl` pointe l'endpoint média gaté, inaccessible à un modérateur non membre.
  */
 export interface AdminConversationMessageItem {
   id: number;
@@ -96,6 +102,7 @@ export interface AdminConversationMessageItem {
   type: AdminMessageType;
   body: string;
   imageUrl?: string | null;
+  imagePath?: string | null;
   srcset?: string | null;
   createdAt: string;
   readAt?: string | null;

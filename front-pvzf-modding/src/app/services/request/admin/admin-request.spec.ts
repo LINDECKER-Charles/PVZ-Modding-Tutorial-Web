@@ -162,6 +162,17 @@ describe('AdminRequest', () => {
     expectByPath('/admin/users/1/conversations/2/messages').req.flush({});
   });
 
+  it('getUserMediaFile : blob authentifié, chemin en query', () => {
+    let result: Blob | undefined;
+    service.getUserMediaFile(1, 'uploads/forum-media/a.png').subscribe((b) => (result = b));
+    const { req, qs } = expectByPath('/admin/users/1/media/file');
+    expect(qs.get('path')).toBe('uploads/forum-media/a.png');
+    expect(req.request.responseType).toBe('blob');
+    expect(req.request.withCredentials).toBeTrue();
+    req.flush(new Blob());
+    expect(result).toBeDefined();
+  });
+
   it('getStorageStats / recalculateStorage', () => {
     service.getStorageStats().subscribe();
     http.expectOne(`${BASE}/admin/storage`).flush({});
