@@ -49,9 +49,11 @@ namespace BoilerplateJWT.Tests.Messaging
             Directory.CreateDirectory(_webRoot);
 
             IWebHostEnvironment env = new FakeEnv(_webRoot);
+            NoOpPresenceTracker presence = new();
+            MessageMediaService media = new(_db, new FileUploadService(env), env, new HttpContextAccessor());
             _service = new MessagingService(
-                _db, new NoOpNotificationService(), new NoOpPresenceTracker(), new NoOpHubContext(),
-                _limiter, new FileUploadService(env), env, new HttpContextAccessor());
+                _db, new NoOpNotificationService(), presence, new NoOpHubContext(),
+                _limiter, media, new MessagingProjections(_db, presence, media));
         }
 
         public void Dispose()

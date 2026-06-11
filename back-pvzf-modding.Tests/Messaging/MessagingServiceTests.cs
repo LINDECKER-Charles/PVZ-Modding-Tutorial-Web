@@ -42,10 +42,11 @@ namespace BoilerplateJWT.Tests.Messaging
 
             _db = new AppDbContext(options);
             SeedUsers();
+            MessageMediaService media = new(
+                _db, new NoOpFileUploadService(), new FakeWebHostEnvironment(), new HttpContextAccessor());
             _service = new MessagingService(
                 _db, _notifications, _presence, new NoOpHubContext(), new AllowAllRateLimiter(),
-                new NoOpFileUploadService(),
-                new FakeWebHostEnvironment(), new HttpContextAccessor());
+                media, new MessagingProjections(_db, _presence, media));
         }
 
         private void SeedUsers()
