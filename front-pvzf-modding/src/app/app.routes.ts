@@ -5,75 +5,25 @@ import { LanguageService } from './services/core/language';
 import { canonicalLanguage } from './models/i18n/i18n.model';
 import { LangShellComponent } from './components/misc/lang-shell/lang-shell.component';
 import { langChildGuard, langGuard } from './guards/lang.guard';
-import { ConfirmEmailComponent } from './components/auth/confirm-email/confirm-email.component';
-import { ForgotPasswordComponent } from './components/auth/forgot-password/forgot-password.component';
-import { LoginComponent } from './components/auth/login/login.component';
-import { RegisterComponent } from './components/auth/register/register.component';
-import { ResetPasswordComponent } from './components/auth/reset-password/reset-password.component';
-import { VerifyEmailComponent } from './components/auth/verify-email/verify-email.component';
-import { AboutComponent } from './components/misc/about/about.component';
 import { HomeComponent } from './components/misc/home/home.component';
-import { FriendList } from './components/user/friend-list/friend-list';
-import { DeleteAccountComponent } from './components/user/profil/delete-account/delete-account.component';
-import { EditEmailComponent } from './components/user/profil/edit-email/edit-email.component';
-import { EditNameComponent } from './components/user/profil/edit-name/edit-name.component';
-import { EditPasswordComponent } from './components/user/profil/edit-password/edit-password.component';
-import { EditSlugComponent } from './components/user/profil/edit-slug/edit-slug.component';
-import { ProfilComponent } from './components/user/profil/profil.component';
-import { PublicProfileComponent } from './components/user/public-profile/public-profile.component';
-import { ToggleVisibilityComponent } from './components/user/profil/toggle-visibility/toggle-visibility.component';
-import { DonationComponent } from './components/payment/donation/donation.component';
-import { DonationSuccessComponent } from './components/payment/donation-success/donation-success.component';
-import { DonationCancelComponent } from './components/payment/donation-cancel/donation-cancel.component';
-import { DonationHistoryComponent } from './components/payment/donation-history/donation-history.component';
-import { authGuard } from './guards/auth.guard';
-import { isModdeurGuard } from './guards/is-moddeur.guard';
 import { isModeratorGuard } from './guards/is-moderator.guard';
-import { NoAuthGuard } from './guards/no-auth.guard';
-import { buildSiteUrl, siteConfig } from './site.config';
+import { seo } from './routes/seo';
 
-export type SitemapFrequency = 'daily' | 'weekly' | 'monthly' | 'yearly';
-
-export type SitemapConfig = {
-  changeFrequency?: SitemapFrequency;
-  indexable?: boolean;
-  priority?: number;
-};
+export type { SitemapConfig, SitemapFrequency } from './routes/seo';
 
 /**
- * Données SEO d'une route : clés i18n (résolues dans la langue de l'URL par `App`,
- * côté serveur comme côté client) au lieu de chaînes figées.
- * `descriptionKey` null => description générique du site (`seo.default.description`).
- * `contentSeo` true => page de contenu : canonical/hreflang/OG/JSON-LD posés par le
- * composant détail via `ContentSeoService` (slugs réels par langue), pas par `App`.
- */
-const seo = (
-  titleKey: string,
-  descriptionKey: string | null,
-  path: string,
-  sitemap: SitemapConfig = {},
-  contentSeo = false,
-) => ({
-  data: {
-    canonical: buildSiteUrl(path),
-    contentSeo,
-    descriptionKey: descriptionKey ?? 'seo.default.description',
-    ogImage: buildSiteUrl(siteConfig.defaultOgImagePath),
-    ogType: 'website',
-    robots: sitemap.indexable === false ? 'noindex, nofollow' : 'index, follow',
-    sitemap: {
-      changeFrequency: sitemap.changeFrequency ?? 'monthly',
-      indexable: sitemap.indexable ?? true,
-      priority: sitemap.priority ?? 0.5,
-    },
-    titleKey,
-  },
-});
-
-/**
- * Routes applicatives, montées comme enfants du segment `/:lang`.
- * Les chemins restent inchangés (sans préfixe) : le préfixe de langue est porté
- * par le parent. Guards, data SEO et imports lazy sont conservés tels quels.
+ * Manifeste de routage : un wrapper lazy (`loadChildren`) par préfixe d'URL,
+ * pointant vers les fichiers de domaine de `./routes/` (un chunk par domaine).
+ *
+ * Deux invariants à préserver :
+ * - Sitemap : `server.ts` parcourt cet arbre STATIQUEMENT (`getSitemapEntries`) ;
+ *   les données SEO de chaque chemin de premier niveau restent donc déclarées ici,
+ *   sur le wrapper. À l'exécution, l'enfant `path: ''` du domaine en hérite via
+ *   `paramsInheritanceStrategy: 'always'` (cf. app.config.ts) ; les sous-chemins
+ *   portent leurs propres données dans le fichier de domaine.
+ * - Matching : les préfixes de premier niveau sont disjoints entre domaines ;
+ *   l'ordre relatif interne de chaque domaine est conservé dans son fichier
+ *   (statiques avant paramètres), et le wildcard `**` reste en dernier.
  */
 const localizedRoutes: Routes = [
   {
@@ -84,10 +34,10 @@ const localizedRoutes: Routes = [
       priority: 1,
     }),
   },
+  // --- Auth (chunk commun ./routes/auth.routes) ---
   {
     path: 'login',
-    component: LoginComponent,
-    canActivate: [NoAuthGuard],
+    loadChildren: () => import('./routes/auth.routes').then((m) => m.AUTH_LOGIN_ROUTES),
     ...seo('seo.login.title', 'seo.login.description', '/login', {
       changeFrequency: 'monthly',
       priority: 0.7,
@@ -95,8 +45,7 @@ const localizedRoutes: Routes = [
   },
   {
     path: 'register',
-    component: RegisterComponent,
-    canActivate: [NoAuthGuard],
+    loadChildren: () => import('./routes/auth.routes').then((m) => m.AUTH_REGISTER_ROUTES),
     ...seo('seo.register.title', 'seo.register.description', '/register', {
       changeFrequency: 'monthly',
       priority: 0.8,
@@ -104,298 +53,106 @@ const localizedRoutes: Routes = [
   },
   {
     path: 'check-email',
-    component: ConfirmEmailComponent,
-    canActivate: [authGuard],
+    loadChildren: () => import('./routes/auth.routes').then((m) => m.AUTH_CHECK_EMAIL_ROUTES),
     ...seo('seo.checkEmail.title', null, '/check-email', {
       indexable: false,
     }),
   },
   {
     path: 'verify',
-    component: VerifyEmailComponent,
+    loadChildren: () => import('./routes/auth.routes').then((m) => m.AUTH_VERIFY_ROUTES),
     ...seo('seo.verify.title', null, '/verify', {
       indexable: false,
     }),
   },
   {
     path: 'send-reset-password',
-    component: ForgotPasswordComponent,
-    canActivate: [NoAuthGuard],
+    loadChildren: () => import('./routes/auth.routes').then((m) => m.AUTH_FORGOT_PASSWORD_ROUTES),
     ...seo('seo.forgotPassword.title', null, '/send-reset-password', {
       indexable: false,
     }),
   },
   {
     path: 'reset',
-    component: ResetPasswordComponent,
+    loadChildren: () => import('./routes/auth.routes').then((m) => m.AUTH_RESET_ROUTES),
     ...seo('seo.resetPassword.title', null, '/reset', {
       indexable: false,
     }),
   },
+  // --- Utilisateur (chunk commun ./routes/user.routes) ---
   {
     path: 'profil',
-    component: ProfilComponent,
-    canActivate: [authGuard],
+    loadChildren: () => import('./routes/user.routes').then((m) => m.USER_PROFILE_ROUTES),
     ...seo('seo.profile.title', null, '/profil', {
       indexable: false,
     }),
   },
   {
-    path: 'profil/password-change',
-    component: EditPasswordComponent,
-    canActivate: [authGuard],
-    ...seo('seo.editPassword.title', null, '/profil/password-change', {
-      indexable: false,
-    }),
-  },
-  {
-    path: 'profil/email-change',
-    component: EditEmailComponent,
-    canActivate: [authGuard],
-    ...seo('seo.editEmail.title', null, '/profil/email-change', {
-      indexable: false,
-    }),
-  },
-  {
-    path: 'profil/name-change',
-    component: EditNameComponent,
-    canActivate: [authGuard],
-    ...seo('seo.editName.title', null, '/profil/name-change', {
-      indexable: false,
-    }),
-  },
-  {
-    path: 'profil/slug-change',
-    component: EditSlugComponent,
-    canActivate: [authGuard],
-    ...seo('seo.editSlug.title', null, '/profil/slug-change', {
-      indexable: false,
-    }),
-  },
-  {
-    path: 'profil/visibility',
-    component: ToggleVisibilityComponent,
-    canActivate: [authGuard],
-    ...seo('seo.visibility.title', null, '/profil/visibility', {
-      indexable: false,
-    }),
-  },
-  {
-    path: 'profil/delete-account',
-    component: DeleteAccountComponent,
-    canActivate: [authGuard],
-    ...seo('seo.deleteAccount.title', null, '/profil/delete-account', {
-      indexable: false,
-    }),
-  },
-  {
-    path: 'profil/:slug',
-    component: PublicProfileComponent,
-    ...seo('seo.publicProfile.title', null, '/profil', {
-      indexable: false,
-    }),
-  },
-  {
     path: 'friend',
-    component: FriendList,
-    canActivate: [authGuard],
+    loadChildren: () => import('./routes/user.routes').then((m) => m.USER_FRIEND_ROUTES),
     ...seo('seo.friends.title', null, '/friend', {
       indexable: false,
     }),
   },
   {
     path: 'notifications',
-    loadComponent: () =>
-      import('./components/user/notifications/notifications-list').then(
-        (m) => m.NotificationsListComponent,
-      ),
-    canActivate: [authGuard],
+    loadChildren: () => import('./routes/user.routes').then((m) => m.USER_NOTIFICATIONS_ROUTES),
     ...seo('seo.notifications.title', null, '/notifications', {
       indexable: false,
     }),
   },
   {
     path: 'messages',
-    loadComponent: () =>
-      import('./components/user/messaging/messaging.component').then((m) => m.MessagingComponent),
-    canActivate: [authGuard],
+    loadChildren: () => import('./routes/user.routes').then((m) => m.USER_MESSAGING_ROUTES),
     ...seo('seo.messages.title', null, '/messages', {
       indexable: false,
     }),
   },
-  {
-    path: 'messages/:conversationId',
-    loadComponent: () =>
-      import('./components/user/messaging/messaging.component').then((m) => m.MessagingComponent),
-    canActivate: [authGuard],
-    ...seo('seo.messages.title', null, '/messages', {
-      indexable: false,
-    }),
-  },
+  // --- Forum ---
   {
     path: 'forum',
-    loadComponent: () =>
-      import('./components/forum/topic-list/topic-list').then((m) => m.TopicListComponent),
+    loadChildren: () => import('./routes/forum.routes').then((m) => m.FORUM_ROUTES),
     ...seo('seo.forum.title', 'seo.forum.description', '/forum', {
       changeFrequency: 'daily',
       priority: 0.9,
     }),
   },
-  {
-    path: 'forum/new',
-    loadComponent: () =>
-      import('./components/forum/topic-editor/topic-editor').then((m) => m.TopicEditorComponent),
-    canActivate: [authGuard],
-    ...seo('seo.forumNew.title', null, '/forum/new', {
-      indexable: false,
-    }),
-  },
-  {
-    path: 'forum/:slug/edit',
-    loadComponent: () =>
-      import('./components/forum/topic-editor/topic-editor').then((m) => m.TopicEditorComponent),
-    canActivate: [authGuard],
-    ...seo('seo.forumEdit.title', null, '/forum', {
-      indexable: false,
-    }),
-  },
-  {
-    path: 'forum/:slug',
-    loadComponent: () =>
-      import('./components/forum/topic-detail/topic-detail').then((m) => m.TopicDetailComponent),
-    ...seo(
-      'seo.topic.title',
-      'seo.topic.description',
-      '/forum',
-      { changeFrequency: 'weekly', priority: 0.6 },
-      true,
-    ),
-  },
-  {
-    path: 'tutorial',
-    loadComponent: () =>
-      import('./components/tutorial/curriculum/curriculum').then((m) => m.CurriculumComponent),
-    ...seo('seo.tutorial.title', 'seo.tutorial.description', '/tutorial', {
-      changeFrequency: 'weekly',
-      priority: 0.9,
-    }),
-  },
+  // --- Tutoriel (chunk commun ./routes/tutorial.routes) ---
+  // `tutorial/blocks` est un wrapper séparé (chemin indexable : données SEO
+  // statiques requises pour la sitemap), déclaré avant `tutorial` ; les deux
+  // chemins statiques sont disjoints, le matching est inchangé.
   {
     path: 'tutorial/blocks',
-    loadComponent: () =>
-      import('./components/tutorial/block-library/block-library').then((m) => m.BlockLibraryComponent),
+    loadChildren: () => import('./routes/tutorial.routes').then((m) => m.TUTORIAL_BLOCKS_ROUTES),
     ...seo('seo.blocks.title', 'seo.blocks.description', '/tutorial/blocks', {
       changeFrequency: 'monthly',
       priority: 0.7,
     }),
   },
   {
-    path: 'tutorial/import',
-    loadComponent: () =>
-      import('./components/tutorial/module-import/module-import').then((m) => m.ModuleImportComponent),
-    canActivate: [isModdeurGuard],
-    ...seo('seo.tutorialImport.title', null, '/tutorial', {
-      indexable: false,
+    path: 'tutorial',
+    loadChildren: () => import('./routes/tutorial.routes').then((m) => m.TUTORIAL_ROUTES),
+    ...seo('seo.tutorial.title', 'seo.tutorial.description', '/tutorial', {
+      changeFrequency: 'weekly',
+      priority: 0.9,
     }),
   },
-  {
-    path: 'tutorial/module/new',
-    loadComponent: () =>
-      import('./components/tutorial/module-editor/module-editor').then((m) => m.ModuleEditorComponent),
-    canActivate: [isModdeurGuard],
-    ...seo('seo.moduleNew.title', null, '/tutorial', {
-      indexable: false,
-    }),
-  },
-  {
-    path: 'tutorial/module/:slug/edit',
-    loadComponent: () =>
-      import('./components/tutorial/module-editor/module-editor').then((m) => m.ModuleEditorComponent),
-    canActivate: [isModdeurGuard],
-    ...seo('seo.moduleEdit.title', null, '/tutorial', {
-      indexable: false,
-    }),
-  },
-  {
-    path: 'tutorial/module/:moduleId/lecon/new',
-    loadComponent: () =>
-      import('./components/tutorial/lesson-editor/lesson-editor').then((m) => m.LessonEditorComponent),
-    canActivate: [isModdeurGuard],
-    ...seo('seo.lessonNew.title', null, '/tutorial', {
-      indexable: false,
-    }),
-  },
-  {
-    // Apercu lecture seule d'un module : declare APRES `module/new` (route statique)
-    // et `module/:slug/edit` (plus specifique) pour ne pas les masquer.
-    path: 'tutorial/module/:slug',
-    loadComponent: () =>
-      import('./components/tutorial/module-detail/module-detail').then((m) => m.ModuleDetailComponent),
-    ...seo(
-      'seo.module.title',
-      'seo.module.description',
-      '/tutorial',
-      { changeFrequency: 'weekly', priority: 0.7 },
-      true,
-    ),
-  },
-  {
-    path: 'tutorial/lecon/:slug/edit',
-    loadComponent: () =>
-      import('./components/tutorial/lesson-editor/lesson-editor').then((m) => m.LessonEditorComponent),
-    canActivate: [isModdeurGuard],
-    ...seo('seo.lessonEdit.title', null, '/tutorial', {
-      indexable: false,
-    }),
-  },
-  {
-    path: 'tutorial/lecon/:slug',
-    loadComponent: () =>
-      import('./components/tutorial/lesson-detail/lesson-detail').then((m) => m.LessonDetailComponent),
-    ...seo(
-      'seo.lesson.title',
-      'seo.lesson.description',
-      '/tutorial',
-      { changeFrequency: 'weekly', priority: 0.7 },
-      true,
-    ),
-  },
+  // --- Recherche / pages transverses (chunk commun ./routes/misc.routes) ---
   {
     path: 'search',
-    loadComponent: () =>
-      import('./components/search/discovery/discovery').then((m) => m.DiscoveryComponent),
+    loadChildren: () => import('./routes/misc.routes').then((m) => m.SEARCH_ROUTES),
     ...seo('seo.search.title', 'seo.search.description', '/search', {
       changeFrequency: 'weekly',
       priority: 0.6,
     }),
   },
+  // --- Paiement (dons) ---
   {
     path: 'donation',
-    component: DonationComponent,
+    loadChildren: () => import('./routes/payment.routes').then((m) => m.PAYMENT_ROUTES),
     ...seo('seo.donation.title', 'seo.donation.description', '/donation'),
   },
-  {
-    path: 'donation/success',
-    component: DonationSuccessComponent,
-    ...seo('seo.donationSuccess.title', null, '/donation/success', {
-      indexable: false,
-    }),
-  },
-  {
-    path: 'donation/cancel',
-    component: DonationCancelComponent,
-    ...seo('seo.donationCancel.title', null, '/donation/cancel', {
-      indexable: false,
-    }),
-  },
-  {
-    path: 'donation/history',
-    component: DonationHistoryComponent,
-    canActivate: [authGuard],
-    ...seo('seo.donationHistory.title', null, '/donation/history', {
-      indexable: false,
-    }),
-  },
+  // --- Back-office ---
   {
     path: 'admin',
     loadChildren: () => import('./components/admin/admin.routes').then((r) => r.ADMIN_ROUTES),
@@ -408,7 +165,7 @@ const localizedRoutes: Routes = [
   },
   {
     path: 'about',
-    component: AboutComponent,
+    loadChildren: () => import('./routes/misc.routes').then((m) => m.ABOUT_ROUTES),
     ...seo('seo.about.title', 'seo.about.description', '/about', {
       changeFrequency: 'yearly',
       priority: 0.6,
@@ -416,8 +173,7 @@ const localizedRoutes: Routes = [
   },
   {
     path: 'contact',
-    loadComponent: () =>
-      import('./components/misc/contact/contact.component').then((m) => m.ContactComponent),
+    loadChildren: () => import('./routes/misc.routes').then((m) => m.CONTACT_ROUTES),
     ...seo('seo.contact.title', 'seo.contact.description', '/contact', {
       changeFrequency: 'yearly',
       priority: 0.3,
@@ -425,10 +181,7 @@ const localizedRoutes: Routes = [
   },
   {
     path: 'mentions-legales',
-    loadComponent: () =>
-      import('./components/misc/legal/legal-notice/legal-notice.component').then(
-        (m) => m.LegalNoticeComponent,
-      ),
+    loadChildren: () => import('./routes/misc.routes').then((m) => m.LEGAL_NOTICE_ROUTES),
     ...seo('seo.legalNotice.title', 'seo.legalNotice.description', '/mentions-legales', {
       changeFrequency: 'yearly',
       priority: 0.3,
@@ -436,10 +189,7 @@ const localizedRoutes: Routes = [
   },
   {
     path: 'confidentialite',
-    loadComponent: () =>
-      import('./components/misc/legal/privacy-policy/privacy-policy.component').then(
-        (m) => m.PrivacyPolicyComponent,
-      ),
+    loadChildren: () => import('./routes/misc.routes').then((m) => m.PRIVACY_POLICY_ROUTES),
     ...seo('seo.privacy.title', 'seo.privacy.description', '/confidentialite', {
       changeFrequency: 'yearly',
       priority: 0.3,
@@ -447,8 +197,7 @@ const localizedRoutes: Routes = [
   },
   {
     path: 'cgu',
-    loadComponent: () =>
-      import('./components/misc/legal/terms/terms.component').then((m) => m.TermsComponent),
+    loadChildren: () => import('./routes/misc.routes').then((m) => m.TERMS_ROUTES),
     ...seo('seo.terms.title', 'seo.terms.description', '/cgu', {
       changeFrequency: 'yearly',
       priority: 0.3,
