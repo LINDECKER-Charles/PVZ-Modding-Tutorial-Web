@@ -136,6 +136,9 @@ namespace BoilerplateJWT.Tests.Upload
 
             public Task<ImageDerivativesResult> GenerateDerivativesAsync(string relativeOriginalPath, IReadOnlyCollection<int> targetWidths)
                 => Task.FromResult(_result);
+
+            public Task<string?> GetOrCreateVariantAsync(string relativeOriginalPath, int maxDimension)
+                => Task.FromResult<string?>(null);
         }
     }
 }

@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.FileProviders;
 using Microsoft.Extensions.Logging.Abstractions;
 using SixLabors.ImageSharp;
+using SixLabors.ImageSharp.Formats.Webp;
 using SixLabors.ImageSharp.PixelFormats;
 using Xunit;
 
@@ -198,6 +199,162 @@ namespace BoilerplateJWT.Tests.Upload
         {
             Assert.Equal("g.webp", ImageProcessingService.FullSizeName("g"));
             Assert.Equal("g.480.webp", ImageProcessingService.VariantName("g", 480));
+        }
+
+        // --- Dérivés à la demande (GetOrCreateVariantAsync, cf. FIX-12 P2-Lighthouse-1) ---
+
+        private string VariantFullPath(string relativeVariant) =>
+            Path.Combine(_root, relativeVariant.Replace('/', Path.DirectorySeparatorChar));
+
+        [Fact]
+        public async Task GetOrCreateVariant_LegacyPng_GeneratesBoundedWebpThumbnail()
+        {
+            // Avatar historique : original brut .png jamais passé par le pipeline d'upload.
+            string relative = WriteOriginal("uploads/users/9/avatar/9_pdp.png", 1000, 500);
+
+            string? variant = await _service.GetOrCreateVariantAsync(relative, 128);
+
+            Assert.Equal("uploads/users/9/avatar/9_pdp.128.webp", variant);
+            string full = VariantFullPath(variant!);
+            Assert.True(File.Exists(full));
+            Assert.IsType<WebpFormat>(Image.DetectFormat(full)); // encodé WebP, pas un simple renommage
+
+            ImageInfo info = Image.Identify(full);
+            Assert.Equal(128, info.Width);  // côté long borné à 128
+            Assert.Equal(64, info.Height);  // ratio préservé
+        }
+
+        [Fact]
+        public async Task GetOrCreateVariant_CacheHit_DoesNotReencode()
+        {
+            string relative = WriteOriginal("uploads/users/9/avatar/9_pdp.png", 1000, 500);
+
+            string? first = await _service.GetOrCreateVariantAsync(relative, 128);
+            string full = VariantFullPath(first!);
+            DateTime firstWrite = File.GetLastWriteTimeUtc(full);
+
+            string? second = await _service.GetOrCreateVariantAsync(relative, 128);
+
+            Assert.Equal(first, second);
+            Assert.Equal(firstWrite, File.GetLastWriteTimeUtc(full)); // pas de réécriture
+        }
+
+        [Fact]
+        public async Task GetOrCreateVariant_Regenerates_WhenOriginalIsNewer()
+        {
+            string relative = WriteOriginal("uploads/users/9/avatar/9_pdp.png", 1000, 500);
+            string? variant = await _service.GetOrCreateVariantAsync(relative, 128);
+            string variantFull = VariantFullPath(variant!);
+
+            // Simule un original remplacé APRÈS la génération du dérivé (dimensions différentes
+            // + mtime strictement plus récent que le dérivé).
+            WriteOriginal("uploads/users/9/avatar/9_pdp.png", 600, 600);
+            string originalFull = Path.Combine(_root, "uploads", "users", "9", "avatar", "9_pdp.png");
+            File.SetLastWriteTimeUtc(originalFull, File.GetLastWriteTimeUtc(variantFull).AddSeconds(2));
+
+            string? regenerated = await _service.GetOrCreateVariantAsync(relative, 128);
+
+            Assert.Equal(variant, regenerated);
+            ImageInfo info = Image.Identify(variantFull);
+            Assert.Equal(128, info.Width);
+            Assert.Equal(128, info.Height); // reflète le NOUVEL original (600x600), pas l'ancien
+        }
+
+        [Fact]
+        public async Task GetOrCreateVariant_MissingOriginal_ReturnsNull()
+        {
+            Assert.Null(await _service.GetOrCreateVariantAsync("uploads/users/9/avatar/missing.png", 128));
+        }
+
+        [Fact]
+        public async Task GetOrCreateVariant_CorruptOriginal_ReturnsNull()
+        {
+            // Fichier .png au contenu non décodable : repli null (l'appelant sert l'original).
+            string full = Path.Combine(_root, "uploads", "users", "9", "avatar", "broken_pdp.png");
+            Directory.CreateDirectory(Path.GetDirectoryName(full)!);
+            await File.WriteAllTextAsync(full, "definitely not an image");
+
+            Assert.Null(await _service.GetOrCreateVariantAsync("uploads/users/9/avatar/broken_pdp.png", 128));
+            Assert.False(File.Exists(Path.Combine(_root, "uploads", "users", "9", "avatar", "broken_pdp.128.webp")));
+        }
+
+        [Fact]
+        public async Task GetOrCreateVariant_SmallWebpOriginal_IsServedAsIs_NoUpscale()
+        {
+            // WebP qui tient déjà dans la cible : aucun dérivé créé, l'original est renvoyé.
+            string full = Path.Combine(_root, "uploads", "users", "9", "avatar", "9_pdp.webp");
+            Directory.CreateDirectory(Path.GetDirectoryName(full)!);
+            using (var image = new Image<Rgba32>(100, 80))
+                await image.SaveAsWebpAsync(full);
+
+            string? result = await _service.GetOrCreateVariantAsync("uploads/users/9/avatar/9_pdp.webp", 128);
+
+            Assert.Equal("uploads/users/9/avatar/9_pdp.webp", result);
+            Assert.False(File.Exists(Path.Combine(_root, "uploads", "users", "9", "avatar", "9_pdp.128.webp")));
+        }
+
+        [Fact]
+        public async Task GetOrCreateVariant_SmallNonWebpOriginal_TranscodesWithoutUpscale()
+        {
+            // PNG plus petit que la cible : transcodage WebP (poids/format) mais PAS d'upscale.
+            string relative = WriteOriginal("uploads/users/9/avatar/9_pdp.png", 100, 80);
+
+            string? variant = await _service.GetOrCreateVariantAsync(relative, 128);
+
+            Assert.Equal("uploads/users/9/avatar/9_pdp.128.webp", variant);
+            ImageInfo info = Image.Identify(VariantFullPath(variant!));
+            Assert.Equal(100, info.Width);
+            Assert.Equal(80, info.Height);
+        }
+
+        [Fact]
+        public async Task GetOrCreateVariant_PathTraversal_ReturnsNull()
+        {
+            Assert.Null(await _service.GetOrCreateVariantAsync("../outside.png", 128));
+        }
+
+        [Theory]
+        [InlineData("", 128)]
+        [InlineData("  ", 128)]
+        [InlineData("uploads/a.png", 0)]
+        [InlineData("uploads/a.png", -1)]
+        public async Task GetOrCreateVariant_InvalidArguments_ReturnsNull(string path, int dimension)
+        {
+            Assert.Null(await _service.GetOrCreateVariantAsync(path, dimension));
+        }
+
+        [Fact]
+        public async Task GetOrCreateVariant_ConcurrentRequests_ProduceSingleValidDerivative()
+        {
+            string relative = WriteOriginal("uploads/users/9/avatar/9_pdp.png", 1000, 500);
+
+            string?[] results = await Task.WhenAll(
+                Enumerable.Range(0, 8).Select(_ => _service.GetOrCreateVariantAsync(relative, 128)));
+
+            Assert.All(results, r => Assert.Equal("uploads/users/9/avatar/9_pdp.128.webp", r));
+
+            // Le fichier final est complet et décodable (écriture atomique temp + move).
+            string full = VariantFullPath(results[0]!);
+            ImageInfo info = Image.Identify(full);
+            Assert.Equal(128, info.Width);
+
+            // Aucun fichier temporaire orphelin.
+            Assert.Empty(Directory.EnumerateFiles(Path.GetDirectoryName(full)!, "*.tmp"));
+        }
+
+        [Fact]
+        public async Task DeleteWithDerivatives_AlsoRemovesOnDemandVariants()
+        {
+            // Le nommage <base>.<w>.webp des dérivés à la demande est volontairement identique à
+            // celui des dérivés d'upload : le nettoyage existant les couvre sans modification.
+            string relative = WriteOriginal("uploads/users/9/avatar/9_pdp.png", 1000, 500);
+            await _service.GetOrCreateVariantAsync(relative, 128);
+
+            await _uploads.DeleteWithDerivativesAsync(relative);
+
+            string dir = Path.Combine(_root, "uploads", "users", "9", "avatar");
+            Assert.False(File.Exists(Path.Combine(dir, "9_pdp.png")));
+            Assert.False(File.Exists(Path.Combine(dir, "9_pdp.128.webp")));
         }
 
         public void Dispose()

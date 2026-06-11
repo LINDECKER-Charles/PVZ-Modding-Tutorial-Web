@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using System.Globalization;
 using System.Text;
 using SixLabors.ImageSharp;
@@ -19,6 +20,13 @@ namespace BoilerplateJWT.Infrastructure.Services.External.Upload
 
         // Qualité WebP (lossy). 80 = bon compromis poids/qualité pour des captures/illustrations.
         private const int WebpQuality = 80;
+
+        // Verrous de génération à la demande, par chemin de dérivé : deux requêtes concurrentes sur
+        // le même dérivé n'encodent qu'une fois (la seconde réutilise le fichier après le verrou).
+        // Statique car le service est scoped alors que le disque est partagé entre requêtes. Borne
+        // naturelle : un dérivé distinct par (avatar, largeur servie) — pas d'éviction nécessaire.
+        private static readonly ConcurrentDictionary<string, SemaphoreSlim> VariantLocks =
+            new(StringComparer.OrdinalIgnoreCase);
 
         private readonly IWebHostEnvironment _env;
         private readonly ILogger<ImageProcessingService> _logger;
@@ -103,6 +111,109 @@ namespace BoilerplateJWT.Infrastructure.Services.External.Upload
                 return Fallback(normalizedRelative);
             }
         }
+
+        public async Task<string?> GetOrCreateVariantAsync(string relativeOriginalPath, int maxDimension)
+        {
+            if (string.IsNullOrWhiteSpace(relativeOriginalPath) || maxDimension <= 0)
+                return null;
+
+            string normalized = relativeOriginalPath.Replace('\\', '/').TrimStart('/');
+
+            string webRoot = Path.GetFullPath(_env.WebRootPath);
+            string rootWithSep = webRoot.EndsWith(Path.DirectorySeparatorChar)
+                ? webRoot
+                : webRoot + Path.DirectorySeparatorChar;
+            string originalFull = Path.GetFullPath(
+                Path.Combine(webRoot, normalized.Replace('/', Path.DirectorySeparatorChar)));
+
+            // Garde-fou anti path-traversal : le chemin stocké en base est réputé sûr, mais on
+            // refuse par principe toute résolution hors de wwwroot (même pattern que FileUploadService).
+            if (!originalFull.StartsWith(rootWithSep, StringComparison.OrdinalIgnoreCase))
+                return null;
+
+            if (!File.Exists(originalFull))
+                return null;
+
+            string baseName = Path.GetFileNameWithoutExtension(normalized);
+            string variantName = VariantName(baseName, maxDimension);
+            string variantFull = Path.Combine(Path.GetDirectoryName(originalFull)!, variantName);
+            string variantRelative = CombineUrl(GetDirectory(normalized), variantName);
+
+            // Cache disque (lecture optimiste hors verrou) : dérivé présent et au moins aussi
+            // récent que l'original — cas nominal, aucun coût d'encodage.
+            if (IsUpToDate(variantFull, originalFull))
+                return variantRelative;
+
+            SemaphoreSlim gate = VariantLocks.GetOrAdd(variantFull, static _ => new SemaphoreSlim(1, 1));
+            await gate.WaitAsync();
+            try
+            {
+                // Double-check après acquisition : une requête concurrente a pu générer le dérivé.
+                if (IsUpToDate(variantFull, originalFull))
+                    return variantRelative;
+
+                // Identify (en-tête seul, pas de décodage complet) jette sur un fichier corrompu
+                // ou illisible -> catch global, repli null.
+                ImageInfo info = await Image.IdentifyAsync(originalFull);
+                bool fitsTarget = Math.Max(info.Width, info.Height) <= maxDimension;
+
+                // Jamais d'upscale : un WebP qui tient déjà dans la cible est servi tel quel
+                // (le ré-encoder n'apporterait rien — et on évite ainsi un décodage par requête).
+                // Un original non-WebP est transcodé même sans redimensionnement (gain de poids
+                // + format homogène).
+                if (fitsTarget && normalized.EndsWith(".webp", StringComparison.OrdinalIgnoreCase))
+                    return normalized;
+
+                using Image image = await Image.LoadAsync(originalFull);
+
+                if (!fitsTarget)
+                {
+                    image.Mutate(ctx => ctx.Resize(new ResizeOptions
+                    {
+                        Size = new Size(maxDimension, maxDimension), // côté long borné, ratio préservé
+                        Mode = ResizeMode.Max
+                    }));
+                }
+
+                // Écriture atomique : encodage vers un fichier temporaire puis move avec overwrite.
+                // Un lecteur concurrent ne voit jamais un dérivé partiellement écrit.
+                string temp = $"{variantFull}.{Guid.NewGuid():N}.tmp";
+                try
+                {
+                    await image.SaveAsWebpAsync(temp, new WebpEncoder { Quality = WebpQuality });
+                    File.Move(temp, variantFull, overwrite: true);
+                }
+                finally
+                {
+                    // Nettoyage best-effort du temporaire si l'encodage ou le move a échoué.
+                    if (File.Exists(temp))
+                    {
+                        try { File.Delete(temp); } catch { /* best-effort */ }
+                    }
+                }
+
+                return variantRelative;
+            }
+            catch (Exception ex)
+            {
+                // Résilience : tout échec (original corrompu, I/O) logge et retombe sur null ;
+                // l'appelant sert alors l'original plutôt que d'échouer la requête.
+                _logger.LogWarning(ex,
+                    "Échec de génération à la demande du dérivé {Dimension}px pour {Path} ; repli sur l'original.",
+                    maxDimension, normalized);
+                return null;
+            }
+            finally
+            {
+                gate.Release();
+            }
+        }
+
+        /// <summary>Vrai si le dérivé existe et est au moins aussi récent que l'original
+        /// (régénération requise quand l'original a été remplacé après coup).</summary>
+        private static bool IsUpToDate(string variantFull, string originalFull) =>
+            File.Exists(variantFull) &&
+            File.GetLastWriteTimeUtc(variantFull) >= File.GetLastWriteTimeUtc(originalFull);
 
         private static ImageDerivativesResult Fallback(string relativeOriginalPath) =>
             new(relativeOriginalPath, string.Empty, 0, 0);

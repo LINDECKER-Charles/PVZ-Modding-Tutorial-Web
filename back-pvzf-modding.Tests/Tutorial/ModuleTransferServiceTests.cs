@@ -387,6 +387,9 @@ namespace BoilerplateJWT.Tests.Tutorial
 
             public Task<ImageDerivativesResult> GenerateDerivativesAsync(string relativeOriginalPath, IReadOnlyCollection<int> targetWidths) =>
                 Task.FromResult(new ImageDerivativesResult(relativeOriginalPath, "", 1, 1));
+
+            public Task<string?> GetOrCreateVariantAsync(string relativeOriginalPath, int maxDimension) =>
+                Task.FromResult<string?>(null);
         }
 
         private sealed class FakeEnv : IWebHostEnvironment
