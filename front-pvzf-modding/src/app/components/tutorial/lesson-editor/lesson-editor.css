@@ -58,7 +58,7 @@
   gap: 1.25rem;
 }
 
-/* Champs (labels imbriqués dans .field hors form-card : code/video/callout/media). */
+/* Champs (labels imbriqués dans .field hors form-card : code/video/callout). */
 .field {
   display: flex;
   flex-direction: column;
@@ -169,84 +169,14 @@
   display: none;
 }
 
-/* ---- Disposition studio : palette persistante (gauche) + canvas (droite) (#12) ---- */
+/* ---- Disposition studio : palette persistante (gauche) + canvas (droite) (#12).
+   La colonne palette (aside sticky + drawer mobile) vit dans BlockPaletteComponent
+   (host en display:contents : l'aside reste un enfant direct de la grille). ---- */
 .editor-grid {
   display: grid;
   grid-template-columns: minmax(240px, 300px) 1fr;
   gap: 1.25rem;
   align-items: start;
-}
-
-/* Colonne palette : sticky sous le header + la barre filtre (#15). */
-.editor-side {
-  position: sticky;
-  top: calc(var(--editor-sticky-top) + var(--editor-bar-h));
-  z-index: calc(var(--editor-sticky-z) - 1);
-}
-
-.palette-panel {
-  max-height: calc(100vh - var(--editor-sticky-top) - var(--editor-bar-h) - 1rem);
-  overflow-y: auto;
-}
-
-/* Titre dans le bandeau bois (.sp-head) : pousse la croix de fermeture à droite. */
-.palette-panel-title {
-  flex: 1 1 auto;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-/* Le bouton de fermeture ne sert qu'en mode drawer (mobile). */
-.palette-close {
-  display: none;
-  width: 30px;
-  height: 30px;
-  flex-shrink: 0;
-  align-items: center;
-  justify-content: center;
-  border: 2px solid var(--cream);
-  border-radius: var(--radius-xs);
-  background: transparent;
-  color: var(--cream);
-  cursor: pointer;
-}
-
-.palette-hint {
-  margin: 0 0 0.5rem;
-  font-size: 0.75rem;
-  color: var(--ink-muted);
-}
-
-.palette-family + .palette-family {
-  margin-top: 0.4rem;
-}
-
-.palette-chevron {
-  color: var(--ink-muted);
-}
-
-.pal-item {
-  width: 100%;
-}
-
-/* Aperçu flottant pendant le drag d'un item de palette. */
-.palette-item-ghost {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-  padding: 0.4rem 0.6rem;
-  border-radius: var(--radius-sm);
-  background: var(--surface-card);
-  border: 2px solid var(--sun-deep);
-  box-shadow: var(--shadow-pop);
-  font-family: var(--font-head);
-  font-weight: 700;
-  font-size: 0.82rem;
-  color: var(--ink-strong);
-}
-
-.palette-scrim {
-  display: none;
 }
 
 /* ---- Canvas + blocs ---- */
@@ -389,150 +319,6 @@
   margin-top: 0.5rem;
 }
 
-/* ---- Boutons icône (lignes média) ---- */
-.icon-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 44px;
-  height: 44px;
-  border: 2px solid var(--border-strong);
-  border-radius: var(--radius-xs);
-  background: var(--surface-card);
-  color: var(--ink-strong);
-  font-size: 1rem;
-  cursor: pointer;
-}
-
-.icon-btn:hover:not(:disabled) {
-  border-color: var(--sun-deep);
-}
-
-.icon-btn:focus-visible {
-  outline: 3px solid var(--sun-deep);
-  outline-offset: 2px;
-}
-
-.icon-btn:disabled {
-  opacity: 0.4;
-  cursor: not-allowed;
-}
-
-.icon-btn-danger:hover:not(:disabled) {
-  border-color: var(--danger);
-  color: var(--danger);
-}
-
-/* ---- Blocs média (image / gallery / compare) ---- */
-.media-gallery-rows {
-  display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
-}
-
-.media-row {
-  padding: 0.6rem;
-  border: 2px solid var(--border-strong);
-  border-radius: var(--radius-sm);
-  background: var(--surface-sunk);
-}
-
-.media-row-single {
-  border: 0;
-  padding: 0;
-  background: transparent;
-}
-
-.media-image-row {
-  display: flex;
-  flex-direction: column;
-  gap: 0.6rem;
-}
-
-.media-upload-row {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  flex-wrap: wrap;
-}
-
-.media-upload-btn {
-  min-height: 44px;
-  cursor: pointer;
-}
-
-.media-upload-btn.is-busy {
-  opacity: 0.7;
-  pointer-events: none;
-}
-
-.media-url {
-  flex: 1 1 220px;
-  min-width: 0;
-}
-
-.media-row-controls {
-  display: inline-flex;
-  gap: 0.35rem;
-  margin-left: auto;
-}
-
-.media-meta {
-  display: flex;
-  gap: 0.75rem;
-  flex-wrap: wrap;
-}
-
-.media-meta .field-inline {
-  flex: 1 1 200px;
-}
-
-.media-add {
-  align-self: flex-start;
-  min-height: 44px;
-}
-
-.media-count {
-  color: var(--ink-muted);
-  font-weight: 700;
-}
-
-.media-preview {
-  margin-top: 0.6rem;
-  max-width: 540px;
-}
-
-.media-compare-fields {
-  display: flex;
-  gap: 0.85rem;
-  flex-wrap: wrap;
-}
-
-.media-side {
-  flex: 1 1 260px;
-  display: flex;
-  flex-direction: column;
-  gap: 0.6rem;
-  margin: 0;
-  padding: 0.75rem;
-  border: 2px solid var(--border-strong);
-  border-radius: var(--radius-sm);
-  background: var(--surface-card);
-}
-
-.media-side legend {
-  font-family: var(--font-head);
-  font-size: 0.85rem;
-  font-weight: 700;
-  color: var(--ink-strong);
-  padding: 0 0.3rem;
-}
-
-.media-side legend em {
-  color: var(--danger);
-  font-style: normal;
-}
-
 /* ---- Aperçu live ---- */
 .studio-preview {
   padding: 1.25rem;
@@ -663,7 +449,8 @@
   font-weight: 700;
 }
 
-/* ============ Responsive : palette en drawer sur écran étroit ============ */
+/* ============ Responsive : palette en drawer sur écran étroit ============
+   (les règles du drawer lui-même vivent dans block-palette.css) */
 @media (max-width: 860px) {
   .studio-palette-toggle {
     display: inline-flex;
@@ -671,65 +458,5 @@
 
   .editor-grid {
     display: block;
-  }
-
-  .editor-side {
-    position: static;
-  }
-
-  .palette-panel {
-    position: fixed;
-    top: 0;
-    left: 0;
-    bottom: 0;
-    /* Drawer modal : au-dessus du header global (z-50) mais sous le toaster (z-3000). */
-    z-index: 80;
-    width: min(86vw, 320px);
-    max-height: 100vh;
-    border-radius: 0 var(--radius-lg) var(--radius-lg) 0;
-    box-shadow: var(--shadow-pop);
-    transform: translateX(-105%);
-    /*
-     * a11y : drawer fermé hors écran -> visibility:hidden le retire de l'ordre
-     * de tabulation (sinon focus piégé sur des items invisibles à gauche).
-     * Transition différée sur visibility pour laisser jouer le slide d'ouverture.
-     */
-    visibility: hidden;
-    transition:
-      transform 200ms var(--ease-out),
-      visibility 0s linear 200ms;
-  }
-
-  .palette-panel.is-drawer-open {
-    transform: translateX(0);
-    visibility: visible;
-    transition:
-      transform 200ms var(--ease-out),
-      visibility 0s linear 0s;
-  }
-
-  .palette-close {
-    display: inline-flex;
-  }
-
-  .palette-scrim {
-    display: block;
-    position: fixed;
-    inset: 0;
-    z-index: 79;
-    background: rgba(0, 0, 0, 0.45);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .palette-panel {
-    transition: none;
-  }
-}
-
-/* L'aside reste visible sur desktop : pas de drawer ni de croix. */
-@media (min-width: 861px) {
-  .palette-panel {
-    transform: none !important;
   }
 }

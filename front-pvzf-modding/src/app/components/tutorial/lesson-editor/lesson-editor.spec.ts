@@ -1,22 +1,26 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideZonelessChangeDetection, signal } from '@angular/core';
+import { provideHttpClient } from '@angular/common/http';
 import { ActivatedRoute, convertToParamMap, provideRouter, Router } from '@angular/router';
 import { TranslateModule } from '@ngx-translate/core';
 import { of, throwError } from 'rxjs';
 
 import { LessonEditorComponent } from './lesson-editor';
+import { buildPaletteGroups } from './block-palette/block-palette';
 import { LessonService } from '../../../services/request/tutorial/lesson.service';
 import { AuthService } from '../../../services/request/auth.service';
 import { ToastService } from '../../../services/toaster/toast.service';
 import { LanguageService } from '../../../services/core/language';
 import { CdkDragDrop } from '@angular/cdk/drag-drop';
-import { ContentBlockType, LessonDetail } from '../../../models/tutorial/tutorial.model';
-import { UploadedImage } from '../../../services/request/forum/forum-media.service';
+import { LessonDetail } from '../../../models/tutorial/tutorial.model';
 
 /**
- * Tests ciblant l'habillage #29 (hero/badge/SunPicker/barre sticky/tail) et le
- * sticky #15. La logique métier (mapping de blocs, validation, soumission) reste
- * couverte par le flux existant ; on vérifie ici les ponts ajoutés sans la régresser.
+ * Tests d'orchestration de l'éditeur : hero/badge/SunPicker/barre sticky (#29),
+ * chargement/hydratation, DnD canvas + queue, soumission et suppression.
+ *
+ * Le mapping pur est couvert par `lesson-block-mapper.spec.ts`, la palette par
+ * `block-palette/block-palette.spec.ts` et l'édition des médias d'un bloc par
+ * `block-images-editor/block-images-editor.spec.ts`.
  */
 function lessonDetail(over: Partial<LessonDetail> = {}): LessonDetail {
   return {
@@ -33,6 +37,9 @@ function lessonDetail(over: Partial<LessonDetail> = {}): LessonDetail {
   } as LessonDetail;
 }
 
+/** Items de palette réels (mêmes groupes que BlockPaletteComponent). */
+const PALETTE_ITEMS = buildPaletteGroups().flatMap((g) => g.items);
+
 describe('LessonEditorComponent', () => {
   let fixture: ComponentFixture<LessonEditorComponent>;
   let component: LessonEditorComponent;
@@ -41,6 +48,8 @@ describe('LessonEditorComponent', () => {
   let update: jasmine.Spy;
   let isAdmin: ReturnType<typeof signal<boolean>>;
   let snapshotParams: Record<string, string>;
+
+  const blocks = () => component['store'].blocks();
 
   function configure(params: Record<string, string>): void {
     snapshotParams = params;
@@ -53,6 +62,7 @@ describe('LessonEditorComponent', () => {
       providers: [
         provideZonelessChangeDetection(),
         provideRouter([]),
+        provideHttpClient(),
         {
           provide: ActivatedRoute,
           useValue: { snapshot: { paramMap: convertToParamMap(snapshotParams) } },
@@ -98,7 +108,7 @@ describe('LessonEditorComponent', () => {
       fixture.detectChanges();
       await fixture.whenStable();
       expect(component).toBeTruthy();
-      expect(component['blocks']().length).toBe(1);
+      expect(blocks().length).toBe(1);
       expect(component['isEdit']()).toBeFalse();
     });
 
@@ -184,9 +194,9 @@ describe('LessonEditorComponent', () => {
     it('un item de palette déposé en queue est ajouté en fin de canvas', async () => {
       fixture.detectChanges();
       await fixture.whenStable();
-      const before = component['blocks']().length;
+      const before = blocks().length;
 
-      const paletteItem = component['paletteGroups'][0].items[0];
+      const paletteItem = PALETTE_ITEMS[0];
       const event = {
         previousContainer: { id: 'palette' },
         container: { id: 'tail' },
@@ -194,18 +204,18 @@ describe('LessonEditorComponent', () => {
       } as unknown as CdkDragDrop<unknown>;
 
       component['onTailDrop'](event);
-      const blocks = component['blocks']();
-      expect(blocks.length).toBe(before + 1);
-      expect(blocks[blocks.length - 1].type).toBe(paletteItem.blockType);
+      const list = blocks();
+      expect(list.length).toBe(before + 1);
+      expect(list[list.length - 1].type).toBe(paletteItem.blockType);
     });
 
     it('un drop interne (même conteneur) sur la queue est ignoré', async () => {
       fixture.detectChanges();
       await fixture.whenStable();
-      const before = component['blocks']().length;
+      const before = blocks().length;
       const same = { id: 'tail' };
       component['onTailDrop']({ previousContainer: same, container: same, item: { data: {} } } as unknown as CdkDragDrop<unknown>);
-      expect(component['blocks']().length).toBe(before);
+      expect(blocks().length).toBe(before);
     });
   });
 
@@ -219,7 +229,7 @@ describe('LessonEditorComponent', () => {
       const toaster = TestBed.inject(ToastService);
       expect(toaster.error).toHaveBeenCalled();
       expect(navigate).toHaveBeenCalledWith(['/', 'en', 'tutorial']);
-      expect(component['blocks']().length).toBe(0);
+      expect(blocks().length).toBe(0);
     });
 
     it('moduleId non numérique est traité comme absent', async () => {
@@ -257,97 +267,58 @@ describe('LessonEditorComponent', () => {
           { id: 1, order: 0, type: 'markdown', markdown: 'a' },
         ],
       } as Partial<LessonDetail>);
-      const blocks = component['blocks']();
-      expect(blocks[0].type).toBe('markdown');
-      expect(blocks[1].type).toBe('code');
+      expect(blocks()[0].type).toBe('markdown');
+      expect(blocks()[1].type).toBe('code');
     });
 
     it('retombe sur bodyMarkdown si aucun contentBlock', async () => {
       await startEdit({ contentBlocks: [], bodyMarkdown: '# Legacy' } as Partial<LessonDetail>);
-      const blocks = component['blocks']();
-      expect(blocks.length).toBe(1);
-      expect(blocks[0].type).toBe('markdown');
-      expect(blocks[0].markdown.value).toBe('# Legacy');
+      expect(blocks().length).toBe(1);
+      expect(blocks()[0].type).toBe('markdown');
+      expect(blocks()[0].markdown.value).toBe('# Legacy');
     });
 
     it('seed un bloc markdown vide si aucune source', async () => {
       await startEdit({ contentBlocks: [], bodyMarkdown: undefined } as Partial<LessonDetail>);
-      expect(component['blocks']().length).toBe(1);
-      expect(component['blocks']()[0].type).toBe('markdown');
+      expect(blocks().length).toBe(1);
+      expect(blocks()[0].type).toBe('markdown');
     });
   });
 
   // --- Palette : ajout de blocs / callouts -----------------------------------
-  describe('palette de création', () => {
+  describe('insertion depuis la palette', () => {
     beforeEach(() => configure({ moduleId: '7' }));
 
-    it('insertPaletteItem (block) ajoute le bloc et referme le drawer', async () => {
+    it('onPaletteInsert (block) ajoute le bloc en fin de canvas', async () => {
       fixture.detectChanges();
       await fixture.whenStable();
-      component['paletteDrawerOpen'].set(true);
-      const before = component['blocks']().length;
-      const blockItem = component['paletteGroups']
-        .flatMap((g) => g.items)
-        .find((i) => i.kind === 'block')!;
-      component['insertPaletteItem'](blockItem);
-      expect(component['blocks']().length).toBe(before + 1);
-      expect(component['paletteDrawerOpen']()).toBeFalse();
+      const before = blocks().length;
+      const blockItem = PALETTE_ITEMS.find((i) => i.kind === 'block')!;
+      component['onPaletteInsert'](blockItem);
+      expect(blocks().length).toBe(before + 1);
+      expect(blocks().at(-1)!.type).toBe(blockItem.blockType);
     });
 
-    it('insertPaletteItem (callout) ajoute un bloc callout pré-rempli', async () => {
+    it('onPaletteInsert (callout) ajoute un bloc callout pré-rempli', async () => {
       fixture.detectChanges();
       await fixture.whenStable();
-      const calloutItem = component['paletteGroups']
-        .flatMap((g) => g.items)
-        .find((i) => i.kind === 'callout')!;
-      component['insertPaletteItem'](calloutItem);
-      const last = component['blocks']().at(-1)!;
+      const calloutItem = PALETTE_ITEMS.find((i) => i.kind === 'callout')!;
+      component['onPaletteInsert'](calloutItem);
+      const last = blocks().at(-1)!;
       expect(last.type).toBe('callout');
       expect(last.calloutVariant.value).toBe(calloutItem.variant!.id);
+      // Heading/corps d'exemple résolus i18n (clés sans catalogue chargé).
+      expect(last.heading.value).toBe(calloutItem.variant!.headingKey);
+      expect(last.markdown.value).toBe(calloutItem.variant!.sampleKey);
     });
 
     it('addBlock (API publique) ajoute un bloc de base', async () => {
       fixture.detectChanges();
       await fixture.whenStable();
-      const before = component['blocks']().length;
+      const before = blocks().length;
       component['addBlock']('code');
-      expect(component['blocks']().length).toBe(before + 1);
-      expect(component['blocks']().at(-1)!.type).toBe('code');
-    });
-
-    it('toggleFamily ouvre/ferme une famille ; isFamilyOpen reflète l état', async () => {
-      fixture.detectChanges();
-      await fixture.whenStable();
-      const fam = component['paletteGroups'][0].family;
-      expect(component['isFamilyOpen'](fam)).toBeTrue(); // toutes ouvertes par défaut
-      component['toggleFamily'](fam);
-      expect(component['isFamilyOpen'](fam)).toBeFalse();
-      component['toggleFamily'](fam);
-      expect(component['isFamilyOpen'](fam)).toBeTrue();
-    });
-
-    it('togglePaletteDrawer bascule l état du drawer', async () => {
-      fixture.detectChanges();
-      await fixture.whenStable();
-      expect(component['paletteDrawerOpen']()).toBeFalse();
-      component['togglePaletteDrawer']();
-      expect(component['paletteDrawerOpen']()).toBeTrue();
-    });
-
-    it('Echap referme le drawer palette ouvert (a11y)', async () => {
-      fixture.detectChanges();
-      await fixture.whenStable();
-      component['paletteDrawerOpen'].set(true);
-      component['onEscape']();
-      expect(component['paletteDrawerOpen']()).toBeFalse();
-    });
-
-    it('Echap ne fait rien si le drawer est déjà fermé', async () => {
-      fixture.detectChanges();
-      await fixture.whenStable();
-      expect(component['paletteDrawerOpen']()).toBeFalse();
-      component['onEscape']();
-      expect(component['paletteDrawerOpen']()).toBeFalse();
+      expect(blocks().length).toBe(before + 1);
+      expect(blocks().at(-1)!.type).toBe('code');
     });
   });
 
@@ -364,7 +335,7 @@ describe('LessonEditorComponent', () => {
 
     it('onCanvasDrop réordonne en interne et annonce la position', async () => {
       await withThreeBlocks();
-      const firstUid = component['blocks']()[0].uid;
+      const firstUid = blocks()[0].uid;
       const canvas = { id: 'canvas' };
       component['onCanvasDrop']({
         previousContainer: canvas,
@@ -373,14 +344,14 @@ describe('LessonEditorComponent', () => {
         currentIndex: 2,
         item: { data: {} },
       } as unknown as Parameters<typeof component['onCanvasDrop']>[0]);
-      expect(component['blocks']()[2].uid).toBe(firstUid);
-      expect(component['liveAnnounce']()).toContain('blockMoved');
+      expect(blocks()[2].uid).toBe(firstUid);
+      expect(component['store'].liveAnnounce()).toContain('blockMoved');
     });
 
     it('onCanvasDrop sans déplacement (index identiques) ne fait rien', async () => {
       await withThreeBlocks();
       const canvas = { id: 'canvas' };
-      const snapshot = component['blocks']();
+      const snapshot = blocks();
       component['onCanvasDrop']({
         previousContainer: canvas,
         container: canvas,
@@ -388,33 +359,33 @@ describe('LessonEditorComponent', () => {
         currentIndex: 1,
         item: { data: {} },
       } as unknown as Parameters<typeof component['onCanvasDrop']>[0]);
-      expect(component['blocks']()).toBe(snapshot);
+      expect(blocks()).toBe(snapshot);
     });
 
     it('onCanvasDrop depuis la palette insère à la position visée', async () => {
       fixture.detectChanges();
       await fixture.whenStable();
-      const item = component['paletteGroups'].flatMap((g) => g.items).find((i) => i.kind === 'block')!;
+      const item = PALETTE_ITEMS.find((i) => i.kind === 'block')!;
       component['onCanvasDrop']({
         previousContainer: { id: 'palette' },
         container: { id: 'canvas' },
         currentIndex: 0,
         item: { data: item },
       } as unknown as Parameters<typeof component['onCanvasDrop']>[0]);
-      expect(component['blocks']()[0].type).toBe(item.blockType);
+      expect(blocks()[0].type).toBe(item.blockType);
     });
 
     it('moveUp / moveDown déplacent et bornent aux extrémités', async () => {
       await withThreeBlocks();
-      component['moveDown'](0);
-      expect(component['blocks']()[1].type).toBe('markdown');
-      component['moveUp'](1);
-      expect(component['blocks']()[0].type).toBe('markdown');
+      component['store'].moveDown(0);
+      expect(blocks()[1].type).toBe('markdown');
+      component['store'].moveUp(1);
+      expect(blocks()[0].type).toBe('markdown');
       // bornes : inertes
-      const snap = component['blocks']();
-      component['moveUp'](0);
-      component['moveDown'](snap.length - 1);
-      expect(component['blocks']()).toBe(snap);
+      const snap = blocks();
+      component['store'].moveUp(0);
+      component['store'].moveDown(snap.length - 1);
+      expect(blocks()).toBe(snap);
     });
   });
 
@@ -422,27 +393,27 @@ describe('LessonEditorComponent', () => {
   describe('repli / suppression', () => {
     beforeEach(() => configure({ moduleId: '7' }));
 
-    it('toggleBlockCollapse plie puis déplie ; isCollapsed reflète', async () => {
+    it('toggleCollapse plie puis déplie ; isCollapsed reflète', async () => {
       fixture.detectChanges();
       await fixture.whenStable();
-      const uid = component['blocks']()[0].uid;
-      expect(component['isCollapsed'](uid)).toBeFalse();
-      component['toggleBlockCollapse'](uid);
-      expect(component['isCollapsed'](uid)).toBeTrue();
-      component['toggleBlockCollapse'](uid);
-      expect(component['isCollapsed'](uid)).toBeFalse();
+      const uid = blocks()[0].uid;
+      expect(component['store'].isCollapsed(uid)).toBeFalse();
+      component['store'].toggleCollapse(uid);
+      expect(component['store'].isCollapsed(uid)).toBeTrue();
+      component['store'].toggleCollapse(uid);
+      expect(component['store'].isCollapsed(uid)).toBeFalse();
     });
 
     it('removeBlock retire le bloc, nettoie le repli et annonce', async () => {
       fixture.detectChanges();
       await fixture.whenStable();
       component['addBlock']('code');
-      const uid = component['blocks']()[0].uid;
-      component['toggleBlockCollapse'](uid);
-      component['removeBlock'](uid);
-      expect(component['blocks']().some((b) => b.uid === uid)).toBeFalse();
-      expect(component['isCollapsed'](uid)).toBeFalse();
-      expect(component['liveAnnounce']()).toContain('blockDeleted');
+      const uid = blocks()[0].uid;
+      component['store'].toggleCollapse(uid);
+      component['store'].removeBlock(uid);
+      expect(blocks().some((b) => b.uid === uid)).toBeFalse();
+      expect(component['store'].isCollapsed(uid)).toBeFalse();
+      expect(component['store'].liveAnnounce()).toContain('blockDeleted');
     });
   });
 
@@ -456,7 +427,7 @@ describe('LessonEditorComponent', () => {
       component['addBlock']('video');
       component['addBlock']('code');
       component['addBlock']('markdown');
-      const [, video, code, markdown] = component['blocks']();
+      const [, video, code, markdown] = blocks();
       video.videoTitle.setValue('My clip');
       code.fileName.setValue('Main.cs');
       expect(component['blockLabel'](video)).toBe('My clip');
@@ -467,9 +438,9 @@ describe('LessonEditorComponent', () => {
     it('callout : heading si présent, sinon nom de variante, sinon vide', async () => {
       fixture.detectChanges();
       await fixture.whenStable();
-      const calloutItem = component['paletteGroups'].flatMap((g) => g.items).find((i) => i.kind === 'callout')!;
-      component['insertPaletteItem'](calloutItem);
-      const callout = component['blocks']().at(-1)!;
+      const calloutItem = PALETTE_ITEMS.find((i) => i.kind === 'callout')!;
+      component['onPaletteInsert'](calloutItem);
+      const callout = blocks().at(-1)!;
       callout.heading.setValue('Custom heading');
       expect(component['blockLabel'](callout)).toBe('Custom heading');
       callout.heading.setValue('');
@@ -479,243 +450,11 @@ describe('LessonEditorComponent', () => {
     });
   });
 
-  // --- Blocs média : lignes d'image -------------------------------------------
-  describe('lignes d image (image / gallery)', () => {
-    beforeEach(() => configure({ moduleId: '7' }));
-
-    async function galleryBlock() {
-      fixture.detectChanges();
-      await fixture.whenStable();
-      component['addBlock']('gallery');
-      return component['blocks']().at(-1)!;
-    }
-
-    it('addImageRow ajoute jusqu à GALLERY_MAX, canAddImage borne', async () => {
-      const block = await galleryBlock();
-      while (component['canAddImage'](block)) component['addImageRow'](block);
-      expect(block.images().length).toBe(component['GALLERY_MAX']);
-      const max = block.images().length;
-      component['addImageRow'](block); // no-op
-      expect(block.images().length).toBe(max);
-    });
-
-    it('removeImageRow conserve au moins une ligne', async () => {
-      const block = await galleryBlock();
-      component['addImageRow'](block);
-      const removeUid = block.images()[0].uid;
-      component['removeImageRow'](block, removeUid);
-      expect(block.images().length).toBe(1);
-      // dernière ligne : non supprimable
-      const lastUid = block.images()[0].uid;
-      component['removeImageRow'](block, lastUid);
-      expect(block.images().length).toBe(1);
-    });
-
-    it('moveImageUp / moveImageDown réordonnent et bornent', async () => {
-      const block = await galleryBlock();
-      component['addImageRow'](block);
-      const [a, b] = block.images();
-      component['moveImageDown'](block, 0);
-      expect(block.images()[1].uid).toBe(a.uid);
-      component['moveImageUp'](block, 1);
-      expect(block.images()[0].uid).toBe(a.uid);
-      const snap = block.images();
-      component['moveImageUp'](block, 0);
-      component['moveImageDown'](block, snap.length - 1);
-      expect(block.images()).toBe(snap);
-      expect(b).toBeDefined();
-    });
-
-    it('trackImage retourne l uid de la ligne', async () => {
-      const block = await galleryBlock();
-      const row = block.images()[0];
-      expect(component['trackImage'](0, row)).toBe(row.uid);
-    });
-
-    it('onImageUploaded renseigne url, alt (si vide) et variantes', async () => {
-      const block = await galleryBlock();
-      const row = block.images()[0];
-      component['onImageUploaded'](row, {
-        url: 'http://x/y.webp',
-        alt: 'A duck',
-        srcset: 'a 480w',
-        width: 800,
-        height: 600,
-      } as unknown as UploadedImage);
-      expect(row.url.value).toBe('http://x/y.webp');
-      expect(row.alt.value).toBe('A duck');
-      expect(row.variants().srcset).toBe('a 480w');
-    });
-
-    it('onImageUploaded ne réécrit pas un alt déjà saisi', async () => {
-      const block = await galleryBlock();
-      const row = block.images()[0];
-      row.alt.setValue('Manual');
-      component['onImageUploaded'](row, { url: 'u', alt: 'Auto' } as unknown as UploadedImage);
-      expect(row.alt.value).toBe('Manual');
-    });
-
-    it('onImageFile upload puis renseigne l url', async () => {
-      const block = await galleryBlock();
-      const row = block.images()[0];
-      const event = { target: { files: [new File(['x'], 'a.png')], value: 'a.png' } } as unknown as Event;
-      await component['onImageFile'](block, row, event);
-      expect(row.url.value).toBe('u');
-      expect(row.uploading()).toBeFalse();
-    });
-
-    it('onImageFile sans fichier est inerte', async () => {
-      const block = await galleryBlock();
-      const row = block.images()[0];
-      await component['onImageFile'](block, row, { target: { files: [], value: '' } } as unknown as Event);
-      expect(row.url.value).toBe('');
-    });
-
-    it('onImageFile toaste en cas d échec d upload', async () => {
-      const block = await galleryBlock();
-      const row = block.images()[0];
-      (TestBed.inject(LessonService).uploadMedia as jasmine.Spy).and.returnValue(
-        throwError(() => ({ error: { message: 'up-fail' } })),
-      );
-      const event = { target: { files: [new File(['x'], 'a.png')], value: 'a.png' } } as unknown as Event;
-      await component['onImageFile'](block, row, event);
-      expect(TestBed.inject(ToastService).error).toHaveBeenCalledWith('up-fail');
-      expect(row.uploading()).toBeFalse();
-    });
-
-    it('imagePreview projette les champs trim/undefined', async () => {
-      const block = await galleryBlock();
-      const row = block.images()[0];
-      row.url.setValue('  http://x  ');
-      row.caption.setValue('');
-      const preview = component['imagePreview'](row);
-      expect(preview.url).toBe('http://x');
-      expect(preview.caption).toBeUndefined();
-    });
-  });
-
-  // --- Bloc compare ----------------------------------------------------------
-  describe('bloc compare', () => {
-    beforeEach(() => configure({ moduleId: '7' }));
-
-    async function compareBlock() {
-      fixture.detectChanges();
-      await fixture.whenStable();
-      component['addBlock']('compare');
-      return component['blocks']().at(-1)!;
-    }
-
-    it('comparePreview null tant qu une url manque, sinon projette', async () => {
-      const block = await compareBlock();
-      expect(component['comparePreview'](block)).toBeNull();
-      block.beforeUrl.setValue('http://b');
-      block.afterUrl.setValue('http://a');
-      block.beforeLabel.setValue('Before');
-      const preview = component['comparePreview'](block)!;
-      expect(preview.beforeUrl).toBe('http://b');
-      expect(preview.beforeLabel).toBe('Before');
-    });
-
-    it('onCompareUploaded renseigne le côté visé', async () => {
-      const block = await compareBlock();
-      component['onCompareUploaded'](block, 'before', { url: 'http://b' } as unknown as UploadedImage);
-      component['onCompareUploaded'](block, 'after', { url: 'http://a' } as unknown as UploadedImage);
-      expect(block.beforeUrl.value).toBe('http://b');
-      expect(block.afterUrl.value).toBe('http://a');
-    });
-
-    it('onCompareFile upload le côté after', async () => {
-      const block = await compareBlock();
-      const event = { target: { files: [new File(['x'], 'a.png')], value: 'a.png' } } as unknown as Event;
-      await component['onCompareFile'](block, 'after', event);
-      expect(block.afterUrl.value).toBe('u');
-      expect(block.afterUploading()).toBeFalse();
-    });
-
-    it('onCompareFile toaste en cas d échec', async () => {
-      const block = await compareBlock();
-      (TestBed.inject(LessonService).uploadMedia as jasmine.Spy).and.returnValue(
-        throwError(() => ({ error: { message: 'cmp-fail' } })),
-      );
-      const event = { target: { files: [new File(['x'], 'a.png')], value: 'a.png' } } as unknown as Event;
-      await component['onCompareFile'](block, 'before', event);
-      expect(TestBed.inject(ToastService).error).toHaveBeenCalledWith('cmp-fail');
-    });
-  });
-
-  // --- Validation : blockHasError / isEmptyBlock -----------------------------
-  describe('validation des blocs', () => {
-    beforeEach(() => configure({ moduleId: '7' }));
-
-    function add(type: ContentBlockType) {
-      component['addBlock'](type);
-      return component['blocks']().at(-1)!;
-    }
-
-    beforeEach(async () => {
-      fixture.detectChanges();
-      await fixture.whenStable();
-    });
-
-    it('markdown vide => erreur, rempli => valide', () => {
-      const b = add('markdown');
-      expect(component['blockHasError'](b)).toBeFalse(); // vide n est pas "invalid" mais "empty"
-      b.markdown.setValue('a'.repeat(80_001));
-      expect(component['blockHasError'](b)).toBeTrue();
-    });
-
-    it('video : titre requis + url invalide', () => {
-      const b = add('video');
-      expect(component['blockHasError'](b)).toBeTrue(); // pas de titre
-      b.videoTitle.setValue('Clip');
-      b.videoUrl.setValue('not-a-url');
-      expect(component['blockHasError'](b)).toBeTrue(); // url non parsable
-      b.videoUrl.setValue('https://youtu.be/dQw4w9WgXcQ');
-      expect(component['blockHasError'](b)).toBeFalse();
-    });
-
-    it('callout : variante absente => erreur', () => {
-      const b = add('callout');
-      expect(component['blockHasError'](b)).toBeTrue();
-      b.calloutVariant.setValue('tip');
-      b.markdown.setValue('body');
-      expect(component['blockHasError'](b)).toBeFalse();
-    });
-
-    it('image : première url requise', () => {
-      const b = add('image');
-      expect(component['blockHasError'](b)).toBeTrue();
-      b.images()[0].url.setValue('http://x');
-      expect(component['blockHasError'](b)).toBeFalse();
-    });
-
-    it('gallery : au moins une url remplie', () => {
-      const b = add('gallery');
-      expect(component['blockHasError'](b)).toBeTrue();
-      b.images()[0].url.setValue('http://x');
-      expect(component['blockHasError'](b)).toBeFalse();
-    });
-
-    it('compare : deux urls requises', () => {
-      const b = add('compare');
-      expect(component['blockHasError'](b)).toBeTrue();
-      b.beforeUrl.setValue('http://b');
-      b.afterUrl.setValue('http://a');
-      expect(component['blockHasError'](b)).toBeFalse();
-    });
-
-    it('code : trop long => erreur', () => {
-      const b = add('code');
-      b.code.setValue('a'.repeat(40_001));
-      expect(component['blockHasError'](b)).toBeTrue();
-    });
-  });
-
   // --- Soumission : création / édition / erreurs -----------------------------
   describe('soumission', () => {
     function fillValid(): void {
       component['titleCtrl'].setValue('A valid lesson title');
-      component['blocks']()[0].markdown.setValue('Some body content');
+      blocks()[0].markdown.setValue('Some body content');
     }
 
     it('création : POST create puis navigate vers la leçon', async () => {
@@ -741,7 +480,7 @@ describe('LessonEditorComponent', () => {
       expect(navigate).toHaveBeenCalledWith(['/', 'en', 'tutorial']);
     });
 
-    it('submit invalide : toaste et n appelle pas le service', async () => {
+    it('submit invalide : toaste, marque les blocs touchés et n appelle pas le service', async () => {
       configure({ moduleId: '7' });
       fixture.detectChanges();
       await fixture.whenStable();
@@ -749,6 +488,7 @@ describe('LessonEditorComponent', () => {
       await component['submit']();
       expect(TestBed.inject(LessonService).create).not.toHaveBeenCalled();
       expect(TestBed.inject(ToastService).error).toHaveBeenCalled();
+      expect(blocks()[0].markdown.touched).toBeTrue();
     });
 
     it('submit ré-entrant ignoré quand submitting actif', async () => {
@@ -831,22 +571,22 @@ describe('LessonEditorComponent', () => {
       fixture.detectChanges();
       await fixture.whenStable();
       component['addBlock']('code');
-      component['blocks']().at(-1)!.code.setValue('x();');
-      const preview = component['previewBlocks']();
-      expect(preview.length).toBe(component['blocks']().length);
+      blocks().at(-1)!.code.setValue('x();');
+      const preview = component['store'].previewBlocks();
+      expect(preview.length).toBe(blocks().length);
       expect(preview.at(-1)!.type).toBe('code');
     });
 
     it('hasBlocks reflète la présence de blocs', async () => {
       fixture.detectChanges();
       await fixture.whenStable();
-      expect(component['hasBlocks']()).toBeTrue();
+      expect(component['store'].hasBlocks()).toBeTrue();
     });
 
     it('trackBlock retourne l uid', async () => {
       fixture.detectChanges();
       await fixture.whenStable();
-      const b = component['blocks']()[0];
+      const b = blocks()[0];
       expect(component['trackBlock'](0, b)).toBe(b.uid);
     });
 
@@ -854,11 +594,14 @@ describe('LessonEditorComponent', () => {
       fixture.detectChanges();
       await fixture.whenStable();
       component['addBlock']('video');
-      const vb = component['blocks']().at(-1)!;
+      const vb = blocks().at(-1)!;
       vb.videoUrl.setValue('https://youtu.be/dQw4w9WgXcQ');
       const cb = component['videoPreview'](vb);
       expect(cb.type).toBe('video');
       expect(cb.videoId).toBe('dQw4w9WgXcQ');
+
+      const calloutBlock = blocks()[0];
+      expect(component['calloutPreview'](calloutBlock).order).toBe(0);
     });
   });
 });
