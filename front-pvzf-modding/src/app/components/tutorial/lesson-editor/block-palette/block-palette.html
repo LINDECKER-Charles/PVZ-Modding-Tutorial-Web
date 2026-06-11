@@ -1,0 +1,68 @@
+<!-- ===== Palette latérale persistante (#12) ===== -->
+<aside class="side editor-side">
+  <div class="side-panel palette-panel" [class.is-drawer-open]="drawerOpen()"
+       [attr.aria-label]="'tutorial.lessonEditor.paletteTitle' | translate">
+    <div class="sp-head">
+      <app-pvzf-sprite name="panneau" [displaySize]="30" loading="eager" />
+      <span class="palette-panel-title">{{ 'tutorial.lessonEditor.paletteTitle' | translate }}</span>
+      <button type="button" class="palette-close"
+              [attr.aria-label]="'common.close' | translate" (click)="toggleDrawer()">
+        <span aria-hidden="true">✕</span>
+      </button>
+    </div>
+    <div class="side-body">
+      <p class="palette-hint">{{ 'tutorial.lessonEditor.paletteHint' | translate }}</p>
+
+      @for (group of paletteGroups; track group.family) {
+        <section class="palette-family">
+          <button type="button" class="pal-fam"
+                  [attr.aria-expanded]="isFamilyOpen(group.family)"
+                  (click)="toggleFamily(group.family)">
+            <span>{{ group.labelKey | translate }}</span>
+            <span class="palette-chevron" aria-hidden="true">{{ isFamilyOpen(group.family) ? '▾' : '▸' }}</span>
+          </button>
+          @if (isFamilyOpen(group.family)) {
+            <div class="pal-items" cdkDropList [cdkDropListConnectedTo]="connectedTo()"
+                 [cdkDropListSortingDisabled]="true">
+              @for (item of group.items; track item.id) {
+                <button type="button" class="pal-item" cdkDrag [cdkDragData]="item"
+                        (click)="onItemActivate(item)">
+                  <span class="pi-ic">
+                    <picture>
+                      @if (item.iconAvif; as avif) {
+                        <source [srcset]="avif" type="image/avif" />
+                      }
+                      @if (item.iconWebp; as webp) {
+                        <source [srcset]="webp" type="image/webp" />
+                      }
+                      <img [src]="item.icon" alt="" aria-hidden="true" />
+                    </picture>
+                  </span>
+                  <span>{{ item.nameKey | translate }}</span>
+                  <span class="pi-plus" aria-hidden="true">＋</span>
+                  <span class="palette-item-ghost" *cdkDragPreview>
+                    <picture>
+                      @if (item.iconAvif; as avif) {
+                        <source [srcset]="avif" type="image/avif" />
+                      }
+                      @if (item.iconWebp; as webp) {
+                        <source [srcset]="webp" type="image/webp" />
+                      }
+                      <img [src]="item.icon" alt="" aria-hidden="true" width="20" height="20" />
+                    </picture>
+                    {{ item.nameKey | translate }}
+                  </span>
+                </button>
+              }
+            </div>
+          }
+        </section>
+      }
+    </div>
+  </div>
+</aside>
+
+<!-- Voile cliquable de fermeture du drawer (mobile) -->
+@if (drawerOpen()) {
+  <div class="palette-scrim" (click)="toggleDrawer()" aria-hidden="true"></div>
+}

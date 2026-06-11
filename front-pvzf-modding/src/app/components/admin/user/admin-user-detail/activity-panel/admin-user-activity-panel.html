@@ -1,0 +1,52 @@
+<section id="panel-activity" role="tabpanel" aria-labelledby="tab-activity" class="adm-panel">
+  <div class="adm-panel__head">
+    <app-pvzf-sprite name="book" class="head-sprite" [displaySize]="26" loading="eager" />
+    <div>
+      <h2 class="adm-panel__title">{{ 'admin.userDetail.recentActions' | translate }}</h2>
+      <p class="adm-panel__sub">{{ 'admin.userDetail.recentActionsCount' | translate:{ count: entries().length } }}</p>
+    </div>
+    @if (userId() != null) {
+      <a class="adm-panel__actions adm-manage" [routerLink]="(['/admin/audit-logs']) | locLink" [queryParams]="{ userId: userId() }">
+        {{ 'admin.userDetail.viewAll' | translate }} <span aria-hidden="true">→</span>
+      </a>
+    }
+  </div>
+
+  @if (error()) {
+    <div class="adm-panel__body"><div class="adm-readonly-note" role="alert" style="color: var(--danger); border-color: var(--danger-border); background: var(--danger-bg);">{{ error() }}</div></div>
+  }
+  @if (loading()) {
+    <div class="adm-panel__body"><div class="state-loading"><span class="spinner" aria-hidden="true"></span>{{ 'admin.userDetail.loadingActions' | translate }}</div></div>
+  }
+
+  @if (!loading() && entries().length) {
+    <div class="adm-table-wrap">
+      <table class="adm-table" [attr.aria-label]="'admin.userDetail.recentActionsAriaLabel' | translate">
+        <thead><tr>
+          <th>{{ 'admin.userDetail.colTimestamp' | translate }}</th>
+          <th>{{ 'admin.userDetail.colAction' | translate }}</th>
+          <th>{{ 'admin.userDetail.colMethod' | translate }}</th>
+          <th>{{ 'admin.userDetail.colPath' | translate }}</th>
+          <th>{{ 'admin.userDetail.colStatus' | translate }}</th>
+          <th>{{ 'admin.userDetail.colIp' | translate }}</th>
+        </tr></thead>
+        <tbody>
+          @for (e of entries(); track $index) {
+            <tr>
+              <td class="mono">{{ e.ts | date:'yyyy-MM-dd HH:mm:ss' : 'UTC' }}</td>
+              <td class="mono adm-soft">{{ e.action }}</td>
+              <td><span class="method-pill" [ngClass]="methodClass(e.method)">{{ e.method || '—' }}</span></td>
+              <td class="mono">{{ e.path || '—' }}</td>
+              <td><span class="status-pill" [ngClass]="statusClass(e.status)">{{ e.status ?? '—' }}</span></td>
+              <td class="mono adm-soft">{{ e.ip || '—' }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+
+  @if (!loading() && !entries().length && !error()) {
+    <app-empty-state mascot="idle" [title]="'admin.userDetail.noActions' | translate"></app-empty-state>
+  }
+</section>

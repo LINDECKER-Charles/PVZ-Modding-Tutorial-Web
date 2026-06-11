@@ -19,11 +19,7 @@
         [attr.aria-label]="levelKey(n) | translate"
         (click)="select(n)"
       >
-        <picture>
-          <source srcset="/assets/pvzf/sun.96.avif" type="image/avif" />
-          <source srcset="/assets/pvzf/sun.96.webp" type="image/webp" />
-          <img src="/assets/pvzf/sun.png" alt="" width="22" height="22" />
-        </picture>
+        <app-pvzf-sprite name="sun" [displaySize]="22" loading="eager" />
       </button>
     }
   </div>

@@ -180,9 +180,9 @@
   margin-bottom: 0.75rem;
 }
 
-.lvh-difficulty .is-off {
-  opacity: 0.3;
-}
+/* .lvh-difficulty .difficulty-sun / .is-off : déplacés dans
+   styles/pvz-primitives.css (l'<img> du sprite, classes posées via imgClass,
+   est hors de portée du scope émulé). */
 
 .lvh-render {
   display: block;

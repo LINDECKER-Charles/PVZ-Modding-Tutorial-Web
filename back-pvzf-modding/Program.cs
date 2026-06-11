@@ -142,6 +142,8 @@ builder.Services.AddSingleton<BoilerplateJWT.Infrastructure.Services.Application
     BoilerplateJWT.Infrastructure.Services.Application.Messaging.PresenceService>();
 
 builder.Services.AddScoped<INotificationService, NotificationService>();
+builder.Services.AddScoped<IMessageMediaService, MessageMediaService>();
+builder.Services.AddScoped<MessagingProjections>();
 builder.Services.AddScoped<IMessagingService, MessagingService>();
 
 
@@ -171,6 +173,9 @@ builder.Services.AddScoped<ISecurityService, SecurityService>();
 builder.Services.AddScoped<IUserAccountService, UserAccountService>();
 builder.Services.AddScoped<IAdminUserService, AdminUserService>();
 
+builder.Services.AddScoped<ITopicQueryService, TopicQueryService>();
+builder.Services.AddScoped<ITopicControlService, TopicControlService>();
+builder.Services.AddScoped<ITopicTranslationService, TopicTranslationService>();
 builder.Services.AddScoped<ITopicService, TopicService>();
 builder.Services.AddScoped<ICommentService, CommentService>();
 builder.Services.AddScoped<IReactionService, ReactionService>();
@@ -181,6 +186,10 @@ builder.Services.AddScoped<ICategoryService, CategoryService>();
 
 builder.Services.AddScoped<IModuleService, ModuleService>();
 builder.Services.AddScoped<IModuleTransferService, ModuleTransferService>();
+builder.Services.AddScoped<IModuleExportService, ModuleExportService>();
+builder.Services.AddScoped<IModuleImportService, ModuleImportService>();
+builder.Services.AddScoped<IModuleDuplicationService, ModuleDuplicationService>();
+builder.Services.AddScoped<ILessonVersioningService, LessonVersioningService>();
 builder.Services.AddScoped<ILessonService, LessonService>();
 builder.Services.AddScoped<IProgressService, ProgressService>();
 builder.Services.AddScoped<IAdminContentService, AdminContentService>();
@@ -214,6 +223,13 @@ builder.Services.AddScoped<BoilerplateJWT.Infrastructure.Services.Application.Ad
 // i18n : résolveur sans état (cf. spec i18n-system §3) + RequestLocalization.
 builder.Services.AddSingleton<ILanguageResolver, LanguageResolver>();
 
+// Development uniquement : seed du compte E2E pré-vérifié (cf. DevelopmentSeeder).
+// Non enregistré dans les autres environnements — toute résolution hors Development échoue.
+if (builder.Environment.IsDevelopment())
+{
+    builder.Services.AddScoped<DevelopmentSeeder>();
+}
+
 
 builder.Logging.ClearProviders();
 builder.Logging.AddConsole();
@@ -226,10 +242,18 @@ builder.Services.AddMemoryCache();
 builder.Services.AddProblemDetails();
 builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 
+// Origines front autorisées : le front configuré, plus, en Development uniquement,
+// le serveur SSR local du build prod (mesures Lighthouse sur :4000).
+var corsOrigins = new List<string> { builder.Configuration["App:BaseUrl"] ?? "http://localhost:4200" };
+if (builder.Environment.IsDevelopment())
+{
+    corsOrigins.Add("http://localhost:4000");
+}
+
 builder.Services.AddCors(options =>
 {
     options.AddPolicy("AllowAngular",
-        p => p.WithOrigins(builder.Configuration["App:BaseUrl"] ?? "http://localhost:4200")
+        p => p.WithOrigins(corsOrigins.ToArray())
               // Restreint aux méthodes/headers réellement utilisés (au lieu de AllowAny*).
               .WithMethods("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS")
               .WithHeaders("Content-Type", "Authorization", "X-Requested-With", "x-signalr-user-agent")
@@ -237,6 +261,17 @@ builder.Services.AddCors(options =>
 });
 
 var app = builder.Build();
+
+// Development uniquement : applique les migrations EF au démarrage puis seed le compte
+// E2E pré-vérifié (parcours authentifiés Playwright). Jamais en Test/Production, où les
+// migrations restent pilotées par la CI (`dotnet ef database update`, cf. workflows).
+if (app.Environment.IsDevelopment())
+{
+    using var startupScope = app.Services.CreateScope();
+    var db = startupScope.ServiceProvider.GetRequiredService<AppDbContext>();
+    await db.Database.MigrateAsync();
+    await startupScope.ServiceProvider.GetRequiredService<DevelopmentSeeder>().SeedAsync();
+}
 
 // En tête de pipeline : toute exception non gérée est convertie en ProblemDetails
 // par GlobalExceptionHandler (401/400/500 selon le type), sans fuiter de détails en 500.

@@ -1,4 +1,4 @@
-<section class="module-detail">
+<main class="module-detail">
   @if (loading()) {
     <!-- Squelette de chargement -->
     <div class="md-skeleton" aria-busy="true">
@@ -66,11 +66,7 @@
           <!-- Sommaire des mini-cours -->
           <div class="md-panel">
             <div class="md-panel-head">
-              <picture>
-                <source srcset="/assets/pvzf/book.480.avif" type="image/avif" />
-                <source srcset="/assets/pvzf/book.480.webp" type="image/webp" />
-                <img src="/assets/pvzf/book.png" alt="" aria-hidden="true" width="18" height="18" />
-              </picture>
+              <app-pvzf-sprite name="book" [displaySize]="18" loading="eager" />
               {{ 'tutorial.module.tocTitle' | translate }}
             </div>
             @if (sequence().length > 0) {
@@ -80,11 +76,7 @@
                     @if (stateOf(lesson) === 'locked') {
                       <span class="md-toc-link is-locked">
                         <span class="md-tick s-locked" aria-hidden="true">
-                          <picture>
-                            <source srcset="/assets/pvzf/silver-lock.480.avif" type="image/avif" />
-                            <source srcset="/assets/pvzf/silver-lock.480.webp" type="image/webp" />
-                            <img src="/assets/pvzf/silver-lock.png" alt="" width="14" height="14" />
-                          </picture>
+                          <app-pvzf-sprite name="silver-lock" [displaySize]="14" loading="eager" />
                         </span>
                         {{ lesson.title }}
                       </span>
@@ -96,16 +88,8 @@
                       >
                         <span class="md-tick s-{{ stateOf(lesson) }}" aria-hidden="true">
                           @switch (stateOf(lesson)) {
-                            @case ('done') { <picture>
-  <source srcset="/assets/pvzf/check.480.avif" type="image/avif" />
-  <source srcset="/assets/pvzf/check.480.webp" type="image/webp" />
-  <img src="/assets/pvzf/check.png" alt="" width="14" height="14" />
-</picture> }
-                            @default { <picture>
-  <source srcset="/assets/pvzf/plant.480.avif" type="image/avif" />
-  <source srcset="/assets/pvzf/plant.480.webp" type="image/webp" />
-  <img src="/assets/pvzf/plant.png" alt="" width="14" height="14" />
-</picture> }
+                            @case ('done') { <app-pvzf-sprite name="check" [displaySize]="14" loading="eager" /> }
+                            @default { <app-pvzf-sprite name="plant" [displaySize]="14" loading="eager" /> }
                           }
                         </span>
                         {{ lesson.title }}
@@ -127,11 +111,7 @@
         <!-- Barre moderateur (MODDER+) -->
         @if (isModdeur()) {
           <div class="md-modbar">
-            <picture>
-              <source srcset="/assets/pvzf/panneau.480.avif" type="image/avif" />
-              <source srcset="/assets/pvzf/panneau.480.webp" type="image/webp" />
-              <img class="md-modbar-sign" src="/assets/pvzf/panneau.png" alt="" aria-hidden="true" width="34" height="34" />
-            </picture>
+            <app-pvzf-sprite name="panneau" [displaySize]="34" imgClass="md-modbar-sign" loading="eager" />
             <span class="md-modbar-text">{{ 'tutorial.module.modBar' | translate }}</span>
             <span class="md-modbar-spacer"></span>
             <a class="btn-wood" [routerLink]="(['/tutorial/module', m.id, 'lecon', 'new']) | locLink">
@@ -171,24 +151,12 @@
                     {{ 'tutorial.module.fusedCount' | translate:{ done: stats().done, total: stats().total } }}
                   </span>
                 </div>
-                <picture>
-                  <source
-                    [srcset]="stats().complete ? '/assets/pvzf/gold-badge.192.avif' : '/assets/pvzf/golden-bean.192.avif'"
-                    type="image/avif"
-                  />
-                  <source
-                    [srcset]="stats().complete ? '/assets/pvzf/gold-badge.192.webp' : '/assets/pvzf/golden-bean.192.webp'"
-                    type="image/webp"
-                  />
-                  <img
-                    class="md-prog-badge"
-                    [src]="stats().complete ? '/assets/pvzf/gold-badge.png' : '/assets/pvzf/golden-bean.png'"
-                    alt=""
-                    aria-hidden="true"
-                    width="60"
-                    height="60"
-                  />
-                </picture>
+                <app-pvzf-sprite
+                  [name]="stats().complete ? 'gold-badge' : 'golden-bean'"
+                  [displaySize]="60"
+                  imgClass="md-prog-badge"
+                  loading="eager"
+                />
               </div>
               <app-prog-bar [value]="stats().pct" [label]="'tutorial.module.progressBarLabel' | translate"></app-prog-bar>
             </div>
@@ -215,11 +183,7 @@
             } @else {
               <div class="md-resume-card is-complete">
                 <span class="md-resume-kicker">
-                  <picture>
-                    <source srcset="/assets/pvzf/gold-badge.480.avif" type="image/avif" />
-                    <source srcset="/assets/pvzf/gold-badge.480.webp" type="image/webp" />
-                    <img src="/assets/pvzf/gold-badge.png" alt="" width="22" height="22" />
-                  </picture>
+                  <app-pvzf-sprite name="gold-badge" [displaySize]="22" loading="eager" />
                   {{ 'tutorial.module.allDoneTitle' | translate }}
                 </span>
                 <p class="md-resume-meta">{{ 'tutorial.module.allDoneMessage' | translate }}</p>
@@ -246,11 +210,7 @@
               }
             </span>
             <span class="md-meta-item">
-              <picture>
-                <source srcset="/assets/pvzf/book.480.avif" type="image/avif" />
-                <source srcset="/assets/pvzf/book.480.webp" type="image/webp" />
-                <img src="/assets/pvzf/book.png" alt="" aria-hidden="true" width="16" height="16" />
-              </picture>
+              <app-pvzf-sprite name="book" [displaySize]="16" loading="eager" />
               {{ 'tutorial.module.lessonCount' | translate:{ count: stats().total } }}
             </span>
             <span class="md-meta-item">
@@ -269,11 +229,7 @@
 
           <!-- Liste des mini-cours -->
           <h2 class="md-section-title">
-            <picture>
-              <source srcset="/assets/pvzf/plant.480.avif" type="image/avif" />
-              <source srcset="/assets/pvzf/plant.480.webp" type="image/webp" />
-              <img src="/assets/pvzf/plant.png" alt="" aria-hidden="true" width="22" height="22" />
-            </picture>
+            <app-pvzf-sprite name="plant" [displaySize]="22" loading="eager" />
             {{ 'tutorial.module.lessonsTitle' | translate }}
           </h2>
           <ol class="md-list">
@@ -282,21 +238,9 @@
                 <span class="md-idx" aria-hidden="true">{{ i + 1 }}</span>
                 <span class="md-row-state s-{{ stateOf(lesson) }}" aria-hidden="true">
                   @switch (stateOf(lesson)) {
-                    @case ('done') { <picture>
-  <source srcset="/assets/pvzf/check.480.avif" type="image/avif" />
-  <source srcset="/assets/pvzf/check.480.webp" type="image/webp" />
-  <img src="/assets/pvzf/check.png" alt="" width="18" height="18" />
-</picture> }
-                    @case ('locked') { <picture>
-  <source srcset="/assets/pvzf/silver-lock.480.avif" type="image/avif" />
-  <source srcset="/assets/pvzf/silver-lock.480.webp" type="image/webp" />
-  <img src="/assets/pvzf/silver-lock.png" alt="" width="16" height="16" />
-</picture> }
-                    @default { <picture>
-  <source srcset="/assets/pvzf/plant.480.avif" type="image/avif" />
-  <source srcset="/assets/pvzf/plant.480.webp" type="image/webp" />
-  <img src="/assets/pvzf/plant.png" alt="" width="16" height="16" />
-</picture> }
+                    @case ('done') { <app-pvzf-sprite name="check" [displaySize]="18" loading="eager" /> }
+                    @case ('locked') { <app-pvzf-sprite name="silver-lock" [displaySize]="16" loading="eager" /> }
+                    @default { <app-pvzf-sprite name="plant" [displaySize]="16" loading="eager" /> }
                   }
                 </span>
 
@@ -342,11 +286,7 @@
           <!-- Pont forum -->
           <app-fusion-sep></app-fusion-sep>
           <div class="form-card md-forum-bridge">
-            <picture>
-              <source srcset="/assets/pvzf/bubble.480.avif" type="image/avif" />
-              <source srcset="/assets/pvzf/bubble.480.webp" type="image/webp" />
-              <img src="/assets/pvzf/bubble.png" alt="" aria-hidden="true" width="44" height="44" />
-            </picture>
+            <app-pvzf-sprite name="bubble" [displaySize]="44" loading="eager" />
             <div class="md-forum-text">
               <h3>{{ 'tutorial.module.discussTitle' | translate }}</h3>
               <p>{{ 'tutorial.module.discussMessage' | translate }}</p>
@@ -360,4 +300,4 @@
       </div>
     </div>
   }
-</section>
+</main>

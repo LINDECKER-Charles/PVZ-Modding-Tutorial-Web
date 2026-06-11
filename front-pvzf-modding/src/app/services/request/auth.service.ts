@@ -1,5 +1,5 @@
 import { Injectable, Injector, PLATFORM_ID, computed, inject, signal } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { isPlatformBrowser } from '@angular/common';
 import { Router } from '@angular/router';
 import { toObservable } from '@angular/core/rxjs-interop';
@@ -30,6 +30,20 @@ export class AuthService {
     '/register',
     '/send-reset-password'
   ];
+
+  /**
+   * Témoin de session côté front. Les cookies d'auth étant HttpOnly, le front ne
+   * peut pas savoir si une session existe sans interroger l'API ; ce marqueur
+   * `localStorage` est posé à chaque entrée de session réussie et purgé à chaque
+   * sortie (logout, rejet 401/403 du probe ou du refresh). Sans témoin, le probe
+   * initial bascule en anonyme sans appel réseau : un visiteur anonyme ne génère
+   * plus de 401 console au bootstrap.
+   *
+   * Limite multi-onglets (sémantique localStorage simple, assumée) : un onglet qui
+   * logout ne notifie pas les autres ; ils restent « authentifiés » côté front
+   * jusqu'à leur prochain probe/requête (qui échouera en 401 et purgera le témoin).
+   */
+  private static readonly SESSION_WITNESS_KEY = 'pvzf.session';
 
   /** Racine API (équivalent de `AbstractRequestService.baseUrl`) ; chemins via `API.auth.*`. */
   private readonly apiRoot = `${environment.apiUrl}/api`;
@@ -90,6 +104,14 @@ export class AuthService {
       return of(this.userState() ?? false);
     }
 
+    // Probe initial (non forcé) sans témoin de session : visiteur anonyme,
+    // aucun appel réseau (zéro 401 console). Les appels forcés (post-login,
+    // post-refresh) probent toujours : la session vient d'être (r)ouverte.
+    if (!force && !this.hasSessionWitness()) {
+      this.applyAnonymousState(false);
+      return of(false);
+    }
+
     this.statusState.set('loading');
 
     return this.http.get<AuthUser>(`${this.apiRoot}${API.auth.base}`, {
@@ -97,7 +119,8 @@ export class AuthService {
     }).pipe(
       tap((user) => this.applyAuthenticatedState(user)),
       map((user) => user),
-      catchError(() => {
+      catchError((error: unknown) => {
+        this.clearWitnessOnAuthRejection(error);
         this.applyAnonymousState();
         return of(false as const);
       })
@@ -141,7 +164,8 @@ export class AuthService {
     }).pipe(
       switchMap(() => this.init(true)),
       map((user) => !!user),
-      catchError(() => {
+      catchError((error: unknown) => {
+        this.clearWitnessOnAuthRejection(error);
         this.applyAnonymousState();
         return of(false);
       })
@@ -186,6 +210,7 @@ export class AuthService {
   }
 
   private applyAuthenticatedState(user: AuthUser): void {
+    this.setSessionWitness();
     this.userState.set(user);
     this.statusState.set('authenticated');
     void this.signalR().then((s) => s.startConnection());
@@ -202,9 +227,60 @@ export class AuthService {
   }
 
   private async completeLogout(): Promise<void> {
+    this.clearSessionWitness();
     this.applyAnonymousState(false);
     await (await this.signalR()).stopConnection();
     await this.router.navigate(['/', this.currentLang(), 'login']);
+  }
+
+  /**
+   * Témoin présent ? En cas de stockage indisponible (mode privé restrictif,
+   * storage désactivé), on retombe sur le comportement historique (probe réseau) :
+   * fail-open, jamais de session perdue à cause du stockage.
+   */
+  private hasSessionWitness(): boolean {
+    if (!this.isBrowser) {
+      return false;
+    }
+    try {
+      return localStorage.getItem(AuthService.SESSION_WITNESS_KEY) === '1';
+    } catch {
+      return true;
+    }
+  }
+
+  private setSessionWitness(): void {
+    if (!this.isBrowser) {
+      return;
+    }
+    try {
+      localStorage.setItem(AuthService.SESSION_WITNESS_KEY, '1');
+    } catch {
+      // Stockage indisponible : on retombe sur le probe réseau systématique.
+    }
+  }
+
+  private clearSessionWitness(): void {
+    if (!this.isBrowser) {
+      return;
+    }
+    try {
+      localStorage.removeItem(AuthService.SESSION_WITNESS_KEY);
+    } catch {
+      // Stockage indisponible : rien à purger.
+    }
+  }
+
+  /**
+   * Purge le témoin uniquement sur rejet d'authentification explicite (401/403) :
+   * une erreur réseau transitoire (status 0, 5xx) ne doit pas faire perdre la
+   * session côté front — le prochain probe retentera.
+   */
+  private clearWitnessOnAuthRejection(error: unknown): void {
+    const status = error instanceof HttpErrorResponse ? error.status : 0;
+    if (status === 401 || status === 403) {
+      this.clearSessionWitness();
+    }
   }
 
   private redirectAuthenticatedUserFromGuestOnlyRoutes(): void {

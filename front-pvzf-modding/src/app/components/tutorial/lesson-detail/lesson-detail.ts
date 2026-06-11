@@ -24,6 +24,7 @@ import { ContentBlock, LessonDetail, UserPreview } from '../../../models/tutoria
 import { BlockRendererComponent } from '../../shared/block-renderer/block-renderer';
 import { RoleBadgeComponent } from '../../shared/role-badge/role-badge.component';
 import { AuthorLinkComponent } from '../../shared/author-link/author-link';
+import { PvzfSpriteComponent } from '../../shared/pvzf-sprite/pvzf-sprite';
 import { LocLinkPipe } from '../../../pipes/loc-link.pipe';
 import { LanguageService } from '../../../services/core/language';
 import { ContentSeoService } from '../../../services/meta/content-seo.service';
@@ -37,7 +38,7 @@ interface TocEntry {
 @Component({
   selector: 'app-tutorial-lesson-detail',
   standalone: true,
-  imports: [RouterLink, DatePipe, TranslateModule, BlockRendererComponent, RoleBadgeComponent, AuthorLinkComponent, LocLinkPipe],
+  imports: [RouterLink, DatePipe, TranslateModule, BlockRendererComponent, RoleBadgeComponent, AuthorLinkComponent, PvzfSpriteComponent, LocLinkPipe],
   templateUrl: './lesson-detail.html',
   styleUrl: './lesson-detail.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

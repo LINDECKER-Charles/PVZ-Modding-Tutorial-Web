@@ -1,0 +1,125 @@
+@switch (block().type) {
+  @case ('image') {
+    @if (block().images()[0]; as row) {
+      <div class="media-row media-row-single">
+        <ng-container
+          *ngTemplateOutlet="imageRow; context: { $implicit: row, index: 0, single: true }">
+        </ng-container>
+      </div>
+      @if (row.url.value.trim()) {
+        <div class="media-preview">
+          <app-media-image [image]="imagePreview(row)"></app-media-image>
+        </div>
+      }
+    }
+  }
+  @case ('gallery') {
+    <div class="media-gallery-rows">
+      @for (row of block().images(); track trackImage($index, row); let gi = $index; let gc = $count) {
+        <div class="media-row">
+          <ng-container
+            *ngTemplateOutlet="imageRow; context: { $implicit: row, index: gi, single: false, count: gc }">
+          </ng-container>
+        </div>
+      }
+    </div>
+    <button type="button" class="btn btn-ghost media-add" [disabled]="!canAddImage()"
+            (click)="addImageRow()">
+      {{ 'tutorial.lessonEditor.media.addImage' | translate }}
+      <span class="media-count">({{ block().images().length }}/{{ GALLERY_MAX }})</span>
+    </button>
+  }
+  @case ('compare') {
+    <div class="media-compare-fields">
+      <fieldset class="media-side">
+        <legend>{{ 'tutorial.lessonEditor.media.before' | translate }} <em>*</em></legend>
+        <div class="media-upload-row">
+          <label class="btn btn-ghost media-upload-btn" [class.is-busy]="block().beforeUploading()">
+            <input type="file" accept="image/*" class="sr-only"
+                   [disabled]="block().beforeUploading()"
+                   (change)="onCompareFile('before', $event)" />
+            {{ (block().beforeUploading() ? 'tutorial.lessonEditor.media.uploading' : 'tutorial.lessonEditor.media.upload') | translate }}
+          </label>
+          <input type="url" class="input-wood media-url" [formControl]="block().beforeUrl"
+                 [placeholder]="'tutorial.lessonEditor.media.urlPlaceholder' | translate" />
+        </div>
+        <app-image-upload mode="tutorial" (uploaded)="onCompareUploaded('before', $event)"></app-image-upload>
+        <label class="field">
+          <span>{{ 'tutorial.lessonEditor.media.label' | translate }}</span>
+          <input type="text" class="input-wood" [formControl]="block().beforeLabel" [maxlength]="LABEL_MAX"
+                 [placeholder]="'tutorial.lessonEditor.media.beforeLabelPlaceholder' | translate" />
+        </label>
+      </fieldset>
+
+      <fieldset class="media-side">
+        <legend>{{ 'tutorial.lessonEditor.media.after' | translate }} <em>*</em></legend>
+        <div class="media-upload-row">
+          <label class="btn btn-ghost media-upload-btn" [class.is-busy]="block().afterUploading()">
+            <input type="file" accept="image/*" class="sr-only"
+                   [disabled]="block().afterUploading()"
+                   (change)="onCompareFile('after', $event)" />
+            {{ (block().afterUploading() ? 'tutorial.lessonEditor.media.uploading' : 'tutorial.lessonEditor.media.upload') | translate }}
+          </label>
+          <input type="url" class="input-wood media-url" [formControl]="block().afterUrl"
+                 [placeholder]="'tutorial.lessonEditor.media.urlPlaceholder' | translate" />
+        </div>
+        <app-image-upload mode="tutorial" (uploaded)="onCompareUploaded('after', $event)"></app-image-upload>
+        <label class="field">
+          <span>{{ 'tutorial.lessonEditor.media.label' | translate }}</span>
+          <input type="text" class="input-wood" [formControl]="block().afterLabel" [maxlength]="LABEL_MAX"
+                 [placeholder]="'tutorial.lessonEditor.media.afterLabelPlaceholder' | translate" />
+        </label>
+      </fieldset>
+    </div>
+    @if (comparePreview(); as cmp) {
+      <div class="media-preview">
+        <app-media-compare [compare]="cmp"></app-media-compare>
+      </div>
+    }
+  }
+}
+
+<!-- Ligne d'image réutilisée par les blocs image & gallery -->
+<ng-template #imageRow let-row let-index="index" let-single="single" let-count="count">
+  <div class="media-image-row">
+    <div class="media-upload-row">
+      <label class="btn btn-ghost media-upload-btn" [class.is-busy]="row.uploading()">
+        <input type="file" accept="image/*" class="sr-only"
+               [disabled]="row.uploading()"
+               (change)="onImageFile(row, $event)" />
+        {{ (row.uploading() ? 'tutorial.lessonEditor.media.uploading' : 'tutorial.lessonEditor.media.upload') | translate }}
+      </label>
+      <input type="url" class="input-wood media-url" [formControl]="row.url"
+             [placeholder]="'tutorial.lessonEditor.media.urlPlaceholder' | translate" />
+
+      <app-image-upload mode="tutorial" (uploaded)="onImageUploaded(row, $event)"></app-image-upload>
+
+      @if (!single) {
+        <div class="media-row-controls">
+          <button type="button" class="icon-btn" [disabled]="index === 0"
+                  [attr.aria-label]="'tutorial.lessonEditor.media.imageUp' | translate"
+                  (click)="moveImageUp(index)"><span aria-hidden="true">↑</span></button>
+          <button type="button" class="icon-btn" [disabled]="index === count - 1"
+                  [attr.aria-label]="'tutorial.lessonEditor.media.imageDown' | translate"
+                  (click)="moveImageDown(index)"><span aria-hidden="true">↓</span></button>
+          <button type="button" class="icon-btn icon-btn-danger" [disabled]="count <= 1"
+                  [attr.aria-label]="'tutorial.lessonEditor.media.removeImage' | translate"
+                  (click)="removeImageRow(row.uid)"><span aria-hidden="true">✕</span></button>
+        </div>
+      }
+    </div>
+
+    <div class="media-meta">
+      <label class="field field-inline">
+        <span>{{ 'tutorial.lessonEditor.media.alt' | translate }} <em>*</em></span>
+        <input type="text" class="input-wood" [formControl]="row.alt" [maxlength]="ALT_MAX"
+               [placeholder]="'tutorial.lessonEditor.media.altPlaceholder' | translate" />
+      </label>
+      <label class="field field-inline">
+        <span>{{ 'tutorial.lessonEditor.media.caption' | translate }}</span>
+        <input type="text" class="input-wood" [formControl]="row.caption" [maxlength]="CAPTION_MAX"
+               [placeholder]="'tutorial.lessonEditor.media.captionPlaceholder' | translate" />
+      </label>
+    </div>
+  </div>
+</ng-template>

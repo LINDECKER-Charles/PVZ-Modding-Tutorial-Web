@@ -49,5 +49,26 @@ namespace BoilerplateJWT.Infrastructure.Services.External.Upload
         Task<ImageDerivativesResult> GenerateDerivativesAsync(
             string relativeOriginalPath,
             IReadOnlyCollection<int> targetWidths);
+
+        /// <summary>
+        /// Résout — et génère À LA DEMANDE si nécessaire — le dérivé WebP de
+        /// <paramref name="relativeOriginalPath"/> dont le côté long est borné à
+        /// <paramref name="maxDimension"/> px (ratio préservé, jamais d'upscale), nommé
+        /// <c>&lt;base&gt;.&lt;maxDimension&gt;.webp</c> à côté de l'original (même convention que
+        /// les dérivés d'upload : nettoyage/déplacement existants inchangés).
+        /// <para>
+        /// Cache disque : un dérivé existant et à jour (mtime &gt;= original) est réutilisé tel quel ;
+        /// il est régénéré si l'original est plus récent. La génération est sérialisée par dérivé
+        /// (deux requêtes concurrentes n'encodent pas deux fois) et l'écriture est atomique
+        /// (temp + move). Couvre les originaux historiques jamais passés par le pipeline d'upload
+        /// (cf. FIX-12 P2-Lighthouse-1) sans migration.
+        /// </para>
+        /// <para>
+        /// Retourne le chemin RELATIF du fichier à servir : le dérivé, ou l'original lui-même s'il
+        /// est déjà un WebP qui tient dans la cible. Retourne <c>null</c> en cas d'échec (original
+        /// absent/corrompu, chemin hors wwwroot, I/O) — l'appelant retombe alors sur l'original.
+        /// </para>
+        /// </summary>
+        Task<string?> GetOrCreateVariantAsync(string relativeOriginalPath, int maxDimension);
     }
 }

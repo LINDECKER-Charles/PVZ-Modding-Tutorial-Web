@@ -1,0 +1,94 @@
+<section class="adm-panel">
+  @if (user(); as u) {
+    <div class="adm-panel__body profile-head">
+      <span class="profile-avatar" [attr.data-role]="u.role" aria-hidden="true">
+        @if (userImage()) {
+          <img [src]="userImage()" alt="" />
+        } @else {
+          {{ initial(u) }}
+        }
+      </span>
+
+      <div class="profile-info">
+        <p class="profile-name">
+          {{ u.username }}
+          <span class="role-pill" [ngClass]="rolePillClass(u.role)">{{ u.role }}</span>
+        </p>
+        <p class="profile-mail mono">{{ u.email }}</p>
+
+        <div class="profile-meta">
+          <span class="pm"><b>{{ contentLoaded() ? contentTotal() : '—' }}</b> {{ 'admin.users.metaContributions' | translate }}</span>
+          <span class="pm"><b>{{ conversationsLoaded() ? conversationsTotal() : '—' }}</b> {{ 'admin.users.metaConversations' | translate }}</span>
+          <span class="pm"><b>{{ mediaLoaded() ? mediaTotal() : '—' }}</b> {{ 'admin.users.metaMedia' | translate }}</span>
+          @if (createdAt(); as created) {
+            <span class="pm"><b>{{ created | date:'yyyy-MM-dd' }}</b> {{ 'admin.users.metaRegistered' | translate }}</span>
+          }
+        </div>
+      </div>
+
+      <div class="profile-aside">
+        <div class="adm-pill-row">
+          <span class="status-pill" [ngClass]="statusPillClass(u.role)">{{ statusPillClass(u.role) === 'st-banned' ? ('admin.userDetail.banned' | translate) : ('admin.userDetail.active' | translate) }}</span>
+          <span class="status-pill" [ngClass]="u.isVerified ? 'st-verified' : 'st-unverified'">
+            {{ (u.isVerified ? 'admin.userDetail.verified' : 'admin.userDetail.unverified') | translate }}
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== Onglets ===== -->
+    <div class="adm-tabs" role="tablist" [attr.aria-label]="'admin.userContent.tabsAriaLabel' | translate">
+      <button
+        type="button" role="tab" id="tab-details" aria-controls="panel-details"
+        [class.is-active]="activeTab() === 'details'"
+        [attr.aria-selected]="activeTab() === 'details'"
+        [attr.tabindex]="activeTab() === 'details' ? 0 : -1"
+        (click)="selectTab('details')"
+      >{{ 'admin.userContent.tabDetails' | translate }}</button>
+
+      <button
+        type="button" role="tab" id="tab-content" aria-controls="panel-content"
+        [class.is-active]="activeTab() === 'content'"
+        [attr.aria-selected]="activeTab() === 'content'"
+        [attr.tabindex]="activeTab() === 'content' ? 0 : -1"
+        (click)="selectTab('content')"
+      >
+        {{ 'admin.userContent.tab' | translate }}
+        @if (contentLoaded()) { <span class="adm-tab__count">{{ contentTotal() }}</span> }
+      </button>
+
+      <button
+        type="button" role="tab" id="tab-messages" aria-controls="panel-messages"
+        [class.is-active]="activeTab() === 'messages'"
+        [attr.aria-selected]="activeTab() === 'messages'"
+        [attr.tabindex]="activeTab() === 'messages' ? 0 : -1"
+        (click)="selectTab('messages')"
+      >
+        {{ 'admin.moderation.conversations.tab' | translate }}
+        @if (conversationsLoaded()) { <span class="adm-tab__count">{{ conversationsTotal() }}</span> }
+      </button>
+
+      <button
+        type="button" role="tab" id="tab-media" aria-controls="panel-media"
+        [class.is-active]="activeTab() === 'media'"
+        [attr.aria-selected]="activeTab() === 'media'"
+        [attr.tabindex]="activeTab() === 'media' ? 0 : -1"
+        (click)="selectTab('media')"
+      >
+        {{ 'admin.moderation.media.tab' | translate }}
+        @if (mediaLoaded()) { <span class="adm-tab__count">{{ mediaTotal() }}</span> }
+      </button>
+
+      <button
+        type="button" role="tab" id="tab-activity" aria-controls="panel-activity"
+        [class.is-active]="activeTab() === 'activity'"
+        [attr.aria-selected]="activeTab() === 'activity'"
+        [attr.tabindex]="activeTab() === 'activity' ? 0 : -1"
+        (click)="selectTab('activity')"
+      >
+        {{ 'admin.users.tabActivity' | translate }}
+        <span class="adm-tab__count">{{ activityCount() }}</span>
+      </button>
+    </div>
+  }
+</section>

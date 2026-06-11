@@ -85,11 +85,8 @@
     border: 1px solid var(--border-strong);
     flex-shrink: 0;
   }
-  .health-chip__icon img {
-    width: 18px;
-    height: 18px;
-    object-fit: contain;
-  }
+  /* .health-chip__icon img : déplacé dans styles/pvz-primitives.css (l'<img>
+     du sprite est hors de portée du scope émulé). */
   .health-chip__body {
     @apply flex flex-col;
     min-width: 0;

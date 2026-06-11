@@ -16,11 +16,12 @@ import { AuthService } from '../../../services/request/auth.service';
 import { LocLinkPipe } from '../../../pipes/loc-link.pipe';
 import { MetaService } from '../../../services/meta/meta.service';
 import { LanguageService } from '../../../services/core/language';
+import { PvzfSpriteComponent } from '../../shared/pvzf-sprite/pvzf-sprite';
 
 @Component({
   selector: 'app-home',
   standalone: true,
-  imports: [CommonModule, RouterModule, TranslateModule, LocLinkPipe],
+  imports: [CommonModule, RouterModule, TranslateModule, LocLinkPipe, PvzfSpriteComponent],
   templateUrl: './home.component.html',
   styleUrl: './home.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

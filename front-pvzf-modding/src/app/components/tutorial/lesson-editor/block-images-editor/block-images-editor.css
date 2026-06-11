@@ -1,0 +1,213 @@
+/*
+ * Edition des médias d'un bloc (image / gallery / compare).
+ * `display: contents` : les rangées/aperçus restent des enfants directs de
+ * `.block-body` (flex column + gap) du parent, comme avant l'extraction.
+ */
+:host {
+  display: contents;
+}
+
+/* Variante locale des boutons (encadrée, theme-aware) : copie du parent pour
+   que les règles scopées atteignent le markup déplacé ici. */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.55rem 1rem;
+  border-radius: var(--radius-md);
+  font-family: var(--font-head);
+  font-size: 0.9rem;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+  border: 2px solid transparent;
+}
+
+.btn-ghost {
+  background: var(--surface-card);
+  border-color: var(--border-strong);
+  color: var(--ink-strong);
+  box-shadow: var(--shadow-xs);
+  transition:
+    background-color var(--duration-fast) var(--ease-out),
+    border-color var(--duration-fast) var(--ease-out),
+    transform var(--duration-fast) var(--ease-bounce);
+}
+
+.btn-ghost:hover:not(:disabled) {
+  background: var(--surface-sunk);
+  border-color: var(--wood);
+  transform: translateY(-1px);
+}
+
+.btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+/* Champs (labels imbriqués dans .field). */
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.field > span {
+  font-family: var(--font-head);
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--ink-strong);
+}
+
+.field em {
+  color: var(--danger);
+  font-style: normal;
+}
+
+.field-inline {
+  flex: 1 1 180px;
+}
+
+/* ---- Boutons icône (lignes média) ---- */
+.icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border: 2px solid var(--border-strong);
+  border-radius: var(--radius-xs);
+  background: var(--surface-card);
+  color: var(--ink-strong);
+  font-size: 1rem;
+  cursor: pointer;
+}
+
+.icon-btn:hover:not(:disabled) {
+  border-color: var(--sun-deep);
+}
+
+.icon-btn:focus-visible {
+  outline: 3px solid var(--sun-deep);
+  outline-offset: 2px;
+}
+
+.icon-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.icon-btn-danger:hover:not(:disabled) {
+  border-color: var(--danger);
+  color: var(--danger);
+}
+
+/* ---- Blocs média (image / gallery / compare) ---- */
+.media-gallery-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.media-row {
+  padding: 0.6rem;
+  border: 2px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface-sunk);
+}
+
+.media-row-single {
+  border: 0;
+  padding: 0;
+  background: transparent;
+}
+
+.media-image-row {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.media-upload-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.media-upload-btn {
+  min-height: 44px;
+  cursor: pointer;
+}
+
+.media-upload-btn.is-busy {
+  opacity: 0.7;
+  pointer-events: none;
+}
+
+.media-url {
+  flex: 1 1 220px;
+  min-width: 0;
+}
+
+.media-row-controls {
+  display: inline-flex;
+  gap: 0.35rem;
+  margin-left: auto;
+}
+
+.media-meta {
+  display: flex;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.media-meta .field-inline {
+  flex: 1 1 200px;
+}
+
+.media-add {
+  align-self: flex-start;
+  min-height: 44px;
+}
+
+.media-count {
+  color: var(--ink-muted);
+  font-weight: 700;
+}
+
+.media-preview {
+  margin-top: 0.6rem;
+  max-width: 540px;
+}
+
+.media-compare-fields {
+  display: flex;
+  gap: 0.85rem;
+  flex-wrap: wrap;
+}
+
+.media-side {
+  flex: 1 1 260px;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  margin: 0;
+  padding: 0.75rem;
+  border: 2px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface-card);
+}
+
+.media-side legend {
+  font-family: var(--font-head);
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--ink-strong);
+  padding: 0 0.3rem;
+}
+
+.media-side legend em {
+  color: var(--danger);
+  font-style: normal;
+}

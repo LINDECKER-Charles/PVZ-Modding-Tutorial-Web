@@ -10,8 +10,9 @@
       [srcset]="srcset()!"
       [attr.sizes]="sizes()"
       [alt]="alt()"
-      loading="lazy"
+      [attr.loading]="loading()"
       decoding="async"
+      [attr.fetchpriority]="fetchpriority()"
       [attr.width]="width()"
       [attr.height]="height()"
     />
@@ -21,8 +22,9 @@
     [class]="imgClass()"
     [src]="src()"
     [alt]="alt()"
-    loading="lazy"
+    [attr.loading]="loading()"
     decoding="async"
+    [attr.fetchpriority]="fetchpriority()"
     [attr.width]="width()"
     [attr.height]="height()"
   />

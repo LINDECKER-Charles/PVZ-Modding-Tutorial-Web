@@ -1,0 +1,53 @@
+<section id="panel-media" role="tabpanel" aria-labelledby="tab-media" class="adm-panel">
+  <div class="adm-panel__head">
+    <div>
+      <h2 class="adm-panel__title">{{ 'admin.moderation.media.title' | translate }}</h2>
+      <p class="adm-panel__sub">{{ 'admin.moderation.media.lead' | translate }}</p>
+    </div>
+    @if (total() > 0) {
+      <span class="adm-panel__actions tb-result">
+        {{ 'admin.userContent.rangeInfo' | translate:{ from: rangeFrom(), to: rangeTo(), total: total() } }}
+      </span>
+    }
+  </div>
+  <div class="adm-panel__body">
+    <div class="adm-readonly-note">
+      <app-pvzf-sprite name="silver-lock" class="note-sprite" [displaySize]="18" loading="eager" />
+      {{ 'admin.common.readOnlyNotice' | translate }}
+    </div>
+
+    @if (error()) {
+      <div class="adm-readonly-note" role="alert" style="color: var(--danger); border-color: var(--danger-border); background: var(--danger-bg);">{{ error() }}</div>
+    }
+    @if (loading()) {
+      <div class="state-loading"><span class="spinner" aria-hidden="true"></span>{{ 'admin.moderation.media.loading' | translate }}</div>
+    }
+
+    @if (!loading() && items().length) {
+      <ul class="media-grid">
+        @for (item of items(); track $index) {
+          <li class="media-card">
+            <a class="media-thumb" [href]="item.url" target="_blank" rel="noopener">
+              <img [src]="item.url" [attr.srcset]="item.srcset || null" loading="lazy" [attr.alt]="'admin.moderation.media.imageAlt' | translate">
+            </a>
+            <div class="media-info">
+              <span class="status-pill st-open">{{ ('admin.moderation.media.source.' + item.source) | translate }}</span>
+              <time class="mono" [attr.datetime]="item.createdAt">{{ item.createdAt | date:'yyyy-MM-dd HH:mm' : 'UTC' }}</time>
+              @if (mediaLinkFor(item); as link) {
+                <a class="adm-manage" [routerLink]="link">{{ 'admin.moderation.media.viewResource' | translate }}</a>
+              }
+            </div>
+          </li>
+        }
+      </ul>
+
+      @if (totalPages() > 1) {
+        <app-pagination [page]="page()" [pageSize]="pageSize()" [total]="total()" (pageChange)="pageChange.emit($event)"></app-pagination>
+      }
+    }
+
+    @if (!loading() && !items().length && !error()) {
+      <app-empty-state mascot="idle" [title]="'admin.moderation.media.empty' | translate"></app-empty-state>
+    }
+  </div>
+</section>

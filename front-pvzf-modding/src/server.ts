@@ -4,6 +4,7 @@ import {
   isMainModule,
   writeResponseToNodeResponse,
 } from '@angular/ssr/node';
+import compression from 'compression';
 import express from 'express';
 import { randomBytes } from 'node:crypto';
 import { join } from 'node:path';
@@ -77,6 +78,15 @@ const buildContentSecurityPolicy = (nonce: string): string =>
 
 const app = express();
 const angularApp = new AngularNodeAppEngine();
+
+/**
+ * Compression des réponses (HTML SSR, statiques, sitemap). Sans elle, un Node
+ * exposé en direct (mesure Lighthouse locale, PM2 sans reverse proxy) sert tout
+ * en identity. Le middleware enveloppe `res.write`/`res.end` : compatible avec
+ * le streaming de `writeResponseToNodeResponse` comme avec `res.send`, et
+ * orthogonal à la CSP (en-têtes inchangés).
+ */
+app.use(compression());
 
 /**
  * Example Express Rest API endpoints can be defined here.

@@ -20,12 +20,9 @@
   border-radius: var(--radius-lg);
 }
 
-.state-mascot {
-  width: 148px;
-  height: auto;
-  filter: drop-shadow(0 10px 10px rgba(43, 33, 23, 0.22));
-  animation: state-bob 2.8s ease-in-out infinite;
-}
+/* .state-mascot : déplacé dans styles/pvz-primitives.css (règle globale
+   .state-box .state-mascot, keyframes globalisés en pvz-state-bob) —
+   l'<img> du sprite est hors de portée du scope émulé. */
 
 .state-title {
   font-family: var(--font-head);
@@ -71,20 +68,10 @@
   outline-offset: 2px;
 }
 
-@keyframes state-bob {
-  0%,
-  100% {
-    transform: translateY(0);
-  }
-  50% {
-    transform: translateY(-8px);
-  }
-}
+/* @keyframes state-bob + reduced-motion de .state-mascot : gérés dans
+   styles/pvz-primitives.css. */
 
 @media (prefers-reduced-motion: reduce) {
-  .state-mascot {
-    animation: none;
-  }
   .btn-retry {
     transition: none;
   }

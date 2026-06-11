@@ -1,0 +1,227 @@
+@import "tailwindcss";
+
+@layer components {
+  /* L'hôte est un enfant flex du <li> du thread : occupe toute la largeur. */
+  :host {
+    display: block;
+  }
+
+  /* ---- Card — theme-aware almanac sheet with sticker relief ---- */
+  .comment-card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.7rem;
+    padding: 1.1rem 1.2rem;
+    border: 3px solid var(--border-strong);
+    border-radius: var(--radius-md);
+    background: var(--surface-card);
+    box-shadow: var(--shadow-sm);
+  }
+
+  /* Replies : slightly recessed surface, thinner relief. */
+  .comment-card.is-reply {
+    background: var(--surface-sunk);
+    border-width: 2.5px;
+    box-shadow: var(--shadow-xs);
+  }
+
+  /* Accepted answer : GOLD scenic accent (border-left ring + bean flag)
+     LAYERED over a theme-aware card — never a full raw-cream/gold fill
+     (keeps body text readable in dark). */
+  .comment-card.is-accepted {
+    border-color: var(--gold-fusion);
+    box-shadow:
+      inset 5px 0 0 var(--gold-fusion),
+      0 0 0 3px var(--sun-glow),
+      var(--shadow-sm);
+  }
+
+  .comment-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+
+  .comment-author {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    min-width: 0;
+  }
+
+  .author-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 0.1rem;
+    min-width: 0;
+  }
+
+  .author-name {
+    font-family: var(--font-head);
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: var(--ink-strong);
+    text-decoration: none;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .author-name:hover {
+    color: var(--accent-strong);
+    text-decoration: underline;
+  }
+
+  .comment-date {
+    font-size: 0.78rem;
+    color: var(--ink-muted);
+  }
+
+  /* Accepted-answer flag : golden-bean sticker (scenic chrome, fixed).
+     .solution-badge-icon : promu dans pvz-primitives.css, l'<img> du sprite est
+     rendu par app-pvzf-sprite, hors de portée des styles encapsulés d'ici. */
+  .solution-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.3rem 0.7rem;
+    border-radius: var(--radius-pill);
+    background: var(--sun-glow);
+    border: 2.5px solid var(--gold-fusion);
+    color: var(--wood-dark);
+    font-family: var(--font-head);
+    font-size: 0.78rem;
+    font-weight: 700;
+    flex-shrink: 0;
+    box-shadow: 0 2px 0 var(--gold-fusion);
+  }
+
+  .comment-body {
+    font-size: 0.95rem;
+    color: var(--ink);
+    line-height: 1.6;
+    word-break: break-word;
+  }
+
+  .comment-deleted {
+    margin: 0;
+    color: var(--ink-subtle);
+    font-size: 0.9rem;
+  }
+
+  /* ---- Footer (per-comment small reaction bar + actions) ---- */
+  .comment-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+    padding-top: 0.55rem;
+    border-top: 2px dashed var(--divider);
+  }
+
+  .comment-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    flex-wrap: wrap;
+  }
+
+  .icon-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+  }
+
+  .icon-btn app-icon {
+    width: 0.95em;
+    height: 0.95em;
+  }
+
+  /* ---- Vote up/down par commentaire (PP-F2) ---- */
+  .comment-vote {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.2rem;
+    flex-shrink: 0;
+    padding: 0.15rem 0.3rem;
+    border: 2px solid var(--wood-tan);
+    border-radius: var(--radius-md);
+    background: var(--cream);
+  }
+
+  .comment-vote .vote-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 28px;
+    padding: 0;
+    border: 2px solid transparent;
+    border-radius: var(--radius-sm);
+    background: transparent;
+    color: var(--leaf-deep);
+    cursor: pointer;
+    transition:
+      background-color var(--duration-base) var(--ease-out),
+      color var(--duration-base) var(--ease-out),
+      border-color var(--duration-base) var(--ease-out),
+      transform var(--duration-base) var(--ease-bounce);
+  }
+
+  .comment-vote .vote-btn:hover:not(:disabled) {
+    color: var(--wood-dark);
+    background: var(--sun-glow);
+    transform: translateY(-1px);
+  }
+
+  .comment-vote .vote-btn:focus-visible {
+    outline: 3px solid var(--sun-deep);
+    outline-offset: 2px;
+  }
+
+  .comment-vote .vote-btn:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+
+  .comment-vote .vote-up.is-active {
+    color: var(--wood-dark);
+    background: var(--sun);
+    border-color: var(--sun-deep);
+  }
+
+  .comment-vote .vote-down.is-active {
+    color: var(--ink-inverse);
+    background: var(--danger);
+    border-color: var(--danger-deep);
+  }
+
+  .comment-vote .vote-btn.is-active svg {
+    fill: currentColor;
+  }
+
+  .comment-vote .vote-score {
+    min-width: 2ch;
+    font-family: var(--font-display);
+    font-size: 1rem;
+    font-weight: 400;
+    color: var(--wood-dark);
+    font-variant-numeric: tabular-nums;
+    text-align: center;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .comment-vote .vote-btn {
+      transition: none;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .comment-footer {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+  }
+}

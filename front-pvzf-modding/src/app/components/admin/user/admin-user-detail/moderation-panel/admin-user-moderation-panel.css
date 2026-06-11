@@ -1,0 +1,69 @@
+/* Panneau « Actions de modération ». Le panel (.adm-panel*) vient de la charte
+   admin-theme.css. Le sizing des sprites (glove/brain/gold-badge/warning) passe
+   par [displaySize] : l'<img> est rendu dans une vue enfant (encapsulation
+   émulée), aucune règle scopée ne l'atteint. Seul l'hôte <app-pvzf-sprite>
+   reste stylable ici. */
+
+.head-sprite {
+  flex-shrink: 0;
+}
+
+.mod-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+.mod-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-family: var(--font-head);
+  font-weight: 700;
+  font-size: 13px;
+  color: var(--ink);
+  background: var(--surface-2);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  padding: 8px 13px;
+  cursor: pointer;
+  transition: border-color var(--duration-fast) var(--ease-out),
+    background var(--duration-fast) var(--ease-out);
+}
+.mod-btn:hover:not(:disabled) {
+  border-color: var(--accent);
+}
+.mod-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.mod-btn .mi {
+  display: inline-flex;
+  align-items: center;
+}
+.mod-btn.good {
+  color: var(--success);
+  background: var(--success-bg);
+  border-color: var(--success-border);
+}
+.mod-btn.warn {
+  color: var(--warning);
+  background: var(--warning-bg);
+  border-color: var(--warning-border);
+}
+.mod-btn.danger {
+  color: var(--danger);
+  background: var(--danger-bg);
+  border-color: var(--danger-border);
+}
+.mod-btn.ghost {
+  background: transparent;
+}
+
+.frozen-note {
+  margin-top: var(--space-3);
+  font-size: 12.5px;
+  color: var(--ink-muted);
+}
+.frozen-note strong {
+  color: var(--danger);
+}

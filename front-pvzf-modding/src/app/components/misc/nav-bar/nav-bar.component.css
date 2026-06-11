@@ -110,12 +110,8 @@
     transform: translateY(-1px) scale(1.02);
   }
 
-  .nav-brand-logo {
-    height: 2rem;
-    width: auto;
-    -webkit-text-stroke: 0;
-    filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.45));
-  }
+  /* .nav-brand-logo : déplacé dans styles/pvz-primitives.css (l'<img> du
+     sprite est hors de portée du scope émulé). */
 
   .nav-brand-accent {
     color: var(--sun-core);
@@ -588,9 +584,7 @@
       gap: 0.35rem;
     }
 
-    .nav-brand-logo {
-      height: 1.6rem;
-    }
+    /* .nav-brand-logo (height 1.6rem) : déplacé dans styles/pvz-primitives.css. */
 
     .theme-toggle,
     .nav-burger {

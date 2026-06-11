@@ -53,9 +53,15 @@ namespace BoilerplateJWT.Tests.Tutorial
 
             IWebHostEnvironment env = new FakeEnv(_webRoot);
             IFileUploadService upload = new FileUploadService(env);
+            IImageProcessingService imaging = new NoOpImageProcessing();
+            IAuditLogger audit = new NoOpAudit();
 
+            // Façade construite avec les VRAIS sous-services (mêmes collaborateurs qu'avant le
+            // découpage) : la couverture reste de bout en bout.
             _svc = new ModuleTransferService(
-                _db, new SlugService(_db), upload, new NoOpImageProcessing(), env, new NoOpAudit());
+                new ModuleExportService(_db, env, audit),
+                new ModuleImportService(_db, upload, imaging, audit),
+                new ModuleDuplicationService(_db, new SlugService(_db), upload, imaging, env, audit));
         }
 
         public void Dispose()
@@ -503,6 +509,9 @@ namespace BoilerplateJWT.Tests.Tutorial
 
             public Task<ImageDerivativesResult> GenerateDerivativesAsync(string relativeOriginalPath, IReadOnlyCollection<int> targetWidths) =>
                 Task.FromResult(new ImageDerivativesResult(relativeOriginalPath, "", 1, 1));
+
+            public Task<string?> GetOrCreateVariantAsync(string relativeOriginalPath, int maxDimension) =>
+                Task.FromResult<string?>(null);
         }
 
         private sealed class FakeEnv : IWebHostEnvironment

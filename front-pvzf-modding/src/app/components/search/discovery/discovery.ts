@@ -23,6 +23,7 @@ import {
 } from '../../../models/search/search.model';
 import { TopicListItem } from '../../../models/forum/forum.model';
 import { LocLinkPipe } from '../../../pipes/loc-link.pipe';
+import { PvzfSpriteComponent } from '../../shared/pvzf-sprite/pvzf-sprite';
 import { spriteAvif, spriteWebp } from '../../../services/utils/sprite-derivatives';
 
 interface ScopeOption {
@@ -40,7 +41,7 @@ interface SizedTag extends SearchTag {
 @Component({
   selector: 'app-discovery',
   standalone: true,
-  imports: [RouterLink, TranslateModule, TopicCardComponent,  LocLinkPipe],
+  imports: [RouterLink, TranslateModule, TopicCardComponent,  LocLinkPipe, PvzfSpriteComponent],
   templateUrl: './discovery.html',
   styleUrl: './discovery.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

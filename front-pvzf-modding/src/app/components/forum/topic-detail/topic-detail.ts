@@ -28,12 +28,13 @@ import { LanguageService } from '../../../services/core/language';
 import { ContentSeoService } from '../../../services/meta/content-seo.service';
 import { AvatarComponent } from '../../shared/avatar/avatar.component';
 import { IconComponent } from '../../shared/icon/icon.component';
+import { PvzfSpriteComponent } from '../../shared/pvzf-sprite/pvzf-sprite';
 import { apiErrorMessage, apiErrorStatus } from '../../../core/api-error';
 
 @Component({
   selector: 'app-topic-detail',
   standalone: true,
-  imports: [RouterLink, DatePipe, ReactionBarComponent, CommentThreadComponent, TranslateModule, TranslationSwitcherComponent, ModerationModalComponent, LocLinkPipe, AvatarComponent, IconComponent],
+  imports: [RouterLink, DatePipe, ReactionBarComponent, CommentThreadComponent, TranslateModule, TranslationSwitcherComponent, ModerationModalComponent, LocLinkPipe, AvatarComponent, IconComponent, PvzfSpriteComponent],
   templateUrl: './topic-detail.html',
   styleUrl: './topic-detail.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

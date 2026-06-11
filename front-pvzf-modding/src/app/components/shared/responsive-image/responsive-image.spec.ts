@@ -40,4 +40,29 @@ describe('ResponsiveImageComponent', () => {
     fixture.detectChanges();
     expect(component['hasSrcset']()).toBeFalse();
   });
+
+  it('défauts : loading="lazy" et fetchpriority absent', () => {
+    const img = fixture.nativeElement.querySelector('img') as HTMLImageElement;
+    expect(img.getAttribute('loading')).toBe('lazy');
+    expect(img.hasAttribute('fetchpriority')).toBeFalse();
+  });
+
+  it('propage loading="eager" et fetchpriority="high" (img simple)', () => {
+    fixture.componentRef.setInput('loading', 'eager');
+    fixture.componentRef.setInput('fetchpriority', 'high');
+    fixture.detectChanges();
+    const img = fixture.nativeElement.querySelector('img') as HTMLImageElement;
+    expect(img.getAttribute('loading')).toBe('eager');
+    expect(img.getAttribute('fetchpriority')).toBe('high');
+  });
+
+  it('propage loading/fetchpriority dans la branche <picture>', () => {
+    fixture.componentRef.setInput('srcset', 'a.webp 480w, b.webp 960w');
+    fixture.componentRef.setInput('loading', 'eager');
+    fixture.componentRef.setInput('fetchpriority', 'high');
+    fixture.detectChanges();
+    const img = fixture.nativeElement.querySelector('picture img') as HTMLImageElement;
+    expect(img.getAttribute('loading')).toBe('eager');
+    expect(img.getAttribute('fetchpriority')).toBe('high');
+  });
 });

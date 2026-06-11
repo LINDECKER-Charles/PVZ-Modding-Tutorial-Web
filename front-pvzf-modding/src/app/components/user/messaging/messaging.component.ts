@@ -27,6 +27,7 @@ import { RoleBadgeComponent } from '../../shared/role-badge/role-badge.component
 import { IconComponent } from '../../shared/icon/icon.component';
 import { ModerationModalComponent } from '../../shared/moderation-modal/moderation-modal';
 import { EmptyStateComponent } from '../../shared/empty-state/empty-state';
+import { PvzfSpriteComponent } from '../../shared/pvzf-sprite/pvzf-sprite';
 import { firstValueFrom } from 'rxjs';
 
 /** Élément de fil : un message, précédé éventuellement d'un séparateur de jour (clé i18n résolue). */
@@ -45,7 +46,7 @@ interface ThreadItem {
 @Component({
   selector: 'app-messaging',
   standalone: true,
-  imports: [CommonModule, RouterLink, TranslateModule, LocLinkPipe, AvatarComponent, RoleBadgeComponent, IconComponent, ModerationModalComponent, EmptyStateComponent],
+  imports: [CommonModule, RouterLink, TranslateModule, LocLinkPipe, AvatarComponent, RoleBadgeComponent, IconComponent, ModerationModalComponent, EmptyStateComponent, PvzfSpriteComponent],
   templateUrl: './messaging.component.html',
   styleUrl: './messaging.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

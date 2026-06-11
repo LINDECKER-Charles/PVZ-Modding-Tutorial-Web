@@ -11,9 +11,24 @@ Appliqué et vert (a11y 64 tests deux thèmes stable ×2 runs, journeys+smoke 86
 - **P1-3** (hydratation SSR) : `data-app-hydrated` posé par `afterNextRender` dans `app.ts`, helper `gotoReady` utilisé par tous les parcours interactifs, workers locaux cappés à 4, branches fail-open supprimées.
 - **P2-A11y 1, 2** (`<pre>` focusable, `.views-chip`) + 3 (`counter-vote` : aria-label paramétré `forum.stats.upvotesLabel`, 8 catalogues).
 - **Durcissement anti-flaky des suites** (découvert pendant la vérification) : thème appliqué avant premier paint + attente `data-theme` + neutralisation des transitions avant scan axe (la transition de thème 450 ms faisait mesurer des couleurs interpolées — faux positifs ET faux négatifs) ; `networkidle` contre les reloads Vite à froid ; readiness `waitForPageReady` (h1) au lieu de `main` dans contrast/responsive (toutes les pages n'ont pas de landmark `main` — voir reste à faire).
-- **Connu, filtré explicitement** : les 401/429 des probes d'auth anonymes sont exclus du gate « zéro erreur runtime » des journeys (en attendant P2-Lighthouse-2).
+- **Connu, filtré explicitement** : les 401/429 des probes d'auth anonymes sont exclus du gate « zéro erreur runtime » des journeys (filtre conservé pour le cas « témoin présent + cookie expiré », une salve unique reste légitime).
 
-Reste à faire : P1-4 (Lighthouse sur build prod SSR), P2-Lighthouse (avatar 1,25 MB, témoin de session anti-401, images lazy), P3 (data-testid, artefacts par suite, budgets angular.json, inlineCritical, chunks gsap/Prism, parcours authentifiés/CI), et ajouter un landmark `<main>` aux pages qui n'en ont pas (forum, tutorial, search, blocks… — défaut a11y modéré non gaté).
+## État au 11 juin 2026 (nuit) — backlog P1-4/P2/P3 traité
+
+Tout le « reste à faire » ci-dessous est livré et vérifié (back 1273/1273, front 1349/1349, e2e 40/40 — groupe C exercé via compte seedé —, a11y 56+8 skips data, responsive 80/80, contraste 40/40, Lighthouse PASS) :
+
+- **P1-4** : LHCI mesure le build prod SSR (config `lighthouse` dans angular.json, `environment.lighthouse.ts` API localhost, compression Express dans server.ts, build pré-lancé par `test:lighthouse`, `node dist/.../server.mjs` en startServerCommand — NE PAS remettre le build dans startServerCommand : le ready-pattern timeoute pendant le build et Lighthouse mesure un 404). CORS Development étendu à :4000 (origine du serveur SSR mesuré). Budgets initial resserrés 1.3/1.6 MB. gsap/ScrollTrigger de hero-elem en import dynamique fail-open.
+- **Scores finaux (médiane sur 3 runs, build prod, back up)** : a11y **100**, best-practices **100**, SEO **100** sur les 4 pages ; perf 59–72 (warn, cible 0.90) — le solde perf est une campagne dédiée : LCP 5–6 s sous throttling mobile simulé (fonts display, LCP hero, `inlineCritical` à évaluer vs CSP nonce).
+- **Avatar** : `/api/user/public/{slug}/pdp` sert une vignette WebP 128 px générée à la demande avec cache disque (`?w=` snappé sur {32,64,128,256}, `?size=full` préservé), `Cache-Control: public, max-age=86400` + ETag/304 ; endpoint authentifié en `private, no-cache`.
+- **401 anonymes** : témoin de session `localStorage['pvzf.session']` — zéro requête d'auth au bootstrap sans témoin, purge sur 401/403, conservé sur erreur réseau. errors-in-console = 1.0 partout.
+- **Landmarks `<main>`** : 12 pages corrigées (forum liste/détail, curriculum, blocks, discovery, module-detail/import, notifications, lesson-detail, éditeurs module/leçon, admin-analytics).
+- **data-testid** posés (lang-select, login/register-submit, password-checklist/requirement/match, form-alert, theme-toggle, account-menu, logout) et specs migrées dessus.
+- **Artefacts par suite** : test.ps1 archive playwright-report/test-results dans `.test-artifacts/<suite>/` après chaque suite (PASS et FAIL).
+- **Rate-limit env-aware** : limite ×10 en Development au niveau du filtre (Register 30/60 s en dev, 3/60 s en prod).
+- **Compte E2E seedé** : `Database.Migrate()` + `DevelopmentSeeder` (Development uniquement) créent `e2e@local.test` vérifié (config `E2e:TestUser`) ; test-e2e.ps1 pose les credentials par défaut si le back répond ; workflow CI `.github/workflows/e2e-pvzf-modding.yml` (postgres service + back Development + e2e/a11y + artefacts).
+- **Bug back réel corrigé au passage** : logins simultanés du même compte → `DbUpdateConcurrencyException` 500 (course sur la ligne refresh token, delete + insert sous index unique UserId) → catch/retry race-safe dans RefreshService, 4 tests ajoutés. Le dernier login gagne, plus jamais de 500.
+
+Reste (campagne perf dédiée, non bloquant — budget perf volontairement en warn) : LCP/FCP vers 0.90 (fonts, hero, critical CSS), et la relecture PO des nouveaux libellés i18n `forum.stats.upvotesLabel`.
 
 ## Synthèse exécutive
 

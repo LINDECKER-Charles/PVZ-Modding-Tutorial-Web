@@ -1,4 +1,4 @@
-<section class="library">
+<main class="library">
   <nav class="library-breadcrumb">
     <a [routerLink]="'/tutorial' | locLink">{{ 'tutorial.blockLibrary.breadcrumb' | translate }}</a>
   </nav>
@@ -9,11 +9,7 @@
       <h1 class="library-title">{{ 'tutorial.blockLibrary.title' | translate }}</h1>
       <p class="library-subtitle">{{ 'tutorial.blockLibrary.subtitle' | translate }}</p>
     </div>
-    <picture>
-      <source srcset="assets/pvzf/mascotte-protips.192.avif 192w, assets/pvzf/mascotte-protips.288.avif 288w" sizes="120px" type="image/avif" />
-      <source srcset="assets/pvzf/mascotte-protips.192.webp 192w, assets/pvzf/mascotte-protips.288.webp 288w" sizes="120px" type="image/webp" />
-      <img class="library-mascot" src="assets/pvzf/mascotte-protips.png" alt="" aria-hidden="true" width="120" height="120" />
-    </picture>
+    <app-pvzf-sprite class="library-mascot" name="mascotte-protips" [displaySize]="120" loading="eager" />
   </header>
 
   <div class="library-toolbar">
@@ -41,11 +37,7 @@
   }
 
   <aside class="library-media">
-    <picture>
-      <source srcset="assets/pvzf/book.480.avif" type="image/avif" />
-      <source srcset="assets/pvzf/book.480.webp" type="image/webp" />
-      <img src="assets/pvzf/book.png" alt="" aria-hidden="true" width="32" height="32" />
-    </picture>
+    <app-pvzf-sprite name="book" [displaySize]="32" loading="eager" />
     <p>{{ 'tutorial.blockLibrary.mediaNote' | translate }}</p>
   </aside>
-</section>
+</main>

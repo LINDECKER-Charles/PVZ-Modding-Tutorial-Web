@@ -28,19 +28,8 @@
   transition: transform var(--duration-fast) var(--ease-bounce);
 }
 
-.sp-sun img {
-  height: 22px;
-  width: 22px;
-  object-fit: contain;
-  filter: grayscale(1) brightness(1.55);
-  opacity: 0.45;
-  transition: filter var(--duration-fast) ease, opacity var(--duration-fast) ease;
-}
-
-.sp-sun.on img {
-  filter: none;
-  opacity: 1;
-}
+/* .sp-sun img / .sp-sun.on img (taille + filtre gris on/off) : déplacés dans
+   styles/pvz-primitives.css (l'<img> du sprite est hors du scope émulé). */
 
 .sp-sun:hover:not(:disabled) {
   transform: scale(1.18) rotate(-6deg);
@@ -64,8 +53,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .sp-sun,
-  .sp-sun img {
+  /* .sp-sun img : géré dans styles/pvz-primitives.css. */
+  .sp-sun {
     transition: none;
   }
 }

@@ -13,11 +13,12 @@ import { DonationType } from '../../../models/payment/donation.model';
 import { finalize } from 'rxjs/operators';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { LocLinkPipe } from '../../../pipes/loc-link.pipe';
+import { PvzfSpriteComponent } from '../../shared/pvzf-sprite/pvzf-sprite';
 
 @Component({
   selector: 'app-profil',
   standalone: true,
-  imports: [CommonModule, RouterModule, RevealDirective, SupporterBadgeComponent, TranslateModule,  LocLinkPipe],
+  imports: [CommonModule, RouterModule, RevealDirective, SupporterBadgeComponent, TranslateModule,  LocLinkPipe, PvzfSpriteComponent],
   templateUrl: './profil.component.html',
   styleUrl: './profil.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

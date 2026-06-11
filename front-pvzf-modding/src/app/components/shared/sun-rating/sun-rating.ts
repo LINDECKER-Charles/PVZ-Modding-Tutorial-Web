@@ -1,6 +1,8 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import { TranslateModule } from '@ngx-translate/core';
 
+import { PvzfSpriteComponent } from '../pvzf-sprite/pvzf-sprite';
+
 /**
  * Affichage en lecture d'une difficulté 1..max en soleils (état « off » grisé).
  * Factorisé depuis le curriculum. Libellé accessible via `aria-label`.
@@ -8,7 +10,7 @@ import { TranslateModule } from '@ngx-translate/core';
 @Component({
   selector: 'app-sun-rating',
   standalone: true,
-  imports: [TranslateModule],
+  imports: [TranslateModule, PvzfSpriteComponent],
   templateUrl: './sun-rating.html',
   styleUrl: './sun-rating.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

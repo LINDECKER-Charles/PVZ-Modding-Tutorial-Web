@@ -1,0 +1,118 @@
+<section class="adm-panel">
+  @if (user(); as u) {
+    <div class="adm-panel__head">
+      <app-pvzf-sprite name="glove" class="head-sprite" [displaySize]="26" loading="eager" />
+      <div>
+        <h2 class="adm-panel__title">{{ 'admin.userDetail.moderationActions' | translate }}</h2>
+        <p class="adm-panel__sub">{{ 'admin.userDetail.moderationActionsLead' | translate }}</p>
+      </div>
+    </div>
+    <div class="adm-panel__body">
+      <div class="mod-actions">
+        <!-- Bannir / Lever le ban -->
+        <button
+          type="button"
+          class="mod-btn"
+          [class.danger]="u.role !== 'BANNED'"
+          [class.good]="u.role === 'BANNED'"
+          [disabled]="!canModerate()"
+          [title]="canModerate() ? '' : ('admin.userDetail.forbiddenAction' | translate)"
+          (click)="ban.emit(u.role !== 'BANNED')"
+        >
+          <span class="mi" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="9"></circle><line x1="5" y1="5" x2="19" y2="19"></line>
+            </svg>
+          </span>
+          {{ (u.role === 'BANNED' ? 'admin.userDetail.unban' : 'admin.userDetail.ban') | translate }}
+        </button>
+
+        <!-- Geler / Dégeler -->
+        @if (isTargetFrozen()) {
+          <button type="button" class="mod-btn good" [disabled]="freezing()" (click)="unfreezeRequest.emit()">
+            <span class="mi" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.2" y1="4.2" x2="5.6" y2="5.6"></line><line x1="18.4" y1="18.4" x2="19.8" y2="19.8"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.2" y1="19.8" x2="5.6" y2="18.4"></line><line x1="18.4" y1="5.6" x2="19.8" y2="4.2"></line>
+              </svg>
+            </span>
+            {{ 'moderation.unfreeze' | translate }}
+          </button>
+        } @else if (canModerate()) {
+          <button type="button" class="mod-btn warn" [disabled]="freezing()" (click)="freezeRequest.emit()">
+            <span class="mi" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="12" y1="2" x2="12" y2="22"></line><line x1="2" y1="12" x2="22" y2="12"></line><line x1="4.9" y1="4.9" x2="19.1" y2="19.1"></line><line x1="19.1" y1="4.9" x2="4.9" y2="19.1"></line>
+              </svg>
+            </span>
+            {{ 'moderation.freeze' | translate }}
+          </button>
+        }
+
+        <!-- Promotions / rétrogradations (logique serveur via canGrantRole) -->
+        @if (isTargetUser() && canGrantRole('MODDEUR')) {
+          <button type="button" class="mod-btn good" (click)="roleChange.emit('MODDEUR')">
+            <span class="mi" aria-hidden="true"><app-pvzf-sprite name="brain" [displaySize]="16" loading="eager" /></span>
+            {{ 'admin.userDetail.promoteModder' | translate }}
+          </button>
+        }
+        @if (isTargetModder() && canGrantRole('USER')) {
+          <button type="button" class="mod-btn warn" (click)="roleChange.emit('USER')">
+            <span class="mi" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><polyline points="19 12 12 19 5 12"></polyline></svg>
+            </span>
+            {{ 'admin.userDetail.revokeModder' | translate }}
+          </button>
+        }
+        @if (isTargetUser() && canGrantRole('MODERATEUR')) {
+          <button type="button" class="mod-btn good" (click)="roleChange.emit('MODERATEUR')">
+            <span class="mi" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 4 5v6c0 5 3.4 8.5 8 11 4.6-2.5 8-6 8-11V5z"></path></svg>
+            </span>
+            {{ 'admin.userDetail.promoteModerator' | translate }}
+          </button>
+        }
+        @if (isTargetModerator() && canGrantRole('USER')) {
+          <button type="button" class="mod-btn warn" (click)="roleChange.emit('USER')">
+            <span class="mi" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><polyline points="19 12 12 19 5 12"></polyline></svg>
+            </span>
+            {{ 'admin.userDetail.revokeModerator' | translate }}
+          </button>
+        }
+        @if (isTargetUser() && canGrantRole('ADMIN')) {
+          <button type="button" class="mod-btn warn" (click)="roleChange.emit('ADMIN')">
+            <span class="mi" aria-hidden="true"><app-pvzf-sprite name="gold-badge" [displaySize]="16" loading="eager" /></span>
+            {{ 'admin.userDetail.promoteAdmin' | translate }}
+          </button>
+        }
+        @if (isTargetAdmin() && canGrantRole('USER')) {
+          <button type="button" class="mod-btn warn" (click)="roleChange.emit('USER')">
+            <span class="mi" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><polyline points="19 12 12 19 5 12"></polyline></svg>
+            </span>
+            {{ 'admin.userDetail.demoteUser' | translate }}
+          </button>
+        }
+
+        <!-- Suppression -->
+        <button
+          type="button"
+          class="mod-btn danger"
+          [disabled]="!canModerate()"
+          [title]="canModerate() ? '' : ('admin.userDetail.forbiddenAction' | translate)"
+          (click)="deleteAccount.emit()"
+        >
+          <span class="mi" aria-hidden="true"><app-pvzf-sprite name="warning" [displaySize]="16" loading="eager" /></span>
+          {{ 'admin.userDetail.deleteAccount' | translate }}
+        </button>
+      </div>
+
+      @if (isTargetFrozen() && u.frozenReason) {
+        <p class="frozen-note">
+          <strong>{{ 'moderation.frozenReasonLabel' | translate }} :</strong> {{ u.frozenReason }}
+          @if (u.frozenAt) { <span class="mono"> · {{ u.frozenAt | date:'medium' }}</span> }
+        </p>
+      }
+    </div>
+  }
+</section>

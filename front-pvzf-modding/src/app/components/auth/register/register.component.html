@@ -54,10 +54,16 @@
         autocomplete="new-password"
       ></app-password-input>
 
-      <ul class="password-checklist" [attr.aria-label]="'auth.register.passwordChecklistAriaLabel' | translate">
+      <ul
+        class="password-checklist"
+        data-testid="password-checklist"
+        [attr.aria-label]="'auth.register.passwordChecklistAriaLabel' | translate"
+      >
         @for (requirement of passwordRequirements; track requirement.key) {
           <li
             class="field-status"
+            data-testid="password-requirement"
+            [attr.data-met]="requirement.met"
             [class.field-status-success]="requirement.met"
             [class.field-status-muted]="!requirement.met"
           >
@@ -90,23 +96,23 @@
       ></app-password-input>
 
       @if (password && passwordConfirm) {
-        @if (passwordsMatch) {
-          <span class="field-status field-status-success">
-            <span class="dot" aria-hidden="true"></span>
-            {{ 'auth.register.passwordsMatch' | translate }}
-          </span>
-        } @else {
-          <span class="field-status field-status-danger">
-            <span class="dot" aria-hidden="true"></span>
-            {{ 'auth.register.passwordsMismatch' | translate }}
-          </span>
-        }
+        <span
+          class="field-status"
+          data-testid="password-match"
+          [attr.data-match]="passwordsMatch"
+          [class.field-status-success]="passwordsMatch"
+          [class.field-status-danger]="!passwordsMatch"
+        >
+          <span class="dot" aria-hidden="true"></span>
+          {{ (passwordsMatch ? 'auth.register.passwordsMatch' : 'auth.register.passwordsMismatch') | translate }}
+        </span>
       }
     </div>
 
     <button
       class="btn-primary"
       type="submit"
+      data-testid="register-submit"
       [disabled]="registerForm.invalid || state.loading() || !passwordsMatch"
     >
       {{ 'auth.register.submit' | translate }}

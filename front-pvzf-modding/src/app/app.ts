@@ -3,10 +3,18 @@ import {
   ChangeDetectionStrategy,
   Component,
   inject,
+  Injector,
   OnInit,
   signal,
 } from '@angular/core';
-import { ActivatedRoute, NavigationEnd, Router, RouterOutlet } from '@angular/router';
+import {
+  ActivatedRoute,
+  NavigationEnd,
+  NavigationError,
+  NavigationSkipped,
+  Router,
+  RouterOutlet,
+} from '@angular/router';
 import { NavBarComponent } from './components/misc/nav-bar/nav-bar.component';
 import { FooterComponent } from './components/misc/footer/footer.component';
 import { Theme } from './services/core/theme';
@@ -14,7 +22,7 @@ import { CommonModule } from '@angular/common';
 import { MetaService } from './services/meta/meta.service';
 import { ogLocale } from './services/meta/content-seo.service';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
-import { filter, map, mergeMap, switchMap } from 'rxjs';
+import { filter, map, mergeMap, switchMap, take } from 'rxjs';
 import { AuthService } from './services/request/auth.service';
 import { ToastContainerComponent } from './services/toaster/toast-container.component';
 import { siteConfig, buildSiteUrl } from './site.config';
@@ -45,10 +53,31 @@ export class App implements OnInit {
     // Marqueur de testabilite : signale que l'hydratation client est terminee
     // et que la page est interactive. Les tests E2E attendent cet attribut
     // avant d'interagir (zoneless + SSR : avant ce point, les events sur le
-    // HTML serveur sont perdus). Browser-only par construction.
-    afterNextRender(() => {
-      document.documentElement.setAttribute('data-app-hydrated', '');
-    });
+    // HTML serveur sont perdus). Browser-only par construction (afterNextRender
+    // ne s'execute jamais cote serveur).
+    //
+    // Le marqueur n'est pose qu'apres la PREMIERE fin de navigation : avec les
+    // routes lazy (loadChildren), le premier rendu du root precede le
+    // chargement du chunk de la page — un marqueur pose des afterNextRender
+    // laisserait les tests interagir avec le formulaire SSR inerte, dont les
+    // valeurs sont balayees a l'initialisation du composant route.
+    const injector = inject(Injector);
+    this.router.events
+      .pipe(
+        filter(
+          (e) =>
+            e instanceof NavigationEnd ||
+            e instanceof NavigationSkipped ||
+            e instanceof NavigationError,
+        ),
+        take(1),
+      )
+      .subscribe(() => {
+        afterNextRender(
+          () => document.documentElement.setAttribute('data-app-hydrated', ''),
+          { injector },
+        );
+      });
   }
 
   async ngOnInit() {

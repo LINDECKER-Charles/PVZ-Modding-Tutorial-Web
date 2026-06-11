@@ -41,6 +41,7 @@ import { ProgBarComponent } from '../../shared/prog-bar/prog-bar';
 import { SunRatingComponent } from '../../shared/sun-rating/sun-rating';
 import { SkeletonLinesComponent } from '../../shared/skeleton/skeleton-lines';
 import { SkeletonCardComponent } from '../../shared/skeleton/skeleton-card';
+import { PvzfSpriteComponent } from '../../shared/pvzf-sprite/pvzf-sprite';
 import { LocLinkPipe } from '../../../pipes/loc-link.pipe';
 import { apiErrorMessage } from '../../../core/api-error';
 
@@ -84,6 +85,7 @@ interface TutorialFilterPrefs {
     SunRatingComponent,
     SkeletonLinesComponent,
     SkeletonCardComponent,
+    PvzfSpriteComponent,
     LocLinkPipe,
   ],
   templateUrl: './curriculum.html',

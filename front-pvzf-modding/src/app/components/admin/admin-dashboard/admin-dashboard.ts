@@ -28,12 +28,14 @@ import { AdminKpiCard } from './components/admin-kpi-card/admin-kpi-card';
 import { AdminPanel } from './components/admin-panel/admin-panel';
 import { RevealDirective } from '../../../directives/reveal.directive';
 import { LocLinkPipe } from '../../../pipes/loc-link.pipe';
+import { PvzfSpriteComponent } from '../../shared/pvzf-sprite/pvzf-sprite';
+import { PvzfSpriteName } from '../../shared/pvzf-sprite/pvzf-sprites';
 
 /** Puce « État de la plateforme » (santé back-end). */
 interface HealthChip {
   label: string;
   value: string;
-  sprite: string;
+  sprite: PvzfSpriteName;
   tone: 'good' | 'warn';
 }
 
@@ -59,6 +61,7 @@ const RECENT_SAMPLE_SIZE = 6;
     AdminPanel,
     RevealDirective,
     LocLinkPipe,
+    PvzfSpriteComponent,
   ],
   templateUrl: './admin-dashboard.html',
   styleUrl: './admin-dashboard.css',

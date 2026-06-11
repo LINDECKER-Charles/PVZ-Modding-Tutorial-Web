@@ -9,13 +9,5 @@
   vertical-align: middle;
 }
 
-.sun {
-  height: 15px;
-  width: 15px;
-  object-fit: contain;
-}
-
-.sun.is-off {
-  filter: grayscale(1) brightness(1.5);
-  opacity: 0.4;
-}
+/* .sun / .sun.is-off : déplacés dans styles/pvz-primitives.css (règles
+   globales .sun-rating .sun) — l'<img> du sprite est hors du scope émulé. */

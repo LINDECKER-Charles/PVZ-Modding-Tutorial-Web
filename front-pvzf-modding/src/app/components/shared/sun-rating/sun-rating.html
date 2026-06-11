@@ -3,17 +3,11 @@
   [attr.aria-label]="'shared.ui.sunRating.label' | translate: { value: clamped(), max: max() }"
 >
   @for (step of scale(); track step) {
-    <picture>
-      <source srcset="/assets/pvzf/sun.96.avif" type="image/avif" />
-      <source srcset="/assets/pvzf/sun.96.webp" type="image/webp" />
-      <img
-        class="sun"
-        [class.is-off]="step > clamped()"
-        src="/assets/pvzf/sun.png"
-        alt=""
-        width="15"
-        height="15"
-      />
-    </picture>
+    <app-pvzf-sprite
+      name="sun"
+      [displaySize]="15"
+      [imgClass]="step > clamped() ? 'sun is-off' : 'sun'"
+      loading="eager"
+    />
   }
 </span>

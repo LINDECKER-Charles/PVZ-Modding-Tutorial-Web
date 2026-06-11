@@ -13,11 +13,7 @@
 
 <div class="nav-container">
   <a [routerLink]="'/' | locLink" class="nav-brand">
-    <picture>
-      <source srcset="assets/pvzf/fusion-logo.96.avif 96w, assets/pvzf/fusion-logo.192.avif 192w" sizes="32px" type="image/avif" />
-      <source srcset="assets/pvzf/fusion-logo.96.webp 96w, assets/pvzf/fusion-logo.192.webp 192w" sizes="32px" type="image/webp" />
-      <img class="nav-brand-logo" src="assets/pvzf/fusion-logo.png" alt="" aria-hidden="true" width="32" height="32" />
-    </picture>
+    <app-pvzf-sprite name="fusion-logo" [displaySize]="32" imgClass="nav-brand-logo" loading="eager" />
     <span class="nav-brand-name">Fusion</span>
     <span class="nav-brand-accent">Docs</span>
   </a>
@@ -73,12 +69,12 @@
 
       @if (auth.isLoggedSignal()) {
         <li>
-          <app-nav-menu [label]="'nav.account' | translate" align="end">
+          <app-nav-menu data-testid="account-menu" [label]="'nav.account' | translate" align="end">
             <a class="nav-menu-item" [routerLink]="'/profil' | locLink" routerLinkActive="is-active">{{ 'nav.profile' | translate }}</a>
             <a class="nav-menu-item" [routerLink]="'/friend' | locLink" routerLinkActive="is-active">{{ 'nav.friends' | translate }}</a>
             <a class="nav-menu-item" [routerLink]="'/messages' | locLink" routerLinkActive="is-active">{{ 'nav.messages' | translate }}</a>
             <hr class="nav-menu-separator" />
-            <button type="button" class="nav-menu-item is-danger" (click)="logout()">
+            <button type="button" class="nav-menu-item is-danger" data-testid="logout" (click)="logout()">
               {{ 'nav.logout' | translate }}
             </button>
           </app-nav-menu>
@@ -116,6 +112,7 @@
     <button
       type="button"
       class="theme-toggle"
+      data-testid="theme-toggle"
       (click)="theme.updateThemeMode()"
       [attr.aria-label]="(theme.isDark() ? 'nav.themeLight' : 'nav.themeDark') | translate"
       [attr.aria-pressed]="theme.isDark()"
@@ -190,11 +187,7 @@
 >
   <header class="drawer-header">
     <span class="drawer-brand">
-      <picture>
-        <source srcset="assets/pvzf/fusion-logo.96.avif 96w, assets/pvzf/fusion-logo.192.avif 192w" sizes="32px" type="image/avif" />
-        <source srcset="assets/pvzf/fusion-logo.96.webp 96w, assets/pvzf/fusion-logo.192.webp 192w" sizes="32px" type="image/webp" />
-        <img class="nav-brand-logo" src="assets/pvzf/fusion-logo.png" alt="" aria-hidden="true" width="32" height="32" />
-      </picture>
+      <app-pvzf-sprite name="fusion-logo" [displaySize]="32" imgClass="nav-brand-logo" loading="eager" />
       <span class="nav-brand-name">Fusion</span>
       <span class="nav-brand-accent">Docs</span>
     </span>

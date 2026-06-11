@@ -323,4 +323,481 @@
     border-color: var(--sun-deep);
     color: var(--wood-dark);
   }
+
+  /* ----------------------------------------------------------------
+     Sprites statiques <app-pvzf-sprite> — cursus & bibliothèque de blocs.
+     L'<img> est rendu dans une vue enfant (encapsulation émulée) : les
+     feuilles scopées des composants ne peuvent pas l'atteindre, la taille
+     affichée est donc fixée ici. Les classes de placement scénique
+     (.prog-hero-sticker, .library-mascot : position, animation, largeur)
+     restent scopées et portées par l'hôte <app-pvzf-sprite>.
+  ---------------------------------------------------------------- */
+
+  /* L'hôte porte la largeur (72px desktop / 56px mobile, scopé). */
+  .prog-hero-sticker img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  .prog-complete-note img {
+    width: 28px;
+    height: 28px;
+  }
+
+  .module-badge-fused img {
+    width: 14px;
+    height: 14px;
+  }
+
+  .resume-kicker img {
+    display: block;
+    width: 16px;
+    height: 16px;
+  }
+
+  .lesson-state-icon.lr-state img {
+    width: 18px;
+    height: 18px;
+    object-fit: contain;
+  }
+
+  .lesson-current-mark {
+    display: block;
+  }
+
+  /* L'hôte porte la largeur (120px, masqué en mobile, scopé). */
+  .library-mascot img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  .library-media img {
+    width: 32px;
+    height: 32px;
+  }
+
+  /* ----------------------------------------------------------------
+     Sprites statiques <app-pvzf-sprite> — forum (topic-card, topic-list,
+     topic-detail, comment-thread). Même motif que la section précédente :
+     l'<img> est rendu dans une vue enfant (encapsulation émulée), la
+     taille affichée est fixée ici, l'<img> portant les dimensions
+     intrinsèques du registre.
+  ---------------------------------------------------------------- */
+
+  /* topic-card : chip catégorie + compteurs du pied de carte */
+  .topic-card .cat-chip img {
+    width: 14px;
+    height: 14px;
+    object-fit: contain;
+  }
+
+  .tc-counters img {
+    width: 16px;
+    height: 16px;
+    object-fit: contain;
+  }
+
+  /* topic-list : icône de l'onglet Questions */
+  .tab-icon {
+    display: inline-block;
+    width: 1.15em;
+    height: 1.15em;
+    object-fit: contain;
+    vertical-align: -0.15em;
+    flex-shrink: 0;
+  }
+
+  /* topic-detail : badges d'état, chips catégorie, bouton copier */
+  .flag-icon {
+    display: inline-block;
+    width: 0.95em;
+    height: 0.95em;
+    object-fit: contain;
+    vertical-align: -0.12em;
+  }
+
+  .cat-icon {
+    width: 0.9em;
+    height: 0.9em;
+    object-fit: contain;
+    vertical-align: -0.1em;
+  }
+
+  .snippet-head .copy-btn img {
+    width: 16px;
+    height: 16px;
+    object-fit: contain;
+  }
+
+  /* comment-thread : en-tête de fil, bandeau verrouillé, solution, composer */
+  .thread-icon {
+    width: 1.6rem;
+    height: 1.6rem;
+    object-fit: contain;
+    flex-shrink: 0;
+  }
+
+  .locked-banner-icon {
+    width: 2.75rem;
+    height: 2.75rem;
+    object-fit: contain;
+    flex-shrink: 0;
+  }
+
+  .solution-badge-icon {
+    width: 1em;
+    height: 1em;
+    object-fit: contain;
+    flex-shrink: 0;
+  }
+
+  .composer-icon {
+    width: 1.4rem;
+    height: 1.4rem;
+    object-fit: contain;
+    flex-shrink: 0;
+  }
+
+  /* ----------------------------------------------------------------
+     Sprites statiques <app-pvzf-sprite> — accueil, nav-bar, footer.
+     Même motif que les sections précédentes : l'<img> est rendu dans une
+     vue enfant (encapsulation émulée), les feuilles scopées des composants
+     ne l'atteignent jamais. Tout style ciblant l'<img> (taille, filtres,
+     animations) vit donc ici ; les keyframes référencés sont globaux (les
+     @keyframes scopés sont renommés par Angular et inaccessibles d'ici).
+  ---------------------------------------------------------------- */
+
+  /* home : badge Discord (chip crème scopée, icône ici). */
+  .btn-discord__badge img {
+    width: 18px;
+    height: 18px;
+    object-fit: contain;
+  }
+
+  /* home : chips méta du hero. */
+  .meta-chip img {
+    width: 1.15rem;
+    height: 1.15rem;
+    object-fit: contain;
+  }
+
+  /* home : mascotte hero (LCP) — sizing responsive piloté par CSS,
+     le sprite porte sizes="(max-width: 920px) 240px, 380px". */
+  .hero-mascot img {
+    width: 100%;
+    max-width: 380px;
+    height: auto;
+    filter: drop-shadow(0 14px 16px rgba(43, 33, 23, 0.3));
+    animation: pvz-bob 2.9s ease-in-out infinite;
+  }
+
+  /* home : vignettes des seed cards. */
+  .seed-vig img {
+    width: 92px;
+    height: 92px;
+    object-fit: contain;
+    filter: drop-shadow(0 5px 0 rgba(43, 33, 23, 0.2));
+  }
+
+  /* home : mascotte du callout pro-tip (boîte 56px scopée). */
+  .callout-icon img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    filter: drop-shadow(0 4px 5px rgba(43, 33, 23, 0.3));
+  }
+
+  /* home : mascotte du panneau CTA.
+     128 px = palier 192w à exactement dpr 1.5 : pas de saut au dérivé supérieur. */
+  .cta-mascot {
+    position: absolute;
+    right: 2%;
+    bottom: -6px;
+    width: 128px;
+    height: auto;
+    opacity: 0.9;
+    pointer-events: none;
+    filter: drop-shadow(0 8px 12px rgba(0, 0, 0, 0.45));
+  }
+
+  /* nav-bar (barre + drawer) et footer : logo Fusion. */
+  .nav-brand-logo,
+  .footer-logo-img {
+    height: 2rem;
+    width: auto;
+    -webkit-text-stroke: 0;
+  }
+
+  .nav-brand-logo {
+    filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.45));
+  }
+
+  .footer-logo-img {
+    filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.5));
+  }
+
+  /* footer : mascotte qui dépasse du coin. */
+  .footer-char {
+    position: absolute;
+    bottom: 0;
+    right: 4%;
+    width: 120px;
+    height: auto;
+    opacity: 0.92;
+    pointer-events: none;
+    filter: drop-shadow(0 8px 12px rgba(0, 0, 0, 0.45));
+  }
+
+  @media (max-width: 920px) {
+    .hero-mascot img {
+      max-width: 240px;
+    }
+  }
+
+  @media (max-width: 900px) {
+    .footer-char {
+      display: none;
+    }
+  }
+
+  @media (max-width: 520px) {
+    .cta-mascot {
+      display: none;
+    }
+  }
+
+  @media (max-width: 400px) {
+    .nav-brand-logo {
+      height: 1.6rem;
+    }
+  }
+
+  @keyframes pvz-bob {
+    0%,
+    100% {
+      transform: translateY(0);
+    }
+    50% {
+      transform: translateY(-8px);
+    }
+  }
+
+  /* ----------------------------------------------------------------
+     Sprites statiques <app-pvzf-sprite> — messaging, public-profile,
+     admin-dashboard, discovery. Même motif (img hors de portée du scope).
+  ---------------------------------------------------------------- */
+
+  /* messaging : icône bulle du titre (le flex:0 0 auto vit sur l'hôte, scopé). */
+  .msg-title-icon {
+    width: 1.5rem;
+    height: 1.5rem;
+    object-fit: contain;
+  }
+
+  /* messaging : boutons du composer (pièce jointe + envoi). */
+  .composer-attach img {
+    width: 1.35rem;
+    height: 1.35rem;
+    object-fit: contain;
+  }
+
+  .composer-send img {
+    width: 1.4rem;
+    height: 1.4rem;
+    object-fit: contain;
+  }
+
+  /* public-profile : graine dorée de réputation. */
+  .reputation-icon {
+    width: 18px;
+    height: 18px;
+    display: block;
+  }
+
+  /* admin-dashboard : icônes des chips de santé. */
+  .health-chip__icon img {
+    width: 18px;
+    height: 18px;
+    object-fit: contain;
+  }
+
+  /* discovery : icônes des titres de blocs. */
+  .block-icon {
+    width: 1.4rem;
+    height: 1.4rem;
+    object-fit: contain;
+  }
+
+  /* discovery : mascottes des cartes d'état (clamp responsive : displaySize
+     ne donne que les attributs, la largeur affichée vient d'ici). */
+  .state-card .state-mascot {
+    width: clamp(72px, 12vw, 104px);
+    height: auto;
+    margin-bottom: 0.35rem;
+    filter: drop-shadow(0 4px 10px var(--accent-soft));
+  }
+
+  /* ----------------------------------------------------------------
+     Sprites statiques <app-pvzf-sprite> — shared (page-head, error-state,
+     sun-picker, sun-rating, code-block, media-image).
+  ---------------------------------------------------------------- */
+
+  /* page-head : soleil signature animé (placement + halo + pulsation). */
+  .ph-sun {
+    position: absolute;
+    top: 18px;
+    right: 5%;
+    width: 96px;
+    height: 96px;
+    object-fit: contain;
+    border-radius: 50%;
+    box-shadow:
+      0 0 0 10px rgba(255, 232, 154, 0.3),
+      0 0 40px 10px rgba(253, 184, 39, 0.5);
+    animation: pvz-ph-sun-pulse 7s ease-in-out infinite;
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  @keyframes pvz-ph-sun-pulse {
+    0%,
+    100% {
+      transform: scale(1) rotate(0);
+    }
+    50% {
+      transform: scale(1.05) rotate(4deg);
+    }
+  }
+
+  /* error-state : mascotte flottante. Matche aussi empty-state (non migré,
+     même classes) : sa feuille scopée équivalente, non layered, garde la
+     priorité — valeurs identiques par design. */
+  .state-box .state-mascot {
+    width: 148px;
+    height: auto;
+    filter: drop-shadow(0 10px 10px rgba(43, 33, 23, 0.22));
+    animation: pvz-state-bob 2.8s ease-in-out infinite;
+  }
+
+  @keyframes pvz-state-bob {
+    0%,
+    100% {
+      transform: translateY(0);
+    }
+    50% {
+      transform: translateY(-8px);
+    }
+  }
+
+  /* sun-picker : soleils on/off (le filtre gris d'extinction vit ici). */
+  .sp-sun img {
+    height: 22px;
+    width: 22px;
+    object-fit: contain;
+    filter: grayscale(1) brightness(1.55);
+    opacity: 0.45;
+    transition:
+      filter var(--duration-fast) ease,
+      opacity var(--duration-fast) ease;
+  }
+
+  .sp-sun.on img {
+    filter: none;
+    opacity: 1;
+  }
+
+  /* sun-rating : soleils de notation (taille + extinction). */
+  .sun-rating .sun {
+    height: 15px;
+    width: 15px;
+    object-fit: contain;
+  }
+
+  .sun-rating .sun.is-off {
+    filter: grayscale(1) brightness(1.5);
+    opacity: 0.4;
+  }
+
+  /* code-block : icône du bouton copier. */
+  .code-block-head .copy-btn img {
+    width: 16px;
+    height: 16px;
+    object-fit: contain;
+  }
+
+  /* media-image : image de leçon rendue par responsive-image (le cadre
+     .media-frame reste scopé dans le composant). */
+  .media-frame .media-img {
+    display: block;
+    width: 100%;
+    height: auto;
+    max-height: 70vh;
+    object-fit: contain;
+    margin-inline: auto;
+  }
+
+  /* ----------------------------------------------------------------
+     Sprites statiques <app-pvzf-sprite> — tutorial (module-detail,
+     lesson-detail, lesson-version-history). Même motif.
+  ---------------------------------------------------------------- */
+
+  /* module-detail : panneau de modération + badge de progression
+     (le flex-shrink:0 vit sur l'hôte, scopé dans le composant). */
+  .md-modbar-sign {
+    display: block;
+    width: 34px;
+    height: 34px;
+    filter: drop-shadow(0 2px 2px rgba(43, 33, 23, 0.25));
+  }
+
+  .md-prog-badge {
+    display: block;
+    width: 60px;
+    height: 60px;
+    filter: drop-shadow(0 5px 5px rgba(43, 33, 23, 0.25));
+  }
+
+  /* lesson-detail : soleils de difficulté + icône bulle des boutons discuter. */
+  .meta-difficulty .difficulty-sun {
+    width: 16px;
+    height: 16px;
+    display: block;
+  }
+
+  .meta-difficulty .difficulty-sun.is-off {
+    opacity: 0.28;
+    filter: grayscale(0.6);
+  }
+
+  .btn-icon-img {
+    display: block;
+    width: 18px;
+    height: 18px;
+  }
+
+  /* lesson-version-history : soleils de difficulté du snapshot. */
+  .lvh-difficulty .difficulty-sun {
+    display: block;
+    width: 14px;
+    height: 14px;
+  }
+
+  .lvh-difficulty .difficulty-sun.is-off {
+    opacity: 0.3;
+  }
+
+  /* Animations des sprites : neutralisées en reduced-motion. */
+  @media (prefers-reduced-motion: reduce) {
+    .hero-mascot img,
+    .ph-sun,
+    .state-box .state-mascot {
+      animation: none;
+    }
+
+    .sp-sun img {
+      transition: none;
+    }
+  }
 }

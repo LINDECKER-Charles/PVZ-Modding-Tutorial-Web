@@ -1,0 +1,181 @@
+/* Contrôles partagés entre comment-thread (composer, formulaire de réponse) et
+   comment-item (édition inline, actions) : formulaires, textarea et système de
+   boutons. Référencé via `styleUrls` par les DEUX composants — chacun reçoit sa
+   propre copie scopée (encapsulation émulée), la source reste unique.
+   Le layer `components` est déjà déclaré par les styles globaux (Tailwind). */
+
+@layer components {
+  /* ---- Forms ---- */
+  .comment-form {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+  }
+
+  /* Input-wood : recessed paper field with wood-tan outline. */
+  .comment-textarea {
+    width: 100%;
+    padding: 0.8rem 0.95rem;
+    border-radius: var(--radius-md);
+    border: 2.5px solid var(--wood-tan);
+    background: var(--surface-sunk);
+    color: var(--ink-strong);
+    font-size: 0.95rem;
+    font-family: var(--font-body);
+    line-height: 1.5;
+    resize: vertical;
+    outline: none;
+    transition:
+      border-color var(--duration-base) var(--ease-out),
+      box-shadow var(--duration-base) var(--ease-out);
+  }
+
+  .comment-textarea::placeholder {
+    color: var(--ink-subtle);
+  }
+
+  .comment-textarea:focus {
+    border-color: var(--sun-deep);
+    box-shadow: 0 0 0 3px var(--sun-glow);
+  }
+
+  .comment-textarea:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+
+  .form-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+  }
+
+  /* ---- Buttons ---- */
+  .primary-btn,
+  .danger-btn,
+  .ghost-btn,
+  .solution-btn {
+    min-height: 40px;
+    padding: 0.6rem 0.9rem;
+    border: 2.5px solid transparent;
+    border-radius: var(--radius-md);
+    font-family: var(--font-head);
+    font-size: 0.9rem;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    transition:
+      transform var(--duration-base) var(--ease-bounce),
+      box-shadow var(--duration-base) var(--ease-out),
+      background-color var(--duration-base) var(--ease-out),
+      border-color var(--duration-base) var(--ease-out),
+      opacity var(--duration-base) var(--ease-out);
+  }
+
+  .compact-btn {
+    min-height: 32px;
+    padding: 0.4rem 0.75rem;
+    font-size: 0.82rem;
+    border-radius: var(--radius-sm);
+  }
+
+  /* Seed (gold) submit — scenic chrome. */
+  .primary-btn {
+    background: var(--sun);
+    border-color: var(--sun-deep);
+    color: var(--wood-dark);
+    box-shadow: 0 3px 0 var(--sun-deep);
+  }
+
+  .primary-btn:hover:not(:disabled) {
+    transform: translateY(-2px);
+    background: var(--sun-core);
+    box-shadow: 0 5px 0 var(--sun-deep);
+  }
+
+  /* Ghost / wood-tan outline — theme-aware. */
+  .ghost-btn {
+    background: var(--surface-card);
+    border-color: var(--wood-tan);
+    color: var(--ink);
+    box-shadow: 0 2px 0 var(--wood-tan);
+  }
+
+  .ghost-btn:hover:not(:disabled) {
+    transform: translateY(-2px);
+    border-color: var(--sun-deep);
+    background: var(--sun-glow);
+    color: var(--wood-dark);
+    box-shadow: 0 4px 0 var(--sun-deep);
+  }
+
+  .danger-btn {
+    background: var(--danger-bg);
+    border-color: var(--danger-border);
+    color: var(--danger);
+    box-shadow: 0 2px 0 var(--danger-border);
+  }
+
+  .danger-btn:hover:not(:disabled) {
+    transform: translateY(-2px);
+    background: var(--danger);
+    border-color: var(--danger);
+    color: var(--ink-inverse);
+    box-shadow: 0 4px 0 var(--danger-deep);
+  }
+
+  /* Accept answer = golden-bean leaf/gold scenic action. */
+  .solution-btn {
+    background: var(--gold-fusion);
+    border-color: var(--wood-dark);
+    color: var(--cream);
+    box-shadow: 0 3px 0 var(--wood-dark);
+  }
+
+  .solution-btn:hover:not(:disabled) {
+    transform: translateY(-2px);
+    background: var(--sun-deep);
+    border-color: var(--wood-dark);
+    color: var(--wood-dark);
+    box-shadow: 0 5px 0 var(--wood-dark);
+  }
+
+  .primary-btn:focus-visible,
+  .danger-btn:focus-visible,
+  .ghost-btn:focus-visible,
+  .solution-btn:focus-visible {
+    outline: 3px solid var(--sun-deep);
+    outline-offset: 2px;
+  }
+
+  .primary-btn:disabled,
+  .danger-btn:disabled,
+  .ghost-btn:disabled,
+  .solution-btn:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+    transform: none;
+    box-shadow: none;
+  }
+
+  .spinner {
+    display: inline-block;
+    width: 0.9rem;
+    height: 0.9rem;
+    border-radius: 50%;
+    border: 2px solid var(--border-strong);
+    border-top-color: var(--accent-strong);
+    animation: spin 0.8s linear infinite;
+  }
+
+  @keyframes spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+}

@@ -242,11 +242,8 @@
     color: var(--ink-strong);
   }
 
-  .block-icon {
-    width: 1.4rem;
-    height: 1.4rem;
-    object-fit: contain;
-  }
+  /* .block-icon : déplacé dans styles/pvz-primitives.css (l'<img> du sprite
+     est hors de portée du scope émulé). */
 
   .card-grid {
     display: flex;
@@ -396,12 +393,8 @@
     gap: 0.5rem;
   }
 
-  .state-mascot {
-    width: clamp(72px, 12vw, 104px);
-    height: auto;
-    margin-bottom: 0.35rem;
-    filter: drop-shadow(0 4px 10px var(--accent-soft));
-  }
+  /* .state-mascot : déplacé dans styles/pvz-primitives.css
+     (règle globale .state-card .state-mascot). */
 
   .state-title {
     margin: 0;

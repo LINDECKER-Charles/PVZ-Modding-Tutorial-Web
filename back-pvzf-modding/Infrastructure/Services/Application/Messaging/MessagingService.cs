@@ -6,10 +6,8 @@ using BoilerplateJWT.Domain.Authorization;
 using BoilerplateJWT.Domain.Entities.Users;
 using BoilerplateJWT.Infrastructure.Data;
 using BoilerplateJWT.Infrastructure.Services.External.Notification;
-using BoilerplateJWT.Infrastructure.Services.External.Upload;
 using BoilerplateJWT.Infrastructure.Services.Security.RateLimiting;
 using Microsoft.AspNetCore.SignalR;
-using Microsoft.AspNetCore.StaticFiles;
 using Microsoft.EntityFrameworkCore;
 
 namespace BoilerplateJWT.Infrastructure.Services.Application.Messaging
@@ -17,33 +15,24 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Messaging
     /// <summary>
     /// Messagerie privée réservée aux amis. Toute lecture/écriture vérifie l'appartenance
     /// à la conversation côté service : le front n'est jamais une source de confiance.
+    /// Façade : la gestion des médias est déléguée à <see cref="IMessageMediaService"/> et
+    /// les projections DTO à <see cref="MessagingProjections"/>.
     /// </summary>
     public class MessagingService : IMessagingService
     {
-        private const int PreviewLength = 140;
-
         // Throttle anti-burst aligné sur Discord (5 messages / 5 s par salon).
         // Le RateLimit(30,1) de l'endpoint plafonne le débit moyen à la minute mais
         // laisse passer un pic de spam ; ce garde-fou attrape la rafale courte.
         private const int BurstMaxMessages = 5;
         private static readonly TimeSpan BurstWindow = TimeSpan.FromSeconds(5);
 
-        // --- Médias de message (photos) ---
-        private const string MediaRootFolder = "uploads/messages";
-        private const long MaxImageSizeBytes = 10 * 1024 * 1024; // 10 Mo
-        private static readonly string[] AllowedImageExtensions = { ".png", ".jpg", ".jpeg", ".webp", ".gif" };
-        // Aperçu textuel des messages image dans la liste de conversations (pas de corps).
-        private const string ImagePreviewToken = "📷";
-        private static readonly FileExtensionContentTypeProvider MimeProvider = new();
-
         private readonly AppDbContext _context;
         private readonly INotificationService _notificationService;
         private readonly IPresenceTracker _presence;
         private readonly IHubContext<NotificationHub> _hub;
         private readonly IRateLimiter _rateLimiter;
-        private readonly IFileUploadService _fileUpload;
-        private readonly IWebHostEnvironment _env;
-        private readonly IHttpContextAccessor _httpContext;
+        private readonly IMessageMediaService _media;
+        private readonly MessagingProjections _projections;
 
         public MessagingService(
             AppDbContext context,
@@ -51,18 +40,16 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Messaging
             IPresenceTracker presence,
             IHubContext<NotificationHub> hub,
             IRateLimiter rateLimiter,
-            IFileUploadService fileUpload,
-            IWebHostEnvironment env,
-            IHttpContextAccessor httpContext)
+            IMessageMediaService media,
+            MessagingProjections projections)
         {
             _context = context;
             _notificationService = notificationService;
             _presence = presence;
             _hub = hub;
             _rateLimiter = rateLimiter;
-            _fileUpload = fileUpload;
-            _env = env;
-            _httpContext = httpContext;
+            _media = media;
+            _projections = projections;
         }
 
         public async Task<ServiceResult<ConversationDto>> GetOrCreateConversation(int actorId, int otherUserId)
@@ -96,7 +83,7 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Messaging
                 await _context.SaveChangesAsync();
             }
 
-            ConversationDto dto = await ProjectConversation(actorId, conversation.Id);
+            ConversationDto dto = await _projections.ProjectConversation(actorId, conversation.Id);
             return ServiceResult<ConversationDto>.Ok("Conversation prête.", dto);
         }
 
@@ -142,7 +129,7 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Messaging
             await _context.SaveChangesAsync();
 
             await DispatchAsync(conversation, actorId, message);
-            return ServiceResult<MessageDto>.Ok("Message envoyé.", ToDto(message));
+            return ServiceResult<MessageDto>.Ok("Message envoyé.", _projections.ToDto(message));
         }
 
         public async Task<ServiceResult<MessageDto>> SendImageMessage(int actorId, string? actorRole, int conversationId, IFormFile file)
@@ -153,7 +140,7 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Messaging
             if (file == null || file.Length == 0)
                 return ServiceResult<MessageDto>.Fail("Aucune image fournie.");
 
-            if (file.Length > MaxImageSizeBytes)
+            if (file.Length > IMessageMediaService.MaxImageSizeBytes)
                 return ServiceResult<MessageDto>.Fail("L'image dépasse la taille maximale autorisée (10 Mo).");
 
             Conversation? conversation = await _context.Conversations
@@ -169,15 +156,10 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Messaging
                     "Tu envoies des messages trop vite, ralentis un instant.",
                     ServiceErrorKind.RateLimited);
 
-            // Upload sécurisé (extension + magic-number + MIME) dans le dossier de l'expéditeur,
-            // sous-bucketé par conversation (uploads/users/{senderId}/messages/{convId}, feature 40),
-            // HORS arborescence statique : l'accès reste gaté par l'endpoint média.
-            string targetFolder = UserUploadPaths.ForMessages(actorId, conversation.Id);
             string originalPath;
             try
             {
-                originalPath = await _fileUpload.UploadAsync(
-                    file, targetFolder, AllowedImageExtensions, MaxImageSizeBytes);
+                originalPath = await _media.UploadAsync(file, actorId, conversation.Id);
             }
             catch (ArgumentException ex)
             {
@@ -206,7 +188,7 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Messaging
             await _context.SaveChangesAsync();
 
             await DispatchAsync(conversation, actorId, message);
-            return ServiceResult<MessageDto>.Ok("Image envoyée.", ToDto(message));
+            return ServiceResult<MessageDto>.Ok("Image envoyée.", _projections.ToDto(message));
         }
 
         /// <summary>
@@ -239,10 +221,10 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Messaging
                     ConversationId = conversation.Id,
                     SenderId = actorId,
                     SenderName = senderName,
-                    Type = TypeToken(message.Type),
+                    Type = MessagingProjections.TypeToken(message.Type),
                     message.Body,
-                    ImageUrl = MediaUrl(message.ImageUrl),
-                    Srcset = RewriteSrcset(message.Srcset),
+                    ImageUrl = _media.MediaUrl(message.ImageUrl),
+                    Srcset = _media.RewriteSrcset(message.Srcset),
                     message.CreatedAt,
                     UnreadTotal = recipientUnreadTotal
                 });
@@ -278,7 +260,7 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Messaging
 
             List<ConversationDto> items = new(ids.Count);
             foreach (int id in ids)
-                items.Add(await ProjectConversation(actorId, id));
+                items.Add(await _projections.ProjectConversation(actorId, id));
 
             return new PagedResult<ConversationDto>(items, total, limit, offset);
         }
@@ -310,11 +292,9 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Messaging
                 .ToListAsync();
 
             List<MessageDto> items = rows
-                .Select(m => new MessageDto(
-                    m.Id, m.ConversationId, m.SenderId,
-                    TypeToken(m.Type), m.Body,
-                    MediaUrl(m.ImageUrl), RewriteSrcset(m.Srcset),
-                    m.CreatedAt, m.ReadAt))
+                .Select(m => _projections.ToDto(
+                    m.Id, m.ConversationId, m.SenderId, m.Type, m.Body,
+                    m.ImageUrl, m.Srcset, m.CreatedAt, m.ReadAt))
                 .ToList();
 
             return ServiceResult<PagedResult<MessageDto>>.Ok(
@@ -350,6 +330,12 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Messaging
                                  && (m.Conversation.ParticipantAId == actorId
                                      || m.Conversation.ParticipantBId == actorId));
 
+        public Task<MessageMediaFile?> ResolveMediaAsync(int actorId, int ownerId, int conversationId, string fileName) =>
+            _media.ResolveMediaAsync(actorId, ownerId, conversationId, fileName);
+
+        public Task<MessageMediaFile?> ResolveMediaAsync(int actorId, int conversationId, string fileName) =>
+            _media.ResolveMediaAsync(actorId, conversationId, fileName);
+
         // ----------------------------- helpers -----------------------------
 
         private static (int a, int b) OrderPair(int x, int y) =>
@@ -368,182 +354,5 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Messaging
                 fr.IsAccepted == true &&
                 ((fr.RequestSenderId == a && fr.RequestGetterId == b) ||
                  (fr.RequestSenderId == b && fr.RequestGetterId == a)));
-
-        private MessageDto ToDto(Message m) =>
-            new(m.Id, m.ConversationId, m.SenderId,
-                TypeToken(m.Type), m.Body,
-                MediaUrl(m.ImageUrl), RewriteSrcset(m.Srcset),
-                m.CreatedAt, m.ReadAt);
-
-        // ------------------------- médias de message -------------------------
-
-        /// <summary>Jeton public du type (aligné sur la persistance snake_case) : "text" | "image".</summary>
-        private static string TypeToken(MessageType type) =>
-            type == MessageType.Image ? "image" : "text";
-
-        /// <summary>
-        /// Transforme un chemin de stockage relatif en URL ABSOLUE de l'endpoint média gaté.
-        /// Délègue le mapping des deux schémas (par utilisateur / hérité) à
-        /// <see cref="MessageMediaPath"/>. Retourne null si l'entrée est vide ou hors d'un dossier
-        /// de médias de message (jamais une URL statique exploitable).
-        /// </summary>
-        private string? MediaUrl(string? relativePath)
-        {
-            string? gatedPath = MessageMediaPath.ToGatedUrlPath(relativePath);
-            return gatedPath == null ? null : $"{BaseUrl()}/{gatedPath}";
-        }
-
-        /// <summary>
-        /// Réécrit chaque URL d'un <c>srcset</c> (entrées <c>url 480w, ...</c>) vers l'endpoint média gaté.
-        /// Préserve l'ordre et les descripteurs de largeur. Retourne null si vide.
-        /// </summary>
-        private string? RewriteSrcset(string? srcset)
-        {
-            if (string.IsNullOrWhiteSpace(srcset))
-                return null;
-
-            IEnumerable<string> rewritten = srcset
-                .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
-                .Select(entry =>
-                {
-                    int sep = entry.LastIndexOf(' ');
-                    if (sep < 0)
-                        return MediaUrl(entry) ?? entry;
-                    string url = entry[..sep];
-                    string descriptor = entry[sep..]; // inclut l'espace + "<w>w"
-                    return (MediaUrl(url) ?? url) + descriptor;
-                });
-
-            string result = string.Join(", ", rewritten);
-            return string.IsNullOrEmpty(result) ? null : result;
-        }
-
-        private string BaseUrl()
-        {
-            HttpRequest? req = _httpContext.HttpContext?.Request;
-            if (req == null)
-                return string.Empty;
-            return $"{req.Scheme}://{req.Host}{req.PathBase}";
-        }
-
-        public async Task<MessageMediaFile?> ResolveMediaAsync(
-            int actorId, int ownerId, int conversationId, string fileName)
-        {
-            if (conversationId <= 0 || ownerId <= 0 || string.IsNullOrWhiteSpace(fileName))
-                return null;
-
-            // Confidentialité : l'acteur ET le propriétaire du fichier (dans le dossier duquel il
-            // réside) doivent être membres de la conversation. Le propriétaire est un participant
-            // par construction ; on le revérifie pour ne jamais servir un dossier arbitraire.
-            if (!await IsMemberAsync(conversationId, actorId)
-                || !await IsMemberAsync(conversationId, ownerId))
-                return null;
-
-            string mediaDir = Path.GetFullPath(Path.Combine(
-                _env.WebRootPath,
-                UserUploadPaths.ForMessages(ownerId, conversationId).Replace('/', Path.DirectorySeparatorChar)));
-
-            return ResolveFile(mediaDir, fileName);
-        }
-
-        public async Task<MessageMediaFile?> ResolveMediaAsync(int actorId, int conversationId, string fileName)
-        {
-            if (conversationId <= 0 || string.IsNullOrWhiteSpace(fileName))
-                return null;
-
-            // Confidentialité : seul un membre de la conversation accède aux médias.
-            if (!await IsMemberAsync(conversationId, actorId))
-                return null;
-
-            // Schéma hérité (pré-migration feature 40) : uploads/messages/{convId}/{file}.
-            string mediaDir = Path.GetFullPath(Path.Combine(
-                _env.WebRootPath, MediaRootFolder, conversationId.ToString()));
-
-            return ResolveFile(mediaDir, fileName);
-        }
-
-        /// <summary>
-        /// Résout un fichier média dans <paramref name="mediaDir"/> (chemin absolu) : refuse tout
-        /// nom de fichier composé (anti path-traversal), vérifie que le chemin reste sous le dossier
-        /// et l'existence du fichier, puis déduit le content-type. Retourne null sinon.
-        /// </summary>
-        private static MessageMediaFile? ResolveFile(string mediaDir, string fileName)
-        {
-            // Anti path-traversal : on n'accepte qu'un nom de fichier simple (pas de séparateur).
-            string safeName = Path.GetFileName(fileName);
-            if (string.IsNullOrEmpty(safeName) || safeName != fileName)
-                return null;
-
-            string fullPath = Path.GetFullPath(Path.Combine(mediaDir, safeName));
-
-            string dirWithSep = mediaDir.EndsWith(Path.DirectorySeparatorChar)
-                ? mediaDir
-                : mediaDir + Path.DirectorySeparatorChar;
-            if (!fullPath.StartsWith(dirWithSep, StringComparison.OrdinalIgnoreCase))
-                return null;
-
-            if (!File.Exists(fullPath))
-                return null;
-
-            if (!MimeProvider.TryGetContentType(fullPath, out string? contentType))
-                contentType = "application/octet-stream";
-
-            return new MessageMediaFile(fullPath, contentType);
-        }
-
-        /// <summary>
-        /// Projette une conversation pour l'acteur : autre participant, dernier message
-        /// (aperçu tronqué + date) et compteur de non-lus reçus.
-        /// </summary>
-        private async Task<ConversationDto> ProjectConversation(int actorId, int conversationId)
-        {
-            var head = await _context.Conversations
-                .AsNoTracking()
-                .Where(c => c.Id == conversationId)
-                .Select(c => new
-                {
-                    c.Id,
-                    c.UpdatedAt,
-                    OtherId = c.ParticipantAId == actorId ? c.ParticipantBId : c.ParticipantAId,
-                    Other = c.ParticipantAId == actorId ? c.ParticipantB : c.ParticipantA
-                })
-                .SingleAsync();
-
-            // Présence : instantané via le registre in-memory du hub (IPresenceTracker, singleton).
-            // Aucune persistance — l'état reflète le moment de la projection (chargement / resync).
-            bool otherOnline = _presence.IsOnline(head.OtherId);
-            // Dernier vu persistant : pertinent uniquement hors-ligne (la présence live prime).
-            DateTime? otherLastSeenAt = otherOnline ? null : head.Other.LastSeenAt;
-
-            var last = await _context.Messages
-                .AsNoTracking()
-                .Where(m => m.ConversationId == conversationId)
-                .OrderByDescending(m => m.CreatedAt)
-                .ThenByDescending(m => m.Id)
-                .Select(m => new { m.Type, m.Body, m.CreatedAt })
-                .FirstOrDefaultAsync();
-
-            int unread = await _context.Messages
-                .AsNoTracking()
-                .CountAsync(m => m.ConversationId == conversationId
-                                 && m.SenderId != actorId
-                                 && m.ReadAt == null);
-
-            // Aperçu : un message image n'a pas de corps -> jeton dédié pour la liste.
-            string? lastPreview = last == null
-                ? null
-                : last.Type == MessageType.Image ? ImagePreviewToken : Preview(last.Body);
-
-            return new ConversationDto(
-                head.Id,
-                new ConversationUserDto(head.Other.Id, head.Other.Username, head.Other.Slug, head.Other.Role, otherOnline, otherLastSeenAt),
-                lastPreview,
-                last?.CreatedAt,
-                unread,
-                head.UpdatedAt);
-        }
-
-        private static string Preview(string body) =>
-            body.Length <= PreviewLength ? body : body[..PreviewLength] + "…";
     }
 }

@@ -31,49 +31,27 @@
             class="btn-discord"
           >
             <span class="btn-discord__badge">
-              <picture>
-                <source srcset="assets/pvzf/discord.96.avif" type="image/avif" />
-                <source srcset="assets/pvzf/discord.96.webp" type="image/webp" />
-                <img src="assets/pvzf/discord.png" alt="" aria-hidden="true" width="20" height="20" />
-              </picture>
+              <app-pvzf-sprite name="discord" [displaySize]="18" loading="eager" />
             </span>
             <span class="btn-discord__label">{{ 'home.cta.joinDiscord' | translate }}</span>
           </a>
         </div>
 
         <ul class="hero-meta" data-anim-item>
-          <li class="meta-chip"><picture>
-  <source srcset="assets/pvzf/plant.96.avif" type="image/avif" />
-  <source srcset="assets/pvzf/plant.96.webp" type="image/webp" />
-  <img src="assets/pvzf/plant.png" alt="" width="18" height="18" />
-</picture>BepInEx plugins</li>
-          <li class="meta-chip"><picture>
-  <source srcset="assets/pvzf/golden-bean.96.avif" type="image/avif" />
-  <source srcset="assets/pvzf/golden-bean.96.webp" type="image/webp" />
-  <img src="assets/pvzf/golden-bean.png" alt="" width="18" height="18" />
-</picture>CustomizeLib</li>
-          <li class="meta-chip"><picture>
-  <source srcset="assets/pvzf/sun.96.avif" type="image/avif" />
-  <source srcset="assets/pvzf/sun.96.webp" type="image/webp" />
-  <img src="assets/pvzf/sun.png" alt="" width="18" height="18" />
-</picture>C# · .NET</li>
+          <li class="meta-chip"><app-pvzf-sprite name="plant" [displaySize]="18" loading="eager" />BepInEx plugins</li>
+          <li class="meta-chip"><app-pvzf-sprite name="golden-bean" [displaySize]="18" loading="eager" />CustomizeLib</li>
+          <li class="meta-chip"><app-pvzf-sprite name="sun" [displaySize]="18" loading="eager" />C# · .NET</li>
         </ul>
       </div>
 
       <div class="hero-mascot" data-anim-card aria-hidden="true">
-        <picture>
-          <source
-            srcset="assets/pvzf/mascotte-protips.384.avif 384w, assets/pvzf/mascotte-protips.480.avif 480w, assets/pvzf/mascotte-protips.576.avif 576w"
-            sizes="(max-width: 920px) 240px, 380px"
-            type="image/avif"
-          />
-          <source
-            srcset="assets/pvzf/mascotte-protips.384.webp 384w, assets/pvzf/mascotte-protips.480.webp 480w, assets/pvzf/mascotte-protips.576.webp 576w"
-            sizes="(max-width: 920px) 240px, 380px"
-            type="image/webp"
-          />
-          <img src="assets/pvzf/mascotte-protips.png" alt="" width="380" height="380" fetchpriority="high" />
-        </picture>
+        <!-- Mascotte hero = LCP : eager + fetchpriority high, ne jamais lazy-loader. -->
+        <app-pvzf-sprite
+          name="mascotte-protips"
+          sizes="(max-width: 920px) 240px, 380px"
+          loading="eager"
+          fetchpriority="high"
+        />
       </div>
     </div>
 
@@ -96,11 +74,7 @@
     <div class="seed-grid">
       <article class="seed-card" data-anim-feature>
         <div class="seed-vig">
-          <picture>
-            <source srcset="assets/pvzf/book.96.avif 96w, assets/pvzf/book.192.avif 192w" sizes="92px" type="image/avif" />
-            <source srcset="assets/pvzf/book.96.webp 96w, assets/pvzf/book.192.webp 192w" sizes="92px" type="image/webp" />
-            <img src="assets/pvzf/book.png" alt="" width="92" height="92" />
-          </picture>
+          <app-pvzf-sprite name="book" [displaySize]="92" loading="eager" />
           <span class="seed-badge badge-silver" [title]="'home.path.step1.badge' | translate">1</span>
         </div>
         <div class="seed-body">
@@ -115,11 +89,7 @@
 
       <article class="seed-card" data-anim-feature>
         <div class="seed-vig">
-          <picture>
-            <source srcset="assets/pvzf/plant.96.avif 96w, assets/pvzf/plant.192.avif 192w" sizes="92px" type="image/avif" />
-            <source srcset="assets/pvzf/plant.96.webp 96w, assets/pvzf/plant.192.webp 192w" sizes="92px" type="image/webp" />
-            <img src="assets/pvzf/plant.png" alt="" width="92" height="92" />
-          </picture>
+          <app-pvzf-sprite name="plant" [displaySize]="92" loading="eager" />
           <span class="seed-badge badge-grow" [title]="'home.path.step2.badge' | translate">2</span>
         </div>
         <div class="seed-body">
@@ -134,11 +104,7 @@
 
       <article class="seed-card" data-anim-feature>
         <div class="seed-vig">
-          <picture>
-            <source srcset="assets/pvzf/golden-bean.96.avif 96w, assets/pvzf/golden-bean.192.avif 192w" sizes="92px" type="image/avif" />
-            <source srcset="assets/pvzf/golden-bean.96.webp 96w, assets/pvzf/golden-bean.192.webp 192w" sizes="92px" type="image/webp" />
-            <img src="assets/pvzf/golden-bean.png" alt="" width="92" height="92" />
-          </picture>
+          <app-pvzf-sprite name="golden-bean" [displaySize]="92" loading="eager" />
           <span class="seed-badge badge-gold" [title]="'home.path.step3.badge' | translate">☯</span>
         </div>
         <div class="seed-body">
@@ -161,11 +127,7 @@
       <p class="section-intro">{{ 'home.teaser.intro' | translate }}</p>
 
       <div class="callout co-tip">
-        <span class="callout-icon"><picture>
-  <source srcset="assets/pvzf/mascotte-protips.96.avif 96w, assets/pvzf/mascotte-protips.192.avif 192w" sizes="56px" type="image/avif" />
-  <source srcset="assets/pvzf/mascotte-protips.96.webp 96w, assets/pvzf/mascotte-protips.192.webp 192w" sizes="56px" type="image/webp" />
-  <img src="assets/pvzf/mascotte-protips.png" alt="" width="56" height="56" />
-</picture></span>
+        <span class="callout-icon"><app-pvzf-sprite name="mascotte-protips" [displaySize]="56" loading="eager" /></span>
         <div class="callout-text">
           <strong>{{ 'home.teaser.protipLabel' | translate }}</strong>
           <p [innerHTML]="'home.teaser.protip' | translate"></p>
@@ -194,11 +156,7 @@
 
   <!-- ============================ CTA ============================ -->
   <section class="cta-panel" aria-labelledby="cta-title" data-anim="cta">
-    <picture>
-      <source srcset="assets/pvzf/mascotte-idle.192.avif 192w, assets/pvzf/mascotte-idle.288.avif 288w" sizes="128px" type="image/avif" />
-      <source srcset="assets/pvzf/mascotte-idle.192.webp 192w, assets/pvzf/mascotte-idle.288.webp 288w" sizes="128px" type="image/webp" />
-      <img class="cta-mascot" src="assets/pvzf/mascotte-idle.png" alt="" aria-hidden="true" width="128" height="128" />
-    </picture>
+    <app-pvzf-sprite name="mascotte-idle" [displaySize]="128" imgClass="cta-mascot" loading="eager" />
     <div class="cta-copy">
       @if (auth.isLoggedSignal()) {
         <p class="eyebrow">{{ 'home.cta.loggedEyebrow' | translate }}</p>
@@ -225,11 +183,7 @@
         class="btn-discord btn-discord--night"
       >
         <span class="btn-discord__badge">
-          <picture>
-            <source srcset="assets/pvzf/discord.96.avif" type="image/avif" />
-            <source srcset="assets/pvzf/discord.96.webp" type="image/webp" />
-            <img src="assets/pvzf/discord.png" alt="" aria-hidden="true" width="20" height="20" />
-          </picture>
+          <app-pvzf-sprite name="discord" [displaySize]="18" loading="eager" />
         </span>
         <span class="btn-discord__label">{{ 'home.cta.joinDiscord' | translate }}</span>
       </a>

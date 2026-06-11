@@ -43,6 +43,7 @@ import { ProgBarComponent } from '../../shared/prog-bar/prog-bar';
 import { RoleBadgeComponent } from '../../shared/role-badge/role-badge.component';
 import { FusionSepComponent } from '../../shared/fusion-sep/fusion-sep';
 import { AuthorLinkComponent } from '../../shared/author-link/author-link';
+import { PvzfSpriteComponent } from '../../shared/pvzf-sprite/pvzf-sprite';
 import { LocLinkPipe } from '../../../pipes/loc-link.pipe';
 import { apiErrorMessage, apiErrorStatus } from '../../../core/api-error';
 
@@ -81,6 +82,7 @@ interface ModuleStats {
     RoleBadgeComponent,
     FusionSepComponent,
     AuthorLinkComponent,
+    PvzfSpriteComponent,
     LocLinkPipe,
   ],
   templateUrl: './module-detail.html',

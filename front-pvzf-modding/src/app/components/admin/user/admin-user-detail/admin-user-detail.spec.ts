@@ -79,7 +79,7 @@ function makeMedia(over: Partial<AdminUserMediaItem> = {}): AdminUserMediaItem {
   };
 }
 
-describe('AdminUserDetail (logic)', () => {
+describe('AdminUserDetail (orchestration)', () => {
   let admin: jasmine.SpyObj<AdminRequest>;
   let moderation: jasmine.SpyObj<ModerationService>;
   let router: jasmine.SpyObj<Router>;
@@ -186,19 +186,6 @@ describe('AdminUserDetail (logic)', () => {
 
   // ===== computed rôle / autorisations =====
 
-  it('expose les drapeaux de rôle de la cible', () => {
-    const c = build();
-    c.user.set(makeUser({ role: Roles.Moderateur }));
-    expect(c.isTargetModerator()).toBeTrue();
-    expect(c.isTargetUser()).toBeFalse();
-    c.user.set(makeUser({ role: Roles.Banned }));
-    expect(c.isTargetFrozen()).toBeTrue();
-    c.user.set(makeUser({ role: Roles.Admin }));
-    expect(c.isTargetAdmin()).toBeTrue();
-    c.user.set(makeUser({ role: Roles.Moddeur }));
-    expect(c.isTargetModder()).toBeTrue();
-  });
-
   it('canModerate suit la hiérarchie (ADMIN > USER, mais pas ADMIN sur ADMIN)', () => {
     const c = build();
     c.user.set(makeUser({ role: Roles.User }));
@@ -214,15 +201,13 @@ describe('AdminUserDetail (logic)', () => {
     expect(c.canGrantRole(Roles.Admin)).toBeFalse(); // actor ADMIN ne peut pas accorder ADMIN
   });
 
-  // ===== statusClass =====
-
-  it('mappe statusClass sur les paliers HTTP', () => {
+  it('expose le rôle de l acteur et le drapeau gelé de la cible', () => {
     const c = build();
-    expect(c.statusClass(null)).toBe('status-pill-off');
-    expect(c.statusClass(undefined)).toBe('status-pill-off');
-    expect(c.statusClass(503)).toBe('status-pill-danger');
-    expect(c.statusClass(404)).toBe('status-pill-warning');
-    expect(c.statusClass(200)).toBe('');
+    expect(c.actorRole()).toBe(Roles.Admin);
+    c.user.set(makeUser({ role: Roles.Banned }));
+    expect(c.isTargetFrozen()).toBeTrue();
+    c.user.set(makeUser({ role: Roles.User }));
+    expect(c.isTargetFrozen()).toBeFalse();
   });
 
   // ===== ban / role / delete =====
@@ -366,65 +351,14 @@ describe('AdminUserDetail (logic)', () => {
     expect(admin.getUserMedia).not.toHaveBeenCalled();
   });
 
-  // ===== Helpers d'affichage / mapping charte =====
-
-  it('rolePillClass mappe les rôles sur les pills de la charte', () => {
-    const c = build();
-    expect(c.rolePillClass(Roles.Admin)).toBe('role-admin');
-    expect(c.rolePillClass(Roles.SuperAdmin)).toBe('role-admin');
-    expect(c.rolePillClass(Roles.Moddeur)).toBe('role-moddeur');
-    expect(c.rolePillClass(Roles.Moderateur)).toBe('role-moddeur');
-    expect(c.rolePillClass(Roles.User)).toBe('role-user');
-  });
-
-  it('statusPillClass distingue banni et actif', () => {
-    const c = build();
-    expect(c.statusPillClass(Roles.Banned)).toBe('st-banned');
-    expect(c.statusPillClass(Roles.User)).toBe('st-active');
-  });
-
-  it('methodClass préfixe la méthode (GET par défaut)', () => {
-    const c = build();
-    expect(c.methodClass('post')).toBe('m-POST');
-    expect(c.methodClass(null)).toBe('m-GET');
-    expect(c.methodClass(undefined)).toBe('m-GET');
-  });
-
-  it('initial produit le monogramme', () => {
-    const c = build();
-    expect(c.initial(makeUser({ username: 'bob' }))).toBe('B');
-  });
-
-  it('extra lit défensivement les champs d affichage hors UserModel', () => {
-    const c = build();
-    c.user.set(makeUser({ language: 'fr', createdAt: '2026-01-01T00:00:00Z' } as Partial<UserModel>));
-    expect(c.extra('language')).toBe('fr');
-    expect(c.extra('createdAt')).toBe('2026-01-01T00:00:00Z');
-    expect(c.extra('lastActivity')).toBeNull();
-    c.user.set(null);
-    expect(c.extra('language')).toBeNull();
-  });
-
   // ===== contenu : pagination + suppression =====
 
-  it('itemKey et contentLinkFor produisent clé et lien forum', () => {
-    const c = build();
-    const topic = makeContent({ type: 'topic', id: 5, topicSlug: 's' });
-    expect(c.itemKey(topic)).toBe('topic:5');
-    expect(c.contentLinkFor(topic)).toEqual(['/', 'en', 'forum', 's']);
-    expect(c.contentLinkFor(makeContent({ topicSlug: null }))).toBeNull();
-  });
-
-  it('computeds de pagination contenu', () => {
+  it('contentTotalPages dérive du total et de la taille de page', () => {
     const c = build();
     c.contentTotal.set(0);
-    expect(c.contentRangeFrom()).toBe(0);
     expect(c.contentTotalPages()).toBe(1);
     c.contentTotal.set(45);
-    c.contentPage.set(2);
     expect(c.contentTotalPages()).toBe(3);
-    expect(c.contentRangeFrom()).toBe(21);
-    expect(c.contentRangeTo()).toBe(40);
   });
 
   it('goToContentPage borne la page et recharge', () => {
@@ -496,7 +430,7 @@ describe('AdminUserDetail (logic)', () => {
     expect(c.conversationsError()).toBeTruthy();
   });
 
-  it('openConversation charge les messages et isOwnMessage oriente la bulle', () => {
+  it('openConversation charge les messages de la conversation', () => {
     const c = build();
     c.user.set(makeUser());
     const convo = makeConversation();
@@ -504,8 +438,6 @@ describe('AdminUserDetail (logic)', () => {
     expect(c.selectedConversation()).toBe(convo);
     expect(admin.getConversationMessages).toHaveBeenCalledWith(42, 7, 1, 30);
     expect(c.convoMessages().length).toBe(1);
-    expect(c.isOwnMessage(makeConvoMessage({ senderId: 42 }))).toBeTrue();
-    expect(c.isOwnMessage(makeConvoMessage({ senderId: 99 }))).toBeFalse();
   });
 
   it('closeConversation réinitialise le panneau détail', () => {
@@ -530,14 +462,6 @@ describe('AdminUserDetail (logic)', () => {
   });
 
   // ===== médias =====
-
-  it('mediaLinkFor route selon la source', () => {
-    const c = build();
-    expect(c.mediaLinkFor(makeMedia({ source: 'forum', resourceLink: 's' }))).toEqual(['/', 'en', 'forum', 's']);
-    expect(c.mediaLinkFor(makeMedia({ source: 'tutorial', resourceLink: 'l' }))).toEqual(['/', 'en', 'tutorial', 'lecon', 'l']);
-    expect(c.mediaLinkFor(makeMedia({ source: 'avatar', resourceLink: 'x' }))).toBeNull();
-    expect(c.mediaLinkFor(makeMedia({ resourceLink: null }))).toBeNull();
-  });
 
   it('loadMedia alimente la galerie', () => {
     const c = build();

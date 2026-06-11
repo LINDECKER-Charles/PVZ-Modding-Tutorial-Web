@@ -1,16 +1,16 @@
 {
   "ci": {
     "collect": {
-      "startServerCommand": "npm start",
-      "startServerReadyPattern": "Local:",
-      "startServerReadyTimeout": 120000,
+      "startServerCommand": "node dist/pvzf-modding/server/server.mjs",
+      "startServerReadyPattern": "Node Express server listening",
+      "startServerReadyTimeout": 180000,
       "url": [
-        "http://localhost:4200/en",
-        "http://localhost:4200/en/about",
-        "http://localhost:4200/en/forum",
-        "http://localhost:4200/en/tutorial"
+        "http://localhost:4000/en",
+        "http://localhost:4000/en/about",
+        "http://localhost:4000/en/forum",
+        "http://localhost:4000/en/tutorial"
       ],
-      "numberOfRuns": 1
+      "numberOfRuns": 3
     },
     "assert": {
       "assertions": {

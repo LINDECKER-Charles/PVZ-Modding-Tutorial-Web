@@ -1,0 +1,19 @@
+<section class="adm-panel">
+  @if (user(); as u) {
+    <div class="adm-panel__head">
+      <app-pvzf-sprite name="paper" class="head-sprite" [displaySize]="26" loading="eager" />
+      <h2 class="adm-panel__title">{{ 'admin.users.infoTitle' | translate }}</h2>
+    </div>
+    <div class="adm-panel__body">
+      <dl class="info-list">
+        <div class="info-row"><dt>{{ 'admin.users.infoId' | translate }}</dt><dd class="mono">{{ u.id != null ? '#' + u.id : '—' }}</dd></div>
+        <div class="info-row"><dt>{{ 'admin.users.colRole' | translate }}</dt><dd><span class="role-pill" [ngClass]="rolePillClass(u.role)">{{ u.role }}</span></dd></div>
+        <div class="info-row"><dt>{{ 'admin.userDetail.statusLabel' | translate }}</dt><dd>{{ (u.role === 'BANNED' ? 'admin.userDetail.banned' : 'admin.userDetail.active') | translate }}</dd></div>
+        <div class="info-row"><dt>{{ 'admin.userDetail.verificationLabel' | translate }}</dt><dd>{{ (u.isVerified ? 'admin.userDetail.verified' : 'admin.userDetail.unverified') | translate }}</dd></div>
+        <div class="info-row"><dt>{{ 'admin.users.infoLanguage' | translate }}</dt><dd class="mono">{{ extra('language') ? (extra('language') || '') : '—' }}</dd></div>
+        <div class="info-row"><dt>{{ 'admin.users.metaRegistered' | translate }}</dt><dd class="mono">{{ extra('createdAt') ? (extra('createdAt') | date:'yyyy-MM-dd HH:mm') : '—' }}</dd></div>
+        <div class="info-row"><dt>{{ 'admin.users.infoLastActivity' | translate }}</dt><dd class="mono">{{ extra('lastActivity') ? (extra('lastActivity') | date:'yyyy-MM-dd HH:mm') : '—' }}</dd></div>
+      </dl>
+    </div>
+  }
+</section>

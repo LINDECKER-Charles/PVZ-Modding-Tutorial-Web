@@ -1,0 +1,12 @@
+<app-responsive-image
+  [src]="sources().fallbackSrc"
+  [srcset]="sources().webpSrcset"
+  [srcsetAvif]="sources().avifSrcset"
+  [width]="renderedWidth()"
+  [height]="renderedHeight()"
+  [alt]="alt()"
+  [sizes]="resolvedSizes()"
+  [imgClass]="imgClass()"
+  [loading]="loading()"
+  [fetchpriority]="fetchpriority()"
+/>

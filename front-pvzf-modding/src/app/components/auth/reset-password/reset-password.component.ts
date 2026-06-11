@@ -11,11 +11,12 @@ import { PasswordInputComponent } from '../../shared/password-input/password-inp
 import { LocLinkPipe } from '../../../pipes/loc-link.pipe';
 import { FormActionComponent } from '../../shared/form-action/form-action.component';
 import { FormState } from '../../../services/forms/form-state';
+import { PvzfSpriteComponent } from '../../shared/pvzf-sprite/pvzf-sprite';
 
 @Component({
   selector: 'app-reset-password',
   standalone: true,
-  imports: [CommonModule, RouterModule, FormsModule, PasswordInputComponent, TranslateModule, LocLinkPipe, FormActionComponent],
+  imports: [CommonModule, RouterModule, FormsModule, PasswordInputComponent, TranslateModule, LocLinkPipe, FormActionComponent, PvzfSpriteComponent],
   templateUrl: './reset-password.component.html',
   styleUrl: './reset-password.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

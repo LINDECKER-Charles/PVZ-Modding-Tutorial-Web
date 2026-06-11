@@ -56,16 +56,11 @@
   gap: 0.15rem;
 }
 
-.difficulty-sun {
-  width: 16px;
-  height: 16px;
-  display: block;
-}
-
-.difficulty-sun.is-off {
-  opacity: 0.28;
-  filter: grayscale(0.6);
-}
+/* .difficulty-sun / .difficulty-sun.is-off / .btn-icon-img : déplacés dans
+   styles/pvz-primitives.css (l'<img> du sprite est hors de portée du scope
+   émulé — règles globales .meta-difficulty .difficulty-sun et .btn-icon-img).
+   Les règles `... app-pvzf-sprite img` (badge-done, btn-complete) sont
+   supprimées : scopées donc mortes, le sizing est porté par [displaySize]. */
 
 /* ===================== Badge « terminé » ===================== */
 .badge-done {

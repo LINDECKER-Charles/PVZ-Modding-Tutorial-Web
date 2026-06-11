@@ -248,11 +248,7 @@
             @if (!user.isVerified) {
               <a [routerLink]="'/check-email' | locLink" class="action-tile action-tile-highlight">
                 <span class="tile-icon" aria-hidden="true">
-                  <picture>
-                    <source srcset="assets/pvzf/check.480.avif" type="image/avif" />
-                    <source srcset="assets/pvzf/check.480.webp" type="image/webp" />
-                    <img src="assets/pvzf/check.png" alt="" width="20" height="20" />
-                  </picture>
+                  <app-pvzf-sprite name="check" [displaySize]="20" loading="eager" />
                 </span>
                 <span class="tile-text">
                   <strong>{{ 'profile.main.tileVerifyEmail' | translate }}</strong>

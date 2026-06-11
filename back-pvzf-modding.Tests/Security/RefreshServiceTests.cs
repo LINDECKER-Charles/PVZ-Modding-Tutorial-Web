@@ -9,15 +9,16 @@ namespace BoilerplateJWT.Tests.Security
 {
     public class RefreshServiceTests : IDisposable
     {
+        private readonly DbContextOptions<AppDbContext> _options;
         private readonly AppDbContext _db;
         private readonly RefreshService _service;
 
         public RefreshServiceTests()
         {
-            DbContextOptions<AppDbContext> options = new DbContextOptionsBuilder<AppDbContext>()
+            _options = new DbContextOptionsBuilder<AppDbContext>()
                 .UseInMemoryDatabase($"refresh-tests-{Guid.NewGuid()}")
                 .Options;
-            _db = new AppDbContext(options);
+            _db = new AppDbContext(_options);
             _service = new RefreshService(_db);
         }
 
@@ -83,6 +84,139 @@ namespace BoilerplateJWT.Tests.Security
             User user = await SeedUser();
             await _service.InvalidateRefreshTokenAsync(user); // user.RefreshToken == null
             Assert.Equal(0, await _db.RefreshTokens.CountAsync());
+        }
+
+        // --- Courses entre deux requêtes simultanées du même user (logins concurrents) ---
+
+        [Fact]
+        public async Task RefreshTokenAsync_TokenDeletedByConcurrentRequest_StillIssuesNewToken()
+        {
+            // Reproduit la course observée : deux POST /login simultanés. Le perdant
+            // tente de supprimer une ligne RT déjà supprimée par le gagnant
+            // -> DELETE affecte 0 ligne -> DbUpdateConcurrencyException (réelle ici,
+            // levée par le store partagé entre les deux contextes).
+            User user = await SeedUser();
+            await _service.RefreshTokenAsync(user);
+            user.RefreshToken = await _db.RefreshTokens.SingleAsync();
+
+            // La requête concurrente (autre contexte, même store) supprime la ligne.
+            using (AppDbContext concurrent = new(_options))
+            {
+                RefreshToken row = await concurrent.RefreshTokens.SingleAsync();
+                concurrent.RefreshTokens.Remove(row);
+                await concurrent.SaveChangesAsync();
+            }
+
+            string plain = await _service.RefreshTokenAsync(user); // ne doit pas throw
+
+            Assert.Equal(64, plain.Length);
+            RefreshToken stored = await _db.RefreshTokens.AsNoTracking().SingleAsync();
+            Assert.Equal(user.Id, stored.UserId);
+        }
+
+        [Fact]
+        public async Task RefreshTokenAsync_ConcurrentInsertWonRace_RetriesOnceAndWins()
+        {
+            // Le login concurrent a déjà roté le token : sa ligne existe (index unique
+            // sur UserId, relation 1-1) et notre premier SaveChanges d'insertion échoue.
+            // Attendu : purge du token concurrent + un retry -> succès, pas d'exception.
+            User user = await SeedUser();
+
+            using (AppDbContext concurrent = new(_options))
+            {
+                concurrent.RefreshTokens.Add(new RefreshToken
+                {
+                    Token = new string('a', 64),
+                    ExpiresAt = DateTime.UtcNow.AddDays(7),
+                    UserId = user.Id
+                });
+                await concurrent.SaveChangesAsync();
+            }
+
+            using FailingSaveDbContext db = new(_options, new DbUpdateException("unique index IX_RefreshTokens_UserId"));
+            RefreshService service = new(db);
+            User tracked = await db.Users.SingleAsync(u => u.Id == user.Id); // RefreshToken non chargé : on se croit sans RT
+
+            string plain = await service.RefreshTokenAsync(tracked); // ne doit pas throw
+
+            Assert.Equal(64, plain.Length);
+            RefreshToken stored = await _db.RefreshTokens.AsNoTracking().SingleAsync();
+            Assert.Equal(user.Id, stored.UserId);
+            Assert.NotEqual(new string('a', 64), stored.Token); // le dernier login a gagné
+        }
+
+        [Fact]
+        public async Task RefreshTokenAsync_ConcurrencyExceptionOnFirstSave_RecoversWithoutThrowing()
+        {
+            // Variante simulée : DbUpdateConcurrencyException au premier SaveChanges
+            // (le delete du RT existant). Le service détache l'entrée et poursuit
+            // l'émission du nouveau token sans remonter d'exception.
+            User user = await SeedUser();
+            await _service.RefreshTokenAsync(user);
+
+            using FailingSaveDbContext db = new(_options, new DbUpdateConcurrencyException("expected to affect 1 row(s), but actually affected 0"));
+            RefreshService service = new(db);
+            User tracked = await db.Users.Include(u => u.RefreshToken).SingleAsync(u => u.Id == user.Id);
+
+            // Le gagnant de la course a déjà supprimé la ligne côté store : le delete
+            // du perdant lèvera la concurrency exception simulée ci-dessus.
+            using (AppDbContext concurrent = new(_options))
+            {
+                RefreshToken row = await concurrent.RefreshTokens.SingleAsync();
+                concurrent.RefreshTokens.Remove(row);
+                await concurrent.SaveChangesAsync();
+            }
+
+            string plain = await service.RefreshTokenAsync(tracked); // ne doit pas throw
+
+            Assert.Equal(64, plain.Length);
+            Assert.Equal(1, await _db.RefreshTokens.AsNoTracking().CountAsync(rt => rt.UserId == user.Id));
+        }
+
+        [Fact]
+        public async Task InvalidateRefreshTokenAsync_TokenDeletedByConcurrentRequest_DoesNotThrow()
+        {
+            User user = await SeedUser();
+            await _service.RefreshTokenAsync(user);
+            user.RefreshToken = await _db.RefreshTokens.SingleAsync();
+
+            using (AppDbContext concurrent = new(_options))
+            {
+                RefreshToken row = await concurrent.RefreshTokens.SingleAsync();
+                concurrent.RefreshTokens.Remove(row);
+                await concurrent.SaveChangesAsync();
+            }
+
+            await _service.InvalidateRefreshTokenAsync(user); // ne doit pas throw
+
+            Assert.Equal(0, await _db.RefreshTokens.AsNoTracking().CountAsync());
+        }
+
+        /// <summary>
+        /// Contexte dont le premier SaveChangesAsync échoue avec l'exception fournie,
+        /// pour simuler le perdant d'une course (concurrency sur delete, index unique
+        /// sur insert) que le provider InMemory ne reproduit pas toujours nativement.
+        /// </summary>
+        private sealed class FailingSaveDbContext : AppDbContext
+        {
+            private Exception? _pending;
+
+            public FailingSaveDbContext(DbContextOptions<AppDbContext> options, Exception toThrowOnce)
+                : base(options)
+            {
+                _pending = toThrowOnce;
+            }
+
+            public override Task<int> SaveChangesAsync(bool acceptAllChangesOnSuccess, CancellationToken cancellationToken = default)
+            {
+                Exception? pending = _pending;
+                if (pending != null)
+                {
+                    _pending = null;
+                    throw pending;
+                }
+                return base.SaveChangesAsync(acceptAllChangesOnSuccess, cancellationToken);
+            }
         }
     }
 }

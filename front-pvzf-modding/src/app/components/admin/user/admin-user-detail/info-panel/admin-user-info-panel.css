@@ -1,0 +1,34 @@
+/* Bloc « Informations ». Panel et pills (.adm-panel*, .role-pill, .mono)
+   viennent de la charte admin-theme.css. Sizing du sprite paper via
+   [displaySize] (l'<img> rendu en vue enfant échappe au CSS scopé). */
+
+.head-sprite {
+  flex-shrink: 0;
+}
+
+.info-list {
+  display: flex;
+  flex-direction: column;
+}
+.info-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: 9px 0;
+  border-bottom: 1px solid var(--border);
+}
+.info-row:last-child {
+  border-bottom: none;
+}
+.info-row dt {
+  font-family: var(--font-head);
+  font-weight: 700;
+  font-size: 12.5px;
+  color: var(--ink-muted);
+}
+.info-row dd {
+  font-size: 13px;
+  color: var(--ink);
+  text-align: right;
+}

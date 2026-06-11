@@ -9,7 +9,12 @@ using BoilerplateJWT.Infrastructure.Services.Security.Auth;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Abstractions;
+using Microsoft.AspNetCore.Mvc.Infrastructure;
+using Microsoft.AspNetCore.Routing;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.FileProviders;
+using Microsoft.Extensions.Logging.Abstractions;
 using Xunit;
 
 namespace BoilerplateJWT.Tests.Controllers.Users
@@ -49,6 +54,25 @@ namespace BoilerplateJWT.Tests.Controllers.Users
             public Task<AvatarUploadResult> UpdatePdpAsync(IFormFile file, User user) => Task.FromResult(Result);
         }
 
+        private sealed class FakeImageProcessingService : IImageProcessingService
+        {
+            /// <summary>Chemin renvoyé par <see cref="GetOrCreateVariantAsync"/> ; null = échec (repli original).</summary>
+            public string? VariantResult;
+            public readonly List<(string Path, int MaxDimension)> Calls = new();
+
+            public Task<ImageDerivativesResult> GenerateDerivativesAsync(string relativeOriginalPath) =>
+                Task.FromResult(new ImageDerivativesResult(relativeOriginalPath, string.Empty, 0, 0));
+
+            public Task<ImageDerivativesResult> GenerateDerivativesAsync(string relativeOriginalPath, IReadOnlyCollection<int> targetWidths) =>
+                Task.FromResult(new ImageDerivativesResult(relativeOriginalPath, string.Empty, 0, 0));
+
+            public Task<string?> GetOrCreateVariantAsync(string relativeOriginalPath, int maxDimension)
+            {
+                Calls.Add((relativeOriginalPath, maxDimension));
+                return Task.FromResult(VariantResult);
+            }
+        }
+
         private sealed class FakeWebHostEnvironment : IWebHostEnvironment
         {
             public string EnvironmentName { get; set; } = "Development";
@@ -65,9 +89,17 @@ namespace BoilerplateJWT.Tests.Controllers.Users
             Role = Roles.User, PdpPath = pdp
         };
 
-        private static UserController Make(FakeUserAccountService account, FakeUserUploadService? upload = null)
+        private static UserController Make(
+            FakeUserAccountService account,
+            FakeUserUploadService? upload = null,
+            FakeImageProcessingService? images = null,
+            IWebHostEnvironment? env = null)
         {
-            UserController controller = new(account, upload ?? new FakeUserUploadService(), new FakeWebHostEnvironment());
+            UserController controller = new(
+                account,
+                upload ?? new FakeUserUploadService(),
+                images ?? new FakeImageProcessingService(),
+                env ?? new FakeWebHostEnvironment());
             ClaimsPrincipal principal = new(new ClaimsIdentity(new[]
             {
                 new Claim(ClaimTypes.NameIdentifier, "3"),
@@ -182,6 +214,187 @@ namespace BoilerplateJWT.Tests.Controllers.Users
             Assert.IsType<NotFoundResult>(await Make(new FakeUserAccountService()).GetUserPdp());
             FakeUserAccountService noPdp = new() { User = SampleUser(pdp: null) };
             Assert.IsType<NotFoundResult>(await Make(noPdp).GetUserPdp());
+        }
+
+        // --- Avatars : vignette par défaut, snapping ?w=, ?size=full, cache HTTP + 304 (FIX-12 P2-L1) ---
+
+        /// <summary>wwwroot temporaire dédié au test (à supprimer en finally).</summary>
+        private static (FakeWebHostEnvironment Env, string Root) MakeWebRoot()
+        {
+            string root = Path.Combine(Path.GetTempPath(), "pvzf-pdp-tests-" + Guid.NewGuid().ToString("N"));
+            Directory.CreateDirectory(root);
+            return (new FakeWebHostEnvironment { WebRootPath = root }, root);
+        }
+
+        private static void WriteFile(string root, string relative)
+        {
+            string full = Path.Combine(root, relative.Replace('/', Path.DirectorySeparatorChar));
+            Directory.CreateDirectory(Path.GetDirectoryName(full)!);
+            File.WriteAllBytes(full, new byte[] { 1, 2, 3 });
+        }
+
+        /// <summary>
+        /// Exécute un <see cref="PhysicalFileResult"/> avec le vrai executor MVC pour matérialiser
+        /// les en-têtes (ETag/Last-Modified) et le traitement des requêtes conditionnelles (304).
+        /// </summary>
+        private static async Task ExecuteAsync(IActionResult result, HttpContext ctx)
+        {
+            ServiceCollection services = new();
+            services.AddSingleton<Microsoft.Extensions.Logging.ILoggerFactory>(NullLoggerFactory.Instance);
+            services.AddSingleton<IActionResultExecutor<PhysicalFileResult>, PhysicalFileResultExecutor>();
+            ctx.RequestServices = services.BuildServiceProvider();
+            ctx.Response.Body = new MemoryStream();
+            await result.ExecuteResultAsync(new ActionContext(ctx, new RouteData(), new ActionDescriptor()));
+        }
+
+        [Fact]
+        public async Task GetPublicPdp_Default_ServesThumbnailVariant_WithPublicCacheHeaders()
+        {
+            (FakeWebHostEnvironment env, string root) = MakeWebRoot();
+            try
+            {
+                const string stored = "uploads/users/3/avatar/3_pdp.png";
+                const string variant = "uploads/users/3/avatar/3_pdp.128.webp";
+                WriteFile(root, variant);
+
+                FakeUserAccountService svc = new() { PublicUser = SampleUser(pdp: stored) };
+                FakeImageProcessingService images = new() { VariantResult = variant };
+                UserController controller = Make(svc, images: images, env: env);
+
+                PhysicalFileResult file = Assert.IsType<PhysicalFileResult>(await controller.GetPublicPdp("slug"));
+
+                Assert.EndsWith("3_pdp.128.webp", file.FileName);
+                Assert.Equal("image/webp", file.ContentType);
+                Assert.NotNull(file.EntityTag);   // validation conditionnelle activée
+                Assert.NotNull(file.LastModified);
+                Assert.Equal("public, max-age=86400", controller.Response.Headers.CacheControl.ToString());
+
+                (string path, int dimension) = Assert.Single(images.Calls);
+                Assert.Equal(stored, path);
+                Assert.Equal(128, dimension); // vignette par défaut (vignettes forum/listes)
+            }
+            finally { Directory.Delete(root, recursive: true); }
+        }
+
+        [Fact]
+        public async Task GetPublicPdp_SizeFull_ServesStoredFile_WithoutVariantResolution()
+        {
+            (FakeWebHostEnvironment env, string root) = MakeWebRoot();
+            try
+            {
+                const string stored = "uploads/users/3/avatar/3_pdp.png";
+                WriteFile(root, stored);
+
+                FakeUserAccountService svc = new() { PublicUser = SampleUser(pdp: stored) };
+                FakeImageProcessingService images = new();
+                UserController controller = Make(svc, images: images, env: env);
+
+                PhysicalFileResult file = Assert.IsType<PhysicalFileResult>(
+                    await controller.GetPublicPdp("slug", w: null, size: "full"));
+
+                Assert.EndsWith("3_pdp.png", file.FileName);
+                Assert.Empty(images.Calls); // plein format : aucune résolution de dérivé
+            }
+            finally { Directory.Delete(root, recursive: true); }
+        }
+
+        [Theory]
+        [InlineData(1, 32)]
+        [InlineData(32, 32)]
+        [InlineData(33, 64)]
+        [InlineData(100, 128)]
+        [InlineData(256, 256)]
+        [InlineData(9999, 256)] // plafonné au max de l'échelle : pas de dérivé arbitraire
+        public async Task GetPublicPdp_SnapsRequestedWidth_ToServedLadder(int requested, int expected)
+        {
+            FakeUserAccountService svc = new() { PublicUser = SampleUser(pdp: "uploads/a.png") };
+            FakeImageProcessingService images = new();
+
+            await Make(svc, images: images).GetPublicPdp("slug", w: requested);
+
+            Assert.Equal(expected, Assert.Single(images.Calls).MaxDimension);
+        }
+
+        [Fact]
+        public async Task GetPublicPdp_VariantResolutionFails_FallsBackToStoredOriginal()
+        {
+            (FakeWebHostEnvironment env, string root) = MakeWebRoot();
+            try
+            {
+                const string stored = "uploads/users/3/avatar/3_pdp.png";
+                WriteFile(root, stored);
+
+                FakeUserAccountService svc = new() { PublicUser = SampleUser(pdp: stored) };
+                FakeImageProcessingService images = new() { VariantResult = null }; // échec de génération
+                UserController controller = Make(svc, images: images, env: env);
+
+                PhysicalFileResult file = Assert.IsType<PhysicalFileResult>(await controller.GetPublicPdp("slug"));
+                Assert.EndsWith("3_pdp.png", file.FileName); // on sert l'original plutôt que d'échouer
+            }
+            finally { Directory.Delete(root, recursive: true); }
+        }
+
+        [Fact]
+        public async Task GetUserPdp_DefaultsToFullSize_WithPrivateCacheControl()
+        {
+            (FakeWebHostEnvironment env, string root) = MakeWebRoot();
+            try
+            {
+                const string stored = "uploads/users/3/avatar/3_pdp.webp";
+                WriteFile(root, stored);
+
+                FakeUserAccountService svc = new() { User = SampleUser(pdp: stored) };
+                FakeImageProcessingService images = new();
+                UserController controller = Make(svc, images: images, env: env);
+
+                PhysicalFileResult file = Assert.IsType<PhysicalFileResult>(await controller.GetUserPdp());
+
+                Assert.EndsWith("3_pdp.webp", file.FileName);
+                Assert.Empty(images.Calls); // comportement historique conservé : plein format
+                Assert.Equal("private, no-cache", controller.Response.Headers.CacheControl.ToString());
+            }
+            finally { Directory.Delete(root, recursive: true); }
+        }
+
+        [Fact]
+        public async Task GetUserPdp_WithWidth_ResolvesSnappedVariant()
+        {
+            FakeUserAccountService svc = new() { User = SampleUser(pdp: "uploads/a.webp") };
+            FakeImageProcessingService images = new();
+
+            await Make(svc, images: images).GetUserPdp(w: 64);
+
+            Assert.Equal(64, Assert.Single(images.Calls).MaxDimension);
+        }
+
+        [Fact]
+        public async Task GetPublicPdp_ConditionalRequest_Returns304WithoutBody()
+        {
+            (FakeWebHostEnvironment env, string root) = MakeWebRoot();
+            try
+            {
+                const string stored = "uploads/users/3/avatar/3_pdp.png";
+                WriteFile(root, stored);
+                FakeUserAccountService svc = new() { PublicUser = SampleUser(pdp: stored) };
+
+                // 1er GET : 200 avec ETag exposé.
+                UserController first = Make(svc, env: env);
+                first.HttpContext.Request.Method = HttpMethods.Get;
+                await ExecuteAsync(await first.GetPublicPdp("slug", size: "full"), first.HttpContext);
+                string etag = first.Response.Headers.ETag.ToString();
+                Assert.Equal(StatusCodes.Status200OK, first.Response.StatusCode);
+                Assert.False(string.IsNullOrEmpty(etag));
+
+                // 2e GET conditionnel If-None-Match : 304 sans corps.
+                UserController second = Make(svc, env: env);
+                second.HttpContext.Request.Method = HttpMethods.Get;
+                second.HttpContext.Request.Headers.IfNoneMatch = etag;
+                await ExecuteAsync(await second.GetPublicPdp("slug", size: "full"), second.HttpContext);
+
+                Assert.Equal(StatusCodes.Status304NotModified, second.Response.StatusCode);
+                Assert.Equal(0, second.Response.Body.Length);
+            }
+            finally { Directory.Delete(root, recursive: true); }
         }
 
         [Fact]

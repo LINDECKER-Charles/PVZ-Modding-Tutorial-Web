@@ -1,0 +1,144 @@
+/*
+ * Palette de l'éditeur de leçon. Les variables --editor-* (sticky/z/bar) sont
+ * définies sur l'hôte de LessonEditorComponent et héritées ici (cascade DOM).
+ * `display: contents` : l'aside et le scrim restent des enfants directs de
+ * `.editor-grid` du parent (colonnes + drawer inchangés).
+ */
+:host {
+  display: contents;
+}
+
+/* Colonne palette : sticky sous le header + la barre filtre (#15). */
+.editor-side {
+  position: sticky;
+  top: calc(var(--editor-sticky-top) + var(--editor-bar-h));
+  z-index: calc(var(--editor-sticky-z) - 1);
+}
+
+.palette-panel {
+  max-height: calc(100vh - var(--editor-sticky-top) - var(--editor-bar-h) - 1rem);
+  overflow-y: auto;
+}
+
+/* Titre dans le bandeau bois (.sp-head) : pousse la croix de fermeture à droite. */
+.palette-panel-title {
+  flex: 1 1 auto;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Le bouton de fermeture ne sert qu'en mode drawer (mobile). */
+.palette-close {
+  display: none;
+  width: 30px;
+  height: 30px;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid var(--cream);
+  border-radius: var(--radius-xs);
+  background: transparent;
+  color: var(--cream);
+  cursor: pointer;
+}
+
+.palette-hint {
+  margin: 0 0 0.5rem;
+  font-size: 0.75rem;
+  color: var(--ink-muted);
+}
+
+.palette-family + .palette-family {
+  margin-top: 0.4rem;
+}
+
+.palette-chevron {
+  color: var(--ink-muted);
+}
+
+.pal-item {
+  width: 100%;
+}
+
+/* Aperçu flottant pendant le drag d'un item de palette. */
+.palette-item-ghost {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.4rem 0.6rem;
+  border-radius: var(--radius-sm);
+  background: var(--surface-card);
+  border: 2px solid var(--sun-deep);
+  box-shadow: var(--shadow-pop);
+  font-family: var(--font-head);
+  font-weight: 700;
+  font-size: 0.82rem;
+  color: var(--ink-strong);
+}
+
+.palette-scrim {
+  display: none;
+}
+
+/* ============ Responsive : palette en drawer sur écran étroit ============ */
+@media (max-width: 860px) {
+  .editor-side {
+    position: static;
+  }
+
+  .palette-panel {
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    /* Drawer modal : au-dessus du header global (z-50) mais sous le toaster (z-3000). */
+    z-index: 80;
+    width: min(86vw, 320px);
+    max-height: 100vh;
+    border-radius: 0 var(--radius-lg) var(--radius-lg) 0;
+    box-shadow: var(--shadow-pop);
+    transform: translateX(-105%);
+    /*
+     * a11y : drawer fermé hors écran -> visibility:hidden le retire de l'ordre
+     * de tabulation (sinon focus piégé sur des items invisibles à gauche).
+     * Transition différée sur visibility pour laisser jouer le slide d'ouverture.
+     */
+    visibility: hidden;
+    transition:
+      transform 200ms var(--ease-out),
+      visibility 0s linear 200ms;
+  }
+
+  .palette-panel.is-drawer-open {
+    transform: translateX(0);
+    visibility: visible;
+    transition:
+      transform 200ms var(--ease-out),
+      visibility 0s linear 0s;
+  }
+
+  .palette-close {
+    display: inline-flex;
+  }
+
+  .palette-scrim {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 79;
+    background: rgba(0, 0, 0, 0.45);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .palette-panel {
+    transition: none;
+  }
+}
+
+/* L'aside reste visible sur desktop : pas de drawer ni de croix. */
+@media (min-width: 861px) {
+  .palette-panel {
+    transform: none !important;
+  }
+}

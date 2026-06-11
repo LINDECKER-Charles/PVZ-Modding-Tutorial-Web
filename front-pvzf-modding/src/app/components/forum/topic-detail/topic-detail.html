@@ -1,4 +1,4 @@
-<section class="topic-shell">
+<main class="topic-shell">
 
   @if (loading()) {
     <div class="topic-loading" aria-live="polite">
@@ -98,27 +98,11 @@
               {{ (t.type === 'question' ? 'forum.types.question' : 'forum.types.tutorial') | translate }}
             </span>
             @if (t.categoryName) {
-              <span class="cat-chip"><picture>
-  <source srcset="assets/pvzf/panneau.480.avif" type="image/avif" />
-  <source srcset="assets/pvzf/panneau.480.webp" type="image/webp" />
-  <img class="cat-icon" src="assets/pvzf/panneau.png" alt="" aria-hidden="true" width="14" height="14" />
-</picture> {{ t.categoryName }}</span>
+              <span class="cat-chip"><app-pvzf-sprite name="panneau" [displaySize]="14" imgClass="cat-icon" loading="eager" /> {{ t.categoryName }}</span>
             }
-            @if (t.isPinned) { <span class="flag-badge flag-pin"><picture>
-  <source srcset="assets/pvzf/ruban.480.avif" type="image/avif" />
-  <source srcset="assets/pvzf/ruban.480.webp" type="image/webp" />
-  <img class="flag-icon" src="assets/pvzf/ruban.png" alt="" aria-hidden="true" width="14" height="14" />
-</picture> {{ 'forum.pinned' | translate }}</span> }
-            @if (t.isLocked) { <span class="flag-badge flag-lock"><picture>
-  <source srcset="assets/pvzf/silver-lock.480.avif" type="image/avif" />
-  <source srcset="assets/pvzf/silver-lock.480.webp" type="image/webp" />
-  <img class="flag-icon" src="assets/pvzf/silver-lock.png" alt="" aria-hidden="true" width="14" height="14" />
-</picture> {{ 'forum.topicDetail.locked' | translate }}</span> }
-            @if (isResolved()) { <span class="flag-badge flag-resolved"><picture>
-  <source srcset="assets/pvzf/check.480.avif" type="image/avif" />
-  <source srcset="assets/pvzf/check.480.webp" type="image/webp" />
-  <img class="flag-icon" src="assets/pvzf/check.png" alt="" aria-hidden="true" width="14" height="14" />
-</picture> {{ 'forum.resolved' | translate }}</span> }
+            @if (t.isPinned) { <span class="flag-badge flag-pin"><app-pvzf-sprite name="ruban" [displaySize]="14" imgClass="flag-icon" loading="eager" /> {{ 'forum.pinned' | translate }}</span> }
+            @if (t.isLocked) { <span class="flag-badge flag-lock"><app-pvzf-sprite name="silver-lock" [displaySize]="14" imgClass="flag-icon" loading="eager" /> {{ 'forum.topicDetail.locked' | translate }}</span> }
+            @if (isResolved()) { <span class="flag-badge flag-resolved"><app-pvzf-sprite name="check" [displaySize]="14" imgClass="flag-icon" loading="eager" /> {{ 'forum.resolved' | translate }}</span> }
             @if (isHidden()) { <span class="flag-badge flag-hidden"><app-icon name="eye-off" /> {{ 'moderation.hiddenBadge' | translate }}</span> }
             @if (isHot()) { <span class="flag-badge flag-hot">{{ 'forum.hot' | translate }}</span> }
             @if (t.status === 'draft') { <span class="flag-badge flag-draft">{{ 'forum.topicDetail.draft' | translate }}</span> }
@@ -136,11 +120,7 @@
             <time class="meta-text">{{ t.createdAt | date:'medium' }}</time>
             @if (t.categoryName) {
               <span class="meta-dot">•</span>
-              <span class="meta-text"><picture>
-  <source srcset="assets/pvzf/panneau.480.avif" type="image/avif" />
-  <source srcset="assets/pvzf/panneau.480.webp" type="image/webp" />
-  <img class="cat-icon" src="assets/pvzf/panneau.png" alt="" aria-hidden="true" width="14" height="14" />
-</picture> {{ t.categoryName }}</span>
+              <span class="meta-text"><app-pvzf-sprite name="panneau" [displaySize]="14" imgClass="cat-icon" loading="eager" /> {{ t.categoryName }}</span>
             }
             <span class="meta-dot">•</span>
             <span class="meta-text">{{ 'forum.topicDetail.views' | translate:{ count: t.viewCount } }}</span>
@@ -246,11 +226,7 @@
                 [attr.aria-label]="('forum.topicDetail.copyAriaLabel' | translate:{ name: snippet.fileName || snippet.title || snippet.language })"
                 (click)="copySnippet(snippet.code, snippet.id, snippet.fileName)"
               >
-                <picture>
-                  <source srcset="assets/pvzf/check.480.avif" type="image/avif" />
-                  <source srcset="assets/pvzf/check.480.webp" type="image/webp" />
-                  <img src="assets/pvzf/check.png" alt="" aria-hidden="true" width="16" height="16" />
-                </picture>
+                <app-pvzf-sprite name="check" [displaySize]="16" loading="eager" />
                 <span>{{ (copiedId() === snippet.id ? 'forum.topicDetail.copied' : 'forum.topicDetail.copy') | translate }}</span>
               </button>
             </figcaption>
@@ -308,4 +284,4 @@
     ></app-moderation-modal>
 
   }
-</section>
+</main>

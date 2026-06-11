@@ -118,11 +118,14 @@ describe('NotificationsListComponent', () => {
   });
 
   it('regroupe par tranche temporelle (today / yesterday / earlier)', async () => {
-    const now = Date.now();
+    // Bornes calendaires (minuit local) plutôt que des offsets en heures :
+    // `now - 26h` bascule en « earlier » quand le test tourne avant 2h du matin.
+    const startOfToday = new Date();
+    startOfToday.setHours(0, 0, 0, 0);
     await setup([
-      notif({ id: 1, createdAt: new Date(now).toISOString() }),
-      notif({ id: 2, createdAt: new Date(now - 26 * 3600_000).toISOString() }),
-      notif({ id: 3, createdAt: new Date(now - 10 * 86_400_000).toISOString() }),
+      notif({ id: 1, createdAt: new Date().toISOString() }),
+      notif({ id: 2, createdAt: new Date(startOfToday.getTime() - 3600_000).toISOString() }),
+      notif({ id: 3, createdAt: new Date(startOfToday.getTime() - 10 * 86_400_000).toISOString() }),
     ]);
     expect(component.groups().map((g) => g.key)).toEqual(['today', 'yesterday', 'earlier']);
   });

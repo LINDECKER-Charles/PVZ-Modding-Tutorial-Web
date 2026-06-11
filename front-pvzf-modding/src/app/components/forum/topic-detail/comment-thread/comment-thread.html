@@ -1,10 +1,6 @@
 <section class="comment-thread">
   <header class="thread-header">
-    <picture>
-      <source srcset="assets/pvzf/bubble.480.avif" type="image/avif" />
-      <source srcset="assets/pvzf/bubble.480.webp" type="image/webp" />
-      <img class="thread-icon" src="assets/pvzf/bubble.png" alt="" aria-hidden="true" width="26" height="26" />
-    </picture>
+    <app-pvzf-sprite name="bubble" [displaySize]="26" imgClass="thread-icon" loading="eager" />
     <h2 class="thread-title">{{ 'forum.comments.title' | translate }}</h2>
     @if (!loading() || comments().length > 0) {
       <span class="thread-count">{{ total() }}</span>
@@ -38,11 +34,7 @@
 
   @if (topic.isLocked) {
     <div class="locked-banner" role="note">
-      <picture>
-        <source srcset="assets/pvzf/silver-lock.480.avif" type="image/avif" />
-        <source srcset="assets/pvzf/silver-lock.480.webp" type="image/webp" />
-        <img class="locked-banner-icon" src="assets/pvzf/silver-lock.png" alt="" aria-hidden="true" width="44" height="44" />
-      </picture>
+      <app-pvzf-sprite name="silver-lock" [displaySize]="44" imgClass="locked-banner-icon" loading="eager" />
       <div class="locked-banner-text">
         <h3 class="locked-banner-title">{{ 'forum.comments.lockedBannerTitle' | translate }}</h3>
         <p class="locked-banner-desc">{{ 'forum.comments.lockedBannerDesc' | translate }}</p>
@@ -61,20 +53,29 @@
     <ul class="comment-list" [class.is-refreshing]="loading()">
       @for (comment of comments(); track comment.id) {
         <li class="comment-item comment-root" [class.comment-accepted]="comment.isAcceptedAnswer">
-          <ng-container
-            [ngTemplateOutlet]="commentTpl"
-            [ngTemplateOutletContext]="{ $implicit: comment, root: true }"
-          ></ng-container>
+          <app-comment-item
+            [comment]="comment"
+            [topic]="topic"
+            [root]="true"
+            [currentUserSlug]="currentUserSlug()"
+            (changed)="onItemChanged()"
+            (reactionsChanged)="reload()"
+            (replyToggled)="toggleReply(comment.id)"
+          />
 
           <!-- Réponses (1 niveau) -->
           @if (comment.replies.length > 0) {
             <ul class="reply-list">
               @for (reply of comment.replies; track reply.id) {
                 <li class="comment-item comment-reply" [class.comment-accepted]="reply.isAcceptedAnswer">
-                  <ng-container
-                    [ngTemplateOutlet]="commentTpl"
-                    [ngTemplateOutletContext]="{ $implicit: reply, root: false }"
-                  ></ng-container>
+                  <app-comment-item
+                    [comment]="reply"
+                    [topic]="topic"
+                    [root]="false"
+                    [currentUserSlug]="currentUserSlug()"
+                    (changed)="onItemChanged()"
+                    (reactionsChanged)="reload()"
+                  />
                 </li>
               }
             </ul>
@@ -134,11 +135,7 @@
     } @else {
       <form class="comment-form composer-card" (ngSubmit)="submitRoot()">
         <h3 class="composer-title">
-          <picture>
-            <source srcset="assets/pvzf/bubble.480.avif" type="image/avif" />
-            <source srcset="assets/pvzf/bubble.480.webp" type="image/webp" />
-            <img class="composer-icon" src="assets/pvzf/bubble.png" alt="" aria-hidden="true" width="22" height="22" />
-          </picture>
+          <app-pvzf-sprite name="bubble" [displaySize]="22" imgClass="composer-icon" loading="eager" />
           {{ 'forum.comments.addComment' | translate }}
         </h3>
         <textarea
@@ -170,185 +167,3 @@
     }
   </div>
 </section>
-
-<!-- Modale de masquage de commentaire (MODDER+) -->
-<app-moderation-modal
-  [open]="hideTargetId() !== null"
-  [title]="'moderation.hideCommentTitle' | translate"
-  [message]="'moderation.hideCommentMessage' | translate"
-  [requireReason]="true"
-  [danger]="true"
-  [pending]="hiding()"
-  [confirmLabel]="'moderation.hide' | translate"
-  (confirm)="confirmHide($event)"
-  (dismissed)="cancelHide()"
-></app-moderation-modal>
-
-<!-- Modale de signalement de commentaire -->
-<app-moderation-modal
-  [open]="reportTargetId() !== null"
-  [title]="'forum.comments.reportTitle' | translate"
-  [message]="'forum.comments.reportMessage' | translate"
-  [requireReason]="true"
-  [danger]="false"
-  [pending]="reporting()"
-  [confirmLabel]="'forum.comments.report' | translate"
-  (confirm)="confirmReport($event)"
-  (dismissed)="cancelReport()"
-></app-moderation-modal>
-
-<!-- ====================================================================== -->
-<!-- Template d'un commentaire (racine ou réponse)                          -->
-<!-- ====================================================================== -->
-<ng-template #commentTpl let-comment let-root="root">
-  <article class="comment-card">
-    <div class="comment-head">
-      <div class="comment-author">
-        <app-avatar
-          [slug]="comment.author?.slug"
-          [username]="displayName(comment.author)"
-          [size]="36"
-        />
-        <div class="author-meta">
-          <a class="author-name" [routerLink]="(['/profil', comment.author.slug]) | locLink">
-            {{ displayName(comment.author) }}
-          </a>
-          <time class="comment-date">{{ comment.createdAt | date:'short' }}</time>
-        </div>
-      </div>
-
-      @if (comment.isAcceptedAnswer) {
-        <span class="solution-badge"><picture>
-  <source srcset="assets/pvzf/golden-bean.96.avif" type="image/avif" />
-  <source srcset="assets/pvzf/golden-bean.96.webp" type="image/webp" />
-  <img class="solution-badge-icon" src="assets/pvzf/golden-bean.png" alt="" aria-hidden="true" width="16" height="16" />
-</picture>{{ 'forum.comments.solution' | translate }}</span>
-      }
-    </div>
-
-    @if (comment.isDeleted) {
-      <p class="comment-deleted"><em>{{ 'forum.comments.deleted' | translate }}</em></p>
-    } @else if (isModHidden(comment)) {
-      <div class="mod-hidden-notice is-compact" role="note">
-        <p class="mod-hidden-title">{{ 'moderation.hiddenByMod' | translate }}</p>
-        @if (comment.hiddenReason) {
-          <p class="mod-hidden-reason">{{ 'moderation.hiddenReason' | translate:{ reason: comment.hiddenReason } }}</p>
-        }
-      </div>
-      @if (canShowBody(comment)) {
-        <span class="mod-hidden-badge">{{ 'moderation.hiddenBadge' | translate }}</span>
-        <div class="comment-body markdown-body" [innerHTML]="renderBody(comment)"></div>
-      }
-    } @else if (editingId() === comment.id) {
-      <form class="comment-form edit-form" (ngSubmit)="submitEdit(comment)">
-        <textarea
-          class="comment-textarea"
-          rows="3"
-          [value]="editDraft()"
-          [disabled]="submitting()"
-          (input)="onEditInput($event)"
-        ></textarea>
-        <div class="form-actions">
-          <button type="button" class="ghost-btn compact-btn" (click)="cancelEdit()">{{ 'common.cancel' | translate }}</button>
-          <button type="submit" class="primary-btn compact-btn" [disabled]="submitting()">
-            {{ 'common.save' | translate }}
-          </button>
-        </div>
-      </form>
-    } @else {
-      <div class="comment-body markdown-body" [innerHTML]="renderBody(comment)"></div>
-    }
-
-    @if (!comment.isDeleted && !isModHidden(comment)) {
-      <div class="comment-footer">
-        <div
-          class="comment-vote"
-          role="group"
-          [attr.aria-label]="'forum.vote.label' | translate"
-        >
-          <button
-            type="button"
-            class="vote-btn vote-up"
-            [class.is-active]="comment.myVote === 'up'"
-            [attr.aria-pressed]="comment.myVote === 'up'"
-            [attr.aria-label]="'forum.vote.up' | translate"
-            [disabled]="votingId() === comment.id"
-            (click)="vote(comment, 'up')"
-          >
-            <svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-              <polyline points="6 14 12 8 18 14"></polyline>
-            </svg>
-          </button>
-          <span class="vote-score" aria-live="polite" [attr.aria-label]="'forum.vote.score' | translate:{ count: comment.score }">
-            {{ comment.score }}
-          </span>
-          <button
-            type="button"
-            class="vote-btn vote-down"
-            [class.is-active]="comment.myVote === 'down'"
-            [attr.aria-pressed]="comment.myVote === 'down'"
-            [attr.aria-label]="'forum.vote.down' | translate"
-            [disabled]="votingId() === comment.id"
-            (click)="vote(comment, 'down')"
-          >
-            <svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-              <polyline points="6 10 12 16 18 10"></polyline>
-            </svg>
-          </button>
-        </div>
-
-        <app-reaction-bar
-          [target]="'comment'"
-          [targetId]="comment.id"
-          [reactions]="comment.reactions"
-          (changed)="reload()"
-        ></app-reaction-bar>
-
-        <div class="comment-actions">
-          @if (root && !topic.isLocked && !isFrozen()) {
-            <button type="button" class="ghost-btn compact-btn" (click)="toggleReply(comment.id)">
-              {{ 'forum.comments.reply' | translate }}
-            </button>
-          }
-          @if (canAcceptAnswer(comment)) {
-            <button type="button" class="solution-btn compact-btn" (click)="acceptAnswer(comment)">
-              {{ 'forum.comments.markAsSolution' | translate }}
-            </button>
-          }
-          @if (canEdit(comment)) {
-            <button type="button" class="ghost-btn compact-btn" (click)="startEdit(comment)">
-              {{ 'forum.comments.edit' | translate }}
-            </button>
-          }
-          @if (canDelete(comment)) {
-            <button type="button" class="danger-btn compact-btn" (click)="deleteComment(comment)">
-              {{ 'forum.comments.delete' | translate }}
-            </button>
-          }
-          @if (canModerateComment(comment)) {
-            <button type="button" class="danger-btn compact-btn" (click)="toggleHide(comment)">
-              {{ 'moderation.hide' | translate }}
-            </button>
-          }
-          @if (canReport(comment)) {
-            <button
-              type="button"
-              class="ghost-btn compact-btn icon-btn"
-              (click)="openReport(comment)"
-              [attr.aria-label]="'forum.comments.report' | translate"
-            >
-              <app-icon name="flag" aria-hidden="true" />
-              <span>{{ 'forum.comments.report' | translate }}</span>
-            </button>
-          }
-        </div>
-      </div>
-    } @else if (isModHidden(comment) && canModerateComment(comment)) {
-      <div class="comment-actions">
-        <button type="button" class="ghost-btn compact-btn" (click)="toggleHide(comment)">
-          {{ 'moderation.unhide' | translate }}
-        </button>
-      </div>
-    }
-  </article>
-</ng-template>

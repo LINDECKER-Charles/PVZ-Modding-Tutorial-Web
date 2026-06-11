@@ -155,7 +155,9 @@
   background: var(--surface-sunk);
 }
 
-.library-media img {
+/* L'item flex est désormais l'hôte <app-pvzf-sprite> ; la taille de
+   l'<img> interne (32px) est fixée dans pvz-primitives.css. */
+.library-media app-pvzf-sprite {
   flex: 0 0 auto;
 }
 

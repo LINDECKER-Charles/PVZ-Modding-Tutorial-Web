@@ -18,6 +18,7 @@ import { AvatarComponent } from '../../shared/avatar/avatar.component';
 import { SupporterBadgeComponent } from '../../shared/supporter-badge/supporter-badge.component';
 import { RoleBadgeComponent } from '../../shared/role-badge/role-badge.component';
 import { EmptyStateComponent } from '../../shared/empty-state/empty-state';
+import { PvzfSpriteComponent } from '../../shared/pvzf-sprite/pvzf-sprite';
 import { LocLinkPipe } from '../../../pipes/loc-link.pipe';
 
 /** État d'une section asynchrone (topics / modules) du profil public. */
@@ -34,6 +35,7 @@ type SectionState = 'loading' | 'ready' | 'error';
     SupporterBadgeComponent,
     RoleBadgeComponent,
     EmptyStateComponent,
+    PvzfSpriteComponent,
     TranslateModule,
     LocLinkPipe,
   ],

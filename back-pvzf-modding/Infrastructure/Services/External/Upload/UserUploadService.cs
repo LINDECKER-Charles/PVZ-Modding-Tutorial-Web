@@ -17,7 +17,9 @@ namespace BoilerplateJWT.Infrastructure.Services.External.Upload
 
         // Tailles d'affichage des avatars (rendu 1x jusqu'au gros profil, marge HiDPI incluse).
         // Volontairement réduit : les avatars sont petits et fréquents (cf. feature 18).
-        private static readonly int[] AvatarWidths = { 32, 64, 128, 256 };
+        // Interne (croissant, invariant) : UserController s'en sert pour borner les largeurs `?w=`
+        // réellement servies (snapping) — une seule source de vérité pour l'échelle des dérivés.
+        internal static readonly int[] AvatarWidths = { 32, 64, 128, 256 };
 
         private readonly IFileUploadService _fileUploadService;
         private readonly IImageProcessingService _imageProcessingService;

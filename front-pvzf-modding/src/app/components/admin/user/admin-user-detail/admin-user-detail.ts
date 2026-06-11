@@ -1,6 +1,6 @@
 import {ChangeDetectionStrategy, Component, DestroyRef, OnInit, PLATFORM_ID, computed, inject, signal} from '@angular/core';
 import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
-import {CommonModule, isPlatformBrowser} from '@angular/common';
+import {isPlatformBrowser} from '@angular/common';
 import {ActivatedRoute, Router, RouterModule} from '@angular/router';
 import {HttpErrorResponse} from '@angular/common/http';
 import {catchError, of} from 'rxjs';
@@ -18,21 +18,37 @@ import {AdminConversationMessageItem, AdminUserConversationItem, AdminUserMediaI
 import {LanguageService} from '../../../../services/core/language';
 import { LocLinkPipe } from '../../../../pipes/loc-link.pipe';
 import { ModerationModalComponent } from '../../../shared/moderation-modal/moderation-modal';
-import { EmptyStateComponent } from '../../../shared/empty-state/empty-state';
-import { PaginationComponent } from '../../../shared/pagination/pagination';
+import { AdminUserDetailTab, contentItemKey, pageCount } from './admin-user-detail.utils';
+import { AdminUserProfileHead } from './profile-head/admin-user-profile-head';
+import { AdminUserModerationPanel } from './moderation-panel/admin-user-moderation-panel';
+import { AdminUserInfoPanel } from './info-panel/admin-user-info-panel';
+import { AdminUserContentPanel } from './content-panel/admin-user-content-panel';
+import { AdminUserConversationsPanel } from './conversations-panel/admin-user-conversations-panel';
+import { AdminUserMediaPanel } from './media-panel/admin-user-media-panel';
+import { AdminUserActivityPanel } from './activity-panel/admin-user-activity-panel';
 
+/**
+ * Fiche utilisateur admin — orchestrateur : charge le profil et les données
+ * de chaque onglet (paresseusement), garde les confirmations et le dispatch
+ * des actions de modération. La présentation est déléguée aux sous-composants
+ * de section (profile-head, moderation/info/content/conversations/media/activity).
+ */
 @Component({
   selector: 'app-admin-user-detail',
   standalone: true,
   imports: [
-    CommonModule,
     RouterModule,
     TranslateModule,
     RevealDirective,
     ModerationModalComponent,
     LocLinkPipe,
-    EmptyStateComponent,
-    PaginationComponent,
+    AdminUserProfileHead,
+    AdminUserModerationPanel,
+    AdminUserInfoPanel,
+    AdminUserContentPanel,
+    AdminUserConversationsPanel,
+    AdminUserMediaPanel,
+    AdminUserActivityPanel,
   ],
   templateUrl: './admin-user-detail.html',
   styleUrl: './admin-user-detail.css',
@@ -51,10 +67,8 @@ export class AdminUserDetail implements OnInit {
 
   private readonly recentActionsLimit = 20;
 
-  // ===== Onglets fiche utilisateur =====
-  // details | content (questions/commentaires) | messages (conversations privées)
-  // | media (images) | activity (journal d'audit de l'utilisateur).
-  public readonly activeTab = signal<'details' | 'content' | 'messages' | 'media' | 'activity'>('details');
+  /** Onglet actif de la fiche (chargement paresseux par onglet). */
+  public readonly activeTab = signal<AdminUserDetailTab>('details');
 
   public readonly content = signal<UserContentItem[]>([]);
   public readonly contentTotal = signal(0);
@@ -117,50 +131,18 @@ export class AdminUserDetail implements OnInit {
     return !!target && canActOn(this.authService.getUser()?.role, target.role);
   });
 
-  public readonly isTargetAdmin = computed(() => this.user()?.role === Roles.Admin);
-  public readonly isTargetUser = computed(() => this.user()?.role === Roles.User);
-  public readonly isTargetModder = computed(() => this.user()?.role === Roles.Moddeur);
-  public readonly isTargetModerator = computed(() => this.user()?.role === Roles.Moderateur);
-  /** Cible gelée (rôle BANNED). */
+  /** Cible gelée (rôle BANNED) — garde du dégel. */
   public readonly isTargetFrozen = computed(() => this.user()?.role === Roles.Banned);
-  /** Acteur MODÉRATEUR+ pour câbler les actions de gel/modération. */
-  public readonly canModerateContent = computed(() => this.authService.isModeratorSignal());
 
-  public readonly contentTotalPages = computed(() =>
-    Math.max(1, Math.ceil(this.contentTotal() / this.contentPageSize))
-  );
+  public readonly contentTotalPages = computed(() => pageCount(this.contentTotal(), this.contentPageSize));
+  public readonly conversationsTotalPages = computed(() => pageCount(this.conversationsTotal(), this.conversationsPageSize));
+  public readonly convoMessagesTotalPages = computed(() => pageCount(this.convoMessagesTotal(), this.convoMessagesPageSize));
+  public readonly mediaTotalPages = computed(() => pageCount(this.mediaTotal(), this.mediaPageSize));
 
-  public readonly contentRangeFrom = computed(() =>
-    this.contentTotal() === 0 ? 0 : (this.contentPage() - 1) * this.contentPageSize + 1
-  );
-
-  public readonly contentRangeTo = computed(() =>
-    Math.min(this.contentPage() * this.contentPageSize, this.contentTotal())
-  );
-
-  public readonly conversationsTotalPages = computed(() =>
-    Math.max(1, Math.ceil(this.conversationsTotal() / this.conversationsPageSize))
-  );
-  public readonly conversationsRangeFrom = computed(() =>
-    this.conversationsTotal() === 0 ? 0 : (this.conversationsPage() - 1) * this.conversationsPageSize + 1
-  );
-  public readonly conversationsRangeTo = computed(() =>
-    Math.min(this.conversationsPage() * this.conversationsPageSize, this.conversationsTotal())
-  );
-
-  public readonly convoMessagesTotalPages = computed(() =>
-    Math.max(1, Math.ceil(this.convoMessagesTotal() / this.convoMessagesPageSize))
-  );
-
-  public readonly mediaTotalPages = computed(() =>
-    Math.max(1, Math.ceil(this.mediaTotal() / this.mediaPageSize))
-  );
-  public readonly mediaRangeFrom = computed(() =>
-    this.mediaTotal() === 0 ? 0 : (this.mediaPage() - 1) * this.mediaPageSize + 1
-  );
-  public readonly mediaRangeTo = computed(() =>
-    Math.min(this.mediaPage() * this.mediaPageSize, this.mediaTotal())
-  );
+  /** Rôle de l'admin courant (transmis au panneau de modération). */
+  public actorRole(): Role | string | undefined {
+    return this.authService.getUser()?.role;
+  }
 
   public ngOnInit(): void {
     // Aligné sur admin-users / profil : aucune requête HTTP ni
@@ -211,13 +193,6 @@ export class AdminUserDetail implements OnInit {
           this.logsError.set(this.translate.instant('admin.userDetail.errorLoadLogs'));
         }
       });
-  }
-
-  public statusClass(status?: number | null): string {
-    if (status == null) return 'status-pill-off';
-    if (status >= 500) return 'status-pill-danger';
-    if (status >= 400) return 'status-pill-warning';
-    return '';
   }
 
   /**
@@ -343,9 +318,9 @@ export class AdminUserDetail implements OnInit {
       });
   }
 
-  // ===== Onglet Messages =====
+  // ===== Onglets (chargement paresseux) =====
 
-  public selectTab(tab: 'details' | 'content' | 'messages' | 'media' | 'activity'): void {
+  public selectTab(tab: AdminUserDetailTab): void {
     if (this.activeTab() === tab) return;
     this.activeTab.set(tab);
     if (this.user()?.id == null) return;
@@ -356,58 +331,7 @@ export class AdminUserDetail implements OnInit {
     // (loadRecentActions dans ngOnInit) : aucun rechargement à l'activation.
   }
 
-  /**
-   * Champs d'affichage seul renvoyés par l'entité `getUser` (langue, dates) mais
-   * non déclarés sur `UserModel` (modèles hors périmètre). Lecture défensive
-   * pour le bloc « Informations » sans modifier le modèle partagé.
-   */
-  public extra(key: 'language' | 'createdAt' | 'lastActivity'): string | null {
-    const u = this.user() as (UserModel & Record<string, unknown>) | null;
-    const v = u?.[key];
-    return typeof v === 'string' && v.length ? v : null;
-  }
-
-  /** Classe de pill de rôle de la charte (`.role-*`). */
-  public rolePillClass(role: string): string {
-    switch (role) {
-      case 'ADMIN':
-      case 'SUPER_ADMIN':
-        return 'role-admin';
-      case 'MODDEUR':
-      case 'MODERATEUR':
-        return 'role-moddeur';
-      default:
-        return 'role-user';
-    }
-  }
-
-  /** Classe de pill de statut (actif / gelé / banni) dérivée du rôle. */
-  public statusPillClass(role: string): string {
-    return role === 'BANNED' ? 'st-banned' : 'st-active';
-  }
-
-  /** Initiale d'avatar (fallback monogramme). */
-  public initial(u: UserModel): string {
-    return (u.username || u.email || '?').charAt(0).toUpperCase();
-  }
-
-  /** Méthode HTTP normalisée pour la classe de pill `.m-*` (GET par défaut). */
-  public methodClass(method?: string | null): string {
-    const m = (method || 'GET').toUpperCase();
-    return `m-${m}`;
-  }
-
-  public itemKey(item: UserContentItem): string {
-    return `${item.type}:${item.id}`;
-  }
-
-  public contentLinkFor(item: UserContentItem): unknown[] | null {
-    const lang = this.language.current();
-    if ((item.type === 'topic' || item.type === 'comment') && item.topicSlug) {
-      return ['/', lang, 'forum', item.topicSlug];
-    }
-    return null;
-  }
+  // ===== Onglet Contenu : pagination + suppression en deux temps =====
 
   public goToContentPage(target: number): void {
     const bounded = Math.min(Math.max(1, target), this.contentTotalPages());
@@ -420,7 +344,7 @@ export class AdminUserDetail implements OnInit {
 
   public requestDelete(item: UserContentItem): void {
     if (item.isDeleted || !this.canModerate()) return;
-    this.pendingDeleteKey.set(this.itemKey(item));
+    this.pendingDeleteKey.set(contentItemKey(item));
   }
 
   public cancelDelete(): void {
@@ -429,7 +353,7 @@ export class AdminUserDetail implements OnInit {
 
   public confirmDelete(item: UserContentItem): void {
     if (item.isDeleted || !this.canModerate()) return;
-    const key = this.itemKey(item);
+    const key = contentItemKey(item);
     this.deletingKey.set(key);
     this.contentError.set(null);
 
@@ -502,11 +426,6 @@ export class AdminUserDetail implements OnInit {
     this.convoMessagesError.set(null);
   }
 
-  /** True si le message a été envoyé par l'utilisateur inspecté (bulle à droite). */
-  public isOwnMessage(msg: AdminConversationMessageItem): boolean {
-    return msg.senderId === this.user()?.id;
-  }
-
   public goToConvoMessagesPage(target: number): void {
     const bounded = Math.min(Math.max(1, target), this.convoMessagesTotalPages());
     if (bounded === this.convoMessagesPage()) return;
@@ -546,15 +465,6 @@ export class AdminUserDetail implements OnInit {
   }
   public previousMedia(): void { this.goToMediaPage(this.mediaPage() - 1); }
   public nextMedia(): void { this.goToMediaPage(this.mediaPage() + 1); }
-
-  /** Lien de consultation de la ressource d'origine d'un média, ou null si non navigable. */
-  public mediaLinkFor(item: AdminUserMediaItem): unknown[] | null {
-    if (!item.resourceLink) return null;
-    const lang = this.language.current();
-    if (item.source === 'forum') return ['/', lang, 'forum', item.resourceLink];
-    if (item.source === 'tutorial') return ['/', lang, 'tutorial', 'lecon', item.resourceLink];
-    return null;
-  }
 
   private loadMedia(page: number): void {
     const userId = this.user()?.id;
