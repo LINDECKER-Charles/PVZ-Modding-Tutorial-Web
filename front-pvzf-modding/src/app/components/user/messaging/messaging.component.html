@@ -3,11 +3,7 @@
   <!-- Colonne gauche : liste des conversations -->
   <aside class="msg-list" aria-label="{{ 'messaging.conversationsTitle' | translate }}">
     <header class="msg-list-header">
-      <picture>
-        <source srcset="/assets/pvzf/bubble.480.avif" type="image/avif" />
-        <source srcset="/assets/pvzf/bubble.480.webp" type="image/webp" />
-        <img class="msg-title-icon" src="/assets/pvzf/bubble.png" alt="" aria-hidden="true" width="26" height="26" />
-      </picture>
+      <app-pvzf-sprite name="bubble" [displaySize]="24" imgClass="msg-title-icon" loading="eager" />
       <h1 class="msg-title">{{ 'messaging.title' | translate }}</h1>
       @if (unreadTotal() > 0) {
         <span class="msg-unread-total" [attr.aria-label]="'messaging.bellAria' | translate:{ count: unreadTotal() }">
@@ -305,11 +301,7 @@
             [attr.aria-label]="'messaging.attachImage' | translate"
             [title]="'messaging.attachImage' | translate"
           >
-            <picture>
-              <source srcset="/assets/pvzf/paper.480.avif" type="image/avif" />
-              <source srcset="/assets/pvzf/paper.480.webp" type="image/webp" />
-              <img src="/assets/pvzf/paper.png" alt="" aria-hidden="true" width="22" height="22" />
-            </picture>
+            <app-pvzf-sprite name="paper" [displaySize]="22" loading="eager" />
           </button>
           <textarea
             class="composer-input"
@@ -326,11 +318,7 @@
             [attr.aria-label]="'messaging.send' | translate"
             [title]="'messaging.send' | translate"
           >
-            <picture>
-              <source srcset="/assets/pvzf/arrow.480.avif" type="image/avif" />
-              <source srcset="/assets/pvzf/arrow.480.webp" type="image/webp" />
-              <img src="/assets/pvzf/arrow.png" alt="" aria-hidden="true" width="22" height="22" />
-            </picture>
+            <app-pvzf-sprite name="arrow" [displaySize]="22" loading="eager" />
           </button>
         </form>
       }

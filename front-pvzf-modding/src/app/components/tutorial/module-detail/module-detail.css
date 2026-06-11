@@ -251,6 +251,8 @@
 
 .md-tick img {
   display: block;
+  width: 14px;
+  height: 14px;
 }
 
 /* Chips de langue */
@@ -327,9 +329,11 @@
   flex-wrap: wrap;
 }
 
-.md-modbar-sign {
+/* .md-modbar-sign (taille + drop-shadow de l'<img>) : déplacé dans
+   styles/pvz-primitives.css (l'<img> du sprite est hors du scope émulé).
+   L'hôte reste l'enfant flex de la barre. */
+.md-modbar > app-pvzf-sprite {
   flex-shrink: 0;
-  filter: drop-shadow(0 2px 2px rgba(43, 33, 23, 0.25));
 }
 
 .md-modbar-text {
@@ -416,10 +420,12 @@
   color: var(--ink-muted);
 }
 
-/* Badge gold-bean / gold-badge — chrome scenique. */
-.md-prog-badge {
+/* Badge gold-bean / gold-badge — chrome scenique.
+   .md-prog-badge (taille + drop-shadow de l'<img>) : déplacé dans
+   styles/pvz-primitives.css (l'<img> du sprite est hors du scope émulé).
+   L'hôte reste l'enfant flex du bandeau de progression. */
+.md-prog-top > app-pvzf-sprite {
   flex-shrink: 0;
-  filter: drop-shadow(0 5px 5px rgba(43, 33, 23, 0.25));
 }
 
 /* Carte reprise */
@@ -556,6 +562,13 @@
 
 .md-row-state img {
   display: block;
+  width: 16px;
+  height: 16px;
+}
+
+.md-row-state.s-done img {
+  width: 18px;
+  height: 18px;
 }
 
 .md-row-state.s-done {
@@ -660,9 +673,17 @@
 }
 
 .md-forum-bridge img {
+  display: block;
+  width: 44px;
+  height: 44px;
   flex-shrink: 0;
   filter: drop-shadow(0 3px 3px rgba(43, 33, 23, 0.22));
 }
+
+/* Règles `... app-pvzf-sprite img` supprimées : scopées, elles n'atteignaient
+   jamais l'<img> (rendu dans la vue enfant de responsive-image, sans attribut
+   _ngcontent — prémisse « hérite du renderer » fausse). Le sizing est porté
+   par [displaySize] sur chaque sprite du template. */
 
 .md-forum-text {
   flex: 1;

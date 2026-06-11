@@ -3,6 +3,7 @@ import { RouterLink } from '@angular/router';
 import { TranslateModule } from '@ngx-translate/core';
 
 import { CalloutComponent, CalloutMode } from '../../shared/callout/callout';
+import { PvzfSpriteComponent } from '../../shared/pvzf-sprite/pvzf-sprite';
 import { LocLinkPipe } from '../../../pipes/loc-link.pipe';
 import {
   CALLOUT_FAMILIES,
@@ -19,7 +20,7 @@ import {
 @Component({
   selector: 'app-tutorial-block-library',
   standalone: true,
-  imports: [RouterLink, TranslateModule, CalloutComponent,  LocLinkPipe],
+  imports: [RouterLink, TranslateModule, CalloutComponent, PvzfSpriteComponent,  LocLinkPipe],
   templateUrl: './block-library.html',
   styleUrl: './block-library.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

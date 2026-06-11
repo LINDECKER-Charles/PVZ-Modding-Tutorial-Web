@@ -9,11 +9,12 @@ import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { SecurityRequestService } from '../../../services/request/user/security-request.service';
 import { FormActionComponent } from '../../shared/form-action/form-action.component';
 import { FormState } from '../../../services/forms/form-state';
+import { PvzfSpriteComponent } from '../../shared/pvzf-sprite/pvzf-sprite';
 
 @Component({
   selector: 'app-forgot-password',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterModule, TranslateModule, FormActionComponent],
+  imports: [CommonModule, FormsModule, RouterModule, TranslateModule, FormActionComponent, PvzfSpriteComponent],
   templateUrl: './forgot-password.component.html',
   styleUrl: './forgot-password.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

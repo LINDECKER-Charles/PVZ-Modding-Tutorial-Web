@@ -59,18 +59,12 @@
                 [attr.aria-label]="'tutorial.reading.difficultyLabel' | translate:{ value: diff, max: 3 }"
               >
                 @for (step of difficultyScale; track step) {
-                  <picture>
-                    <source srcset="/assets/pvzf/sun.480.avif" type="image/avif" />
-                    <source srcset="/assets/pvzf/sun.480.webp" type="image/webp" />
-                    <img
-                      class="difficulty-sun"
-                      [class.is-off]="step > diff"
-                      src="/assets/pvzf/sun.png"
-                      alt=""
-                      width="14"
-                      height="14"
-                    />
-                  </picture>
+                  <app-pvzf-sprite
+                    name="sun"
+                    [displaySize]="14"
+                    [imgClass]="step > diff ? 'difficulty-sun is-off' : 'difficulty-sun'"
+                    loading="eager"
+                  />
                 }
               </span>
             }

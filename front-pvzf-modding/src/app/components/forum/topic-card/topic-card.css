@@ -108,11 +108,9 @@
   color: var(--ink-muted);
 }
 
-.cat-chip img {
-  height: 14px;
-  width: 14px;
-  object-fit: contain;
-}
+/* Taille de l'icône du chip catégorie : voir pvz-primitives.css
+   (.topic-card .cat-chip img), l'<img> du sprite est rendu par
+   app-pvzf-sprite, hors de portée des styles encapsulés d'ici. */
 
 /* --- Title + excerpt --- */
 .tc-title {
@@ -219,11 +217,7 @@ button.tag-btn:focus-visible {
   gap: 5px;
 }
 
-.tc-counters img {
-  height: 16px;
-  width: 16px;
-  object-fit: contain;
-}
+/* Taille des icônes de compteurs : voir pvz-primitives.css (.tc-counters img). */
 
 .counter-icon {
   display: inline-flex;

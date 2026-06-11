@@ -69,14 +69,8 @@
     border-radius: var(--radius-xs);
   }
 
-  .tab-icon {
-    display: inline-block;
-    width: 1.15em;
-    height: 1.15em;
-    object-fit: contain;
-    vertical-align: -0.15em;
-    flex-shrink: 0;
-  }
+  /* .tab-icon : promu dans pvz-primitives.css, l'<img> du sprite est rendu
+     par app-pvzf-sprite, hors de portée des styles encapsulés d'ici. */
 
   .drafts-tab {
     display: inline-flex;

@@ -40,6 +40,10 @@ export class ResponsiveImageComponent {
   readonly sizes = input<string>(DEFAULT_SIZES);
   /** Classe appliquée à l'`<img>` (le conteneur reste celui de l'appelant). */
   readonly imgClass = input<string>('');
+  /** Stratégie de chargement (`lazy` par défaut ; `eager` pour les images above-the-fold). */
+  readonly loading = input<'lazy' | 'eager'>('lazy');
+  /** `fetchpriority` ; `null` (défaut) = attribut absent, le navigateur décide. */
+  readonly fetchpriority = input<'high' | 'low' | 'auto' | null>(null);
 
   protected readonly hasSrcset = computed(() => !!this.srcset()?.trim());
   protected readonly hasAvif = computed(() => !!this.srcsetAvif()?.trim());

@@ -4,11 +4,7 @@
   <div class="footer-inner">
     <section class="footer-brand">
       <a [routerLink]="'/' | locLink" class="footer-logo">
-        <picture>
-          <source srcset="assets/pvzf/fusion-logo.96.avif 96w, assets/pvzf/fusion-logo.192.avif 192w" sizes="32px" type="image/avif" />
-          <source srcset="assets/pvzf/fusion-logo.96.webp 96w, assets/pvzf/fusion-logo.192.webp 192w" sizes="32px" type="image/webp" />
-          <img class="footer-logo-img" src="assets/pvzf/fusion-logo.png" alt="" aria-hidden="true" width="32" height="32" />
-        </picture>
+        <app-pvzf-sprite name="fusion-logo" [displaySize]="32" imgClass="footer-logo-img" loading="eager" />
         <span class="footer-logo-name">Fusion</span>
         <span class="footer-logo-accent">Docs</span>
       </a>
@@ -93,16 +89,5 @@
     </small>
   </div>
 
-  <picture>
-    <source srcset="assets/pvzf/mascotte-idle.192.avif 192w, assets/pvzf/mascotte-idle.288.avif 288w" sizes="120px" type="image/avif" />
-    <source srcset="assets/pvzf/mascotte-idle.192.webp 192w, assets/pvzf/mascotte-idle.288.webp 288w" sizes="120px" type="image/webp" />
-    <img
-      class="footer-char"
-      src="assets/pvzf/mascotte-idle.png"
-      alt=""
-      aria-hidden="true"
-      width="120"
-      height="120"
-    />
-  </picture>
+  <app-pvzf-sprite name="mascotte-idle" [displaySize]="120" imgClass="footer-char" loading="eager" />
 </footer>

@@ -13,11 +13,7 @@
 
 <div class="nav-container">
   <a [routerLink]="'/' | locLink" class="nav-brand">
-    <picture>
-      <source srcset="assets/pvzf/fusion-logo.96.avif 96w, assets/pvzf/fusion-logo.192.avif 192w" sizes="32px" type="image/avif" />
-      <source srcset="assets/pvzf/fusion-logo.96.webp 96w, assets/pvzf/fusion-logo.192.webp 192w" sizes="32px" type="image/webp" />
-      <img class="nav-brand-logo" src="assets/pvzf/fusion-logo.png" alt="" aria-hidden="true" width="32" height="32" />
-    </picture>
+    <app-pvzf-sprite name="fusion-logo" [displaySize]="32" imgClass="nav-brand-logo" loading="eager" />
     <span class="nav-brand-name">Fusion</span>
     <span class="nav-brand-accent">Docs</span>
   </a>
@@ -191,11 +187,7 @@
 >
   <header class="drawer-header">
     <span class="drawer-brand">
-      <picture>
-        <source srcset="assets/pvzf/fusion-logo.96.avif 96w, assets/pvzf/fusion-logo.192.avif 192w" sizes="32px" type="image/avif" />
-        <source srcset="assets/pvzf/fusion-logo.96.webp 96w, assets/pvzf/fusion-logo.192.webp 192w" sizes="32px" type="image/webp" />
-        <img class="nav-brand-logo" src="assets/pvzf/fusion-logo.png" alt="" aria-hidden="true" width="32" height="32" />
-      </picture>
+      <app-pvzf-sprite name="fusion-logo" [displaySize]="32" imgClass="nav-brand-logo" loading="eager" />
       <span class="nav-brand-name">Fusion</span>
       <span class="nav-brand-accent">Docs</span>
     </span>

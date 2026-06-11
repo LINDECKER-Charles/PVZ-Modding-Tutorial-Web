@@ -14,11 +14,7 @@
       [attr.aria-label]="'shared.codeBlock.copyAriaLabel' | translate:{ name: fileName || lang() }"
       (click)="copy()"
     >
-      <picture>
-        <source srcset="assets/pvzf/check.480.avif" type="image/avif" />
-        <source srcset="assets/pvzf/check.480.webp" type="image/webp" />
-        <img src="assets/pvzf/check.png" alt="" aria-hidden="true" width="16" height="16" />
-      </picture>
+      <app-pvzf-sprite name="check" [displaySize]="16" loading="eager" />
       <span>{{ (copied() ? 'shared.codeBlock.copied' : 'shared.codeBlock.copy') | translate }}</span>
     </button>
   </figcaption>

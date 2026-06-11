@@ -369,6 +369,14 @@
     line-height: 1;
   }
 
+  /* Sprite décoratif (app-pvzf-sprite) : l'<img> porte les dimensions
+     intrinsèques du registre, le CSS fixe la taille affichée. */
+  .action-result-icon img {
+    width: 22px;
+    height: 22px;
+    object-fit: contain;
+  }
+
   .action-result h2 {
     margin: 0;
     font-family: var(--font-head);

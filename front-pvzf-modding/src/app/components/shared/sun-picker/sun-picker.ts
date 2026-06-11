@@ -1,6 +1,8 @@
 import { ChangeDetectionStrategy, Component, computed, input, model } from '@angular/core';
 import { TranslateModule } from '@ngx-translate/core';
 
+import { PvzfSpriteComponent } from '../pvzf-sprite/pvzf-sprite';
+
 /**
  * Sélecteur de difficulté à soleils cliquables (radiogroup accessible).
  * Liaison bidirectionnelle `value` ; navigable au clavier (flèches/Home/End).
@@ -9,7 +11,7 @@ import { TranslateModule } from '@ngx-translate/core';
 @Component({
   selector: 'app-sun-picker',
   standalone: true,
-  imports: [TranslateModule],
+  imports: [TranslateModule, PvzfSpriteComponent],
   templateUrl: './sun-picker.html',
   styleUrl: './sun-picker.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

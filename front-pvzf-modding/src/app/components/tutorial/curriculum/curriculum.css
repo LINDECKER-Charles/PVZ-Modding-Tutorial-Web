@@ -164,11 +164,8 @@
   color: var(--accent);
 }
 
-.resume-kicker img {
-  display: block;
-  width: 16px;
-  height: 16px;
-}
+/* Le sprite plant du kicker est dimensionné dans pvz-primitives.css
+   (l'<img> de <app-pvzf-sprite> est hors de portée des styles scopés). */
 
 .resume-title {
   font-family: var(--font-head);
@@ -591,18 +588,13 @@
   overflow: hidden;
 }
 
-.lesson-state-icon.lr-state img {
-  width: 18px;
-  height: 18px;
-  object-fit: contain;
-}
+/* La taille des sprites d'état (18px) est fixée dans pvz-primitives.css
+   (l'<img> de <app-pvzf-sprite> est hors de portée des styles scopés). */
 
 .lr-state-done { background: var(--gold-fusion); }
 .lr-state-current { background: var(--leaf-bright); }
 .lr-state-locked { background: var(--silver); }
 .lr-state-available { background: var(--sun-glow); }
-
-.lesson-current-mark { display: block; }
 
 .lesson-dot {
   width: 9px;

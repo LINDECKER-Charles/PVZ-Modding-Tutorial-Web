@@ -13,6 +13,7 @@ import { RouterLink } from '@angular/router';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 
 import { TopicCardComponent } from '../topic-card/topic-card';
+import { PvzfSpriteComponent } from '../../shared/pvzf-sprite/pvzf-sprite';
 import { CheckboxComponent } from '../../shared/checkbox/checkbox.component';
 import { PageHeadComponent } from '../../shared/page-head/page-head';
 import { EmptyStateComponent } from '../../shared/empty-state/empty-state';
@@ -82,6 +83,7 @@ interface ForumFilterPrefs {
     EmptyStateComponent,
     SkeletonCardComponent,
     PaginationComponent,
+    PvzfSpriteComponent,
   ],
   templateUrl: './topic-list.html',
   styleUrl: './topic-list.css',

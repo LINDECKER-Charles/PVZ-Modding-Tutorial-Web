@@ -1,5 +1,7 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 
+import { PvzfSpriteComponent } from '../pvzf-sprite/pvzf-sprite';
+
 /**
  * En-tête « hero » partagé (bandeau ciel + soleil décoratif).
  * Remplace les `<h1>` plats : kicker, titre, accroche et slot d'actions.
@@ -11,6 +13,7 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 @Component({
   selector: 'app-page-head',
   standalone: true,
+  imports: [PvzfSpriteComponent],
   templateUrl: './page-head.html',
   styleUrl: './page-head.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

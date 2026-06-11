@@ -23,11 +23,7 @@
         [attr.aria-selected]="activeTab() === 'questions'"
         (click)="showQuestions()"
       >
-        <picture>
-          <source srcset="assets/pvzf/brain.480.avif" type="image/avif" />
-          <source srcset="assets/pvzf/brain.480.webp" type="image/webp" />
-          <img class="tab-icon" src="assets/pvzf/brain.png" alt="" aria-hidden="true" width="18" height="18" />
-        </picture>
+        <app-pvzf-sprite name="brain" [displaySize]="18" imgClass="tab-icon" loading="eager" />
         {{ 'forum.types.questions' | translate }}
         @if (activeTab() === 'questions' && !loading()) {
           <span class="tab-badge" aria-hidden="true">{{ total() }}</span>

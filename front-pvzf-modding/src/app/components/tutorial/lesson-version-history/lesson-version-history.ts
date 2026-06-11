@@ -21,6 +21,7 @@ import { ToastService } from '../../../services/toaster/toast.service';
 import { BlockRendererComponent } from '../../shared/block-renderer/block-renderer';
 import { IconComponent } from '../../shared/icon/icon.component';
 import { RoleBadgeComponent } from '../../shared/role-badge/role-badge.component';
+import { PvzfSpriteComponent } from '../../shared/pvzf-sprite/pvzf-sprite';
 import { apiErrorMessage } from '../../../core/api-error';
 import {
   LessonVersionDetail,
@@ -37,7 +38,7 @@ import {
 @Component({
   selector: 'app-lesson-version-history',
   standalone: true,
-  imports: [DatePipe, TranslateModule, BlockRendererComponent, RoleBadgeComponent, IconComponent],
+  imports: [DatePipe, TranslateModule, BlockRendererComponent, RoleBadgeComponent, IconComponent, PvzfSpriteComponent],
   templateUrl: './lesson-version-history.html',
   styleUrl: './lesson-version-history.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

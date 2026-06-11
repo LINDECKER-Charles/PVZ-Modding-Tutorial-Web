@@ -89,11 +89,8 @@
   font-size: 0.95rem;
 }
 
-.reputation-icon {
-  width: 18px;
-  height: 18px;
-  display: block;
-}
+/* .reputation-icon : déplacé dans styles/pvz-primitives.css (l'<img> du
+   sprite est hors de portée du scope émulé). */
 
 .reputation-value {
   font-weight: 700;

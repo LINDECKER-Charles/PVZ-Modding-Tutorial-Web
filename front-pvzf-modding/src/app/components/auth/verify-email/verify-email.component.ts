@@ -7,11 +7,12 @@ import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { SecurityRequestService } from '../../../services/request/user/security-request.service';
 import { RevealDirective } from '../../../directives/reveal.directive';
 import { LocLinkPipe } from '../../../pipes/loc-link.pipe';
+import { PvzfSpriteComponent } from '../../shared/pvzf-sprite/pvzf-sprite';
 
 @Component({
   selector: 'app-verify-email',
   standalone: true,
-  imports: [CommonModule, RouterModule, RevealDirective, TranslateModule, LocLinkPipe],
+  imports: [CommonModule, RouterModule, RevealDirective, TranslateModule, LocLinkPipe, PvzfSpriteComponent],
   templateUrl: './verify-email.component.html',
   styleUrl: './verify-email.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

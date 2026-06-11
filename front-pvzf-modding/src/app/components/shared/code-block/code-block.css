@@ -97,11 +97,8 @@
   color: var(--ink-base);
 }
 
-.copy-btn img {
-  width: 16px;
-  height: 16px;
-  object-fit: contain;
-}
+/* .copy-btn img : déplacé dans styles/pvz-primitives.css (règle globale
+   .code-block-head .copy-btn img) — l'<img> du sprite est hors du scope émulé. */
 
 .code-block-pre {
   margin: 0;

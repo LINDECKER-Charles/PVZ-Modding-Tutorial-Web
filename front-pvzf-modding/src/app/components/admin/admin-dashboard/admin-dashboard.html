@@ -98,11 +98,7 @@
         @for (chip of healthChips(); track chip.label) {
           <li class="health-chip" [class.is-warn]="chip.tone === 'warn'">
             <span class="health-chip__icon" aria-hidden="true">
-              <picture>
-                <source [srcset]="'assets/pvzf/' + chip.sprite + '.480.avif'" type="image/avif" />
-                <source [srcset]="'assets/pvzf/' + chip.sprite + '.480.webp'" type="image/webp" />
-                <img [src]="'assets/pvzf/' + chip.sprite + '.png'" alt="" loading="lazy" decoding="async" />
-              </picture>
+              <app-pvzf-sprite [name]="chip.sprite" [displaySize]="18" />
             </span>
             <span class="health-chip__body">
               <strong>{{ chip.value }}</strong>

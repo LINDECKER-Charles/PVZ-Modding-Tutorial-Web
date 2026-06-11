@@ -5,6 +5,7 @@
     "ng": "ng",
     "start": "ng serve",
     "assets:images": "node scripts/generate-image-derivatives.mjs",
+    "check:sprites": "node scripts/check-sprite-registry.mjs",
     "build": "ng build",
     "build:lighthouse": "ng build --configuration lighthouse",
     "watch": "ng build --watch --configuration development",

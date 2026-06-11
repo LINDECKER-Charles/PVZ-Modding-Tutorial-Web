@@ -18,6 +18,7 @@ import { AuthService } from '../../../services/request/auth.service';
 import { FormState } from '../../../services/forms/form-state';
 import { FormActionComponent } from '../../shared/form-action/form-action.component';
 import { ContactRequestType } from '../../../models/support/contact.model';
+import { PvzfSpriteComponent } from '../../shared/pvzf-sprite/pvzf-sprite';
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -35,7 +36,7 @@ const MESSAGE_MAX = 4000;
 @Component({
   selector: 'app-contact',
   standalone: true,
-  imports: [CommonModule, FormsModule, TranslateModule, FormActionComponent],
+  imports: [CommonModule, FormsModule, TranslateModule, FormActionComponent, PvzfSpriteComponent],
   templateUrl: './contact.component.html',
   styleUrl: './contact.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
