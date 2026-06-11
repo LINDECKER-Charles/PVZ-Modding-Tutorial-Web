@@ -3,6 +3,9 @@ using BoilerplateJWT.API_Layer.Dtos.Admin;
 
 namespace BoilerplateJWT.Infrastructure.Services.Application.Admin
 {
+    /// <summary>Média utilisateur résolu pour service gaté : chemin physique absolu + content-type.</summary>
+    public sealed record AdminUserMediaFile(string PhysicalPath, string ContentType);
+
     /// <summary>
     /// Agrégation en LECTURE SEULE des données sensibles d'un utilisateur pour la modération
     /// (feature 20) : messages privés et médias (forum, tutoriel, message privé, avatar).
@@ -41,5 +44,20 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Admin
         /// </summary>
         Task<PagedResult<AdminConversationMessageItem>?> GetConversationMessages(
             int userId, int conversationId, int page, int pageSize);
+
+        /// <summary>
+        /// Résout le fichier physique d'un média listé par <see cref="GetUserMedia"/> ou
+        /// <see cref="GetConversationMessages"/> pour l'aperçu authentifié de la vue modération
+        /// (la diffusion statique n'est pas garantie en production, et l'endpoint média de
+        /// messagerie est réservé aux membres de la conversation).
+        /// <para>
+        /// <paramref name="relativePath"/> est relatif à <c>wwwroot</c> et n'est servi que s'il
+        /// désigne une IMAGE d'une catégorie d'upload autorisée : médias publics (forum, leçon,
+        /// avatar, anciens schémas inclus) sans restriction, médias de message uniquement si
+        /// <paramref name="userId"/> (l'utilisateur inspecté) est membre de la conversation.
+        /// Retourne null sinon (chemin invalide, traversal, catégorie interdite, fichier absent).
+        /// </para>
+        /// </summary>
+        Task<AdminUserMediaFile?> ResolveUserMediaFileAsync(int userId, string? relativePath);
     }
 }

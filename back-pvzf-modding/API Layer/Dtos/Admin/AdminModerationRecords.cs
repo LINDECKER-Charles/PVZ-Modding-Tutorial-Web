@@ -40,13 +40,17 @@ namespace BoilerplateJWT.API_Layer.Dtos.Admin
     /// (forum, tutoriel, message privé, avatar). Lecture seule.
     /// <para>
     /// <c>Url</c> est prête à l'affichage : statique pour forum/tuto/avatar, endpoint gaté
-    /// pour les médias de message. <c>ResourceLink</c> pointe la ressource d'origine quand
+    /// pour les médias de message. <c>Path</c> est le chemin de stockage relatif à
+    /// <c>wwwroot</c>, consommé par l'aperçu authentifié
+    /// (<c>GET /api/admin/users/{userId}/media/file</c>) — la diffusion statique n'étant pas
+    /// garantie en production. <c>ResourceLink</c> pointe la ressource d'origine quand
     /// elle est navigable (slug de topic, conversation…), sinon null.
     /// </para>
     /// </summary>
     public record AdminUserMediaItem(
         AdminMediaSource Source,
         string Url,
+        string Path,
         string? Srcset,
         DateTime CreatedAt,
         string? ResourceLink,
@@ -71,7 +75,10 @@ namespace BoilerplateJWT.API_Layer.Dtos.Admin
     /// Message d'une conversation inspectée, vue modération (lecture seule). Inclut les
     /// messages ENVOYÉS ET REÇUS (tout le fil), avec l'expéditeur pour distinguer les sens.
     /// Pour un message image, <c>Body</c> est vide et <c>ImageUrl</c>/<c>Srcset</c> pointent
-    /// l'endpoint média gaté (jamais une URL statique exploitable).
+    /// l'endpoint média gaté (jamais une URL statique exploitable) ; ce dernier exige d'être
+    /// MEMBRE de la conversation, donc <c>ImagePath</c> (chemin de stockage relatif) permet à
+    /// la vue modération de passer par l'aperçu authentifié
+    /// (<c>GET /api/admin/users/{userId}/media/file</c>).
     /// </summary>
     public record AdminConversationMessageItem(
         int Id,
@@ -81,6 +88,7 @@ namespace BoilerplateJWT.API_Layer.Dtos.Admin
         string Type,
         string Body,
         string? ImageUrl,
+        string? ImagePath,
         string? Srcset,
         DateTime CreatedAt,
         DateTime? ReadAt);

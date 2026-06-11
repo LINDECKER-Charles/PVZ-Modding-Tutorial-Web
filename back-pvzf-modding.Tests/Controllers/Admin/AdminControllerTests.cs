@@ -46,11 +46,18 @@ namespace BoilerplateJWT.Tests.Controllers.Admin
         private sealed class FakeAdminModerationService : IAdminModerationService
         {
             public PagedResult<AdminConversationMessageItem>? ConversationMessages = new(new List<AdminConversationMessageItem>(), 0, 20, 0);
+            public AdminUserMediaFile? MediaFile;
+            public (int UserId, string? Path)? LastResolveCall;
 
             public Task<PagedResult<AdminUserMessageItem>> GetUserMessages(int userId, int page, int pageSize) => Task.FromResult(new PagedResult<AdminUserMessageItem>(new List<AdminUserMessageItem>(), 0, pageSize, 0));
             public Task<PagedResult<AdminUserMediaItem>> GetUserMedia(int userId, int page, int pageSize) => Task.FromResult(new PagedResult<AdminUserMediaItem>(new List<AdminUserMediaItem>(), 0, pageSize, 0));
             public Task<PagedResult<AdminUserConversationItem>> GetUserConversations(int userId, int page, int pageSize) => Task.FromResult(new PagedResult<AdminUserConversationItem>(new List<AdminUserConversationItem>(), 0, pageSize, 0));
             public Task<PagedResult<AdminConversationMessageItem>?> GetConversationMessages(int userId, int conversationId, int page, int pageSize) => Task.FromResult(ConversationMessages);
+            public Task<AdminUserMediaFile?> ResolveUserMediaFileAsync(int userId, string? relativePath)
+            {
+                LastResolveCall = (userId, relativePath);
+                return Task.FromResult(MediaFile);
+            }
         }
 
         private sealed class FakeWebHostEnvironment : IWebHostEnvironment
@@ -263,6 +270,32 @@ namespace BoilerplateJWT.Tests.Controllers.Admin
                 await Make(users: new StubAdminUserService { Role = Roles.User }).GetUserMedia(50));
             ControllerTestHelpers.OkValue<PagedResult<AdminUserConversationItem>>(
                 await Make(users: new StubAdminUserService { Role = Roles.User }).GetUserConversations(50));
+        }
+
+        [Fact]
+        public async Task GetUserMediaFile_Guard_NotFound_Forbid()
+        {
+            // GuardInspect : cible inexistante -> 404 ; cible non surclassée -> Forbid.
+            Assert.IsType<NotFoundObjectResult>(
+                await Make(users: new StubAdminUserService { Role = null }).GetUserMediaFile(50, "uploads/forum-media/a.png"));
+            Assert.IsType<ForbidResult>(
+                await Make(users: new StubAdminUserService { Role = Roles.SuperAdmin }).GetUserMediaFile(50, "uploads/forum-media/a.png"));
+        }
+
+        [Fact]
+        public async Task GetUserMediaFile_Unresolved_NotFound_Resolved_StreamsInline()
+        {
+            // Chemin refusé par le service (catégorie interdite, traversal, absent...) -> 404.
+            FakeAdminModerationService moderation = new() { MediaFile = null };
+            Assert.IsType<NotFoundObjectResult>(
+                await Make(users: new StubAdminUserService { Role = Roles.User }, moderation: moderation).GetUserMediaFile(50, "logs/app.log"));
+            Assert.Equal((50, "logs/app.log"), moderation.LastResolveCall);
+
+            // Résolu -> flux physique avec le content-type du fichier.
+            moderation.MediaFile = new AdminUserMediaFile(Path.Combine(Path.GetTempPath(), "a.png"), "image/png");
+            PhysicalFileResult file = Assert.IsType<PhysicalFileResult>(
+                await Make(users: new StubAdminUserService { Role = Roles.User }, moderation: moderation).GetUserMediaFile(50, "uploads/forum-media/a.png"));
+            Assert.Equal("image/png", file.ContentType);
         }
 
         [Fact]
