@@ -1,3 +1,4 @@
+<main class="editor-page">
 <app-page-head
   [kicker]="'tutorial.lessonEditor.heroKicker' | translate"
   [heading]="heroTitleKey() | translate:{ title: liveTitle().trim() }">
@@ -429,6 +430,7 @@
     </form>
   }
 </section>
+</main>
 
 <!-- Ligne d'image réutilisée par les blocs image & gallery -->
 <ng-template #imageRow let-row let-block="block" let-index="index" let-single="single" let-count="count">
