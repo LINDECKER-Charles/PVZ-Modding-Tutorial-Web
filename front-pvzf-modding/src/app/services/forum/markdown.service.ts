@@ -5,7 +5,7 @@ import DOMPurify from 'dompurify';
 import MarkdownIt from 'markdown-it';
 import Prism from 'prismjs';
 
-import { environment } from '../../../environments/environment';
+import { resolveMediaUrl } from '../utils/media-url';
 
 // Prism est du JS pur : importer les grammaires augmente l'objet `Prism` global
 // et fonctionne aussi côté serveur (aucune dépendance au DOM ici).
@@ -71,7 +71,7 @@ export class MarkdownService {
       const token = tokens[idx];
       const srcIndex = token.attrIndex('src');
       if (srcIndex >= 0 && token.attrs) {
-        token.attrs[srcIndex][1] = this.resolveMediaUrl(token.attrs[srcIndex][1]);
+        token.attrs[srcIndex][1] = resolveMediaUrl(token.attrs[srcIndex][1]);
       }
       // Perf SEO (feature 09) : les images de contenu sont sous la ligne de
       // flottaison -> chargement différé, décodage asynchrone.
@@ -79,15 +79,6 @@ export class MarkdownService {
       token.attrSet('decoding', 'async');
       return defaultImage(tokens, idx, options, env, self);
     };
-  }
-
-  /** Préfixe les chemins `uploads/…` relatifs par `apiUrl` ; laisse intact le reste. */
-  private resolveMediaUrl(src: string): string {
-    if (/^(https?:)?\/\//i.test(src) || src.startsWith('data:')) {
-      return src;
-    }
-    const path = src.replace(/^\/+/, '');
-    return path.startsWith('uploads/') ? `${environment.apiUrl}/${path}` : src;
   }
 
   /**

@@ -10,6 +10,7 @@ import { A11yModule } from '@angular/cdk/a11y';
 import { TranslateModule } from '@ngx-translate/core';
 
 import { MediaImage } from '../../../models/tutorial/tutorial.model';
+import { resolveMediaImage } from '../../../services/utils/media-url';
 import { ResponsiveImageComponent } from '../responsive-image/responsive-image';
 
 /**
@@ -28,7 +29,7 @@ import { ResponsiveImageComponent } from '../responsive-image/responsive-image';
 })
 export class MediaGalleryComponent {
   @Input({ required: true }) set images(value: MediaImage[] | null | undefined) {
-    this.imagesSignal.set((value ?? []).filter((i) => !!i?.url));
+    this.imagesSignal.set((value ?? []).filter((i) => !!i?.url).map(resolveMediaImage));
   }
 
   private readonly imagesSignal = signal<MediaImage[]>([]);

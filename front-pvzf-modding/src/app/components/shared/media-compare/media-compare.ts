@@ -9,6 +9,7 @@ import {
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 
 import { CompareMedia } from '../../../models/tutorial/tutorial.model';
+import { resolveMediaUrl } from '../../../services/utils/media-url';
 
 /**
  * Slider avant/après. Deux images superposées ; un `<input type="range">`
@@ -29,7 +30,15 @@ export class MediaCompareComponent {
   private readonly translate = inject(TranslateService);
 
   @Input({ required: true }) set compare(value: CompareMedia | null | undefined) {
-    this.compareSignal.set(value ?? null);
+    this.compareSignal.set(
+      value
+        ? {
+            ...value,
+            beforeUrl: resolveMediaUrl(value.beforeUrl),
+            afterUrl: resolveMediaUrl(value.afterUrl),
+          }
+        : null,
+    );
   }
 
   private readonly compareSignal = signal<CompareMedia | null>(null);

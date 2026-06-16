@@ -7,6 +7,7 @@ import {
 } from '@angular/core';
 
 import { MediaImage } from '../../../models/tutorial/tutorial.model';
+import { resolveMediaImage } from '../../../services/utils/media-url';
 import { ResponsiveImageComponent } from '../responsive-image/responsive-image';
 
 /**
@@ -27,7 +28,7 @@ import { ResponsiveImageComponent } from '../responsive-image/responsive-image';
 })
 export class MediaImageComponent {
   @Input({ required: true }) set image(value: MediaImage | null | undefined) {
-    this.imageSignal.set(value ?? null);
+    this.imageSignal.set(value ? resolveMediaImage(value) : null);
   }
 
   private readonly imageSignal = signal<MediaImage | null>(null);
