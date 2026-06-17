@@ -50,6 +50,8 @@ export interface EditableImage {
   alt: FormControl<string>;
   /** Upload en cours pour cette ligne. */
   uploading: WritableSignal<boolean>;
+  /** Progression de l'upload en cours (0..100). */
+  progress: WritableSignal<number>;
   /** Variantes responsive (srcset/width/height) capturées à l'upload, non éditables. */
   variants: WritableSignal<ImageVariants>;
 }
@@ -82,6 +84,8 @@ export interface EditableBlock {
   afterLabel: FormControl<string>;
   beforeUploading: WritableSignal<boolean>;
   afterUploading: WritableSignal<boolean>;
+  beforeProgress: WritableSignal<number>;
+  afterProgress: WritableSignal<number>;
 }
 
 let nextBlockUid = 0;
@@ -117,6 +121,8 @@ export function makeBlock(type: ContentBlockType, seed?: Partial<ContentBlock>):
     afterLabel: text(seed?.compare?.afterLabel ?? '', LABEL_MAX),
     beforeUploading: signal(false),
     afterUploading: signal(false),
+    beforeProgress: signal(0),
+    afterProgress: signal(0),
   };
 }
 
@@ -135,6 +141,7 @@ export function makeImageRow(seed?: MediaImage): EditableImage {
     caption: text(seed?.caption ?? '', CAPTION_MAX),
     alt: text(seed?.alt ?? '', ALT_MAX),
     uploading: signal(false),
+    progress: signal(0),
     variants: signal<ImageVariants>({
       srcset: seed?.srcset,
       width: seed?.width,

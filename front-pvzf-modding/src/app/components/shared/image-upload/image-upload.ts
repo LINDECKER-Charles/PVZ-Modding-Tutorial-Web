@@ -12,6 +12,7 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Observable } from 'rxjs';
+import { map } from 'rxjs/operators';
 import { TranslateModule } from '@ngx-translate/core';
 
 import {
@@ -198,16 +199,11 @@ export class ImageUploadComponent {
     if (custom) return custom(file, alt);
 
     if (this.mode() === 'tutorial') {
-      // Le endpoint tuto ne rapporte pas la progression : on synthétise un `done`.
-      return new Observable<UploadEvent>((subscriber) => {
-        const sub = this.lessonService.uploadMedia(file).subscribe({
-          next: ({ url, srcset, width, height }) =>
-            subscriber.next({ kind: 'done', result: { url, alt, srcset, width, height } }),
-          error: (err) => subscriber.error(err),
-          complete: () => subscriber.complete(),
-        });
-        return () => sub.unsubscribe();
-      });
+      return this.lessonService.uploadMediaWithProgress(file).pipe(
+        map((event): UploadEvent =>
+          event.kind === 'done' ? { kind: 'done', result: { ...event.result, alt } } : event,
+        ),
+      );
     }
 
     return this.forumMedia.uploadImageWithProgress(file, alt);

@@ -33,6 +33,11 @@
     ProxyPass        /api http://127.0.0.1:${APACHE_PVZF_MODDING_PROD_BACK_PORT}/api
     ProxyPassReverse /api http://127.0.0.1:${APACHE_PVZF_MODDING_PROD_BACK_PORT}/api
 
+    # Médias publics uploadés (forum + leçons) servis en statique par Kestrel.
+    # DOIT précéder le catch-all "/" : sinon /uploads/... part vers le SSR Node -> 404.
+    ProxyPass        /uploads http://127.0.0.1:${APACHE_PVZF_MODDING_PROD_BACK_PORT}/uploads
+    ProxyPassReverse /uploads http://127.0.0.1:${APACHE_PVZF_MODDING_PROD_BACK_PORT}/uploads
+
     # SSR Angular (Node)
     ProxyPass        / http://127.0.0.1:${APACHE_PVZF_MODDING_PROD_FRONT_PORT}/
     ProxyPassReverse / http://127.0.0.1:${APACHE_PVZF_MODDING_PROD_FRONT_PORT}/

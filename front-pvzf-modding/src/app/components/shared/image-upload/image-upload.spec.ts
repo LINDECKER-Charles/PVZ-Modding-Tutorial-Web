@@ -3,7 +3,7 @@ import { of, Subject } from 'rxjs';
 
 import { ImageUploadComponent } from './image-upload';
 import { ForumMediaUploadService, UploadEvent, UploadedImage } from '../../../services/request/forum/forum-media.service';
-import { LessonService, UploadedMedia } from '../../../services/request/tutorial/lesson.service';
+import { LessonService, MediaUploadEvent } from '../../../services/request/tutorial/lesson.service';
 import { commonTestProviders } from '../../../../testing/test-setup';
 
 function pngFile(name = 'a.png', type = 'image/png', size = 1000): File {
@@ -24,8 +24,13 @@ describe('ImageUploadComponent (logic)', () => {
     forumMedia = jasmine.createSpyObj<ForumMediaUploadService>('ForumMediaUploadService', ['uploadImageWithProgress']);
     forumMedia.uploadImageWithProgress.and.returnValue(uploadSubject.asObservable());
 
-    lessonService = jasmine.createSpyObj<LessonService>('LessonService', ['uploadMedia']);
-    lessonService.uploadMedia.and.returnValue(of({ url: 'tut-url', srcset: null, width: 1, height: 1 } as unknown as UploadedMedia));
+    lessonService = jasmine.createSpyObj<LessonService>('LessonService', ['uploadMediaWithProgress']);
+    lessonService.uploadMediaWithProgress.and.returnValue(
+      of(
+        { kind: 'progress', progress: 50 } as MediaUploadEvent,
+        { kind: 'done', result: { url: 'tut-url', srcset: undefined, width: 1, height: 1 } } as MediaUploadEvent,
+      ),
+    );
 
     spyOn(URL, 'createObjectURL').and.returnValue('blob:fake');
     spyOn(URL, 'revokeObjectURL');
@@ -159,15 +164,17 @@ describe('ImageUploadComponent (logic)', () => {
 
   // ===== mode tutorial + uploadFn =====
 
-  it('mode tutorial synthétise un done depuis lessonService', () => {
+  it('mode tutorial relaie progress + done depuis lessonService', () => {
     fixture.componentRef.setInput('mode', 'tutorial');
     let emitted: UploadedImage | undefined;
     c.uploaded.subscribe((e) => (emitted = e));
     c['setFile'](pngFile());
     c['alt'].set('desc');
     c['submit']();
-    expect(lessonService.uploadMedia).toHaveBeenCalled();
+    expect(lessonService.uploadMediaWithProgress).toHaveBeenCalled();
+    expect(c['progress']()).toBe(100); // onSuccess finalise à 100 après le done
     expect(emitted?.url).toBe('tut-url');
+    expect(emitted?.alt).toBe('desc');
   });
 
   it('uploadFn custom est prioritaire sur le mode', () => {

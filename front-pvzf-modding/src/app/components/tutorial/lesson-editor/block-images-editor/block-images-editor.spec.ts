@@ -1,13 +1,11 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideZonelessChangeDetection } from '@angular/core';
-import { provideHttpClient } from '@angular/common/http';
 import { TranslateModule } from '@ngx-translate/core';
 import { of, throwError } from 'rxjs';
 
 import { BlockImagesEditorComponent } from './block-images-editor';
-import { LessonService } from '../../../../services/request/tutorial/lesson.service';
+import { LessonService, MediaUploadEvent } from '../../../../services/request/tutorial/lesson.service';
 import { ToastService } from '../../../../services/toaster/toast.service';
-import { UploadedImage } from '../../../../services/request/forum/forum-media.service';
 import { ContentBlockType } from '../../../../models/tutorial/tutorial.model';
 import { EditableBlock, GALLERY_MAX, makeBlock } from '../lesson-block-mapper';
 
@@ -20,16 +18,26 @@ describe('BlockImagesEditorComponent', () => {
     return { target: { files: [new File(['x'], 'a.png')], value: 'a.png' } } as unknown as Event;
   }
 
+  /** Stream d'upload : une progression puis un `done` portant l'url/variantes. */
+  function uploadStream(result: { url: string; srcset?: string; width?: number; height?: number }) {
+    return of(
+      { kind: 'progress', progress: 42 } as MediaUploadEvent,
+      { kind: 'done', result } as MediaUploadEvent,
+    );
+  }
+
   async function create(type: ContentBlockType): Promise<void> {
     TestBed.configureTestingModule({
       imports: [BlockImagesEditorComponent, TranslateModule.forRoot()],
       providers: [
         provideZonelessChangeDetection(),
-        // ImageUploadComponent (enfant réel) injecte le service d'upload forum.
-        provideHttpClient(),
         {
           provide: LessonService,
-          useValue: { uploadMedia: jasmine.createSpy('uploadMedia').and.returnValue(of({ url: 'u' })) },
+          useValue: {
+            uploadMediaWithProgress: jasmine
+              .createSpy('uploadMediaWithProgress')
+              .and.returnValue(uploadStream({ url: 'u' })),
+          },
         },
         {
           provide: ToastService,
@@ -89,46 +97,31 @@ describe('BlockImagesEditorComponent', () => {
       expect(component['trackImage'](0, row)).toBe(row.uid);
     });
 
-    it('onImageUploaded renseigne url, alt (si vide) et variantes', () => {
+    it('onImageFile upload : renseigne url + variantes, progression puis arrêt', () => {
       const row = block.images()[0];
-      component['onImageUploaded'](row, {
-        url: 'http://x/y.webp',
-        alt: 'A duck',
-        srcset: 'a 480w',
-        width: 800,
-        height: 600,
-      } as unknown as UploadedImage);
+      (TestBed.inject(LessonService).uploadMediaWithProgress as jasmine.Spy).and.returnValue(
+        uploadStream({ url: 'http://x/y.webp', srcset: 'a 480w', width: 800, height: 600 }),
+      );
+      component['onImageFile'](row, fileEvent());
       expect(row.url.value).toBe('http://x/y.webp');
-      expect(row.alt.value).toBe('A duck');
       expect(row.variants().srcset).toBe('a 480w');
-    });
-
-    it('onImageUploaded ne réécrit pas un alt déjà saisi', () => {
-      const row = block.images()[0];
-      row.alt.setValue('Manual');
-      component['onImageUploaded'](row, { url: 'u', alt: 'Auto' } as unknown as UploadedImage);
-      expect(row.alt.value).toBe('Manual');
-    });
-
-    it('onImageFile upload puis renseigne l url', async () => {
-      const row = block.images()[0];
-      await component['onImageFile'](row, fileEvent());
-      expect(row.url.value).toBe('u');
+      expect(row.progress()).toBe(42);
       expect(row.uploading()).toBeFalse();
     });
 
-    it('onImageFile sans fichier est inerte', async () => {
+    it('onImageFile sans fichier est inerte', () => {
       const row = block.images()[0];
-      await component['onImageFile'](row, { target: { files: [], value: '' } } as unknown as Event);
+      component['onImageFile'](row, { target: { files: [], value: '' } } as unknown as Event);
       expect(row.url.value).toBe('');
+      expect(TestBed.inject(LessonService).uploadMediaWithProgress).not.toHaveBeenCalled();
     });
 
-    it('onImageFile toaste en cas d échec d upload', async () => {
+    it('onImageFile toaste en cas d échec d upload', () => {
       const row = block.images()[0];
-      (TestBed.inject(LessonService).uploadMedia as jasmine.Spy).and.returnValue(
+      (TestBed.inject(LessonService).uploadMediaWithProgress as jasmine.Spy).and.returnValue(
         throwError(() => ({ error: { message: 'up-fail' } })),
       );
-      await component['onImageFile'](row, fileEvent());
+      component['onImageFile'](row, fileEvent());
       expect(TestBed.inject(ToastService).error).toHaveBeenCalledWith('up-fail');
       expect(row.uploading()).toBeFalse();
     });
@@ -170,24 +163,21 @@ describe('BlockImagesEditorComponent', () => {
       expect(preview.beforeLabel).toBe('Before');
     });
 
-    it('onCompareUploaded renseigne le côté visé', () => {
-      component['onCompareUploaded']('before', { url: 'http://b' } as unknown as UploadedImage);
-      component['onCompareUploaded']('after', { url: 'http://a' } as unknown as UploadedImage);
-      expect(block.beforeUrl.value).toBe('http://b');
+    it('onCompareFile upload le côté after : url + progression puis arrêt', () => {
+      (TestBed.inject(LessonService).uploadMediaWithProgress as jasmine.Spy).and.returnValue(
+        uploadStream({ url: 'http://a' }),
+      );
+      component['onCompareFile']('after', fileEvent());
       expect(block.afterUrl.value).toBe('http://a');
-    });
-
-    it('onCompareFile upload le côté after', async () => {
-      await component['onCompareFile']('after', fileEvent());
-      expect(block.afterUrl.value).toBe('u');
+      expect(block.afterProgress()).toBe(42);
       expect(block.afterUploading()).toBeFalse();
     });
 
-    it('onCompareFile toaste en cas d échec', async () => {
-      (TestBed.inject(LessonService).uploadMedia as jasmine.Spy).and.returnValue(
+    it('onCompareFile toaste en cas d échec', () => {
+      (TestBed.inject(LessonService).uploadMediaWithProgress as jasmine.Spy).and.returnValue(
         throwError(() => ({ error: { message: 'cmp-fail' } })),
       );
-      await component['onCompareFile']('before', fileEvent());
+      component['onCompareFile']('before', fileEvent());
       expect(TestBed.inject(ToastService).error).toHaveBeenCalledWith('cmp-fail');
       expect(block.beforeUploading()).toBeFalse();
     });
