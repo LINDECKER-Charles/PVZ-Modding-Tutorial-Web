@@ -12,9 +12,9 @@ déploiement depuis des **GitHub Secrets** (rendu `envsubst` côté CI dans `dep
 | Template | Site déployé | Rôle |
 |---|---|---|
 | `pvzf-modding-test.conf.template` | `/etc/apache2/sites-enabled/pvzf-modding-test.conf` | test :80 → redirige HTTPS |
-| `pvzf-modding-test-le-ssl.conf.template` | `/etc/apache2/sites-enabled/pvzf-modding-test-le-ssl.conf` | test :443 → proxy SSR + /api |
+| `pvzf-modding-test-le-ssl.conf.template` | `/etc/apache2/sites-enabled/pvzf-modding-test-le-ssl.conf` | test :443 → proxy SSR + /api + /uploads |
 | `pvzf-modding-prod.conf.template` | `/etc/apache2/sites-enabled/pvzf-modding-prod.conf` | prod :80 → redirige HTTPS |
-| `pvzf-modding-prod-le-ssl.conf.template` | `/etc/apache2/sites-enabled/pvzf-modding-prod-le-ssl.conf` | prod :443 → proxy SSR + /api |
+| `pvzf-modding-prod-le-ssl.conf.template` | `/etc/apache2/sites-enabled/pvzf-modding-prod-le-ssl.conf` | prod :443 → proxy SSR + /api + /uploads |
 
 ## Secrets GitHub à créer
 

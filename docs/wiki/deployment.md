@@ -94,10 +94,11 @@ RewriteCond %{HTTP:Upgrade} =websocket [NC]
 RewriteRule ^/api/hubs/(.*)$ ws://127.0.0.1:<back-port>/api/hubs/$1 [P,L]
 ProxyPass        /api/hubs/ ws://127.0.0.1:<back-port>/api/hubs/
 ProxyPass        /api       http://127.0.0.1:<back-port>/api
+ProxyPass        /uploads   http://127.0.0.1:<back-port>/uploads
 ProxyPass        /          http://127.0.0.1:<front-port>/
 ```
 
-Routing precedence: WebSocket upgrades on `/api/hubs/*` are tunneled (`mod_proxy_wstunnel`); other `/api` traffic goes to Kestrel; everything else goes to the Node SSR server.
+Routing precedence: WebSocket upgrades on `/api/hubs/*` are tunneled (`mod_proxy_wstunnel`); other `/api` traffic goes to Kestrel; uploaded public media under `/uploads/*` (forum + lessons, served statically by Kestrel) also goes to the backend — it MUST precede the `/` catch-all, otherwise it falls through to the Node SSR server and 404s; everything else goes to the Node SSR server.
 
 Headers set on every response (`mod_headers`):
 
