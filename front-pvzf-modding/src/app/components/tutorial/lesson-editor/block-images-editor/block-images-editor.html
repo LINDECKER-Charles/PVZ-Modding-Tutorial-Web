@@ -40,10 +40,12 @@
                    (change)="onCompareFile('before', $event)" />
             {{ (block().beforeUploading() ? 'tutorial.lessonEditor.media.uploading' : 'tutorial.lessonEditor.media.upload') | translate }}
           </label>
-          <input type="url" class="input-wood media-url" [formControl]="block().beforeUrl"
-                 [placeholder]="'tutorial.lessonEditor.media.urlPlaceholder' | translate" />
         </div>
-        <app-image-upload mode="tutorial" (uploaded)="onCompareUploaded('before', $event)"></app-image-upload>
+        @if (block().beforeUploading()) {
+          <ng-container
+            *ngTemplateOutlet="uploadProgress; context: { $implicit: block().beforeProgress() }">
+          </ng-container>
+        }
         <label class="field">
           <span>{{ 'tutorial.lessonEditor.media.label' | translate }}</span>
           <input type="text" class="input-wood" [formControl]="block().beforeLabel" [maxlength]="LABEL_MAX"
@@ -60,10 +62,12 @@
                    (change)="onCompareFile('after', $event)" />
             {{ (block().afterUploading() ? 'tutorial.lessonEditor.media.uploading' : 'tutorial.lessonEditor.media.upload') | translate }}
           </label>
-          <input type="url" class="input-wood media-url" [formControl]="block().afterUrl"
-                 [placeholder]="'tutorial.lessonEditor.media.urlPlaceholder' | translate" />
         </div>
-        <app-image-upload mode="tutorial" (uploaded)="onCompareUploaded('after', $event)"></app-image-upload>
+        @if (block().afterUploading()) {
+          <ng-container
+            *ngTemplateOutlet="uploadProgress; context: { $implicit: block().afterProgress() }">
+          </ng-container>
+        }
         <label class="field">
           <span>{{ 'tutorial.lessonEditor.media.label' | translate }}</span>
           <input type="text" class="input-wood" [formControl]="block().afterLabel" [maxlength]="LABEL_MAX"
@@ -89,10 +93,6 @@
                (change)="onImageFile(row, $event)" />
         {{ (row.uploading() ? 'tutorial.lessonEditor.media.uploading' : 'tutorial.lessonEditor.media.upload') | translate }}
       </label>
-      <input type="url" class="input-wood media-url" [formControl]="row.url"
-             [placeholder]="'tutorial.lessonEditor.media.urlPlaceholder' | translate" />
-
-      <app-image-upload mode="tutorial" (uploaded)="onImageUploaded(row, $event)"></app-image-upload>
 
       @if (!single) {
         <div class="media-row-controls">
@@ -109,6 +109,11 @@
       }
     </div>
 
+    @if (row.uploading()) {
+      <ng-container *ngTemplateOutlet="uploadProgress; context: { $implicit: row.progress() }">
+      </ng-container>
+    }
+
     <div class="media-meta">
       <label class="field field-inline">
         <span>{{ 'tutorial.lessonEditor.media.alt' | translate }} <em>*</em></span>
@@ -121,5 +126,16 @@
                [placeholder]="'tutorial.lessonEditor.media.captionPlaceholder' | translate" />
       </label>
     </div>
+  </div>
+</ng-template>
+
+<!-- Barre de progression d'upload partagée (image / gallery / compare) -->
+<ng-template #uploadProgress let-value>
+  <div class="media-progress" role="progressbar"
+       [attr.aria-valuenow]="value" aria-valuemin="0" aria-valuemax="100">
+    <div class="media-progress-bar" [style.width.%]="value"></div>
+    <span class="media-progress-text">
+      {{ 'tutorial.lessonEditor.media.uploading' | translate }} {{ value }}%
+    </span>
   </div>
 </ng-template>

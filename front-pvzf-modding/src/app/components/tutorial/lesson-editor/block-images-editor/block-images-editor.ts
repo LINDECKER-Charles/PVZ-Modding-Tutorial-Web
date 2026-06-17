@@ -10,22 +10,22 @@ import {
   ChangeDetectionStrategy,
   ChangeDetectorRef,
   Component,
+  DestroyRef,
   inject,
   input,
+  WritableSignal,
 } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NgTemplateOutlet } from '@angular/common';
 import { ReactiveFormsModule } from '@angular/forms';
 import { moveItemInArray } from '@angular/cdk/drag-drop';
-import { firstValueFrom } from 'rxjs';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 
-import { LessonService } from '../../../../services/request/tutorial/lesson.service';
+import { LessonService, MediaUploadEvent } from '../../../../services/request/tutorial/lesson.service';
 import { ToastService } from '../../../../services/toaster/toast.service';
-import { UploadedImage } from '../../../../services/request/forum/forum-media.service';
 import { apiErrorMessage } from '../../../../core/api-error';
 import { MediaImageComponent } from '../../../shared/media-image/media-image';
 import { MediaCompareComponent } from '../../../shared/media-compare/media-compare';
-import { ImageUploadComponent } from '../../../shared/image-upload/image-upload';
 import { CompareMedia, MediaImage } from '../../../../models/tutorial/tutorial.model';
 import {
   ALT_MAX,
@@ -48,7 +48,6 @@ import {
     TranslateModule,
     MediaImageComponent,
     MediaCompareComponent,
-    ImageUploadComponent,
   ],
   templateUrl: './block-images-editor.html',
   styleUrl: './block-images-editor.css',
@@ -59,6 +58,7 @@ export class BlockImagesEditorComponent {
   private readonly toaster = inject(ToastService);
   private readonly translate = inject(TranslateService);
   private readonly cdr = inject(ChangeDetectorRef);
+  private readonly destroyRef = inject(DestroyRef);
 
   /** Bloc édité (type image, gallery ou compare). */
   readonly block = input.required<EditableBlock>();
@@ -110,56 +110,70 @@ export class BlockImagesEditorComponent {
 
   // --- Upload -------------------------------------------------------------------
 
-  /** Upload d'un fichier vers une ligne d'image ; renseigne l'url au succès. */
-  protected async onImageFile(row: EditableImage, event: Event): Promise<void> {
+  /** Upload d'un fichier vers une ligne d'image ; renseigne url + variantes au succès. */
+  protected onImageFile(row: EditableImage, event: Event): void {
     const file = this.takeFile(event);
     if (!file) return;
     row.uploading.set(true);
-    try {
-      const { url } = await firstValueFrom(this.lessonService.uploadMedia(file));
-      row.url.setValue(url);
-    } catch (error) {
-      this.toaster.error(apiErrorMessage(error) ?? this.translate.instant('tutorial.lessonEditor.media.uploadFailed'));
-    } finally {
-      row.uploading.set(false);
-      this.cdr.markForCheck();
-    }
-  }
-
-  /** Succès du composant d'upload partagé pour une ligne image/gallery. */
-  protected onImageUploaded(row: EditableImage, image: UploadedImage): void {
-    row.url.setValue(image.url);
-    if (!row.alt.value.trim() && image.alt?.trim()) {
-      row.alt.setValue(image.alt.trim().slice(0, ALT_MAX));
-    }
-    row.variants.set({ srcset: image.srcset, width: image.width, height: image.height });
-    this.cdr.markForCheck();
-  }
-
-  /** Succès du composant d'upload partagé pour un côté du bloc compare. */
-  protected onCompareUploaded(side: 'before' | 'after', image: UploadedImage): void {
-    const block = this.block();
-    (side === 'before' ? block.beforeUrl : block.afterUrl).setValue(image.url);
-    this.cdr.markForCheck();
+    row.progress.set(0);
+    this.uploadWithProgress(
+      file,
+      row.progress,
+      row.uploading,
+      ({ url, srcset, width, height }) => {
+        row.url.setValue(url);
+        row.variants.set({ srcset, width, height });
+      },
+    );
   }
 
   /** Upload pour un cote (before/after) du bloc compare. */
-  protected async onCompareFile(side: 'before' | 'after', event: Event): Promise<void> {
+  protected onCompareFile(side: 'before' | 'after', event: Event): void {
     const file = this.takeFile(event);
     if (!file) return;
     const block = this.block();
-    const flag = side === 'before' ? block.beforeUploading : block.afterUploading;
+    const uploading = side === 'before' ? block.beforeUploading : block.afterUploading;
+    const progress = side === 'before' ? block.beforeProgress : block.afterProgress;
     const control = side === 'before' ? block.beforeUrl : block.afterUrl;
-    flag.set(true);
-    try {
-      const { url } = await firstValueFrom(this.lessonService.uploadMedia(file));
-      control.setValue(url);
-    } catch (error) {
-      this.toaster.error(apiErrorMessage(error) ?? this.translate.instant('tutorial.lessonEditor.media.uploadFailed'));
-    } finally {
-      flag.set(false);
-      this.cdr.markForCheck();
-    }
+    uploading.set(true);
+    progress.set(0);
+    this.uploadWithProgress(file, progress, uploading, ({ url }) => control.setValue(url));
+  }
+
+  /**
+   * Pilote l'upload média avec progression : alimente `progress` (0..100), bascule
+   * `uploading` à false en fin de flux, applique `onDone` au succès, toaste à l'erreur.
+   */
+  private uploadWithProgress(
+    file: File,
+    progress: WritableSignal<number>,
+    uploading: WritableSignal<boolean>,
+    onDone: (result: { url: string; srcset?: string; width?: number; height?: number }) => void,
+  ): void {
+    this.lessonService
+      .uploadMediaWithProgress(file)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (event: MediaUploadEvent) => {
+          if (event.kind === 'progress') {
+            progress.set(event.progress);
+          } else {
+            onDone(event.result);
+          }
+          this.cdr.markForCheck();
+        },
+        error: (error) => {
+          uploading.set(false);
+          this.toaster.error(
+            apiErrorMessage(error) ?? this.translate.instant('tutorial.lessonEditor.media.uploadFailed'),
+          );
+          this.cdr.markForCheck();
+        },
+        complete: () => {
+          uploading.set(false);
+          this.cdr.markForCheck();
+        },
+      });
   }
 
   /** Recupere le fichier choisi puis vide l'input (re-selection du meme fichier possible). */

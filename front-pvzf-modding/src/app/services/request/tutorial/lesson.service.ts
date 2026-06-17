@@ -1,7 +1,10 @@
+import { HttpEventType } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
+import { filter, map } from 'rxjs/operators';
 import { AbstractRequestService } from '../abstract-request.service';
 import { API } from '../api-endpoints';
+import { environment } from '../../../../environments/environment';
 import { ServiceResult } from '../../../models/user/friend.model';
 import {
   CreateLessonRequest,
@@ -23,6 +26,11 @@ export interface UploadedMedia {
   width?: number;
   height?: number;
 }
+
+/** Événement de progression d'upload média tuto exposé au composant. */
+export type MediaUploadEvent =
+  | { kind: 'progress'; progress: number }
+  | { kind: 'done'; result: UploadedMedia };
 
 @Injectable({
   providedIn: 'root',
@@ -59,13 +67,37 @@ export class LessonService extends AbstractRequestService {
   }
 
   /**
-   * Upload d'un média de leçon (MODDER+). Renvoie l'URL servable à stocker dans
-   * un bloc image/gallery/compare. multipart, champ `file`.
+   * Upload d'un média de leçon (MODDER+) avec progression : émet des événements `progress` (0..100) puis un
+   * unique `done`. Passe par `HttpClient` directement (`reportProgress`/`observe: 'events'`),
+   * non couvert par les helpers d'`AbstractRequestService`. Mêmes en-têtes (`withCredentials`,
+   * baseUrl `apiUrl/api`) que le reste des appels.
    */
-  public uploadMedia(file: File): Observable<UploadedMedia> {
+  public uploadMediaWithProgress(file: File): Observable<MediaUploadEvent> {
+    const url = `${environment.apiUrl}/api${API.tutorialLessons.media}`;
     const form = new FormData();
     form.append('file', file);
-    return this.httpPost<UploadedMedia>(API.tutorialLessons.media, form);
+    return this.http
+      .post<UploadedMedia>(url, form, {
+        reportProgress: true,
+        observe: 'events',
+        withCredentials: true,
+      })
+      .pipe(
+        map((event): MediaUploadEvent | null => {
+          switch (event.type) {
+            case HttpEventType.UploadProgress:
+              return {
+                kind: 'progress',
+                progress: event.total ? Math.round((event.loaded / event.total) * 100) : 0,
+              };
+            case HttpEventType.Response:
+              return { kind: 'done', result: event.body as UploadedMedia };
+            default:
+              return null;
+          }
+        }),
+        filter((event): event is MediaUploadEvent => event !== null),
+      );
   }
 
   /** Historique des versions (plus récente d'abord), MODDER+. */

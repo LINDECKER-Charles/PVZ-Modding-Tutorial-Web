@@ -99,17 +99,26 @@ describe('LessonService', () => {
     expect(result).toEqual({ slug: 'discussion-cours' });
   });
 
-  it('uploadMedia POST multipart avec le fichier', () => {
+  it('uploadMediaWithProgress POST multipart et émet progress puis done', () => {
     const file = new File(['x'], 'capture.png', { type: 'image/png' });
-    let result: { url: string } | undefined;
-    service.uploadMedia(file).subscribe((v) => (result = v));
+    const events: string[] = [];
+    let url: string | undefined;
+    service.uploadMediaWithProgress(file).subscribe((e) => {
+      events.push(e.kind);
+      if (e.kind === 'done') url = e.result.url;
+    });
 
     const req = httpMock.expectOne((r) => r.url.endsWith('/tutorial/media'));
     expect(req.request.method).toBe('POST');
     expect(req.request.body instanceof FormData).toBeTrue();
     expect((req.request.body as FormData).get('file')).toBe(file);
+    expect(req.request.reportProgress).toBeTrue();
+
+    req.event({ type: 1 /* UploadProgress */, loaded: 5, total: 10 } as never);
     req.flush({ url: '/uploads/capture.webp' });
-    expect(result?.url).toBe('/uploads/capture.webp');
+
+    expect(events).toEqual(['progress', 'done']);
+    expect(url).toBe('/uploads/capture.webp');
   });
 
   it('getVersions GET l historique', () => {
