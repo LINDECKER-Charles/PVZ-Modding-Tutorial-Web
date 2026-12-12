@@ -759,6 +759,12 @@
     filter: drop-shadow(0 5px 5px rgba(43, 33, 23, 0.25));
   }
 
+  /* Sprites posés dans une boîte de ratio différent (ex. soleil 304x255 dans 16x16) :
+     contenus sans déformation plutôt qu'étirés (object-fit: fill par défaut). */
+  app-pvzf-sprite img {
+    object-fit: contain;
+  }
+
   /* lesson-detail : soleils de difficulté + icône bulle des boutons discuter. */
   .meta-difficulty .difficulty-sun {
     width: 16px;

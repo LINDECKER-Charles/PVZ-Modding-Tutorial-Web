@@ -6,6 +6,13 @@ export interface CreateCheckoutRequest {
   amountCents: number;
   type: DonationType;
   email?: string | null;
+  /** Langue d'interface : Stripe renvoie vers les pages de retour dans cette langue. */
+  language?: string | null;
+}
+
+export interface CreatePortalRequest {
+  /** Langue d'interface : le portail Stripe renvoie vers l'historique dans cette langue. */
+  language?: string | null;
 }
 
 export interface CreateCheckoutResponse {

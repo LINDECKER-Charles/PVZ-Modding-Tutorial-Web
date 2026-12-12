@@ -204,11 +204,17 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Moderation
             if (target == null)
                 return ServiceResult.Fail(NotFoundMessage);
 
-            // Dégeler est moins sensible (CanActOn non requis) mais la cible doit être gelée.
             if (target.Role != Roles.Banned || target.FrozenAt == null)
                 return ServiceResult.Fail("Compte non gelé.");
 
             string restoredRole = Roles.IsValid(target.PreviousRole) ? target.PreviousRole! : Roles.User;
+
+            // Même hiérarchie que le gel, appliquée au rôle restauré : un compte gelé ne se dégèle
+            // pas lui-même avec un jeton d'accès encore valide, et un modérateur ne rend pas ses
+            // droits à un administrateur gelé par un rang supérieur.
+            if (actorId == target.Id || !Roles.CanActOn(actorRole, restoredRole))
+                return ServiceResult.Fail(ForbiddenMessage);
+
             target.Role = restoredRole;
             target.PreviousRole = null;
             target.FrozenAt = null;

@@ -20,6 +20,7 @@ import { ToastService } from '../../../services/toaster/toast.service';
 import { ContentSeoService } from '../../../services/meta/content-seo.service';
 import { LanguageService } from '../../../services/core/language';
 import { localizeCommands } from '../../../pipes/loc-link.pipe';
+import { firstValueSync } from '../../../services/utils/first-value-sync';
 import {
   LessonListItem,
   ModuleDetail,
@@ -204,7 +205,10 @@ export class ModuleDetailComponent implements OnInit {
 
     try {
       // includeDrafts n'elargit qu'aux brouillons visibles de l'appelant (auteur ou ADMIN+).
-      const module = await firstValueFrom(this.moduleService.getBySlug(slug, includeDrafts));
+      // Reponse du cache de transfert appliquee sans ceder la main : le 1er rendu client
+      // reprend le DOM serveur au lieu de repasser par le squelette (cf. firstValueSync).
+      const pending = firstValueSync(this.moduleService.getBySlug(slug, includeDrafts));
+      const module = pending instanceof Promise ? await pending : pending;
       if (token !== this.loadToken) return;
       this.module.set(module);
 
@@ -229,19 +233,21 @@ export class ModuleDetailComponent implements OnInit {
           .map((l) => ({ slug: l.slug, title: l.title, language: l.language })),
       });
 
-      // Progression du module pour refleter les etats (connectes uniquement).
+      // Progression du module pour refleter les etats (connectes uniquement). Le contenu
+      // s'affiche sans l'attendre : le rendu serveur, anonyme, n'en porte aucune trace.
       if (logged) {
+        this.loading.set(false);
         await firstValueFrom(this.progressService.getProgress(module.slug));
       } else {
         this.progressService.reset();
       }
     } catch (error) {
       if (token !== this.loadToken) return;
-      console.error(error);
       if (apiErrorStatus(error) === 404) {
         this.notFound.set(true);
         this.contentSeo.applyNotFound();
       } else {
+        console.error(error);
         this.hasError.set(true);
         this.contentSeo.applyUnavailable();
         this.toaster.error(apiErrorMessage(error) ?? this.translate.instant('tutorial.module.errorLoad'));

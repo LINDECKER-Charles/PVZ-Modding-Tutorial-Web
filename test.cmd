@@ -1,16 +1,15 @@
 @echo off
 REM ============================================================================
 REM  test.cmd - Point d'entree des tests du repo. Delegue a test.ps1, qui
-REM  orchestre toutes les suites (back .NET, front Angular, lint, e2e/a11y/
-REM  responsive/contraste Playwright, Lighthouse, charge k6) et affiche un
-REM  recapitulatif unifie dans le terminal.
+REM  orchestre toutes les suites et sert de miroir local de la CI : chaque
+REM  porte de .github/workflows se rejoue avec la meme commande.
 REM
-REM  Sans argument : tests unitaires (back + front, avec coverage) + lint.
-REM  Suites lourdes via flags PowerShell, ex. :
-REM    test -All
-REM    test -E2e -A11y
-REM    test -Load
-REM    test -CoverageThreshold 85
+REM  Sans argument : unitaires (back + front, coverage) + guillemets + contrats.
+REM  Exemples :
+REM    test -Ci                  rejoue la CI de PR (strict, coverage 85 %)
+REM    test -Integration         PostgreSQL reel + garde des migrations
+REM    test -Stack               pile Docker + Playwright/a11y (port 8230)
+REM    test -Security -Workflows gitleaks, trivy, actionlint
 REM    test -Help
 REM ============================================================================
 setlocal

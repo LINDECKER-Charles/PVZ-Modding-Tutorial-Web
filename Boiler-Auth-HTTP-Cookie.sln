@@ -9,6 +9,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "back-pvzf-modding.Tests", "
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "back-pvzf-modding", "back-pvzf-modding", "{86BF629E-D887-BCBA-C0A0-73B030411B8C}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "back-pvzf-modding.IntegrationTests", "back-pvzf-modding.IntegrationTests\back-pvzf-modding.IntegrationTests.csproj", "{D99B6214-3BF5-43F0-BC0A-71AC18A648A7}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -43,6 +45,18 @@ Global
 		{D987A763-FF0F-46E4-8187-A679C7952A4E}.Release|x64.Build.0 = Release|Any CPU
 		{D987A763-FF0F-46E4-8187-A679C7952A4E}.Release|x86.ActiveCfg = Release|Any CPU
 		{D987A763-FF0F-46E4-8187-A679C7952A4E}.Release|x86.Build.0 = Release|Any CPU
+		{D99B6214-3BF5-43F0-BC0A-71AC18A648A7}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{D99B6214-3BF5-43F0-BC0A-71AC18A648A7}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{D99B6214-3BF5-43F0-BC0A-71AC18A648A7}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{D99B6214-3BF5-43F0-BC0A-71AC18A648A7}.Debug|x64.Build.0 = Debug|Any CPU
+		{D99B6214-3BF5-43F0-BC0A-71AC18A648A7}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{D99B6214-3BF5-43F0-BC0A-71AC18A648A7}.Debug|x86.Build.0 = Debug|Any CPU
+		{D99B6214-3BF5-43F0-BC0A-71AC18A648A7}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{D99B6214-3BF5-43F0-BC0A-71AC18A648A7}.Release|Any CPU.Build.0 = Release|Any CPU
+		{D99B6214-3BF5-43F0-BC0A-71AC18A648A7}.Release|x64.ActiveCfg = Release|Any CPU
+		{D99B6214-3BF5-43F0-BC0A-71AC18A648A7}.Release|x64.Build.0 = Release|Any CPU
+		{D99B6214-3BF5-43F0-BC0A-71AC18A648A7}.Release|x86.ActiveCfg = Release|Any CPU
+		{D99B6214-3BF5-43F0-BC0A-71AC18A648A7}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

@@ -1,4 +1,4 @@
-@import "tailwindcss";
+@reference "tailwindcss";
 @import "../charts/chart-tones.css";
 
 /* Charte admin globale : .adm-panel* / .adm-grid-2-1 / .adm-table* / .mono /

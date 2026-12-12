@@ -106,7 +106,10 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Forum
                 return ServiceResult.Fail("Action non autorisée.");
 
             // Brouillon d'un tiers : introuvable (404) plutôt que refusé, pour ne pas révéler son existence.
+            // AsSplitQuery : deux collections incluses ; en requête unique, Postgres renverrait
+            // leur produit cartésien (extraits x tags lignes) et EF lèverait l'avertissement 20504.
             Topic? topic = await _context.Topics
+                .AsSplitQuery()
                 .Include(t => t.CodeSnippets)
                 .Include(t => t.TopicTags)
                 .Where(ContentVisibility.Topics(ContentViewer.Of(actorId, actorRole)))
@@ -177,16 +180,19 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Forum
 
             // Hard-delete : récupère les corps des commentaires pour nettoyer les images
             // embarquées (topic + commentaires) une fois la suppression DB confirmée.
-            List<string> commentBodies = await _context.Comments
-                .Where(c => c.TopicId == topicId)
-                .Select(c => c.BodyMarkdown)
-                .ToListAsync();
+            List<(int AuthorId, string? Body)> embeddedBodies = (await _context.Comments
+                    .Where(c => c.TopicId == topicId)
+                    .Select(c => new { c.AuthorId, c.BodyMarkdown })
+                    .ToListAsync())
+                .Select(c => (c.AuthorId, (string?)c.BodyMarkdown))
+                .Append((topic.AuthorId, topic.BodyMarkdown))
+                .ToList();
 
             string slug = topic.Slug;
             _context.Topics.Remove(topic);
             await _context.SaveChangesAsync();
 
-            await CleanupUploadedMediaAsync(commentBodies.Append(topic.BodyMarkdown));
+            await CleanupUploadedMediaAsync(embeddedBodies);
 
             string suffix = topic.AuthorId != actorId ? $" (auteur cible #{topic.AuthorId})" : string.Empty;
             await _auditLogger.LogAsync("TOPIC_DELETED", actorId, $"Topic #{topicId} '{slug}' supprimé.{suffix}");
@@ -230,14 +236,19 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Forum
             authorId == actorId || Roles.Rank(actorRole) >= Roles.Rank(Roles.Admin);
 
         /// <summary>
-        /// Supprime physiquement les images de forum (<c>uploads/forum-media/</c>) référencées
-        /// dans les markdowns fournis. Best-effort : exécuté après la suppression DB (hard-delete),
-        /// les échecs ne doivent pas masquer le succès métier.
+        /// Supprime physiquement les images référencées dans les markdowns fournis, chacun limité
+        /// aux médias de SON auteur (<c>uploads/users/{auteur}/…</c>) : citer l'URL publique du
+        /// média d'un autre membre ne permet pas de l'effacer. Best-effort : exécuté après la
+        /// suppression DB (hard-delete), les échecs ne doivent pas masquer le succès métier.
         /// </summary>
-        private async Task CleanupUploadedMediaAsync(IEnumerable<string?> markdownSources)
+        private async Task CleanupUploadedMediaAsync(IEnumerable<(int AuthorId, string? Body)> bodies)
         {
+            HashSet<string> paths = new(StringComparer.OrdinalIgnoreCase);
+            foreach ((int authorId, string? body) in bodies)
+                paths.UnionWith(UploadReferenceScanner.ScanOwnedBy(authorId, body));
+
             // Supprime l'original ET ses dérivés WebP (feature 02) générés dans le même dossier.
-            foreach (string path in UploadReferenceScanner.Scan(markdownSources))
+            foreach (string path in paths)
                 await _fileUploadService.DeleteWithDerivativesAsync(path);
         }
 

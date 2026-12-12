@@ -27,6 +27,7 @@ import { RoleBadgeComponent } from '../../shared/role-badge/role-badge.component
 import { AuthorLinkComponent } from '../../shared/author-link/author-link';
 import { PvzfSpriteComponent } from '../../shared/pvzf-sprite/pvzf-sprite';
 import { LocLinkPipe } from '../../../pipes/loc-link.pipe';
+import { firstValueSync } from '../../../services/utils/first-value-sync';
 import { LanguageService } from '../../../services/core/language';
 import {
   absoluteImageUrl,
@@ -143,10 +144,16 @@ export class LessonDetailComponent implements OnInit {
     this.notFound.set(false);
 
     try {
-      // Le back n'autorise includeDrafts qu'aux MODDER+ ; sinon il est ignoré.
-      const lesson = await firstValueFrom(this.lessonService.getBySlug(slug, moddeur));
+      // Le back n'autorise includeDrafts qu'aux MODDER+ ; sinon il est ignoré. Réponse du
+      // cache de transfert appliquée sans céder la main : le 1er rendu client reprend le DOM
+      // serveur au lieu de repasser par le squelette (cf. firstValueSync).
+      const pending = firstValueSync(this.lessonService.getBySlug(slug, moddeur));
+      const lesson = pending instanceof Promise ? await pending : pending;
       if (token !== this.loadToken) return;
       this.lesson.set(lesson);
+      // Sommaire tiré des données, donc présent dès le rendu serveur : construit après coup
+      // depuis le DOM, il s'insérait au-dessus de l'article en mobile (décalage de mise en page).
+      this.toc.set(this.tocEntries(this.bodyHeadings()));
 
       // SEO du contenu (canonical par langue, OG/Twitter, JSON-LD TechArticle
       // inLanguage) — rendu côté serveur. Leçon mono-langue : pas d'alternates.
@@ -170,17 +177,19 @@ export class LessonDetailComponent implements OnInit {
         moduleSlug: lesson.moduleSlug ?? null,
       });
 
-      // Progression du module pour refléter l'état « terminé » (connectés uniquement).
+      // Progression du module pour refléter l'état « terminé » (connectés uniquement). Le
+      // contenu s'affiche sans l'attendre : le rendu serveur, anonyme, n'en porte aucune trace.
       if (logged) {
+        this.loading.set(false);
         await firstValueFrom(this.progressService.getProgress(lesson.moduleSlug));
       }
     } catch (error) {
       if (token !== this.loadToken) return;
-      console.error(error);
       if (apiErrorStatus(error) === 404) {
         this.notFound.set(true);
         this.contentSeo.applyNotFound();
       } else {
+        console.error(error);
         this.contentSeo.applyUnavailable();
         this.toaster.error(apiErrorMessage(error) ?? this.translate.instant('tutorial.lesson.errorLoad'));
       }
@@ -218,7 +227,37 @@ export class LessonDetailComponent implements OnInit {
     return block?.markdown ?? lesson.bodyMarkdown ?? null;
   }
 
-  /** Scanne les h2 rendus, leur assigne un id slugifié et alimente le sommaire. */
+  /** Titres h2 que produira le rendu du corps (blocs Markdown et encadrés, dans l'ordre). */
+  private bodyHeadings(): string[] {
+    return [...this.blocks()]
+      .sort((a, b) => a.order - b.order)
+      .filter((block) => block.type === 'markdown' || (block.type === 'callout' && !!block.calloutVariant))
+      .flatMap((block) => this.md.headingTexts(block.markdown));
+  }
+
+  /** Entrées du sommaire : id slugifié et unique par titre ; titres vides ignorés. */
+  private tocEntries(texts: readonly string[]): TocEntry[] {
+    const used = new Set<string>();
+    const entries: TocEntry[] = [];
+
+    for (const raw of texts) {
+      const text = raw.trim();
+      if (!text) continue;
+      const id = this.slugify(text) || 'section';
+      let unique = id;
+      let n = 2;
+      while (used.has(unique)) unique = `${id}-${n++}`;
+      used.add(unique);
+      entries.push({ id: unique, text });
+    }
+
+    return entries;
+  }
+
+  /**
+   * Recale le sommaire sur les h2 réellement rendus et leur pose l'id d'ancre. Le DOM fait
+   * foi : si le rendu diverge des données, le sommaire est remplacé.
+   */
   private buildToc(): void {
     const host = this.bodyRef()?.nativeElement as HTMLElement | undefined;
     if (!host) {
@@ -226,26 +265,24 @@ export class LessonDetailComponent implements OnInit {
       return;
     }
 
-    const headings = Array.from(host.querySelectorAll<HTMLHeadingElement>('h2'));
-    const used = new Set<string>();
-    const entries: TocEntry[] = [];
+    const headings = Array.from(host.querySelectorAll<HTMLHeadingElement>('h2')).filter((h) =>
+      (h.textContent ?? '').trim(),
+    );
+    const entries = this.tocEntries(headings.map((h) => h.textContent ?? ''));
 
-    for (const h of headings) {
-      const text = (h.textContent ?? '').trim();
-      if (!text) continue;
-      let id = this.slugify(text);
-      if (!id) id = 'section';
-      let unique = id;
-      let n = 2;
-      while (used.has(unique)) unique = `${id}-${n++}`;
-      used.add(unique);
-      h.id = unique;
+    headings.forEach((h, i) => {
+      h.id = entries[i].id;
       h.setAttribute('tabindex', '-1');
-      entries.push({ id: unique, text });
-    }
+    });
 
-    this.toc.set(entries);
-    this.cdr.markForCheck();
+    const current = this.toc();
+    const unchanged =
+      current.length === entries.length &&
+      current.every((entry, i) => entry.id === entries[i].id && entry.text === entries[i].text);
+    if (!unchanged) {
+      this.toc.set(entries);
+      this.cdr.markForCheck();
+    }
   }
 
   protected scrollTo(event: Event, id: string): void {

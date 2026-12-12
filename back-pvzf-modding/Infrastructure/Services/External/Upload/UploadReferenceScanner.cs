@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Text.RegularExpressions;
 
 namespace BoilerplateJWT.Infrastructure.Services.External.Upload
@@ -24,9 +25,12 @@ namespace BoilerplateJWT.Infrastructure.Services.External.Upload
     {
         // Sous-dossiers d'upload candidats au nettoyage (ancien schéma par type + nouveau schéma
         // par utilisateur). Tout autre chemin (avatars, messages) est ignoré : ces médias ont leur
-        // propre cycle de vie / point d'accès.
+        // propre cycle de vie / point d'accès. Le nom de fichier est un segment simple (GUID,
+        // éventuellement suffixé d'une largeur de dérivé) : ni « / » ni « .. », sinon un texte
+        // rédigé par un membre pourrait désigner un fichier hors du dossier attendu
+        // (uploads/forum-media/../users/7/avatar/…).
         private const string Pattern =
-            @"uploads/(?:forum-media|lesson-media|users/\d+/(?:forum|lesson))/[A-Za-z0-9._\-/]+\.(?:png|jpe?g|webp|gif)";
+            @"uploads/(?:forum-media|lesson-media|users/\d+/(?:forum|lesson))/[A-Za-z0-9_\-]+(?:\.[A-Za-z0-9_\-]+)*\.(?:png|jpe?g|webp|gif)";
 
         private static readonly Regex Matcher =
             new(Pattern, RegexOptions.Compiled | RegexOptions.IgnoreCase);
@@ -56,5 +60,20 @@ namespace BoilerplateJWT.Infrastructure.Services.External.Upload
         /// <summary>Surcharge pratique pour une collection de sources.</summary>
         public static IReadOnlyCollection<string> Scan(IEnumerable<string?> sources) =>
             Scan(sources?.ToArray() ?? Array.Empty<string?>());
+
+        /// <summary>
+        /// Chemins référencés qui appartiennent à <paramref name="ownerId"/> (schéma par
+        /// utilisateur, <c>uploads/users/{ownerId}/…</c>). Seuls candidats à une suppression
+        /// déclenchée par un texte libre : citer l'URL publique du média d'autrui dans son propre
+        /// message ne doit jamais permettre de l'effacer. Les dossiers hérités, sans propriétaire
+        /// identifiable, sont exclus.
+        /// </summary>
+        public static IReadOnlyCollection<string> ScanOwnedBy(int ownerId, params string?[] sources)
+        {
+            string prefix = string.Create(CultureInfo.InvariantCulture, $"uploads/users/{ownerId}/");
+            return Scan(sources)
+                .Where(path => path.StartsWith(prefix, StringComparison.OrdinalIgnoreCase))
+                .ToList();
+        }
     }
 }

@@ -210,15 +210,50 @@ namespace BoilerplateJWT.Tests.Forum
         {
             Topic topic = SeedTopic(UserId);
             Comment c = SeedComment(topic.Id, OtherUserId);
-            c.BodyMarkdown = "![x](uploads/forum-media/c.webp)";
+            c.BodyMarkdown = $"![x](uploads/users/{OtherUserId}/forum/c.webp)";
             await Db.SaveChangesAsync();
 
             ServiceResult result = await NewService().Delete(OtherUserId, Roles.User, c.Id);
 
             Assert.True(result.Success);
             Assert.True((await Db.Comments.SingleAsync(x => x.Id == c.Id)).IsDeleted);
-            Assert.Contains("uploads/forum-media/c.webp", Uploads.DeletedWithDerivatives);
+            Assert.Contains($"uploads/users/{OtherUserId}/forum/c.webp", Uploads.DeletedWithDerivatives);
             Assert.Contains(Audit.Entries, e => e.action == "COMMENT_DELETED_SELF");
+        }
+
+        [Fact]
+        public async Task Delete_NeverRemovesMediaOfOtherMembersCitedInTheBody()
+        {
+            // Attaque : citer l'URL publique des médias d'autrui (ou un chemin de traversée vers
+            // un avatar), puis supprimer son propre commentaire pour les faire effacer.
+            Topic topic = SeedTopic(UserId);
+            Comment c = SeedComment(topic.Id, OtherUserId);
+            c.BodyMarkdown =
+                $"![a](uploads/users/{UserId}/forum/victim.webp) " +
+                $"![b](uploads/users/{UserId}/lesson/lesson.png) " +
+                $"![c](uploads/users/{OtherUserId}/forum/../../{UserId}/avatar/{UserId}_pdp.webp) " +
+                "![d](uploads/forum-media/legacy.webp)";
+            await Db.SaveChangesAsync();
+
+            ServiceResult result = await NewService().Delete(OtherUserId, Roles.User, c.Id);
+
+            Assert.True(result.Success);
+            Assert.Empty(Uploads.DeletedWithDerivatives);
+        }
+
+        [Fact]
+        public async Task Delete_ByModerator_RemovesOnlyTheAuthorsOwnMedia()
+        {
+            Topic topic = SeedTopic(UserId);
+            Comment c = SeedComment(topic.Id, OtherUserId);
+            c.BodyMarkdown =
+                $"![own](uploads/users/{OtherUserId}/forum/own.webp) ![mod](uploads/users/{ModderId}/forum/mod.webp)";
+            await Db.SaveChangesAsync();
+
+            ServiceResult result = await NewService().Delete(ModderId, Roles.Moddeur, c.Id);
+
+            Assert.True(result.Success);
+            Assert.Equal(new[] { $"uploads/users/{OtherUserId}/forum/own.webp" }, Uploads.DeletedWithDerivatives);
         }
 
         [Fact]
@@ -238,6 +273,31 @@ namespace BoilerplateJWT.Tests.Forum
             Comment c = SeedComment(topic.Id, OtherUserId);
             ServiceResult result = await NewService().Delete(UserId, Roles.User, c.Id);
             Assert.Equal("Action non autorisée.", result.Message);
+        }
+
+        // ----------------------------- Topic supprimé par la modération -----------------------------
+
+        [Fact]
+        public async Task SoftDeletedTopic_CommentsUnreachableExceptForAdmin()
+        {
+            Topic topic = SeedTopic(UserId, isDeleted: true);
+            SeedComment(topic.Id, OtherUserId);
+
+            Assert.Null(await NewService().ListForTopic(topic.Id, null, null, 20, 0, CommentSort.Newest));
+            Assert.Null(await NewService().ListForTopic(topic.Id, UserId, Roles.User, 20, 0, CommentSort.Newest));
+            Assert.Null(await NewService().ListForTopic(topic.Id, ModeratorId, Roles.Moderateur, 20, 0, CommentSort.Newest));
+            Assert.NotNull(await NewService().ListForTopic(topic.Id, AdminId, Roles.Admin, 20, 0, CommentSort.Newest));
+        }
+
+        [Fact]
+        public async Task SoftDeletedTopic_RefusesNewComments()
+        {
+            Topic topic = SeedTopic(UserId, isDeleted: true);
+
+            ServiceResult result = await NewService().Create(OtherUserId, Roles.User, topic.Id, new CreateCommentRequest("salut", null));
+
+            Assert.False(result.Success);
+            Assert.False(await Db.Comments.AnyAsync(c => c.TopicId == topic.Id));
         }
 
         // ----------------------------- ListForTopic -----------------------------

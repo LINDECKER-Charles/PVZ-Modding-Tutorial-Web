@@ -6,6 +6,7 @@ import { PagedResult } from '../../../models/interface/paged';
 import {
   CreateCheckoutRequest,
   CreateCheckoutResponse,
+  CreatePortalRequest,
   DonationSummary,
   PortalSessionResponse,
   SupporterStatus,
@@ -30,7 +31,7 @@ export class DonationService extends AbstractRequestService {
     return this.httpGet<PagedResult<DonationSummary>>(API.donation.myDonations, { limit, offset });
   }
 
-  public createPortalSession(): Observable<PortalSessionResponse> {
-    return this.httpPost<PortalSessionResponse>(API.donation.portal, {});
+  public createPortalSession(body: CreatePortalRequest = {}): Observable<PortalSessionResponse> {
+    return this.httpPost<PortalSessionResponse>(API.donation.portal, body);
   }
 }

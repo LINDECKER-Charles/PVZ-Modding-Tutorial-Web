@@ -5,6 +5,7 @@ import { firstValueFrom } from 'rxjs';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 
 import { DonationService } from '../../../services/request/payment/donation.service';
+import { LanguageService } from '../../../services/core/language';
 import { ToastService } from '../../../services/toaster/toast.service';
 import { RevealDirective } from '../../../directives/reveal.directive';
 import { DonationStatus, DonationSummary, DonationType } from '../../../models/payment/donation.model';
@@ -26,6 +27,7 @@ export class DonationHistoryComponent implements OnInit {
   public error = signal<string | null>(null);
 
   private donationService = inject(DonationService);
+  private readonly language = inject(LanguageService);
   private toaster = inject(ToastService);
   private readonly translate = inject(TranslateService);
 
@@ -63,7 +65,7 @@ export class DonationHistoryComponent implements OnInit {
   public async openPortal(): Promise<void> {
     this.portalLoading.set(true);
     try {
-      const response = await firstValueFrom(this.donationService.createPortalSession());
+      const response = await firstValueFrom(this.donationService.createPortalSession({ language: this.language.current() }));
       window.location.href = response.url;
     } catch (err) {
       this.portalLoading.set(false);

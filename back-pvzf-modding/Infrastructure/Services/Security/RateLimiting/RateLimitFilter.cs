@@ -31,7 +31,7 @@ namespace BoilerplateJWT.Infrastructure.Services.Security.RateLimiting
             HttpContext http = context.HttpContext;
 
             string ip = http.Connection.RemoteIpAddress?.ToString() ?? "unknown";
-            string path = http.Request.Path;
+            string path = BucketPath(http.Request.Path);
 
             // Si l'utilisateur est authentifié on ajoute son id au bucket,
             // sinon un attaquant qui tournerait d'IP en IP contournerait le plafond.
@@ -47,6 +47,17 @@ namespace BoilerplateJWT.Infrastructure.Services.Security.RateLimiting
             }
 
             await next();
+        }
+
+        /// <summary>
+        /// Chemin canonique du compartiment. Le routage est insensible à la casse et tolère la
+        /// barre finale : sans normalisation, <c>/api/auth/Login</c> ou <c>/api/auth/login/</c>
+        /// atteignent la même action avec un compteur neuf (plafond contourné à volonté).
+        /// </summary>
+        internal static string BucketPath(PathString path)
+        {
+            string value = (path.Value ?? string.Empty).TrimEnd('/');
+            return value.Length == 0 ? "/" : value.ToLowerInvariant();
         }
     }
 

@@ -18,11 +18,12 @@ import { MetaService } from '../../../services/meta/meta.service';
 import { organizationId, siteOrganization } from '../../../services/meta/content-seo.service';
 import { LanguageService } from '../../../services/core/language';
 import { PvzfSpriteComponent } from '../../shared/pvzf-sprite/pvzf-sprite';
+import { InnerHtmlDirective } from '../../../directives/inner-html.directive';
 
 @Component({
   selector: 'app-home',
   standalone: true,
-  imports: [RouterModule, TranslateModule, LocLinkPipe, PvzfSpriteComponent],
+  imports: [RouterModule, TranslateModule, LocLinkPipe, PvzfSpriteComponent, InnerHtmlDirective],
   templateUrl: './home.component.html',
   styleUrl: './home.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

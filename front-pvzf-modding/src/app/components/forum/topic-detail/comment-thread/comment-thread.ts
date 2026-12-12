@@ -29,6 +29,7 @@ import { UploadedImage } from '../../../../services/request/forum/forum-media.se
 import { PvzfSpriteComponent } from '../../../shared/pvzf-sprite/pvzf-sprite';
 import { CommentItemComponent } from './comment-item/comment-item';
 import { apiErrorMessage } from '../../../../core/api-error';
+import { firstValueSync } from '../../../../services/utils/first-value-sync';
 
 /**
  * Fil de commentaires d'un topic : liste paginée + tri, formulaires de
@@ -122,9 +123,11 @@ export class CommentThreadComponent implements OnInit {
     if (!background) this.loading.set(true);
 
     try {
-      const page = await firstValueFrom(
+      // Sans céder la main si la page vient du cache de transfert (cf. firstValueSync).
+      const pending = firstValueSync(
         this.commentService.listForTopic(this.topic.id, CommentThreadComponent.PAGE_SIZE, 0, this.sort(), !initial),
       );
+      const page = pending instanceof Promise ? await pending : pending;
       if (token !== this.loadToken) return;
       this.comments.set(page.items);
       this.total.set(page.total);

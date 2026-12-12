@@ -105,6 +105,22 @@ namespace BoilerplateJWT.Tests.Tutorial
             Assert.Equal(2, detail.DiscussionModderCount);
         }
 
+        [Fact]
+        public async Task GetBySlug_DiscussionDeletedByModeration_IsNoLongerLinked()
+        {
+            int m = await NewModuleAsync();
+            (int id, string slug) = await NewLessonAsync(m);
+            ServiceResult<string> disc = await Lessons.CreateDiscussion(ModderId, Roles.Moddeur, id);
+            Topic topic = await Db.Topics.SingleAsync(t => t.Slug == disc.Data);
+            topic.IsDeleted = true;
+            await Db.SaveChangesAsync();
+
+            LessonDetail? detail = await Lessons.GetBySlug(slug, AsModder, includeDrafts: true);
+
+            Assert.Null(detail!.DiscussionTopicSlug);
+            Assert.Equal(0, detail.DiscussionModderCount);
+        }
+
         // ----------------------------- Versions -----------------------------
 
         [Fact]

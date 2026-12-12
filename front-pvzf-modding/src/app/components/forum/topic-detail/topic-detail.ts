@@ -26,17 +26,19 @@ import { TranslationSwitcherComponent } from '../../shared/translation-switcher/
 import { ModerationModalComponent } from '../../shared/moderation-modal/moderation-modal';
 import { LocLinkPipe } from '../../../pipes/loc-link.pipe';
 import { CategoryLabelPipe } from '../../../pipes/category-label.pipe';
+import { firstValueSync } from '../../../services/utils/first-value-sync';
 import { LanguageService } from '../../../services/core/language';
 import { ContentSeoService, firstMarkdownImage } from '../../../services/meta/content-seo.service';
 import { AvatarComponent } from '../../shared/avatar/avatar.component';
 import { IconComponent } from '../../shared/icon/icon.component';
 import { PvzfSpriteComponent } from '../../shared/pvzf-sprite/pvzf-sprite';
 import { apiErrorMessage, apiErrorStatus } from '../../../core/api-error';
+import { InnerHtmlDirective } from '../../../directives/inner-html.directive';
 
 @Component({
   selector: 'app-topic-detail',
   standalone: true,
-  imports: [RouterLink, DatePipe, ReactionBarComponent, CommentThreadComponent, TranslateModule, TranslationSwitcherComponent, ModerationModalComponent, LocLinkPipe, CategoryLabelPipe, AvatarComponent, IconComponent, PvzfSpriteComponent],
+  imports: [RouterLink, DatePipe, ReactionBarComponent, CommentThreadComponent, TranslateModule, TranslationSwitcherComponent, ModerationModalComponent, LocLinkPipe, CategoryLabelPipe, AvatarComponent, IconComponent, PvzfSpriteComponent, InnerHtmlDirective],
   templateUrl: './topic-detail.html',
   styleUrl: './topic-detail.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -188,7 +190,10 @@ export class TopicDetailComponent implements OnInit, OnDestroy {
     this.notFound.set(false);
 
     try {
-      const topic = await firstValueFrom(this.topicService.getBySlug(this.slug(), !initial));
+      // Sans céder la main si la réponse vient du cache de transfert : le 1er rendu client
+      // reprend alors le DOM serveur (cf. firstValueSync).
+      const pending = firstValueSync(this.topicService.getBySlug(this.slug(), !initial));
+      const topic = pending instanceof Promise ? await pending : pending;
       if (token !== this.loadToken) return;
       this.topic.set(topic);
 
@@ -220,11 +225,11 @@ export class TopicDetailComponent implements OnInit, OnDestroy {
       this.saved.set(topic.isSaved ?? null);
     } catch (error) {
       if (token !== this.loadToken) return;
-      console.error(error);
       if (apiErrorStatus(error) === 404) {
         this.notFound.set(true);
         this.contentSeo.applyNotFound();
       } else {
+        console.error(error);
         this.contentSeo.applyUnavailable();
         this.toaster.error(apiErrorMessage(error) ?? this.translate.instant('forum.topicDetail.loadError'));
       }

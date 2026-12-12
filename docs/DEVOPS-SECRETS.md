@@ -1,3 +1,5 @@
+[Documentation](README.md) › Secrets du pipeline CI/CD
+
 # Secrets du pipeline CI/CD (infra-vps)
 
 Référence des secrets GitHub Actions de `.github/workflows/ci.yml`. Les valeurs ne
@@ -5,9 +7,9 @@ vivent jamais dans le dépôt : source de vérité = le coffre (`coffre`, SOPS +
 d'où se dérivent les fichiers locaux, d'où se dérivent les secrets GitHub.
 
 ```
-coffre  ──deployer──▶  .env.staging / .env.prod  ──scripts/setup-secrets.sh──▶  secrets GitHub
+coffre  ──deployer──>  .env.staging / .env.prod  ──scripts/setup-secrets.sh──>  secrets GitHub
                                                                                     │
-                                                         _deploy.yml ──ssh──▶  <PATH>/.env sur l'hôte
+                                                         _deploy.yml ──ssh──>  <PATH>/.env sur l'hôte
 ```
 
 ## Secrets à poser
@@ -31,24 +33,40 @@ coffre  ──deployer──▶  .env.staging / .env.prod  ──scripts/setup-s
 jeton éphémère au `docker login ghcr.io` de l'hôte pendant le déploiement (déconnexion
 en fin de job).
 
-Environnements GitHub utilisés par `_deploy.yml` : `staging` et `production` (créés
-automatiquement au premier run ; y ajouter une règle d'approbation si voulu).
+Environnements GitHub utilisés par `_deploy.yml` : `staging` et `production`. Ils sont
+créés au premier run ; **`production` doit porter une règle d'approbation** (réviseurs
+requis, branche `main` seule) : c'est elle qui retient le déploiement prod jusqu'à
+validation humaine. Réglages complets : [CI/CD § Réglages GitHub](exploitation/ci-cd.md#github-settings-to-apply-once-the-repository-is-public).
 
 ### Ce que le pipeline impose au dotenv
 
-`_deploy.yml` retire du secret toute ligne `COMPOSE_FILE` / `IMAGE_TAG` et écrit :
+[`_deploy.yml`](../.github/workflows/_deploy.yml) retire du secret toute ligne `COMPOSE_FILE` / `IMAGE_TAG` et écrit :
 
 | Cible | `COMPOSE_FILE` | `IMAGE_TAG` |
 |---|---|---|
-| staging | `compose.yaml:compose.deploy.yaml` | `staging` |
-| prod | `compose.yaml:compose.deploy.yaml:compose.sauvegarde.yaml` | `prod` |
+| staging | `compose.yaml:compose.deploy.yaml` | SHA complet de la révision déployée |
+| prod | `compose.yaml:compose.deploy.yaml:compose.sauvegarde.yaml` | SHA complet de la révision déployée |
+
+L'hôte tourne donc toujours sur des images immuables `:<sha>` ; les tags mobiles
+(`:staging`, `:staging-validated`, `:prod`, `:latest`) ne sont posés qu'après un
+déploiement réussi et ne servent qu'à la lecture humaine et à la promotion.
+
+**Validation avant tout envoi.** Le dotenv reconstitué passe par
+[`scripts/ci/env-contract.mjs`](../scripts/ci/env-contract.mjs) (`--target staging|prod`) puis
+par `docker compose config` sur le runner : une clé requise absente, un `SEO_INDEXABLE`
+différent de `true` en prod, une clé de sauvegarde manquante ou un format invalide font
+échouer le job avant la première connexion SSH. Les mêmes règles valident les modèles
+`.env*.example` à chaque PR. Aucune valeur n'est jamais affichée. Une clé qu'aucun fichier
+compose ne consomme plus fait aussi échouer la validation (faute de frappe ou clé morte) :
+`STRIPE_SUCCESS_URL` et `STRIPE_CANCEL_URL`, retirées, sont à supprimer de `ENV_STAGING` /
+`ENV_PROD` avant la première livraison.
 
 ### Variables de sauvegarde (prod)
 
 `ENV_PROD` doit contenir `BACKUP_AGE_RECIPIENT`, `BACKUP_ROLE_PASSWORD`,
 `BACKUP_S3_ACCESS_KEY_ID` et `BACKUP_S3_SECRET_ACCESS_KEY` : `compose.sauvegarde.yaml`
 les exige (`:?`), la livraison prod échoue sans elles. Détail et facultatives :
-`docs/SAUVEGARDES.md`. La clé privée age correspondante n'est jamais déployée (coffre,
+[`SAUVEGARDES.md`](SAUVEGARDES.md). La clé privée age correspondante n'est jamais déployée (coffre,
 projet `PVZ-Modding-Tutorial-Web-secrets`).
 
 ### Contraintes sur les valeurs
@@ -58,11 +76,27 @@ projet `PVZ-Modding-Tutorial-Web-secrets`).
   `SAUVEGARDE_PVZF_MOT_DE_PASSE` d'infra-vps.
 - `JWT_KEY` : 32 octets aléatoires minimum, différent par environnement
   (`coffre generer PVZ-Modding-Tutorial-Web .env.prod JWT_KEY`).
+- `MCP_ENABLED` : `false` par défaut ; `true` ouvre `/api/mcp` aux jetons émis par les administrateurs ([`MCP.md`](MCP.md)).
 - `CADDY_DOMAINS` : le premier domaine sert à la vérification publique
   `https://<domaine>/healthz` en fin de déploiement.
-- `SEO_INDEXABLE` : `true` dans `.env.prod` uniquement. Absente ou toute autre valeur
+- `SEO_INDEXABLE` : `true` dans `.env.prod` uniquement (le compose la transmet au SSR sous le nom `PVZF_SEO_INDEXABLE`). Absente ou toute autre valeur
   (staging, local) : `noindex` sur chaque page (meta + `X-Robots-Tag`) et `robots.txt`
   en `Disallow: /`. L'oublier en prod désindexe le site entier.
+
+## Rollback
+
+Redéployer une révision antérieure **est** le rollback : Actions › CI/CD › *Run workflow*
+depuis `main`, cible `staging` ou `prod`, révision = SHA voulu (la précédente est l'avant-dernière
+ligne de `.deploy/revisions` sur l'hôte). Le job vérifie que les images `:<sha>` existent,
+redéploie les fichiers compose **et** les images de ce commit, puis repose les tags mobiles.
+Prod : même approbation que la livraison normale. Portée : les révisions construites par ce
+pipeline (contrat dotenv et images `:<sha>`) ; une révision plus ancienne est refusée avec un
+message explicite.
+
+Limite : les migrations EF ne redescendent pas. Un rollback n'est sûr que si la migration
+livrée entre-temps est rétrocompatible (étendre puis contracter : colonne ajoutée nullable,
+suppression dans une livraison ultérieure). Sinon, restaurer le dump pré-migration chiffré
+de `.deploy/backups/` ([SAUVEGARDES.md](SAUVEGARDES.md)) avant de redéployer l'ancienne révision.
 
 ## Poser les secrets
 
@@ -82,13 +116,14 @@ affichée par `ssh-keygen -lf <(ssh-keyscan <vps>)` à celle de l'hôte avant de
 `VPS_USER`, `APACHE_PVZF_MODDING_{TEST,PROD}_{DOMAIN,DEPLOY_DIR,FRONT_PORT,BACK_PORT}`.
 
 Reprendre d'abord dans `.env.prod` les valeurs de `APPSETTINGS_PRODUCTION_JSON` à
-conserver (JWT, Stripe) : cf. `docs/BASCULE-INFRA-VPS.md`. Les anciennes valeurs SMTP ne
+conserver (JWT, Stripe) : cf. [`bascule-infra-vps.md`](exploitation/bascule-infra-vps.md). Les anciennes valeurs SMTP ne
 se reprennent pas : la messagerie passe par la boîte Hostinger (section suivante).
 
 ## Messagerie (SMTP Hostinger)
 
 Les e-mails (vérification de compte, réinitialisation de mot de passe, notification du
-formulaire de contact) partent de la boîte Hostinger `contact@charles-lindecker.com`.
+formulaire de contact) partent de la boîte Hostinger dédiée du domaine (`<adresse de la boîte>`).
+Détails applicatifs : [`domaines/e-mails.md`](domaines/e-mails.md).
 Clés présentes au coffre dans `.env.staging` **et** `.env.prod` :
 
 | Clé | Secret | Valeur / rôle |
@@ -111,7 +146,7 @@ Port 465 plutôt que 587 : c'est le réglage recommandé par Hostinger, et le TL
 Le code refuse dans tous les cas un canal non chiffré. Repli possible si 465 est filtré :
 `SMTP_PORT=587` + `SMTP_USE_SSL=false` (STARTTLS obligatoire).
 
-Délivrabilité du domaine `charles-lindecker.com` (DNS publics, relevés le 12/12/2026) :
+Délivrabilité du domaine d'envoi (DNS publics, relevés le 12/12/2026) :
 
 | Enregistrement | État |
 |---|---|
@@ -121,7 +156,7 @@ Délivrabilité du domaine `charles-lindecker.com` (DNS publics, relevés le 12/
 | DMARC | `v=DMARC1; p=none`, sans `rua` : aucun rapport, aucune politique appliquée |
 
 Envoi réel vérifié le 12/12/2026 par le formulaire de contact (boîte vers elle-même) :
-`From: Test PVZF-Modding <contact@charles-lindecker.com>`, soumission ESMTPSA en TLS 1.3,
+`From: Test PVZF-Modding <<adresse de la boîte>>`, soumission ESMTPSA en TLS 1.3,
 `Authentication-Results` : `spf=pass`, `dkim=pass` (`s=hostingermail1`), `dmarc=pass`.
 
 Reste à faire côté DNS : ajouter `rua=mailto:<boîte de rapports>` au DMARC, observer

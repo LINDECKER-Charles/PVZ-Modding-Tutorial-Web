@@ -1,7 +1,7 @@
 @for (block of ordered(); track block.id) {
   @switch (block.type) {
     @case ('markdown') {
-      <div class="block-markdown markdown-body" [innerHTML]="renderMarkdown(block.markdown)"></div>
+      <div class="block-markdown markdown-body" [appInnerHtml]="renderMarkdown(block.markdown)"></div>
     }
     @case ('code') {
       <app-code-block

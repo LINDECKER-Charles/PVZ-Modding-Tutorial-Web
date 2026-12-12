@@ -187,7 +187,7 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Forum
             {
                 comment.IsDeleted = true;
                 await _context.SaveChangesAsync();
-                await CleanupUploadedMediaAsync(comment.BodyMarkdown);
+                await CleanupUploadedMediaAsync(comment.AuthorId, comment.BodyMarkdown);
 
                 await _auditLogger.LogAsync(
                     "COMMENT_DELETED_SELF",
@@ -201,7 +201,7 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Forum
             {
                 comment.IsDeleted = true;
                 await _context.SaveChangesAsync();
-                await CleanupUploadedMediaAsync(comment.BodyMarkdown);
+                await CleanupUploadedMediaAsync(comment.AuthorId, comment.BodyMarkdown);
 
                 await _auditLogger.LogAsync(
                     "COMMENT_DELETED_BY_MOD",
@@ -215,16 +215,17 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Forum
         }
 
         /// <summary>
-        /// Supprime physiquement les images de forum (<c>uploads/forum-media/</c>) embarquées
-        /// dans le corps du commentaire. Trade-off assumé sur ce soft-delete : il n'existe pas
+        /// Supprime physiquement les images de l'AUTEUR du commentaire (<c>uploads/users/{auteur}/…</c>)
+        /// embarquées dans son corps. Trade-off assumé sur ce soft-delete : il n'existe pas
         /// d'endpoint de restauration de commentaire et le corps n'est plus jamais rendu une fois
         /// <c>IsDeleted</c>, donc les fichiers sont définitivement orphelins — on les libère.
+        /// Les médias d'autres membres cités par URL ne sont jamais touchés.
         /// Best-effort post-commit : un échec d'I/O ne doit pas invalider le succès métier.
         /// </summary>
-        private async Task CleanupUploadedMediaAsync(string? markdown)
+        private async Task CleanupUploadedMediaAsync(int authorId, string? markdown)
         {
             // Supprime l'original ET ses dérivés WebP (feature 02) générés dans le même dossier.
-            foreach (string path in UploadReferenceScanner.Scan(markdown))
+            foreach (string path in UploadReferenceScanner.ScanOwnedBy(authorId, markdown))
                 await _fileUploadService.DeleteWithDerivativesAsync(path);
         }
 

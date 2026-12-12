@@ -1,12 +1,14 @@
 <div class="state-box" role="alert">
   <app-pvzf-sprite name="goodzombies" [displaySize]="148" imgClass="state-mascot" loading="eager" />
-  <h3 class="state-title">
+  <!-- Texte du message d'état (alert), pas un titre de section : un <hN> sautait des
+       niveaux sous le <h1> de la page (heading-order). -->
+  <p class="state-title">
     @if (title(); as t) {
       {{ t }}
     } @else {
       {{ 'shared.ui.errorState.title' | translate }}
     }
-  </h3>
+  </p>
   <p class="state-message">
     @if (message(); as m) {
       {{ m }}

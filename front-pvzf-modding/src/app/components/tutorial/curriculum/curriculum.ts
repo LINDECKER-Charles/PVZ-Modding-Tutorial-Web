@@ -13,7 +13,7 @@ import {
   DragDropModule,
   moveItemInArray,
 } from '@angular/cdk/drag-drop';
-import { firstValueFrom } from 'rxjs';
+import { firstValueFrom, forkJoin } from 'rxjs';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 
 import { ModuleService } from '../../../services/request/tutorial/module.service';
@@ -49,6 +49,7 @@ import { SkeletonCardComponent } from '../../shared/skeleton/skeleton-card';
 import { PvzfSpriteComponent } from '../../shared/pvzf-sprite/pvzf-sprite';
 import { LocLinkPipe } from '../../../pipes/loc-link.pipe';
 import { apiErrorMessage } from '../../../core/api-error';
+import { firstValueSync } from '../../../services/utils/first-value-sync';
 
 /** Stade Argent->Or (tiers de progression : Setup / Build / Ship). */
 type StepStage = { key: 'setup' | 'build' | 'ship'; reached: boolean };
@@ -300,18 +301,22 @@ export class CurriculumComponent implements OnInit {
     const allLanguages = this.languageFilter() === CurriculumComponent.ALL_LANGUAGES;
 
     try {
-      const list = await firstValueFrom(
+      // Réponses du cache de transfert appliquées sans céder la main : le 1er rendu client
+      // reprend le cursus rendu par le serveur au lieu du squelette (cf. firstValueSync).
+      const pendingList = firstValueSync(
         this.moduleService.listCurriculum({
           language: allLanguages ? undefined : this.languageFilter(),
           allLanguages: allLanguages || undefined,
           includeDrafts: drafts || undefined,
         }),
       );
+      const list = pendingList instanceof Promise ? await pendingList : pendingList;
 
       // Détail de chaque module (mini-cours ordonnés) en parallèle pour le sommaire.
-      const details = await Promise.all(
-        list.map((m) => firstValueFrom(this.moduleService.getBySlug(m.slug, drafts))),
-      );
+      const pendingDetails = list.length
+        ? firstValueSync(forkJoin(list.map((m) => this.moduleService.getBySlug(m.slug, drafts))))
+        : [];
+      const details = pendingDetails instanceof Promise ? await pendingDetails : pendingDetails;
 
       // Une charge plus récente a démarré pendant l'attente : on abandonne ce résultat
       // pour ne pas écraser l'état le plus à jour.
@@ -324,7 +329,10 @@ export class CurriculumComponent implements OnInit {
       this.updateJsonLd(resolved);
 
       // Progression chargée pour les connectés ; anonyme -> map vide (géré côté service).
+      // Le cursus s'affiche sans attendre la progression : le rendu serveur, anonyme,
+      // n'en porte aucune trace.
       if (logged) {
+        this.loading.set(false);
         await firstValueFrom(this.progressService.getProgress());
       } else {
         this.progressService.reset();

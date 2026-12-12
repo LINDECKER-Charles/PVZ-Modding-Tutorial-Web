@@ -1,4 +1,4 @@
-@import "tailwindcss";
+@reference "tailwindcss";
 
 /* Charte admin globale : .adm-panel / .adm-field / .adm-input / .adm-table /
    .status-pill / .st-* / .method-pill / .adm-readonly-note proviennent de

@@ -1,5 +1,9 @@
 using System.Text.Json;
 using BoilerplateJWT.API_Layer.Errors;
+using BoilerplateJWT.Infrastructure.Data.Roles;
+using BoilerplateJWT.Infrastructure.Services.Application.Admin.Backups;
+using BoilerplateJWT.Infrastructure.Services.Security.Token;
+using BoilerplateJWT.Infrastructure.Services.Application.Payments;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging.Abstractions;
@@ -44,23 +48,94 @@ namespace BoilerplateJWT.Tests.Controllers
             Assert.Equal("/api/foo", problem.Instance);
         }
 
-        [Fact]
-        public async Task ArgumentException_Maps400_ExposesMessage()
+        /// <summary>Capture une exception réellement levée (point de levée renseigné).</summary>
+        private static Exception Raised(Action action)
         {
-            (int status, ProblemDetails problem) = await Handle(new ArgumentException("champ invalide"));
-
-            Assert.Equal(StatusCodes.Status400BadRequest, status);
-            Assert.Equal("Bad Request", problem.Title);
-            Assert.Equal("champ invalide", problem.Detail);
+            try
+            {
+                action();
+            }
+            catch (Exception ex)
+            {
+                return ex;
+            }
+            throw new Xunit.Sdk.XunitException("Aucune exception levée.");
         }
 
         [Fact]
-        public async Task InvalidOperationException_Maps400_ExposesMessage()
+        public async Task ArgumentException_RaisedByTheApplication_Maps400_ExposesMessage()
+        {
+            Exception ex = Raised(() => HexaToken.GenerateHexToken(3));
+
+            (int status, ProblemDetails problem) = await Handle(ex);
+
+            Assert.Equal(StatusCodes.Status400BadRequest, status);
+            Assert.Equal("Bad Request", problem.Title);
+            Assert.Equal("La longueur doit être paire (2 chars = 1 byte).", problem.Detail);
+        }
+
+        [Fact]
+        public async Task InvalidOperationException_RaisedByTheApplication_Maps400_ExposesMessage()
+        {
+            Exception ex = Raised(() => BackupRoleProvisioner.Validate(new BackupRoleOptions { Name = "Bad Name" }));
+
+            (int status, ProblemDetails problem) = await Handle(ex);
+
+            Assert.Equal(StatusCodes.Status400BadRequest, status);
+            Assert.StartsWith("Backup:Role:Name", problem.Detail);
+        }
+
+        [Fact]
+        public async Task ArgumentException_RaisedByTheFramework_Maps400_WithoutItsMessage()
+        {
+            Exception ex = Raised(() => Enum.Parse<DayOfWeek>("internal-detail"));
+
+            (int status, ProblemDetails problem) = await Handle(ex);
+
+            Assert.Equal(StatusCodes.Status400BadRequest, status);
+            Assert.Equal("Requête invalide.", problem.Detail);
+        }
+
+        [Fact]
+        public async Task InvalidOperationException_RaisedByTheFramework_Maps500_WithoutItsMessage()
+        {
+            // Même famille que l'erreur EF « could not be translated », qui recopie l'arbre LINQ.
+            Exception ex = Raised(() => Array.Empty<int>().First());
+
+            (int status, ProblemDetails problem) = await Handle(ex);
+
+            Assert.Equal(StatusCodes.Status500InternalServerError, status);
+            Assert.Equal("Une erreur interne est survenue. Veuillez réessayer plus tard.", problem.Detail);
+        }
+
+        [Fact]
+        public async Task NeverThrownException_IsTreatedAsFramework()
         {
             (int status, ProblemDetails problem) = await Handle(new InvalidOperationException("état illégal"));
 
-            Assert.Equal(StatusCodes.Status400BadRequest, status);
-            Assert.Equal("état illégal", problem.Detail);
+            Assert.Equal(StatusCodes.Status500InternalServerError, status);
+            Assert.DoesNotContain("illégal", problem.Detail!);
+        }
+
+        [Fact]
+        public async Task BadHttpRequest_KeepsItsStatus()
+        {
+            (int status, ProblemDetails problem) = await Handle(
+                new BadHttpRequestException("Request body too large.", StatusCodes.Status413PayloadTooLarge));
+
+            Assert.Equal(StatusCodes.Status413PayloadTooLarge, status);
+            Assert.Equal("Payload Too Large", problem.Title);
+            Assert.Equal("Requête invalide.", problem.Detail);
+        }
+
+        [Fact]
+        public async Task PaymentsUnavailable_Maps503_WithoutSettingName()
+        {
+            (int status, ProblemDetails problem) = await Handle(new PaymentsUnavailableException("Stripe:SecretKey"));
+
+            Assert.Equal(StatusCodes.Status503ServiceUnavailable, status);
+            Assert.Equal("Service Unavailable", problem.Title);
+            Assert.DoesNotContain("Stripe", problem.Detail!);
         }
 
         [Fact]

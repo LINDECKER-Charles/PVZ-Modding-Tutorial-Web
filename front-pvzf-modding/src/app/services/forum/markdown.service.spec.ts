@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { SecurityContext } from '@angular/core';
+import { PLATFORM_ID, SecurityContext } from '@angular/core';
 import { DomSanitizer } from '@angular/platform-browser';
 
 import { MarkdownService } from './markdown.service';
@@ -36,6 +36,24 @@ describe('MarkdownService', () => {
     expect(html).toContain('rel="nofollow noopener noreferrer"');
   });
 
+  it('render : liens externes marqués dès le rendu serveur, HTML identique au navigateur', () => {
+    const source = '[doc](https://example.com/a) puis https://github.com/pardeike/Harmony et [interne](/fr/forum)';
+    const browserHtml = service.render(source);
+
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({ providers: [{ provide: PLATFORM_ID, useValue: 'server' }] });
+    const serverHtml = TestBed.inject(MarkdownService).render(source);
+
+    expect(serverHtml).toContain('<a href="https://example.com/a" target="_blank" rel="nofollow noopener noreferrer">');
+    expect(serverHtml).toContain('<a href="/fr/forum">');
+    const parsed = (html: string): string => {
+      const probe = document.createElement('template');
+      probe.innerHTML = html;
+      return probe.innerHTML;
+    };
+    expect(parsed(serverHtml)).toBe(parsed(browserHtml));
+  });
+
   it('render : ancre interne non alteree (pas de target)', () => {
     const html = service.render('[in](/forum)');
     expect(html).not.toContain('target="_blank"');
@@ -56,6 +74,11 @@ describe('MarkdownService', () => {
     expect(html).toContain('language-json');
   });
 
+  it('render : bloc de code atteignable au clavier, sans surlignage automatique de Prism', () => {
+    expect(service.render('```csharp\nint x = 1;\n```')).toContain('<pre class="language-csharp" tabindex="0">');
+    expect((globalThis as { Prism?: { manual?: boolean } }).Prism?.manual).toBeTrue();
+  });
+
   it('render : bloc de code langage inconnu -> language-none, contenu echappe', () => {
     const html = service.render('```\n<x>\n```');
     expect(html).toContain('language-none');
@@ -69,6 +92,21 @@ describe('MarkdownService', () => {
     const html = sanitizer.sanitize(SecurityContext.HTML, safe) ?? '';
     expect(html).toContain('loading="lazy"');
     expect(html).toContain('decoding="async"');
+  });
+
+  it('headingTexts : textes des h2 dans l ordre, formatage et code inline compris', () => {
+    const md = '# Titre\n\n## Patcher `ProduceSun` avec **Harmony**\n\ntexte\n\n### Sous-titre\n\nSetext\n---\n\n## Tom &amp; Jerry';
+    expect(service.headingTexts(md)).toEqual(['Patcher ProduceSun avec Harmony', 'Setext', 'Tom & Jerry']);
+    expect(service.headingTexts(md, 3)).toEqual(['Sous-titre']);
+    expect(service.headingTexts(null)).toEqual([]);
+  });
+
+  it('headingTexts : identique au textContent des h2 rendus', () => {
+    const md = '## Lien [docs](https://example.com) et `code`\n\n## *Accent* é';
+    const host = document.createElement('div');
+    host.innerHTML = service.render(md);
+    const rendered = Array.from(host.querySelectorAll('h2')).map((h) => h.textContent);
+    expect(service.headingTexts(md)).toEqual(rendered as string[]);
   });
 
   it('highlightCode : langage connu -> tokens Prism', () => {

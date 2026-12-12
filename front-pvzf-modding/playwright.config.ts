@@ -22,7 +22,8 @@ export default defineConfig({
   retries: isCI ? 1 : 0,
   // Local cap: a single SSR dev server cannot absorb one worker per core;
   // saturation delays client bootstrap past expect timeouts (hydration race).
-  workers: isCI ? 1 : 4,
+  // PVZF_E2E_WORKERS overrides it for a production build (Docker stack, CI).
+  workers: Number(process.env['PVZF_E2E_WORKERS']) || (isCI ? 1 : 4),
   timeout: 60_000,
   expect: {
     timeout: 10_000,
@@ -34,7 +35,9 @@ export default defineConfig({
   ],
   use: {
     baseURL,
+    // Failure evidence: the retry of a failing test records trace + video.
     trace: 'on-first-retry',
+    video: 'on-first-retry',
     screenshot: 'only-on-failure',
   },
   projects: [

@@ -127,5 +127,17 @@ namespace BoilerplateJWT.Tests.Forum
             Assert.Equal(1, thumbs.Count);
             Assert.False(thumbs.ReactedByMe);
         }
+
+        [Fact]
+        public async Task Toggle_OnSoftDeletedTopic_IsNotFound()
+        {
+            Topic topic = SeedTopic(UserId, isDeleted: true);
+
+            ServiceResult result = await NewService().Toggle(OtherUserId, Roles.User,
+                new ToggleReactionRequest(ReactionTarget.Topic, topic.Id, ReactionType.Heart));
+
+            Assert.False(result.Success);
+            Assert.False(await Db.Reactions.AnyAsync());
+        }
     }
 }

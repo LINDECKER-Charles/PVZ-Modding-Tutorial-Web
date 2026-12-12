@@ -71,6 +71,12 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Tutorial
 
             string trimmed = url.Trim();
 
+            // Un préfixe d'upload ne suffit pas : « uploads/lesson-media/../../x.png » sortirait du
+            // dossier une fois combiné au webroot (export, duplication). Aucun segment de remontée
+            // ni séparateur Windows n'est admis, quelle que soit la forme de l'URL.
+            if (trimmed.Contains("..", StringComparison.Ordinal) || trimmed.Contains('\\'))
+                return false;
+
             if (trimmed.StartsWith(MediaUploadPathPrefix, StringComparison.Ordinal) ||
                 trimmed.StartsWith("/" + MediaUploadPathPrefix, StringComparison.Ordinal) ||
                 UserScopedLessonMedia.IsMatch(trimmed))
