@@ -113,7 +113,7 @@
 /* ===================== Sommaire « Sur cette page » ===================== */
 .lesson-onpage-toc {
   position: sticky;
-  top: 1.5rem;
+  top: var(--sticky-top);
 }
 
 .onpage-title {

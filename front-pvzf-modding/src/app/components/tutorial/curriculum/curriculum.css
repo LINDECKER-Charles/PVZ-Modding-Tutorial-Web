@@ -259,7 +259,7 @@
    surface body. Sticky on desktop. */
 .curriculum-toc {
   position: sticky;
-  top: var(--space-4);
+  top: var(--sticky-top);
 }
 
 /* Panel header doubles as the mobile toggle. On desktop it is a static

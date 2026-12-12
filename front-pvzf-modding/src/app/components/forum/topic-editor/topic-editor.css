@@ -615,7 +615,7 @@
   ===================================================== */
   .actions-panel {
     position: sticky;
-    top: 1rem;
+    top: var(--sticky-top);
     flex-direction: column;
     gap: 0.6rem;
   }
