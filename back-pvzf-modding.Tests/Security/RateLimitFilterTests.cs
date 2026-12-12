@@ -6,6 +6,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Abstractions;
 using Microsoft.AspNetCore.Mvc.Filters;
 using Microsoft.AspNetCore.Routing;
+using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.FileProviders;
 using Microsoft.Extensions.Hosting;
 using Xunit;
@@ -101,6 +102,42 @@ namespace BoilerplateJWT.Tests.Security
             await Invoke(filter, MakeContext(ip: "203.0.113.7", path: "/api/auth/login"));
 
             Assert.Equal("rl:ip:203.0.113.7:/api/auth/login", limiter.LastKey);
+        }
+
+        [Theory]
+        [InlineData("/api/auth/Login")]
+        [InlineData("/API/AUTH/LOGIN")]
+        [InlineData("/api/auth/login/")]
+        [InlineData("/api/auth/login//")]
+        public async Task PathVariants_ShareTheCanonicalBucket(string variant)
+        {
+            CapturingLimiter limiter = new(allow: true);
+            RateLimitFilter filter = MakeFilter(limiter, 5, TimeSpan.FromMinutes(1));
+
+            await Invoke(filter, MakeContext(ip: "203.0.113.7", path: variant));
+
+            Assert.Equal("rl:ip:203.0.113.7:/api/auth/login", limiter.LastKey);
+        }
+
+        [Fact]
+        public async Task PathCaseVariants_CannotBypassTheLimit()
+        {
+            RateLimiter limiter = new(new MemoryCache(new MemoryCacheOptions()));
+            RateLimitFilter filter = MakeFilter(limiter, 2, TimeSpan.FromMinutes(1));
+
+            Assert.True(await Invoke(filter, MakeContext(path: "/api/auth/login")));
+            Assert.True(await Invoke(filter, MakeContext(path: "/api/auth/login")));
+
+            // Le routage atteint la même action : le compteur doit être le même.
+            Assert.False(await Invoke(filter, MakeContext(path: "/api/Auth/LOGIN")));
+            Assert.False(await Invoke(filter, MakeContext(path: "/api/auth/login/")));
+        }
+
+        [Fact]
+        public void BucketPath_RootStaysRoot()
+        {
+            Assert.Equal("/", RateLimitFilter.BucketPath(new PathString("/")));
+            Assert.Equal("/", RateLimitFilter.BucketPath(PathString.Empty));
         }
 
         [Fact]
