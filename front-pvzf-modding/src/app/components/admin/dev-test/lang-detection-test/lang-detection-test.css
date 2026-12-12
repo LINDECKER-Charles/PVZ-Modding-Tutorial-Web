@@ -1,4 +1,4 @@
-@import "tailwindcss";
+@reference "tailwindcss";
 
 /* Vue « Diagnostic i18n » (1er niveau). Charte admin globale : .adm-panel* /
    .adm-grid-2 / .adm-input / .adm-field__label / .adm-pill-row / .status-pill /
