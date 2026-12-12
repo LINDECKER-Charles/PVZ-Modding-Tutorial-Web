@@ -7,7 +7,7 @@
 Everything configurable in the project: backend `appsettings` keys, per-environment injection (dotenv → environment variables), frontend build configurations, and ports. The exhaustive table of container-stack (dotenv) variables lives in [Environment Variables](variables-environnement.md).
 
 > [!IMPORTANT]
-> **Never commit secrets.** `appsettings.template.json` (placeholder values) is the reference file; `appsettings.json` is git-ignored, and `appsettings.Development.json` is **tracked** (the E2E workflow and the local seeding rely on it) so it must only ever hold throwaway local values. Staging and production have **no `appsettings` file at all**: the container images exclude every `appsettings*.json` and the API is configured purely by environment variables, fed from the host `.env` written at deploy time from the `ENV_STAGING` / `ENV_PROD` GitHub secrets. If a secret ever lands in a commit, rotate it — removing the commit is not enough.
+> **Never commit secrets.** `appsettings.template.json` (placeholder values) is the reference file; `appsettings.json` is git-ignored, and `appsettings.Development.json` is **tracked** (the local Development seeding relies on it) so it must only ever hold throwaway local values. Staging and production have **no `appsettings` file at all**: the container images exclude every `appsettings*.json` and the API is configured purely by environment variables, fed from the host `.env` written at deploy time from the `ENV_STAGING` / `ENV_PROD` GitHub secrets. If a secret ever lands in a commit, rotate it — removing the commit is not enough.
 
 ---
 
@@ -148,7 +148,7 @@ Standard ASP.NET Core layering applies, last wins:
 
 1. `appsettings.json` (not used for secrets here — the template is the reference)
 2. `appsettings.{Environment}.json` (native runs only; absent from the images)
-3. **Environment variables** with `__` as section separator — the only source in the containers; the PR E2E workflow also overrides the database with `ConnectionStrings__DefaultConnection` without touching any file
+3. **Environment variables** with `__` as section separator — the only source in the containers; the integration tests also override the database with the connection string of their throwaway PostgreSQL without touching any file
 4. Command-line arguments
 
 ### Launch profiles (`Properties/launchSettings.json`)

@@ -1,17 +1,17 @@
 name: _promote
 
-# Réutilisable : promeut des images déjà validées en les retaguant sur le registre
-# (source_tag -> target_tags), sans reconstruction : la prod sert exactement les
-# octets validés en staging.
+# Réutilisable : pose des tags mobiles sur des images DÉJÀ construites et validées, par retag
+# sur le registre (même digest, aucune reconstruction). Appelé après un déploiement réussi :
+# un tag mobile ne désigne jamais une image qui n'a pas tourné sur l'environnement.
 on:
   workflow_call:
     inputs:
-      source_tag:
-        description: Tag source (images validées).
+      revision:
+        description: SHA de la révision dont les images :<sha> sont retaguées.
         required: true
         type: string
       target_tags:
-        description: Tags à créer, séparés par des espaces (même digest que source_tag).
+        description: Tags à poser, séparés par des espaces (ex. "staging staging-validated").
         required: true
         type: string
 
@@ -21,28 +21,26 @@ permissions:
 
 jobs:
   promote:
+    name: Retag ${{ inputs.target_tags }}
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
-      - name: Préfixe d'image
-        run: echo "IMG=ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/pvzf-modding" >> "$GITHUB_ENV"
-
-      - name: Login to GHCR
-        uses: docker/login-action@v3
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Setup Buildx
-        uses: docker/setup-buildx-action@v3
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
 
-      - name: Retag ${{ inputs.source_tag }} -> ${{ inputs.target_tags }}
+      - name: Retag :${{ inputs.revision }} -> ${{ inputs.target_tags }}
         env:
-          SOURCE_TAG: ${{ inputs.source_tag }}
+          REVISION: ${{ inputs.revision }}
           TARGET_TAGS: ${{ inputs.target_tags }}
         run: |
+          img="ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/pvzf-modding"
           for svc in api web-ssr nginx; do
             tags=()
-            for t in $TARGET_TAGS; do tags+=(--tag "${IMG}/${svc}:${t}"); done
-            docker buildx imagetools create "${tags[@]}" "${IMG}/${svc}:${SOURCE_TAG}"
+            for t in $TARGET_TAGS; do tags+=(--tag "${img}/${svc}:${t}"); done
+            docker buildx imagetools create "${tags[@]}" "${img}/${svc}:${REVISION}"
           done

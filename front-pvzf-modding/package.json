@@ -6,6 +6,7 @@
     "start": "ng serve",
     "assets:images": "node scripts/generate-image-derivatives.mjs",
     "check:sprites": "node scripts/check-sprite-registry.mjs",
+    "check:i18n": "node scripts/check-i18n.mjs",
     "build": "ng build",
     "build:lighthouse": "ng build --configuration lighthouse",
     "build:docker": "ng build --configuration docker",
