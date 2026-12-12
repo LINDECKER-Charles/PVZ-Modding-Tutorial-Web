@@ -75,6 +75,24 @@ namespace BoilerplateJWT.Tests.Forum
         }
 
         [Fact]
+        public async Task GetBySlug_Hidden_CodeSnippetsFollowTheBody()
+        {
+            Topic topic = SeedTopic(UserId);
+            topic.HiddenAt = DateTime.UtcNow;
+            topic.HiddenReason = "fuite";
+            Db.CodeSnippets.Add(new CodeSnippet { TopicId = topic.Id, Code = "secret();", Language = "csharp", Order = 0 });
+            await Db.SaveChangesAsync();
+
+            TopicDetail? anonymous = await NewService().GetBySlug(topic.Slug, null, null);
+            Assert.Empty(anonymous!.Snippets);
+            TopicDetail? asUser = await NewService().GetBySlug(topic.Slug, OtherUserId, Roles.User);
+            Assert.Empty(asUser!.Snippets);
+
+            TopicDetail? asMod = await NewService().GetBySlug(topic.Slug, ModderId, Roles.Moddeur);
+            Assert.Equal("secret();", Assert.Single(asMod!.Snippets).Code);
+        }
+
+        [Fact]
         public async Task GetBySlug_ReturnsVoteBookmarkAndTranslations()
         {
             Topic en = SeedTopic(UserId, language: "en");
@@ -109,6 +127,17 @@ namespace BoilerplateJWT.Tests.Forum
 
             Assert.Equal(1, result.Total);
             Assert.All(result.Items, i => Assert.Equal("en", i.Language));
+        }
+
+        [Fact]
+        public async Task List_CapsThePageSize()
+        {
+            SeedTopic(UserId, language: "en");
+
+            PagedResult<TopicListItem> result = await NewService(HttpContextWith(langClaim: "en"))
+                .List(new TopicQuery(Limit: 1_000_000), null);
+
+            Assert.Equal(TopicQueryService.MaxPageSize, result.Limit);
         }
 
         [Fact]

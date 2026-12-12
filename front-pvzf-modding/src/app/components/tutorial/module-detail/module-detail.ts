@@ -248,11 +248,11 @@ export class ModuleDetailComponent implements OnInit {
         this.progressService.reset();
       }
     } catch (error) {
-      console.error(error);
       if (apiErrorStatus(error) === 404) {
         this.notFound.set(true);
         this.contentSeo.applyNotFound();
       } else {
+        console.error(error);
         this.hasError.set(true);
         this.contentSeo.applyUnavailable();
         this.toaster.error(apiErrorMessage(error) ?? this.translate.instant('tutorial.module.errorLoad'));

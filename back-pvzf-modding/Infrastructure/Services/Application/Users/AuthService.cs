@@ -6,6 +6,7 @@ using BoilerplateJWT.Infrastructure.Services.Application.I18n;
 using BoilerplateJWT.Infrastructure.Services.External.Logger;
 using BoilerplateJWT.Infrastructure.Services.Security.Auth;
 using BoilerplateJWT.Infrastructure.Services.Security.Email;
+using BoilerplateJWT.Infrastructure.Services.Security.Password;
 using BoilerplateJWT.Infrastructure.Services.Security.Token;
 using Microsoft.EntityFrameworkCore;
 
@@ -41,6 +42,9 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Users
             _languageResolver = languageResolver;
         }
 
+        /// <summary>Hash au coût par défaut, celui des mots de passe stockés.</summary>
+        internal static readonly string TimingDummyHash = BCrypt.Net.BCrypt.HashPassword(Guid.NewGuid().ToString("N"));
+
         public async Task<AuthResult> LoginAsync(LoginRequest request, CancellationToken ct = default)
         {
             string? email = EmailNormalizer.Normalize(request.Email);
@@ -51,11 +55,11 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Users
                 .Include(u => u.RefreshToken)
                 .FirstOrDefaultAsync(u => u.Email == email, ct);
 
-            // Un compte banni ou inexistant renvoie le même message pour éviter
-            // toute énumération côté client.
-            if (user == null
-                || user.Role == BannedRole
-                || !BCrypt.Net.BCrypt.Verify(request.Password, user.Password))
+            // Un compte banni ou inexistant renvoie le même message, et coûte la même
+            // vérification BCrypt (hash factice) : ni le contenu ni la durée de la réponse ne
+            // permettent d'énumérer les comptes.
+            bool passwordMatches = BCrypt.Net.BCrypt.Verify(request.Password, user?.Password ?? TimingDummyHash);
+            if (user == null || user.Role == BannedRole || !passwordMatches)
                 return AuthResult.Fail(InvalidCredentialsMessage);
 
             AuthTokens tokens = await IssueTokensAsync(user);
@@ -111,6 +115,13 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Users
 
         public async Task<AuthResult> RegisterAsync(RegisterRequest request, string? acceptLanguageHeader, CancellationToken ct = default)
         {
+            // Les DataAnnotations ne bornent que la longueur en caractères : complexité et plafond
+            // BCrypt en octets (au-delà, troncature silencieuse) ne sont garantis que par la
+            // politique, appliquée comme à la réinitialisation et au changement de mot de passe.
+            PasswordPolicyResult policy = PasswordPolicy.Validate(request.Password);
+            if (!policy.IsValid)
+                return AuthResult.Fail(policy.Error!);
+
             string normalizedEmail = EmailNormalizer.Normalize(request.Email)!;
 
             // Pré-check best-effort : la vraie garantie d'unicité vient de

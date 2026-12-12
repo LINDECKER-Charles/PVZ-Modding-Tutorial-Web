@@ -100,6 +100,16 @@ namespace BoilerplateJWT.Tests.Users
         public async Task LoginAsync_MalformedEmail_Fails(string email) =>
             Assert.False((await _service.LoginAsync(new LoginRequest(email, "Secret123!aa"))).Succeeded);
 
+        [Fact]
+        public void LoginAsync_TimingDummyHash_CostsAsMuchAsAStoredPassword()
+        {
+            string stored = BCrypt.Net.BCrypt.HashPassword("Secret123!aa");
+
+            Assert.Equal(
+                BCrypt.Net.BCrypt.InterrogateHash(stored).WorkFactor,
+                BCrypt.Net.BCrypt.InterrogateHash(AuthService.TimingDummyHash).WorkFactor);
+        }
+
         // --- RegisterAsync ---
 
         [Fact]
@@ -128,6 +138,18 @@ namespace BoilerplateJWT.Tests.Users
 
             Assert.False(res.Succeeded);
             Assert.Equal(1, await _db.Users.CountAsync());
+        }
+
+        [Theory]
+        [InlineData("aaaaaaaaaaaa")]                       // longueur seule, sans complexité
+        [InlineData("Aé1!éééééééééééééééééééééééééééééééééééé")] // ≤ 72 caractères mais > 72 octets
+        public async Task RegisterAsync_PasswordOutsideThePolicy_IsRefused(string password)
+        {
+            AuthResult res = await _service.RegisterAsync(
+                new RegisterRequest("weak@x.com", password, "weakling"), null);
+
+            Assert.False(res.Succeeded);
+            Assert.Equal(0, await _db.Users.CountAsync());
         }
 
         // --- RefreshAsync ---

@@ -204,11 +204,11 @@ export class TopicDetailComponent implements OnInit, OnDestroy {
       // `isSaved` absent (endpoint favori non livré) => bookmark indisponible (null).
       this.saved.set(topic.isSaved ?? null);
     } catch (error) {
-      console.error(error);
       if (apiErrorStatus(error) === 404) {
         this.notFound.set(true);
         this.contentSeo.applyNotFound();
       } else {
+        console.error(error);
         this.contentSeo.applyUnavailable();
         this.toaster.error(apiErrorMessage(error) ?? this.translate.instant('forum.topicDetail.loadError'));
       }

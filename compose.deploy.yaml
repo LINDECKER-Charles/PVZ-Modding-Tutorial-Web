@@ -58,6 +58,10 @@ services:
     image: ${REGISTRY:?REGISTRY is required}/web-ssr:${IMAGE_TAG:?IMAGE_TAG is required}
     build: !reset null
     cap_drop: [ALL]
+    # Rendu sans état : aucune écriture hors /tmp, système de fichiers figé.
+    read_only: true
+    tmpfs:
+      - /tmp:size=16m
     deploy:
       resources:
         limits:
