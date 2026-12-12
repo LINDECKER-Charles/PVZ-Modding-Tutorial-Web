@@ -36,7 +36,8 @@ const STATE_RE =
   /:(?:hover|focus-visible|focus-within|focus|active|visited|checked|disabled|enabled)\b|:not\(:disabled\)|:not\(\[disabled\]\)|\.(?:is-active|active|is-selected|selected|is-on|on|mine|is-current|current)\b/g;
 const DARK_RE = /:host-context\(\.dark\)\s*|(?:^|\s)\.dark\s+|html\.dark\s+|\[data-theme=["']?dark["']?\]\s*/g;
 const FOCUS_RE = /:focus(?:-visible|-within)?\b/;
-const DISABLED_RE = /:disabled(?![^(]*\))|\[disabled\](?![^(]*\))|\[aria-disabled=["']?true["']?\](?![^(]*\))/;
+const DISABLED_RE =
+  /:disabled(?![^(]*\))|\[disabled\](?![^(]*\))|\[aria-disabled=["']?true["']?\](?![^(]*\))|\.is-disabled(?![\w-])(?![^(]*\))/;
 const MIN_DISABLED_OPACITY = 0.7;
 const OUTLINE_PROP_RE = /^outline(?:-color|-offset|-width|-style)?$/;
 const SCENIC_RING_RE = /var\(\s*--focus-ring-on-(?:dark|light)\s*\)/;
