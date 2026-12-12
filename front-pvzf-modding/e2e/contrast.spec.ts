@@ -1,4 +1,4 @@
-import { expect, test, type Browser, type BrowserContext, type Page } from '@playwright/test';
+import { expect, test, type Browser, type BrowserContext, type Locator, type Page } from '@playwright/test';
 import { loginViaUi, passwordField } from './auth';
 import {
   formatFindings,
@@ -54,7 +54,17 @@ const ADMIN_PAGES: readonly ContrastPage[] = [
   { name: 'admin-contact', path: '/en/admin/contact', guaranteed: false, ready: 'main.contact-page' },
   { name: 'admin-audit-logs', path: '/en/admin/audit-logs', guaranteed: false },
   { name: 'admin-storage', path: '/en/admin/storage', guaranteed: false, ready: 'main.storage-page' },
+  { name: 'admin-mcp', path: '/en/admin/mcp', guaranteed: false, ready: 'main.mcp-page' },
+  { name: 'admin-backups', path: '/en/admin/backups', guaranteed: false },
 ];
+
+/**
+ * Open `app-select` panels, one per trigger appearance: `nav` (language, no
+ * API), `pill` (forum filters), `compact` (admin toolbars).
+ */
+const SELECT_PUBLIC = { name: 'select nav', path: '/en/about', trigger: '[data-testid="lang-select"]' };
+const SELECT_BACKEND = { name: 'select pill', path: '/en/forum', trigger: 'main app-select[data-appearance="pill"]' };
+const SELECT_ADMIN = { name: 'select compact', path: '/en/admin/users', trigger: 'main app-select[data-appearance="compact"]' };
 
 function adminCredentials(): TestCredentials | null {
   const email = process.env['PVZF_E2E_ADMIN_EMAIL'];
@@ -98,6 +108,21 @@ async function expectContrast(page: Page, label: string, { focus = true } = {}):
   expect(findings, `pixel contrast findings on ${label}:\n${formatFindings(findings)}`).toEqual([]);
 }
 
+/**
+ * Opens the panel from the keyboard (filter focused, active option on the
+ * selection), moves the active option once so the selected token and the active
+ * slot both show, then gates the open panel. The focus probe would close it.
+ */
+async function expectOpenSelect(page: Page, host: Locator, label: string): Promise<void> {
+  const trigger = host.first().getByRole('combobox');
+  await trigger.focus();
+  await page.keyboard.press('ArrowDown');
+  await expect(trigger).toHaveAttribute('aria-expanded', 'true');
+  await expect(page.getByRole('listbox')).toBeVisible();
+  await page.keyboard.press('ArrowDown');
+  await expectContrast(page, label, { focus: false });
+}
+
 type Session = Awaited<ReturnType<BrowserContext['storageState']>>;
 
 /** Logs in once and returns the session shared by the gated tests. */
@@ -134,6 +159,11 @@ test.describe('color contrast (WCAG AA)', () => {
         await expectContrast(page, `${appPage.name} [${theme}]`);
       });
     }
+
+    test(`${SELECT_PUBLIC.name} open panel [${theme}] meets contrast`, async ({ page }) => {
+      await openThemed(page, SELECT_PUBLIC.path, theme);
+      await expectOpenSelect(page, page.locator(SELECT_PUBLIC.trigger), `${SELECT_PUBLIC.name} [${theme}]`);
+    });
   }
 });
 
@@ -175,6 +205,11 @@ test.describe('color contrast — API-backed pages', () => {
       });
     }
 
+    test(`${SELECT_BACKEND.name} open panel [${theme}] meets contrast`, async ({ page }) => {
+      await openThemed(page, SELECT_BACKEND.path, theme);
+      await expectOpenSelect(page, page.locator(SELECT_BACKEND.trigger), `${SELECT_BACKEND.name} [${theme}]`);
+    });
+
     test(`login error alert [${theme}] meets contrast`, async ({ page }) => {
       await prepare(page, theme);
       await gotoReady(page, '/en/login');
@@ -212,6 +247,15 @@ for (const [suite, creds, pages] of [
           // A guard redirect (role missing) is a configuration issue, not a contrast one.
           test.skip(!new URL(page.url()).pathname.startsWith(appPage.path), 'redirected by a guard');
           await expectContrast(page, `${appPage.name} [${theme}]`);
+        });
+      }
+
+      if (pages === ADMIN_PAGES) {
+        test(`${SELECT_ADMIN.name} open panel [${theme}] meets contrast`, async ({ page }) => {
+          await restoreSession(page, session);
+          await openThemed(page, SELECT_ADMIN.path, theme);
+          test.skip(!new URL(page.url()).pathname.startsWith(SELECT_ADMIN.path), 'redirected by a guard');
+          await expectOpenSelect(page, page.locator(SELECT_ADMIN.trigger), `${SELECT_ADMIN.name} [${theme}]`);
         });
       }
     }
