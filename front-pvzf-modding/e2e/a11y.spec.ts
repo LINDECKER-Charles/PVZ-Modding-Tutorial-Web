@@ -79,7 +79,8 @@ async function openFirstLinkAndScan(
   urlPattern: RegExp,
   label: string,
 ): Promise<boolean> {
-  const link = page.locator(selector).first();
+  // Visible matches only: on phones the first match may sit in a collapsed sidebar.
+  const link = page.locator(selector).filter({ visible: true }).first();
   if ((await link.count()) === 0) {
     return false;
   }

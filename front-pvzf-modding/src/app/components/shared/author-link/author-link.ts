@@ -25,6 +25,10 @@ import { LocLinkPipe } from '../../../pipes/loc-link.pipe';
  * physiquement les `<a>` incombe à l'appelant.
  *
  * Signal-first / OnPush. Le pseudo n'est rendu que si `showName` (défaut: vrai).
+ *
+ * Nom accessible : le pseudo visible quand il est affiché (WCAG 2.5.3, le libellé visible
+ * doit figurer dans le nom accessible) ; `aria-label` « Voir le profil de … » seulement
+ * pour l'avatar seul.
  */
 @Component({
   selector: 'app-author-link',
@@ -36,7 +40,7 @@ import { LocLinkPipe } from '../../../pipes/loc-link.pipe';
       class="author-link"
       [class.name-hidden]="!showName()"
       [routerLink]="['/profil', slug()] | locLink"
-      [attr.aria-label]="'social.viewProfileOf' | translate: { name: displayName() }"
+      [attr.aria-label]="showName() ? null : ('social.viewProfileOf' | translate: { name: displayName() })"
       (click)="onClick($event)"
     >
       <app-avatar
