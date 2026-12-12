@@ -431,26 +431,30 @@ test.describe('journeys: authenticated flows', () => {
   test('direct load of a topic shows the viewer own reaction, even when the session resolves late', async ({ page }) => {
     await loginViaUi(page, testCredentials()!);
 
-    // Same cookie jar as the page: these API calls act as the logged-in viewer.
-    const list = await page.request.get(`${API_BASE}/api/topics?limit=1&allLanguages=true`);
-    const [topic] = ((await list.json()) as { items: { id: number; slug: string }[] }).items;
-    test.skip(!topic, 'no published topic to react to');
+    // Topic of its own (no state shared between projects or runs), published then reacted to
+    // by the viewer. Same cookie jar as the page: these API calls act as the logged-in viewer.
+    const created = await page.request.post(`${API_BASE}/api/topics`, {
+      data: {
+        title: `E2E reaction ${test.info().project.name} ${Date.now().toString(36)}`,
+        type: 'question',
+        bodyMarkdown: 'Automated end-to-end reaction check. Safe to delete.',
+        publish: true,
+      },
+    });
+    expect(created.ok(), await created.text()).toBeTruthy();
+    const slug = ((await created.json()) as { data: string }).data;
+    const { id } = (await (await page.request.get(`${API_BASE}/api/topics/${slug}`)).json()) as { id: number };
+    const reacted = await page.request.post(`${API_BASE}/api/reactions`, {
+      data: { target: 'topic', targetId: id, type: 'heart' },
+    });
+    expect(reacted.ok()).toBeTruthy();
 
-    type Detail = { reactions: { type: string; reactedByMe: boolean }[] };
-    const reacted = async () =>
-      ((await (await page.request.get(`${API_BASE}/api/topics/${topic.slug}`)).json()) as Detail).reactions
-        .some((r) => r.type === 'heart' && r.reactedByMe);
-    const toggleHeart = () =>
-      page.request.post(`${API_BASE}/api/reactions`, { data: { target: 'topic', targetId: topic.id, type: 'heart' } });
-
-    const added = !(await reacted());
-    if (added) expect((await toggleHeart()).ok()).toBeTruthy();
     try {
       const ownChip = page.locator('.topic-reactions button.reaction-chip[aria-pressed="true"]');
 
       // A full document load hydrates from the anonymous SSR render (transfer cache):
       // the page must revalidate for the real viewer.
-      await gotoReady(page, `/en/forum/${topic.slug}`);
+      await gotoReady(page, `/en/forum/${slug}`);
       await expect(ownChip).toHaveCount(1);
 
       // Same check when the session is only known after the first render.
@@ -458,11 +462,11 @@ test.describe('journeys: authenticated flows', () => {
         await new Promise((resolve) => setTimeout(resolve, 1_500));
         await route.continue();
       });
-      await gotoReady(page, `/en/forum/${topic.slug}`);
+      await gotoReady(page, `/en/forum/${slug}`);
       await expect(ownChip).toHaveCount(1, { timeout: 10_000 });
     } finally {
       await page.unrouteAll({ behavior: 'ignoreErrors' });
-      if (added) await toggleHeart();
+      await page.request.delete(`${API_BASE}/api/topics/${id}`);
     }
   });
 
