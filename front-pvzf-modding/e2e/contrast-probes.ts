@@ -170,6 +170,8 @@ function collectTextProbes([aaText, aaLarge, disabledFloor]: readonly [number, n
     const c = { l: -Infinity, t: -Infinity, r: Infinity, b: Infinity };
     for (let n: Element | null = el; n && n !== document.body; n = n.parentElement) {
       const cs = getComputedStyle(n);
+      // overflow does not apply to inline boxes (clientWidth 0) nor to display: contents.
+      if (cs.display === 'inline' || cs.display === 'contents') continue;
       if (cs.overflowX === 'visible' && cs.overflowY === 'visible') continue;
       const rect = n.getBoundingClientRect();
       c.l = Math.max(c.l, rect.left + n.clientLeft);

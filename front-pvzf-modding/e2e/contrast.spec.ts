@@ -114,6 +114,8 @@ async function expectContrast(page: Page, label: string, { focus = true } = {}):
  * slot both show, then gates the open panel. The focus probe would close it.
  */
 async function expectOpenSelect(page: Page, host: Locator, label: string): Promise<void> {
+  // Keys sent to the inert SSR markup are lost: interact once hydrated.
+  await page.locator('html[data-app-hydrated]').waitFor({ state: 'attached' });
   const trigger = host.first().getByRole('combobox');
   await trigger.focus();
   await page.keyboard.press('ArrowDown');
