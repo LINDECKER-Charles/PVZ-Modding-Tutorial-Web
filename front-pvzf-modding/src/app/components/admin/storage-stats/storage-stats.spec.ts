@@ -7,6 +7,7 @@ import { AdminRequest } from '../../../services/request/admin/admin-request';
 import { StorageImageItem, StorageStats } from '../../../models/admin/storage-stats.model';
 import { PagedResult } from '../../../models/interface/paged';
 import { commonTestProviders } from '../../../../testing/test-setup';
+import { pageHeadingIssues } from '../../../../testing/page-heading';
 
 describe('AdminStorageStats (logic)', () => {
   let admin: jasmine.SpyObj<AdminRequest>;
@@ -176,5 +177,16 @@ describe('AdminStorageStats (logic)', () => {
     c.closeImages();
     expect(c.lightboxOpen()).toBeFalse();
     expect(c.thumb('avatars/a.webp').status).toBe('loading'); // défaut après purge
+  });
+
+  it('rend un h1 unique, cible du aria-labelledby du main', () => {
+    build();
+    admin.getStorageStats.and.returnValue(of({
+      totalBytes: 0, totalFiles: 0, folders: [], extensions: [], topFiles: [],
+      computedAtUtc: '2026-01-01T00:00:00Z', fromCache: false,
+    } as StorageStats));
+    const fixture = TestBed.createComponent(AdminStorageStats);
+    fixture.detectChanges();
+    expect(pageHeadingIssues(fixture.nativeElement as HTMLElement)).toEqual([]);
   });
 });

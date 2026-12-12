@@ -1,4 +1,7 @@
 <main class="reports-page" [attr.aria-labelledby]="'reports-title'">
+  <!-- Titre de page pour les technologies d'assistance : le fil d'Ariane du shell l'affiche déjà. -->
+  <h1 id="reports-title" class="sr-only">{{ 'admin.reports.title' | translate }}</h1>
+
   <!-- Toolbar : filtres type / statut + actualiser -->
   <div class="adm-toolbar" role="group" [attr.aria-label]="'admin.reports.title' | translate">
     <div class="adm-field">

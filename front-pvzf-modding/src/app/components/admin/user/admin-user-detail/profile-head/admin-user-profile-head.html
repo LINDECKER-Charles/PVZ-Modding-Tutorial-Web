@@ -10,10 +10,10 @@
       </span>
 
       <div class="profile-info">
-        <p class="profile-name">
+        <h1 id="admin-user-title" class="profile-name">
           {{ u.username }}
           <span class="role-pill" [ngClass]="rolePillClass(u.role)">{{ u.role }}</span>
-        </p>
+        </h1>
         <p class="profile-mail mono">{{ u.email }}</p>
 
         <div class="profile-meta">

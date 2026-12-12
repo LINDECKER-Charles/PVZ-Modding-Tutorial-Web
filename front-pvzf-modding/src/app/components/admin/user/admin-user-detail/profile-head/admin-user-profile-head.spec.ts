@@ -5,6 +5,7 @@ import { AdminUserProfileHead } from './admin-user-profile-head';
 import { commonTestProviders } from '../../../../../../testing/test-setup';
 import { Roles } from '../../../../../models/user/roles';
 import { UserModel } from '../../../../../models/user/user.model';
+import { pageHeadingIssues } from '../../../../../../testing/page-heading';
 
 function makeUser(over: Partial<UserModel> = {}): UserModel {
   return {
@@ -65,5 +66,13 @@ describe('AdminUserProfileHead', () => {
     c.selectTab('media');
     c.selectTab('activity');
     expect(emitted).toEqual(['media', 'activity']);
+  });
+
+  it('le nom du membre est le h1 de la fiche (cible du aria-labelledby de la page)', () => {
+    const { fixture } = build();
+    fixture.detectChanges();
+    const host = fixture.nativeElement as HTMLElement;
+    expect(pageHeadingIssues(host)).toEqual([]);
+    expect(host.querySelector('h1')?.id).toBe('admin-user-title');
   });
 });

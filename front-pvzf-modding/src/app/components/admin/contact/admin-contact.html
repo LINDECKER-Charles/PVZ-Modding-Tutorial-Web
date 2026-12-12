@@ -1,4 +1,7 @@
 <main class="contact-page" [attr.aria-labelledby]="'contact-admin-title'">
+  <!-- Titre de page pour les technologies d'assistance : le fil d'Ariane du shell l'affiche déjà. -->
+  <h1 id="contact-admin-title" class="sr-only">{{ 'admin.contact.title' | translate }}</h1>
+
   <!-- Toolbar : filtres type / statut + actualiser -->
   <div class="adm-toolbar" role="group" [attr.aria-label]="'admin.contact.title' | translate">
     <div class="adm-field">

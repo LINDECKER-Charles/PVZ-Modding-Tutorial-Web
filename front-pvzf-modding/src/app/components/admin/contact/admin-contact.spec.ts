@@ -9,6 +9,7 @@ import { commonTestProviders } from '../../../../testing/test-setup';
 import { ContactRequestItem } from '../../../models/support/contact.model';
 import { PagedResult } from '../../../models/interface/paged';
 import { ServiceResult } from '../../../models/user/friend.model';
+import { pageHeadingIssues } from '../../../../testing/page-heading';
 
 function makeRequest(over: Partial<ContactRequestItem> = {}): ContactRequestItem {
   return {
@@ -158,5 +159,12 @@ describe('AdminContact (logic)', () => {
     await c.toggleStatus(makeRequest());
 
     expect(c.page()).toBe(1);
+  });
+
+  it('rend un h1 unique, cible du aria-labelledby du main', () => {
+    build();
+    const fixture = TestBed.createComponent(AdminContact);
+    fixture.detectChanges();
+    expect(pageHeadingIssues(fixture.nativeElement as HTMLElement)).toEqual([]);
   });
 });
