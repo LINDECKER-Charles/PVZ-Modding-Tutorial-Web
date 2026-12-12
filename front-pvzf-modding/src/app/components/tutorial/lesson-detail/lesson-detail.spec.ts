@@ -119,6 +119,23 @@ describe('LessonDetailComponent (logic)', () => {
     expect(toaster.error).toHaveBeenCalledWith('boom');
   });
 
+  it('404 : pas de console.error (état attendu), notFound posé', async () => {
+    const errorSpy = spyOn(console, 'error');
+    const c = build();
+    lessonService.getBySlug.and.returnValue(throwError(() => ({ status: 404 })));
+    await load(c);
+    expect(c['notFound']()).toBeTrue();
+    expect(errorSpy).not.toHaveBeenCalled();
+  });
+
+  it('500 : console.error appelé', async () => {
+    const errorSpy = spyOn(console, 'error');
+    const c = build();
+    lessonService.getBySlug.and.returnValue(throwError(() => ({ status: 500 })));
+    await load(c);
+    expect(errorSpy).toHaveBeenCalled();
+  });
+
   // ===== computed =====
 
   it('blocks : contentBlocks prioritaire, sinon fallback markdown, sinon vide', async () => {
