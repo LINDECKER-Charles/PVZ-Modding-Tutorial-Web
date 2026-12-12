@@ -9,14 +9,14 @@ Appliquer le design à la **page détail d'une question** (`/forum/:slug`, `Topi
 ## À implémenter (présent dans le DESIGN, manquant dans le code)
 
 - **Layout 2 colonnes** : rail d'upvote **vertical** à gauche + puce de vues, contenu à droite (au lieu du vote inline dans le title-row).
-- **Breadcrumb** « Forum › Catégorie » + méta header enrichie (`📂 catégorie · 👁 vues · 💬 réponses`).
-- **Action « 🔖 Save » (bookmark)** → *implication backend* : endpoint toggle favori + `isSaved` sur `TopicDetail`.
+- **Breadcrumb** « Forum › Catégorie » + méta header enrichie (`U+1F4C2 catégorie · U+1F441 vues · U+1F4AC réponses`).
+- **Action « U+1F516 Save » (bookmark)** → *implication backend* : endpoint toggle favori + `isSaved` sur `TopicDetail`.
 - **Action « ⚑ Report » (signalement)** pour non-modérateurs → *backend* : endpoint de signalement (alimente la modération, lien feature 05).
 - **Tri des commentaires** (Top / Newest) → *backend* : paramètre `sort` sur `commentService.listForTopic`.
 - **Bloc « React to this post »** : 6 réactions en grand + libellé.
 - **Bandeau « locked » illustré** (cadenas argenté) + **voile « hidden »** stylé ; badge « masqué » dans la rangée de flags du header.
 - **Libellé de groupe « Outils de modération »** au-dessus des boutons + invite contextuelle pour anonyme.
-- **Composer** : micro-texte bienveillant (« Be kind — every modder started somewhere 🌱 ») + vignettes des images attachées avant envoi.
+- **Composer** : micro-texte bienveillant (« Be kind — every modder started somewhere U+1F331 ») + vignettes des images attachées avant envoi.
 - **Hero `PageHead`** (ciel + soleil).
 
 ## À préserver (présent dans le code, absent du design)

@@ -10,14 +10,14 @@
 
 | # | Chantier | Type | Priorité |
 |---|---|---|---|
-| 1 | **Bug brouillon** : « Sujet introuvable » à la création d'un brouillon | 🐞 Correctif | 🔴 P1 |
-| 2 | **Réactions = icônes custom PvZ** (au lieu des emojis Unicode) | ✨ Évolution | 🟡 P2 |
-| 3 | **Éditeur Markdown guidé & accessible** (barre d'outils, ARIA, onglets) | ✨ Évolution | 🟡 P2 |
-| 4 | **Accessibilité des extraits de code** (copier, focus clavier, contraste) | ♿ Évolution | 🟡 P2 |
+| 1 | **Bug brouillon** : « Sujet introuvable » à la création d'un brouillon | Bug Correctif | P1 |
+| 2 | **Réactions = icônes custom PvZ** (au lieu des emojis Unicode) | Feature Évolution | P2 |
+| 3 | **Éditeur Markdown guidé & accessible** (barre d'outils, ARIA, onglets) | Feature Évolution | P2 |
+| 4 | **Accessibilité des extraits de code** (copier, focus clavier, contraste) | U+267F Évolution | P2 |
 
 ---
 
-## 1. 🐞 Correctif — le brouillon renvoie « Sujet introuvable »
+## 1. Correctif — le brouillon renvoie « Sujet introuvable »
 
 ### 1.1 Diagnostic (cause racine confirmée)
 
@@ -146,7 +146,7 @@ if (slug) {
 
 ---
 
-## 2. ✨ Réactions en icônes custom PvZ
+## 2. Réactions en icônes custom PvZ
 
 ### 2.1 État actuel
 
@@ -154,7 +154,7 @@ if (slug) {
 
 ```ts
 const REACTION_DEFS = [
-  { type: 'thumbs_up', emoji: '👍', label: 'Pouce levé' }, …
+  { type: 'thumbs_up', emoji: 'U+1F44D', label: 'Pouce levé' }, …
 ];
 ```
 ```html
@@ -167,16 +167,16 @@ On remplace l'emoji par une **icône custom** du pack `public/assets/pvzf/`, san
 
 | `ReactionType` (clé back) | Libellé UI | Icône (`/assets/pvzf/…`) | Statut asset |
 |---|---|---|---|
-| `thumbs_up` | « Soleil » (j'aime) | `sun.png` | ✅ existe |
-| `heart` | « Coup de cœur » | `fusion-logo.png` (☯️) | ✅ existe |
-| `tada` | « Bravo » | `golden-bean.png` | ✅ existe |
-| `rocket` | « Au top » | `arrow.png` | ✅ existe |
-| `eyes` | « Intéressé » | `book.png` | ✅ existe |
-| `bug` | « Bug » | `warning.png` | ✅ existe (cf. note) |
+| `thumbs_up` | « Soleil » (j'aime) | `sun.png` | OK existe |
+| `heart` | « Coup de cœur » | `fusion-logo.png` (yin-yang) | OK existe |
+| `tada` | « Bravo » | `golden-bean.png` | OK existe |
+| `rocket` | « Au top » | `arrow.png` | OK existe |
+| `eyes` | « Intéressé » | `book.png` | OK existe |
+| `bug` | « Bug » | `warning.png` | OK existe (cf. note) |
 
 > Le mapping est **purement front** : libre à toi de réassigner. Les clés `thumbs_up`…`bug` restent celles stockées en base.
 
-**Option « pack de réactions dédié »** (plus cohérent visuellement) : générer **en une seule passe** (règle de la charte §13) 6 icônes 64×64 contour épais — soleil, ☯️ fusion, golden bean, pousse, cervelle, bug — et les poser dans `public/assets/pvzf/reactions/`. Prompt type (style commun de `assets-a-generer.md`) :
+**Option « pack de réactions dédié »** (plus cohérent visuellement) : générer **en une seule passe** (règle de la charte §13) 6 icônes 64×64 contour épais — soleil, yin-yang fusion, golden bean, pousse, cervelle, bug — et les poser dans `public/assets/pvzf/reactions/`. Prompt type (style commun de `assets-a-generer.md`) :
 
 > `Set of 6 cartoon reaction icons in one consistent style (thick dark outline, flat saturated fill, soft shadow), 64x64 each on transparent background: a smiling sun, a green-leaf/golden-sun yin-yang, a golden bean coin, a green sprout, a pink brain, a green bug. [STYLE COMMUN]`
 
@@ -218,7 +218,7 @@ const REACTION_DEFS = [
 
 ---
 
-## 3. ✨ Éditeur Markdown guidé & accessible
+## 3. Éditeur Markdown guidé & accessible
 
 ### 3.1 État actuel & manques
 
@@ -235,7 +235,7 @@ Extraire un composant autonome `components/shared/markdown-editor/` (réutilisab
 ```
 [ Écrire | Aperçu ]            ← onglets (tablist ARIA) sur mobile, côte-à-côte ≥ md
 ┌─────────────────────────────┐
-│ B  I  H  “”  </> ⌗ • 1. 🔗 🖼 │ ← barre d'outils (role="toolbar")
+│ B  I  H  “”  </> ⌗ • 1. U+1F517 U+1F5BC │ ← barre d'outils (role="toolbar")
 ├─────────────────────────────┤
 │ textarea (aria-describedby) │
 └─────────────────────────────┘
@@ -258,8 +258,8 @@ Chaque bouton enveloppe/insère la syntaxe autour de la sélection du `<textarea
 | ⌗ Bloc de code | ` ```lang \n … \n ``` ` | — |
 | • Liste | `- …` | — |
 | 1. Liste num. | `1. …` | — |
-| 🔗 Lien | `[texte](url)` | Ctrl/Cmd+K |
-| 🖼 Image | `![alt](url)` | — |
+| U+1F517 Lien | `[texte](url)` | Ctrl/Cmd+K |
+| U+1F5BC Image | `![alt](url)` | — |
 
 Helper d'insertion (principe) :
 
@@ -297,7 +297,7 @@ Recommandé : **composant maison** (léger, contrôle total de l'a11y et de la D
 
 ---
 
-## 4. ♿ Extraits de code accessibles
+## 4. Extraits de code accessibles
 
 ### 4.1 État actuel
 
@@ -365,7 +365,7 @@ Feedback « Copié » annoncé via une **région `aria-live="polite"`** (ou `rol
 
 ## 6. Plan d'exécution & checklist
 
-**Étape 1 (🔴) — Brouillon** : correctif backend `GetBySlug` + `IncrementView` conditionnel → tests §1.5. Puis `Mine`/`status` + onglet « Mes brouillons ». *(petit, à livrer en premier)*
+**Étape 1 ([rouge]) — Brouillon** : correctif backend `GetBySlug` + `IncrementView` conditionnel → tests §1.5. Puis `Mine`/`status` + onglet « Mes brouillons ». *(petit, à livrer en premier)*
 
 **Étape 2 — Réactions** : remap icônes custom + a11y (cible 44px, focus, état non-couleur). *(front only)*
 

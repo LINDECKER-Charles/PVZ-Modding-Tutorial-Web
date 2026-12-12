@@ -11,24 +11,24 @@
 
 | # | Point | Type | Prio |
 |---|---|---|---|
-| 1 | **400 à la création d'une leçon** (`BodyMarkdown` requis non envoyé) | 🐞 | 🔴 P0 |
-| 2 | **Preview Markdown du forum** ne s'affiche pas | 🐞 | 🔴 P0 |
-| 3 | **Détection de langue** → navigateur **uniquement** (corriger les erreurs) | 🐞 | 🔴 P1 |
-| 4 | **Langue dans l'URL** (`/:lang/...`) pour l'indexation SEO | ✨ | 🔴 P1 |
-| 5 | **Toggle de langue non synchronisé** avec la langue active | 🐞 | 🟠 P1 |
-| 6 | **Flash blanc** au toggle brouillon | 🐞 | 🟠 P2 |
-| 7 | **« Home » collé à « FusionDocs »** dans la nav | 💅 | 🟢 P2 |
-| 8 | **Emojis d'interface** (forum + search) → icônes PvZ custom | 💅 | 🟢 P2 |
-| 9 | **Checkboxes au thème par défaut** → composant stylé PvZ | 💅 | 🟢 P2 |
-| 10 | **Search** : vraie barre de recherche + Entrée → page de recherche | ✨ | 🟠 P2 |
-| 11 | **Up/down vote** pour les questions du forum | ✨ | 🟡 P3 |
-| 12 | **Sidebar visuelle** de création de blocs (éditeur de leçon) | ✨ | 🟡 P3 |
-| 13 | **Réduction (collapse) des blocs** pour faciliter la réorganisation | ✨ | 🟡 P3 |
-| 14 | **Variantes de langue par leçon** (décliner en N langues) | ✨ | 🟡 P3 |
-| 15 | **Filtre par langue dans les tutoriels** | ✨ | 🟡 P3 |
-| 16 | **Retirer le dashboard de modération** → côté admin | ✨ | 🟡 P3 |
-| 17 | **Gestion user** : voir (chronologique) & supprimer ses messages | ✨ | 🟡 P3 |
-| 18 | **Bouton « Rejoindre notre Discord »** sur la home | ✨ | 🟢 P3 |
+| 1 | **400 à la création d'une leçon** (`BodyMarkdown` requis non envoyé) | Bug | P0 |
+| 2 | **Preview Markdown du forum** ne s'affiche pas | Bug | P0 |
+| 3 | **Détection de langue** → navigateur **uniquement** (corriger les erreurs) | Bug | P1 |
+| 4 | **Langue dans l'URL** (`/:lang/...`) pour l'indexation SEO | Feature | P1 |
+| 5 | **Toggle de langue non synchronisé** avec la langue active | Bug | P1 |
+| 6 | **Flash blanc** au toggle brouillon | Bug | P2 |
+| 7 | **« Home » collé à « FusionDocs »** dans la nav | Style | P2 |
+| 8 | **Emojis d'interface** (forum + search) → icônes PvZ custom | Style | P2 |
+| 9 | **Checkboxes au thème par défaut** → composant stylé PvZ | Style | P2 |
+| 10 | **Search** : vraie barre de recherche + Entrée → page de recherche | Feature | P2 |
+| 11 | **Up/down vote** pour les questions du forum | Feature | P3 |
+| 12 | **Sidebar visuelle** de création de blocs (éditeur de leçon) | Feature | P3 |
+| 13 | **Réduction (collapse) des blocs** pour faciliter la réorganisation | Feature | P3 |
+| 14 | **Variantes de langue par leçon** (décliner en N langues) | Feature | P3 |
+| 15 | **Filtre par langue dans les tutoriels** | Feature | P3 |
+| 16 | **Retirer le dashboard de modération** → côté admin | Feature | P3 |
+| 17 | **Gestion user** : voir (chronologique) & supprimer ses messages | Feature | P3 |
+| 18 | **Bouton « Rejoindre notre Discord »** sur la home | Feature | P3 |
 
 Faire **1 → 2 → 3 → 4/5** d'abord (ils cassent ou dégradent l'usage), puis le nettoyage UI (6–10), puis les features (11–18).
 
@@ -36,7 +36,7 @@ Faire **1 → 2 → 3 → 4/5** d'abord (ils cassent ou dégradent l'usage), pui
 
 ## P0 — Bugs bloquants
 
-### 1. 🐞 400 Bad Request à la création d'une leçon
+### 1. 400 Bad Request à la création d'une leçon
 
 **Diagnostic (cause racine).** Le DTO backend exige `BodyMarkdown` (paramètre positionnel **non nullable**) alors que le front n'envoie que `blocks` :
 
@@ -53,7 +53,7 @@ Faire **1 → 2 → 3 → 4/5** d'abord (ils cassent ou dégradent l'usage), pui
 
 ---
 
-### 2. 🐞 La preview Markdown du forum ne s'affiche pas
+### 2. La preview Markdown du forum ne s'affiche pas
 
 **Diagnostic.** Le pipeline est correct (`markdown-editor` : `valueChanges` → `MarkdownService.render` → `[innerHTML]`, onglets Écrire/Aperçu) et Prism est bien chargé. Le point manquant probable est la **feuille de styles `.markdown-body`** : sans elle, le HTML rendu est **non stylé / paraît brut** (titres, listes, citations « plats »), ce qui donne l'impression que « ça ne marche pas ».
 
@@ -70,7 +70,7 @@ Faire **1 → 2 → 3 → 4/5** d'abord (ils cassent ou dégradent l'usage), pui
 
 ## P1 — Internationalisation (langue)
 
-### 3. 🐞 Détection de langue : navigateur uniquement
+### 3. Détection de langue : navigateur uniquement
 
 **Diagnostic.** Aujourd'hui `services/core/language.ts › init()` applique une **chaîne de priorité** : choix explicite persistant → **navigateur** → **serveur `/detect`** (claim de compte / `Accept-Language`). L'appel `i18n.detect()` est **asynchrone** et **réécrit la langue après coup** (`this.apply(lang)`), ce qui provoque des **changements de langue intempestifs** (les « erreurs de détection » constatées) et un éventuel flash de re-traduction.
 
@@ -86,7 +86,7 @@ Faire **1 → 2 → 3 → 4/5** d'abord (ils cassent ou dégradent l'usage), pui
 
 ---
 
-### 4. ✨ Langue dans l'URL (`/:lang/...`) pour le SEO
+### 4. Langue dans l'URL (`/:lang/...`) pour le SEO
 
 **Diagnostic.** Le routing **n'est pas préfixé par la langue** : la nav pointe vers `/`, `/forum`, `/tutorial`, `/search`… (cf. `nav-bar.component.html`). Impossible d'indexer/servir une URL par langue, ni d'avoir des `hreflang`.
 
@@ -98,11 +98,11 @@ Faire **1 → 2 → 3 → 4/5** d'abord (ils cassent ou dégradent l'usage), pui
 
 **Fichiers** : `app/app.routes.ts`, `app/app.config.ts`, `src/server.ts` (SEO/SSR), `nav-bar.component.html` (+ tous les `routerLink`), `services/core/language.ts`.
 
-> ⚠️ Chantier transversal (tous les liens). À faire en une passe dédiée, avec une **décision** : préfixe pour **toutes** les langues (`/en/...`) ou langue par défaut **sans** préfixe (`/forum` = en, `/fr/forum`) ? Recommandé pour le SEO : **toutes préfixées** (`/en/...`).
+> Chantier transversal (tous les liens). À faire en une passe dédiée, avec une **décision** : préfixe pour **toutes** les langues (`/en/...`) ou langue par défaut **sans** préfixe (`/forum` = en, `/fr/forum`) ? Recommandé pour le SEO : **toutes préfixées** (`/en/...`).
 
 ---
 
-### 5. 🐞 Toggle de langue non synchronisé
+### 5. Toggle de langue non synchronisé
 
 **Diagnostic.** `language-switcher.component.html` lie la valeur via `[value]="current()"` sur le `<select>`. Le binding `[value]` d'un `<select>` ne **resélectionne pas** fiablement l'option quand les `options()` arrivent **après** (liste chargée en async via `i18n.getLanguages()`) ou quand `current()` change après coup (override serveur — réglé par #3). Résultat : le `<select>` affiche une valeur **désynchronisée** de la langue active.
 
@@ -120,7 +120,7 @@ Faire **1 → 2 → 3 → 4/5** d'abord (ils cassent ou dégradent l'usage), pui
 
 ## P2 — Nettoyage UI
 
-### 6. 🐞 Flash blanc au toggle brouillon
+### 6. Flash blanc au toggle brouillon
 
 **Diagnostic.** Le toggle (onglet « Mes brouillons » / filtre) déclenche un **rechargement complet** qui **vide la liste** pendant le fetch (`reloadFromStart()` côté `topic-list`), d'où l'écran qui « blanchit » le temps de la requête.
 
@@ -130,7 +130,7 @@ Faire **1 → 2 → 3 → 4/5** d'abord (ils cassent ou dégradent l'usage), pui
 
 ---
 
-### 7. 💅 « Home » collé à « FusionDocs » dans la nav
+### 7. « Home » collé à « FusionDocs » dans la nav
 
 **Diagnostic.** `.nav-container` est `flex items-center justify-between gap-4` avec 3 enfants (brand, `nav-desktop`, controls). Le `gap-4` (1rem) et le rendu de la marque (text-stroke épais) rendent la marque et le **premier lien « Home » trop proches**.
 
@@ -140,9 +140,9 @@ Faire **1 → 2 → 3 → 4/5** d'abord (ils cassent ou dégradent l'usage), pui
 
 ---
 
-### 8. 💅 Emojis d'interface (forum + search) → icônes PvZ
+### 8. Emojis d'interface (forum + search) → icônes PvZ
 
-**Diagnostic.** Les templates forum et search utilisent des **emojis Unicode** dans l'UI (badges/boutons/titres) — repérés notamment : `❓ 📘 🔥 🔍/⌕ 📌 🔒 ✓ 🪧 🌱` (≈ 17 occurrences sur les composants forum + discovery). À distinguer des **emojis de réaction** (qui, eux, utilisent déjà les icônes custom).
+**Diagnostic.** Les templates forum et search utilisent des **emojis Unicode** dans l'UI (badges/boutons/titres) — repérés notamment : `U+2753 U+1F4D8 U+1F525 U+1F50D/⌕ U+1F4CC U+1F512 ✓ U+1FAA7 U+1F331` (≈ 17 occurrences sur les composants forum + discovery). À distinguer des **emojis de réaction** (qui, eux, utilisent déjà les icônes custom).
 
 **Fix.** Remplacer chaque emoji d'interface par l'asset PvZ correspondant (`assets/pvzf/*.png`), avec `alt=""`/`aria-hidden` (le libellé/`aria-label` portant le sens). Mapping suggéré : Question→`bubble`/`brain`, Tutoriel→`book`/`panneau`, Hot→`sun`/`warning`, Recherche→icône loupe custom (à générer si absente), Épinglé→`ruban`, Verrouillé→`silver-lock`, Résolu→`check`, Catégorie forum→`panneau`, pousse/empty→`plant`.
 
@@ -152,7 +152,7 @@ Faire **1 → 2 → 3 → 4/5** d'abord (ils cassent ou dégradent l'usage), pui
 
 ---
 
-### 9. 💅 Checkboxes au thème par défaut
+### 9. Checkboxes au thème par défaut
 
 **Diagnostic.** Au moins une checkbox native non stylée subsiste (`components/user/profil/toggle-visibility/toggle-visibility.component.html` : `<input type="checkbox" …>` brut). D'autres cases/segments peuvent exister dans les filtres.
 
@@ -162,7 +162,7 @@ Faire **1 → 2 → 3 → 4/5** d'abord (ils cassent ou dégradent l'usage), pui
 
 ---
 
-### 10. ✨ Search : vraie barre de recherche + Entrée → page de recherche
+### 10. Search : vraie barre de recherche + Entrée → page de recherche
 
 **Diagnostic.** La recherche existe comme **page dédiée** (`components/search/discovery/`) avec saisie inline ; la nav n'a qu'un **lien** `/search` (pas de champ avec navigation au clavier). Charles veut une **barre de recherche** dans la nav où **Entrée** (sans cliquer un résultat) **amène sur la page de recherche** avec la requête.
 
@@ -176,7 +176,7 @@ Faire **1 → 2 → 3 → 4/5** d'abord (ils cassent ou dégradent l'usage), pui
 
 ## P3 — Features
 
-### 11. ✨ Up / down vote pour les questions du forum
+### 11. Up / down vote pour les questions du forum
 
 **Diagnostic.** Le forum a un système de **réactions** (`ReactionType` enum, `ReactionService`), pas de vote ↑/↓ ni de **score**.
 
@@ -187,11 +187,11 @@ Faire **1 → 2 → 3 → 4/5** d'abord (ils cassent ou dégradent l'usage), pui
 
 **Fichiers** : `Domain/Entities/Forum/*` (+ migration), `ReactionService`/nouveau `VoteService`, `TopicService` (score + tri), DTOs `ForumRecords.cs`, `models/forum/forum.model.ts`, `components/forum/topic-detail/*`.
 
-> ⚠️ **Décision** : vote séparé (propre) **ou** ajout de valeurs à l'enum de réactions (plus simple mais mélange les sémantiques). Recommandé : **vote séparé**.
+> **Décision** : vote séparé (propre) **ou** ajout de valeurs à l'enum de réactions (plus simple mais mélange les sémantiques). Recommandé : **vote séparé**.
 
 ---
 
-### 12. ✨ Sidebar visuelle de création de blocs (éditeur de leçon)
+### 12. Sidebar visuelle de création de blocs (éditeur de leçon)
 
 **Diagnostic.** Aujourd'hui l'ajout de bloc passe par un **menu déroulant** « Add Block » (`lesson-editor.html`) listant types (markdown, code, video, image, gallery, compare) + une palette de callouts (familles repliables). Pas de **sidebar persistante**.
 
@@ -201,7 +201,7 @@ Faire **1 → 2 → 3 → 4/5** d'abord (ils cassent ou dégradent l'usage), pui
 
 ---
 
-### 13. ✨ Réduction (collapse) des blocs
+### 13. Réduction (collapse) des blocs
 
 **Diagnostic.** Chaque bloc est draggable (CDK) avec Monter/Descendre/Supprimer, mais reste **déplié** → liste longue, réorganisation pénible.
 
@@ -211,7 +211,7 @@ Faire **1 → 2 → 3 → 4/5** d'abord (ils cassent ou dégradent l'usage), pui
 
 ---
 
-### 14. ✨ Variantes de langue par leçon
+### 14. Variantes de langue par leçon
 
 **Diagnostic.** La base **supporte déjà** les groupes de traduction : `Module.Language` (requis), `Module.TranslationGroupId` / `Lesson.TranslationGroupId` (`Guid?`), et `LessonService.LinkTranslation()` (vérifie des langues différentes, assigne un `TranslationGroupId` partagé) ; une UI de liaison existe dans `lesson-editor`. La feature est donc **largement implémentée** — à **finir/fiabiliser et exposer**.
 
@@ -224,7 +224,7 @@ Faire **1 → 2 → 3 → 4/5** d'abord (ils cassent ou dégradent l'usage), pui
 
 ---
 
-### 15. ✨ Filtre par langue dans les tutoriels
+### 15. Filtre par langue dans les tutoriels
 
 **Diagnostic.** Le backend **supporte déjà** le filtre : `TutorialQuery(string? Language, bool AllLanguages, bool IncludeDrafts)` ; les modules portent `Language`. Manque le **filtre côté UI** du cursus.
 
@@ -234,7 +234,7 @@ Faire **1 → 2 → 3 → 4/5** d'abord (ils cassent ou dégradent l'usage), pui
 
 ---
 
-### 16. ✨ Retirer le dashboard de modération → côté admin
+### 16. Retirer le dashboard de modération → côté admin
 
 **Diagnostic.** Il existe un dashboard de modération : front `components/moderation/dashboard/*` (sections « Mes brouillons / À relire / Récemment mis à jour »), backend `API Layer/Controllers/Tutorial/ModerationController.cs` (`GET /api/moderation/dashboard`, `Roles.ModderPolicy`), lien nav `/moderation` (gating modder). C'est un tableau de bord **personnel**, pas une vraie modération.
 
@@ -246,7 +246,7 @@ Faire **1 → 2 → 3 → 4/5** d'abord (ils cassent ou dégradent l'usage), pui
 
 ---
 
-### 17. ✨ Gestion utilisateur : voir & supprimer ses messages
+### 17. Gestion utilisateur : voir & supprimer ses messages
 
 **Diagnostic.** L'admin gère les **comptes** (`AdminController` : list/get/update/role/delete par e-mail ; front `components/admin/action/admin-users/*` + `admin/user/admin-user-detail/*`). Mais **aucun endpoint** ne liste ni ne supprime **tous les messages** (topics + commentaires) d'un utilisateur.
 
@@ -258,7 +258,7 @@ Faire **1 → 2 → 3 → 4/5** d'abord (ils cassent ou dégradent l'usage), pui
 
 ---
 
-### 18. ✨ Bouton « Rejoindre notre Discord » sur la home
+### 18. Bouton « Rejoindre notre Discord » sur la home
 
 **Diagnostic.** La home (`components/misc/home/home.component.html`) a une **hero** et un **panneau CTA** final (≈ lignes 140–163). L'asset `assets/pvzf/discord.png` est disponible.
 

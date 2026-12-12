@@ -16,7 +16,7 @@ Langues cibles : `zh-Hans, en, es, fr, vi, ja, ko, uk` (défaut `en`).
 - `sitemap.xml` multilingue (une entrée par couple route×langue) avec annotations `xhtml:link rel="alternate" hreflang"` par URL (recommandation Google) ; `robots.txt` + `site.webmanifest` servis.
 - `<html lang>` réécrit côté serveur selon l'URL ; canonical **propre par langue** (pas de canonical cross-langue) ; redirection racine `/` SEO-safe.
 
-**⚠️ Bloquants pour l'indexation par langue (voir section dédiée ci-dessous) :** SSR rendu en mode **Client** (crawlers voient une coquille vide), titres/descriptions **non traduits** (chaînes FR figées dans le helper `seo()`), **contenu réel** (modules, leçons, topics) marqué `indexable: false`, `hreflang`/canonical des **contenus traduits** non gérés, **JSON-LD absent**, `og:locale`/Twitter card non posés.
+**(!) Bloquants pour l'indexation par langue (voir section dédiée ci-dessous) :** SSR rendu en mode **Client** (crawlers voient une coquille vide), titres/descriptions **non traduits** (chaînes FR figées dans le helper `seo()`), **contenu réel** (modules, leçons, topics) marqué `indexable: false`, `hreflang`/canonical des **contenus traduits** non gérés, **JSON-LD absent**, `og:locale`/Twitter card non posés.
 
 ## Dépendances
 
@@ -34,27 +34,27 @@ Langues cibles : `zh-Hans, en, es, fr, vi, ja, ko, uk` (défaut `en`).
 7. **SSR** : vérifier que meta + JSON-LD sont rendus côté serveur (pas seulement au runtime client).
 8. **Perf SEO** : lazy-loading images, `loading="lazy"`, dimensions explicites (CLS).
 
-## 🌍 Indexation multilingue — section CRITIQUE (vérifié + à corriger)
+## Indexation multilingue — section CRITIQUE (vérifié + à corriger)
 
 Objectif : qu'un utilisateur cherchant **dans sa langue** (ex. un sinophone en chinois) **tombe sur la bonne version localisée** de nos pages. L'audit montre que ce n'est **pas** le cas aujourd'hui. Bloquants priorisés :
 
-1. **🔴 Activer le SSR/prerender (bloquant n°1).** `app.routes.server.ts` est en `RenderMode.Client` → les crawlers reçoivent `<app-root></app-root>` vide : ni contenu, ni titres/descriptions/OG/JSON-LD par langue. Passer les pages indexables et le contenu en `Server` (ou `Prerender` pour le statique). Sans ça, **rien** d'autre dans cette liste n'est réellement vu par Google.
+1. **[rouge] Activer le SSR/prerender (bloquant n°1).** `app.routes.server.ts` est en `RenderMode.Client` → les crawlers reçoivent `<app-root></app-root>` vide : ni contenu, ni titres/descriptions/OG/JSON-LD par langue. Passer les pages indexables et le contenu en `Server` (ou `Prerender` pour le statique). Sans ça, **rien** d'autre dans cette liste n'est réellement vu par Google.
 
-2. **🔴 Traduire les `<title>` et `<meta description>` par langue.** Aujourd'hui `app.ts` lit des chaînes **codées en dur en français** (helper `seo()` dans `app.routes.ts`), servies telles quelles sur `/zh-Hans/...`, `/ja/...`, etc. → un sinophone reçoit un titre/description en français. Faire passer titre + description par **ngx-translate** (clés par page, traduites dans les 8 langues), rendues côté serveur selon la langue de l'URL. C'est **le** point qui conditionne la visibilité par langue.
+2. **[rouge] Traduire les `<title>` et `<meta description>` par langue.** Aujourd'hui `app.ts` lit des chaînes **codées en dur en français** (helper `seo()` dans `app.routes.ts`), servies telles quelles sur `/zh-Hans/...`, `/ja/...`, etc. → un sinophone reçoit un titre/description en français. Faire passer titre + description par **ngx-translate** (clés par page, traduites dans les 8 langues), rendues côté serveur selon la langue de l'URL. C'est **le** point qui conditionne la visibilité par langue.
 
-3. **🔴 Rendre le contenu réel indexable.** `tutorial/module/:slug`, `tutorial/lecon/:slug`, `forum/:slug` sont en `indexable: false` → exclus du sitemap **et** des hreflang. Le cœur du site (tutos, sujets forum) est **invisible** pour Google, toutes langues confondues. Les passer en indexable (sauf brouillons/privé) et les ajouter au sitemap.
+3. **[rouge] Rendre le contenu réel indexable.** `tutorial/module/:slug`, `tutorial/lecon/:slug`, `forum/:slug` sont en `indexable: false` → exclus du sitemap **et** des hreflang. Le cœur du site (tutos, sujets forum) est **invisible** pour Google, toutes langues confondues. Les passer en indexable (sauf brouillons/privé) et les ajouter au sitemap.
 
-4. **🔴 `hreflang` + canonical des contenus traduits via `TranslationGroupId`.** Les traductions ont des **slugs/URLs différents** par langue ; la substitution naïve du préfixe `/:lang` sur un slug identique est fausse. Chaque page de contenu doit : appeler `MetaService` (aucun composant détail ne le fait aujourd'hui), poser son **canonical propre**, et des `hreflang` **réciproques** pointant les **vraies URLs** des versions du même `TranslationGroupId` (modules/leçons) ou du groupe de langue (topics) + `x-default`. Si une traduction n'existe pas, ne pas fabriquer d'alternate vers une page inexistante.
+4. **[rouge] `hreflang` + canonical des contenus traduits via `TranslationGroupId`.** Les traductions ont des **slugs/URLs différents** par langue ; la substitution naïve du préfixe `/:lang` sur un slug identique est fausse. Chaque page de contenu doit : appeler `MetaService` (aucun composant détail ne le fait aujourd'hui), poser son **canonical propre**, et des `hreflang` **réciproques** pointant les **vraies URLs** des versions du même `TranslationGroupId` (modules/leçons) ou du groupe de langue (topics) + `x-default`. Si une traduction n'existe pas, ne pas fabriquer d'alternate vers une page inexistante.
 
-5. **🟡 JSON-LD avec `inLanguage`.** Ajouter `TechArticle`/`Article` (tutos), `QAPage`/`DiscussionForumPosting` (forum), `BreadcrumbList`, chacun avec **`inLanguage`** = la langue de la page, rendus côté serveur.
+5. **[jaune] JSON-LD avec `inLanguage`.** Ajouter `TechArticle`/`Article` (tutos), `QAPage`/`DiscussionForumPosting` (forum), `BreadcrumbList`, chacun avec **`inLanguage`** = la langue de la page, rendus côté serveur.
 
-6. **🟡 `og:locale` + `og:locale:alternate` + Twitter card.** Poser `og:locale` = langue courante, `og:locale:alternate` pour les autres, et **appeler** les méthodes Twitter de `MetaService` (actuellement mortes). Corriger `og:image` (aujourd'hui `/favicon.svg` → vraie image de partage optimisée, feature 02).
+6. **[jaune] `og:locale` + `og:locale:alternate` + Twitter card.** Poser `og:locale` = langue courante, `og:locale:alternate` pour les autres, et **appeler** les méthodes Twitter de `MetaService` (actuellement mortes). Corriger `og:image` (aujourd'hui `/favicon.svg` → vraie image de partage optimisée, feature 02).
 
-7. **🟡 `index.html` statique localisé/cohérent.** Le `index.html` sert un titre/description/OG **en anglais uniquement**, incohérent avec le `<html lang>` réécrit — à neutraliser/écraser systématiquement par le SSR pour toutes les langues.
+7. **[jaune] `index.html` statique localisé/cohérent.** Le `index.html` sert un titre/description/OG **en anglais uniquement**, incohérent avec le `<html lang>` réécrit — à neutraliser/écraser systématiquement par le SSR pour toutes les langues.
 
-8. **🟢 Sitemap dynamique par langue.** Étendre `sitemap.service` pour inclure modules/leçons/topics **par langue** (le service exclut aujourd'hui tout chemin avec `:`), en conservant les annotations `xhtml:link hreflang` déjà en place. Idéalement alimenté par un endpoint d'inventaire backend (slugs publiés par langue).
+8. **[vert] Sitemap dynamique par langue.** Étendre `sitemap.service` pour inclure modules/leçons/topics **par langue** (le service exclut aujourd'hui tout chemin avec `:`), en conservant les annotations `xhtml:link hreflang` déjà en place. Idéalement alimenté par un endpoint d'inventaire backend (slugs publiés par langue).
 
-9. **🟢 Canonical sans paramètres** pour forum/recherche (tri/pagination) afin d'éviter la duplication d'URL paramétrées.
+9. **[vert] Canonical sans paramètres** pour forum/recherche (tri/pagination) afin d'éviter la duplication d'URL paramétrées.
 
 > **Validation multilingue** : après implémentation, tester chaque type de page **dans ≥ 3 langues** (dont une non-latine, ex. `zh-Hans`/`ja`) avec un crawler/inspection d'URL : titre+description traduits, `<html lang>` correct, `hreflang` réciproques présents, canonical propre, JSON-LD `inLanguage`, et **rendu côté serveur** (désactiver JS et vérifier que tout est présent).
 

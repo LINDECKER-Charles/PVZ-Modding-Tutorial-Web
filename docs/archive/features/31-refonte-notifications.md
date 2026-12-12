@@ -9,11 +9,11 @@ Appliquer le design au **centre de notifications** (`/notifications`, `Notificat
 ## À implémenter (présent dans le DESIGN, manquant dans le code)
 
 - **Barre de filtres par type** (segments All / Unread (compteur) / Mentions / Replies / Reactions / Messages / Moderation) → *implication backend* : filtrage serveur par `type`/`isRead` (la pagination à 20 rend le filtrage front insuffisant).
-- **Pastille d'icône colorée par type** (`NotifPastille`) : reply→bubble, reaction→sun, upvote→▲, accepted→gold-badge, mention→@, message→✉, mod→panneau, announce→warning.
+- **Pastille d'icône colorée par type** (`NotifPastille`) : reply→bubble, reaction→sun, upvote→▲, accepted→gold-badge, mention→@, message→U+2709, mod→panneau, announce→warning.
 - **Groupes temporels** (en-têtes Today / Yesterday / Earlier) — calcul front depuis `createdAt`.
 - **Actions par ligne** : marquer lu (✓) et **supprimer** (✕) → *backend* : `DELETE /notifications/{id}` (n'existe pas ; seul `clearAll` est exposé). Le marquage lu unitaire existe déjà.
 - **`RoleTag` de l'acteur** → *backend* : ajouter `actorRole` (+ `actorName`/`actorSlug`) au `NotificationDto`.
-- **En-tête de page illustré `PageHead`** (kicker « 🔔 Activity », lead, bouton « Mark all read »).
+- **En-tête de page illustré `PageHead`** (kicker « U+1F514 Activity », lead, bouton « Mark all read »).
 - **États riches** (composant 24) : skeletons, error+retry, empty global (« You're all caught up! ») **et empty par filtre** (« Nothing under this filter »).
 - **Pagination numérotée** (composant 24) + « Showing X–Y of N ».
 

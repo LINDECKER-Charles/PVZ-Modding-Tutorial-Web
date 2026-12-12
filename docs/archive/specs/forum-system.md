@@ -1,6 +1,6 @@
 # Système de forum / tutoriels — Spécification d'implémentation
 
-> 📦 **Archivé** — fonctionnalité **implémentée** (entités, services, contrôleurs, front). Conservé comme référence de conception. Déplacé le 2026-06-08.
+> **Archivé** — fonctionnalité **implémentée** (entités, services, contrôleurs, front). Conservé comme référence de conception. Déplacé le 2026-06-08.
 
 > Cible : backend `back-pvzf-modding` (ASP.NET Core, .NET 10, EF Core + PostgreSQL, JWT par cookie, Angular en front).
 > Statut : conception, prêt à implémenter (phase 1).
@@ -67,7 +67,7 @@ public static class Roles
 }
 ```
 
-> ⚠️ Tout code existant qui compare un rang à `Roles.Rank(Roles.Admin)` reste correct car Admin passe de 2 → 3 mais la comparaison est relative. Vérifier toutefois les éventuels `== 2` codés en dur (il n'y en a pas dans le boilerplate actuel).
+> Tout code existant qui compare un rang à `Roles.Rank(Roles.Admin)` reste correct car Admin passe de 2 → 3 mais la comparaison est relative. Vérifier toutefois les éventuels `== 2` codés en dur (il n'y en a pas dans le boilerplate actuel).
 
 Le claim de rôle est déjà émis dans le JWT (`ClaimTypes.Role`), donc `[Authorize(Roles = ...)]` fonctionne immédiatement pour `MODDER`.
 
@@ -75,18 +75,18 @@ Le claim de rôle est déjà émis dans le JWT (`ClaimTypes.Role`), donc `[Autho
 
 | Action | BANNED | USER | MODDER | ADMIN+ |
 |---|:--:|:--:|:--:|:--:|
-| Lire topics / commentaires (publiés) | ✅ (public) | ✅ | ✅ | ✅ |
-| Créer un topic **question** | ❌ | ✅ | ✅ | ✅ |
-| Créer un topic **tutoriel** | ❌ | ❌ | ✅ | ✅ |
-| Éditer / supprimer **son** topic | ❌ | ✅ | ✅ | ✅ |
-| Éditer / supprimer **n'importe quel** topic | ❌ | ❌ | ❌ | ✅ |
-| Épingler / verrouiller un topic | ❌ | ❌ | ❌ | ✅ |
-| Commenter | ❌ | ✅ | ✅ | ✅ |
-| Éditer / supprimer **son** commentaire | ❌ | ✅ | ✅ | ✅ |
-| Supprimer **n'importe quel** commentaire (modération) | ❌ | ❌ | ✅ | ✅ |
-| Marquer une réponse comme « solution » | ❌ | ✅ (sur **sa** question) | ✅ | ✅ |
-| Réagir (emoji) | ❌ | ✅ | ✅ | ✅ |
-| Gérer catégories / tags | ❌ | ❌ | ❌ | ✅ |
+| Lire topics / commentaires (publiés) | OK (public) | OK | OK | OK |
+| Créer un topic **question** | NON | OK | OK | OK |
+| Créer un topic **tutoriel** | NON | NON | OK | OK |
+| Éditer / supprimer **son** topic | NON | OK | OK | OK |
+| Éditer / supprimer **n'importe quel** topic | NON | NON | NON | OK |
+| Épingler / verrouiller un topic | NON | NON | NON | OK |
+| Commenter | NON | OK | OK | OK |
+| Éditer / supprimer **son** commentaire | NON | OK | OK | OK |
+| Supprimer **n'importe quel** commentaire (modération) | NON | NON | OK | OK |
+| Marquer une réponse comme « solution » | NON | OK (sur **sa** question) | OK | OK |
+| Réagir (emoji) | NON | OK | OK | OK |
+| Gérer catégories / tags | NON | NON | NON | OK |
 
 Règles transverses :
 - Un utilisateur `BANNED` (rang 0) est rejeté sur toute mutation. À vérifier dans les services en plus de `[Authorize]` (le claim de rôle peut être obsolète d'au plus 5 min, durée de vie de l'access_token).

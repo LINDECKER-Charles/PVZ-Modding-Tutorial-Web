@@ -12,7 +12,7 @@ Les maquettes (`design/pages/shared.jsx`, `design/app/components.jsx`) factorise
 
 ## Composants à créer (dans `components/shared/`)
 
-1. **`PageHead`** (hero) : bandeau avec ciel + `ph-sun` (soleil décoratif), **kicker** (ex. « 🌱 Learning path », « 🪧 Community », « ✎ MODDER studio »), titre, lead, slot d'actions à droite. Remplace les `<h1>` plats.
+1. **`PageHead`** (hero) : bandeau avec ciel + `ph-sun` (soleil décoratif), **kicker** (ex. « U+1F331 Learning path », « U+1FAA7 Community », « ✎ MODDER studio »), titre, lead, slot d'actions à droite. Remplace les `<h1>` plats.
 2. **`EmptyState`** : illustration mascotte (`mascotte-idle` / `mascotte-thinking`), titre, paragraphe, slot CTA. Doit gérer le **double cas** : « vide global » vs « vide pour ce filtre ».
 3. **`ErrorState`** : mascotte (`goodzombies`), message + bouton **Réessayer** (retry).
 4. **`SkeletonLines` / `SkeletonCard`** : squelettes animés (lignes, cartes, cercles d'avatar) pour le chargement.

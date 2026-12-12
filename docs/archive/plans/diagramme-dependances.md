@@ -4,7 +4,7 @@ Ce document fixe **l'ordre d'implémentation** des fonctionnalités prévues apr
 
 > Hypothèse de départ : le refacto de `PLAN-REFACTORING.md` est terminé (extraction `userId`, `ProblemDetails`, repositories par agrégat, pagination généralisée). Tout ce qui suit s'appuie sur cette base assainie.
 
-> 🔧 **Lot de corrections** : en parallèle des features, un backlog de fixes investigués est consolidé dans [`feature/FIX-backlog.md`](../features/FIX-backlog.md) — dont **FIX-1 critique** (3 fichiers tronqués non committés qui cassent le téléchargement des logs et l'affichage des médias) à traiter en premier. Tout le travail doit respecter le **principe ergonomie & design** (zéro émoji, SVG/sprites, composants chartés) rappelé en tête de ce fichier.
+> **Lot de corrections** : en parallèle des features, un backlog de fixes investigués est consolidé dans [`feature/FIX-backlog.md`](../features/FIX-backlog.md) — dont **FIX-1 critique** (3 fichiers tronqués non committés qui cassent le téléchargement des logs et l'affichage des médias) à traiter en premier. Tout le travail doit respecter le **principe ergonomie & design** (zéro émoji, SVG/sprites, composants chartés) rappelé en tête de ce fichier.
 
 ## Principe
 

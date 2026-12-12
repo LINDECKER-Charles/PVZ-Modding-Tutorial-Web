@@ -48,7 +48,7 @@ L'espace `/admin` existe déjà (`admin-layout`, `admin-nav`, `admin-dashboard`,
 
 ## Règles projet à respecter (impératif)
 
-- **Aucun émoji** (cf. `CLAUDE.md`). Les maquettes utilisent des émojis comme icônes de repli (🟢, 🛡️, 🌍, ❄️, 🗑️…) : **les remplacer** par des **SVG inline** (`stroke="currentColor"`, `aria-hidden` si décoratif) ou des **sprites PvZ** (`assets/pvzf/*.png`, `alt=""`). Les glyphes géométriques neutres (`▲ ▾ ✕ ← →`) restent tolérés.
+- **Aucun émoji** (cf. `CLAUDE.md`). Les maquettes utilisent des émojis comme icônes de repli (U+1F7E2, U+1F6E1, U+1F30D, U+2744, U+1F5D1…) : **les remplacer** par des **SVG inline** (`stroke="currentColor"`, `aria-hidden` si décoratif) ou des **sprites PvZ** (`assets/pvzf/*.png`, `alt=""`). Les glyphes géométriques neutres (`▲ ▾ ✕ ← →`) restent tolérés.
 - **i18n** : tout libellé passe par ngx-translate. Le back-office est rédigé en français, mais via clés de traduction (pas de texte figé), cohérent avec l'existant qui utilise déjà `translate`.
 - **a11y** : tableaux, onglets (`role="tab"`), filtres et pagination navigables au clavier ; graphiques avec alternative textuelle / `aria-label` résumant la donnée.
 - **Thèmes** : clair + sombre via tokens.

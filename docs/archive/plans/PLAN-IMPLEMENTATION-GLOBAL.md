@@ -35,32 +35,32 @@ Lots avant pré-prod             :  FIX-PREPROD (PP-*) puis FIX-PREPROD-2 (PP2-*
 
 | # | Élément | Phase | Dépend de | Fiche | État |
 |---|---------|-------|-----------|-------|------|
-| 01 | Upload images (Forum + Tuto) | Feature | Refacto | [fiche](../features/01-upload-images-forum-tuto.md) | ☑ |
-| 02 | Sharp + formats alternatifs + description SEO | Feature | 01 | [fiche](../features/02-sharp-formats-alternatifs-seo.md) | ☑ |
-| 04 | Système de notifications | Feature | Refacto | [fiche](../features/04-notifications.md) | ☑ |
-| 03 | Messagerie entre utilisateurs | Feature | 04 | [fiche](../features/03-messagerie.md) | ☑ |
-| 05 | Rôle modérateur | Feature | 04 | [fiche](../features/05-role-moderateur.md) | ☑ |
-| 06 | Tutoriels multilingues | Feature | Refacto | [fiche](../features/06-tutoriels-multilingues.md) | ☑ |
-| 14 | Export / Import Module JSON | Feature | 01, 06 | [fiche](../features/14-export-import-module-json.md) | ☑ |
-| 18 | Formats alternatifs avatars | Feature | 02 | [fiche](../features/18-avatars-formats-alternatifs.md) | ☑ |
-| 16 | Photos dans les messages privés | Feature | 03, 01 | [fiche](../features/16-photos-messages-prives.md) | ☑ |
-| 20 | Modération : MP + images d'un utilisateur | Feature | 05, 03, 01 | [fiche](../features/20-moderation-messages-images-utilisateur.md) | ☑ |
-| 15 | Éditeur : palette de blocs sticky | Feature | Refacto (indép.) | [fiche](../features/15-editeur-menu-blocs-sticky.md) | ☑ |
-| 17 | Admin : téléchargement des logs | Feature | Refacto (indép.) | [fiche](../features/17-admin-telechargement-logs.md) | ☑ |
-| 19 | Admin : poids wwwroot | Feature | Refacto (indép.) | [fiche](../features/19-admin-poids-wwwroot.md) | ☑ |
-| 33 | Système de modération + rôles | Feature | 05 | [fiche](../features/33-systeme-moderation-roles.md) | ☑ |
-| 34 | Système de signalement | Feature | 33 | [fiche](../features/34-systeme-signalement.md) | ☑ |
-| 35 | Refonte admin — backend analytics/stats | Feature | 05, 33, 34, 19 | [fiche](../features/35-refonte-admin-backend-analytics.md) | ☑ |
-| 36 | Refonte admin — application du design (front) | Feature | 24, 32, 35 | [fiche](../features/36-refonte-admin-frontend-design.md) | ☑ |
-| 37 | Traduction de module par copie liée (remplace PP-T3) | Feature | 06, 14, 28 | [fiche](../features/37-traduction-module-par-copie.md) | ☑ |
-| 38 | Admin — explorateur de fichiers wwwroot | Feature | 19, 35 | [fiche](../features/38-storage-explorateur-fichiers.md) | ☑ |
-| 40 | Storage — organisation des uploads par utilisateur | Feature | 01, 16, 18, 20, 38 | [fiche](../features/40-storage-organisation-par-utilisateur.md) | ☑ |
-| 07 | Page mentions légales | Pré-prod | — | [fiche](../features/07-preprod-mentions-legales.md) | ☑ |
-| 21 | Formulaire de contact | Pré-prod | 07 | [fiche](../features/21-preprod-formulaire-contact.md) | ☑ |
-| 08 | Sharp assets statiques | Pré-prod | 02 | [fiche](../features/08-preprod-sharp-assets-statiques.md) | ☑ |
-| 09 | Mise en place SEO | Pré-prod | 01,02,06,07 | [fiche](../features/09-preprod-seo.md) | ☑ |
-| 10 | Check final i18n | Pré-prod | toutes features | [fiche](../features/10-preprod-check-i18n.md) | ☑ |
-| 11 | Tests unitaires 85% | Test | toutes features | [fiche](../features/11-test-unitaires-coverage.md) | ☑ |
+| 01 | Upload images (Forum + Tuto) | Feature | Refacto | [fiche](../features/01-upload-images-forum-tuto.md) | [x] |
+| 02 | Sharp + formats alternatifs + description SEO | Feature | 01 | [fiche](../features/02-sharp-formats-alternatifs-seo.md) | [x] |
+| 04 | Système de notifications | Feature | Refacto | [fiche](../features/04-notifications.md) | [x] |
+| 03 | Messagerie entre utilisateurs | Feature | 04 | [fiche](../features/03-messagerie.md) | [x] |
+| 05 | Rôle modérateur | Feature | 04 | [fiche](../features/05-role-moderateur.md) | [x] |
+| 06 | Tutoriels multilingues | Feature | Refacto | [fiche](../features/06-tutoriels-multilingues.md) | [x] |
+| 14 | Export / Import Module JSON | Feature | 01, 06 | [fiche](../features/14-export-import-module-json.md) | [x] |
+| 18 | Formats alternatifs avatars | Feature | 02 | [fiche](../features/18-avatars-formats-alternatifs.md) | [x] |
+| 16 | Photos dans les messages privés | Feature | 03, 01 | [fiche](../features/16-photos-messages-prives.md) | [x] |
+| 20 | Modération : MP + images d'un utilisateur | Feature | 05, 03, 01 | [fiche](../features/20-moderation-messages-images-utilisateur.md) | [x] |
+| 15 | Éditeur : palette de blocs sticky | Feature | Refacto (indép.) | [fiche](../features/15-editeur-menu-blocs-sticky.md) | [x] |
+| 17 | Admin : téléchargement des logs | Feature | Refacto (indép.) | [fiche](../features/17-admin-telechargement-logs.md) | [x] |
+| 19 | Admin : poids wwwroot | Feature | Refacto (indép.) | [fiche](../features/19-admin-poids-wwwroot.md) | [x] |
+| 33 | Système de modération + rôles | Feature | 05 | [fiche](../features/33-systeme-moderation-roles.md) | [x] |
+| 34 | Système de signalement | Feature | 33 | [fiche](../features/34-systeme-signalement.md) | [x] |
+| 35 | Refonte admin — backend analytics/stats | Feature | 05, 33, 34, 19 | [fiche](../features/35-refonte-admin-backend-analytics.md) | [x] |
+| 36 | Refonte admin — application du design (front) | Feature | 24, 32, 35 | [fiche](../features/36-refonte-admin-frontend-design.md) | [x] |
+| 37 | Traduction de module par copie liée (remplace PP-T3) | Feature | 06, 14, 28 | [fiche](../features/37-traduction-module-par-copie.md) | [x] |
+| 38 | Admin — explorateur de fichiers wwwroot | Feature | 19, 35 | [fiche](../features/38-storage-explorateur-fichiers.md) | [x] |
+| 40 | Storage — organisation des uploads par utilisateur | Feature | 01, 16, 18, 20, 38 | [fiche](../features/40-storage-organisation-par-utilisateur.md) | [x] |
+| 07 | Page mentions légales | Pré-prod | — | [fiche](../features/07-preprod-mentions-legales.md) | [x] |
+| 21 | Formulaire de contact | Pré-prod | 07 | [fiche](../features/21-preprod-formulaire-contact.md) | [x] |
+| 08 | Sharp assets statiques | Pré-prod | 02 | [fiche](../features/08-preprod-sharp-assets-statiques.md) | [x] |
+| 09 | Mise en place SEO | Pré-prod | 01,02,06,07 | [fiche](../features/09-preprod-seo.md) | [x] |
+| 10 | Check final i18n | Pré-prod | toutes features | [fiche](../features/10-preprod-check-i18n.md) | [x] |
+| 11 | Tests unitaires 85% | Test | toutes features | [fiche](../features/11-test-unitaires-coverage.md) | [x] |
 | 12 | A11y · Playwright · Lighthouse | Test | 11 + pré-prod | [fiche](../features/12-test-accessibilite-e2e-lighthouse.md) | ☐ |
 | 22 | Vérif responsive | Test | 11, 12 | [fiche](../features/22-test-responsive.md) | ☐ |
 | 23 | Contrast checker (clair + sombre) | Test | 11, 12 | [fiche](../features/23-test-contraste-themes.md) | ☐ |
@@ -73,19 +73,19 @@ Chantier issu de l'analyse d'écart maquettes Claude Design (`design/`) ↔ code
 
 | # | Page | Type | Dépend de | Fiche | État |
 |---|------|------|-----------|-------|------|
-| 24 | Design-system (composants partagés) | Front | Refacto | [fiche](../features/24-design-system-composants-partages.md) | ☑ |
+| 24 | Design-system (composants partagés) | Front | Refacto | [fiche](../features/24-design-system-composants-partages.md) | [x] |
 | 32 | Style global / charte (+ purge émojis) | Front | 24 | [fiche](../features/32-style-global-charte.md) | ☐ |
-| 25 | Refonte Forum (liste) | Front (+back opt.) | 24 | [fiche](../features/25-refonte-forum-liste.md) | ☑ |
-| 26 | Refonte Détail Question | Front (+back) | 24 | [fiche](../features/26-refonte-detail-question.md) | ☑ |
-| 27 | Refonte Hub tutoriel | Front | 24 | [fiche](../features/27-refonte-hub-tutoriel.md) | ☑ |
-| 28 | Page Détail module (NOUVELLE) | Front | 24, 27 | [fiche](../features/28-page-detail-module.md) | ☑ |
-| 29 | Refonte Éditeur de leçon | Front | 24 | [fiche](../features/29-refonte-editeur-lecon.md) | ☑ |
-| 30 | Refonte Messagerie | Front (+back) | 24 (16) | [fiche](../features/30-refonte-messagerie.md) | ☑ |
-| 31 | Refonte Notifications | Front (+back) | 24 | [fiche](../features/31-refonte-notifications.md) | ☑ |
+| 25 | Refonte Forum (liste) | Front (+back opt.) | 24 | [fiche](../features/25-refonte-forum-liste.md) | [x] |
+| 26 | Refonte Détail Question | Front (+back) | 24 | [fiche](../features/26-refonte-detail-question.md) | [x] |
+| 27 | Refonte Hub tutoriel | Front | 24 | [fiche](../features/27-refonte-hub-tutoriel.md) | [x] |
+| 28 | Page Détail module (NOUVELLE) | Front | 24, 27 | [fiche](../features/28-page-detail-module.md) | [x] |
+| 29 | Refonte Éditeur de leçon | Front | 24 | [fiche](../features/29-refonte-editeur-lecon.md) | [x] |
+| 30 | Refonte Messagerie | Front (+back) | 24 (16) | [fiche](../features/30-refonte-messagerie.md) | [x] |
+| 31 | Refonte Notifications | Front (+back) | 24 | [fiche](../features/31-refonte-notifications.md) | [x] |
 
 > Règle d'or de ce chantier : **appliquer le design sans régresser le code existant** (souvent plus avancé que la maquette). On préserve le temps réel SignalR, l'i18n (pas de texte en dur ni de HTML figé), la modération, l'historique de versions, le multilingue et le gating de progression. Les implications backend (vues/hot/myVote, bookmark/report, tri commentaires, présence en ligne, `actorRole`, suppression unitaire de notif) sont livrables séparément du visuel.
 
-> ⚠️ **Note d'état** : les cases 25→31 sont cochées dans ce tableau, mais l'analyse d'écart montre que le **design n'est en pratique pas/peu appliqué** (forum quasi inchangé, messagerie très minimale, notifications partielles). À re-statuer : les fiches 25→31 détaillent ce qui reste à appliquer pour que ces pages soient réellement « clean ».
+> **Note d'état** : les cases 25→31 sont cochées dans ce tableau, mais l'analyse d'écart montre que le **design n'est en pratique pas/peu appliqué** (forum quasi inchangé, messagerie très minimale, notifications partielles). À re-statuer : les fiches 25→31 détaillent ce qui reste à appliquer pour que ces pages soient réellement « clean ».
 
 ### Refonte du back-office admin (features 35–36)
 
@@ -93,8 +93,8 @@ Nouveau chantier issu de l'analyse d'écart des maquettes admin (`design/admin/*
 
 | # | Élément | Type | Dépend de | Fiche | État |
 |---|---------|------|-----------|-------|------|
-| 35 | Backend analytics & agrégats du dashboard | Back | 05, 33, 34, 19 | [fiche](../features/35-refonte-admin-backend-analytics.md) | ☑ |
-| 36 | Application du design (layout, charts, overview/analytics, profil, i18n) | Front | 24, 32, 35 | [fiche](../features/36-refonte-admin-frontend-design.md) | ☑ |
+| 35 | Backend analytics & agrégats du dashboard | Back | 05, 33, 34, 19 | [fiche](../features/35-refonte-admin-backend-analytics.md) | [x] |
+| 36 | Application du design (layout, charts, overview/analytics, profil, i18n) | Front | 24, 32, 35 | [fiche](../features/36-refonte-admin-frontend-design.md) | [x] |
 
 > Le back-office expose déjà users/audit/reports/storage/modération ; ces deux fiches **complètent** (analytique manquante) et **habillent** (charte PvZ) sans réécrire la logique métier existante. Règles projet maintenues : **zéro émoji** (SVG `currentColor` / sprites PvZ), i18n systématique, a11y, thèmes clair/sombre.
 
@@ -104,11 +104,11 @@ Lot de fixes investigués, traité comme une feature. Détail : [`feature/FIX-ba
 
 | # | Fix | Type | Priorité | État |
 |---|-----|------|----------|------|
-| FIX-1 | Restaurer 3 fichiers tronqués (logs + média) | back+front | 🔴 critique | ☑ |
-| FIX-2 | Purge émojis → SVG/sprites (+ règle CLAUDE.md) | front | haute | ☑ |
-| FIX-3 | Onglets « Questions »+« Messages » & conversations cliquables | front (+back) | moyenne | ☑ |
-| FIX-4 | Stockage : visualiser les images | back+front | moyenne | ☑ |
-| FIX-5 | Ergonomie édition module (slug, brouillons reliés, feedback, lien détail) | front (+back léger) | haute | ☑ |
+| FIX-1 | Restaurer 3 fichiers tronqués (logs + média) | back+front | [rouge] critique | [x] |
+| FIX-2 | Purge émojis → SVG/sprites (+ règle CLAUDE.md) | front | haute | [x] |
+| FIX-3 | Onglets « Questions »+« Messages » & conversations cliquables | front (+back) | moyenne | [x] |
+| FIX-4 | Stockage : visualiser les images | back+front | moyenne | [x] |
+| FIX-5 | Ergonomie édition module (slug, brouillons reliés, feedback, lien détail) | front (+back léger) | haute | [x] |
 
 ### Dernier lot avant pré-prod (FIX-PREPROD)
 
@@ -116,18 +116,18 @@ Lot de correctifs **à solder avant de passer en pré-prod** (avant 07→10 et l
 
 | # | Fix | Domaine | Type | Fiche | État |
 |---|-----|---------|------|-------|------|
-| PP-R1 | Nav bar responsive + revue layout (max breakpoints) | Responsive | front | [fiche](../features/PP-R1-navbar-responsive.md) | ☑ |
-| PP-G1 | Langues : interface ≠ filtrage + persistance des filtres (localStorage) | Global | front | [fiche](../features/PP-G1-gestion-langues-filtres.md) | ☑ |
-| PP-F1 | Brouillons/Questions : séparation stricte de l'affichage | Forum | front (+back) | [fiche](../features/PP-F1-forum-brouillons-questions.md) | ☑ |
-| PP-F2 | Upvote/downvote des commentaires | Forum | back+front | [fiche](../features/PP-F2-vote-commentaires.md) | ☑ |
-| PP-T1 | Boutons sans style sur `/tutorial` | Tutoriel | front | [fiche](../features/PP-T1-tutorial-boutons-style.md) | ☑ |
-| PP-T2 | Redirection création brouillon → détail module | Tutoriel | front | [fiche](../features/PP-T2-redirect-creation-module.md) | ☑ |
+| PP-R1 | Nav bar responsive + revue layout (max breakpoints) | Responsive | front | [fiche](../features/PP-R1-navbar-responsive.md) | [x] |
+| PP-G1 | Langues : interface ≠ filtrage + persistance des filtres (localStorage) | Global | front | [fiche](../features/PP-G1-gestion-langues-filtres.md) | [x] |
+| PP-F1 | Brouillons/Questions : séparation stricte de l'affichage | Forum | front (+back) | [fiche](../features/PP-F1-forum-brouillons-questions.md) | [x] |
+| PP-F2 | Upvote/downvote des commentaires | Forum | back+front | [fiche](../features/PP-F2-vote-commentaires.md) | [x] |
+| PP-T1 | Boutons sans style sur `/tutorial` | Tutoriel | front | [fiche](../features/PP-T1-tutorial-boutons-style.md) | [x] |
+| PP-T2 | Redirection création brouillon → détail module | Tutoriel | front | [fiche](../features/PP-T2-redirect-creation-module.md) | [x] |
 | ~~PP-T3~~ | **Obsolète** → repensée en [feature 37](../features/37-traduction-module-par-copie.md) (traduction = copie liée) | Tutoriel | back+front | [fiche](../features/PP-T3-traduction-mini-cours.md) | ⊘ |
-| PP-T4 | Bibliothèque de blocs sticky (régression de 15) | Tutoriel | front | [fiche](../features/PP-T4-bibliotheque-blocs-sticky.md) | ☑ |
-| PP-M1 | Loading à l'envoi d'images en MP | Messagerie | front | [fiche](../features/PP-M1-messagerie-loading-upload.md) | ☑ |
-| PP-P1 | PDP manquante (tutoriels + profil public) | Photo de profil | front (+back) | [fiche](../features/PP-P1-photo-profil-manquante.md) | ☑ |
-| PP-S1 | Profil privé : message clair (≠ inexistant) | Interactions | front (+back) | [fiche](../features/PP-S1-profil-prive-message.md) | ☑ |
-| PP-S2 | Pseudos cliquables (cards questions + tutoriel) | Interactions | front | [fiche](../features/PP-S2-pseudos-cliquables.md) | ☑ |
+| PP-T4 | Bibliothèque de blocs sticky (régression de 15) | Tutoriel | front | [fiche](../features/PP-T4-bibliotheque-blocs-sticky.md) | [x] |
+| PP-M1 | Loading à l'envoi d'images en MP | Messagerie | front | [fiche](../features/PP-M1-messagerie-loading-upload.md) | [x] |
+| PP-P1 | PDP manquante (tutoriels + profil public) | Photo de profil | front (+back) | [fiche](../features/PP-P1-photo-profil-manquante.md) | [x] |
+| PP-S1 | Profil privé : message clair (≠ inexistant) | Interactions | front (+back) | [fiche](../features/PP-S1-profil-prive-message.md) | [x] |
+| PP-S2 | Pseudos cliquables (cards questions + tutoriel) | Interactions | front | [fiche](../features/PP-S2-pseudos-cliquables.md) | [x] |
 
 > Note : **PP-T3 est abandonnée** au profit de la [feature 37](../features/37-traduction-module-par-copie.md) (un module = une langue ; une traduction = copie liée en brouillon). Si `Lesson.Language` / export 2.0 ont déjà été introduits par PP-T3, la feature 37 décrit la réconciliation.
 
@@ -137,11 +137,11 @@ Deuxième vague de correctifs issue de la revue du dashboard et des fixes préc�
 
 | # | Fix | Domaine | Type | Fiche | État |
 |---|-----|---------|------|-------|------|
-| PP2-P1 | PDP absente sur le profil public (re-fix de PP-P1) | Photo de profil | front (+back) | [fiche](../features/PP2-P1-pdp-profil-public.md) | ☑ |
-| PP2-U1 | Masquer la barre de recherche globale (nav) | UI / Nav | front | [fiche](../features/PP2-U1-masquer-barre-recherche-nav.md) | ☑ |
-| PP2-F1 | Doublon de PDP sur la card de question | Forum | front | [fiche](../features/PP2-F1-doublon-pdp-card-question.md) | ☑ |
-| PP2-F2 | Boutons commentaire (téléverser/annuler) sans style | Forum | front | [fiche](../features/PP2-F2-boutons-commentaire-style.md) | ☑ |
-| PP2-I1 | Upload : suppression du format brut après conversion | Upload / Stockage | back | [fiche](../features/PP2-I1-upload-suppression-format-brut.md) | ☑ |
+| PP2-P1 | PDP absente sur le profil public (re-fix de PP-P1) | Photo de profil | front (+back) | [fiche](../features/PP2-P1-pdp-profil-public.md) | [x] |
+| PP2-U1 | Masquer la barre de recherche globale (nav) | UI / Nav | front | [fiche](../features/PP2-U1-masquer-barre-recherche-nav.md) | [x] |
+| PP2-F1 | Doublon de PDP sur la card de question | Forum | front | [fiche](../features/PP2-F1-doublon-pdp-card-question.md) | [x] |
+| PP2-F2 | Boutons commentaire (téléverser/annuler) sans style | Forum | front | [fiche](../features/PP2-F2-boutons-commentaire-style.md) | [x] |
+| PP2-I1 | Upload : suppression du format brut après conversion | Upload / Stockage | back | [fiche](../features/PP2-I1-upload-suppression-format-brut.md) | [x] |
 
 ### 3ᵉ lot avant pré-prod (FIX-PREPROD-3)
 

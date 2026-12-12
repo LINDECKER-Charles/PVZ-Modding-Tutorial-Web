@@ -8,16 +8,16 @@ Appliquer le nouveau design à la **liste du forum** (`/forum`, `TopicListCompon
 
 ## À implémenter (présent dans le DESIGN, manquant dans le code)
 
-- **Carte de sujet refondue** (`topic-card`) : en-tête avec pills de type + badges d'état riches (`pinned`, `locked`, `resolved`, **`hot 🔥`**), extrait, tags, footer avec compteurs illustrés.
-- **Compteur de vues** (👁) sur la carte → *implication backend* : `viewCount` à exposer sur `TopicListItem` (présent seulement sur `TopicDetail`).
+- **Carte de sujet refondue** (`topic-card`) : en-tête avec pills de type + badges d'état riches (`pinned`, `locked`, `resolved`, **`hot U+1F525`**), extrait, tags, footer avec compteurs illustrés.
+- **Compteur de vues** (U+1F441) sur la carte → *implication backend* : `viewCount` à exposer sur `TopicListItem` (présent seulement sur `TopicDetail`).
 - **Upvote inline cliquable** sur la carte (`UpInline`, état « mine ») → *backend* : exposer `myVote` par item de liste.
-- **Badge « Hot 🔥 »** + tri « Hot » exposé en UI → *backend* : définir le calcul `isHot` (le tri `'Hot'` existe déjà dans `TopicSort`).
+- **Badge « Hot U+1F525 »** + tri « Hot » exposé en UI → *backend* : définir le calcul `isHot` (le tri `'Hot'` existe déjà dans `TopicSort`).
 - **Drapeau de langue** + chip catégorie illustrée sur la carte.
 - **Pagination numérotée** (composant 24) en remplacement du prev/next.
 - **Skeleton en forme de cartes** (composant 24) au lieu de lignes plates.
 - **Double état vide** (composant 24) : « aucun sujet » (CTA créer) vs « aucun résultat pour ces filtres ».
 - **Onglets avec compteurs** (All topics N / My drafts N) + **bouton clear (✕)** dans la recherche.
-- **Hero `PageHead`** (ciel + soleil, kicker « 🪧 Community »).
+- **Hero `PageHead`** (ciel + soleil, kicker « U+1FAA7 Community »).
 - **Segment de filtre par type** (All / Questions / Tutorials) — *décision produit* : le code force `type='question'` (séparation volontaire forum/tutoriels). À confirmer avant d'exposer.
 
 ## À préserver (présent dans le code, absent du design)

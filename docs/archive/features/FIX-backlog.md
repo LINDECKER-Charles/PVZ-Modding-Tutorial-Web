@@ -4,7 +4,7 @@
 >
 > Réf. : [diagramme](../plans/diagramme-dependances.md) · [plan global](../plans/PLAN-IMPLEMENTATION-GLOBAL.md)
 
-## ⚠️ Principe directeur — ERGONOMIE & DESIGN (non négociable)
+## Principe directeur — ERGONOMIE & DESIGN (non négociable)
 
 Beaucoup de fonctionnalités ont été faites « à l'arrache ». **Avant de cocher une correction, elle doit être propre, ergonomique et cohérente avec la charte** — pas juste fonctionnelle. Le PO ne veut pas avoir à repasser derrière. Règles :
 
@@ -16,7 +16,7 @@ Beaucoup de fonctionnalités ont été faites « à l'arrache ». **Avant de coc
 
 ---
 
-## FIX-1 · 🔴 CRITIQUE — Restaurer 3 fichiers tronqués (corrige logs + média)
+## FIX-1 · [rouge] CRITIQUE — Restaurer 3 fichiers tronqués (corrige logs + média)
 
 **Symptôme** : (a) « network error » au téléchargement des logs admin ; (b) impossible de visualiser les images uploadées (forum/tuto/messages).
 
@@ -47,7 +47,7 @@ Beaucoup de fonctionnalités ont été faites « à l'arrache ». **Avant de coc
 
 ## FIX-2 · Purge des émojis → SVG / sprites
 
-**Demande PO** : on n'utilise **jamais** d'émoji. Retirer en priorité l'émoji **dossier** (📂) et **œil** (👁) dans les posts, et plus largement nettoyer tout le front.
+**Demande PO** : on n'utilise **jamais** d'émoji. Retirer en priorité l'émoji **dossier** (U+1F4C2) et **œil** (U+1F441) dans les posts, et plus largement nettoyer tout le front.
 
 **État** : aucun composant `app-icon` ni librairie d'icônes. On utilise déjà : sprites `assets/pvzf/*.png` + **SVG inline** `stroke="currentColor"` + quelques glyphes géométriques monochromes (`▲ ▾ ✕ ← →`, tolérés car neutres et thémables).
 
@@ -55,24 +55,24 @@ Beaucoup de fonctionnalités ont été faites « à l'arrache ». **Avant de coc
 
 | Fichier:ligne | Émoji | Usage | Remplacement suggéré |
 |---|---|---|---|
-| `forum/topic-detail/topic-detail.html:123` | 📂 dossier | préfixe catégorie | sprite `panneau.png` (déjà utilisé ailleurs pour la catégorie → cohérence) |
-| `forum/topic-card/topic-card.html:107` | 👁 œil | compteur de vues | SVG « eye » inline |
-| `forum/topic-detail/topic-detail.html:89` | 👁 œil | compteur de vues | SVG « eye » inline |
-| `forum/topic-card/topic-card.html:37` | 🔥 | badge Hot | badge texte/sprite |
-| `forum/topic-detail/topic-detail.html:107` | 🔥 | badge Hot | idem |
-| `forum/topic-detail/topic-detail.html:28,106` | 🙈 | voile/badge « masqué » | SVG « eye-off » |
-| `forum/topic-detail/topic-detail.html:185` | 🔖 | bouton bookmark | SVG « bookmark » |
+| `forum/topic-detail/topic-detail.html:123` | U+1F4C2 dossier | préfixe catégorie | sprite `panneau.png` (déjà utilisé ailleurs pour la catégorie → cohérence) |
+| `forum/topic-card/topic-card.html:107` | U+1F441 œil | compteur de vues | SVG « eye » inline |
+| `forum/topic-detail/topic-detail.html:89` | U+1F441 œil | compteur de vues | SVG « eye » inline |
+| `forum/topic-card/topic-card.html:37` | U+1F525 | badge Hot | badge texte/sprite |
+| `forum/topic-detail/topic-detail.html:107` | U+1F525 | badge Hot | idem |
+| `forum/topic-detail/topic-detail.html:28,106` | U+1F648 | voile/badge « masqué » | SVG « eye-off » |
+| `forum/topic-detail/topic-detail.html:185` | U+1F516 | bouton bookmark | SVG « bookmark » |
 | `forum/topic-detail/topic-detail.html:190` | ⚑ | bouton signaler | SVG « flag » |
-| `shared/image-upload/image-upload.html:14` | 🖼 | dropzone upload | SVG « image » |
-| `shared/markdown-editor/markdown-editor.ts:117-118` | 🔗 🖼 | barre markdown (lien/image) | SVG inline |
-| `shared/translation-switcher/translation-switcher.html:27` | 🌐 | bannière traduction | SVG « globe » |
-| `tutorial/lesson-detail/lesson-detail.html:129,138` | 💬 | commentaires / discuter | sprite `bubble.png` |
-| `tutorial/lesson-editor/lesson-editor.html:29` | 🌐 | lien traduction | SVG « globe » |
-| `tutorial/lesson-version-history/lesson-version-history.html:2` | 🕘 | historique | SVG « clock » |
-| `tutorial/module-detail/module-detail.html:101` | 🌐 | traduction | SVG « globe » |
-| `services/user/messaging-store.service.ts:17` | 📷 | token aperçu image MP | libellé i18n + icône |
+| `shared/image-upload/image-upload.html:14` | U+1F5BC | dropzone upload | SVG « image » |
+| `shared/markdown-editor/markdown-editor.ts:117-118` | U+1F517 U+1F5BC | barre markdown (lien/image) | SVG inline |
+| `shared/translation-switcher/translation-switcher.html:27` | U+1F310 | bannière traduction | SVG « globe » |
+| `tutorial/lesson-detail/lesson-detail.html:129,138` | U+1F4AC | commentaires / discuter | sprite `bubble.png` |
+| `tutorial/lesson-editor/lesson-editor.html:29` | U+1F310 | lien traduction | SVG « globe » |
+| `tutorial/lesson-version-history/lesson-version-history.html:2` | U+1F558 | historique | SVG « clock » |
+| `tutorial/module-detail/module-detail.html:101` | U+1F310 | traduction | SVG « globe » |
+| `services/user/messaging-store.service.ts:17` | U+1F4F7 | token aperçu image MP | libellé i18n + icône |
 
-**À arbitrer (PO)** : le symbole **☯ (yin-yang « Fusion »)** est un élément **identitaire** de la charte (badge solution, séparateur `fusion-sep`, badges « Fused »). Ce n'est pas un émoji parasite → **garder tel quel** ou le convertir en **asset/SVG dédié** (recommandé pour le rendu constant cross-plateforme). Décision PO requise.
+**À arbitrer (PO)** : le symbole **yin-yang (yin-yang « Fusion »)** est un élément **identitaire** de la charte (badge solution, séparateur `fusion-sep`, badges « Fused »). Ce n'est pas un émoji parasite → **garder tel quel** ou le convertir en **asset/SVG dédié** (recommandé pour le rendu constant cross-plateforme). Décision PO requise.
 
 **À nettoyer aussi** : émojis dans des **commentaires de code** (`hero-elem.ts`, `auth-interceptor.ts`, `page-head.ts`…) — cosmétique, non rendu, mais à purger pour cohérence.
 
@@ -136,7 +136,7 @@ Beaucoup de fonctionnalités ont été faites « à l'arrache ». **Avant de coc
 
 | # | Fix | Type | Priorité |
 |---|-----|------|----------|
-| FIX-1 | Restaurer 3 fichiers tronqués (logs + média) | back+front | 🔴 critique |
+| FIX-1 | Restaurer 3 fichiers tronqués (logs + média) | back+front | [rouge] critique |
 | FIX-2 | Purge émojis → SVG/sprites + règle CLAUDE.md | front | haute |
 | FIX-3 | Onglets « Questions »+« Messages » & conversations cliquables | front (+back) | moyenne |
 | FIX-4 | Stockage : visualiser les images | back+front | moyenne |

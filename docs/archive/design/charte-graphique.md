@@ -1,6 +1,6 @@
 # Charte graphique — Site tutoriel de modding *PvZ Fusion*
 
-> 📦 **Déplacé hors racine** — document de **référence** (DA / design tokens), pas une tâche à exécuter. Source de vérité pour le design. Déplacé le 2026-06-08.
+> **Déplacé hors racine** — document de **référence** (DA / design tokens), pas une tâche à exécuter. Source de vérité pour le design. Déplacé le 2026-06-08.
 
 > Document de référence pour la conception du site. Destiné à être lu et appliqué par **Claude (Design)** pour produire une interface qui colle à fond à la direction artistique de *Plants vs. Zombies: Fusion*.
 >
@@ -33,7 +33,7 @@ Quand un choix est laissé ouvert, suivre l'option marquée **« par défaut »*
 La DA à reproduire tient donc en deux couches :
 
 1. **Le socle « lawn defense » classique** : lumineux, chaleureux, ludique, légèrement kitsch-banlieue, peint à la gouache, contours épais, ombres franches.
-2. **La surcouche « Fusion »** : l'idée de **deux éléments qui n'en font qu'un**, symbolisée dans le jeu par le **☯️ (yin-yang)**, par les tiers **Argent → Or** (Golden Bean) et par les sprites hybrides lumineux. C'est le fil rouge qui distingue Fusion du PvZ d'origine — et **ce sera le fil rouge graphique du site**.
+2. **La surcouche « Fusion »** : l'idée de **deux éléments qui n'en font qu'un**, symbolisée dans le jeu par le **yin-yang (yin-yang)**, par les tiers **Argent → Or** (Golden Bean) et par les sprites hybrides lumineux. C'est le fil rouge qui distingue Fusion du PvZ d'origine — et **ce sera le fil rouge graphique du site**.
 
 > **Mantra de la charte :** *« Pelouse ensoleillée + énergie de fusion dorée. »*
 
@@ -57,7 +57,7 @@ La DA à reproduire tient donc en deux couches :
 - Le **soleil** doré collectible.
 - La signalétique en **panneaux de bois peints**.
 - Les **zombies** peau gris-vert, vêtements brun déchiré.
-- Le symbole **☯️ Fusion** et les plantes **dorées** (Golden Bean).
+- Le symbole **yin-yang Fusion** et les plantes **dorées** (Golden Bean).
 
 ---
 
@@ -66,7 +66,7 @@ La DA à reproduire tient donc en deux couches :
 La dualité « deux → un » doit infuser le design du site :
 
 - **Dualité chromatique :** le vert pelouse (les plantes / le contenu) rencontre l'or de fusion (l'action / la mise en avant). Tout élément « actif » ou « premium » bascule vers l'or.
-- **Mécanique « avant / après » :** parfait pour un site de tuto. Montrer un *avant* (code/jeu de base) → *après* (mod appliqué) avec une transition de fusion (glow doré, symbole ☯️).
+- **Mécanique « avant / après » :** parfait pour un site de tuto. Montrer un *avant* (code/jeu de base) → *après* (mod appliqué) avec une transition de fusion (glow doré, symbole yin-yang).
 - **Progression Argent → Or :** réutiliser cette grammaire pour les états (étape verrouillée = grisé/argent, étape complétée = dorée).
 - **Le glissé-fusion :** la métaphore d'interaction « je glisse A sur B » peut inspirer hovers et transitions (deux cartes qui se rapprochent, halo de fusion).
 
@@ -225,13 +225,13 @@ Style **« peint cartoon »** cohérent avec les sprites : formes pleines, **con
 
 | Symbole | Signification dans le jeu | Usage sur le site |
 |---|---|---|
-| ☀️ **Soleil** | Monnaie / ressource | Puce de liste, jauge de progression, « coût » d'un tuto (difficulté) |
-| ☯️ **Fusion (yin-yang)** | Combiner deux plantes | Séparateur de sections, badge « combine ceci + cela », logo secondaire |
-| 🌱 **Pousse / Seed packet** | Plante / carte plante | Cartes de tutoriel, vignettes de chapitre |
-| 🫘 **Golden Bean** | Système de monnaie/upgrade | Marqueur « premium / étape complétée / pro-tip » |
-| 🧠 **Cervelle** | Camp zombie / défaite | Encarts « piège à éviter », erreurs |
-| 🪧 **Panneau de bois** | Signalétique de menu | En-têtes de section, encadrés d'avertissement |
-| 📜 **Almanach** | Fiches d'info | Encarts de référence / glossaire |
+| U+2600 **Soleil** | Monnaie / ressource | Puce de liste, jauge de progression, « coût » d'un tuto (difficulté) |
+| yin-yang **Fusion (yin-yang)** | Combiner deux plantes | Séparateur de sections, badge « combine ceci + cela », logo secondaire |
+| U+1F331 **Pousse / Seed packet** | Plante / carte plante | Cartes de tutoriel, vignettes de chapitre |
+| U+1FAD8 **Golden Bean** | Système de monnaie/upgrade | Marqueur « premium / étape complétée / pro-tip » |
+| U+1F9E0 **Cervelle** | Camp zombie / défaite | Encarts « piège à éviter », erreurs |
+| U+1FAA7 **Panneau de bois** | Signalétique de menu | En-têtes de section, encadrés d'avertissement |
+| U+1F4DC **Almanach** | Fiches d'info | Encarts de référence / glossaire |
 
 ### 6.3 Curseurs (option immersive)
 
@@ -320,7 +320,7 @@ Curseur par défaut = **main/gant** stylisée (le *Glove* du jeu). Au survol d'�
 
 - Cadre type sachet de graines : bordure bois (`--wood` 4px) sur fond `--cream`.
 - Haut : vignette/illustration (plante ou icône de chapitre).
-- Bas : **bandeau de coût** rappelant le coût en soleil → ici, **niveau de difficulté** (ex. ☀️☀️☀️ = avancé) + durée estimée.
+- Bas : **bandeau de coût** rappelant le coût en soleil → ici, **niveau de difficulté** (ex. U+2600U+2600U+2600 = avancé) + durée estimée.
 - Badge d'état en coin : **Argent** (à faire) / **Or `--gold-fusion`** (complété) — réutilise la grammaire Argent→Or.
 - Hover : léger tilt + `--glow-fusion`.
 
@@ -328,16 +328,16 @@ Curseur par défaut = **main/gant** stylisée (le *Glove* du jeu). Au survol d'�
 
 - **Navbar** posée sur un **panneau de bois** (`--wood`, texture veinage), liens en crème à contour.
 - Lien actif : surligné `--sun`, petit **soleil** en puce.
-- **Sidebar sommaire** : liste des tutoriels en mini seed-packets verticaux ; l'étape courante « pousse » (petit 🌱) ; étapes faites en doré.
+- **Sidebar sommaire** : liste des tutoriels en mini seed-packets verticaux ; l'étape courante « pousse » (petit U+1F331) ; étapes faites en doré.
 
 ### 9.5 Encarts / callouts (panneaux de bois & almanach)
 
 | Type | Style | Icône |
 |---|---|---|
-| **Info / Note** | Panneau parchemin `--parchment-deep`, liseré bois | 📜 |
-| **Astuce / Pro-tip** | Liseré or `--gold-fusion`, fond `--sun-glow` à 20% | 🫘 |
-| **Avertissement** | Liseré `--sun-deep`, fond crème | 🪧 |
-| **Danger / Erreur** | Liseré `--danger`, fond rosé léger | 🧠 |
+| **Info / Note** | Panneau parchemin `--parchment-deep`, liseré bois | U+1F4DC |
+| **Astuce / Pro-tip** | Liseré or `--gold-fusion`, fond `--sun-glow` à 20% | U+1FAD8 |
+| **Avertissement** | Liseré `--sun-deep`, fond crème | U+1FAA7 |
+| **Danger / Erreur** | Liseré `--danger`, fond rosé léger | U+1F9E0 |
 
 Chaque callout : contour, coin arrondi, icône à gauche dans une pastille ronde contourée.
 
@@ -357,7 +357,7 @@ Chaque callout : contour, coin arrondi, icône à gauche dans une pastille ronde
 ### 9.8 Badge de difficulté / progression « Argent → Or »
 
 - Jauge ou pastille reprenant la montée **Argent (#C7CDD4) → Or (`--gold-fusion`)**.
-- Étapes de tuto : verrouillé = grisé argent ; en cours = vert qui « pousse » ; complété = or + ☯️.
+- Étapes de tuto : verrouillé = grisé argent ; en cours = vert qui « pousse » ; complété = or + yin-yang.
 
 ### 9.9 Footer
 
@@ -394,7 +394,7 @@ Esprit : **vivant et rebondissant**, jamais clinquant. Tout respecte `prefers-re
 | Cartes/boutons | Micro-rebond au survol | `transform: translateY(-2px) scale(1.02)`, `cubic-bezier(.34,1.56,.64,1)` (overshoot) |
 | Boutons (clic) | Enfoncement | translateY(+2px), ombre réduite |
 | Plantes/mascotte | « Idle bobbing » | oscillation verticale ±4px, 2.5s, infinie |
-| Transition de fusion | Glow doré + ☯️ qui tourne | sur séparateurs et passage avant/après |
+| Transition de fusion | Glow doré + yin-yang qui tourne | sur séparateurs et passage avant/après |
 | Apparition au scroll | Fade + slide-up léger | 16px, 400ms, en cascade douce |
 | Lien actif | Soleil qui « lève » | petite translation/scale de la puce |
 
@@ -420,7 +420,7 @@ Esprit : **vivant et rebondissant**, jamais clinquant. Tout respecte `prefers-re
   - Code : vérifier chaque couleur de syntaxe sur `#241B12` (viser ≥ 4.5:1 ; éclaircir les teintes si besoin).
 - **Cibles tactiles ≥ 44×44px.**
 - **Focus visible** : anneau `--glow-fusion` ou outline 3px `--sun-deep`, jamais supprimé.
-- **Ne pas coder l'information par la couleur seule** : la progression Argent/Or doit aussi porter une **icône/texte** (☯️, « Done »).
+- **Ne pas coder l'information par la couleur seule** : la progression Argent/Or doit aussi porter une **icône/texte** (yin-yang, « Done »).
 - **Images décoratives** `alt=""` ; illustrations porteuses de sens = `alt` descriptif.
 - **Respect de `prefers-reduced-motion`** (cf. §11) et `prefers-color-scheme` (cf. mode nuit §4.6 pour une éventuelle variante sombre).
 
@@ -437,7 +437,7 @@ Liste des assets graphiques à produire ensuite (génération IA et/ou vectorisa
 | 1 | **Logo / wordmark du site** | `Bold cartoon game logo wordmark, the words [SITE NAME], chunky condensed letters with thick black outline and cream fill, a small glowing yin-yang fusion symbol and a sun integrated` | SVG + PNG |
 | 2 | **Mascotte — plante hybride** | `A friendly fused hybrid plant mascot, half peashooter half sunflower, glowing golden fusion aura, big expressive cartoon eyes, waving` | PNG transparent |
 | 3 | **Soleil collectible** | `Glowing cartoon sun token, golden radial gradient, smiling subtle face optional, thick outline` | SVG/PNG |
-| 4 | **Symbole Fusion ☯️** | `Stylized yin-yang made of a green leaf and a golden sun half, glowing seam, game icon` | SVG |
+| 4 | **Symbole Fusion yin-yang** | `Stylized yin-yang made of a green leaf and a golden sun half, glowing seam, game icon` | SVG |
 | 5 | **Cadre seed packet** (UI) | `Empty seed packet frame, wooden tan border, paper label inside, sun-cost banner at the bottom, front-facing game UI` | SVG/PNG 9-slice |
 | 6 | **Panneau de bois** (en-têtes/encarts) | `Hand-painted wooden sign board, two posts, rope, blank center, cartoon game UI` | PNG 9-slice |
 | 7 | **Texture pelouse (tileable)** | `Seamless tileable cartoon lawn grid, alternating light and dark green stripes, top-down, hand-painted` | PNG tileable |
@@ -561,15 +561,15 @@ Liste des assets graphiques à produire ensuite (génération IA et/ou vectorisa
 
 ## 15. Do / Don't
 
-**À faire ✅**
+**À faire OK**
 
 - Garder le **contenu lisible** : parchemin/crème + `--ink`, prose en colonne ≤ 760px.
 - Réserver l'**or de fusion** aux actions et aux moments forts (loi 60/30/10).
 - Mettre des **contours épais** et des **ombres « sticker »** sur l'interactif.
-- Exploiter le **fil rouge Fusion** (☯️, avant/après, Argent→Or) de façon cohérente.
+- Exploiter le **fil rouge Fusion** (yin-yang, avant/après, Argent→Or) de façon cohérente.
 - Soigner les **blocs de code** : c'est le cœur fonctionnel d'un site de modding.
 
-**À éviter ❌**
+**À éviter NON**
 
 - Flat design froid, gradients SaaS bleus, UI corporate.
 - Texte clair sur fond clair, ou texte de paragraphe clair sur vert sans contraste suffisant.

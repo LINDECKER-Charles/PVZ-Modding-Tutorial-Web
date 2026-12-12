@@ -8,9 +8,9 @@ Appliquer le design au **hub tutoriel** (`/tutorial`, `CurriculumComponent`). Le
 
 ## À implémenter (présent dans le DESIGN, manquant dans le code)
 
-- **Hero `PageHead`** + kicker « 🌱 Learning path » (au lieu du header plat).
-- **Carte « Resume » enrichie** : méta complète (`Module 1 · Lesson 3 · ~12 min · 2 ☀`) + badge « Resume where you left off ».
-- **Badge doré « ☯ Fused »** sur les leçons terminées (au lieu d'un simple check).
+- **Hero `PageHead`** + kicker « U+1F331 Learning path » (au lieu du header plat).
+- **Carte « Resume » enrichie** : méta complète (`Module 1 · Lesson 3 · ~12 min · 2 U+2600`) + badge « Resume where you left off ».
+- **Badge doré « yin-yang Fused »** sur les leçons terminées (au lieu d'un simple check).
 - **Coût en soleils par leçon** affiché dans le sous-titre (cohérence libellé « sun cost »).
 - **Ligne inline « ＋ Add a mini-course »** en bas de chaque module (MODDER) ; **boutons-icônes** module (→ aperçu, ✎ édition).
 - **États mascottés** (composant 24) : empty global vs empty « pas de contenu dans cette langue », **skeleton** de chargement, **error + retry** (au lieu de textes plats).

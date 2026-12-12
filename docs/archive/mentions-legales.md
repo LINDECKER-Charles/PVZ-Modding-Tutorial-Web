@@ -1,5 +1,7 @@
 # Informations — pages légales
 
+> **Archive.** Trace de la substitution des placeholders des pages légales (juin 2026). Les données personnelles de l'éditeur ont été retirées de ce document : la source de vérité est le jeu de clés `legal.*` des catalogues `front-pvzf-modding/public/assets/i18n/*.json`. L'hébergeur déclaré date de l'ancien hébergement et doit être revu après la bascule vers infra-vps.
+
 > **État : substitution appliquée le 10 juin 2026 dans les 8 catalogues i18n** (`en`, `es`, `fr`, `ja`, `ko`, `uk`, `vi`, `zh-Hans`). Plus aucun placeholder restant (grep vérifié, JSON valides). Les tableaux ci-dessous reflètent les valeurs réellement en production dans les catalogues.
 
 Les pages légales (mentions légales `/:lang/mentions-legales`, politique de confidentialité `/:lang/confidentialite`, CGU `/:lang/cgu`) étaient rédigées avec des **placeholders en MAJUSCULES entre crochets**, identiques dans les 8 catalogues i18n (`front-pvzf-modding/public/assets/i18n/*.json`).
@@ -9,16 +11,16 @@ Les pages légales (mentions légales `/:lang/mentions-legales`, politique de co
 | Placeholder | Attendu | Valeur appliquée |
 |---|---|---|
 | `[DERNIERE_MAJ_DATE]` | Date de dernière mise à jour des pages | 10 juin 2026 — localisée par langue (`June 10, 2026`, `2026年6月10日`, `10 de junio de 2026`, etc.) |
-| `[CONTACT_EMAIL]` | Adresse email de contact publique (questions, signalements, exercice des droits RGPD) | charles.lindecker@outlook.fr |
+| `[CONTACT_EMAIL]` | Adresse email de contact publique (questions, signalements, exercice des droits RGPD) | adresse de contact publique de l'éditeur (voir `legal.notice.sections.contact.p1`) |
 
 ## Mentions légales
 
 | Placeholder | Attendu | Valeur appliquée |
 |---|---|---|
-| `[EDITEUR_NOM]` | Nom de l'éditeur du site (personne physique ou morale) | Charles LINDECKER |
+| `[EDITEUR_NOM]` | Nom de l'éditeur du site (personne physique ou morale) | nom de l'éditeur (voir `legal.notice.sections.editor.p1`) |
 | `[EDITEUR_STATUT]` | Statut juridique | entrepreneur individuel (micro-entreprise) — traduit par langue avec le terme français entre parenthèses (ex. en : « sole proprietor (French micro-entreprise) ») |
-| `[EDITEUR_ADRESSE]` | Adresse postale de l'éditeur (domicile ou siège social) | 9 rue Lothaire, 54000 Nancy, France |
-| `[DIRECTEUR_PUBLICATION]` | Nom du directeur de la publication (souvent l'éditeur lui-même) | Charles LINDECKER |
+| `[EDITEUR_ADRESSE]` | Adresse postale de l'éditeur (domicile ou siège social) | adresse postale de l'éditeur (voir `legal.notice.sections.editor.p2`) |
+| `[DIRECTEUR_PUBLICATION]` | Nom du directeur de la publication (souvent l'éditeur lui-même) | nom de l'éditeur (voir `legal.notice.sections.editor.p1`) |
 | `[HEBERGEUR_NOM]` | Raison sociale de l'hébergeur | Hostinger International Ltd (entité contractante pour les clients UE selon les Terms of Service et le DPA officiels de hostinger.com) |
 | `[HEBERGEUR_ADRESSE]` | Adresse postale de l'hébergeur | 61 Lordou Vironos str., 6023 Larnaca, Cyprus (source : hostinger.com/legal/universal-terms-of-service-agreement et hostinger.com/legal/dpa) |
 | `[HEBERGEUR_SITE]` | Site web (ou téléphone) de l'hébergeur | https://www.hostinger.com |
@@ -27,7 +29,7 @@ Les pages légales (mentions légales `/:lang/mentions-legales`, politique de co
 
 | Placeholder | Attendu | Valeur appliquée |
 |---|---|---|
-| `[DPO_CONTACT]` | Contact du référent protection des données (nom et/ou email ; peut être identique à `[CONTACT_EMAIL]`) | charles.lindecker@outlook.fr |
+| `[DPO_CONTACT]` | Contact du référent protection des données (nom et/ou email ; peut être identique à `[CONTACT_EMAIL]`) | adresse de contact publique de l'éditeur (voir `legal.notice.sections.contact.p1`) |
 | `[DUREE_CONSERVATION_LOGS]` | Durée de conservation des journaux de sécurité/audit contenant IP et user agent — à aligner avec la rotation réelle des logs back | 12 mois — localisée par langue (`12 months`, `12个月`, `12 meses`, etc.) |
 
 Rappels (déjà rédigés dans la page, à vérifier après mise en prod) :

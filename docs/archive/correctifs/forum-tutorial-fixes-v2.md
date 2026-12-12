@@ -12,14 +12,14 @@ Le Markdown **et** les réactions « ne fonctionnent plus du tout » parce que *
 
 Ordre de bataille :
 
-1. 🔴 **Réparer les guillemets typographiques** (§1) → le build repasse.
-2. ✅ **Vérifier** le rendu Markdown (§2) — pipeline et CSS déjà OK.
-3. ✨ **Réactions + remontée des topics** (§3).
-4. ✨ **Mini-cours en blocs drag-and-drop** (markdown / code / vidéo) (§4).
+1. [rouge] **Réparer les guillemets typographiques** (§1) → le build repasse.
+2. OK **Vérifier** le rendu Markdown (§2) — pipeline et CSS déjà OK.
+3. Feature **Réactions + remontée des topics** (§3).
+4. Feature **Mini-cours en blocs drag-and-drop** (markdown / code / vidéo) (§4).
 
 ---
 
-## 1. 🔴 Correctif critique — guillemets typographiques cassent le build
+## 1. Correctif critique — guillemets typographiques cassent le build
 
 ### 1.1 Diagnostic (cause racine)
 
@@ -91,7 +91,7 @@ Points à valider visuellement après réparation du build :
 
 Une fois `reaction-bar.ts` réparé (§1), les réactions refonctionnent. Deux axes :
 
-- **Affichage** : emojis (état actuel) ou icônes custom PvZ (cf. `forum-ux-fixes.md §2`). Tu peux **élargir le jeu d'emojis**. ⚠️ Ajouter un *type* de réaction n'est pas qu'un changement d'affichage : `ReactionType` est un enum backend → ajouter `laugh`, `confused`, etc. nécessite **migration** (nouvelles valeurs snake_case) + mise à jour de `REACTION_DEFS` côté front. Garder l'enum si on se contente de re-mapper les 6 existants.
+- **Affichage** : emojis (état actuel) ou icônes custom PvZ (cf. `forum-ux-fixes.md §2`). Tu peux **élargir le jeu d'emojis**. (!) Ajouter un *type* de réaction n'est pas qu'un changement d'affichage : `ReactionType` est un enum backend → ajouter `laugh`, `confused`, etc. nécessite **migration** (nouvelles valeurs snake_case) + mise à jour de `REACTION_DEFS` côté front. Garder l'enum si on se contente de re-mapper les 6 existants.
 - **Accessibilité** (rappel `forum-ux-fixes.md §2.4`) : `aria-pressed`, cible ≥ 44px, état actif non porté par la seule couleur, focus visible.
 
 ### 3.2 « Remonter les topics » (ranking / bump)

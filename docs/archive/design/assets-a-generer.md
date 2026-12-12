@@ -1,6 +1,6 @@
 # Assets à générer — Site tutoriel de modding *PvZ Fusion*
 
-> 📦 **Déplacé hors racine** — document de **référence** (production d'assets), pas une tâche à exécuter. Conservé ici. Déplacé le 2026-06-08.
+> **Déplacé hors racine** — document de **référence** (production d'assets), pas une tâche à exécuter. Conservé ici. Déplacé le 2026-06-08.
 
 > Liste de production des assets graphiques du site. Complète la [charte graphique](charte-graphique.md).
 > Prompts en **anglais** (meilleurs résultats en génération IA). Style commun à injecter dans chaque prompt :
@@ -10,7 +10,7 @@
 
 **Palette de référence à mentionner si besoin :** vert pelouse `#A7D94A`/`#4A8B2C`, soleil/fusion `#FDB827`/`#E8A317`, bois `#6E4A2A`, parchemin `#F4E7C8`, encre `#3A2A1A`.
 
-**Légende priorité :** 🔴 P1 = indispensable au lancement · 🟡 P2 = important · 🟢 P3 = bonus/finition.
+**Légende priorité :** P1 = indispensable au lancement · P2 = important · P3 = bonus/finition.
 
 ---
 
@@ -18,11 +18,11 @@
 
 | # | Asset | Prio | Format | Dimensions | Usage |
 |---|---|---|---|---|---|
-| 1 | Logo / wordmark du site | 🔴 P1 | SVG + PNG | ~1200×400 | Header, hero, partage social |
-| 2 | Logo compact (icône seule) | 🔴 P1 | SVG | 512×512 | Header mobile, favicon source |
-| 3 | Favicon | 🔴 P1 | SVG + PNG + ICO | 16/32/64/180 | Onglet navigateur, PWA |
-| 4 | Symbole Fusion ☯️ | 🔴 P1 | SVG | 256×256 | Séparateurs, badges, accents |
-| 5 | Bannière Open Graph (partage) | 🟡 P2 | PNG | 1200×630 | Aperçu réseaux/Discord |
+| 1 | Logo / wordmark du site | P1 | SVG + PNG | ~1200×400 | Header, hero, partage social |
+| 2 | Logo compact (icône seule) | P1 | SVG | 512×512 | Header mobile, favicon source |
+| 3 | Favicon | P1 | SVG + PNG + ICO | 16/32/64/180 | Onglet navigateur, PWA |
+| 4 | Symbole Fusion yin-yang | P1 | SVG | 256×256 | Séparateurs, badges, accents |
+| 5 | Bannière Open Graph (partage) | P2 | PNG | 1200×630 | Aperçu réseaux/Discord |
 
 **Prompts**
 
@@ -38,11 +38,11 @@
 
 | # | Asset | Prio | Format | Dimensions | Usage |
 |---|---|---|---|---|---|
-| 6 | Mascotte — plante hybride (pose principale) | 🔴 P1 | PNG transparent | ~1000×1000 | Hero, 404, états vides |
-| 7 | Mascotte — variantes d'expression (×3) | 🟢 P3 | PNG transparent | 1000×1000 | Réactions (succès, erreur, réflexion) |
-| 8 | Zombie sympa (clin d'œil) | 🟡 P2 | PNG transparent | ~900×1000 | Footer, sections « pièges » |
-| 9 | Soleil collectible (avec petit visage) | 🔴 P1 | SVG/PNG | 256×256 | Puces, jauges, monnaie de difficulté |
-| 10 | Golden Bean (pièce premium) | 🟡 P2 | SVG/PNG | 256×256 | Pro-tips, étapes complétées |
+| 6 | Mascotte — plante hybride (pose principale) | P1 | PNG transparent | ~1000×1000 | Hero, 404, états vides |
+| 7 | Mascotte — variantes d'expression (×3) | P3 | PNG transparent | 1000×1000 | Réactions (succès, erreur, réflexion) |
+| 8 | Zombie sympa (clin d'œil) | P2 | PNG transparent | ~900×1000 | Footer, sections « pièges » |
+| 9 | Soleil collectible (avec petit visage) | P1 | SVG/PNG | 256×256 | Puces, jauges, monnaie de difficulté |
+| 10 | Golden Bean (pièce premium) | P2 | SVG/PNG | 256×256 | Pro-tips, étapes complétées |
 
 **Prompts**
 
@@ -58,14 +58,14 @@
 
 | # | Asset | Prio | Format | Dimensions | Usage |
 |---|---|---|---|---|---|
-| 11 | Cadre seed packet (vide) | 🔴 P1 | SVG/PNG 9-slice | 400×560 | Cartes de tutoriels |
-| 12 | Bandeau de coût (sous le sachet) | 🟡 P2 | SVG | 400×120 | Difficulté/durée des tutos |
-| 13 | Panneau de bois (en-tête de section) | 🔴 P1 | PNG/SVG 9-slice | 1200×300 | Titres de section, encarts |
-| 14 | Petit panneau / pancarte (callouts) | 🟡 P2 | SVG 9-slice | 600×200 | Avertissements, notes |
-| 15 | Pastille ronde contourée (icônes de callout) | 🟡 P2 | SVG | 128×128 | Conteneur d'icône info/danger |
-| 16 | Badge état Argent (verrouillé) | 🟡 P2 | SVG | 128×128 | Étape à faire |
-| 17 | Badge état Or (complété, avec ☯️) | 🟡 P2 | SVG | 128×128 | Étape terminée |
-| 18 | Ruban / liseré de mise en avant | 🟢 P3 | SVG | variable | « Nouveau », « Recommandé » |
+| 11 | Cadre seed packet (vide) | P1 | SVG/PNG 9-slice | 400×560 | Cartes de tutoriels |
+| 12 | Bandeau de coût (sous le sachet) | P2 | SVG | 400×120 | Difficulté/durée des tutos |
+| 13 | Panneau de bois (en-tête de section) | P1 | PNG/SVG 9-slice | 1200×300 | Titres de section, encarts |
+| 14 | Petit panneau / pancarte (callouts) | P2 | SVG 9-slice | 600×200 | Avertissements, notes |
+| 15 | Pastille ronde contourée (icônes de callout) | P2 | SVG | 128×128 | Conteneur d'icône info/danger |
+| 16 | Badge état Argent (verrouillé) | P2 | SVG | 128×128 | Étape à faire |
+| 17 | Badge état Or (complété, avec yin-yang) | P2 | SVG | 128×128 | Étape terminée |
+| 18 | Ruban / liseré de mise en avant | P3 | SVG | variable | « Nouveau », « Recommandé » |
 
 **Prompts**
 
@@ -84,12 +84,12 @@
 
 | # | Asset | Prio | Format | Dimensions | Usage |
 |---|---|---|---|---|---|
-| 19 | Pelouse en damier (tileable) | 🔴 P1 | PNG tileable | 512×512 | Séparateurs, footer |
-| 20 | Parchemin (texture subtile, tileable) | 🔴 P1 | PNG tileable | 1024×1024 | Fond de contenu |
-| 21 | Veinage de bois (tileable) | 🟡 P2 | PNG tileable | 1024×1024 | Cadres, navbar, panneaux |
-| 22 | Ciel jour (dégradé + nuages doux) | 🔴 P1 | PNG/SVG | 1920×600 | Fond du hero |
-| 23 | Ciel nuit/brouillard (variante) | 🟢 P3 | PNG/SVG | 1920×600 | Sections « niveaux avancés » |
-| 24 | Halo/grain doré de fusion (overlay) | 🟡 P2 | PNG transparent | 1024×1024 | Zones de mise en avant |
+| 19 | Pelouse en damier (tileable) | P1 | PNG tileable | 512×512 | Séparateurs, footer |
+| 20 | Parchemin (texture subtile, tileable) | P1 | PNG tileable | 1024×1024 | Fond de contenu |
+| 21 | Veinage de bois (tileable) | P2 | PNG tileable | 1024×1024 | Cadres, navbar, panneaux |
+| 22 | Ciel jour (dégradé + nuages doux) | P1 | PNG/SVG | 1920×600 | Fond du hero |
+| 23 | Ciel nuit/brouillard (variante) | P3 | PNG/SVG | 1920×600 | Sections « niveaux avancés » |
+| 24 | Halo/grain doré de fusion (overlay) | P2 | PNG transparent | 1024×1024 | Zones de mise en avant |
 
 **Prompts**
 
@@ -106,12 +106,12 @@
 
 | # | Asset | Prio | Format | Dimensions | Usage |
 |---|---|---|---|---|---|
-| 25 | Hero — pelouse de banlieue ensoleillée | 🔴 P1 | PNG large | 2400×1000 | Page d'accueil |
-| 26 | Silhouette footer (maison + zombie) | 🟡 P2 | PNG transparent | 2400×400 | Bas de page |
-| 27 | Illustration « première mod » (avant/après) | 🟡 P2 | PNG | 1600×900 | Intro du tuto débutant |
-| 28 | Illustration « outils requis » | 🟢 P3 | PNG | 1600×900 | Page setup/outils |
-| 29 | Visuel concept « Fusion » (2 cartes → 1) | 🟡 P2 | PNG/SVG | 1600×900 | Séparateur identitaire |
-| 30 | Visuel 404 (mascotte perdue) | 🟢 P3 | PNG | 1200×900 | Page d'erreur |
+| 25 | Hero — pelouse de banlieue ensoleillée | P1 | PNG large | 2400×1000 | Page d'accueil |
+| 26 | Silhouette footer (maison + zombie) | P2 | PNG transparent | 2400×400 | Bas de page |
+| 27 | Illustration « première mod » (avant/après) | P2 | PNG | 1600×900 | Intro du tuto débutant |
+| 28 | Illustration « outils requis » | P3 | PNG | 1600×900 | Page setup/outils |
+| 29 | Visuel concept « Fusion » (2 cartes → 1) | P2 | PNG/SVG | 1600×900 | Séparateur identitaire |
+| 30 | Visuel 404 (mascotte perdue) | P3 | PNG | 1200×900 | Page d'erreur |
 
 **Prompts**
 
@@ -128,11 +128,11 @@
 
 | # | Asset | Prio | Format | Dimensions | Usage |
 |---|---|---|---|---|---|
-| 31 | Pack icônes UI principal | 🔴 P1 | SVG set | 64×64 chacune | Navigation, callouts, listes |
-| 32 | Curseur gant (Glove) | 🟢 P3 | PNG/CUR | 32×32 | Curseur immersif (option) |
-| 33 | Curseur graine (hover) | 🟢 P3 | PNG/CUR | 32×32 | Survol éléments « plantables » |
+| 31 | Pack icônes UI principal | P1 | SVG set | 64×64 chacune | Navigation, callouts, listes |
+| 32 | Curseur gant (Glove) | P3 | PNG/CUR | 32×32 | Curseur immersif (option) |
+| 33 | Curseur graine (hover) | P3 | PNG/CUR | 32×32 | Survol éléments « plantables » |
 
-**Icônes du pack #31 (cohérentes) :** soleil ☀️, graine/pousse 🌱, cervelle 🧠, golden bean 🫘, almanach 📜, gant 🪴, copier (code), check (succès), alerte (danger), flèche, menu burger, lien externe, Discord, GitHub.
+**Icônes du pack #31 (cohérentes) :** soleil U+2600, graine/pousse U+1F331, cervelle U+1F9E0, golden bean U+1FAD8, almanach U+1F4DC, gant U+1FAB4, copier (code), check (succès), alerte (danger), flèche, menu burger, lien externe, Discord, GitHub.
 
 **Prompts**
 
@@ -144,9 +144,9 @@
 
 ## Ordre de production conseillé
 
-1. **Sprint 1 (lancement) — tous les 🔴 P1 :** logo (1,2,3), symbole fusion (4), mascotte (6), soleil (9), cadre seed packet (11), panneau bois (13), textures pelouse + parchemin (19,20), ciel jour (22), hero (25), pack d'icônes (31).
-2. **Sprint 2 — les 🟡 P2 :** OG banner, zombie, golden bean, bandeaux/badges, bois, halo de fusion, illustrations avant/après et concept fusion, silhouette footer.
-3. **Sprint 3 — les 🟢 P3 (finition) :** expressions de mascotte, ciel nuit, 404, curseurs, rubans.
+1. **Sprint 1 (lancement) — tous les  P1 :** logo (1,2,3), symbole fusion (4), mascotte (6), soleil (9), cadre seed packet (11), panneau bois (13), textures pelouse + parchemin (19,20), ciel jour (22), hero (25), pack d'icônes (31).
+2. **Sprint 2 — les  P2 :** OG banner, zombie, golden bean, bandeaux/badges, bois, halo de fusion, illustrations avant/après et concept fusion, silhouette footer.
+3. **Sprint 3 — les  P3 (finition) :** expressions de mascotte, ciel nuit, 404, curseurs, rubans.
 
 ---
 

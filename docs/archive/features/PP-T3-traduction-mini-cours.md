@@ -1,6 +1,6 @@
 # PP-T3 · Tutoriel — modèle de traduction porté par le mini-cours
 
-> ⚠️ **OBSOLÈTE — remplacée par la [feature 37 · Traduction de module par copie liée](37-traduction-module-par-copie.md).**
+> **OBSOLÈTE — remplacée par la [feature 37 · Traduction de module par copie liée](37-traduction-module-par-copie.md).**
 > Après revue, le PO a choisi un modèle **mono-langue par module** : une traduction = une **copie liée** d'un module existant, créée en brouillon (voir feature 37). L'approche « langue portée par le mini-cours » décrite ci-dessous (partiellement implémentée : `Lesson.Language`, export 2.0) n'est **plus retenue** ; la feature 37 décrit la réconciliation. Document conservé pour historique.
 
 > Lot FIX-PREPROD · Domaine : Tutoriel · Type : back+front (évolution DB) · Priorité : haute · Dépend de : — · Recoupe : [06 Multilingue](06-tutoriels-multilingues.md), [14 Export/Import JSON](14-export-import-module-json.md), [29 Éditeur de leçon](29-refonte-editeur-lecon.md)

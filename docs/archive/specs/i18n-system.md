@@ -1,6 +1,6 @@
 # Système multilingue (i18n) — Spécification d'implémentation
 
-> 📦 **Archivé** — socle **implémenté** (ngx-translate, switcher, `SupportedLanguages`, `PreferredLanguage`, filtre de langue). ⚠️ La section **§10 « Langue dans l'URL (SEO) » n'est PAS encore implémentée** ; elle est aussi suivie dans `../tutorial-system.md §9` (doc active). Déplacé le 2026-06-08.
+> **Archivé** — socle **implémenté** (ngx-translate, switcher, `SupportedLanguages`, `PreferredLanguage`, filtre de langue). (!) La section **§10 « Langue dans l'URL (SEO) » n'est PAS encore implémentée** ; elle est aussi suivie dans `../tutorial-system.md §9` (doc active). Déplacé le 2026-06-08.
 
 > Cible : backend `back-pvzf-modding` (ASP.NET Core, .NET 10, EF Core + PostgreSQL) + front Angular.
 > Dépend de / complète : [`forum-system.md`](forum-system.md) (langue des topics + filtrage).
@@ -424,7 +424,7 @@ Traduction des noms de catégories (clés `categories.*`). Pluriels (messageform
 
 ---
 
-## 10. Langue dans l'URL (SEO) — décision ⚠️ NON IMPLÉMENTÉ
+## 10. Langue dans l'URL (SEO) — décision (!) NON IMPLÉMENTÉ
 
 > Cette section décrit une décision **pas encore implémentée**. Travail également référencé dans `../tutorial-system.md §9` (doc active).
 

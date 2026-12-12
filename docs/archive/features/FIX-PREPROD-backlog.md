@@ -97,7 +97,7 @@ Avant de cocher : **propre, ergonomique, charté, sans émoji** (SVG `currentCol
 
 ### PP-T3 · ~~Refonte du modèle de traduction (langue portée par le mini-cours)~~ — OBSOLÈTE
 
-> ⚠️ **Remplacée par la [feature 37 · Traduction de module par copie liée](37-traduction-module-par-copie.md)** (modèle mono-langue par module : une traduction = copie liée en brouillon). La description ci-dessous n'est plus retenue.
+> **Remplacée par la [feature 37 · Traduction de module par copie liée](37-traduction-module-par-copie.md)** (modèle mono-langue par module : une traduction = copie liée en brouillon). La description ci-dessous n'est plus retenue.
 
 **Demande** : le système de traduction au niveau **module** n'est pas pratique. Inverser le modèle.
 

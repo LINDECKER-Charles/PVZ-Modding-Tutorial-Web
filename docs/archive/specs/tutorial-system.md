@@ -37,10 +37,10 @@ Trois principes :
 
 | Action Tutoriel | USER | MODDER | ADMIN+ |
 |---|:--:|:--:|:--:|
-| Lire modules / mini-cours **publiés** | ✅ public | ✅ | ✅ |
-| Voir les brouillons | ❌ | ✅ | ✅ |
-| Créer/éditer module & mini-cours, **gérer les blocs**, réordonner, publier | ❌ | ✅ | ✅ |
-| **Supprimer** un module / mini-cours | ❌ | ❌ | ✅ |
+| Lire modules / mini-cours **publiés** | OK public | OK | OK |
+| Voir les brouillons | NON | OK | OK |
+| Créer/éditer module & mini-cours, **gérer les blocs**, réordonner, publier | NON | OK | OK |
+| **Supprimer** un module / mini-cours | NON | NON | OK |
 
 ---
 
@@ -71,24 +71,24 @@ Trois **types techniques** ; les blocs « préconçus » sont des blocs **Markdo
 
 ### 5.2 Catalogue des blocs préconçus (la palette de l'auteur)
 
-Chaque variante = une mascotte/icône PvZ + une couleur de la charte + un gabarit de départ. ✅ = asset déjà présent dans `public/assets/pvzf/` ; 🆕 = à générer (cf. `assets-a-generer.md`).
+Chaque variante = une mascotte/icône PvZ + une couleur de la charte + un gabarit de départ. OK = asset déjà présent dans `public/assets/pvzf/` ; Nouveau = à générer (cf. `assets-a-generer.md`).
 
 | `Variant` | Nom UI | Mascotte / icône | Couleur (token charte) | Usage |
 |---|---|---|---|---|
 | *(aucune)* | Texte | — | `--ink` / `--parchment` | Prose Markdown normale |
-| `objective` | Objectifs | `panneau.png` ✅ | `--leaf` | « Ce que tu vas apprendre » (début de cours) |
-| `prerequisites` | Prérequis | `silver-lock.png` ✅ | `--leaf-deep` | À avoir avant de commencer |
-| `steps` | Étapes | `arrow.png` ✅ | `--sun` | Marche à suivre numérotée |
-| `tip` | Astuce / Pro-tip | `mascotte-protips.png` ✅ | `--gold-fusion` sur `--sun-glow` | Conseil de pro, raccourci |
-| `idea` | Idée | `mascotte-thinking.png` ✅ | `--sun` | Piste, alternative à explorer |
-| `note` | Note / Info | `book.png` ✅ | `--parchment-deep` | Info de référence, aparté |
-| `warning` | Attention | `mascotte-warning.png` ✅ | `--sun-deep` | Point de vigilance |
-| `danger` | Piège / Erreur | `goodzombies.png` ✅ (ou mascotte « error » 🆕) | `--danger` | Erreur fréquente — « don't let the zombies eat your brains » |
-| `example` | Exemple | `bubble.png` ✅ | `--cream` | Cas concret illustré |
-| `lore` | Almanach / Anecdote | `parchemin.png` ✅ (police `Caveat`) | `--parchment` | Anecdote lore PvZ, citation |
-| `success` | Récap / Bravo | `gold-badge.png` ✅ (+ mascotte « cheer » 🆕) | `--leaf-bright` | Récapitulatif, « Fused! On to the next one. » |
+| `objective` | Objectifs | `panneau.png` OK | `--leaf` | « Ce que tu vas apprendre » (début de cours) |
+| `prerequisites` | Prérequis | `silver-lock.png` OK | `--leaf-deep` | À avoir avant de commencer |
+| `steps` | Étapes | `arrow.png` OK | `--sun` | Marche à suivre numérotée |
+| `tip` | Astuce / Pro-tip | `mascotte-protips.png` OK | `--gold-fusion` sur `--sun-glow` | Conseil de pro, raccourci |
+| `idea` | Idée | `mascotte-thinking.png` OK | `--sun` | Piste, alternative à explorer |
+| `note` | Note / Info | `book.png` OK | `--parchment-deep` | Info de référence, aparté |
+| `warning` | Attention | `mascotte-warning.png` OK | `--sun-deep` | Point de vigilance |
+| `danger` | Piège / Erreur | `goodzombies.png` OK (ou mascotte « error » Nouveau) | `--danger` | Erreur fréquente — « don't let the zombies eat your brains » |
+| `example` | Exemple | `bubble.png` OK | `--cream` | Cas concret illustré |
+| `lore` | Almanach / Anecdote | `parchemin.png` OK (police `Caveat`) | `--parchment` | Anecdote lore PvZ, citation |
+| `success` | Récap / Bravo | `gold-badge.png` OK (+ mascotte « cheer » Nouveau) | `--leaf-bright` | Récapitulatif, « Fused! On to the next one. » |
 
-> **Assets à générer (🆕)** : variantes de mascotte « réussite/cheer » et « erreur/inquiète » (déjà prévues en `assets-a-generer.md` #7, expressions). En attendant, replis sur `gold-badge.png` et `goodzombies.png`.
+> **Assets à générer (Nouveau)** : variantes de mascotte « réussite/cheer » et « erreur/inquiète » (déjà prévues en `assets-a-generer.md` #7, expressions). En attendant, replis sur `gold-badge.png` et `goodzombies.png`.
 
 > **Extensibilité** : `Variant` est stocké en **chaîne** validée contre un **catalogue** (`CalloutVariants`) côté back, **miroir** côté front (palette + mapping icône). Ajouter une variante = enrichir le catalogue (front+back), **sans migration**.
 
@@ -230,7 +230,7 @@ Endpoints inchangés par ailleurs (cf. tableau ci-dessous), lecture publique lim
 
 ## 11. Rendu & sécurité
 
-- **Markdown** : `MarkdownService` (markdown-it `html:false` + DOMPurify + Prism) — **réutilisé** pour le corps de chaque bloc markdown/callout. Contrat « Markdown in / HTML sûr out ». ⚠️ Dépend du correctif build en cours (`forum-tutorial-fixes-v2.md §1` — guillemets typographiques).
+- **Markdown** : `MarkdownService` (markdown-it `html:false` + DOMPurify + Prism) — **réutilisé** pour le corps de chaque bloc markdown/callout. Contrat « Markdown in / HTML sûr out ». (!) Dépend du correctif build en cours (`forum-tutorial-fixes-v2.md §1` — guillemets typographiques).
 - **Callouts** : la **variante** ne vient jamais du contenu utilisateur libre → validée contre `CalloutVariants`. L'icône est choisie par la variante (pas d'URL d'image arbitraire).
 - **Vidéo** : **allowlist** stricte de providers ; construire l'URL d'embed canonique (`youtube-nocookie.com/embed/{id}`, `player.vimeo.com/video/{id}`) ; `<iframe>` `title` obligatoire, `loading="lazy"`, `allowfullscreen`, sandbox. Aucun iframe arbitraire.
 - **Code** : code brut échappé/colorisé par Prism, jamais interprété.
@@ -253,7 +253,7 @@ Endpoints inchangés par ailleurs (cf. tableau ci-dessous), lecture publique lim
 **Phase 1 (MVP blocs)** — `ContentBlock` (modèle + migration + transfert `BodyMarkdown`) ; `LessonService`/DTO avec `Blocks` ; rendu des blocs en lecture (`lesson-detail`) ; éditeur avec types markdown/code/vidéo + DnD.
 **Phase 2 (blocs préconçus)** — catalogue `CalloutVariants` (back+front), palette dans l'éditeur, rendu habillé (mascottes/icônes/couleurs), gabarits de départ.
 **Phase 3 (i18n URL/SEO)** — routes `/{lang}/…`, priorité URL dans la résolution, `hreflang`/`canonical`/`<html lang>`, sitemap par langue, redirections.
-**Phase 4 (enrichissements)** — `TranslationGroupId` UI (versions traduites), suivi de progression (Argent→Or), « Discuter de ce cours » → topic forum, médias (images via `IFileUploadService`), assets mascotte 🆕.
+**Phase 4 (enrichissements)** — `TranslationGroupId` UI (versions traduites), suivi de progression (Argent→Or), « Discuter de ce cours » → topic forum, médias (images via `IFileUploadService`), assets mascotte Nouveau.
 
 ---
 

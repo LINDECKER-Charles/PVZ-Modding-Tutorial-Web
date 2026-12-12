@@ -40,7 +40,7 @@
 À faire :
 - **Backend** : ajouter `LastActivityAt` à l'entité `Topic` (+ index `(Status, LastActivityAt)`), migration `AddTopicLastActivity` avec backfill (`COALESCE(UpdatedAt, CreatedAt)`). Mettre à jour `LastActivityAt` à chaque **commentaire** (`CommentService`) et **réaction** (`ReactionService`).
 - **Backend** : ajouter le tri `Hot` à `TopicSort` (score pondéré amorti : `(reactions·2 + comments·3) / (heures + 2)^1.5`), pinned toujours en tête.
-- **Front** : étendre `TopicSort` dans `forum.model.ts` ; segment de tri **Récent / Populaire / 🔥 Hot** dans `topic-list`.
+- **Front** : étendre `TopicSort` dans `forum.model.ts` ; segment de tri **Récent / Populaire / U+1F525 Hot** dans `topic-list`.
 
 Checklist : réagir/commenter remonte le sujet en tri « Récent » ; « Hot » classe correctement ; pinned en tête ; anti-abus (1 réaction/user/cible/type déjà garanti).
 
@@ -49,16 +49,16 @@ Checklist : réagir/commenter remonte le sujet en tri « Récent » ; « Hot » 
 
 À faire :
 - **Filtre de langue** des listes (préréglé sur la langue courante, option « Toutes »).
-- **Segment de type** (Tout / ❓ Questions / 📘 Tutoriels) + **dropdown catégorie**.
+- **Segment de type** (Tout / U+2753 Questions / U+1F4D8 Tutoriels) + **dropdown catégorie**.
 - **Onglet « Mes brouillons »** (compteur) branché sur `?mine=true&status=draft`.
 - États **chargement / vide / erreur** soignés (skeletons cartes, mascotte + microcopy PvZ pour le vide).
 
 ### A3. Détail & composition (polish)
-- **Réponse acceptée** (☯️/or) sur les questions : action MODDER+/auteur, badge « Accepted answer ».
+- **Réponse acceptée** (yin-yang/or) sur les questions : action MODDER+/auteur, badge « Accepted answer ».
 - **Réactions** : vérifier mapping/jeu d'icônes par rapport à `data.js` (`sun`, `golden-bean`, `plant`, …) ; ajouter un type = **migration enum** (sinon re-mapper l'existant).
 - **Éditeur de topic** (`forum-editor.jsx`) : confirmer barre d'outils, **modèles** pré-remplis (squelette Question / Tutoriel), chips de tags (max 6 + tags populaires), gating type Tutoriel = MODDER+.
 
-> ⚠️ **Décision** : élargir le jeu de réactions = migration backend de `ReactionType`. Par défaut, on **re-mappe les 6 existants** (front only).
+> **Décision** : élargir le jeu de réactions = migration backend de `ReactionType`. Par défaut, on **re-mappe les 6 existants** (front only).
 
 ---
 
@@ -140,7 +140,7 @@ Checklist C : 11 variantes rendues fidèlement (rich + compact) ; palette insèr
 - **Front** : `curriculum` = almanach : carte **Progression** (`ProgBar` %, compteur done/total, widget **ArgentOr** Setup→Build→Ship), carte **Reprendre** (« là où vous en étiez » + « Sauter »), modules avec badges de complétion, sidebar TOC repliable < 1024.
 - **Leçon** : bouton **« ✓ Marquer terminé »** → déverrouille la suivante.
 
-> ⚠️ **Décision** : la progression par utilisateur nécessite **auth + nouvelles tables**. Alternative MVP sans back : progression locale (non synchronisée). À trancher.
+> **Décision** : la progression par utilisateur nécessite **auth + nouvelles tables**. Alternative MVP sans back : progression locale (non synchronisée). À trancher.
 
 ### D2. Lecture enrichie (`lesson-detail`)
 - **TOC interne** (« Sur cette page ») avec ancres de section sur les `h2`, scroll/anchor.
@@ -152,7 +152,7 @@ Checklist C : 11 variantes rendues fidèlement (rich + compact) ; palette insèr
 **Objectif** : recherche **forum + tutoriel** (maquette `discovery.jsx`).
 
 À faire :
-- Route `/{lang}/search`, **barre de recherche** (clear), **filtre de scope** (Tout / 📘 Tutoriel / 🪧 Forum).
+- Route `/{lang}/search`, **barre de recherche** (clear), **filtre de scope** (Tout / U+1F4D8 Tutoriel / U+1FAA7 Forum).
 - **Hot strip** (sujets chauds, réutilise A1) quand pas de requête.
 - **Résultats** : leçons (avec état done/current/locked) + cartes topics ; **nuage de tags** (tailles variables) cliquable ; état « aucun résultat » (mascotte + « Ask the community » → `forum/new`).
 - **Backend** : endpoint de recherche unifiée (titres leçons + titres/tags topics), respect du filtre de langue.
