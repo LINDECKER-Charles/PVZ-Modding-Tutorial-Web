@@ -40,7 +40,7 @@ You want to understand what the platform is and what it offers.
 ### I deploy or operate the platform
 
 1. [CI/CD Pipelines](ci-cd.md) — workflows, gates, secrets (names only)
-2. [Deployment & Infrastructure](deployment.md) — Apache, systemd, TLS, ops
+2. [Deployment & Infrastructure](deployment.md) — Docker Compose stack, infra-vps edge, ops
 3. [Security Architecture](security.md) — CSP, headers, rate limiting
 
 ---
@@ -64,7 +64,7 @@ You want to understand what the platform is and what it offers.
 | [Design System](design-system.md) | Tokens, dark mode, iconography, images, motion, a11y | Frontend devs, designers | ~10 min |
 | [Internationalization](i18n.md) | Language resolution, catalogs, content language, how-tos | Devs, translators | ~10 min |
 | [CI/CD Pipelines](ci-cd.md) | Workflows, quality gates, infra automation, secrets table | Ops, devs | ~10 min |
-| [Deployment & Infrastructure](deployment.md) | VPS topology, Apache, systemd, TLS, manual operations | Ops | ~10 min |
+| [Deployment & Infrastructure](deployment.md) | Docker Compose stack, infra-vps edge, overlays, manual operations | Ops | ~10 min |
 | [Security Architecture](security.md) | Transport, CSP, auth, rate limiting, audit, limitations | Ops, devs | ~12 min |
 
 ---

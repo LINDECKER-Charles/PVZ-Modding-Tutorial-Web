@@ -13,7 +13,7 @@ A curated overview of the HTTP API exposed by `back-pvzf-modding/` — conventio
 
 ### Base path and transport
 
-- Every endpoint lives under **`/api`** (controllers use `[Route("api/...")]`). In deployed environments Apache proxies `/api` to the .NET service and `/api/hubs` over a WebSocket tunnel.
+- Every endpoint lives under **`/api`** (controllers use `[Route("api/...")]`). In deployed environments nginx routes `/api` to the .NET service, `/api/hubs` over a WebSocket upgrade, and `/uploads` to the same service. A `/health/live` endpoint (outside `/api`, used by container healthchecks) reports process liveness.
 - Request/response bodies are JSON. **Enums serialize as `snake_case` strings** (`JsonStringEnumConverter` with `SnakeCaseLower` in `Program.cs`).
 - Uploads use `multipart/form-data` (`IFormFile`); gated media downloads return the raw file (`PhysicalFile`).
 

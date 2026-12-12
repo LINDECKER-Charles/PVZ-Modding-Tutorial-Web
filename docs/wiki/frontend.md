@@ -1,6 +1,6 @@
 [Documentation Hub](README.md) › Frontend Architecture
 
-# Frontend Architecture (Angular 20, SSR, Zoneless)
+# Frontend Architecture (Angular, SSR, Zoneless)
 
 *For frontend developers working on the Angular app. Assumes Angular familiarity. ~20 min read.*
 
@@ -119,9 +119,9 @@ New components use `input()` / `input.required()` signal inputs (see [`responsiv
 
 ### The Express server (`src/server.ts`)
 
-[`src/server.ts`](../../front-pvzf-modding/src/server.ts) is a full Express 5 application wrapping `AngularNodeAppEngine`, deployed as a systemd service behind Apache. Responsibilities, in middleware order:
+[`src/server.ts`](../../front-pvzf-modding/src/server.ts) is a full Express 5 application wrapping `AngularNodeAppEngine`, deployed as the `web-ssr` container behind the stack's nginx (itself behind the infra-vps Caddy edge). It also serves a `/healthz` endpoint for the container healthcheck. Responsibilities, in middleware order:
 
-1. **`compression()`** — gzip for SSR HTML, statics, and the sitemap (Apache normally compresses too; this covers direct-Node measurement, e.g. local Lighthouse).
+1. **`compression()`** — gzip for SSR HTML, statics, and the sitemap (the edge may compress too; this covers direct-Node measurement, e.g. local Lighthouse).
 2. **`GET /sitemap.xml`** — dynamic sitemap: static entries are produced by traversing the route tree (`getSitemapEntries(routes, …)` from [`sitemap.service.ts`](../../front-pvzf-modding/src/app/services/meta/sitemap.service.ts)), content entries (published modules, lessons, topics, per language) are fetched from the backend `GET /api/seo/sitemap-inventory` with a **1 h in-process cache** and a 5 s timeout. If the backend is down, the sitemap degrades to static entries — never a 500.
 3. **`GET /robots.txt`** and **`GET /site.webmanifest`** — generated, cached 1 h.
 4. **Static files** from `dist/…/browser` with `maxAge: '1y'` (hashed filenames).
@@ -141,7 +141,11 @@ frame-src https://www.youtube-nocookie.com https://player.vimeo.com;
 frame-ancestors 'none'; connect-src 'self' wss: <api origin> <api ws origin>; …
 ```
 
-`connect-src` explicitly includes the API origin (and its `ws://` form) because in development the API lives on a different port (`localhost:5050`); in test/prod the API is same-origin and the entries collapse into `'self'`. Apache only sets a fallback CSP via `Header setifempty` when the Node header is missing.
+`connect-src` explicitly includes the API origin (and its `ws://` form) because in development the API lives on a different port (`localhost:5050`); in staging/prod the API is same-origin and the entries collapse into `'self'`. No proxy layer adds a fallback CSP: this server is the single source.
+
+### Runtime origins in the container build
+
+The `docker` build configuration (`npm run build:docker`, `src/environments/environment.docker.ts`) bakes **no origin** into the bundle, so a single image serves staging and production. The public origin is resolved at runtime: `PVZF_SITE_URL` on the SSR server, the document origin in the browser. During SSR, API calls are redirected to the internal API (`PVZF_API_ORIGIN`) by [`ssr-api-origin.interceptor.ts`](../../front-pvzf-modding/src/app/core/interceptors/ssr-api-origin.interceptor.ts), and `HTTP_TRANSFER_CACHE_ORIGIN_MAP` keeps the transfer-cache keys on the public origin so the browser reuses the server-fetched responses. Every request carries `withCredentials` (auth interceptor), which Angular 22 excludes from the transfer cache by default: `app.config.ts` opts back in with `withHttpTransferCacheOptions({ includeRequestsWithCredentials: true })`. This is safe only because SSR never forwards the visitor's cookies (server-side responses are anonymous); remove it if SSR ever starts relaying the session. See [Configuration](configuration.md#frontend-configuration-front-pvzf-moddingsrcenvironments).
 
 ### Hybrid rendering: server vs client-only routes
 
@@ -153,8 +157,8 @@ frame-ancestors 'none'; connect-src 'self' wss: <api origin> <api ws origin>; �
 
 ```mermaid
 flowchart TB
-    REQ[Incoming request] --> APACHE["Apache: TLS, /api proxied to .NET"]
-    APACHE --> EXP["Express (server.ts)"]
+    REQ[Incoming request] --> EDGE["Caddy edge + nginx: TLS, /api routed to .NET"]
+    EDGE --> EXP["Express (server.ts)"]
     EXP --> SM{"/sitemap.xml, /robots.txt,<br/>/site.webmanifest?"}
     SM -- yes --> GEN["Generated response (1 h cache)"]
     SM -- no --> ST{Static file?}

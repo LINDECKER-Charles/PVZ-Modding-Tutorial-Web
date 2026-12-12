@@ -12,17 +12,17 @@ Defense-in-depth across four layers; each one assumes the layer above it can be 
 
 ```mermaid
 flowchart TB
-    subgraph L1["Layer 1 — Transport (Apache)"]
-        TLS["TLS (Let's Encrypt)"] --- HSTS["HSTS preload"] --- RED["HTTP → HTTPS, www → apex"]
+    subgraph L1["Layer 1 — Transport (Caddy edge, infra-vps)"]
+        TLS["TLS (ACME certificates)"] --- RED["HTTP → HTTPS"]
     end
-    subgraph L2["Layer 2 — Edge headers"]
-        CSPF["Fallback CSP (setifempty)"] --- XFO["X-Frame-Options DENY"] --- NOSNIFF["nosniff, Referrer-Policy"]
+    subgraph L2["Layer 2 — Stack entry point (nginx)"]
+        HSTS["HSTS (https only)"] --- XFO["X-Frame-Options DENY"] --- NOSNIFF["nosniff, Referrer-Policy"]
     end
     subgraph L3["Layer 3 — SSR server (Node)"]
         NONCE["Per-request CSP nonce"] --- ROBOTS["X-Robots-Tag on private paths"]
     end
     subgraph L4["Layer 4 — API (ASP.NET Core)"]
-        FH["Forwarded headers: loopback only"] --> SH["API security headers"]
+        FH["Forwarded headers: trusted networks only"] --> SH["API security headers"]
         SH --> AUTHN["JWT in HttpOnly cookies"]
         AUTHN --> AUTHZ["Ranked roles + CanActOn"]
         AUTHZ --> RL["Per-endpoint rate limiting"]
@@ -37,10 +37,9 @@ flowchart TB
 
 ## Transport
 
-- TLS terminated by Apache with Let's Encrypt certificates; `Protocols h2 http/1.1`.
-- `Strict-Transport-Security: max-age=31536000; includeSubDomains; preload` set by Apache on every HTTPS response. The API also sets its own HSTS header in Production (without `preload`) as a belt-and-suspenders measure for any path that might bypass the proxy.
-- The port-80 vhost only redirects (`www` → apex 301, then HTTP → HTTPS permanent); no content is ever proxied over plain HTTP.
-- Both app processes bind to **loopback only** — the proxy is the single network entry point.
+- TLS is terminated by the Caddy edge owned by the infra-vps platform (automatic ACME certificates, HTTP → HTTPS redirect); the application stack holds no certificate.
+- nginx (the stack's single entry point) sends `Strict-Transport-Security: max-age=31536000; includeSubDomains` **only when the forwarded protocol is `https`**. The API also sets its own HSTS header in Production as a belt-and-suspenders measure for any path that might bypass the proxy.
+- No application port is published on the host in staging/production: the edge reaches nginx over the private `edge` Docker network, and `api`, `web-ssr` and `postgres` are only reachable inside the stack network.
 
 ---
 
@@ -54,7 +53,7 @@ Angular's SSR output (hydration bootstrap, event replay) includes inline scripts
 2. Replaces the `ngCspNonce` placeholder (`NG_CSP_NONCE` in `index.html`) throughout the rendered HTML, so Angular stamps the nonce on every inline script it emits.
 3. Sets the `Content-Security-Policy` header itself on the HTML response.
 
-The CSP only travels with **HTML** responses; static assets pass through `express.static` untouched (Apache's fallback covers them).
+The CSP only travels with **HTML** responses; static assets pass through `express.static` untouched.
 
 ### Directive-by-directive
 
@@ -73,24 +72,21 @@ The CSP only travels with **HTML** responses; static assets pass through `expres
 | `form-action` | `'self'` | No exfiltration via forged form targets |
 | `upgrade-insecure-requests` | — | Mixed-content safety net for legacy `http:` references in user content |
 
-### Apache fallback (`setifempty`)
+### No proxy-level CSP
 
-The HTTPS vhost sets a static CSP via `Header setifempty Content-Security-Policy "…"`. Since `setifempty` only fires when the upstream did **not** send the header, the SSR nonce policy always wins for HTML; the fallback covers static assets, error pages, and the case where the Node service is replaced or misbehaving. The fallback policy mirrors the SSR one but with `script-src 'self'` (no nonce — a static header cannot carry one).
-
-> [!WARNING]
-> **Redeploy-together caveat.** The policy exists in two places: `server.ts` (authoritative) and the vhost templates (fallback). Any CSP change must be applied to both and shipped in the same release — the infra workflow re-applies the vhosts after every deploy, so a normal pipeline run keeps them in sync, but a manual edit of only one side will drift.
+With the former Apache hosting, a static fallback CSP was added via `Header setifempty`. The nginx entry point does not set one: `server.ts` is the single source of truth for the CSP on HTML responses, so there is no second copy to keep in sync. nginx only adds `X-Content-Type-Options`, `X-Frame-Options` and `Referrer-Policy` on pages.
 
 ---
 
 ## Security headers
 
-| Header | SSR / Apache (site) | API (middleware in `Program.cs`) |
+| Header | SSR / nginx (site) | API (middleware in `Program.cs`) |
 |---|---|---|
-| `Content-Security-Policy` | Nonce CSP (SSR) / fallback (Apache) | `default-src 'none'; frame-ancestors 'none'` — the API serves JSON and media, never an active document |
+| `Content-Security-Policy` | Nonce CSP (SSR) | `default-src 'none'; frame-ancestors 'none'` — the API serves JSON and media, never an active document |
 | `X-Content-Type-Options` | `nosniff` | `nosniff` |
 | `X-Frame-Options` | `DENY` | `DENY` |
 | `Referrer-Policy` | `strict-origin-when-cross-origin` | `no-referrer` (stricter — API URLs can contain identifiers) |
-| `Strict-Transport-Security` | 1 year, `includeSubDomains; preload` | 1 year, `includeSubDomains` (Production only) |
+| `Strict-Transport-Security` | 1 year, `includeSubDomains` (nginx, https only) | 1 year, `includeSubDomains` (Production only) |
 | `X-XSS-Protection` | `0` (legacy auditor off, per current guidance) | — |
 | `X-Robots-Tag` | `noindex, nofollow` on private paths (admin, messaging, editors…) | — |
 
@@ -152,7 +148,7 @@ CORS on the API is pinned to the configured front origin (`App:BaseUrl`) with ex
 
 ## Proxy trust
 
-Kestrel sits behind Apache, so the client address arrives in `X-Forwarded-For`. The API only honors forwarded headers when the direct peer is **loopback** (`KnownProxies = 127.0.0.1, ::1`) with **`ForwardLimit = 1`** — exactly one hop is unwrapped. A client cannot spoof its IP (and thereby evade IP-based rate limits or pollute the audit log) by sending its own `X-Forwarded-For`: Apache's value, set via `RemoteIPHeader`/`RemoteIPTrustedProxy`, is the only one trusted. `UseForwardedHeaders()` runs before authentication so `RemoteIpAddress` is correct everywhere downstream.
+Kestrel sits behind nginx (itself behind the Caddy edge), so the client address arrives in `X-Forwarded-For`. nginx restores the real client IP (`real_ip`, recursive, from the private ranges) and forwards a single `X-Forwarded-For` value. The API only honors forwarded headers when the direct peer is loopback or inside the CIDR ranges configured in `ForwardedHeaders:KnownNetworks` (the private Docker ranges in `compose.yaml`), with **`ForwardLimit = 1`** — exactly one hop is unwrapped. A client cannot spoof its IP (and thereby evade IP-based rate limits or pollute the audit log) by sending its own `X-Forwarded-For`: only the value set by nginx is trusted. `UseForwardedHeaders()` runs before authentication so `RemoteIpAddress` is correct everywhere downstream.
 
 ---
 

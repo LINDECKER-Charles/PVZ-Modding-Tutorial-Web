@@ -47,7 +47,7 @@ Three tables: **product terms** (what users see), **technical terms** (explained
 | **Migration** | A versioned, scripted change to the database structure (add a table, a column…). Applied automatically in development and by the deployment pipeline in test/production. |
 | **PostgreSQL** | The database storing all platform data: users, topics, lessons, messages, donations. |
 | **Rate limiting** | A per-visitor speed limit on sensitive actions (e.g. 10 login attempts per minute) to block brute-force and abuse. |
-| **Reverse proxy** | The front door of the servers (Apache here): it terminates the secure connection and routes traffic to the right internal service (website vs. API). |
+| **Reverse proxy** | The front door of the servers (Caddy at the edge, then nginx inside the stack, here): it terminates the secure connection and routes traffic to the right internal service (website vs. API). |
 | **SEO** | Search Engine Optimization — everything that helps Google & co. find and rank the public pages: pre-rendered content, per-language metadata, sitemap. |
 | **SignalR** | The real-time channel between server and browser. It powers instant notifications, live messages, and online/offline presence without page refreshes. |
 | **Soft delete** | Marking content as deleted instead of erasing it — the forum keeps thread structure intact, and recovery stays possible. |

@@ -6,6 +6,17 @@
 
 Welcome! This guide takes you from a fresh machine to a working local stack — Angular SSR frontend, .NET API, PostgreSQL database — with the test suite green. Follow the steps in order; each one ends with a checkpoint so you know you are on track.
 
+> [!TIP]
+> **Fastest path: Docker.** With Docker and the Compose plugin installed, the whole stack (PostgreSQL 18, API, SSR, nginx) runs without any of the steps below:
+>
+> ```bash
+> cp .env.example .env
+> docker compose up -d --build
+> # → http://localhost:8080
+> ```
+>
+> `.env.example` sets `ASPNETCORE_ENVIRONMENT=Development`, so migrations are applied at startup and the E2E account is seeded. The API reads its configuration from environment variables only (see [Configuration](configuration.md)). The native workflow below (API on `:5050`, `npm start` on `:4200`) remains the way to get hot reload and debugging, and is unchanged. For how the stack is deployed, see [Deployment](deployment.md).
+
 ```mermaid
 flowchart TD
     P["1. Install prerequisites"] --> C["2. Clone the repository"]
@@ -27,7 +38,7 @@ Install the following (the repo is developed on Windows and deployed on Linux �
 | Tool | Version | Download |
 |---|---|---|
 | .NET SDK | **10.x** | <https://dotnet.microsoft.com/download/dotnet/10.0> |
-| Node.js + npm | **20+** | <https://nodejs.org/en/download> |
+| Node.js + npm | **22.22+ or 24.15+** (Angular 22) | <https://nodejs.org/en/download> |
 | PostgreSQL | recent (16+ recommended, CI uses 16) | <https://www.postgresql.org/download/> |
 | Git | any recent | <https://git-scm.com/downloads> |
 | PowerShell | 5.1 (built-in) or PowerShell 7 | <https://learn.microsoft.com/powershell/scripting/install/installing-powershell> |
@@ -50,7 +61,7 @@ dotnet tool install --global dotnet-ef
 >
 > ```powershell
 > dotnet --version    # 10.x
-> node --version      # v20+
+> node --version      # v22.22+ or v24.15+
 > psql --version      # PostgreSQL client
 > dotnet ef --version
 > ```
@@ -207,7 +218,7 @@ See the [Testing handbook](testing.md) for all flags and the heavier suites.
 | API exits at startup with a connection error | PostgreSQL not running, or wrong credentials in `ConnectionStrings:DefaultConnection` | Verify with `psql`, fix the connection string |
 | `unit:front` fails to launch a browser | Karma needs Chrome for ChromeHeadless | Install Chrome, or set `CHROME_BIN` to a Chromium binary |
 | E2E suites report Playwright missing | Browsers not installed | `npx playwright install` in `front-pvzf-modding/` |
-| Port 4200 or 5050 already in use | Another instance (or app) holds the dev port | Stop it, or check `boiler-auth.config.json` for the committed port topology before changing anything |
+| Port 4200 or 5050 already in use | Another instance (or app) holds the dev port | Stop it, or free the port. (If the Docker stack is up, it only uses `8080`; `boiler-auth.config.json` records the legacy host ports and is historical) |
 | `test.ps1` marks suites as `SKIP` | Tooling for that suite is absent (by design, skips are not failures) | Install the listed prerequisite (the skip message says which one) |
 
 > [!TIP]

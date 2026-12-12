@@ -101,7 +101,7 @@ Everything is composed in `back-pvzf-modding/Program.cs` (no extension-method in
 Order matters and is deliberate; each step below maps to a line in `Program.cs`:
 
 1. `UseExceptionHandler()` — first, so *everything* downstream is normalized by `GlobalExceptionHandler`.
-2. `UseForwardedHeaders()` — `X-Forwarded-For`/`X-Forwarded-Proto` accepted **from loopback only** (`KnownProxies` = IPv4+IPv6 loopback, `ForwardLimit = 1`), because Apache fronts Kestrel. Must run before anything that reads `Connection.RemoteIpAddress` (rate limiting, audit log).
+2. `UseForwardedHeaders()` — `X-Forwarded-For`/`X-Forwarded-Proto` accepted **from trusted proxies only** (`KnownProxies` = IPv4+IPv6 loopback, plus the CIDR ranges listed in `ForwardedHeaders:KnownNetworks`, `ForwardLimit = 1`), because the stack's nginx fronts Kestrel. Must run before anything that reads `Connection.RemoteIpAddress` (rate limiting, audit log).
 3. **Inline security-headers middleware** — `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: no-referrer`, an API-grade CSP (`default-src 'none'; frame-ancestors 'none'`), and HSTS (1 year, `includeSubDomains`) in Production only.
 4. **Static files, strictly scoped** — three `UseStaticFiles` branches for the legacy public folders (`/uploads/forum-media`, `/uploads/lesson-media`, `/uploads/profile-pictures`) plus a `UseWhen` branch gated by the compiled regex `^/uploads/users/\d+/(?:forum|lesson|avatar)/` for the per-user scheme. **`uploads/users/{id}/messages` is deliberately not matched** — private message media never leaves through static files (see [storage](#file-uploads-and-storage-layout)).
 5. `UseCors("AllowAngular")`.
@@ -115,7 +115,7 @@ Order matters and is deliberate; each step below maps to a line in `Program.cs`:
 ```mermaid
 sequenceDiagram
     autonumber
-    participant Cl as Client (via Apache)
+    participant Cl as Client (via edge + nginx)
     participant EH as ExceptionHandler
     participant FH as ForwardedHeaders
     participant SH as Security headers
@@ -128,7 +128,7 @@ sequenceDiagram
     participant CT as Controller / Service / EF
 
     Cl->>EH: HTTPS request (cookies)
-    EH->>FH: restore client IP / scheme (loopback proxy only)
+    EH->>FH: restore client IP / scheme (trusted proxy only)
     FH->>SH: add nosniff, DENY, CSP, HSTS(prod)
     SH->>SF: /uploads/* public whitelist? serve and stop
     SF->>CO: CORS policy AllowAngular

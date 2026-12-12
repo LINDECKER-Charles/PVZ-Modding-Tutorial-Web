@@ -2,16 +2,16 @@
 
 > A full-stack community platform for **Plants vs. Zombies Fusion (PvZF) modding** — learn through a structured multilingual curriculum, discuss on a moderated forum, and connect through real-time messaging.
 
-**Angular 20 (SSR, zoneless)** · **ASP.NET Core (.NET 10)** · **PostgreSQL** · **SignalR** · **8 languages**
+**Angular 22 (SSR, zoneless)** · **ASP.NET Core (.NET 10)** · **PostgreSQL** · **SignalR** · **8 languages**
 
 | | |
 |---|---|
 | Production | `https://modding.pvzf-almanac.com` |
 | Staging | `https://test.modding.pvzf-almanac.com` |
-| Frontend | Angular 20.3, standalone, zoneless, signal-first, Express SSR |
+| Frontend | Angular 22.3, standalone, zoneless, signal-first, Express SSR |
 | Backend | .NET 10, clean architecture, EF Core 10 + Npgsql, JWT cookie auth |
 | Quality | Unified test runner, 85% fail-closed coverage gate, e2e/a11y/contrast/Lighthouse/k6 |
-| Delivery | GitHub Actions → Linux VPS (Apache reverse proxy + systemd), test & prod environments |
+| Delivery | GitHub Actions → build-once Docker images (GHCR) → Docker Compose stack on the shared infra-vps platform (Caddy edge), staging & prod environments |
 
 ---
 
@@ -48,13 +48,16 @@ flowchart LR
         B[Browser]
     end
 
-    subgraph VPS["Linux VPS"]
-        A["Apache 2.4<br/>TLS + reverse proxy<br/>HTTP/2, security headers"]
-        N["Node / Express<br/>Angular SSR<br/>CSP nonce per request"]
-        API["ASP.NET Core API<br/>.NET 10"]
-        HUB["SignalR hub<br/>/api/hubs/*"]
-        PG[(PostgreSQL)]
-        FS["wwwroot/uploads<br/>media storage"]
+    subgraph VPS["Linux VPS (infra-vps)"]
+        E["Caddy edge (caddy-docker-proxy)<br/>TLS, routing via compose labels"]
+        subgraph Stack["Docker Compose stack (pvzf-modding-*)"]
+            X["nginx<br/>single entry point, path routing"]
+            N["web-ssr (Node / Express)<br/>Angular SSR<br/>CSP nonce per request"]
+            API["api (ASP.NET Core, .NET 10)"]
+            HUB["SignalR hub<br/>/api/hubs/*"]
+            PG[(PostgreSQL 18)]
+            FS["uploads volume<br/>media storage"]
+        end
     end
 
     subgraph External
@@ -62,10 +65,11 @@ flowchart LR
         STRIPE["Stripe"]
     end
 
-    B -- HTTPS --> A
-    A -- "/ → SSR" --> N
-    A -- "/api → REST" --> API
-    A -- "/api/hubs → WebSocket" --> HUB
+    B -- HTTPS --> E
+    E -- "network edge" --> X
+    X -- "/ → SSR" --> N
+    X -- "/api, /uploads → REST" --> API
+    X -- "/api/hubs → WebSocket" --> HUB
     N -- "API calls during SSR" --> API
     API --> PG
     API --> FS
@@ -74,7 +78,7 @@ flowchart LR
     HUB -- "notifications, messages, presence" --> B
 ```
 
-Each environment runs the same topology on dedicated loopback ports (committed in `boiler-auth.config.json`): dev `4200/5050`, test `4420/5065`, prod `4421/5066`.
+Each environment (staging, prod) runs the same Compose stack, one project per environment (`pvzf-modding-staging` / `pvzf-modding-prod`). The TLS edge, shared networks, observability and off-host backups belong to the separate **infra-vps** platform; this repo only declares Caddy labels on the nginx service. Locally, the stack is published on `http://localhost:8080`; the native dev workflow keeps `4200` (front) / `5050` (API). Details: [Deployment](docs/wiki/deployment.md).
 
 **Backend** — clean architecture (API Layer → Domain ← Infrastructure), 28 controllers / ~144 endpoints across users/auth, tutorial, forum, admin, moderation, payments, search and i18n. JWT (HS256) in HTTP-only cookies with a short-lived access token and a rotating, race-tolerant refresh token; ranked roles (`USER` < `MODDEUR` < `MODERATEUR` < `ADMIN` < `SUPER_ADMIN`) with a strict actor-outranks-target rule. Per-endpoint rate limiting (minute-based windows, keyed by user id, IP fallback), RFC 7807 errors, Serilog + file-based audit logging, background task queue for email and file work. Details: [Backend](docs/wiki/backend.md) · [Data Model](docs/wiki/data-model.md).
 
@@ -86,17 +90,23 @@ Each environment runs the same topology on dedicated loopback ports (committed i
 
 ```
 PVZ-Modding-Tutorial-Web/
-├── front-pvzf-modding/         # Angular 20 SSR app (src/app, src/server.ts, e2e/, scripts/)
+├── front-pvzf-modding/         # Angular SSR app (src/app, src/server.ts, e2e/, scripts/)
 ├── back-pvzf-modding/          # .NET 10 API — API Layer / Domain / Infrastructure / Migrations
 ├── back-pvzf-modding.Tests/    # xUnit suite (organized by domain)
-├── devops-pvzf-modding/        # Apache vhost + systemd templates (envsubst-rendered)
-├── .github/workflows/          # CI/CD pipelines (test, prod, e2e, reusable infra)
+├── docker/                     # Dockerfiles: api/, web-ssr/, nginx/ (+ nginx conf)
+├── compose.yaml                # base stack: postgres, migrate, api, web-ssr, nginx
+├── compose.override.yaml       # local only: publishes nginx on ${PVZF_HTTP_PORT:-8080}
+├── compose.deploy.yaml         # staging/prod: GHCR images, Caddy labels, memory limits
+├── compose.sauvegarde.yaml     # prod only: Postgres joins the `sauvegardes` network
+├── .env*.example               # variable names per target (local / staging / prod)
+├── scripts/                    # setup-secrets.sh (GitHub secrets from the dotenv files)
+├── .github/workflows/          # CI/CD: ci.yml + reusable _tests/_build/_promote/_deploy, e2e
 ├── load-tests/                 # k6 scenarios (smoke, forum read, SignalR)
 ├── docs/wiki/                  # ← the documentation suite (start at README.md)
-├── docs/                       # internal working notes (French)
+├── docs/                       # internal working notes (French), incl. DEVOPS-SECRETS.md and BASCULE-INFRA-VPS.md
 ├── graphify-out/               # generated codebase knowledge graph
 ├── test.ps1 / test-e2e.ps1     # unified test runners
-└── boiler-auth.config.json     # deployment topology (slugs, ports, URLs)
+└── boiler-auth.config.json     # legacy deployment topology (slugs, ports, URLs)
 ```
 
 ---
@@ -104,6 +114,18 @@ PVZ-Modding-Tutorial-Web/
 ## Quickstart
 
 Full walkthrough with checkpoints and troubleshooting: **[Getting Started](docs/wiki/getting-started.md)**.
+
+**With Docker** (full stack: Postgres, API, SSR, nginx):
+
+```bash
+cp .env.example .env
+docker compose up -d --build
+# → http://localhost:8080
+```
+
+`.env.example` sets `ASPNETCORE_ENVIRONMENT=Development`, so migrations are applied at startup and the E2E account is seeded. The API is configured by environment variables only (no `appsettings*.json` in the images).
+
+**Native** (hot reload):
 
 ```powershell
 # Backend — http://localhost:5050  (configure appsettings from the template first)
@@ -140,10 +162,10 @@ Suites: xUnit (EF InMemory), Karma/Jasmine (zoneless), Playwright journeys, axe-
 
 ## CI/CD & deployment
 
-- **`dev`** → guardrails (lint, unit tests, **85% fail-closed coverage gate**) → build → migrate → deploy to **test** → auto-merge into the `test` branch → idempotent infra apply (Apache configtest, backup, rollback).
-- **`main`** → build (lint + tests) → migrate → deploy to **production**.
+- **`dev`** → unit tests + **85% fail-closed coverage gate** → merge `dev` into `test` → build the three images (`api`, `web-ssr`, `nginx`) once, tagged `:<sha>` and `:staging` → SSH deploy to **staging** → retag `:staging-validated`.
+- **`main`** (manual `test` → `main` merge) → retag `:staging-validated` as `:prod` / `:latest` (**no rebuild**: the image tested on staging is the one promoted) → SSH deploy to **production**.
 - **PRs** run the Playwright e2e workflow against a seeded PostgreSQL.
-- Runtime: Apache terminates TLS and proxies to two templated systemd services (Node SSR, .NET API) on loopback ports; `uploads/` is preserved across deploys; secrets are injected exclusively through GitHub Actions secrets.
+- Deploy: the host `.env` is written from the `ENV_STAGING` / `ENV_PROD` secret, images are pulled from GHCR, then `docker compose up -d --wait` (the one-shot `migrate` service runs first; if it fails the previous API keeps serving) and a public `/healthz` check closes the job. `uploads` and `logs` live in named volumes. Secrets: [`docs/DEVOPS-SECRETS.md`](docs/DEVOPS-SECRETS.md); migration runbook from the former Apache/systemd hosting: [`docs/BASCULE-INFRA-VPS.md`](docs/BASCULE-INFRA-VPS.md).
 
 Details: [CI/CD](docs/wiki/ci-cd.md) · [Deployment](docs/wiki/deployment.md) · [Security](docs/wiki/security.md).
 

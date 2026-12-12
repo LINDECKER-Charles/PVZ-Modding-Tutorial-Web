@@ -46,7 +46,7 @@ Read the repository [README](../../README.md) (the technical source of truth), t
 
 ### How do I run it locally?
 
-You need the .NET 10 SDK, Node.js 20+, and a local PostgreSQL. Configure `back-pvzf-modding/appsettings.Development.json` from the template (key names in [Configuration](configuration.md)), run `dotnet ef database update`, then `dotnet run` for the API (`:5050`) and `npm start` for the frontend (`:4200`). Full steps in [Getting Started](getting-started.md).
+You need the .NET 10 SDK, Node.js 22.22+ or 24.15+ (Angular 22 requirement), and a local PostgreSQL — or only Docker, see the Docker quick path in [Getting Started](getting-started.md). Configure `back-pvzf-modding/appsettings.Development.json` from the template (key names in [Configuration](configuration.md)), run `dotnet ef database update`, then `dotnet run` for the API (`:5050`) and `npm start` for the frontend (`:4200`). Full steps in [Getting Started](getting-started.md).
 
 > [!TIP]
 > On Windows, the default environment resolves to Production — set `ASPNETCORE_ENVIRONMENT=Development` to target the dev database. If `bin/Debug` is locked by a running instance, build in Release.
@@ -57,7 +57,7 @@ A unified runner sits at the repository root: `.\test.ps1` (unit + lint + covera
 
 ### Why is the frontend zoneless?
 
-Angular 20 runs here without zone.js: change detection is driven entirely by **signals**, which is faster and more predictable than zone-based patching. The practical rule: every component is signal-first and `OnPush`, and async results must land in signals — never mutate a plain field from a callback and expect the view to update. See [Frontend](frontend.md).
+Angular runs here without zone.js: change detection is driven entirely by **signals**, which is faster and more predictable than zone-based patching. The practical rule: every component is signal-first and `OnPush`, and async results must land in signals — never mutate a plain field from a callback and expect the view to update. See [Frontend](frontend.md).
 
 ### Why no emoji in the UI?
 
@@ -69,7 +69,7 @@ The supported-language list exists on **both sides** and must stay in sync: the 
 
 ### How does deployment work?
 
-GitHub Actions: pushing `dev` deploys to the test environment, pushing `main` to production — each pipeline runs lint, tests, the coverage gate, builds, EF migrations, then deploys to a Linux VPS (Apache reverse proxy + systemd services). Secrets live only in GitHub Actions secrets. See [CI/CD](ci-cd.md) and [Deployment](deployment.md).
+GitHub Actions: pushing `dev` runs the unit tests and the coverage gate, builds the Docker images once and deploys them to staging; merging `test` into `main` promotes the same images to production (no rebuild). Both land as a Docker Compose stack on the shared infra-vps platform (Caddy edge), with EF migrations applied by a one-shot `migrate` service before the API starts. Secrets live only in GitHub Actions secrets (the dotenv of each environment). See [CI/CD](ci-cd.md) and [Deployment](deployment.md).
 
 ### Where is the API documented?
 
