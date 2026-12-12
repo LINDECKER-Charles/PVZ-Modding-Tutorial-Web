@@ -108,6 +108,19 @@
   color: var(--ink-muted);
 }
 
+/* Accès édition d'un brouillon (auteur / ADMIN+ uniquement côté API). */
+.tc-edit {
+  font-family: var(--font-head);
+  font-weight: 700;
+  font-size: 0.75rem;
+  color: var(--accent);
+  text-decoration: none;
+}
+
+.tc-edit:hover {
+  text-decoration: underline;
+}
+
 /* Taille de l'icône du chip catégorie : voir pvz-primitives.css
    (.topic-card .cat-chip img), l'<img> du sprite est rendu par
    app-pvzf-sprite, hors de portée des styles encapsulés d'ici. */

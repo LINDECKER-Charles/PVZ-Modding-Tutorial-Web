@@ -134,6 +134,14 @@ export class ModuleDetailComponent implements OnInit {
     return m ? publishedSequence(m.lessons) : [];
   });
 
+  /**
+   * Mini-cours non publies du module, hors parcours gate. L'API ne les renvoie qu'a leur
+   * auteur et aux ADMIN+ : chacun reste donc ouvrable et editable depuis la page.
+   */
+  protected readonly drafts = computed<LessonListItem[]>(() =>
+    (this.module()?.lessons ?? []).filter((l) => l.status !== 'published'),
+  );
+
   /** Ids deverrouilles selon la progression (gating identique au curriculum). */
   private readonly unlockedIds = computed(() =>
     unlockedLessonIds(this.sequence(), this.progressMap()),

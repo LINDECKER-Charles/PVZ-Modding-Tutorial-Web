@@ -69,6 +69,11 @@ export interface TopicListItem {
    * calcule pas `isHot` sur la liste, le badge Hot reste masqué.
    */
   isHot?: boolean | null;
+  /**
+   * Statut de publication. Une liste publique ne renvoie que des sujets publiés ; un brouillon
+   * n'apparaît que pour son auteur (« Mes brouillons ») ou un ADMIN+ (file de modération).
+   */
+  status?: TopicStatus;
 }
 
 /** Valeur d'un vote : +1 (up), -1 (down), ou null (aucun vote de l'utilisateur). */
