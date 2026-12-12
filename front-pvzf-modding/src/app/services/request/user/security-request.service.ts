@@ -12,13 +12,9 @@ export class SecurityRequestService extends AbstractRequestService {
     return this.httpPost<{ message: string }>(API.user.sendVerify);
   }
 
+  // E-mails et jetons voyagent dans le corps, jamais dans l'URL (journaux, Referer).
   public sendPasswordResetEmail(email: string): Observable<{ message: string }> {
-    // `[FromQuery] email` (POST sans body) : `httpPostNoAuth` ne prend pas de params.
-    // `encodeURIComponent` conservé pour encoder `+` dans les emails (que `HttpParams` laisse passer).
-    return this.httpPostNoAuth<{ message: string }>(
-      `${API.security.sendResetPassword}?email=${encodeURIComponent(email)}`,
-      {},
-    );
+    return this.httpPostNoAuth<{ message: string }>(API.security.sendResetPassword, { email });
   }
 
   public changePassword(token: string, newPassword: string): Observable<{ message: string }> {
@@ -26,18 +22,10 @@ export class SecurityRequestService extends AbstractRequestService {
   }
 
   public verifyEmail(token: string): Observable<{ message: string }> {
-    // `[FromQuery] token` (POST sans body).
-    return this.httpPostNoAuth<{ message: string }>(
-      `${API.user.verify}?token=${encodeURIComponent(token)}`,
-      {},
-    );
+    return this.httpPostNoAuth<{ message: string }>(API.user.verify, { token });
   }
 
   public getEmailAvailability(email: string): Observable<boolean> {
-    // `[FromQuery] email` (POST authentifié sans body).
-    return this.httpPost<boolean>(
-      `${API.security.emailAvailability}?email=${encodeURIComponent(email)}`,
-      {},
-    );
+    return this.httpPost<boolean>(API.security.emailAvailability, { email });
   }
 }

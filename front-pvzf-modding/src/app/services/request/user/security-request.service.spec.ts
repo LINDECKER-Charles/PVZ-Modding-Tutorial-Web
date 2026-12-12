@@ -30,14 +30,12 @@ describe('SecurityRequestService', () => {
     expect(result).toEqual({ message: 'sent' });
   });
 
-  it('sendPasswordResetEmail encode l email en query (y compris le +)', () => {
+  it('sendPasswordResetEmail POST l email dans le corps, jamais dans l URL', () => {
     service.sendPasswordResetEmail('a+test@b.com').subscribe();
 
-    const req = httpMock.expectOne((r) =>
-      r.url.endsWith('/api/security/send-reset-password?email=a%2Btest%40b.com'),
-    );
+    const req = httpMock.expectOne((r) => r.url.endsWith('/api/security/send-reset-password'));
     expect(req.request.method).toBe('POST');
-    expect(req.request.body).toEqual({});
+    expect(req.request.body).toEqual({ email: 'a+test@b.com' });
     req.flush({ message: 'ok' });
   });
 
@@ -50,24 +48,22 @@ describe('SecurityRequestService', () => {
     req.flush({ message: 'ok' });
   });
 
-  it('verifyEmail POST token encodé en query', () => {
+  it('verifyEmail POST le token dans le corps, jamais dans l URL', () => {
     service.verifyEmail('tok/spe cial').subscribe();
 
-    const req = httpMock.expectOne((r) =>
-      r.url.endsWith(`/api/user/verify?token=${encodeURIComponent('tok/spe cial')}`),
-    );
+    const req = httpMock.expectOne((r) => r.url.endsWith('/api/user/verify'));
     expect(req.request.method).toBe('POST');
+    expect(req.request.body).toEqual({ token: 'tok/spe cial' });
     req.flush({ message: 'verified' });
   });
 
-  it('getEmailAvailability POST email en query', () => {
+  it('getEmailAvailability POST l email dans le corps', () => {
     let result: boolean | undefined;
     service.getEmailAvailability('a@b.com').subscribe((v) => (result = v));
 
-    const req = httpMock.expectOne((r) =>
-      r.url.endsWith('/api/security/email-availability?email=a%40b.com'),
-    );
+    const req = httpMock.expectOne((r) => r.url.endsWith('/api/security/email-availability'));
     expect(req.request.method).toBe('POST');
+    expect(req.request.body).toEqual({ email: 'a@b.com' });
     req.flush(true);
     expect(result).toBeTrue();
   });

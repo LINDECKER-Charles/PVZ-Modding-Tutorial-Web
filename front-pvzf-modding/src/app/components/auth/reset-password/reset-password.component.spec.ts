@@ -54,7 +54,8 @@ describe('ResetPasswordComponent (avec token)', () => {
         ...commonTestProviders(),
         {
           provide: ActivatedRoute,
-          useValue: { snapshot: { queryParamMap: convertToParamMap({ token: 'tok-123' }) } },
+          // Jeton porté par le fragment du lien (#token=…), jamais envoyé au serveur.
+          useValue: { snapshot: { fragment: 'token=tok-123', queryParamMap: convertToParamMap({}) } },
         },
       ],
     }).compileComponents();
