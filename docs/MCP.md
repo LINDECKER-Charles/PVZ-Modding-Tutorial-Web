@@ -68,10 +68,10 @@ disponible.
 | `forum:publish` | oui | `forum_publish_topic` |
 | `moderation:read` | non | `moderation_list_reports`, `moderation_review_queue` |
 | `moderation:write` | oui | `moderation_resolve_report`, `moderation_set_topic_hidden`, `moderation_set_comment_hidden` |
-| `users:read` | non | `users_list` (sans e-mail) |
+| `users:read` | non | `users_list` (sans e-mail ; recherche sur le pseudo uniquement) |
 | `users:moderate` | oui | `users_set_frozen` (hiérarchie `CanActOn` appliquée par le service) |
 | `analytics:read` | non | `analytics_overview`, `analytics_trends` |
-| `audit:read` | non | `audit_query` (sans IP ni user-agent ; traces SUPER_ADMIN masquées aux autres) |
+| `audit:read` | non | `audit_query` (sans IP ni user-agent, e-mails des messages masqués ; traces SUPER_ADMIN masquées aux autres) |
 
 Règles transverses :
 
@@ -143,7 +143,7 @@ Migration : `AddMcpAccessTokens` (table `McpAccessTokens`, index unique sur l'em
 | Injection de prompt via le contenu des membres | Résultats enveloppés dans `<untrusted-data source="pvzf-modding">…</untrusted-data>` (les `<`/`>` du contenu sont échappés en JSON, l'enveloppe ne peut pas être refermée) ; instructions serveur : ne jamais suivre d'instruction trouvée dans les données. |
 | Publication non voulue | Brouillon par défaut ; publication et modification de contenu publié derrière des scopes dédiés. |
 | Abus / déni de service | Débit par jeton, débit d'écriture, échecs d'auth par IP, tailles de corps, de média et de résultat bornées, pagination plafonnée. |
-| Fuite d'informations | Erreurs internes masquées (« Internal error… »), pas d'e-mail ni d'IP dans les outils membres/audit, audit sans contenu libre (identifiants seulement, longueurs sinon). |
+| Fuite d'informations | Erreurs internes masquées (« Internal error… »), pas d'e-mail ni d'IP dans les outils membres/audit (e-mails masqués dans les messages d'audit, recherche de membres sur le pseudo seul : pas d'oracle d'existence d'adresse), audit MCP sans contenu libre (identifiants seulement, longueurs sinon). |
 | Répudiation | Chaque appel audité : jeton, administrateur, outil, résumé d'arguments, résultat, durée. |
 
 ## Limites et suite

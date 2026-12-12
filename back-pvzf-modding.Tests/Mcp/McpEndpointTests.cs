@@ -10,6 +10,8 @@ using BoilerplateJWT.Domain.Entities.Tutorial;
 using BoilerplateJWT.Domain.Entities.Users;
 using BoilerplateJWT.Infrastructure.Services.Security.Auth;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+using BoilerplateJWT.Infrastructure.Services.External.Logger;
 using ModelContextProtocol.Client;
 using ModelContextProtocol.Protocol;
 
@@ -231,6 +233,29 @@ namespace BoilerplateJWT.Tests.Mcp
 
             IReadOnlyList<string> tools = await new McpRpc(_http, token.Secret).ListToolNamesAsync();
             Assert.DoesNotContain("tutorial_create_module", tools);
+        }
+
+        [Fact]
+        public async Task Member_and_audit_tools_never_expose_email_addresses()
+        {
+            McpTokenCreated token = await _factory.IssueTokenAsync(_admin, [McpScopes.UsersRead, McpScopes.AuditRead]);
+            McpRpc rpc = new(_http, token.Secret);
+
+            // Recherche limitée au pseudo : une adresse e-mail ne doit pas servir d'oracle d'existence.
+            JsonNode byEmail = McpRpc.Unwrap((await rpc.CallToolAsync("users_list", new { search = "@test.local" })).Text);
+            Assert.Equal(0, byEmail["total"]!.GetValue<int>());
+            JsonNode byName = McpRpc.Unwrap((await rpc.CallToolAsync("users_list", new { search = "user1", role = "admin" })).Text);
+            Assert.Equal(1, byName["total"]!.GetValue<int>());
+            Assert.DoesNotContain("@", byName.ToJsonString());
+
+            using (IServiceScope scope = _factory.Services.CreateScope())
+                await scope.ServiceProvider.GetRequiredService<IAuditLogger>()
+                    .LogAsync("USER_PROFILE_UPDATED", AdminId, "User: user1@test.local updated their profile");
+
+            (bool isError, string text) = await rpc.CallToolAsync("audit_query", new { action = "USER_PROFILE_UPDATED" });
+            Assert.False(isError, text);
+            Assert.Contains("User: [email] updated their profile", text);
+            Assert.DoesNotContain("user1@test.local", text);
         }
 
         // ----------------------------- Transport -----------------------------

@@ -31,11 +31,14 @@ namespace BoilerplateJWT.API_Layer.Mcp.Tools
             [Description("Page size, 1-100 (default 20).")] int limit = 20,
             [Description("Number of items to skip.")] int offset = 0)
         {
-            if (!string.IsNullOrWhiteSpace(role) && !Roles.IsValid(role.Trim().ToUpperInvariant()))
+            string? normalizedRole = string.IsNullOrWhiteSpace(role) ? null : role.Trim().ToUpperInvariant();
+            if (normalizedRole != null && !Roles.IsValid(normalizedRole))
                 return responder.Error("Unknown role.");
 
+            // Recherche sur le pseudo seul : l'outil ne doit pas servir d'oracle d'existence d'e-mail.
             (int l, int o) = McpPaging.Clamp(limit, offset);
-            PagedResult<UsersInfo> page = await users.GetAllForAdminAsync(new AdminUsersQuery(l, o, search, role, null));
+            PagedResult<UsersInfo> page = await users.GetAllForAdminAsync(
+                new AdminUsersQuery(l, o, search, normalizedRole, null, SearchEmail: false));
             return responder.Data(new
             {
                 items = page.Items.Select(u => new { u.Id, u.Username, u.Role, u.IsVerified, u.CreatedAt }).ToList(),

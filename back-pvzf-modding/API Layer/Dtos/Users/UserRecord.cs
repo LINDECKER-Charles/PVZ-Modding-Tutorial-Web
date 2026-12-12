@@ -25,12 +25,17 @@ namespace BoilerplateJWT.API_Layer.Dtos.Users
         DateTime CreatedAt
     );
 
+    /// <param name="SearchEmail">
+    /// Faux : la recherche ne porte que sur le pseudo (appelants qui ne doivent pas pouvoir
+    /// tester l'existence d'une adresse e-mail, ex. serveur MCP).
+    /// </param>
     public record AdminUsersQuery(
         int Limit,
         int Offset,
         string? Search,
         string? Role,
-        bool? Verified
+        bool? Verified,
+        bool SearchEmail = true
     );
 
     public record UpdateSlugRequest([Required, MinLength(3), MaxLength(30)] string Slug);
