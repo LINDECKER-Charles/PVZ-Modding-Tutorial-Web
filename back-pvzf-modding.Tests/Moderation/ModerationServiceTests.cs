@@ -449,6 +449,49 @@ namespace BoilerplateJWT.Tests.Moderation
             Assert.Null(after.PreviousRole);
         }
 
+        [Fact]
+        public async Task Unfreeze_Self_IsRefused_EvenWithAStillValidAccessToken()
+        {
+            // Le modérateur gelé rejoue son jeton d'accès (rôle MODERATEUR figé dans le JWT).
+            await _service.FreezeUser(AdminId, Roles.Admin, ModderId, "abus");
+
+            ServiceResult result = await _service.UnfreezeUser(ModderId, Roles.Moderateur, ModderId);
+
+            Assert.False(result.Success);
+            Assert.Equal(ModerationService.ForbiddenMessage, result.Message);
+            User modder = await _db.Users.SingleAsync(u => u.Id == ModderId);
+            Assert.Equal(Roles.Banned, modder.Role);
+            Assert.DoesNotContain(_audit.Entries, e => e.action == "ADMIN_USER_UNFROZEN");
+        }
+
+        [Fact]
+        public async Task Unfreeze_ByModerator_OfFrozenAdmin_IsRefused()
+        {
+            User admin = await _db.Users.SingleAsync(u => u.Id == AdminId);
+            admin.PreviousRole = Roles.Admin;
+            admin.Role = Roles.Banned;
+            admin.FrozenAt = DateTime.UtcNow;
+            admin.FrozenReason = "incident";
+            await _db.SaveChangesAsync();
+
+            ServiceResult result = await _service.UnfreezeUser(ModderId, Roles.Moderateur, AdminId);
+
+            Assert.False(result.Success);
+            Assert.Equal(ModerationService.ForbiddenMessage, result.Message);
+            Assert.Equal(Roles.Banned, (await _db.Users.SingleAsync(u => u.Id == AdminId)).Role);
+        }
+
+        [Fact]
+        public async Task Unfreeze_ByPeer_IsRefused()
+        {
+            await _service.FreezeUser(AdminId, Roles.Admin, OtherModderId, "abus");
+
+            ServiceResult result = await _service.UnfreezeUser(ModderId, Roles.Moderateur, OtherModderId);
+
+            Assert.False(result.Success);
+            Assert.Equal(ModerationService.ForbiddenMessage, result.Message);
+        }
+
         // ----------------------------- Doubles -----------------------------
 
         private sealed class RecordingAuditLogger : IAuditLogger
