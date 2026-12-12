@@ -7,6 +7,9 @@
 # build (porte trivy de la CI), puis retour à l'utilisateur non privilégié de l'image.
 FROM nginxinc/nginx-unprivileged:1.30-alpine
 
+# SECURITY_REFRESH (semaine ISO, posée par la CI) invalide le cache de la couche de mise à jour :
+# sans lui, buildx resservirait des paquets figés et la porte trivy rougirait sans remède.
+ARG SECURITY_REFRESH=local
 USER root
 RUN apk upgrade --no-cache
 USER 101
