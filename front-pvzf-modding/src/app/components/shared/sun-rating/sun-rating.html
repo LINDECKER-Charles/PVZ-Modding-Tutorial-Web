@@ -1,5 +1,6 @@
 <span
   class="sun-rating"
+  role="img"
   [attr.aria-label]="'shared.ui.sunRating.label' | translate: { value: clamped(), max: max() }"
 >
   @for (step of scale(); track step) {

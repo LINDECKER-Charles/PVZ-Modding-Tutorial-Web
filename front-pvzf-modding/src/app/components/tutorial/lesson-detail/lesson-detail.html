@@ -69,6 +69,7 @@
             <span aria-hidden="true" class="meta-sep">·</span>
             <span
               class="meta-difficulty"
+              role="img"
               [attr.aria-label]="'tutorial.reading.difficultyLabel' | translate:{ value: diff, max: 3 }"
             >
               @for (step of difficultyScale; track step) {

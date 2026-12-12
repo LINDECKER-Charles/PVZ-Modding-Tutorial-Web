@@ -39,9 +39,11 @@
       </div>
 
       @if (!compact()) {
-        <h4 class="co-heading">
+        <!-- Titre d'encadré, pas une section : un <hN> casserait la hiérarchie des titres
+             du contenu qui l'accueille (h1 de la leçon puis h2 du markdown). -->
+        <p class="co-heading">
           {{ headingOverride() ?? (e.headingKey | translate) }}
-        </h4>
+        </p>
         @if (bodyHtml()) {
           <div class="co-body markdown-body" [appInnerHtml]="bodyHtml()"></div>
         }
