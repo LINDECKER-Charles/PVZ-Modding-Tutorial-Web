@@ -535,7 +535,7 @@ namespace BoilerplateJWT.Tests.Tutorial
                 return Task.CompletedTask;
             }
 
-            public Task LogAsync(AuditLogEntry entry) => LogAsync(entry.Action, entry.UserId, entry.Message);
+            public Task LogAsync(AuditLogEntry entry) => LogAsync(entry.Action, entry.UserId, entry.Message ?? string.Empty);
         }
 
         private sealed class NoOpImageProcessing : IImageProcessingService
