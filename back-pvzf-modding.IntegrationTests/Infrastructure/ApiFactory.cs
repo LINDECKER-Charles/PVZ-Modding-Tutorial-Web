@@ -7,6 +7,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
+using Microsoft.Extensions.Hosting;
 using Xunit;
 
 namespace BoilerplateJWT.IntegrationTests.Infrastructure;
@@ -56,12 +57,19 @@ public sealed class ApiFactory : WebApplicationFactory<Program>
         });
     }
 
-    /// <summary>Client authentifié comme <paramref name="user"/> par le cookie de session du site.</summary>
+    /// <summary>
+    /// Client authentifié comme <paramref name="user"/> par le cookie de session du site, avec
+    /// l'<c>Origin</c> du site comme le navigateur (contrôle anti-CSRF des requêtes mutantes).
+    /// </summary>
     public HttpClient ClientFor(User? user)
     {
         HttpClient client = CreateClient(new WebApplicationFactoryClientOptions { HandleCookies = false });
+        client.DefaultRequestHeaders.Add("Origin", SiteOrigin);
         if (user != null)
-            client.DefaultRequestHeaders.Add("Cookie", $"{AuthCookieNames.AccessToken}={SessionJwtFor(user)}");
+        {
+            string cookie = AuthCookieNames.AccessToken(Services.GetRequiredService<IHostEnvironment>());
+            client.DefaultRequestHeaders.Add("Cookie", $"{cookie}={SessionJwtFor(user)}");
+        }
         return client;
     }
 
