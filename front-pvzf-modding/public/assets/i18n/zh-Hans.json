@@ -1604,6 +1604,13 @@
       "show": "显示密码",
       "hide": "隐藏密码"
     },
+    "select": {
+      "placeholder": "请选择",
+      "filterLabel": "筛选选项",
+      "filterPlaceholder": "输入以筛选",
+      "noResults": "没有与“{{query}}”匹配的选项",
+      "empty": "暂无可选项"
+    },
     "markdownEditor": {
       "tablistLabel": "编辑模式",
       "tabWrite": "编写",

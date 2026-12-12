@@ -1604,6 +1604,13 @@
       "show": "Mostrar contraseña",
       "hide": "Ocultar contraseña"
     },
+    "select": {
+      "placeholder": "Elige una opción",
+      "filterLabel": "Filtrar opciones",
+      "filterPlaceholder": "Escribe para filtrar",
+      "noResults": "Ninguna opción coincide con «{{query}}»",
+      "empty": "No hay opciones disponibles"
+    },
     "markdownEditor": {
       "tablistLabel": "Modo de edición",
       "tabWrite": "Escribir",

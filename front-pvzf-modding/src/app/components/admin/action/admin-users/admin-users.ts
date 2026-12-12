@@ -14,6 +14,9 @@ import {RevealDirective} from '../../../../directives/reveal.directive';
 import {LocLinkPipe} from '../../../../pipes/loc-link.pipe';
 import {EmptyStateComponent} from '../../../shared/empty-state/empty-state';
 import {PaginationComponent} from '../../../shared/pagination/pagination';
+import {SelectComponent} from '../../../shared/select/select.component';
+import {SelectOption} from '../../../shared/select/select.model';
+import {literalOptions} from '../../../shared/select/select-options';
 
 type RoleFilter = 'ALL' | 'USER' | 'ADMIN' | 'SUPER_ADMIN' | 'BANNED';
 type VerificationFilter = 'ALL' | 'VERIFIED' | 'UNVERIFIED';
@@ -41,6 +44,7 @@ type UserRow = UserModel & {
     LocLinkPipe,
     EmptyStateComponent,
     PaginationComponent,
+    SelectComponent,
   ],
   templateUrl: './admin-users.html',
   styleUrl: './admin-users.css',
@@ -50,7 +54,21 @@ export class AdminUsers implements OnInit {
   public readonly users = signal<UserRow[]>([]);
 
   public readonly pageSizeOptions = [20, 50, 100] as const;
+  public readonly pageSizeSelectOptions = literalOptions(this.pageSizeOptions);
   public readonly pageSize = signal<number>(20);
+
+  public readonly roleOptions: readonly SelectOption<RoleFilter>[] = [
+    { value: 'ALL', labelKey: 'admin.users.allRoles' },
+    { value: 'USER', labelKey: 'common.role.USER' },
+    { value: 'ADMIN', labelKey: 'common.role.ADMIN' },
+    { value: 'SUPER_ADMIN', labelKey: 'common.role.SUPER_ADMIN' },
+    { value: 'BANNED', labelKey: 'admin.users.banned' },
+  ];
+  public readonly verificationOptions: readonly SelectOption<VerificationFilter>[] = [
+    { value: 'ALL', labelKey: 'admin.users.allStatuses' },
+    { value: 'VERIFIED', labelKey: 'admin.users.verified' },
+    { value: 'UNVERIFIED', labelKey: 'admin.users.unverified' },
+  ];
   public readonly page = signal(1);
   public readonly total = signal(0);
 

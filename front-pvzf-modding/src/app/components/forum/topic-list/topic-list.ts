@@ -19,6 +19,9 @@ import { PageHeadComponent } from '../../shared/page-head/page-head';
 import { EmptyStateComponent } from '../../shared/empty-state/empty-state';
 import { SkeletonCardComponent } from '../../shared/skeleton/skeleton-card';
 import { PaginationComponent } from '../../shared/pagination/pagination';
+import { SelectComponent } from '../../shared/select/select.component';
+import { SelectOption } from '../../shared/select/select.model';
+import { languageOptions } from '../../shared/select/select-options';
 import { TopicService } from '../../../services/request/forum/topic.service';
 import { ForumCategoryService } from '../../../services/request/forum/forum-category.service';
 import { AuthService } from '../../../services/request/auth.service';
@@ -84,6 +87,7 @@ interface ForumFilterPrefs {
     SkeletonCardComponent,
     PaginationComponent,
     PvzfSpriteComponent,
+    SelectComponent,
   ],
   templateUrl: './topic-list.html',
   styleUrl: './topic-list.css',
@@ -130,8 +134,19 @@ export class TopicListComponent implements OnInit, OnDestroy {
     }));
   });
 
+  /** Options du filtre langue : « toutes » puis noms natifs. */
+  public readonly languageSelectOptions = computed<SelectOption<string>[]>(() => [
+    { value: TopicListComponent.ALL_LANGUAGES, labelKey: 'forum.allLanguages' },
+    ...languageOptions(this.languageOptions()),
+  ]);
+
   public readonly topics = signal<TopicListItem[]>([]);
   public readonly categories = signal<CategoryDto[]>([]);
+  /** Options du filtre catégorie : « toutes » (valeur vide) puis catégories par slug. */
+  public readonly categorySelectOptions = computed<SelectOption<string>[]>(() => [
+    { value: '', labelKey: 'forum.allCategories' },
+    ...this.categories().map((cat) => ({ value: cat.slug, label: cat.name })),
+  ]);
   public readonly total = signal<number>(0);
 
   public readonly loading = signal<boolean>(false);
@@ -166,8 +181,6 @@ export class TopicListComponent implements OnInit, OnDestroy {
   public readonly languageFilter = signal<LanguageFilter>(TopicListComponent.ALL_LANGUAGES);
   /** Masque les questions résolues (réponse acceptée). Désactivé par défaut. */
   public readonly hideResolved = signal<boolean>(false);
-
-  public readonly ALL_LANGUAGES = TopicListComponent.ALL_LANGUAGES;
 
   public readonly isLogged = computed(() => this.auth.isLoggedSignal());
   /** Création de topic interdite pour un compte gelé (le back refuse aussi). */
@@ -396,8 +409,7 @@ export class TopicListComponent implements OnInit, OnDestroy {
     return this.selectTab('drafts');
   }
 
-  public onCategoryChange(event: Event): void {
-    const value = (event.target as HTMLSelectElement).value;
+  public onCategoryChange(value: string): void {
     this.category.set(value || undefined);
     void this.reloadFromStart();
   }
@@ -409,8 +421,7 @@ export class TopicListComponent implements OnInit, OnDestroy {
     await this.reloadFromStart();
   }
 
-  public onLanguageFilterChange(event: Event): void {
-    const value = (event.target as HTMLSelectElement).value;
+  public onLanguageFilterChange(value: string): void {
     void this.changeLanguageFilter(value);
   }
 

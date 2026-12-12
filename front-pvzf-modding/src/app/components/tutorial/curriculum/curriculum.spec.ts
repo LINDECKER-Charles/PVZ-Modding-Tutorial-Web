@@ -277,7 +277,7 @@ describe('CurriculumComponent', () => {
       configure([makeModule()]);
       await ready();
       const listSpy = spyOn(TestBed.inject(ModuleService), 'listCurriculum').and.callThrough();
-      instance()['onLanguageChange']({ target: { value: 'fr' } } as unknown as Event);
+      instance()['onLanguageChange']('fr');
       await fixture.whenStable();
       expect(instance()['languageFilter']()).toBe('fr');
       expect(listSpy).toHaveBeenCalled();

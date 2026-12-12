@@ -107,17 +107,15 @@
 
     <div class="curriculum-toolbar">
       <label class="field">
-        <span>{{ 'tutorial.curriculum.languageLabel' | translate }}</span>
-        <select (change)="onLanguageChange($event)">
-          <option [value]="ALL_LANGUAGES" [selected]="languageFilter() === ALL_LANGUAGES">
-            {{ 'tutorial.curriculum.allLanguages' | translate }}
-          </option>
-          @for (lang of languageOptions(); track lang.code) {
-            <option [value]="lang.code" [selected]="languageFilter() === lang.code" lang="{{ lang.code }}">
-              {{ lang.nativeName }}
-            </option>
-          }
-        </select>
+        <span id="curriculum-language-label">{{ 'tutorial.curriculum.languageLabel' | translate }}</span>
+        <app-select
+          appearance="pill"
+          ariaLabelledby="curriculum-language-label"
+          [searchable]="true"
+          [options]="languageSelectOptions()"
+          [value]="languageFilter()"
+          (selectionChange)="onLanguageChange($event)"
+        />
       </label>
 
       @if (isModdeur()) {

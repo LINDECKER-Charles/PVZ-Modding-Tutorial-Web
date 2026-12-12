@@ -140,12 +140,13 @@
                       <input type="text" class="text-input" formControlName="fileName" placeholder="Optionnel" />
                     </label>
                     <label class="field">
-                      <span class="field-label">{{ 'forum.editor.language' | translate }}</span>
-                      <select class="text-input" formControlName="language">
-                        @for (lang of languages; track lang.value) {
-                          <option [value]="lang.value">{{ lang.value === 'plaintext' ? ('common.plainText' | translate) : lang.label }}</option>
-                        }
-                      </select>
+                      <span class="field-label" [id]="'snippet-language-label-' + i">{{ 'forum.editor.language' | translate }}</span>
+                      <app-select
+                        [ariaLabelledby]="'snippet-language-label-' + i"
+                        [searchable]="true"
+                        [options]="codeLanguageOptions"
+                        formControlName="language"
+                      />
                     </label>
                   </div>
 
@@ -225,26 +226,27 @@
         <!-- Catégorie -->
         <section class="panel">
           <label class="field">
-            <span class="field-label">{{ 'forum.category' | translate }}</span>
-            <select class="text-input" formControlName="categoryId">
-              <option [ngValue]="null">{{ 'forum.editor.categoryNone' | translate }}</option>
-              @for (category of categories(); track category.id) {
-                <option [ngValue]="category.id">{{ category.name }}</option>
-              }
-            </select>
+            <span class="field-label" id="topic-category-field-label">{{ 'forum.category' | translate }}</span>
+            <app-select
+              ariaLabelledby="topic-category-field-label"
+              [options]="categorySelectOptions()"
+              formControlName="categoryId"
+            />
           </label>
         </section>
 
         <!-- Langue du contenu -->
         <section class="panel">
           <label class="field">
-            <span class="field-label">{{ 'forum.contentLanguage' | translate }}</span>
-            <select class="text-input" formControlName="contentLanguage">
-              @for (lang of contentLanguageOptions(); track lang.code) {
-                <option [value]="lang.code">{{ lang.nativeName }}</option>
-              }
-            </select>
-            <span class="field-hint">{{ 'forum.editor.contentLanguageHint' | translate }}</span>
+            <span class="field-label" id="topic-content-language-label">{{ 'forum.contentLanguage' | translate }}</span>
+            <app-select
+              ariaLabelledby="topic-content-language-label"
+              ariaDescribedby="topic-content-language-hint"
+              [searchable]="true"
+              [options]="contentLanguageSelectOptions()"
+              formControlName="contentLanguage"
+            />
+            <span class="field-hint" id="topic-content-language-hint">{{ 'forum.editor.contentLanguageHint' | translate }}</span>
           </label>
         </section>
 

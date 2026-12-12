@@ -35,6 +35,9 @@ import {
   SUPPORTED_LANGUAGES,
 } from '../../../models/i18n/i18n.model';
 import { CheckboxComponent } from '../../shared/checkbox/checkbox.component';
+import { SelectComponent } from '../../shared/select/select.component';
+import { SelectOption } from '../../shared/select/select.model';
+import { languageOptions } from '../../shared/select/select-options';
 import { PageHeadComponent } from '../../shared/page-head/page-head';
 import { EmptyStateComponent } from '../../shared/empty-state/empty-state';
 import { ProgBarComponent } from '../../shared/prog-bar/prog-bar';
@@ -91,6 +94,7 @@ interface TutorialFilterPrefs {
     SkeletonCardComponent,
     PvzfSpriteComponent,
     LocLinkPipe,
+    SelectComponent,
   ],
   templateUrl: './curriculum.html',
   styleUrl: './curriculum.css',
@@ -115,8 +119,6 @@ export class CurriculumComponent implements OnInit {
   /** Scope de persistance des filtres (`pvzf.filters.tutorial`). */
   private static readonly PREFS_SCOPE = 'tutorial';
 
-  protected readonly ALL_LANGUAGES = CurriculumComponent.ALL_LANGUAGES;
-
   /** Langues proposées au filtre (backend si dispo, sinon repli statique). */
   protected readonly languageOptions = computed<LanguageDto[]>(() => {
     const fromApi = this.languageService.languages();
@@ -127,6 +129,12 @@ export class CurriculumComponent implements OnInit {
       englishName: code,
     }));
   });
+
+  /** Options du filtre langue : « toutes » puis noms natifs. */
+  protected readonly languageSelectOptions = computed<SelectOption<string>[]>(() => [
+    { value: CurriculumComponent.ALL_LANGUAGES, labelKey: 'tutorial.curriculum.allLanguages' },
+    ...languageOptions(this.languageOptions()),
+  ]);
 
   /** Mode réorganisation (drag-and-drop) — MODDER+ uniquement. */
   protected readonly reorderMode = signal<boolean>(false);
@@ -341,8 +349,7 @@ export class CurriculumComponent implements OnInit {
 
   // --- Filtres / toolbar ---
 
-  protected onLanguageChange(event: Event): void {
-    const value = (event.target as HTMLSelectElement).value;
+  protected onLanguageChange(value: string): void {
     this.languageFilter.set(value);
     this.filterPrefs.patch<TutorialFilterPrefs>(CurriculumComponent.PREFS_SCOPE, { lang: value });
     void this.load();

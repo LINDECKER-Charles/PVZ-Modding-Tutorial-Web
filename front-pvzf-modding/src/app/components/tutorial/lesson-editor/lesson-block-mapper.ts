@@ -169,12 +169,12 @@ export function calloutSeed(
 
 // --- Difficulté ----------------------------------------------------------------
 
-/** Difficulté back (1..3 | null) -> valeur du <select>. */
+/** Difficulté back (1..3 | null) -> valeur du contrôle de formulaire. */
 export function toDifficultyControl(value: number | null | undefined): '' | '1' | '2' | '3' {
   return value === 1 || value === 2 || value === 3 ? (String(value) as '1' | '2' | '3') : '';
 }
 
-/** Valeur du <select> -> difficulté back (1..3 | undefined si « aucune »). */
+/** Valeur du contrôle de formulaire -> difficulté back (1..3 | undefined si « aucune »). */
 export function fromDifficultyControl(value: string): number | undefined {
   return value ? Number(value) : undefined;
 }

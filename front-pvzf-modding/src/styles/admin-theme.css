@@ -20,7 +20,8 @@
    Panels :              .adm-panel .adm-panel__head .adm-panel__title
                          .adm-panel__sub .adm-panel__actions .adm-panel__body (.flush)
    Toolbar/filtres :     .adm-toolbar .adm-field .adm-field__label
-                         .adm-input (.search) .adm-select .tb-spacer .tb-result
+                         .adm-input (.search) .tb-spacer .tb-result
+                         (listes : <app-select appearance="compact">)
    Tables :              .adm-table-wrap .adm-table (thead/tbody) .adm-table__user
    Tabs :                .adm-tabs > button (.is-active) .adm-tab__count
    Pills de rôle :       .role-pill + .role-user / .role-moddeur / .role-admin
@@ -232,8 +233,7 @@
   letter-spacing: 0.6px;
   color: var(--ink-muted);
 }
-.adm-input,
-.adm-select {
+.adm-input {
   font-family: var(--font-body);
   font-weight: 600;
   font-size: 13.5px;
@@ -246,18 +246,12 @@
   transition: border-color var(--duration-fast) var(--ease-out),
     box-shadow var(--duration-fast) var(--ease-out);
 }
-.adm-input:focus,
-.adm-select:focus {
+.adm-input:focus {
   border-color: var(--accent);
   box-shadow: 0 0 0 3px var(--accent-soft);
 }
 .adm-input.search {
   min-width: 230px;
-}
-.adm-select {
-  cursor: pointer;
-  font-family: var(--font-head);
-  font-weight: 700;
 }
 .tb-spacer {
   flex: 1;

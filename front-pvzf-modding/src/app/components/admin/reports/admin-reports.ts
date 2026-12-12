@@ -27,6 +27,8 @@ import { LocLinkPipe } from '../../../pipes/loc-link.pipe';
 import { ModerationModalComponent } from '../../shared/moderation-modal/moderation-modal';
 import { PaginationComponent } from '../../shared/pagination/pagination';
 import { EmptyStateComponent } from '../../shared/empty-state/empty-state';
+import { SelectComponent } from '../../shared/select/select.component';
+import { keyedOptions } from '../../shared/select/select-options';
 
 /** Valeur de filtre : un type/statut précis ou `'all'` (pas de filtre serveur). */
 type TypeFilter = ReportTargetType | 'all';
@@ -51,6 +53,7 @@ type PendingAction = { report: ReportItem; kind: 'resolve' | 'reject' } | null;
     ModerationModalComponent,
     PaginationComponent,
     EmptyStateComponent,
+    SelectComponent,
   ],
   templateUrl: './admin-reports.html',
   styleUrl: './admin-reports.css',
@@ -78,8 +81,8 @@ export class AdminReports implements OnInit {
   public readonly pendingAction = signal<PendingAction>(null);
   public readonly processing = signal(false);
 
-  public readonly typeOptions: readonly TypeFilter[] = ['all', 'topic', 'comment', 'message'];
-  public readonly statusOptions: readonly StatusFilter[] = ['all', 'open', 'resolved', 'rejected'];
+  public readonly typeOptions = keyedOptions<TypeFilter>(['all', 'topic', 'comment', 'message'], 'admin.reports.type.');
+  public readonly statusOptions = keyedOptions<StatusFilter>(['all', 'open', 'resolved', 'rejected'], 'admin.reports.status.');
 
   public readonly pageSize = AdminReports.PAGE_SIZE;
   public readonly totalPages = computed(() =>

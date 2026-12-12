@@ -1604,6 +1604,13 @@
       "show": "パスワードを表示",
       "hide": "パスワードを隠す"
     },
+    "select": {
+      "placeholder": "選択してください",
+      "filterLabel": "選択肢を絞り込む",
+      "filterPlaceholder": "入力して絞り込み",
+      "noResults": "「{{query}}」に一致する選択肢はありません",
+      "empty": "選択肢がありません"
+    },
     "markdownEditor": {
       "tablistLabel": "編集モード",
       "tabWrite": "書く",

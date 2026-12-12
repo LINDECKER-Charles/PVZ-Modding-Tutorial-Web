@@ -2,31 +2,27 @@
   <!-- Toolbar : filtres type / statut + actualiser -->
   <div class="adm-toolbar" role="group" [attr.aria-label]="'admin.reports.title' | translate">
     <div class="adm-field">
-      <label class="adm-field__label" for="reports-type">{{ 'admin.reports.filterType' | translate }}</label>
-      <select
-        id="reports-type"
-        class="adm-select"
+      <label class="adm-field__label" id="reports-type-label" for="reports-type">{{ 'admin.reports.filterType' | translate }}</label>
+      <app-select
+        appearance="compact"
+        inputId="reports-type"
+        ariaLabelledby="reports-type-label"
+        [options]="typeOptions"
         [value]="typeFilter()"
-        (change)="setTypeFilter($any($event.target).value)"
-      >
-        @for (opt of typeOptions; track opt) {
-          <option [value]="opt">{{ 'admin.reports.type.' + opt | translate }}</option>
-        }
-      </select>
+        (selectionChange)="setTypeFilter($event)"
+      />
     </div>
 
     <div class="adm-field">
-      <label class="adm-field__label" for="reports-status">{{ 'admin.reports.filterStatus' | translate }}</label>
-      <select
-        id="reports-status"
-        class="adm-select"
+      <label class="adm-field__label" id="reports-status-label" for="reports-status">{{ 'admin.reports.filterStatus' | translate }}</label>
+      <app-select
+        appearance="compact"
+        inputId="reports-status"
+        ariaLabelledby="reports-status-label"
+        [options]="statusOptions"
         [value]="statusFilter()"
-        (change)="setStatusFilter($any($event.target).value)"
-      >
-        @for (opt of statusOptions; track opt) {
-          <option [value]="opt">{{ 'admin.reports.status.' + opt | translate }}</option>
-        }
-      </select>
+        (selectionChange)="setStatusFilter($event)"
+      />
     </div>
 
     <span class="tb-spacer"></span>

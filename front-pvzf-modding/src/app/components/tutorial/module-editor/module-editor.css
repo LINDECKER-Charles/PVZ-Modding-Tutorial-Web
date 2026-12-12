@@ -49,13 +49,8 @@
 
 /* ---- Champs : surcouches locales au-dessus des primitives globales ---- */
 .field input.input-wood,
-.field textarea.input-wood,
-.field select.input-wood {
+.field textarea.input-wood {
   width: 100%;
-}
-
-.field select.input-wood {
-  cursor: pointer;
 }
 
 .field-toggle {
