@@ -37,3 +37,10 @@ back-server.log
 /.env.staging
 /.env.prod
 /.env.restore
+
+# IDE et sorties d’outils locales
+.idea/
+.eslint-report.json
+.eslint-errors.txt
+.ngtest-out.txt
+.tmp-*
