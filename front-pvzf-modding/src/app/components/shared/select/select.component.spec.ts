@@ -61,7 +61,13 @@ class NgModelHostComponent {
 class ModelHostComponent {
   public readonly modes: SelectItem<string | null>[] = [
     { value: null, label: 'None' },
-    { label: 'Modes', options: [{ value: 'a', label: 'Alpha' }, { value: 'b', label: 'Beta' }] },
+    {
+      label: 'Modes',
+      options: [
+        { value: 'a', label: 'Alpha', icon: 'flag' },
+        { value: 'b', label: 'Beta', sprite: 'book' },
+      ],
+    },
   ];
   public readonly mode = signal<string | null>(null);
 }
@@ -466,6 +472,25 @@ describe('SelectComponent', () => {
     key(trigger, 'Enter');
     fixture.detectChanges();
     expect(fixture.componentInstance.mode()).toBe('b');
+    fixture.destroy();
+  });
+
+  it('médias : icône et sprite décoratifs dans les options et le déclencheur', () => {
+    const fixture = TestBed.createComponent(ModelHostComponent);
+    fixture.componentInstance.mode.set('b');
+    fixture.detectChanges();
+    const trigger: HTMLButtonElement = fixture.nativeElement.querySelector('[role="combobox"]');
+    const triggerSprite = trigger.querySelector('app-pvzf-sprite img');
+    expect(triggerSprite?.getAttribute('src') ?? triggerSprite?.getAttribute('srcset')).toContain('assets/pvzf/book');
+    expect(triggerSprite?.getAttribute('alt')).toBe('');
+
+    trigger.click();
+    fixture.detectChanges();
+    const [none, alpha, beta] = options();
+    expect(none.querySelector('app-icon, app-pvzf-sprite')).toBeNull();
+    expect(alpha.querySelector('app-icon svg')?.getAttribute('aria-hidden')).toBe('true');
+    expect(beta.querySelector('app-pvzf-sprite img')).not.toBeNull();
+    expect(beta.textContent?.trim()).toBe('Beta');
     fixture.destroy();
   });
 });
