@@ -1,65 +1,102 @@
 using System.Diagnostics.CodeAnalysis;
 using MailKit.Net.Smtp;
-using MailKit.Security;
+using Microsoft.Extensions.Options;
 using MimeKit;
 
 namespace BoilerplateJWT.Infrastructure.Services.External.Email
 {
     /// <summary>
-    /// Envoi SMTP réel via MailKit. Exclu de la couverture : la méthode est de l'I/O réseau pur
-    /// (connexion, auth, envoi) sans logique métier propre — la composition des emails est testée
-    /// via <c>EmailFormateur</c>, et abstraire <c>SmtpClient</c> uniquement pour la métrique de
-    /// couverture n'apporterait aucune garantie supplémentaire (le comportement dépend du serveur).
+    /// Envoi SMTP réel via MailKit. Exclu de la couverture : il ne reste ici que l'I/O réseau
+    /// (connexion, authentification, envoi). La configuration (<see cref="EmailSettings"/>), la
+    /// composition (<see cref="EmailMessageBuilder"/>, <see cref="EmailFormateur"/>) et le choix
+    /// du mode TLS sont testés à part.
+    /// Pas de nouvelle tentative : un échec après DATA peut avoir été délivré.
     /// </summary>
     [ExcludeFromCodeCoverage]
-    public class EmailSender : IMailSender
+    public sealed class EmailSender : IMailSender
     {
-        private readonly IConfiguration _config;
+        private readonly IOptions<EmailSettings> _options;
         private readonly ILogger<EmailSender> _logger;
 
-        public EmailSender(IConfiguration config, ILogger<EmailSender> logger)
+        public EmailSender(IOptions<EmailSettings> options, ILogger<EmailSender> logger)
         {
-            _config = config;
+            _options = options;
             _logger = logger;
         }
 
-        public async Task<bool> SendEmailAsync(string to, string subject, string htmlMessage)
+        public async Task<bool> SendEmailAsync(OutgoingEmail email, CancellationToken ct = default)
         {
+            if (!TryPrepare(email, out EmailSettings? settings, out MimeMessage? message))
+                return false;
+
+            using CancellationTokenSource deadline = CancellationTokenSource.CreateLinkedTokenSource(ct);
+            deadline.CancelAfter(TimeSpan.FromSeconds(settings.TimeoutSeconds));
+
+            using SmtpClient client = new() { Timeout = (int)TimeSpan.FromSeconds(settings.TimeoutSeconds).TotalMilliseconds };
             try
             {
-                var settings = _config.GetSection("EmailSettings");
+                await client.ConnectAsync(settings.Host, settings.Port, settings.SocketOptions, deadline.Token);
+                if (!client.IsSecure)
+                    throw new InvalidOperationException("Canal SMTP non chiffré : authentification refusée.");
 
-                string host = settings["Host"] ?? throw new InvalidOperationException("EmailSettings:Host manquant");
-                string username = settings["Username"] ?? throw new InvalidOperationException("EmailSettings:Username manquant");
-                string password = settings["Password"] ?? throw new InvalidOperationException("EmailSettings:Password manquant");
-                int port = int.Parse(settings["Port"] ?? throw new InvalidOperationException("EmailSettings:Port manquant"));
-                bool useSsl = bool.Parse(settings["UseSSL"] ?? throw new InvalidOperationException("EmailSettings:UseSSL manquant"));
+                await client.AuthenticateAsync(settings.Username, settings.Password, deadline.Token);
+                await client.SendAsync(message, deadline.Token);
+                await client.DisconnectAsync(true, deadline.Token);
 
-                var message = new MimeMessage();
-                message.From.Add(new MailboxAddress("DevMate", username));
-                message.To.Add(new MailboxAddress("", to));
-                message.Subject = subject;
-                message.Body = new TextPart("html") { Text = htmlMessage };
+                _logger.LogInformation("E-mail {MessageId} envoyé à {Recipient}.", message.MessageId, email.To);
+                return true;
+            }
+            catch (OperationCanceledException) when (ct.IsCancellationRequested)
+            {
+                throw;
+            }
+            catch (OperationCanceledException)
+            {
+                _logger.LogError("Envoi SMTP vers {Recipient} abandonné : délai de {Timeout} s dépassé ({Host}:{Port}).",
+                    email.To, settings.TimeoutSeconds, settings.Host, settings.Port);
+                return false;
+            }
+            catch (Exception ex)
+            {
+                // Les exceptions MailKit ne portent ni identifiant ni mot de passe ; aucun
+                // journal de protocole n'est activé (il contiendrait l'AUTH encodé).
+                _logger.LogError(ex, "Échec de l'envoi SMTP vers {Recipient} ({Host}:{Port}).",
+                    email.To, settings.Host, settings.Port);
+                return false;
+            }
+        }
 
-                using var client = new SmtpClient();
+        private bool TryPrepare(
+            OutgoingEmail email,
+            [NotNullWhen(true)] out EmailSettings? settings,
+            [NotNullWhen(true)] out MimeMessage? message)
+        {
+            settings = null;
+            message = null;
+            try
+            {
+                EmailSettings current = _options.Value;
+                if (!current.IsConfigured)
+                {
+                    _logger.LogWarning("SMTP non configuré ({Section}:Host vide) : e-mail « {Subject} » non envoyé.",
+                        EmailSettings.SectionName, email.Subject);
+                    return false;
+                }
 
-                // useSsl=true → chiffrement requis : SSL implicite sur 465, STARTTLS ailleurs (587).
-                // useSsl=false → STARTTLS opportuniste (jamais d'identifiants en clair si le serveur le propose).
-                var secureOption = useSsl
-                    ? (port == 465 ? SecureSocketOptions.SslOnConnect : SecureSocketOptions.StartTls)
-                    : SecureSocketOptions.StartTlsWhenAvailable;
+                IReadOnlyList<string> errors = current.GetConfigurationErrors();
+                if (errors.Count > 0)
+                {
+                    _logger.LogError("Configuration SMTP invalide, e-mail non envoyé : {Errors}.", string.Join(" ; ", errors));
+                    return false;
+                }
 
-                await client.ConnectAsync(host, port, secureOption);
-                await client.AuthenticateAsync(username, password);
-                await client.SendAsync(message);
-                await client.DisconnectAsync(true);
-
-                _logger.LogInformation("Email sent to {Recipient}", to);
+                message = EmailMessageBuilder.Build(current, email);
+                settings = current;
                 return true;
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Email sending failed for recipient: {Recipient}", to);
+                _logger.LogError("E-mail rejeté avant envoi : {Reason}", ex.Message);
                 return false;
             }
         }
