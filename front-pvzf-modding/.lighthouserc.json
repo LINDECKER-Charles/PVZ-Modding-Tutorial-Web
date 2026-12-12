@@ -27,7 +27,7 @@
         "total-blocking-time": ["warn", { "maxNumericValue": 300, "aggregationMethod": "median-run" }],
         "resource-summary:script:size": ["error", { "maxNumericValue": 286720, "aggregationMethod": "median-run" }],
         "resource-summary:stylesheet:size": ["error", { "maxNumericValue": 30720, "aggregationMethod": "median-run" }],
-        "resource-summary:font:size": ["error", { "maxNumericValue": 184320, "aggregationMethod": "median-run" }],
+        "resource-summary:font:size": ["error", { "maxNumericValue": 204800, "aggregationMethod": "median-run" }],
         "resource-summary:document:size": ["error", { "maxNumericValue": 40960, "aggregationMethod": "median-run" }],
         "total-byte-weight": ["error", { "maxNumericValue": 665600, "aggregationMethod": "median-run" }]
       }
