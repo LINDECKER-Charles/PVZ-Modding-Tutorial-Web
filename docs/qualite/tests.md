@@ -4,7 +4,26 @@
 
 *For all contributors. ~15 min read. Companion to the French execution guide, [Exécution des tests](execution-des-tests.md), and to the [performance](performance.md) page.*
 
-How testing works in this monorepo: one unified runner at the root, eight suites across both apps, and a fail-closed 85% coverage gate.
+How testing works in this monorepo: a test pyramid from in-memory unit tests to the real Docker stack, one root runner (`test.ps1`) that replays every CI gate locally, and a fail-closed 85% coverage gate.
+
+---
+
+## Test pyramid
+
+Each layer catches what the one below cannot. Lower layers are fast and run on every change; upper layers are fewer, slower and exercise real infrastructure.
+
+| Layer | What it proves | Tooling | Volume | CI job |
+|---|---|---|---|---|
+| Contract guards | i18n catalogs (8 languages = `SupportedLanguages.cs`, same keys, same `{{placeholders}}`, no emoji), token/CSS contrast in both themes, sprite registry, dotenv templates × compose (`env-contract.mjs`), ESLint, workflow lint | Node scripts, ESLint, actionlint | seconds | `_quality` |
+| Unit, backend | Business rules, authorization branches, services in isolation | xUnit + EF Core **InMemory** + coverlet | ~1260 tests | `_tests` |
+| Unit, frontend | Components, services, signals (zoneless) | Karma + Jasmine, ChromeHeadless | ~1360 specs | `_tests` |
+| Integration, backend | What InMemory cannot: Npgsql SQL translation, CHECK/unique constraints, the backup role really connecting, draft visibility, SEO inventory, ILIKE search, MCP over HTTP, module import/export rollback, HTTP authorization per role | xUnit + **Testcontainers PostgreSQL 18** + `WebApplicationFactory` | ~70 tests, ~20 s | `_integration` |
+| Migrations | No model change without a migration; every migration applies from zero; upgrade from the **production release schema with data** loses no rows | `IMigrator` + introspective seeder | 3 tests | `_integration` |
+| Stack E2E | The production images (`api`, `web-ssr`, `nginx`) wired by compose: migrations by the one-shot `migrate`, SSR, nginx routing, journeys, axe a11y, contrast, responsive, both themes, desktop + mobile | Playwright against `docker compose` | ~350 tests, ~10 min | `_stack` |
+| Image security | HIGH/CRITICAL fixable CVEs in the images, CycloneDX SBOM | trivy | 3 images | `_stack` |
+| Performance budgets | Lighthouse budgets (owned by the performance page) | LHCI | 4 URLs | `_stack` |
+
+The 85% coverage gate applies to unit tests only (backend + frontend lines); integration coverage is uploaded as an informative artifact.
 
 ---
 
@@ -12,11 +31,14 @@ How testing works in this monorepo: one unified runner at the root, eight suites
 
 - **One entry point.** `test.ps1` (with a `test.cmd` shim) orchestrates every suite — backend xUnit, frontend Karma, lint, Playwright (E2E, a11y, responsive, contrast), Lighthouse CI and k6 — and prints a unified recap table plus an aggregated coverage summary.
 - **Fast by default.** With no flags, only the fast, dependency-free suites run: backend + frontend unit tests (with coverage) and the smart-quotes lint. Ideal as a pre-commit loop. Heavy suites (browsers, running servers, the k6 binary) are opt-in via flags.
-- **Graceful skip.** A suite whose tooling is absent is marked `SKIP`, never `FAIL`. Exit code is 1 only when a suite actually fails (or the coverage gate is breached). Skips never fail the run.
+- **Local mirror of CI.** Every CI gate runs locally with the same command (`node scripts/ci/*.mjs`, the same npm scripts, the same pinned Docker images for actionlint, gitleaks and trivy). `.\test.ps1 -Ci` replays the pull-request pipeline.
+- **Graceful skip, strict on demand.** A suite whose tooling is absent is marked `SKIP`; `-Strict` (implied by `-Ci`) turns every `SKIP` into a `FAIL`, as in CI where nothing may be skipped silently.
 - **Fail-closed coverage gate.** `coverage-summary.ps1` merges back + front Cobertura reports; with `-FailUnder` (or `-CoverageThreshold` on the runner), a missing report counts as a failure — CI enforces **85%** on aggregated line coverage and cannot pass silently if coverage data disappears.
 
 ```powershell
-.\test.ps1                       # default: unit back + unit front + quote lint
+.\test.ps1                       # default: unit back + unit front + quote lint + contracts
+.\test.ps1 -Ci                   # mirror of the pull-request pipeline (strict, coverage 85%)
+.\test.ps1 -Integration -Stack   # real PostgreSQL + the Docker stack
 .\test.ps1 -All                  # every suite
 .\test.ps1 -E2e -A11y            # pick suites a la carte
 .\test.ps1 -CoverageThreshold 85 # make the coverage summary a blocking gate
@@ -29,7 +51,7 @@ How testing works in this monorepo: one unified runner at the root, eight suites
 ```mermaid
 flowchart TB
     R[".\\test.ps1 [flags]"] --> SEL{"flags?"}
-    SEL -- "none" --> FAST["unit:back + unit:front<br/>+ lint:front (quotes)"]
+    SEL -- "none" --> FAST["unit:back + unit:front<br/>+ lint:quotes + contracts"]
     SEL -- "-All / explicit" --> SUITES["selected suites<br/>(missing tooling = SKIP)"]
     FAST --> RECAP["unified recap table<br/>PASS / FAIL / SKIP + duration"]
     SUITES --> RECAP
@@ -47,17 +69,24 @@ flowchart TB
 
 | Flag | Suite(s) | External requirements |
 |---|---|---|
-| *(none)* | `unit:back`, `unit:front`, `lint:front` (smart-quotes only) | .NET SDK, npm + `node_modules`, Chrome |
+| *(none)* | `unit:back`, `unit:front`, `lint:quotes`, `contract:*` | .NET SDK, npm + `node_modules`, Chrome |
+| `-Ci` | mirror of the PR pipeline: `-Lint -Contracts -Workflows -Unit -Integration -Security -Stack -Lighthouse`, coverage gate 85%, strict | all of the below |
 | `-All` | everything below | all of the below |
-| `-Unit` | `unit:back` (xUnit + coverlet) and `unit:front` (Karma + coverage) | .NET SDK, Chrome |
-| `-Lint` | `lint:front` — smart-quotes **plus ESLint** (ESLint runs only with `-Lint`/`-All`, not in the default run) | `node_modules` |
+| `-Unit` | `unit:back` (xUnit + coverlet) and `unit:front` (`npm run test:ci`) | .NET SDK, Chrome |
+| `-Lint` | `lint:quotes` **plus** `lint:eslint` (ESLint runs only with `-Lint`/`-Ci`/`-All`) | `node_modules` |
+| `-Contracts` | `contract:i18n` (`npm run check:i18n`), `contract:contrast` (`audit:contrast`), `contract:sprites` (`check:sprites`), `contract:dotenv` (`env-contract.mjs`), `contract:ci-scripts` (`node --test scripts/ci/*.test.mjs`) | Node, `node_modules` |
+| `-Workflows` | `workflows` — actionlint + shellcheck on `.github/workflows` (`scan.mjs actionlint`) | Docker |
+| `-Integration` | `integration` — Testcontainers PostgreSQL + migration guard, baseline = last migration of `origin/main` | .NET SDK, Docker |
+| `-Security` | `security:secrets` (gitleaks, whole history) and `security:deps` (trivy on npm + .NET) | Docker, .NET SDK |
+| `-Stack` | `stack:e2e` — builds the 3 images, `docker compose` on port **8230** (project `pvzf-ci`), Playwright + gate, trivy images + SBOM, then removes stack, volumes and `:ci` images | Docker, Playwright Chromium |
 | `-E2e` | `e2e` — Playwright `smoke.spec.ts` + `journeys.spec.ts` | Playwright browsers; dev server auto-started; backend optional |
 | `-A11y` | `a11y` — axe-core audit (`a11y.spec.ts`) | Playwright browsers |
 | `-Responsive` | `responsive` — viewport matrix (`responsive.spec.ts`) | Playwright browsers |
 | `-Contrast` | `contrast:tokens` (Node script, no browser) + `contrast:axe` (Playwright) | `node_modules`; Playwright for the axe half |
 | `-Lighthouse` | `lighthouse` — `npm run test:lighthouse` (lighthouse build + `lhci autorun`) | `@lhci/cli` (in `node_modules`) |
 | `-Load` | `load:k6` — `k6 run load-tests/smoke.js` | k6 binary on PATH **and** backend reachable on `localhost:5050` (skips otherwise) |
-| `-CoverageThreshold <int>` | blocking coverage gate in % (0 = informative only, the default) | unit suites must have run |
+| `-CoverageThreshold <int>` | blocking coverage gate in % (0 = informative only, the default; 85 with `-Ci`) | unit suites must have run |
+| `-Strict` | every `SKIP` counts as `FAIL` (implied by `-Ci`) | — |
 | `-Help` | detailed help (`Get-Help`) | — |
 
 Notes verified against the script:
@@ -71,8 +100,9 @@ Notes verified against the script:
 
 | Runner suite | npm script |
 |---|---|
-| `unit:front` | `npx ng test --watch=false --code-coverage --browsers=ChromeHeadless` (close to `test:ci`) |
-| `lint:front` | `npm run lint:quotes` (+ `npm run lint:eslint` with `-Lint`/`-All`) |
+| `unit:front` | `npm run test:ci` (same command as CI) |
+| `lint:quotes` / `lint:eslint` | `npm run lint:quotes` / `npm run lint:eslint` |
+| `contract:i18n` / `contract:sprites` | `npm run check:i18n` / `npm run check:sprites` |
 | `e2e` | `npm run e2e` (smoke + journeys); `npm run test:e2e` runs **every** Playwright spec |
 | `a11y` | `npm run test:a11y` |
 | `responsive` | `npm run test:responsive` |
@@ -92,7 +122,20 @@ Notes verified against the script:
 - Coverage is collected via `--collect:"XPlat Code Coverage"` with `coverlet.runsettings`, output as Cobertura under `.coverage/back/`.
 
 > [!WARNING]
-> **InMemory does not validate SQL translatability.** Queries using constructs Npgsql cannot translate (e.g. `Concat`/`UNION` shapes, `Substring` inside set operations) pass green in unit tests yet throw at runtime on PostgreSQL — surfacing as a misleading 400 via the `GlobalExceptionHandler`. Any non-trivial EF query change must be exercised against a real PostgreSQL database (run the app locally and hit the endpoint) before merging.
+> **InMemory does not validate SQL translatability.** Queries using constructs Npgsql cannot translate (e.g. `Concat`/`UNION` shapes, `Substring` inside set operations) pass green in unit tests yet throw at runtime on PostgreSQL — surfacing as a misleading 400 via the `GlobalExceptionHandler`. Any non-trivial EF query change gets an **integration test** (below), which runs it on real PostgreSQL.
+
+### Backend integration — Testcontainers PostgreSQL (`back-pvzf-modding.IntegrationTests/`)
+
+- One `postgres:18-alpine` container per test run (same image as compose, `fsync=off` for speed); a template database is migrated once, then every test gets its own copy (`CREATE DATABASE ... TEMPLATE`, dropped at the end). Tests are isolated and run in parallel.
+- `DatabaseTest` (fresh migrated database per test, `Db` / `NewContext()`), `Seed` builders (never an explicit id), `AppServices` (real services wired on one context, doubles only for side effects outside the database), `ApiFactory` (`WebApplicationFactory<Program>` on the test database, `ClientFor(user)` signs a session cookie).
+- Coverage: draft visibility matrix, SEO inventory, ILIKE search and popular tags, admin content and moderation dashboard, MCP JSON-RPC with tokens, backup role provisioning (connects as the role) and `backup_run` CHECK constraints, module import/export with rollback, `/api/admin/*` authorization per role.
+- **Migration guard** (`Migrations/MigrationTests.cs`): `HasPendingModelChanges()` is false; every migration applies from an empty database; the schema at `PVZF_IT_BASELINE_MIGRATION` (CI: last migration on `origin/main`, i.e. production) is seeded by `SchemaSeeder` — introspective, 3 rows per table honoring FKs, CHECKs and uniques — then migrated to head without losing rows. A migration that drops data on purpose must be listed in `IntendedDataLoss`.
+- A real bug found by these tests is quarantined with `[Fact(Skip = "QUARANTAINE: <cause, file:line>")]` until fixed, never deleted.
+
+```powershell
+.\test.ps1 -Integration          # or, directly:
+dotnet test back-pvzf-modding.IntegrationTests -c Release
+```
 
 ### Frontend unit — Karma + Jasmine (zoneless)
 
@@ -109,6 +152,25 @@ Notes verified against the script:
 - `helpers.ts`, `auth.ts`, `contrast-probes.ts` — shared helpers (readiness, theme forcing, axe wrapper, login, pixel and focus probes).
 - The Playwright `webServer` starts the Angular dev server on `:4200` automatically — nothing to launch on the frontend side.
 - The backend is **optional**: API-dependent journeys are skipped (not failed) when `localhost:5050` is unreachable. Authenticated journeys need `PVZF_E2E_EMAIL` / `PVZF_E2E_PASSWORD` (see [Configuration](../demarrage/configuration.md)); `PVZF_E2E_API` overrides the API URL.
+
+### Stack E2E — Playwright against the Docker stack (`scripts/ci/stack-e2e.mjs`)
+
+The same Playwright suite, pointed (`PVZF_E2E_BASE_URL`) at the production images instead of the dev server:
+
+1. Writes a throwaway dotenv outside the artifacts (Development for the seeded E2E account, random `POSTGRES_PASSWORD`/`JWT_KEY`, `MCP_ENABLED=true`), validated by `env-contract.mjs`.
+2. `docker compose -p pvzf-ci --env-file <tmp> -f compose.yaml -f compose.override.yaml up --wait` on port 8230: never the developer's stack or `.env`.
+3. Preflight: `/healthz` (nginx → SSR), `/api/auth` (nginx → API), seeded account login.
+4. `npx playwright test --grep-invert @quarantine` (2 workers on the production build), then the gate below.
+5. Archives report, traces, videos and `compose.log` in `.test-artifacts/stack/`, then `down -v` (each cleanup step isolated, so a failing one never leaves the stack up).
+
+In CI the images are built in the job (pull requests) or pulled from GHCR as `:<sha>` (push on `dev`): the stack that passes is exactly the one that gets deployed.
+
+### Anti-flaky policy
+
+- **Measured retries**: 1 retry in CI (`playwright.config.ts`); a test that passes on retry is *flaky*. `playwright-gate.mjs` lists every flaky test as a warning and fails the run above `--max-flaky` (3).
+- **No silent skip**: on the stack every dependency is present, so a skip for "not reachable", "redirected by a guard" or missing member credentials fails the gate. Only explicit content-absence and admin-credential skips are tolerated, and they are counted in the report.
+- **Explicit quarantine**: tag a test `@quarantine` in its title to exclude it from the blocking run, with a linked issue and an owner. Quarantine is temporary; a quarantined test is fixed or deleted.
+- **Evidence**: on the retry of a failing test, Playwright records a trace and a video; screenshots on failure; everything is uploaded as the `stack-*` artifact (14 days).
 
 ### Accessibility — axe-core (`a11y.spec.ts`)
 
@@ -173,17 +235,21 @@ Output is a per-module table plus a `TOTAL` row; the gate applies to the **total
 
 ## CI vs local
 
-| Suite | Local (opt-in flags) | CI |
+Every gate runs on pull requests to `dev`/`main` and on pushes to `dev` (pushes to `main` only promote images already tested). Details: [CI/CD](../exploitation/ci-cd.md).
+
+| Gate | Local | CI (reusable workflow) |
 |---|---|---|
-| Backend + frontend unit + coverage | default run | reusable `_tests.yml`, called by `ci.yml` on every push to `dev` (pushes to `main` only promote images already tested) |
-| Smart-quotes lint | default run | `_tests.yml` |
-| 85% coverage gate | `-CoverageThreshold 85` | `coverage-summary.ps1 ... -FailUnder 85` in `_tests.yml` — blocks the merge into `test` and the staging deploy |
-| E2E + a11y | `-E2e -A11y` / `test-e2e.ps1` | dedicated `e2e-pvzf-modding.yml` workflow on PRs to `dev`/`main` |
-| Responsive, contrast, `select.spec.ts`, Lighthouse, k6 | flags / `test-e2e.ps1 -Full` | not in CI — run locally before significant UI or perf changes |
+| Quote lint, ESLint | `-Lint` | `_quality` |
+| i18n, contrast audit, sprites, dotenv contract, CI script tests | `-Contracts` (default run) | `_quality` |
+| actionlint + shellcheck | `-Workflows` | `_quality` |
+| Unit back + front, **85% coverage** (fail-closed) | `-Unit -CoverageThreshold 85` | `_tests` |
+| PostgreSQL integration + migration guard | `-Integration` | `_integration` |
+| gitleaks (history), trivy (dependencies) | `-Security` | `_security` (+ CodeQL C#/JS-TS and dependency-review, GitHub only) |
+| Stack E2E + a11y + contrast + responsive, trivy images + SBOM | `-Stack` | `_stack` |
+| Lighthouse budgets | `-Lighthouse` | `_stack` |
+| Dev-server Playwright (`-E2e`, `-A11y`, `-Responsive`, `-Contrast`), k6 | flags / `test-e2e.ps1` | not in CI (fast local diagnosis; the stack run covers the same specs) |
 
-The PR E2E workflow spins up an ephemeral `postgres:16` service, boots the backend in `Development` (migrations + seeding happen at startup, the seeded login is verified before tests), installs Chromium, then runs `npm run e2e` and `npm run test:a11y` with the seeded `PVZF_E2E_*` credentials. On failure it uploads `playwright-report/`, `test-results/` and the backend log.
-
-Artifacts locally: `.test-artifacts/<suite>/` (Playwright reports and traces per suite) and `front-pvzf-modding/.lighthouseci/` (Lighthouse reports per URL).
+Artifacts locally: `.test-artifacts/<suite>/` (Playwright per suite), `.test-artifacts/stack/` (stack report, traces, videos, `compose.log`), `.test-artifacts/security/` (SBOMs) and `front-pvzf-modding/.lighthouseci/`.
 
 ---
 
@@ -258,6 +324,6 @@ Run `.\test.ps1` before pushing — the same suites gate the pipeline at 85% agg
 
 ---
 
-*Last verified against commit `cee2b8b`. A parallel branch is reworking the CI and test strategy; this page will be updated when it lands.*
+*Last verified against the `ci/pipeline-robuste` branch (December 2026).*
 
 [Documentation](../README.md) · [Getting Started](../demarrage/installation.md) · [CI/CD](../exploitation/ci-cd.md)

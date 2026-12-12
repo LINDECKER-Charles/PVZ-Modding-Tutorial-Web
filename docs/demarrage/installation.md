@@ -76,7 +76,7 @@ The repo is developed on Windows and deployed on Linux; commands below are Power
 |---|---|---|
 | .NET SDK | **10.x** (`net10.0`) | <https://dotnet.microsoft.com/download/dotnet/10.0> |
 | Node.js + npm | **22.22.3+, 24.15+ or 26+** (the `engines` range declared by Angular 22; CI and the Docker image use Node 24) | <https://nodejs.org/en/download> |
-| PostgreSQL | **16+** — CI (E2E workflow) runs `postgres:16`, the Docker stack runs `postgres:18` | <https://www.postgresql.org/download/> |
+| PostgreSQL | **16+** — the Docker stack and the CI (integration tests, stack E2E) run `postgres:18` | <https://www.postgresql.org/download/> |
 | Git | any recent | <https://git-scm.com/downloads> |
 | PowerShell | 5.1 (built-in) or PowerShell 7 | <https://learn.microsoft.com/powershell/scripting/install/installing-powershell> |
 

@@ -33,8 +33,10 @@ coffre  ──deployer──>  .env.staging / .env.prod  ──scripts/setup-sec
 jeton éphémère au `docker login ghcr.io` de l'hôte pendant le déploiement (déconnexion
 en fin de job).
 
-Environnements GitHub utilisés par `_deploy.yml` : `staging` et `production` (créés
-automatiquement au premier run ; y ajouter une règle d'approbation si voulu).
+Environnements GitHub utilisés par `_deploy.yml` : `staging` et `production`. Ils sont
+créés au premier run ; **`production` doit porter une règle d'approbation** (réviseurs
+requis, branche `main` seule) : c'est elle qui retient le déploiement prod jusqu'à
+validation humaine. Réglages complets : [CI/CD § Réglages GitHub](exploitation/ci-cd.md#github-settings-to-apply-once-the-repository-is-public).
 
 ### Ce que le pipeline impose au dotenv
 
@@ -42,8 +44,19 @@ automatiquement au premier run ; y ajouter une règle d'approbation si voulu).
 
 | Cible | `COMPOSE_FILE` | `IMAGE_TAG` |
 |---|---|---|
-| staging | `compose.yaml:compose.deploy.yaml` | `staging` |
-| prod | `compose.yaml:compose.deploy.yaml:compose.sauvegarde.yaml` | `prod` |
+| staging | `compose.yaml:compose.deploy.yaml` | SHA complet de la révision déployée |
+| prod | `compose.yaml:compose.deploy.yaml:compose.sauvegarde.yaml` | SHA complet de la révision déployée |
+
+L'hôte tourne donc toujours sur des images immuables `:<sha>` ; les tags mobiles
+(`:staging`, `:staging-validated`, `:prod`, `:latest`) ne sont posés qu'après un
+déploiement réussi et ne servent qu'à la lecture humaine et à la promotion.
+
+**Validation avant tout envoi.** Le dotenv reconstitué passe par
+[`scripts/ci/env-contract.mjs`](../scripts/ci/env-contract.mjs) (`--target staging|prod`) puis
+par `docker compose config` sur le runner : une clé requise absente, un `SEO_INDEXABLE`
+différent de `true` en prod, une clé de sauvegarde manquante ou un format invalide font
+échouer le job avant la première connexion SSH. Les mêmes règles valident les modèles
+`.env*.example` à chaque PR. Aucune valeur n'est jamais affichée.
 
 ### Variables de sauvegarde (prod)
 
@@ -66,6 +79,19 @@ projet `PVZ-Modding-Tutorial-Web-secrets`).
 - `SEO_INDEXABLE` : `true` dans `.env.prod` uniquement (le compose la transmet au SSR sous le nom `PVZF_SEO_INDEXABLE`). Absente ou toute autre valeur
   (staging, local) : `noindex` sur chaque page (meta + `X-Robots-Tag`) et `robots.txt`
   en `Disallow: /`. L'oublier en prod désindexe le site entier.
+
+## Rollback
+
+Redéployer une révision antérieure **est** le rollback : Actions › CI/CD › *Run workflow*
+depuis `main`, cible `staging` ou `prod`, révision = SHA voulu (la précédente est l'avant-dernière
+ligne de `.deploy/revisions` sur l'hôte). Le job vérifie que les images `:<sha>` existent,
+redéploie les fichiers compose **et** les images de ce commit, puis repose les tags mobiles.
+Prod : même approbation que la livraison normale.
+
+Limite : les migrations EF ne redescendent pas. Un rollback n'est sûr que si la migration
+livrée entre-temps est rétrocompatible (étendre puis contracter : colonne ajoutée nullable,
+suppression dans une livraison ultérieure). Sinon, restaurer le dump pré-migration chiffré
+de `.deploy/backups/` ([SAUVEGARDES.md](SAUVEGARDES.md)) avant de redéployer l'ancienne révision.
 
 ## Poser les secrets
 
