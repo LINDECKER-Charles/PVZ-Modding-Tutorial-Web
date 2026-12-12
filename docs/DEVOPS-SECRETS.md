@@ -69,7 +69,47 @@ affichée par `ssh-keygen -lf <(ssh-keyscan <vps>)` à celle de l'hôte avant de
 `VPS_USER`, `APACHE_PVZF_MODDING_{TEST,PROD}_{DOMAIN,DEPLOY_DIR,FRONT_PORT,BACK_PORT}`.
 
 Reprendre d'abord dans `.env.prod` les valeurs de `APPSETTINGS_PRODUCTION_JSON` à
-conserver (JWT, SMTP, Stripe) : cf. `docs/BASCULE-INFRA-VPS.md`.
+conserver (JWT, Stripe) : cf. `docs/BASCULE-INFRA-VPS.md`. Les anciennes valeurs SMTP ne
+se reprennent pas : la messagerie passe par la boîte Hostinger (section suivante).
+
+## Messagerie (SMTP Hostinger)
+
+Les e-mails (vérification de compte, réinitialisation de mot de passe, notification du
+formulaire de contact) partent de la boîte Hostinger `contact@charles-lindecker.com`.
+Clés présentes au coffre dans `.env.staging` **et** `.env.prod` :
+
+| Clé | Secret | Valeur / rôle |
+|---|---|---|
+| `SMTP_HOST` | non | `smtp.hostinger.com` |
+| `SMTP_PORT` | non | `465` |
+| `SMTP_USE_SSL` | non | `true` : TLS implicite dès la connexion |
+| `SMTP_USERNAME` | non | adresse complète de la boîte |
+| `SMTP_PASSWORD` | **oui** | mot de passe de la boîte |
+| `SMTP_FROM_NAME` | non | nom affiché : `PVZF-Modding` (prod), `Test PVZF-Modding` (staging) |
+| `CONTACT_ADMIN_EMAIL` | non | destinataire des notifications du formulaire de contact |
+
+`SMTP_FROM_ADDRESS` reste absent : l'expéditeur est alors `SMTP_USERNAME`. N'y mettre
+qu'une adresse de la boîte authentifiée (ou l'un de ses alias) : un From étranger peut
+être refusé par le serveur et casse l'alignement SPF/DKIM exigé par DMARC. L'adresse
+saisie par un visiteur du formulaire de contact va en `Reply-To`, jamais en `From`.
+
+Port 465 plutôt que 587 : c'est le réglage recommandé par Hostinger, et le TLS implicite
+(RFC 8314) chiffre la session avant tout échange, sans fenêtre de déclassement STARTTLS.
+Le code refuse dans tous les cas un canal non chiffré. Repli possible si 465 est filtré :
+`SMTP_PORT=587` + `SMTP_USE_SSL=false` (STARTTLS obligatoire).
+
+Délivrabilité du domaine `charles-lindecker.com` (DNS publics, relevés le 12/12/2026) :
+
+| Enregistrement | État |
+|---|---|
+| MX | `mx1.hostinger.com` (5), `mx2.hostinger.com` (10) |
+| SPF | `v=spf1 include:_spf.mail.hostinger.com ~all` |
+| DKIM | `hostingermail-a._domainkey` porte la clé RSA ; `-b` et `-c` publiés sans clé (`p=` vide) |
+| DMARC | `v=DMARC1; p=none`, sans `rua` : aucun rapport, aucune politique appliquée |
+
+Reste à faire côté DNS : ajouter `rua=mailto:<boîte de rapports>` au DMARC, observer
+quelques semaines, puis passer à `p=quarantine` ; durcir le SPF en `-all` une fois
+confirmé que seul Hostinger émet pour le domaine.
 
 ## Prérequis côté hôte
 
