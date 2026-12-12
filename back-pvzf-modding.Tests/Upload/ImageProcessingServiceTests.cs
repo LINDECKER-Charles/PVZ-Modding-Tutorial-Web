@@ -199,6 +199,26 @@ namespace BoilerplateJWT.Tests.Upload
             Assert.Empty(Directory.EnumerateFiles(Path.GetDirectoryName(full)!, $"{guid}*.webp"));
         }
 
+        [Fact]
+        public async Task GenerateDerivatives_AnimatedWebp_GetsNoStaticVariants()
+        {
+            string guid = Guid.NewGuid().ToString();
+            string relative = $"uploads/forum-media/{guid}.webp";
+            string full = Path.Combine(_root, "uploads", "forum-media", $"{guid}.webp");
+            Directory.CreateDirectory(Path.GetDirectoryName(full)!);
+            using (var image = new Image<Rgba32>(1200, 300, new Rgba32(255, 0, 0)))
+            {
+                image.Frames.AddFrame(new Image<Rgba32>(1200, 300, new Rgba32(0, 0, 255)).Frames.RootFrame);
+                await image.SaveAsWebpAsync(full);
+            }
+            Assert.Equal(2, (await Image.IdentifyAsync(full)).FrameMetadataCollection.Count);
+
+            ImageDerivativesResult result = await _service.GenerateDerivativesAsync(relative);
+
+            Assert.Equal((relative, string.Empty), (result.PrimaryUrl, result.Srcset));
+            Assert.Equal(new[] { full }, Directory.EnumerateFiles(Path.GetDirectoryName(full)!, $"{guid}*.webp"));
+        }
+
         [Theory]
         [InlineData("uploads/forum-media/abc.png", "uploads/forum-media")]
         [InlineData("abc.png", "")]
