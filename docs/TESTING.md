@@ -143,12 +143,14 @@ et `front-pvzf-modding/.lighthouseci/` (rapports Lighthouse par URL).
     est mesuré sur le fond de l'élément) ; exceptions motivées dans `ALLOW` ;
   - `outline` de `:focus*` déclaré dans un `@layer` : refusé, l'anneau global
     `:focus-visible` de `base.css` est hors couche et l'emporte toujours ;
-  - opacité d'un état désactivé sous `--disabled-opacity` (0,7) ;
+  - opacité d'un état désactivé (`:disabled`, `[disabled]`, `.is-disabled`) sous
+    `--disabled-opacity` (0,7) ;
   - tokens consommés mais jamais déclarés (fallbacks silencieux).
 - `contrast.spec.ts`, rendu dans les deux thèmes : axe `color-contrast`, sonde pixel du
   texte posé sur dégradé / image (axe le laisse « incomplete », texte désactivé tenu à
   3:1) et sonde des anneaux de focus, mesurés sur les pixels réels : 15 arrêts clavier
-  depuis le haut de page puis 15 depuis `main` (`e2e/contrast-probes.ts`). Pages publiques toujours ;
+  depuis le haut de page puis 15 depuis `main` (`e2e/contrast-probes.ts`), plus le panneau
+  ouvert d'`app-select` par habillage (`nav`, `pill`, `compact`). Pages publiques toujours ;
   pages API (forum, tutoriel, recherche, détails, erreur de connexion) si l'API répond ;
   pages membre si `PVZF_E2E_EMAIL`/`PVZF_E2E_PASSWORD` ; back-office si
   `PVZF_E2E_ADMIN_EMAIL`/`PVZF_E2E_ADMIN_PASSWORD` (rôle modérateur ou plus).
