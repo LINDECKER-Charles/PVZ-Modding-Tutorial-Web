@@ -1,373 +1,273 @@
 #!/usr/bin/env node
 /**
- * WCAG contrast audit for design tokens — no browser, no dependency.
+ * Static WCAG contrast audit — no browser.
  *
- * Parses src/styles/tokens.css, isolates the `:root` (light) and `.dark` blocks,
- * resolves nested `var(--x)` references (including `var(--x, fallback)`) down to a
- * concrete color, composites translucent colors over the theme base surface, and
- * checks a curated set of text/background pairs against the WCAG AA threshold
- * (4.5:1 for normal text).
+ * 1. Token matrix: every text token on every theme surface it can sit on
+ *    (including the accent / feedback tints composited over those surfaces),
+ *    on-fill inks on their fills, scenic inks on the fixed scenic chrome, and
+ *    non-text tokens (control borders, focus ring) at 3:1 — light AND dark.
+ * 2. Rule audit: every CSS rule of the app that paints both a text colour and a
+ *    background, state and dark overrides merged, and every focus outline
+ *    (3:1 on the theme surfaces) — see contrast/rule-audit.mjs.
+ * 3. Undefined tokens: `var(--x)` consumed but declared nowhere.
  *
- * Exit code: 1 if any audited pair fails, 0 otherwise.
+ * Exit code: 1 on any failure (accepted exceptions are listed, not counted).
  */
-import { readFile } from 'node:fs/promises';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { dirname, resolve } from 'node:path';
+import { AA_NON_TEXT, AA_TEXT, compositeOver, contrastRatio } from './contrast/color.mjs';
+import { flatten, loadThemes, resolvePaint } from './contrast/tokens.mjs';
+import { auditRules } from './contrast/rule-audit.mjs';
 
-const __dirname = dirname(fileURLToPath(import.meta.url));
-const TOKENS_PATH = resolve(__dirname, '../src/styles/tokens.css');
+const ROOT = pathToFileURL(resolve(dirname(fileURLToPath(import.meta.url)), '..') + '/');
+const SRC = resolve(fileURLToPath(ROOT), 'src');
 
-const AA_NORMAL = 4.5;
-
-/* ------------------------------------------------------------------ *
- * ANSI helpers
- * ------------------------------------------------------------------ */
-const supportsColor = process.stdout.isTTY && !process.env.NO_COLOR;
-const ansi = (code, s) => (supportsColor ? `\x1b[${code}m${s}\x1b[0m` : s);
-const green = (s) => ansi('32', s);
-const red = (s) => ansi('31', s);
-const yellow = (s) => ansi('33', s);
-const dim = (s) => ansi('2', s);
-const bold = (s) => ansi('1', s);
+const tty = process.stdout.isTTY && !process.env.NO_COLOR;
+const paint = (code) => (s) => (tty ? `\x1b[${code}m${s}\x1b[0m` : s);
+const [green, red, yellow, bold, dim] = ['32', '31', '33', '1', '2'].map(paint);
 
 /* ------------------------------------------------------------------ *
- * Token block extraction
+ * Token matrix
  * ------------------------------------------------------------------ */
 
-/** Strips block and line comments so selectors inside comments are not matched. */
-function stripComments(css) {
-  return css.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '');
-}
+/** Opaque reading surfaces of both themes. */
+const SURFACES = ['--surface-0', '--surface-1', '--surface-2', '--surface-card', '--surface-sunk'];
 
-/**
- * Extracts the declaration body of the first rule whose selector list matches
- * `selector` exactly (e.g. `:root`, `.dark`). The selector must be the token
- * immediately preceding the opening brace, so occurrences inside other
- * selectors or text are not matched. Brace-balanced so nested gradients with
- * parentheses are handled.
- */
-function extractBlock(css, selector) {
-  // Match `<selector> {` where selector is a standalone simple selector.
-  const re = new RegExp(`(?:^|[}\\s;])${escapeRegExp(selector)}\\s*\\{`, 'm');
-  const m = re.exec(css);
-  if (!m) return null;
-  const open = css.indexOf('{', m.index);
-  if (open === -1) return null;
+/** Translucent tints that highlight a row / chip / alert on top of a surface. */
+const TINTS = ['--accent-soft', '--secondary-soft', '--success-bg', '--warning-bg', '--danger-bg', '--info-bg'];
 
-  let depth = 0;
-  let i = open;
-  for (; i < css.length; i++) {
-    const ch = css[i];
-    if (ch === '{') depth++;
-    else if (ch === '}') {
-      depth--;
-      if (depth === 0) break;
-    }
-  }
-  return css.slice(open + 1, i);
-}
+/** Text inks that must stay readable on every surface and every tint. */
+const INKS = ['--ink-strong', '--ink', '--ink-muted', '--ink-subtle'];
 
-function escapeRegExp(s) {
-  return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-}
-
-/**
- * Parses `--name: value;` declarations from a block body. Values may contain
- * parentheses (rgb/gradients), so we split on the first `:` and read up to the
- * matching top-level `;`.
- */
-function parseDeclarations(blockBody) {
-  const decls = new Map();
-  const re = /(--[\w-]+)\s*:\s*([^;]+);/g;
-  let m;
-  while ((m = re.exec(blockBody)) !== null) {
-    decls.set(m[1].trim(), m[2].trim());
-  }
-  return decls;
-}
-
-/* ------------------------------------------------------------------ *
- * Color resolution
- * ------------------------------------------------------------------ */
-
-/** Splits the arguments of a single `var(...)` content string at top level. */
-function splitTopLevel(str, sep = ',') {
-  const parts = [];
-  let depth = 0;
-  let cur = '';
-  for (const ch of str) {
-    if (ch === '(') depth++;
-    else if (ch === ')') depth--;
-    if (ch === sep && depth === 0) {
-      parts.push(cur.trim());
-      cur = '';
-    } else {
-      cur += ch;
-    }
-  }
-  if (cur.trim()) parts.push(cur.trim());
-  return parts;
-}
-
-/**
- * Resolves a token value to a concrete color string (hex / rgb / rgba),
- * following `var()` references within the theme's declaration set.
- * Returns null when the chain cannot be reduced to a color.
- */
-function resolveValue(value, decls, seen = new Set()) {
-  let v = value.trim();
-
-  // Reject gradients / multi-value backgrounds — not a flat color.
-  if (/gradient|url\(/i.test(v)) return null;
-
-  const varMatch = v.match(/^var\(\s*(--[\w-]+)\s*(?:,([\s\S]+))?\)$/);
-  if (varMatch) {
-    const ref = varMatch[1];
-    const fallback = varMatch[2];
-    if (seen.has(ref)) return null; // cycle guard
-    seen.add(ref);
-
-    if (decls.has(ref)) {
-      const resolved = resolveValue(decls.get(ref), decls, seen);
-      if (resolved) return resolved;
-    }
-    if (fallback != null) {
-      return resolveValue(fallback.trim(), decls, seen);
-    }
-    return null;
-  }
-
-  if (isConcreteColor(v)) return v;
-  return null;
-}
-
-function isConcreteColor(v) {
-  return /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(v) || /^rgba?\(/i.test(v);
-}
-
-/** Parses a concrete color into { r, g, b, a } with channels in [0,255], a in [0,1]. */
-function parseColor(str) {
-  const v = str.trim();
-
-  const hex = v.match(/^#([0-9a-f]{3}|[0-9a-f]{6})$/i);
-  if (hex) {
-    let h = hex[1];
-    if (h.length === 3) h = h.split('').map((c) => c + c).join('');
-    return {
-      r: parseInt(h.slice(0, 2), 16),
-      g: parseInt(h.slice(2, 4), 16),
-      b: parseInt(h.slice(4, 6), 16),
-      a: 1,
-    };
-  }
-
-  const rgb = v.match(/^rgba?\(([^)]+)\)$/i);
-  if (rgb) {
-    const parts = splitTopLevel(rgb[1]);
-    if (parts.length < 3) return null;
-    const r = clampChannel(parseFloat(parts[0]));
-    const g = clampChannel(parseFloat(parts[1]));
-    const b = clampChannel(parseFloat(parts[2]));
-    const a = parts.length >= 4 ? clamp01(parseFloat(parts[3])) : 1;
-    if ([r, g, b, a].some(Number.isNaN)) return null;
-    return { r, g, b, a };
-  }
-
-  return null;
-}
-
-const clamp01 = (n) => Math.min(1, Math.max(0, n));
-const clampChannel = (n) => Math.min(255, Math.max(0, n));
-
-/** Composites a (possibly translucent) foreground color over an opaque base. */
-function compositeOver(fg, base) {
-  if (fg.a >= 1) return { r: fg.r, g: fg.g, b: fg.b, a: 1 };
-  const a = fg.a;
-  return {
-    r: fg.r * a + base.r * (1 - a),
-    g: fg.g * a + base.g * (1 - a),
-    b: fg.b * a + base.b * (1 - a),
-    a: 1,
-  };
-}
-
-/* ------------------------------------------------------------------ *
- * WCAG luminance & contrast
- * ------------------------------------------------------------------ */
-function relativeLuminance({ r, g, b }) {
-  const lin = (c) => {
-    const s = c / 255;
-    return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);
-  };
-  return 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b);
-}
-
-function contrastRatio(c1, c2) {
-  const l1 = relativeLuminance(c1);
-  const l2 = relativeLuminance(c2);
-  const [hi, lo] = l1 >= l2 ? [l1, l2] : [l2, l1];
-  return (hi + 0.05) / (lo + 0.05);
-}
-
-/* ------------------------------------------------------------------ *
- * Audited pairs (token names verified against tokens.css)
- * ------------------------------------------------------------------ */
-const PAIRS = [
-  ['--ink-strong', '--surface-0'],
-  ['--ink-strong', '--surface-1'],
-  ['--ink-strong', '--surface-2'],
-  ['--ink', '--surface-1'],
-  ['--ink-muted', '--surface-1'],
-  ['--ink-subtle', '--surface-1'],
-  ['--ink-inverse', '--surface-inverse'],
-  ['--accent', '--surface-1'],
-  ['--success', '--surface-1'],
-  ['--warning', '--surface-1'],
-  ['--danger', '--surface-1'],
-  ['--info', '--surface-1'],
-  ['--secondary', '--surface-1'],
+/** Semantic inks, checked on every surface and on their own tint. */
+const SEMANTIC = [
+  ['--accent', '--accent-soft'],
+  ['--accent-strong', '--accent-soft'],
+  ['--ink-gold', '--accent-soft'],
+  ['--secondary', '--secondary-soft'],
+  ['--success', '--success-bg'],
+  ['--warning', '--warning-bg'],
+  ['--danger', '--danger-bg'],
+  ['--info', '--info-bg'],
 ];
 
-/* ------------------------------------------------------------------ *
- * Resolution helpers per theme
- * ------------------------------------------------------------------ */
+/** [ink, fill] pairs where the fill is opaque and painted by the component. */
+const ON_FILL = [
+  ['--ink-inverse', '--surface-inverse'],
+  ['--ink-inverse-muted', '--surface-inverse'],
+  ['--ink-on-accent', '--accent'],
+  ['--ink-on-accent', '--accent-strong'],
+  ['--ink-on-danger', '--danger'],
+  ['--ink-on-sun', '--sun'],
+  ['--ink-on-sun', '--sun-core'],
+  ['--ink-on-sun', '--sun-deep'],
+  ['--ink-on-sun', '--gold-fusion'],
+  ['--ink-on-sun', '--sun-glow'],
+  ['--ink-on-sun', '--leaf-bright'],
+  ['--ink-on-sun', '--brain'],
+  ['--ink-on-sun', '--silver'],
+  ['--leaf-deep', '--leaf-bright'],
+  ['--leaf-deep', '--sun-glow'],
+  ['--cream', '--leaf-deep'],
+  ['--cream', '--danger-deep'],
+  ['--danger-deep', '--cream'],
+  // Scenic chrome — identical in both themes by design.
+  ['--ink-on-wood', '--wood-light'],
+  ['--ink-on-wood', '--wood'],
+  ['--ink-on-wood', '--wood-dark'],
+  ['--ink-on-wood-muted', '--wood-light'],
+  ['--ink-on-wood-muted', '--wood'],
+  ['--ink-on-wood-muted', '--wood-dark'],
+  ['--ink-on-night', '--night-top'],
+  ['--ink-on-night', '--night-bottom'],
+  ['--ink-on-night-muted', '--night-top'],
+  ['--ink-on-night-muted', '--night-bottom'],
+  ['--ink-on-sky', '--sky-top'],
+  ['--ink-on-sky', '--sky-bottom'],
+  ['--ink-on-sky-muted', '--sky-top'],
+  ['--ink-on-sky-muted', '--sky-bottom'],
+  ['--ink-on-sky', '--lawn-dark'],
+  ['--ink-on-sky', '--lawn-light'],
+  // Code blocks: fixed espresso surface in both themes.
+  ['--code-ink', '--surface-inverse-2'],
+  ['--code-ink-muted', '--surface-inverse-2'],
+];
 
-/**
- * Builds a theme's declaration set. The dark theme inherits any token it does
- * not itself override from :root, mirroring CSS cascade for the `.dark` class.
- */
-function buildThemeDecls(root, override) {
-  const merged = new Map(root);
-  if (override) {
-    for (const [k, v] of override) merged.set(k, v);
-  }
-  return merged;
+/** Tinted inks that sit on their own translucent fill (chips, badges). */
+const TINTED = [['--support', '--support-bg']];
+
+/** Callout kinds: `--co-<kind>-accent` on `--co-<kind>-bg` (gradient stops included). */
+const CALLOUTS = ['objectives', 'prereq', 'steps', 'tip', 'idea', 'note', 'example', 'warning', 'danger', 'lore', 'recap'];
+
+/** Non-text tokens (WCAG 1.4.11) checked against every surface at 3:1. */
+const NON_TEXT = ['--border-control', '--focus-ring'];
+
+/** Non-text tokens of the scenic chrome checked against the scene fills. */
+const NON_TEXT_SCENIC = [
+  ['--focus-ring-on-dark', '--wood-light'],
+  ['--focus-ring-on-dark', '--wood'],
+  ['--focus-ring-on-dark', '--wood-dark'],
+  ['--focus-ring-on-dark', '--night-top'],
+  ['--focus-ring-on-dark', '--night-bottom'],
+  ['--focus-ring-on-dark', '--surface-inverse-2'],
+  ['--focus-ring-on-light', '--sky-top'],
+  ['--focus-ring-on-light', '--sky-bottom'],
+  ['--focus-ring-on-light', '--cream'],
+  ['--focus-ring-on-light', '--sun'],
+  ['--support-on-dark', '--wood-light'],
+  ['--support-on-dark', '--wood'],
+  ['--support-on-dark', '--wood-dark'],
+];
+
+function stops(token, decls) {
+  const resolved = resolvePaint(`var(${token})`, decls);
+  if (!resolved) throw new Error(`token ${token} cannot be resolved to a colour`);
+  return resolved;
 }
 
-function resolveColor(token, decls, baseSurface) {
-  if (!decls.has(token)) {
-    return { color: null, reason: `token ${token} not declared` };
-  }
-  const resolved = resolveValue(decls.get(token), decls);
-  if (!resolved) {
-    return { color: null, reason: `cannot resolve ${token} to a flat color` };
-  }
-  const parsed = parseColor(resolved);
-  if (!parsed) {
-    return { color: null, reason: `unparseable color "${resolved}" for ${token}` };
-  }
-  const composited = baseSurface ? compositeOver(parsed, baseSurface) : parsed;
-  return { color: composited, reason: null };
+function color(token, decls) {
+  return stops(token, decls)[0];
 }
 
-/* ------------------------------------------------------------------ *
- * Reporting
- * ------------------------------------------------------------------ */
-function pad(s, len) {
-  const raw = String(s);
-  return raw.length >= len ? raw : raw + ' '.repeat(len - raw.length);
+/** Every opaque background a text can sit on in this theme. */
+function backgrounds(decls) {
+  const out = [];
+  for (const s of SURFACES) {
+    const base = color(s, decls);
+    out.push({ label: s, bg: base });
+    for (const t of TINTS) out.push({ label: `${t} on ${s}`, bg: flatten([color(t, decls)], base) });
+  }
+  return out;
 }
 
-function auditTheme(label, decls) {
-  console.log('\n' + bold(`Theme: ${label}`));
-
-  // The opaque base surface used to composite translucent foregrounds.
-  const baseResolved = resolveColor('--surface-0', decls, null);
-  const baseSurface = baseResolved.color;
-  if (!baseSurface) {
-    console.warn(yellow(`  warning: --surface-0 unresolved (${baseResolved.reason}); ` +
-      'translucent foregrounds will not be composited.'));
-  }
-
-  const colW = 42;
-  console.log(
-    dim('  ' + pad('pair (text / background)', colW) + pad('ratio', 9) + pad('min', 7) + 'status')
-  );
-
-  let pass = 0;
-  let audited = 0;
-
-  for (const [fgToken, bgToken] of PAIRS) {
-    // Resolve background first (always opaque target), then foreground composited on it.
-    const bg = resolveColor(bgToken, decls, baseSurface);
-    if (!bg.color) {
-      console.warn(yellow(`  warning: skipped ${fgToken} / ${bgToken} — ${bg.reason}`));
-      continue;
+function matrix(theme, decls) {
+  const checks = [];
+  const bgs = backgrounds(decls);
+  const plainSurfaces = bgs.filter((b) => !b.label.includes(' on '));
+  const check = (fgToken, bgLabel, bg, min) => {
+    const pair = `${fgToken} / ${bgLabel}`;
+    try {
+      const fg = compositeOver(color(fgToken, decls), bg);
+      checks.push({ theme, pair, ratio: contrastRatio(fg, bg), min });
+    } catch {
+      checks.push({ theme, pair: `${pair} (undeclared)`, ratio: 0, min });
     }
-    const fg = resolveColor(fgToken, decls, bg.color);
-    if (!fg.color) {
-      console.warn(yellow(`  warning: skipped ${fgToken} / ${bgToken} — ${fg.reason}`));
-      continue;
+  };
+  const fill = (token) => {
+    try {
+      return color(token, decls);
+    } catch {
+      return null;
     }
-
-    const ratio = contrastRatio(fg.color, bg.color);
-    const ok = ratio >= AA_NORMAL;
-    audited++;
-    if (ok) pass++;
-
-    const pairLabel = `${fgToken} / ${bgToken}`;
-    const status = ok ? green('PASS') : red('FAIL');
-    console.log(
-      '  ' +
-        pad(pairLabel, colW) +
-        pad(ratio.toFixed(2) + ':1', 9) +
-        pad(AA_NORMAL.toFixed(1), 7) +
-        status
-    );
+  };
+  for (const ink of INKS) for (const b of bgs) check(ink, b.label, b.bg, AA_TEXT);
+  for (const [ink, tint] of SEMANTIC) {
+    for (const b of plainSurfaces) {
+      check(ink, b.label, b.bg, AA_TEXT);
+      check(ink, `${tint} on ${b.label}`, flatten([color(tint, decls)], b.bg), AA_TEXT);
+    }
   }
-
-  const recap = `${pass}/${audited} pairs conform (AA normal text, >= ${AA_NORMAL}:1)`;
-  console.log('  ' + (pass === audited ? green(recap) : red(recap)));
-
-  return { audited, pass };
+  for (const [ink, bg] of ON_FILL) check(ink, bg, fill(bg) ?? { r: 0, g: 0, b: 0, a: 1 }, AA_TEXT);
+  for (const [ink, tint] of TINTED) {
+    for (const b of plainSurfaces) {
+      check(ink, b.label, b.bg, AA_TEXT);
+      check(ink, `${tint} on ${b.label}`, flatten([color(tint, decls)], b.bg), AA_TEXT);
+    }
+  }
+  for (const kind of CALLOUTS) {
+    const bg = `--co-${kind}-bg`;
+    const layers = stops(bg, decls);
+    for (const b of plainSurfaces) {
+      layers.forEach((stop, i) => {
+        const label = layers.length > 1 ? `${bg}[${i}] on ${b.label}` : `${bg} on ${b.label}`;
+        check(`--co-${kind}-accent`, label, flatten([stop], b.bg), AA_TEXT);
+      });
+    }
+  }
+  for (const token of NON_TEXT) for (const b of plainSurfaces) check(token, b.label, b.bg, AA_NON_TEXT);
+  for (const [token, bg] of NON_TEXT_SCENIC) check(token, bg, fill(bg) ?? { r: 0, g: 0, b: 0, a: 1 }, AA_NON_TEXT);
+  return checks;
 }
+
+/* ------------------------------------------------------------------ *
+ * Accepted exceptions of the rule audit (reason mandatory).
+ *
+ * Only translucent fills over FIXED scenic chrome belong here: the static
+ * audit composites translucent backgrounds over the theme surfaces, which is
+ * not where these sit. Their real contrast is measured in the browser by the
+ * pixel-sampling pass of e2e/contrast.spec.ts.
+ * ------------------------------------------------------------------ */
+const WOOD = 'translucent fill on the fixed wood chrome';
+const SKY = 'translucent cream panel on the fixed sky chrome';
+const NIGHT = 'translucent fill on a fixed dark backdrop';
+const ALLOW = [
+  { file: /home\/home\.component\.css$/, selector: /^\.hero-lead$/, reason: SKY },
+  { file: /page-head\/page-head\.css$/, selector: /^\.ph-lead$/, reason: SKY },
+  { file: /home\/home\.component\.css$/, selector: /^\.cta-panel \.btn-secondary/, reason: NIGHT },
+  { file: /messaging\/messaging\.component\.css$/, selector: /^\.msg-lightbox-close/, reason: NIGHT },
+  { file: /nav-bar\/nav-bar\.component\.css$/, selector: /^\.donate-icon-btn/, reason: WOOD },
+  { file: /code-block\/code-block\.css$/, selector: /^\.code-block-lang$/, reason: WOOD },
+  { file: /markdown-editor\/markdown-editor\.css$/, selector: /^\.md-(?:tab|tool)$/, reason: WOOD },
+  { file: /curriculum\/curriculum\.css$/, selector: /^\.(?:module-lang|module-badge|icon-btn)$/, reason: WOOD },
+];
 
 /* ------------------------------------------------------------------ *
  * Main
  * ------------------------------------------------------------------ */
 async function main() {
-  let css;
-  try {
-    css = await readFile(TOKENS_PATH, 'utf8');
-  } catch (err) {
-    console.error(red(`Cannot read tokens file at ${TOKENS_PATH}: ${err.message}`));
-    process.exit(2);
-  }
-
-  const cleanCss = stripComments(css);
-  const rootBody = extractBlock(cleanCss, ':root');
-  const darkBody = extractBlock(cleanCss, '.dark');
-  if (!rootBody) {
-    console.error(red('Could not locate :root block in tokens.css'));
-    process.exit(2);
-  }
-
-  const rootDecls = parseDeclarations(rootBody);
-  const darkDecls = darkBody ? parseDeclarations(darkBody) : new Map();
-
-  const lightTheme = rootDecls;
-  const darkTheme = buildThemeDecls(rootDecls, darkDecls);
+  const themes = await loadThemes(ROOT);
+  let failed = 0;
 
   console.log(bold('WCAG AA contrast audit — design tokens'));
-
-  const light = auditTheme('light (:root)', lightTheme);
-  const dark = darkBody ? auditTheme('dark (.dark)', darkTheme) : { audited: 0, pass: 0 };
-
-  const totalAudited = light.audited + dark.audited;
-  const totalPass = light.pass + dark.pass;
-  const totalFail = totalAudited - totalPass;
-
-  console.log('\n' + bold(`Overall: ${totalPass}/${totalAudited} pairs conform`));
-
-  if (totalFail > 0) {
-    console.log(red(`${totalFail} pair(s) below AA threshold.`));
-    process.exit(1);
+  for (const [theme, decls] of Object.entries(themes)) {
+    let checks;
+    try {
+      checks = matrix(theme, decls);
+    } catch (err) {
+      console.log(red(`  ${err.message}`));
+      failed++;
+      continue;
+    }
+    const ko = checks.filter((c) => c.ratio < c.min);
+    failed += ko.length;
+    console.log(`\n${bold(`Theme: ${theme}`)}  ${checks.length - ko.length}/${checks.length} pairs conform`);
+    for (const c of ko) {
+      console.log(`  ${red('FAIL')} ${c.pair.padEnd(62)} ${c.ratio.toFixed(2)}:1 < ${c.min}`);
+    }
   }
-  console.log(green('All audited pairs meet WCAG AA.'));
-  process.exit(0);
+
+  const underlays = Object.fromEntries(
+    Object.entries(themes).map(([t, d]) => [t, SURFACES.map((s) => color(s, d))]),
+  );
+  const rules = await auditRules({ srcDir: SRC, themes, underlays, allow: ALLOW });
+  const ruleKo = rules.failures.filter((f) => !f.allowed);
+  const ruleAllowed = rules.failures.filter((f) => f.allowed);
+  failed += ruleKo.length;
+  console.log(
+    `\n${bold('Rules')}  ${rules.rules} selectors in ${rules.files} stylesheets — ` +
+      `${ruleKo.length} failing pair(s), ${ruleAllowed.length} accepted`,
+  );
+  for (const f of ruleKo) {
+    const detail =
+      f.kind === 'disabled'
+        ? `opacity ${f.ratio} < ${f.min} (use var(--disabled-opacity))`
+        : `${f.fg} on ${f.bg} = ${f.ratio.toFixed(2)}:1 < ${f.min}`;
+    const tag = f.kind === 'text' ? '' : `(${f.kind === 'focus' ? 'focus ring' : 'disabled'}) `;
+    console.log(`  ${red('FAIL')} [${f.theme}] ${tag}${f.file}:${f.line} ${f.selector}\n       ${detail}`);
+  }
+  for (const f of ruleAllowed) {
+    console.log(dim(`  skip [${f.theme}] ${f.file}:${f.line} ${f.selector} (${f.ratio.toFixed(2)}:1) — ${f.allowed}`));
+  }
+
+  failed += rules.undefinedTokens.length;
+  console.log(`\n${bold('Undefined tokens')}  ${rules.undefinedTokens.length}`);
+  for (const u of rules.undefinedTokens) console.log(`  ${red('FAIL')} ${u.name} (first use ${u.at})`);
+
+  console.log('\n' + (failed ? red(`${failed} contrast issue(s).`) : green('All audited pairs meet WCAG AA.')));
+  process.exit(failed ? 1 : 0);
 }
 
 main().catch((err) => {
-  console.error(red(`Unexpected failure: ${err.stack || err.message}`));
+  console.error(yellow(`Unexpected failure: ${err.stack || err.message}`));
   process.exit(2);
 });
