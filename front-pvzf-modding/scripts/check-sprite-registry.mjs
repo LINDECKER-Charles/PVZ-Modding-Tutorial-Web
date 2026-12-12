@@ -2,8 +2,8 @@
  * Verification de coherence du registre de sprites PvZ
  * (src/app/components/shared/pvzf-sprite/pvzf-sprites.ts) avec les fichiers reels.
  *
- * POURQUOI UN SCRIPT NODE ET PAS UNE SPEC KARMA : la source de verite (manifest
- * .cache/image-derivatives.json + derives public/assets/pvzf/*) vit HORS de src/,
+ * POURQUOI UN SCRIPT NODE ET PAS UNE SPEC KARMA : la source de verite (derives
+ * commites public/assets/pvzf/*) vit HORS de src/,
  * donc hors du perimetre tsconfig/bundler de la cible test ; un import JSON
  * relatif qui s'echappe de src/ est fragile sous Karma (resolution + watch).
  * On verifie donc sur disque, cote Node, en parsant le registre TS (regex sur un
@@ -13,8 +13,10 @@
  *   1. le PNG source `public/{base}.png` existe ;
  *   2. width/height declares == dimensions intrinseques lues dans l'en-tete PNG ;
  *   3. chaque largeur declaree a ses derives `{base}.{w}.webp` et `{base}.{w}.avif` ;
- *   4. les largeurs declarees correspondent EXACTEMENT aux variantes du manifest
- *      (ni manquante ni fantome).
+ *   4. les largeurs declarees correspondent EXACTEMENT aux variantes presentes sur
+ *      disque (ni manquante ni fantome). Le manifest .cache/image-derivatives.json
+ *      n'est qu'un cache local du generateur (ignore par git) : la verification ne
+ *      doit pas en dependre, sinon elle echoue sur tout checkout propre (CI).
  *
  * Usage : `npm run check:sprites` (exit != 0 en cas d'incoherence).
  */
@@ -28,7 +30,6 @@ const REGISTRY_PATH = path.join(
   FRONT_ROOT,
   'src/app/components/shared/pvzf-sprite/pvzf-sprites.ts',
 );
-const MANIFEST_PATH = path.join(FRONT_ROOT, '.cache', 'image-derivatives.json');
 const PUBLIC_ROOT = path.join(FRONT_ROOT, 'public');
 
 /** Parse le registre TS : constantes de paliers puis entrees `{ base, widths, width, height }`. */
@@ -63,14 +64,14 @@ async function fileExists(p) {
   }
 }
 
-/** Largeurs de variantes presentes dans le manifest pour une source donnee. */
-function manifestWidths(manifest, base) {
-  const key = `front-pvzf-modding/public/${base}.png`;
-  const entry = manifest[key];
-  if (!entry) return null;
+/** Largeurs des variantes `{base}.{w}.webp|avif` presentes sur disque pour une source. */
+async function diskWidths(base) {
+  const dir = path.join(PUBLIC_ROOT, path.dirname(base));
+  const name = path.basename(base).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const variant = new RegExp(`^${name}\\.(\\d+)\\.(?:webp|avif)$`);
   const widths = new Set();
-  for (const output of entry.outputs) {
-    const m = output.match(/\.(\d+)\.(?:webp|avif)$/);
+  for (const file of await fs.readdir(dir)) {
+    const m = file.match(variant);
     if (m) widths.add(Number(m[1]));
   }
   return [...widths].sort((a, b) => a - b);
@@ -83,7 +84,6 @@ async function main() {
   if (entries.length === 0) {
     errors.push('aucune entree parsee dans le registre (format inattendu ?)');
   }
-  const manifest = JSON.parse(await fs.readFile(MANIFEST_PATH, 'utf8'));
 
   for (const entry of entries) {
     const label = entry.base;
@@ -115,17 +115,13 @@ async function main() {
       }
     }
 
-    // 4 : exactitude vis-a-vis du manifest (source de verite du generateur).
-    const expected = manifestWidths(manifest, entry.base);
-    if (expected === null) {
-      errors.push(`${label} : absent du manifest ${path.relative(FRONT_ROOT, MANIFEST_PATH)}`);
-    } else {
-      const declared = [...entry.widths].sort((a, b) => a - b);
-      if (declared.join(',') !== expected.join(',')) {
-        errors.push(
-          `${label} : widths declares [${declared}] != manifest [${expected}] (relancer npm run assets:images ou corriger le registre)`,
-        );
-      }
+    // 4 : exactitude vis-a-vis des variantes presentes (aucune variante fantome).
+    const present = await diskWidths(entry.base);
+    const declared = [...entry.widths].sort((a, b) => a - b);
+    if (declared.join(',') !== present.join(',')) {
+      errors.push(
+        `${label} : widths declares [${declared}] != derives presents [${present}] (relancer npm run assets:images ou corriger le registre)`,
+      );
     }
   }
 
@@ -135,7 +131,7 @@ async function main() {
     process.exitCode = 1;
     return;
   }
-  console.log(`[sprites] OK : ${entries.length} sprites coherents avec les derives et le manifest`);
+  console.log(`[sprites] OK : ${entries.length} sprites coherents avec les derives commites`);
 }
 
 main().catch((error) => {

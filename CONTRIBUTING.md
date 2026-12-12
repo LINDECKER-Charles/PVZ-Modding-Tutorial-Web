@@ -39,7 +39,7 @@ flowchart LR
 | `test` | What staging serves. Written by CI, never by hand. |
 | `main` | Production. Reached only by a manual `test` → `main` merge, which promotes the images already validated on staging. |
 
-Pull requests target `dev` and run the Playwright E2E workflow. Details: [CI/CD](docs/exploitation/ci-cd.md).
+Pull requests target `dev` and run every CI check (lint and contracts, unit tests with the 85% coverage gate, PostgreSQL integration, security scans, E2E on the Docker stack). Replay them locally with `.\test.ps1 -Ci`. Details: [CI/CD](docs/exploitation/ci-cd.md).
 
 ## Branches
 

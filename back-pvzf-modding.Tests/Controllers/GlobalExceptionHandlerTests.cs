@@ -3,6 +3,7 @@ using BoilerplateJWT.API_Layer.Errors;
 using BoilerplateJWT.Infrastructure.Data.Roles;
 using BoilerplateJWT.Infrastructure.Services.Application.Admin.Backups;
 using BoilerplateJWT.Infrastructure.Services.Security.Token;
+using BoilerplateJWT.Infrastructure.Services.Application.Payments;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging.Abstractions;
@@ -125,6 +126,16 @@ namespace BoilerplateJWT.Tests.Controllers
             Assert.Equal(StatusCodes.Status413PayloadTooLarge, status);
             Assert.Equal("Payload Too Large", problem.Title);
             Assert.Equal("Requête invalide.", problem.Detail);
+        }
+
+        [Fact]
+        public async Task PaymentsUnavailable_Maps503_WithoutSettingName()
+        {
+            (int status, ProblemDetails problem) = await Handle(new PaymentsUnavailableException("Stripe:SecretKey"));
+
+            Assert.Equal(StatusCodes.Status503ServiceUnavailable, status);
+            Assert.Equal("Service Unavailable", problem.Title);
+            Assert.DoesNotContain("Stripe", problem.Detail!);
         }
 
         [Fact]

@@ -5,6 +5,7 @@ using BoilerplateJWT.Infrastructure.Services.Application.Payments;
 using BoilerplateJWT.Infrastructure.Services.Security.RateLimiting;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.ModelBinding;
 
 namespace BoilerplateJWT.API_Layer.Controllers.Payments
 {
@@ -39,6 +40,7 @@ namespace BoilerplateJWT.API_Layer.Controllers.Payments
                 request.Type,
                 userId,
                 request.Email,
+                request.Language,
                 ct);
 
             return Ok(new CreateCheckoutResponse(result.Url));
@@ -80,8 +82,8 @@ namespace BoilerplateJWT.API_Layer.Controllers.Payments
             }
             Request.Body.Position = 0;
 
-            // La validation de signature lève UnauthorizedAccessException -> 401 via le
-            // handler global ; on ne traduit que pour conserver un 401 explicite ici.
+            // Signature invalide : UnauthorizedAccessException -> 401 ; secret non configuré :
+            // PaymentsUnavailableException -> 503 (handler global). Stripe rejoue tout non-2xx.
             await _stripeService.HandleWebhookAsync(payload, signature, ct);
             return Ok();
         }
@@ -107,13 +109,15 @@ namespace BoilerplateJWT.API_Layer.Controllers.Payments
         [Authorize]
         [RateLimit(10, 60)]
         [HttpPost("portal")]
-        public async Task<IActionResult> CreatePortalSession(CancellationToken ct)
+        public async Task<IActionResult> CreatePortalSession(
+            [FromBody(EmptyBodyBehavior = EmptyBodyBehavior.Allow)] CreatePortalRequest? request,
+            CancellationToken ct)
         {
             int? userId = User.GetUserIdOrNull();
             if (!userId.HasValue)
                 return Unauthorized();
 
-            string url = await _stripeService.CreateBillingPortalSessionAsync(userId.Value, ct);
+            string url = await _stripeService.CreateBillingPortalSessionAsync(userId.Value, request?.Language, ct);
             return Ok(new PortalSessionResponse(url));
         }
 

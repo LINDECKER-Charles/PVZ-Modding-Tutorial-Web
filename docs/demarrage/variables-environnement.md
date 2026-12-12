@@ -72,7 +72,7 @@ flowchart LR
 | `COMPOSE_PROJECT_NAME` | Nom du projet Compose (`pvzf-modding-staging`, `pvzf-modding-prod`). Le suffixe `-staging` soumet la pile à la veille d'infra-vps. | `pvzf-modding` (clé `name:` de `compose.yaml`) | S, P | non |
 | `COMPOSE_FILE` | Calques appliqués : `compose.yaml:compose.deploy.yaml` (staging), `+ :compose.sauvegarde.yaml` (production). Absent en local, ce qui charge `compose.override.yaml`. | imposé par `_deploy.yml` | S, P (imposé) | non |
 | `REGISTRY` | Préfixe des images (`<registre>/api`, `/web-ssr`, `/nginx`). Requis par `compose.deploy.yaml`. | `pvzf-modding` (local) ; requis en S/P | S, P | non |
-| `IMAGE_TAG` | Étiquette des images tirées ou construites. Staging et production : `staging` / `prod`, imposés par `_deploy.yml` (promotion par retag, sans reconstruction). | `local` ; requis en S/P | S, P (imposé) | non |
+| `IMAGE_TAG` | Étiquette des images tirées ou construites. Staging et production : SHA complet de la révision déployée, imposé par `_deploy.yml` (images immuables construites une fois, jamais reconstruites). | `local` ; requis en S/P | S, P (imposé) | non |
 | `APP_REVISION` | Argument de build des trois images : révision git inscrite dans le label OCI `org.opencontainers.image.revision` et dans la variable `APP_REVISION` des conteneurs. Fourni par `_build.yml`. | `local` | build CI | non |
 | `PVZF_HTTP_PORT` | Port hôte publié pour nginx par `compose.override.yaml` (seul calque qui publie un port). | `8080` | L | non |
 | `CADDY_DOMAINS` | Domaines servis par l'edge Caddy d'infra-vps (label `caddy` de nginx, séparés par des virgules). Alimente aussi `NG_ALLOWED_HOSTS` du SSR ; le premier domaine sert au contrôle `/healthz` après déploiement. Requis par `compose.deploy.yaml`. | vide ; requis en S/P | S, P | non |
@@ -125,10 +125,8 @@ Facultatif : sans ces variables, seul le parcours de don est indisponible. Déta
 
 | Variable | Rôle | Défaut | Environnements | Secret |
 |---|---|---|---|---|
-| `STRIPE_SECRET_KEY` | Clé d'API Stripe (`Stripe__SecretKey`). Clé de **test** en local et en staging. | vide | L, S, P | oui |
-| `STRIPE_WEBHOOK_SECRET` | Secret de signature des webhooks (`Stripe__WebhookSecret`). | vide | L, S, P | oui |
-| `STRIPE_SUCCESS_URL` | Redirection après paiement réussi (`Stripe__SuccessUrl`). | vide | L, S, P | non |
-| `STRIPE_CANCEL_URL` | Redirection après abandon (`Stripe__CancelUrl`). | vide | L, S, P | non |
+| `STRIPE_SECRET_KEY` | Clé d'API Stripe (`Stripe__SecretKey`). Clé de **test** en local et en staging, **live** en production (clé restreinte : *Checkout Sessions* et *Customer portal* en écriture). Vide : checkout, portail et webhook en `503`. | vide | L, S, P | oui |
+| `STRIPE_WEBHOOK_SECRET` | Secret de signature du endpoint `<PUBLIC_SITE_URL>/api/donation/webhook` (`Stripe__WebhookSecret`). Les URL de retour du Checkout dérivent de `PUBLIC_SITE_URL`. | vide | L, S, P | oui |
 
 ## Serveur MCP
 

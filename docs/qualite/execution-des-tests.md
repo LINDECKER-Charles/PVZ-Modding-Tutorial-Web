@@ -2,14 +2,20 @@
 
 # Tests — guide d'exécution
 
-Toutes les actions de testing de la roadmap (Phase 3 du [`PLAN-IMPLEMENTATION-GLOBAL.md`](../archive/plans/PLAN-IMPLEMENTATION-GLOBAL.md) : 11, 12, 22, 23, 13) sont câblées derrière un **exécutable unique à la racine** qui affiche un récapitulatif unifié dans le terminal.
+Toutes les actions de testing de la roadmap (Phase 3 du [`PLAN-IMPLEMENTATION-GLOBAL.md`](../archive/plans/PLAN-IMPLEMENTATION-GLOBAL.md) : 11, 12, 22, 23, 13) sont câblées derrière un **exécutable unique à la racine** qui affiche un récapitulatif unifié dans le terminal. Il est aussi le **miroir local de la CI** : chaque porte de `.github/workflows` s'y rejoue avec la même commande (pyramide et politique anti-instabilité : [Testing Handbook](tests.md)).
 
 ## Lancer les tests
 
 Depuis la racine du repo :
 
 ```bat
-test                       :: tests unitaires (back + front, coverage) + lint  [defaut]
+test                       :: unitaires (back + front, coverage) + guillemets + contrats  [defaut]
+test -Ci                   :: miroir de la CI de PR (strict, coverage 85 %)
+test -Contracts            :: i18n (8 catalogues), contraste, sprites, dotenv, scripts de CI
+test -Integration          :: PostgreSQL reel (Testcontainers) + garde des migrations
+test -Stack                :: pile Docker de prod + Playwright/a11y (port 8230) + trivy images
+test -Security             :: gitleaks (historique) + trivy (dependances)
+test -Workflows            :: actionlint + shellcheck
 test -All                  :: toutes les suites
 test -E2e -A11y            :: parcours e2e + audit accessibilite
 test -Responsive           :: verification multi-viewport
@@ -32,7 +38,8 @@ Raccourci dédié à la feature 12 : `test-e2e` (voir section ci-dessous).
 - **Suites lourdes** (navigateur, serveur lancé, binaire k6) : sur demande via flags.
 - **Graceful skip** : toute suite dont l'outillage est absent est marquée `SKIP`
   (jamais une erreur). Le code de sortie vaut 1 **uniquement** si une suite a `FAIL`
-  (ou si le seuil de coverage n'est pas atteint). Les `SKIP` ne font pas échouer.
+  (ou si le seuil de coverage n'est pas atteint). Les `SKIP` ne font pas échouer,
+  sauf avec `-Strict` (implicite avec `-Ci`), où tout `SKIP` devient `FAIL` comme en CI.
 - **Récap** : tableau `Suite | Statut | Durée | Détail`, suivi du tableau de coverage
   unifié (back + front) quand les unitaires ont tourné.
 
@@ -47,6 +54,9 @@ Raccourci dédié à la feature 12 : `test-e2e` (voir section ci-dessous).
 | `contrast:tokens` | Node + postcss (devDependency) | `npm install` |
 | `lighthouse` | `@lhci/cli` | `npm install` |
 | `load:k6` | [k6](https://k6.io) + API back lancée sur `:5050` | binaire k6 sur le PATH |
+| `integration` | .NET SDK 10 + Docker (Testcontainers tire `postgres:18-alpine`) | Docker Desktop démarré |
+| `stack:e2e` | Docker + Playwright Chromium ; port 8230 libre | `npx playwright install chromium` |
+| `workflows`, `security:*` | Docker (images actionlint, gitleaks, trivy épinglées par digest) | aucune installation |
 
 ## Détail des actions
 
@@ -114,17 +124,21 @@ authentifiés (groupe C) s'exercent donc sans configuration dès que le back tou
 Development. Toute valeur déjà présente dans l'environnement reste prioritaire ;
 sans back joignable, comportement inchangé (SKIP).
 
-**Intégration CI.** Workflow [`e2e-pvzf-modding.yml`](../../.github/workflows/e2e-pvzf-modding.yml)
-(`pull_request` vers `dev`/`main` + `workflow_dispatch`) :
+**Intégration CI.** La CI ne lance plus Playwright contre le serveur de dev : le job
+`_stack.yml` exécute toute la suite (`e2e/*.spec.ts`, deux projets, deux thèmes) contre la
+**pile Docker de production** via [`scripts/ci/stack-e2e.mjs`](../../scripts/ci/stack-e2e.mjs),
+le même script que `test -Stack` :
 
-1. service `postgres:16` éphémère (DB `pvzf_e2e`) ;
-2. back lancé en `Development` (`dotnet run --no-launch-profile`, connection string
-   surchargée par `ConnectionStrings__DefaultConnection`) → migrations + seed au
-   démarrage, attente du port 5050 puis vérification du login du compte seedé (200) ;
-3. `npm ci` + `npx playwright install --with-deps chromium` ;
-4. `npm run e2e` puis `npm run test:a11y` avec `CI=1` et `PVZF_E2E_*` du compte seedé
-   (le dev server `:4200` est lancé par le `webServer` Playwright) ;
-5. en cas d'échec : upload de `playwright-report/`, `test-results/` et du log du back.
+1. dotenv jetable hors artefacts (Development pour le compte seedé, secrets aléatoires),
+   validé par `env-contract.mjs` ;
+2. `docker compose -p pvzf-ci ... up --wait` sur le port 8230 (images construites dans le
+   job sur PR, images `:<sha>` du registre sur `dev`) ;
+3. contrôle préalable : `/healthz`, `/api/auth`, connexion du compte seedé ;
+4. `npx playwright test --grep-invert @quarantine` (2 workers), puis la porte
+   `playwright-gate.mjs` : un SKIP d'environnement (API injoignable, garde, identifiants
+   membre absents) échoue, les instables sont listés et plafonnés à 3 ;
+5. rapport, traces, vidéos (retry) et `compose.log` archivés dans `.test-artifacts/stack/`,
+   puis `down -v`, quoi qu'il arrive.
 
 **Artefacts.** `front-pvzf-modding/playwright-report/` (rapport HTML, traces, captures)
 et `front-pvzf-modding/.lighthouseci/` (rapports Lighthouse par URL).
@@ -173,6 +187,27 @@ et `front-pvzf-modding/.lighthouseci/` (rapports Lighthouse par URL).
   `signalr-notifications.js` (hub `[Authorize]` — négociation + handshake WS,
   paramétrable par `__ENV.TOKEN`). SLO de départ dans `lib/config.js`. Cf.
   [`feature/13-test-charge.md`](../archive/features/13-test-charge.md) et `load-tests/README.md`.
+
+### Intégration PostgreSQL et migrations
+
+- `back-pvzf-modding.IntegrationTests/` : Testcontainers `postgres:18-alpine`, une base
+  clonée d'un gabarit migré par test, services réels et `WebApplicationFactory`.
+- Garde des migrations : aucun changement de modèle sans migration, application depuis
+  zéro, montée depuis le schéma de production (dernière migration de `origin/main`) sur
+  des données amorcées par introspection, sans perte de ligne.
+- Un bug réel trouvé par ces tests passe en quarantaine
+  (`[Fact(Skip = "QUARANTAINE: ...")]`) avec sa cause, jamais supprimé.
+
+```bat
+test -Integration
+```
+
+### Sécurité et workflows
+
+- `test -Security` : gitleaks sur tout l'historique (valeurs masquées, faux positifs un par
+  un dans `.gitleaksignore`) et trivy sur les dépendances npm et .NET (exceptions motivées
+  et datées dans `.trivyignore.yaml`). CodeQL et dependency-review ne tournent que sur GitHub.
+- `test -Workflows` : actionlint + shellcheck sur `.github/workflows`.
 
 ## Recette manuelle
 

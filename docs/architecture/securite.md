@@ -214,8 +214,8 @@ In staging and production every service runs with `no-new-privileges` and memory
 The `/api/donation/webhook` endpoint is the only unauthenticated write surface, and it is hardened accordingly:
 
 1. **Bounded payload** — requests with a declared `Content-Length` over 64 KiB are rejected before any read; the body is then read into a capped buffer so a missing/lying `Content-Length` still cannot cause unbounded memory growth (DoS guard).
-2. **Signature validation** — the `Stripe-Signature` header is required and verified against the webhook secret; a missing or invalid signature yields 400/401 without processing.
-3. **Idempotency** — processed event ids are persisted in a `ProcessedStripeEvent` table; Stripe's at-least-once delivery (and replay attempts) cannot double-apply a donation.
+2. **Signature validation** — the `Stripe-Signature` header is required (400 when absent) and verified by `StripeWebhookVerifier` (HMAC-SHA256, 5-minute replay window); an invalid or stale signature yields 401 without processing. An empty webhook secret is never used as an HMAC key: the endpoint answers 503 instead.
+3. **Idempotency** — processed event ids are persisted in a `ProcessedStripeEvent` table (unique index), committed in the same transaction as the donation changes; Stripe's at-least-once delivery, replays and concurrent duplicates cannot double-apply a donation.
 
 ---
 

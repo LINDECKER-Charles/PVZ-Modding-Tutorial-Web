@@ -13,7 +13,7 @@ namespace BoilerplateJWT.API_Layer.Middleware
         private static readonly string[] IgnoredPathPrefixes =
         {
             "/api/hubs/",
-            "/api/stripe/webhook"
+            "/api/donation/webhook"
         };
 
         private readonly RequestDelegate _next;

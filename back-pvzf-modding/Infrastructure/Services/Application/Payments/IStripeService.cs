@@ -11,10 +11,11 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Payments
             DonationType type,
             int? userId,
             string? email,
+            string? language,
             CancellationToken ct = default);
 
         Task HandleWebhookAsync(string payload, string signatureHeader, CancellationToken ct = default);
 
-        Task<string> CreateBillingPortalSessionAsync(int userId, CancellationToken ct = default);
+        Task<string> CreateBillingPortalSessionAsync(int userId, string? language, CancellationToken ct = default);
     }
 }

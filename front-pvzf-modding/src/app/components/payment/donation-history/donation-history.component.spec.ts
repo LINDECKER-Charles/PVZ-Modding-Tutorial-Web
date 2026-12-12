@@ -1,3 +1,4 @@
+import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { provideHttpClient, withXhr } from '@angular/common/http';
@@ -8,6 +9,7 @@ import { of, throwError } from 'rxjs';
 import { DonationHistoryComponent } from './donation-history.component';
 import { DonationService } from '../../../services/request/payment/donation.service';
 import { ToastService } from '../../../services/toaster/toast.service';
+import { LanguageService } from '../../../services/core/language';
 import { DonationSummary } from '../../../models/payment/donation.model';
 
 function summary(p: Partial<DonationSummary>): DonationSummary {
@@ -53,6 +55,7 @@ describe('DonationHistoryComponent', () => {
         provideRouter([]),
         { provide: DonationService, useValue: donation },
         { provide: ToastService, useValue: toaster },
+        { provide: LanguageService, useValue: { current: signal('uk') } as unknown as LanguageService },
       ],
     }).compileComponents();
 
@@ -87,7 +90,7 @@ describe('DonationHistoryComponent', () => {
     await setup([]);
     donation.createPortalSession.and.returnValue(of({ url: '#' }));
     await component.openPortal();
-    expect(donation.createPortalSession).toHaveBeenCalled();
+    expect(donation.createPortalSession).toHaveBeenCalledWith({ language: 'uk' });
   });
 
   it('openPortal : erreur -> toast', async () => {

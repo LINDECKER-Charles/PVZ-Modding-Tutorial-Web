@@ -1,0 +1,70 @@
+name: _quality
+
+# Réutilisable : gardes de contrat, sans navigateur ni base. Rapide, en tête de pipeline.
+# Miroir local : test.ps1 -Lint -Contracts -Workflows.
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+
+env:
+  FRONT_DIR: front-pvzf-modding
+
+jobs:
+  contracts:
+    name: Lint et contrats (ESLint, i18n, contraste, dotenv)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: ${{ env.FRONT_DIR }}/package-lock.json
+
+      - name: Dépendances front
+        working-directory: ${{ env.FRONT_DIR }}
+        run: npm ci --no-audit --no-fund
+
+      - name: Guillemets typographiques
+        working-directory: ${{ env.FRONT_DIR }}
+        run: npm run lint:quotes
+
+      - name: ESLint
+        working-directory: ${{ env.FRONT_DIR }}
+        run: npm run lint:eslint
+
+      - name: Catalogues i18n (8 langues, clés, paramètres, émojis)
+        working-directory: ${{ env.FRONT_DIR }}
+        run: npm run check:i18n
+
+      - name: Contraste des jetons et des règles CSS (clair + sombre)
+        working-directory: ${{ env.FRONT_DIR }}
+        run: npm run audit:contrast
+
+      - name: Registre des sprites
+        working-directory: ${{ env.FRONT_DIR }}
+        run: npm run check:sprites
+
+      - name: Contrat des dotenv (modèles .env*.example x compose)
+        run: node scripts/ci/env-contract.mjs
+
+      - name: Tests des scripts de CI
+        run: node --test "scripts/ci/*.test.mjs"
+
+  workflows:
+    name: actionlint
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: actionlint (+ shellcheck), image épinglée par digest
+        run: node scripts/ci/scan.mjs actionlint

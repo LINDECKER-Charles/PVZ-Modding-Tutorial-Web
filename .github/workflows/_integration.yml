@@ -1,0 +1,62 @@
+name: _integration
+
+# Réutilisable : tests d'intégration back sur PostgreSQL RÉEL (Testcontainers, postgres:18-alpine
+# comme compose) — traduction SQL Npgsql, contraintes, rôle de sauvegarde, API de bout en bout —
+# et garde des migrations : modèle sans changement non migré, application depuis zéro, montée
+# depuis le schéma de la release en production (dernière migration de origin/main) sur données.
+# Miroir local : test.ps1 -Integration.
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+
+env:
+  DOTNET_NOLOGO: "1"
+  DOTNET_CLI_TELEMETRY_OPTOUT: "1"
+
+jobs:
+  integration:
+    name: Intégration PostgreSQL + migrations
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          # origin/main : schéma de la release en production, base de la montée de version.
+          fetch-depth: 0
+
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Cache NuGet
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.nuget/packages
+          key: nuget-${{ runner.os }}-${{ hashFiles('**/*.csproj') }}
+          restore-keys: nuget-${{ runner.os }}-
+
+      - name: Baseline de migration (release en production)
+        run: |
+          baseline=$(node scripts/ci/baseline-migration.mjs origin/main)
+          echo "PVZF_IT_BASELINE_MIGRATION=${baseline}" >> "$GITHUB_ENV"
+          echo "Baseline : ${baseline:-<aucune, avant-dernière migration>}"
+
+      - name: Tests d'intégration
+        run: >
+          dotnet test back-pvzf-modding.IntegrationTests/back-pvzf-modding.IntegrationTests.csproj -c Release
+          --settings coverlet.runsettings --collect:"XPlat Code Coverage"
+          --results-directory .coverage/integration
+          --logger "trx;LogFileName=integration.trx"
+          --logger "console;verbosity=normal"
+
+      - name: Résultats (trx + couverture, informative)
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: integration-results
+          path: .coverage/integration
+          if-no-files-found: ignore
+          retention-days: 7

@@ -1,20 +1,16 @@
 name: _build
 
-# Réutilisable : construit les trois images du stack depuis UN commit résolu et les
-# pousse sur GHCR, taguées par ce SHA (immuable) puis par un tag mobile (staging).
-# Images sans configuration ni secret : la même est promue staging -> prod.
+# Réutilisable : construit UNE fois les trois images du stack depuis une révision et les pousse
+# sur GHCR sous le seul tag immuable :<sha>. Aucun tag mobile ici : staging, staging-validated,
+# prod et latest ne sont posés qu'APRÈS validation (_promote.yml). Images sans configuration ni
+# secret, attestations de provenance (SLSA, mode max) et SBOM jointes.
 on:
   workflow_call:
     inputs:
-      ref:
-        description: Ref Git à construire (la branche test après merge).
+      revision:
+        description: SHA complet de la révision à construire.
         required: true
         type: string
-      moving_tag:
-        description: Tag mobile posé en plus du SHA immuable.
-        required: false
-        type: string
-        default: staging
 
 permissions:
   contents: read
@@ -22,34 +18,40 @@ permissions:
 
 jobs:
   build:
+    name: Image ${{ matrix.image }}
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     strategy:
       fail-fast: true
       matrix:
         image: [api, web-ssr, nginx]
     steps:
-      - name: Checkout ${{ inputs.ref }}
-        uses: actions/checkout@v5
+      - name: Checkout ${{ inputs.revision }}
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ inputs.ref }}
+          ref: ${{ inputs.revision }}
+          persist-credentials: false
 
-      - name: Résoudre le commit et le préfixe d'image
+      - name: Préfixe d'image et révision
+        env:
+          REVISION: ${{ inputs.revision }}
         run: |
-          echo "REVISION=$(git rev-parse HEAD)" >> "$GITHUB_ENV"
+          [ "$(git rev-parse HEAD)" = "$REVISION" ] || { echo "::error::HEAD != ${REVISION}"; exit 1; }
           echo "IMG=ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/pvzf-modding" >> "$GITHUB_ENV"
 
-      - name: Setup Buildx
-        uses: docker/setup-buildx-action@v3
+      - name: Semaine de rafraîchissement des correctifs distro
+        run: echo "SECURITY_REFRESH=$(date -u +%G-W%V)" >> "$GITHUB_ENV"
 
-      - name: Login to GHCR
-        uses: docker/login-action@v3
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Build & push ${{ matrix.image }}
-        uses: docker/build-push-action@v6
+      - name: Build & push ${{ matrix.image }}:${{ inputs.revision }}
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
           context: .
           file: docker/${{ matrix.image }}/Dockerfile
@@ -57,12 +59,11 @@ jobs:
           provenance: mode=max
           sbom: true
           build-args: |
-            APP_REVISION=${{ env.REVISION }}
+            APP_REVISION=${{ inputs.revision }}
+            SECURITY_REFRESH=${{ env.SECURITY_REFRESH }}
           labels: |
             org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
-            org.opencontainers.image.revision=${{ env.REVISION }}
+            org.opencontainers.image.revision=${{ inputs.revision }}
           cache-from: type=gha,scope=${{ matrix.image }}
           cache-to: type=gha,mode=max,scope=${{ matrix.image }}
-          tags: |
-            ${{ env.IMG }}/${{ matrix.image }}:${{ env.REVISION }}
-            ${{ env.IMG }}/${{ matrix.image }}:${{ inputs.moving_tag }}
+          tags: ${{ env.IMG }}/${{ matrix.image }}:${{ inputs.revision }}

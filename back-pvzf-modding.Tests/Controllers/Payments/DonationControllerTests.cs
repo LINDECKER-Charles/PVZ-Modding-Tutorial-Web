@@ -20,8 +20,13 @@ namespace BoilerplateJWT.Tests.Controllers.Payments
             public bool WebhookHandled;
             public Exception? WebhookThrows;
 
-            public Task<CheckoutSessionResult> CreateCheckoutSessionAsync(int amountCents, DonationType type, int? userId, string? email, CancellationToken ct = default)
-                => Task.FromResult(Checkout);
+            public string? LastLanguage;
+
+            public Task<CheckoutSessionResult> CreateCheckoutSessionAsync(int amountCents, DonationType type, int? userId, string? email, string? language, CancellationToken ct = default)
+            {
+                LastLanguage = language;
+                return Task.FromResult(Checkout);
+            }
 
             public Task HandleWebhookAsync(string payload, string signatureHeader, CancellationToken ct = default)
             {
@@ -30,7 +35,11 @@ namespace BoilerplateJWT.Tests.Controllers.Payments
                 return Task.CompletedTask;
             }
 
-            public Task<string> CreateBillingPortalSessionAsync(int userId, CancellationToken ct = default) => Task.FromResult(PortalUrl);
+            public Task<string> CreateBillingPortalSessionAsync(int userId, string? language, CancellationToken ct = default)
+            {
+                LastLanguage = language;
+                return Task.FromResult(PortalUrl);
+            }
         }
 
         private sealed class FakeDonationService : IDonationService
@@ -63,11 +72,13 @@ namespace BoilerplateJWT.Tests.Controllers.Payments
         }
 
         [Fact]
-        public async Task CreateCheckout_ReturnsOk_WithUrl()
+        public async Task CreateCheckout_ReturnsOk_WithUrl_AndForwardsLanguage()
         {
-            IActionResult result = await Make().CreateCheckout(new CreateCheckoutRequest(500, DonationType.Oneshot, null), default);
+            FakeStripeService stripe = new();
+            IActionResult result = await Make(stripe).CreateCheckout(new CreateCheckoutRequest(500, DonationType.Oneshot, null, "ja"), default);
             CreateCheckoutResponse body = ControllerTestHelpers.OkValue<CreateCheckoutResponse>(result);
             Assert.Equal("https://checkout", body.Url);
+            Assert.Equal("ja", stripe.LastLanguage);
         }
 
         [Fact]
@@ -109,8 +120,13 @@ namespace BoilerplateJWT.Tests.Controllers.Payments
         [Fact]
         public async Task CreatePortalSession_Authenticated_And_Anonymous()
         {
-            ControllerTestHelpers.OkValue<PortalSessionResponse>(await Make().CreatePortalSession(default));
-            Assert.IsType<UnauthorizedResult>(await Make(userId: null).CreatePortalSession(default));
+            FakeStripeService stripe = new();
+            ControllerTestHelpers.OkValue<PortalSessionResponse>(await Make(stripe).CreatePortalSession(new CreatePortalRequest("uk"), default));
+            Assert.Equal("uk", stripe.LastLanguage);
+            // Corps vide accepté (EmptyBodyBehavior.Allow) : langue déduite côté service.
+            ControllerTestHelpers.OkValue<PortalSessionResponse>(await Make(stripe).CreatePortalSession(null, default));
+            Assert.Null(stripe.LastLanguage);
+            Assert.IsType<UnauthorizedResult>(await Make(userId: null).CreatePortalSession(null, default));
         }
 
         [Fact]

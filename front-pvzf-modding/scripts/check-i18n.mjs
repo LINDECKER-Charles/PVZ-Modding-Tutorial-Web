@@ -10,6 +10,10 @@
  *                     cf. CLAUDE.md). Les glyphes géométriques monochromes
  *                     (▲ ▾ ✕ ← → …) sont tolérés.
  *   5. JSON valide  : chaque catalogue doit parser.
+ *   6. Catalogues   : exactement les langues de SupportedLanguages.cs (back),
+ *                     ni manquante ni surnuméraire (miroir back/front).
+ *   7. Paramètres   : chaque valeur porte les mêmes {{param}} que en.json
+ *                     (un paramètre traduit ou perdu s'affiche brut).
  *
  * Usage :
  *   node scripts/check-i18n.mjs            # audit complet, exit 1 si violation
@@ -22,7 +26,10 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const I18N_DIR = join(dirname(fileURLToPath(import.meta.url)), '..', 'public', 'assets', 'i18n');
+const SCRIPT_DIR = dirname(fileURLToPath(import.meta.url));
+const I18N_DIR = join(SCRIPT_DIR, '..', 'public', 'assets', 'i18n');
+const BACK_LANGUAGES = join(SCRIPT_DIR, '..', '..', 'back-pvzf-modding', 'Infrastructure', 'Services', 'Application', 'I18n', 'SupportedLanguages.cs');
+const PLACEHOLDER_RE = /{{\s*([\w.]+)\s*}}/g;
 const REFERENCE = 'en.json';
 const VERBOSE = process.argv.includes('--verbose');
 
@@ -62,6 +69,14 @@ for (const file of files) {
 const ref = catalogs.get(REFERENCE);
 if (!ref) process.exit(1);
 
+// Langues déclarées côté back : source de vérité du miroir back/front.
+const declared = [...readFileSync(BACK_LANGUAGES, 'utf8').matchAll(/\["([A-Za-z-]+)"\]\s*=\s*\(/g)].map((m) => `${m[1]}.json`);
+if (declared.length === 0) fail(`aucune langue lue dans ${BACK_LANGUAGES}`);
+for (const f of declared.filter((f) => !files.includes(f))) fail(`catalogue manquant : ${f} (déclaré par SupportedLanguages.cs)`);
+for (const f of files.filter((f) => !declared.includes(f))) fail(`catalogue surnuméraire : ${f} (absent de SupportedLanguages.cs)`);
+
+const placeholders = (v) => [...new Set([...v.matchAll(PLACEHOLDER_RE)].map((m) => m[1]))].sort().join(',');
+
 for (const [file, cat] of catalogs) {
   console.log(`\n=== ${file} (${cat.size} clés) ===`);
   let fileOk = true;
@@ -77,6 +92,11 @@ for (const [file, cat] of catalogs) {
     if (typeof v !== 'string') continue;
     if (v === '' && typeof ref.get(k) === 'string' && ref.get(k) !== '') {
       fail(`valeur vide : ${k}`); fileOk = false;
+    }
+    const refValue = ref.get(k);
+    if (file !== REFERENCE && typeof refValue === 'string' && placeholders(v) !== placeholders(refValue)) {
+      fail(`paramètres divergents dans ${k} : {${placeholders(v)}} au lieu de {${placeholders(refValue)}}`);
+      fileOk = false;
     }
     const emoji = v.match(EMOJI_RE);
     if (emoji) {
