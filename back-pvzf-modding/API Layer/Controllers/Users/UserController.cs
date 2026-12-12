@@ -289,9 +289,9 @@ namespace BoilerplateJWT.API_Layer.Controllers.Users
 
         [RateLimit(20, 1)]
         [HttpPost("verify")]
-        public async Task<IActionResult> VerifyEmail([FromQuery] string token)
+        public async Task<IActionResult> VerifyEmail([FromBody] VerifyEmailRequest request)
         {
-            VerifyEmailResult result = await _accountService.VerifyEmailAsync(token);
+            VerifyEmailResult result = await _accountService.VerifyEmailAsync(request.Token);
 
             return result.Status switch
             {
