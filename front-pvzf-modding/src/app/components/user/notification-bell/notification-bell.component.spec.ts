@@ -60,6 +60,18 @@ describe('NotificationBellComponent', () => {
     expect(component.badge()).toBe('99+');
   });
 
+  it('badge visible hors du bouton : le nom accessible porte seul le nombre exact', () => {
+    unreadCount.set(150);
+    fixture.detectChanges();
+    const host = fixture.nativeElement as HTMLElement;
+    const button = host.querySelector('.bell-btn')!;
+    const badge = host.querySelector('.bell-badge')!;
+    expect(badge.textContent?.trim()).toBe('99+');
+    expect(button.contains(badge)).toBeFalse();
+    expect(button.textContent?.trim()).toBe('');
+    expect(button.getAttribute('aria-label')).toContain('notifications.bell.aria');
+  });
+
   it('toggle / close', () => {
     component.toggle();
     expect(component.open()).toBeTrue();
