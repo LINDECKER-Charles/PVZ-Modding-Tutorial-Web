@@ -1,182 +1,110 @@
-# PVZ-Modding-Tutorial-Web
+<p align="center">
+  <a href="https://modding.pvzf-almanac.com">
+    <img src="docs/assets/banner.png" alt="Fusion Docs: tutorials and community forum for Plants vs. Zombies Fusion modding" width="100%">
+  </a>
+</p>
 
-> A full-stack community platform for **Plants vs. Zombies Fusion (PvZF) modding** — learn through a structured multilingual curriculum, discuss on a moderated forum, and connect through real-time messaging.
+<p align="center">
+  <a href="https://modding.pvzf-almanac.com"><b>Visit the site</b></a> ·
+  <a href="docs/README.md">Documentation</a> ·
+  <a href="CONTRIBUTING.md">Contributing</a> ·
+  <a href="README.fr.md">Version française</a>
+</p>
 
-**Angular 22 (SSR, zoneless)** · **ASP.NET Core (.NET 10)** · **PostgreSQL** · **SignalR** · **8 languages**
+<p align="center">
+  <a href="https://modding.pvzf-almanac.com"><img alt="Site" src="https://img.shields.io/badge/site-modding.pvzf--almanac.com-4A8B2C"></a>
+  <a href="https://github.com/LINDECKER-Charles/PVZ-Modding-Tutorial-Web/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/LINDECKER-Charles/PVZ-Modding-Tutorial-Web/actions/workflows/ci.yml/badge.svg?branch=main"></a>
+  <img alt="Angular 22" src="https://img.shields.io/badge/Angular-22_SSR-DD0031?logo=angular&logoColor=white">
+  <img alt=".NET 10" src="https://img.shields.io/badge/.NET-10-512BD4?logo=dotnet&logoColor=white">
+  <img alt="PostgreSQL 18" src="https://img.shields.io/badge/PostgreSQL-18-4169E1?logo=postgresql&logoColor=white">
+  <img alt="Docker Compose" src="https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker&logoColor=white">
+  <img alt="8 languages" src="https://img.shields.io/badge/languages-8-FDB827">
+  <a href="#license"><img alt="License: to be decided" src="https://img.shields.io/badge/license-to_be_decided-lightgrey"></a>
+</p>
 
-| | |
-|---|---|
-| Production | `https://modding.pvzf-almanac.com` |
-| Staging | `https://test.modding.pvzf-almanac.com` |
-| Frontend | Angular 22.3, standalone, zoneless, signal-first, Express SSR |
-| Backend | .NET 10, clean architecture, EF Core 10 + Npgsql, JWT cookie auth |
-| Quality | Unified test runner, 85% fail-closed coverage gate, e2e/a11y/contrast/Lighthouse/k6 |
-| Delivery | GitHub Actions → build-once Docker images (GHCR) → Docker Compose stack on the shared infra-vps platform (Caddy edge), staging & prod environments |
+**Fusion Docs** is the community hub for modding *Plants vs. Zombies Fusion*: a step-by-step tutorial curriculum written by modders, and a moderated forum to ask, share and show off your plants.
+It is free, open to everyone, and available in eight languages, in light and dark themes.
 
----
+## Features
 
-## Documentation
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <b>Tutorials</b><br>
+      Modules and lessons built from rich blocks (Markdown, code, callouts, galleries, before/after), with progress tracking and difficulty levels.<br><br>
+      <img src="docs/assets/screenshots/tutorials-light.png" alt="Tutorial curriculum with two modules and their lessons">
+    </td>
+    <td width="50%" valign="top">
+      <b>Forum</b><br>
+      Questions and modder-written guides, with categories, tags, votes, reactions and accepted answers, moderated by the community staff.<br><br>
+      <img src="docs/assets/screenshots/forum-dark.png" alt="Forum topic list in the dark theme">
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <b>Lesson editor</b><br>
+      Modders compose lessons from a block library, preview them live, keep them as private drafts and publish when ready.<br><br>
+      <img src="docs/assets/screenshots/editor-light.png" alt="Lesson editor with the block library and a Markdown block">
+    </td>
+    <td width="50%" valign="top">
+      <b>AI connections (MCP)</b><br>
+      Administrators can connect an AI assistant through scoped, expiring tokens; everything it writes stays a draft until a human publishes it.<br><br>
+      <img src="docs/assets/screenshots/admin-mcp-dark.png" alt="Administration page listing MCP access tokens">
+    </td>
+  </tr>
+</table>
 
-The full documentation lives in **[`docs/wiki/`](docs/README.md)** — split by topic and tagged by audience (including pages written for non-technical readers). This README is the condensed single-page view.
+Also: profiles and friends, private messages and real-time notifications, reporting and moderation, admin analytics, Stripe donations, full-text search, per-language SEO, encrypted off-site backups. Tour by role: [features](docs/produit/fonctionnalites.md).
 
-| If you want to… | Read |
-|---|---|
-| Understand the product without a tech background | [Overview](docs/produit/presentation.md) · [Feature Tour](docs/produit/fonctionnalites.md) · [FAQ](docs/produit/faq.md) · [Glossary](docs/produit/glossaire.md) |
-| Set up and run the project | [Getting Started](docs/demarrage/installation.md) · [Configuration](docs/demarrage/configuration.md) |
-| Work on the backend | [Backend Architecture](docs/architecture/backend.md) · [API Reference](docs/architecture/reference-api.md) · [Data Model](docs/architecture/modele-de-donnees.md) |
-| Work on the frontend | [Frontend Architecture](docs/architecture/frontend.md) · [Design System](docs/architecture/design-system.md) · [i18n](docs/domaines/i18n.md) |
-| Test, ship, operate | [Testing](docs/qualite/tests.md) · [CI/CD](docs/exploitation/ci-cd.md) · [Deployment](docs/exploitation/deploiement.md) · [Security](docs/architecture/securite.md) |
-| Contribute | [Conventions & Contribution Guide](CONTRIBUTING.md) |
-
----
-
-## What the platform does
-
-1. **Learn** — a versioned, block-based tutorial curriculum (modules → lessons → content blocks: markdown, code, video, callouts, galleries, before/after compares) with per-user progress tracking, authored by trusted contributors (`MODDEUR` role).
-2. **Discuss** — a moderated forum: topics with categories, tags, threaded comments, reactions, votes, accepted answers; per-language content with translation groups; soft delete and staff-only masking.
-3. **Connect** — accounts with profiles and avatars, friends, 1:1 private messaging, and real-time notifications and presence over SignalR.
-
-Plus: a complete admin/moderation back-office (user management with strict role hierarchy, report triage, audit logs, storage and traffic analytics), Stripe donations (idempotent webhooks), unified full-text search, and full SEO treatment (SSR, hreflang, JSON-LD, dynamic sitemap).
-
----
-
-## System architecture
+## Architecture
 
 ```mermaid
 flowchart LR
-    subgraph Client
-        B[Browser]
-    end
-
-    subgraph VPS["Linux VPS (infra-vps)"]
-        E["Caddy edge (caddy-docker-proxy)<br/>TLS, routing via compose labels"]
-        subgraph Stack["Docker Compose stack (pvzf-modding-*)"]
-            X["nginx<br/>single entry point, path routing"]
-            N["web-ssr (Node / Express)<br/>Angular SSR<br/>CSP nonce per request"]
-            API["api (ASP.NET Core, .NET 10)"]
-            HUB["SignalR hub<br/>/api/hubs/*"]
-            PG[(PostgreSQL 18)]
-            FS["uploads volume<br/>media storage"]
-        end
-    end
-
-    subgraph External
-        SMTP["SMTP (MailKit)"]
-        STRIPE["Stripe"]
-    end
-
-    B -- HTTPS --> E
-    E -- "network edge" --> X
-    X -- "/ → SSR" --> N
-    X -- "/api, /uploads → REST" --> API
-    X -- "/api/hubs → WebSocket" --> HUB
-    N -- "API calls during SSR" --> API
-    API --> PG
-    API --> FS
-    API --> SMTP
-    API <--> STRIPE
-    HUB -- "notifications, messages, presence" --> B
+    U["Browser"] -- "HTTPS" --> C["Caddy edge<br/>(shared VPS)"]
+    C --> N["nginx<br/>path routing"]
+    N -- "/" --> S["web-ssr<br/>Angular 22 SSR"]
+    N -- "/api, /uploads, /api/mcp" --> A["api<br/>ASP.NET Core .NET 10"]
+    N -- "/api/hubs" --> H["SignalR hubs<br/>(in api)"]
+    S -- "API calls during SSR" --> A
+    A --> P[("PostgreSQL 18")]
+    A --> SMTP["SMTP"]
+    A <--> ST["Stripe"]
+    A -- "encrypted archives" --> O["Object storage"]
 ```
 
-Each environment (staging, prod) runs the same Compose stack, one project per environment (`pvzf-modding-staging` / `pvzf-modding-prod`). The TLS edge, shared networks, observability and off-host backups belong to the separate **infra-vps** platform; this repo only declares Caddy labels on the nginx service. Locally, the stack is published on `http://localhost:8080`; the native dev workflow keeps `4200` (front) / `5050` (API). Details: [Deployment](docs/exploitation/deploiement.md).
+One Docker Compose stack per environment (`postgres`, one-shot `migrate`, `api`, `web-ssr`, `nginx`); images are built once and promoted from staging to production without a rebuild. Details: [backend](docs/architecture/backend.md), [frontend](docs/architecture/frontend.md), [deployment](docs/exploitation/deploiement.md).
 
-**Backend** — clean architecture (API Layer → Domain ← Infrastructure), 28 controllers / ~144 endpoints across users/auth, tutorial, forum, admin, moderation, payments, search and i18n. JWT (HS256) in HTTP-only cookies with a short-lived access token and a rotating, race-tolerant refresh token; ranked roles (`USER` < `MODDEUR` < `MODERATEUR` < `ADMIN` < `SUPER_ADMIN`) with a strict actor-outranks-target rule. Per-endpoint rate limiting (minute-based windows, keyed by user id, IP fallback), RFC 7807 errors, Serilog + file-based audit logging, background task queue for email and file work. Details: [Backend](docs/architecture/backend.md) · [Data Model](docs/architecture/modele-de-donnees.md).
+## Quick start
 
-**Frontend** — fully standalone and **zoneless** (signal-first + OnPush everywhere), lazy language-prefixed routes (`/:lang/…`) with hybrid rendering: public pages SSR for SEO, private areas client-only. Signal stores (messaging, notifications, theme, language, filters), a 401 → shared-refresh → replay interceptor, ngx-translate with a filesystem loader during SSR, and a strict design system (Material 3 tokens + Tailwind 4, dark/light themes, **no emoji — inline SVG and typed PvZ sprites only**). Details: [Frontend](docs/architecture/frontend.md) · [Design System](docs/architecture/design-system.md).
-
----
-
-## Repository layout
-
-```
-PVZ-Modding-Tutorial-Web/
-├── front-pvzf-modding/         # Angular SSR app (src/app, src/server.ts, e2e/, scripts/)
-├── back-pvzf-modding/          # .NET 10 API — API Layer / Domain / Infrastructure / Migrations
-├── back-pvzf-modding.Tests/    # xUnit suite (organized by domain)
-├── docker/                     # Dockerfiles: api/, web-ssr/, nginx/ (+ nginx conf)
-├── compose.yaml                # base stack: postgres, migrate, api, web-ssr, nginx
-├── compose.override.yaml       # local only: publishes nginx on ${PVZF_HTTP_PORT:-8080}
-├── compose.deploy.yaml         # staging/prod: GHCR images, Caddy labels, memory limits
-├── compose.sauvegarde.yaml     # prod only: Postgres joins the `sauvegardes` network
-├── .env*.example               # variable names per target (local / staging / prod)
-├── scripts/                    # setup-secrets.sh (GitHub secrets from the dotenv files)
-├── .github/workflows/          # CI/CD: ci.yml + reusable _tests/_build/_promote/_deploy, e2e
-├── load-tests/                 # k6 scenarios (smoke, forum read, SignalR)
-├── docs/wiki/                  # ← the documentation suite (start at README.md)
-├── docs/                       # internal working notes (French), incl. DEVOPS-SECRETS.md and BASCULE-INFRA-VPS.md
-├── graphify-out/               # generated codebase knowledge graph
-├── test.ps1 / test-e2e.ps1     # unified test runners
-└── boiler-auth.config.json     # legacy deployment topology (slugs, ports, URLs)
-```
-
----
-
-## Quickstart
-
-Full walkthrough with checkpoints and troubleshooting: **[Getting Started](docs/demarrage/installation.md)**.
-
-**With Docker** (full stack: Postgres, API, SSR, nginx):
+Requires Docker with the Compose plugin.
 
 ```bash
+git clone https://github.com/LINDECKER-Charles/PVZ-Modding-Tutorial-Web.git && cd PVZ-Modding-Tutorial-Web
 cp .env.example .env
 docker compose up -d --build
-# → http://localhost:8080
 ```
 
-`.env.example` sets `ASPNETCORE_ENVIRONMENT=Development`, so migrations are applied at startup and the E2E account is seeded. The API is configured by environment variables only (no `appsettings*.json` in the images).
+Open <http://localhost:8080>. The local configuration applies the database migrations and seeds a verified test account on first start. Native setup with hot reload (.NET 10, Node, PostgreSQL): [installation guide](docs/demarrage/installation.md).
 
-**Native** (hot reload):
+## Documentation
 
-```powershell
-# Backend — http://localhost:5050  (configure appsettings from the template first)
-cd back-pvzf-modding
-dotnet restore
-dotnet ef database update
-dotnet run --project back-boiler-auth.csproj
+| Topic | Read |
+|---|---|
+| Discover the project | [Overview](docs/produit/presentation.md) · [Features](docs/produit/fonctionnalites.md) · [FAQ](docs/produit/faq.md) · [Glossary](docs/produit/glossaire.md) |
+| Run it locally | [Installation](docs/demarrage/installation.md) · [Configuration](docs/demarrage/configuration.md) · [Environment variables](docs/demarrage/variables-environnement.md) |
+| Architecture | [Backend](docs/architecture/backend.md) · [Frontend](docs/architecture/frontend.md) · [Design system](docs/architecture/design-system.md) · [Data model](docs/architecture/modele-de-donnees.md) · [API](docs/architecture/reference-api.md) · [Security](docs/architecture/securite.md) |
+| Features in depth | [i18n](docs/domaines/i18n.md) · [SEO](docs/domaines/seo.md) · [E-mails](docs/domaines/e-mails.md) · [Payments](docs/domaines/paiements.md) · [MCP server](docs/MCP.md) |
+| Operations | [Deployment](docs/exploitation/deploiement.md) · [CI/CD](docs/exploitation/ci-cd.md) · [Secrets](docs/DEVOPS-SECRETS.md) · [Backups](docs/SAUVEGARDES.md) |
+| Quality | [Testing](docs/qualite/tests.md) · [Running the tests](docs/qualite/execution-des-tests.md) · [Performance](docs/qualite/performance.md) |
 
-# Frontend — http://localhost:4200
-cd front-pvzf-modding
-npm install
-npm start
-```
+Full index: [docs/README.md](docs/README.md). Some pages are written in French, the maintainers' working language.
 
-> [!IMPORTANT]
-> Secrets are never committed. Configuration is documented by key name only — see [Configuration](docs/demarrage/configuration.md). On Windows, force `ASPNETCORE_ENVIRONMENT=Development` so the API targets the dev database (the default resolves to Production).
+## Contributing
 
----
+Bug reports, ideas and pull requests are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) first: branches `type/short-description`, commits `type(scope): description` in French, `.\test.ps1` green before pushing, and a strict zero-emoji rule. Security problems go through [SECURITY.md](SECURITY.md), never through public issues.
 
-## Testing
+## License
 
-One runner orchestrates every suite for both apps — full reference: [Testing Handbook](docs/qualite/tests.md).
+The license has **not been chosen yet**: until a `LICENSE` file is added, all rights are reserved by the authors.
 
-```powershell
-.\test.ps1                    # default: back + front unit tests + quote lint, aggregated coverage
-.\test.ps1 -All               # unit, lint, e2e, a11y, responsive, contrast, lighthouse, load
-.\test.ps1 -CoverageThreshold 85   # fail-closed coverage gate (also enforced in CI)
-.\test-e2e.ps1                # e2e + a11y + lighthouse (Playwright auto-starts the dev server)
-```
-
-Suites: xUnit (EF InMemory), Karma/Jasmine (zoneless), Playwright journeys, axe-core a11y, multi-viewport responsive, dual-theme contrast, Lighthouse budgets, k6 load.
-
----
-
-## CI/CD & deployment
-
-- **`dev`** → unit tests + **85% fail-closed coverage gate** → merge `dev` into `test` → build the three images (`api`, `web-ssr`, `nginx`) once, tagged `:<sha>` and `:staging` → SSH deploy to **staging** → retag `:staging-validated`.
-- **`main`** (manual `test` → `main` merge) → retag `:staging-validated` as `:prod` / `:latest` (**no rebuild**: the image tested on staging is the one promoted) → SSH deploy to **production**.
-- **PRs** run the Playwright e2e workflow against a seeded PostgreSQL.
-- Deploy: the host `.env` is written from the `ENV_STAGING` / `ENV_PROD` secret, images are pulled from GHCR, then `docker compose up -d --wait` (the one-shot `migrate` service runs first; if it fails the previous API keeps serving) and a public `/healthz` check closes the job. `uploads` and `logs` live in named volumes. Secrets: [`docs/DEVOPS-SECRETS.md`](docs/DEVOPS-SECRETS.md); migration runbook from the former Apache/systemd hosting: [`docs/BASCULE-INFRA-VPS.md`](docs/exploitation/bascule-infra-vps.md).
-
-Details: [CI/CD](docs/exploitation/ci-cd.md) · [Deployment](docs/exploitation/deploiement.md) · [Security](docs/architecture/securite.md).
-
----
-
-## Project conventions (the short version)
-
-- **No emoji in the UI** — inline SVG (`currentColor`) or typed PvZ sprites only; icon text goes through i18n.
-- **Zoneless discipline** — new components are signal-first + `OnPush`; never mutate plain fields from async callbacks.
-- **Fail-open animations** — content must stay visible if GSAP cannot load.
-- **Coverage ≥ 85%**, soft-delete + audit for anything user-facing, `graphify update .` after code changes.
-- Commits: `type(scope): description` (French), branches `dev` → `test` → `main`.
-
-Full guide: [Conventions & Contribution](CONTRIBUTING.md).
+Fusion Docs is a fan project, not affiliated with PopCap Games or Electronic Arts. *Plants vs. Zombies* belongs to its respective owners.
