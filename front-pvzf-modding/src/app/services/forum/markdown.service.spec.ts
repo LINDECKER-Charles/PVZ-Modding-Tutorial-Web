@@ -76,6 +76,21 @@ describe('MarkdownService', () => {
     expect(html).toContain('decoding="async"');
   });
 
+  it('headingTexts : textes des h2 dans l ordre, formatage et code inline compris', () => {
+    const md = '# Titre\n\n## Patcher `ProduceSun` avec **Harmony**\n\ntexte\n\n### Sous-titre\n\nSetext\n---\n\n## Tom &amp; Jerry';
+    expect(service.headingTexts(md)).toEqual(['Patcher ProduceSun avec Harmony', 'Setext', 'Tom & Jerry']);
+    expect(service.headingTexts(md, 3)).toEqual(['Sous-titre']);
+    expect(service.headingTexts(null)).toEqual([]);
+  });
+
+  it('headingTexts : identique au textContent des h2 rendus', () => {
+    const md = '## Lien [docs](https://example.com) et `code`\n\n## *Accent* é';
+    const host = document.createElement('div');
+    host.innerHTML = service.render(md);
+    const rendered = Array.from(host.querySelectorAll('h2')).map((h) => h.textContent);
+    expect(service.headingTexts(md)).toEqual(rendered as string[]);
+  });
+
   it('highlightCode : langage connu -> tokens Prism', () => {
     const out = service.highlightCode('const a = 1;', 'javascript');
     expect(out).toContain('token');

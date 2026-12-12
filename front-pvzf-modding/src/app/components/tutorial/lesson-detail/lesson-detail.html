@@ -8,6 +8,24 @@
   </div>
 } @else if (lesson(); as l) {
   <div class="lesson-shell">
+    <!-- Sommaire « Sur cette page » : avant l'article dans le flux, comme à l'affichage mobile
+         (au-dessus du contenu) ; la grille le place à droite en large. Placé après, il
+         repoussait l'article dès que l'analyse HTML l'atteignait (décalage de mise en page). -->
+    @if (toc().length > 0) {
+      <aside class="lesson-onpage-toc">
+        <nav [attr.aria-label]="'tutorial.reading.onThisPage' | translate">
+          <p class="onpage-title">{{ 'tutorial.reading.onThisPage' | translate }}</p>
+          <ul class="onpage-list">
+            @for (entry of toc(); track entry.id) {
+              <li>
+                <a [href]="'#' + entry.id" (click)="scrollTo($event, entry.id)">{{ entry.text }}</a>
+              </li>
+            }
+          </ul>
+        </nav>
+      </aside>
+    }
+
     <article class="lesson">
       <nav class="lesson-breadcrumb">
         <a [routerLink]="'/tutorial' | locLink">{{ 'tutorial.lesson.breadcrumbRoot' | translate }}</a>
@@ -156,22 +174,6 @@
         }
       </nav>
     </article>
-
-    <!-- Sommaire « Sur cette page » construit depuis les h2 rendus -->
-    @if (toc().length > 0) {
-      <aside class="lesson-onpage-toc">
-        <nav [attr.aria-label]="'tutorial.reading.onThisPage' | translate">
-          <p class="onpage-title">{{ 'tutorial.reading.onThisPage' | translate }}</p>
-          <ul class="onpage-list">
-            @for (entry of toc(); track entry.id) {
-              <li>
-                <a [href]="'#' + entry.id" (click)="scrollTo($event, entry.id)">{{ entry.text }}</a>
-              </li>
-            }
-          </ul>
-        </nav>
-      </aside>
-    }
   </div>
 }
 </main>

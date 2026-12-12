@@ -118,6 +118,33 @@ export class MarkdownService {
   }
 
   /**
+   * Textes des titres de niveau `level` d'un corps Markdown, dans l'ordre du rendu : ce que
+   * `textContent` donnera sur les `<hN>` produits par {@link render}, sans passer par le DOM.
+   */
+  headingTexts(markdown: string | null | undefined, level = 2): string[] {
+    if (!markdown) {
+      return [];
+    }
+
+    const tag = `h${level}`;
+    const tokens = this.md.parse(markdown, {});
+    const texts: string[] = [];
+
+    for (let i = 0; i < tokens.length - 1; i++) {
+      if (tokens[i].type !== 'heading_open' || tokens[i].tag !== tag) continue;
+      const inline = tokens[i + 1].children ?? [];
+      texts.push(
+        inline
+          .filter((child) => child.type === 'text' || child.type === 'code_inline')
+          .map((child) => child.content)
+          .join(''),
+      );
+    }
+
+    return texts;
+  }
+
+  /**
    * Coloration syntaxique d'un extrait de code structuré (`CodeSnippet`).
    * Retourne uniquement le HTML interne du `<code>` (tokens Prism ou code échappé),
    * sans wrapper `<pre>` — la mise en forme est laissée au composant.
