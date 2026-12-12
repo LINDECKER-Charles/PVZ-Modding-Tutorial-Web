@@ -1,5 +1,6 @@
 @if (isOpen()) {
-  <div class="mod-backdrop" tabindex="-1" (click)="onBackdrop($event)">
+  <!-- Clavier porté par le fond : Escape ferme aussi quand le focus est sur le fond lui-même. -->
+  <div class="mod-backdrop" tabindex="-1" (click)="onBackdrop($event)" (keydown)="onDialogKeydown($event)">
     <div
       #dialog
       class="mod-dialog"
@@ -7,7 +8,6 @@
       aria-modal="true"
       [attr.aria-label]="title"
       tabindex="-1"
-      (keydown)="onDialogKeydown($event)"
     >
       <header class="mod-header">
         <h2 class="mod-title">{{ title }}</h2>

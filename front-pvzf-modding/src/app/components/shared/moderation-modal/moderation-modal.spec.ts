@@ -105,4 +105,22 @@ describe('ModerationModalComponent', () => {
     expect(spy).toHaveBeenCalled();
     expect(evt.stopPropagation).toHaveBeenCalled();
   });
+
+  it('Escape ferme depuis le dialog comme depuis le fond (clavier porté par le fond)', () => {
+    const spy = jasmine.createSpy('cancel');
+    c['dismissed'].subscribe(spy);
+    fixture.componentRef.setInput('open', true);
+    fixture.detectChanges();
+    const root = fixture.nativeElement as HTMLElement;
+
+    root.querySelector('.mod-dialog')!.dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }),
+    );
+    expect(spy).toHaveBeenCalledTimes(1);
+
+    root.querySelector('.mod-backdrop')!.dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }),
+    );
+    expect(spy).toHaveBeenCalledTimes(2);
+  });
 });
