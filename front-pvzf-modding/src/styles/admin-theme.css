@@ -239,7 +239,7 @@
   font-size: 13.5px;
   color: var(--ink);
   background: var(--surface-2);
-  border: 1px solid var(--border-strong);
+  border: 1px solid var(--border-control);
   border-radius: var(--radius-md);
   padding: 8px 12px;
   outline: none;
@@ -248,7 +248,7 @@
 }
 .adm-input:focus,
 .adm-select:focus {
-  border-color: var(--accent);
+  border-color: var(--focus-ring);
   box-shadow: 0 0 0 3px var(--accent-soft);
 }
 .adm-input.search {

@@ -177,12 +177,12 @@
   }
 
   .comment-vote .vote-btn:focus-visible {
-    outline: 3px solid var(--sun-deep);
+    outline: 3px solid var(--focus-ring);
     outline-offset: 2px;
   }
 
   .comment-vote .vote-btn:disabled {
-    opacity: 0.55;
+    opacity: var(--disabled-opacity);
     cursor: not-allowed;
   }
 

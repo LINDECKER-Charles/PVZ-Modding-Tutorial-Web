@@ -8,8 +8,8 @@
   padding: 0.15rem 0.5rem;
   border-radius: var(--radius-pill);
   border: 1.5px solid var(--brain);
-  background: rgba(217, 138, 168, 0.16);
-  color: var(--brain);
+  background: var(--support-bg);
+  color: var(--support);
   font-family: var(--font-head);
   font-size: 0.7rem;
   font-weight: 700;
@@ -39,7 +39,7 @@
   width: 0.75rem;
   height: 0.75rem;
   flex-shrink: 0;
-  color: var(--brain);
+  color: var(--support);
   filter: drop-shadow(0 0 2px rgba(217, 138, 168, 0.45));
 }
 
@@ -55,14 +55,9 @@
 /* Night : teinte de cœur plus claire pour rester lisible sur panneau sombre. */
 :host-context(.dark) .supporter-badge {
   border-color: #e7a9c1;
-  background: rgba(217, 138, 168, 0.2);
-  color: #e7a9c1;
 }
 
 :host-context(.dark) .supporter-icon-only {
   background: transparent;
 }
 
-:host-context(.dark) .supporter-icon {
-  color: #e7a9c1;
-}

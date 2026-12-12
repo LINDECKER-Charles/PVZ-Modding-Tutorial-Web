@@ -101,7 +101,7 @@
     min-height: 44px;
     padding: 0.7rem 2.8rem 0.7rem 2.4rem;
     border-radius: var(--radius-md);
-    border: 1px solid var(--border-strong);
+    border: 1px solid var(--border-control);
     background: var(--surface-1);
     color: var(--ink-strong);
     font-size: 0.95rem;
@@ -420,7 +420,7 @@
     border: 1px solid transparent;
     border-radius: var(--radius-md);
     background: var(--gradient-accent);
-    color: var(--ink-inverse);
+    color: var(--ink-on-sun);
     font-size: 0.9rem;
     font-weight: 700;
     text-decoration: none;

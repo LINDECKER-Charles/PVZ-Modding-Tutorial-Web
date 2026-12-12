@@ -89,7 +89,7 @@
 }
 
 .iu-clear:disabled {
-  opacity: 0.5;
+  opacity: var(--disabled-opacity);
   cursor: not-allowed;
 }
 
@@ -112,7 +112,7 @@
 .iu-alt-input {
   width: 100%;
   padding: 0.5rem 0.65rem;
-  border: 1px solid var(--surface-border, rgba(0, 0, 0, 0.2));
+  border: 1px solid var(--border-control);
   border-radius: 0.5rem;
   background: var(--surface-sunk, transparent);
   color: inherit;

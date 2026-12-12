@@ -16,7 +16,6 @@
 
   .moderation-page .eyebrow {
     @apply text-xs uppercase tracking-[0.16em] font-medium;
-    color: var(--ink-muted);
   }
 
   .moderation-page h1 {

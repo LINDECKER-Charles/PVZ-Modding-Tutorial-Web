@@ -27,7 +27,7 @@
   }
 
   .msg-btn:hover {
-    color: var(--ink-strong);
+    color: var(--ink-on-sun);
     background: var(--sun);
     border-color: var(--sun-deep);
   }
@@ -51,8 +51,8 @@
     font-size: 0.7rem;
     font-weight: 700;
     line-height: 1;
-    color: #fff;
-    background: var(--danger, #d6453d);
+    color: var(--paper-white);
+    background: var(--danger-bright);
     border-radius: var(--radius-pill);
     box-shadow: 0 0 0 2px var(--wood, rgba(0, 0, 0, 0.25));
   }

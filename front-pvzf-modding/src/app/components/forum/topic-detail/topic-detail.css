@@ -331,12 +331,13 @@
   }
 
   .vote-btn:focus-visible {
-    outline: 3px solid var(--sun-deep);
-    outline-offset: 2px;
+    /* Inset: the cream pad is too thin to hold an outer ring in both themes. */
+    outline: 3px solid var(--focus-ring-on-light);
+    outline-offset: -3px;
   }
 
   .vote-btn:disabled {
-    opacity: 0.55;
+    opacity: var(--disabled-opacity);
     cursor: not-allowed;
   }
 
@@ -499,6 +500,7 @@
 
   /* Wood code-block header (scenic chrome, fixed). */
   .snippet-head {
+    --focus-ring: var(--focus-ring-on-dark);
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -520,13 +522,13 @@
     font-family: var(--font-head);
     font-size: 0.9rem;
     font-weight: 700;
-    color: var(--ink-inverse);
+    color: var(--ink-on-wood);
   }
 
   .snippet-file {
     font-family: var(--font-mono);
     font-size: 0.8rem;
-    color: var(--ink-inverse-muted);
+    color: var(--ink-on-wood-muted);
   }
 
   .snippet-lang {
@@ -573,7 +575,7 @@
   }
 
   .copy-btn:focus-visible {
-    outline: 3px solid var(--sun-glow);
+    outline: 3px solid var(--focus-ring-on-dark);
     outline-offset: 2px;
   }
 
@@ -592,7 +594,7 @@
     padding: 1rem;
     overflow-x: auto;
     background: var(--surface-inverse-2);
-    color: var(--ink-inverse);
+    color: var(--code-ink);
     font-family: var(--font-mono);
     font-size: 0.85rem;
     line-height: 1.55;
@@ -600,7 +602,8 @@
 
   /* Focus clavier sur la zone scrollable (défilement d'un bloc large). */
   .snippet-pre:focus-visible {
-    outline: 3px solid var(--sun-deep);
+    /* Inset on the fixed espresso code surface. */
+    outline: 3px solid var(--focus-ring-on-dark);
     outline-offset: -3px;
   }
 
@@ -712,14 +715,14 @@
   .primary-btn:focus-visible,
   .danger-btn:focus-visible,
   .ghost-btn:focus-visible {
-    outline: 3px solid var(--sun-deep);
+    outline: 3px solid var(--focus-ring);
     outline-offset: 2px;
   }
 
   .primary-btn:disabled,
   .danger-btn:disabled,
   .ghost-btn:disabled {
-    opacity: 0.55;
+    opacity: var(--disabled-opacity);
     cursor: not-allowed;
     transform: none;
     box-shadow: none;

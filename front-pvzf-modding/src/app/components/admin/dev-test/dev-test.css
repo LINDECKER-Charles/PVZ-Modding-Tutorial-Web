@@ -15,7 +15,6 @@
   text-transform: uppercase;
   letter-spacing: 0.08em;
   font-size: 0.75rem;
-  color: var(--ink-muted, currentColor);
   margin: 0 0 0.35rem;
 }
 

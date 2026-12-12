@@ -44,7 +44,8 @@
 }
 
 .lang-select:focus-visible {
-  outline: 2px solid var(--color-accent, currentColor);
+  /* Scoped token: scenic ring on the wood bar, surface ring in the drawer. */
+  outline: 2px solid var(--focus-ring);
   outline-offset: 2px;
 }
 

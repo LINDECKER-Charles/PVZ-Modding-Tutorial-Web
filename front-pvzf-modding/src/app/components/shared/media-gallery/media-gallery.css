@@ -35,7 +35,7 @@
 }
 
 .gallery-thumb:focus-visible {
-  outline: 3px solid var(--sun-deep);
+  outline: 3px solid var(--focus-ring);
   outline-offset: 2px;
 }
 
@@ -136,7 +136,7 @@
 }
 
 .lightbox-btn:focus-visible {
-  outline: 3px solid var(--sun);
+  outline: 3px solid var(--focus-ring-on-dark);
   outline-offset: 2px;
 }
 

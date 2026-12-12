@@ -16,7 +16,6 @@
     font-size: 11.5px;
     text-transform: uppercase;
     letter-spacing: 0.6px;
-    color: var(--ink-muted);
   }
   .overview-head h1 {
     font-family: var(--font-display);

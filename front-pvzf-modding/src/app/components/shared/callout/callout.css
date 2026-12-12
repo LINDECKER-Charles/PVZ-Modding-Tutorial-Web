@@ -137,16 +137,27 @@
   margin-bottom: 0;
 }
 
-/* ---- Variante « célébration » (recap) : fond saturé, ink clair + relief ---- */
+/* ---- Variante « célébration » (recap) : fond saturé (dégradé fusion fixe),
+   encre sombre d'autocollant : la crème plafonnait à 1.7:1 sur l'or. ---- */
 .co-card.co-light .co-name,
 .co-card.co-light .co-heading {
-  color: var(--cream);
-  text-shadow: 0 2px 0 var(--wood-dark);
+  color: var(--ink-on-sun);
+  text-shadow: 0 1px 0 rgba(255, 248, 231, 0.55);
 }
 
 .co-card.co-light .co-body {
-  color: var(--cream);
+  color: var(--ink-on-sun);
   font-weight: 700;
+}
+
+/* Markdown inks (--accent links, --ink-strong emphasis) flip with the theme
+   and vanish on the fixed gold fill: follow the sticker ink, links underlined. */
+.co-card.co-light .co-body :is(a, strong, em, b, i) {
+  color: inherit;
+}
+
+.co-card.co-light .co-body a {
+  text-decoration: underline;
 }
 
 .co-card.co-light .co-tone {

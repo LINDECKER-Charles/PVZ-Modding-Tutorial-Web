@@ -17,8 +17,14 @@
     box-shadow: var(--shadow-sm);
   }
 
+  /* Night: the wood-dark frame vanishes on night panels; use the control border. */
+  :host-context(.dark) .md-editor {
+    border-color: var(--border-control);
+  }
+
   /* --- Onglets « Écrire / Aperçu » : ruban bois sombre + pastilles --- */
   .md-tabs {
+    --focus-ring: var(--focus-ring-on-dark);
     display: flex;
     gap: 0.25rem;
     padding: 0.35rem;
@@ -55,7 +61,7 @@
   .md-tab:focus-visible,
   .md-tool:focus-visible,
   .md-template-btn:focus-visible {
-    outline: 3px solid var(--sun-deep);
+    outline: 3px solid var(--focus-ring-on-dark);
     outline-offset: 2px;
   }
 
@@ -134,7 +140,7 @@
   }
 
   .md-textarea:focus-visible {
-    outline: 3px solid var(--sun-deep);
+    outline: 3px solid var(--focus-ring);
     outline-offset: -3px;
   }
 

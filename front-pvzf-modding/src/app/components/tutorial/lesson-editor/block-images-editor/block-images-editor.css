@@ -41,7 +41,7 @@
 }
 
 .btn:disabled {
-  opacity: 0.55;
+  opacity: var(--disabled-opacity);
   cursor: not-allowed;
 }
 
@@ -88,12 +88,12 @@
 }
 
 .icon-btn:focus-visible {
-  outline: 3px solid var(--sun-deep);
+  outline: 3px solid var(--focus-ring);
   outline-offset: 2px;
 }
 
 .icon-btn:disabled {
-  opacity: 0.4;
+  opacity: var(--disabled-opacity);
   cursor: not-allowed;
 }
 

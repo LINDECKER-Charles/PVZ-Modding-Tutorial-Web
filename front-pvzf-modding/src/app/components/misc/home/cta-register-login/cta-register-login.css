@@ -66,9 +66,9 @@
   }
 
   .daily-actions .btn-secondary:not(:disabled):hover {
-    background: var(--surface-inverse-2);
+    background: color-mix(in srgb, var(--ink-inverse) 14%, var(--surface-inverse));
     color: var(--ink-inverse);
-    border-color: var(--surface-inverse-2);
+    border-color: var(--ink-inverse);
   }
 
   @media (min-width: 640px) {

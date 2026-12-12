@@ -95,8 +95,13 @@
 }
 
 .seg button:focus-visible {
-  outline: 3px solid var(--sun-deep, #f59e1b);
+  outline: 3px solid var(--focus-ring);
   outline-offset: -3px;
+}
+
+/* Inset ring on the accent fill: take the label ink, which contrasts with it. */
+.seg button.active:focus-visible {
+  outline-color: var(--ink-inverse);
 }
 
 .btn {

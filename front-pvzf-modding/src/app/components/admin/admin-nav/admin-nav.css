@@ -114,7 +114,7 @@
     @apply inline-flex items-center justify-center w-10 h-10 text-sm font-semibold tracking-wide;
     border-radius: var(--radius-md);
     background: var(--gradient-accent);
-    color: var(--ink-inverse);
+    color: var(--ink-on-sun);
     box-shadow: var(--shadow-xs);
   }
 

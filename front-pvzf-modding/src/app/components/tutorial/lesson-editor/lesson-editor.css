@@ -122,7 +122,7 @@
 }
 
 .btn:disabled {
-  opacity: 0.55;
+  opacity: var(--disabled-opacity);
   cursor: not-allowed;
 }
 
@@ -189,7 +189,7 @@
 
 /* Cible de dépôt visible quand le canvas reçoit un item de palette. */
 .block-list.cdk-drop-list-receiving {
-  outline: 2px dashed var(--sun-deep);
+  outline: 2px dashed var(--focus-ring);
   outline-offset: 4px;
   border-radius: var(--radius-md);
 }
@@ -248,7 +248,7 @@
 }
 
 .block-collapse:focus-visible {
-  outline: 3px solid var(--sun-deep);
+  outline: 3px solid var(--focus-ring);
   outline-offset: 2px;
 }
 
@@ -284,12 +284,12 @@
 }
 
 .ed-tools button:focus-visible {
-  outline: 3px solid var(--sun-deep);
+  outline: 3px solid var(--focus-ring);
   outline-offset: 2px;
 }
 
 .ed-handle:focus-visible {
-  outline: 3px solid var(--sun-deep);
+  outline: 3px solid var(--focus-ring);
   outline-offset: 2px;
 }
 

@@ -33,7 +33,7 @@
 
   .nav-menu-trigger:hover,
   .nav-menu-trigger.is-active {
-    color: var(--ink-strong);
+    color: var(--ink-on-sun);
     background: var(--sun);
     border-color: var(--sun-deep);
   }
@@ -60,6 +60,7 @@
      Panel (desktop dropdown)
   =================================================================*/
   .nav-menu-panel {
+    --focus-ring: var(--focus-ring-on-surface);
     position: absolute;
     top: calc(100% + 0.75rem);
     left: 0;

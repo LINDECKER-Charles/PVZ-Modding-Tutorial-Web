@@ -16,7 +16,7 @@
 
   .notif-mark-all:disabled {
     cursor: not-allowed;
-    opacity: 0.5;
+    opacity: var(--disabled-opacity);
   }
 
   .notif-clear-all {
@@ -50,7 +50,7 @@
   }
 
   .notif-clear-all:disabled {
-    opacity: 0.5;
+    opacity: var(--disabled-opacity);
     cursor: not-allowed;
   }
 
@@ -103,12 +103,12 @@
 
   .notif-seg-btn.is-active {
     background: var(--sun);
-    color: var(--ink-strong);
+    color: var(--ink-on-sun);
     box-shadow: 0 2px 0 var(--sun-deep);
   }
 
   .notif-seg-btn:focus-visible {
-    outline: 2px solid var(--accent);
+    outline: 2px solid var(--focus-ring);
     outline-offset: 2px;
   }
 
@@ -119,7 +119,7 @@
     padding: 0 0.35rem;
     border-radius: var(--radius-pill);
     background: var(--danger-bright);
-    color: var(--cream);
+    color: var(--paper-white);
     font-size: 0.7rem;
     font-weight: 700;
     line-height: 1.25rem;

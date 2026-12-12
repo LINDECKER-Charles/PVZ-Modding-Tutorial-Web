@@ -124,7 +124,7 @@
 
   .cb-hot {
     background: var(--danger-bright);
-    color: var(--cream);
+    color: var(--paper-white);
     border-color: var(--danger-deep);
   }
 
@@ -135,7 +135,7 @@
 
   .cb-modder {
     background: var(--brain);
-    color: var(--wood-dark);
+    color: var(--ink-on-sun);
   }
 
   /* ----------------------------------------------------------------

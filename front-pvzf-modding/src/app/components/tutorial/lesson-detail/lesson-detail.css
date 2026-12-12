@@ -43,7 +43,7 @@
 }
 
 .meta-role {
-  color: var(--gold-fusion, #e8a317);
+  color: var(--ink-gold);
   font-size: 0.95rem;
   line-height: 1;
 }
@@ -67,8 +67,8 @@
   display: inline-flex;
   align-items: center;
   gap: 0.3rem;
-  background: var(--accent-soft, rgba(253, 184, 39, 0.2));
-  color: var(--gold-fusion, #b5710f);
+  background: var(--accent-soft);
+  color: var(--ink-gold);
   text-transform: none;
   letter-spacing: 0;
 }
@@ -84,8 +84,8 @@
 }
 
 .btn-complete {
-  background: var(--accent-strong, #4a8b2c);
-  color: #fff;
+  background: var(--accent-strong);
+  color: var(--ink-on-accent);
   min-height: 44px;
 }
 
@@ -101,8 +101,8 @@
 }
 
 .btn-complete.is-done {
-  background: var(--gold-fusion, #e8a317);
-  color: #fff;
+  background: var(--gold-fusion);
+  color: var(--ink-on-sun);
 }
 
 .btn-complete:disabled.is-done {
@@ -263,8 +263,8 @@
   padding: 1rem;
   border-radius: 0.6rem;
   overflow-x: auto;
-  background: var(--surface-sunk, #0f172a);
-  color: #e2e8f0;
+  background: var(--surface-inverse-2);
+  color: var(--code-ink);
   font-size: 0.9rem;
 }
 
@@ -352,8 +352,8 @@
 }
 
 .btn-primary {
-  background: var(--accent, #16a34a);
-  color: #fff;
+  background: var(--accent);
+  color: var(--ink-on-accent);
 }
 
 .btn-ghost {
@@ -367,11 +367,11 @@
 }
 
 .btn-danger {
-  background: var(--danger, #dc2626);
-  color: #fff;
+  background: var(--danger);
+  color: var(--ink-on-danger);
 }
 
 .btn:disabled {
-  opacity: 0.6;
+  opacity: var(--disabled-opacity);
   cursor: not-allowed;
 }

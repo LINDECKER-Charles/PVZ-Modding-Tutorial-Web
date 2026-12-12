@@ -87,6 +87,7 @@
 
   .toast-close:hover {
     background: var(--border-strong);
+    color: var(--ink-strong);
   }
 
   .toast-close:focus-visible {

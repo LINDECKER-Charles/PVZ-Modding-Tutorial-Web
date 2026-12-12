@@ -171,8 +171,8 @@
 
   .avatar-overlay {
     @apply absolute inset-0 flex flex-col items-center justify-center gap-1;
-    background: rgba(20, 14, 9, 0.55);
-    color: var(--ink-inverse);
+    background: rgba(20, 14, 9, 0.7);
+    color: var(--cream);
     opacity: 0;
     transition: opacity var(--duration-base) var(--ease-out);
     backdrop-filter: blur(6px);
@@ -497,7 +497,7 @@
   }
 
   .supporter-panel .panel-header h2 {
-    color: #db2777;
+    color: var(--support);
   }
 
   .supporter-panel-header {
@@ -509,7 +509,7 @@
   }
 
   .supporter-sub-tag {
-    color: #db2777;
+    color: var(--support);
     font-weight: 600;
     margin-left: 0.3rem;
   }

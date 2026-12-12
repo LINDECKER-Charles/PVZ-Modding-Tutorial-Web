@@ -17,7 +17,7 @@
     width: 100%;
     padding: 0.8rem 0.95rem;
     border-radius: var(--radius-md);
-    border: 2.5px solid var(--wood-tan);
+    border: 2.5px solid var(--border-control);
     background: var(--surface-sunk);
     color: var(--ink-strong);
     font-size: 0.95rem;
@@ -35,12 +35,12 @@
   }
 
   .comment-textarea:focus {
-    border-color: var(--sun-deep);
+    border-color: var(--focus-ring);
     box-shadow: 0 0 0 3px var(--sun-glow);
   }
 
   .comment-textarea:disabled {
-    opacity: 0.6;
+    opacity: var(--disabled-opacity);
     cursor: not-allowed;
   }
 
@@ -133,7 +133,7 @@
   .solution-btn {
     background: var(--gold-fusion);
     border-color: var(--wood-dark);
-    color: var(--cream);
+    color: var(--ink-on-sun);
     box-shadow: 0 3px 0 var(--wood-dark);
   }
 
@@ -149,7 +149,7 @@
   .danger-btn:focus-visible,
   .ghost-btn:focus-visible,
   .solution-btn:focus-visible {
-    outline: 3px solid var(--sun-deep);
+    outline: 3px solid var(--focus-ring);
     outline-offset: 2px;
   }
 
@@ -157,7 +157,7 @@
   .danger-btn:disabled,
   .ghost-btn:disabled,
   .solution-btn:disabled {
-    opacity: 0.55;
+    opacity: var(--disabled-opacity);
     cursor: not-allowed;
     transform: none;
     box-shadow: none;

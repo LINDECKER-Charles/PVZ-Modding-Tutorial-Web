@@ -71,6 +71,11 @@
     background: var(--success-bg);
   }
 
+  /* The pill would stack a second success tint on the matched card. */
+  .i18n-diag .diag-card.is-match .status-pill {
+    background: transparent;
+  }
+
   .i18n-diag .diag-label {
     font-family: var(--font-head);
     font-weight: 700;
