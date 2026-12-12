@@ -70,7 +70,7 @@ flowchart TB
 | Flag | Suite(s) | External requirements |
 |---|---|---|
 | *(none)* | `unit:back`, `unit:front`, `lint:quotes`, `contract:*` | .NET SDK, npm + `node_modules`, Chrome |
-| `-Ci` | mirror of the PR pipeline: `-Lint -Contracts -Workflows -Unit -Integration -Security -Stack -Lighthouse`, coverage gate 85%, strict | all of the below |
+| `-Ci` | mirror of the blocking PR gates: `-Lint -Contracts -Workflows -Unit -Integration -Security -Stack`, coverage gate 85%, strict | all of the below |
 | `-All` | everything below | all of the below |
 | `-Unit` | `unit:back` (xUnit + coverlet) and `unit:front` (`npm run test:ci`) | .NET SDK, Chrome |
 | `-Lint` | `lint:quotes` **plus** `lint:eslint` (ESLint runs only with `-Lint`/`-Ci`/`-All`) | `node_modules` |
@@ -246,7 +246,7 @@ Every gate runs on pull requests to `dev`/`main` and on pushes to `dev` (pushes 
 | PostgreSQL integration + migration guard | `-Integration` | `_integration` |
 | gitleaks (history), trivy (dependencies) | `-Security` | `_security` (+ CodeQL C#/JS-TS and dependency-review, GitHub only) |
 | Stack E2E + a11y + contrast + responsive, trivy images + SBOM | `-Stack` | `_stack` |
-| Lighthouse budgets | `-Lighthouse` | `_stack` |
+| Lighthouse budgets | `-Lighthouse` | `_stack`, pull requests only, informative (not a required check) |
 | Dev-server Playwright (`-E2e`, `-A11y`, `-Responsive`, `-Contrast`), k6 | flags / `test-e2e.ps1` | not in CI (fast local diagnosis; the stack run covers the same specs) |
 
 Artifacts locally: `.test-artifacts/<suite>/` (Playwright per suite), `.test-artifacts/stack/` (stack report, traces, videos, `compose.log`), `.test-artifacts/security/` (SBOMs) and `front-pvzf-modding/.lighthouseci/`.

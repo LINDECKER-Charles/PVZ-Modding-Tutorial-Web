@@ -56,7 +56,10 @@ déploiement réussi et ne servent qu'à la lecture humaine et à la promotion.
 par `docker compose config` sur le runner : une clé requise absente, un `SEO_INDEXABLE`
 différent de `true` en prod, une clé de sauvegarde manquante ou un format invalide font
 échouer le job avant la première connexion SSH. Les mêmes règles valident les modèles
-`.env*.example` à chaque PR. Aucune valeur n'est jamais affichée.
+`.env*.example` à chaque PR. Aucune valeur n'est jamais affichée. Une clé qu'aucun fichier
+compose ne consomme plus fait aussi échouer la validation (faute de frappe ou clé morte) :
+`STRIPE_SUCCESS_URL` et `STRIPE_CANCEL_URL`, retirées, sont à supprimer de `ENV_STAGING` /
+`ENV_PROD` avant la première livraison.
 
 ### Variables de sauvegarde (prod)
 
