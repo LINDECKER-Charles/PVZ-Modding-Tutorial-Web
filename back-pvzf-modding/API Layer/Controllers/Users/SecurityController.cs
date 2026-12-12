@@ -19,12 +19,12 @@ namespace BoilerplateJWT.API_Layer.Controllers.Users
 
         [RateLimit(3, 60)]
         [HttpPost("send-reset-password")]
-        public async Task<IActionResult> ResendPassword([FromQuery] string email)
+        public async Task<IActionResult> ResendPassword([FromBody] EmailAddressRequest request)
         {
             // Réponse constante : le statut d'existence d'un compte ne doit pas fuiter
             // via ce endpoint. Si l'utilisateur n'existe pas, on renvoie quand même 200
             // sans rien faire en arrière-plan.
-            await _securityService.RequestPasswordResetAsync(email);
+            await _securityService.RequestPasswordResetAsync(request.Email);
             return Ok(new { message = "Si un compte existe pour cet email, un lien de réinitialisation lui a été envoyé." });
         }
 
@@ -45,9 +45,9 @@ namespace BoilerplateJWT.API_Layer.Controllers.Users
         [Authorize]
         [RateLimit(20, 60)]
         [HttpPost("email-availability")]
-        public async Task<IActionResult> CheckEmailAvailability([FromQuery] string email)
+        public async Task<IActionResult> CheckEmailAvailability([FromBody] EmailAddressRequest request)
         {
-            bool emailExists = await _securityService.IsEmailTakenAsync(email);
+            bool emailExists = await _securityService.IsEmailTakenAsync(request.Email);
             return Ok(emailExists);
         }
     }

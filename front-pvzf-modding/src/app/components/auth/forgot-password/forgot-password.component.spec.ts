@@ -40,10 +40,9 @@ describe('ForgotPasswordComponent', () => {
     component.email = 'user@test.local';
     component.onSubmit();
 
-    const req = httpMock.expectOne((r) =>
-      r.url.endsWith('/api/security/send-reset-password?email=user%40test.local'),
-    );
+    const req = httpMock.expectOne((r) => r.url.endsWith('/api/security/send-reset-password'));
     expect(req.request.method).toBe('POST');
+    expect(req.request.body).toEqual({ email: 'user@test.local' });
     req.flush({ message: 'ok' });
 
     expect(state.success()).toBe('auth.forgotPassword.successMessage');

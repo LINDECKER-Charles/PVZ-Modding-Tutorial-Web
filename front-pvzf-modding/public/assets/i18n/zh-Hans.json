@@ -660,6 +660,10 @@
       "invalidEmail": "邮箱无效。",
       "checkError": "检查邮箱可用性时出错。"
     },
+    "currentPassword": {
+      "label": "当前密码",
+      "invalid": "当前密码不正确。"
+    },
     "editPassword": {
       "backToProfile": "返回个人资料",
       "eyebrow": "安全",

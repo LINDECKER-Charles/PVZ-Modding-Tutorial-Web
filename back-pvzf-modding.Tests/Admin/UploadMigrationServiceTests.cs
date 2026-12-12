@@ -6,9 +6,9 @@ using BoilerplateJWT.Domain.Entities.Users;
 using BoilerplateJWT.Infrastructure.Data;
 using BoilerplateJWT.Infrastructure.Services.Application.Admin.Storage;
 using BoilerplateJWT.Infrastructure.Services.External.Upload;
+using BoilerplateJWT.Tests.TestDoubles;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.FileProviders;
 using Xunit;
 
 namespace BoilerplateJWT.Tests.Admin
@@ -38,7 +38,7 @@ namespace BoilerplateJWT.Tests.Admin
                 .Options;
             _db = new AppDbContext(options);
 
-            _service = new UploadMigrationService(_db, new FileUploadService(new FakeEnv(_root)), new FakeEnv(_root));
+            _service = new UploadMigrationService(_db, new FileUploadService(new FakeEnv(_root), new ImageDecodeGuard()), new FakeEnv(_root));
         }
 
         public void Dispose()
@@ -181,16 +181,5 @@ namespace BoilerplateJWT.Tests.Admin
             Id = id, Email = $"{slug}@t.local", Slug = slug, Username = slug,
             Password = "x", Role = Roles.User, PdpPath = pdp
         };
-
-        private sealed class FakeEnv : IWebHostEnvironment
-        {
-            public FakeEnv(string webRoot) { WebRootPath = webRoot; ContentRootPath = webRoot; }
-            public string WebRootPath { get; set; }
-            public IFileProvider WebRootFileProvider { get; set; } = new NullFileProvider();
-            public string ApplicationName { get; set; } = "tests";
-            public IFileProvider ContentRootFileProvider { get; set; } = new NullFileProvider();
-            public string ContentRootPath { get; set; }
-            public string EnvironmentName { get; set; } = "Development";
-        }
     }
 }

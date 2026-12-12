@@ -668,6 +668,10 @@
       "invalidEmail": "Email invalide.",
       "checkError": "Erreur lors de la vérification de l'email."
     },
+    "currentPassword": {
+      "label": "Mot de passe actuel",
+      "invalid": "Mot de passe actuel incorrect."
+    },
     "editPassword": {
       "backToProfile": "Retour au profil",
       "eyebrow": "Sécurité",

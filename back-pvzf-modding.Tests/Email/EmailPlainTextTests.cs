@@ -65,7 +65,7 @@ namespace BoilerplateJWT.Tests.Email
 
             string text = EmailPlainText.FromHtml(content.Body);
 
-            Assert.Contains("https://app.test/en/verify?token=tok+en", text);
+            Assert.Contains("https://app.test/en/verify#token=tok+en", text);
             Assert.DoesNotContain("<", text);
         }
 

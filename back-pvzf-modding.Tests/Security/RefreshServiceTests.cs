@@ -37,11 +37,11 @@ namespace BoilerplateJWT.Tests.Security
         }
 
         [Fact]
-        public async Task RefreshTokenAsync_PersistsHashedToken_AndReturnsPlain()
+        public async Task StartSessionAsync_PersistsHashedToken_AndReturnsPlain()
         {
             User user = await SeedUser();
 
-            string plain = await _service.RefreshTokenAsync(user);
+            string plain = await _service.StartSessionAsync(user);
 
             Assert.Equal(64, plain.Length); // 256 bits hex
             RefreshToken stored = await _db.RefreshTokens.SingleAsync();
@@ -51,15 +51,15 @@ namespace BoilerplateJWT.Tests.Security
         }
 
         [Fact]
-        public async Task RefreshTokenAsync_RotatesExistingToken()
+        public async Task StartSessionAsync_RotatesExistingToken()
         {
             User user = await SeedUser();
-            string first = await _service.RefreshTokenAsync(user);
+            string first = await _service.StartSessionAsync(user);
 
             // recharge la nav property pour simuler l'état applicatif
             user.RefreshToken = await _db.RefreshTokens.SingleAsync();
 
-            string second = await _service.RefreshTokenAsync(user);
+            string second = await _service.StartSessionAsync(user);
 
             Assert.NotEqual(first, second);
             // un seul RT subsiste : l'ancien a été supprimé
@@ -70,7 +70,7 @@ namespace BoilerplateJWT.Tests.Security
         public async Task InvalidateRefreshTokenAsync_RemovesToken()
         {
             User user = await SeedUser();
-            await _service.RefreshTokenAsync(user);
+            await _service.StartSessionAsync(user);
             user.RefreshToken = await _db.RefreshTokens.SingleAsync();
 
             await _service.InvalidateRefreshTokenAsync(user);
@@ -89,14 +89,14 @@ namespace BoilerplateJWT.Tests.Security
         // --- Courses entre deux requêtes simultanées du même user (logins concurrents) ---
 
         [Fact]
-        public async Task RefreshTokenAsync_TokenDeletedByConcurrentRequest_StillIssuesNewToken()
+        public async Task StartSessionAsync_TokenDeletedByConcurrentRequest_StillIssuesNewToken()
         {
             // Reproduit la course observée : deux POST /login simultanés. Le perdant
             // tente de supprimer une ligne RT déjà supprimée par le gagnant
             // -> DELETE affecte 0 ligne -> DbUpdateConcurrencyException (réelle ici,
             // levée par le store partagé entre les deux contextes).
             User user = await SeedUser();
-            await _service.RefreshTokenAsync(user);
+            await _service.StartSessionAsync(user);
             user.RefreshToken = await _db.RefreshTokens.SingleAsync();
 
             // La requête concurrente (autre contexte, même store) supprime la ligne.
@@ -107,7 +107,7 @@ namespace BoilerplateJWT.Tests.Security
                 await concurrent.SaveChangesAsync();
             }
 
-            string plain = await _service.RefreshTokenAsync(user); // ne doit pas throw
+            string plain = await _service.StartSessionAsync(user); // ne doit pas throw
 
             Assert.Equal(64, plain.Length);
             RefreshToken stored = await _db.RefreshTokens.AsNoTracking().SingleAsync();
@@ -115,7 +115,7 @@ namespace BoilerplateJWT.Tests.Security
         }
 
         [Fact]
-        public async Task RefreshTokenAsync_ConcurrentInsertWonRace_RetriesOnceAndWins()
+        public async Task StartSessionAsync_ConcurrentInsertWonRace_RetriesOnceAndWins()
         {
             // Le login concurrent a déjà roté le token : sa ligne existe (index unique
             // sur UserId, relation 1-1) et notre premier SaveChanges d'insertion échoue.
@@ -128,6 +128,7 @@ namespace BoilerplateJWT.Tests.Security
                 {
                     Token = new string('a', 64),
                     ExpiresAt = DateTime.UtcNow.AddDays(7),
+                    SessionExpiresAt = DateTime.UtcNow.AddDays(30),
                     UserId = user.Id
                 });
                 await concurrent.SaveChangesAsync();
@@ -137,7 +138,7 @@ namespace BoilerplateJWT.Tests.Security
             RefreshService service = new(db);
             User tracked = await db.Users.SingleAsync(u => u.Id == user.Id); // RefreshToken non chargé : on se croit sans RT
 
-            string plain = await service.RefreshTokenAsync(tracked); // ne doit pas throw
+            string plain = await service.StartSessionAsync(tracked); // ne doit pas throw
 
             Assert.Equal(64, plain.Length);
             RefreshToken stored = await _db.RefreshTokens.AsNoTracking().SingleAsync();
@@ -146,13 +147,13 @@ namespace BoilerplateJWT.Tests.Security
         }
 
         [Fact]
-        public async Task RefreshTokenAsync_ConcurrencyExceptionOnFirstSave_RecoversWithoutThrowing()
+        public async Task StartSessionAsync_ConcurrencyExceptionOnFirstSave_RecoversWithoutThrowing()
         {
             // Variante simulée : DbUpdateConcurrencyException au premier SaveChanges
             // (le delete du RT existant). Le service détache l'entrée et poursuit
             // l'émission du nouveau token sans remonter d'exception.
             User user = await SeedUser();
-            await _service.RefreshTokenAsync(user);
+            await _service.StartSessionAsync(user);
 
             using FailingSaveDbContext db = new(_options, new DbUpdateConcurrencyException("expected to affect 1 row(s), but actually affected 0"));
             RefreshService service = new(db);
@@ -167,7 +168,7 @@ namespace BoilerplateJWT.Tests.Security
                 await concurrent.SaveChangesAsync();
             }
 
-            string plain = await service.RefreshTokenAsync(tracked); // ne doit pas throw
+            string plain = await service.StartSessionAsync(tracked); // ne doit pas throw
 
             Assert.Equal(64, plain.Length);
             Assert.Equal(1, await _db.RefreshTokens.AsNoTracking().CountAsync(rt => rt.UserId == user.Id));
@@ -177,7 +178,7 @@ namespace BoilerplateJWT.Tests.Security
         public async Task InvalidateRefreshTokenAsync_TokenDeletedByConcurrentRequest_DoesNotThrow()
         {
             User user = await SeedUser();
-            await _service.RefreshTokenAsync(user);
+            await _service.StartSessionAsync(user);
             user.RefreshToken = await _db.RefreshTokens.SingleAsync();
 
             using (AppDbContext concurrent = new(_options))
@@ -217,6 +218,51 @@ namespace BoilerplateJWT.Tests.Security
                 }
                 return base.SaveChangesAsync(acceptAllChangesOnSuccess, cancellationToken);
             }
+        }
+            [Fact]
+        public async Task StartSessionAsync_SetsAbsoluteSessionDeadline()
+        {
+            User user = await SeedUser();
+
+            await _service.StartSessionAsync(user);
+
+            RefreshToken stored = await _db.RefreshTokens.SingleAsync();
+            Assert.InRange(stored.SessionExpiresAt, DateTime.UtcNow.AddDays(29), DateTime.UtcNow.AddDays(31));
+        }
+
+        [Fact]
+        public async Task RotateAsync_KeepsSessionDeadline_AndNeverExtendsPastIt()
+        {
+            User user = await SeedUser();
+            DateTime deadline = DateTime.UtcNow.AddDays(2);
+            _db.RefreshTokens.Add(new RefreshToken
+            {
+                Token = new string('b', 64),
+                ExpiresAt = DateTime.UtcNow.AddDays(1),
+                SessionExpiresAt = deadline,
+                UserId = user.Id
+            });
+            await _db.SaveChangesAsync();
+            user.RefreshToken = await _db.RefreshTokens.SingleAsync();
+
+            await _service.RotateAsync(user);
+
+            RefreshToken rotated = await _db.RefreshTokens.AsNoTracking().SingleAsync();
+            Assert.Equal(deadline, rotated.SessionExpiresAt);
+            Assert.Equal(deadline, rotated.ExpiresAt); // 7 j glissants plafonnés par l'échéance absolue
+        }
+
+        [Fact]
+        public async Task SessionMaxAge_IsConfigurable()
+        {
+            RefreshService shortSessions = new(_db, Microsoft.Extensions.Options.Options.Create(new AuthSessionOptions { SessionMaxAgeDays = 3 }));
+            User user = await SeedUser();
+
+            await shortSessions.StartSessionAsync(user);
+
+            RefreshToken stored = await _db.RefreshTokens.SingleAsync();
+            Assert.InRange(stored.SessionExpiresAt, DateTime.UtcNow.AddDays(2.9), DateTime.UtcNow.AddDays(3.1));
+            Assert.True(stored.ExpiresAt <= stored.SessionExpiresAt);
         }
     }
 }

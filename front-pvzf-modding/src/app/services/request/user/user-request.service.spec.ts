@@ -90,14 +90,14 @@ describe('UserRequestService', () => {
   });
 
   it('patchUserPassword / patchUserEmail / patchUserName : PATCH /user avec le bon corps', () => {
-    service.patchUserPassword('pw').subscribe();
-    httpMock
-      .expectOne((r) => r.method === 'PATCH' && r.url.endsWith('/api/user'))
-      .flush({});
+    service.patchUserPassword('pw', 'current').subscribe();
+    const passwordReq = httpMock.expectOne((r) => r.method === 'PATCH' && r.url.endsWith('/api/user'));
+    expect(passwordReq.request.body).toEqual({ password: 'pw', currentPassword: 'current' });
+    passwordReq.flush({});
 
-    service.patchUserEmail('new@b.com').subscribe();
+    service.patchUserEmail('new@b.com', 'current').subscribe();
     const emailReq = httpMock.expectOne((r) => r.method === 'PATCH' && r.url.endsWith('/api/user'));
-    expect(emailReq.request.body).toEqual({ email: 'new@b.com' });
+    expect(emailReq.request.body).toEqual({ email: 'new@b.com', currentPassword: 'current' });
     emailReq.flush({});
 
     service.patchUserName('nick').subscribe();

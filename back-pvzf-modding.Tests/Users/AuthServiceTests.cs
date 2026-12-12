@@ -163,6 +163,7 @@ namespace BoilerplateJWT.Tests.Users
             {
                 Token = TokenHasher.Hash(plain),
                 ExpiresAt = DateTime.UtcNow.AddDays(7),
+                SessionExpiresAt = DateTime.UtcNow.AddDays(30),
                 UserId = user.Id
             });
             await _db.SaveChangesAsync();
@@ -182,6 +183,24 @@ namespace BoilerplateJWT.Tests.Users
             {
                 Token = TokenHasher.Hash(plain),
                 ExpiresAt = DateTime.UtcNow.AddDays(-1),
+                SessionExpiresAt = DateTime.UtcNow.AddDays(30),
+                UserId = user.Id
+            });
+            await _db.SaveChangesAsync();
+
+            Assert.False((await _service.RefreshAsync(plain)).Succeeded);
+        }
+
+        [Fact]
+        public async Task RefreshAsync_SessionPastAbsoluteDeadline_Fails_EvenIfTokenStillValid()
+        {
+            User user = await SeedUser("old@x.com", "Secret123!aa");
+            string plain = HexaToken.GenerateHexToken(64);
+            _db.RefreshTokens.Add(new RefreshToken
+            {
+                Token = TokenHasher.Hash(plain),
+                ExpiresAt = DateTime.UtcNow.AddDays(5),
+                SessionExpiresAt = DateTime.UtcNow.AddMinutes(-1),
                 UserId = user.Id
             });
             await _db.SaveChangesAsync();
@@ -198,6 +217,7 @@ namespace BoilerplateJWT.Tests.Users
             {
                 Token = TokenHasher.Hash(plain),
                 ExpiresAt = DateTime.UtcNow.AddDays(7),
+                SessionExpiresAt = DateTime.UtcNow.AddDays(30),
                 UserId = user.Id
             });
             await _db.SaveChangesAsync();
@@ -226,6 +246,7 @@ namespace BoilerplateJWT.Tests.Users
             {
                 Token = TokenHasher.Hash(plain),
                 ExpiresAt = DateTime.UtcNow.AddDays(7),
+                SessionExpiresAt = DateTime.UtcNow.AddDays(30),
                 UserId = user.Id
             });
             await _db.SaveChangesAsync();

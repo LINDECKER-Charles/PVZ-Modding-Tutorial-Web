@@ -77,16 +77,24 @@ namespace BoilerplateJWT.Infrastructure.Services.External.Email
         public static EmailContent FormateResetPasswordEmail(string appName, string baseUrl, User user, string plainToken, string? language)
         {
             string lang = SupportedLanguages.Canonical(language) ?? SupportedLanguages.Default;
-            string verifyLink = $"{baseUrl}/{lang}/reset?token={WebUtility.UrlEncode(plainToken)}";
+            string verifyLink = $"{baseUrl}/{lang}/reset{LinkTokenFragment(plainToken)}";
             return Build(ResetPasswordTemplates, appName, lang, user.Email, verifyLink);
         }
 
         public static EmailContent FormateVerificationEmail(string appName, string baseUrl, User user, string plainToken, string? language)
         {
             string lang = SupportedLanguages.Canonical(language) ?? SupportedLanguages.Default;
-            string verifyLink = $"{baseUrl}/{lang}/verify?token={WebUtility.UrlEncode(plainToken)}";
+            string verifyLink = $"{baseUrl}/{lang}/verify{LinkTokenFragment(plainToken)}";
             return Build(VerificationTemplates, appName, lang, user.Email, verifyLink);
         }
+
+        /// <summary>
+        /// Jeton à usage unique porté par le fragment (<c>#token=…</c>) : le navigateur ne l'envoie
+        /// jamais au serveur, il n'apparaît donc ni dans les journaux (nginx, edge, application) ni
+        /// dans l'en-tête Referer.
+        /// </summary>
+        private static string LinkTokenFragment(string plainToken) =>
+            $"#token={WebUtility.UrlEncode(plainToken)}";
 
         /// <summary>
         /// Notification aux admins d'une nouvelle demande de contact (feature 21).

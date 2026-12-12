@@ -135,7 +135,7 @@ Three separate tables, each **1:1 with User** (`HasOne/WithOne`, cascade delete 
 |---|---|---|
 | `VerificationToken` | 30 min | email verification |
 | `ResetToken` | 15 min | password reset; exposes `IsExpired()` |
-| `RefreshToken` | set by auth service (~7 days) | **unique index on `Token`** — login/refresh lookup key |
+| `RefreshToken` | 7 days, rotated; capped by `SessionExpiresAt` (login + 30 days, kept across rotations) | **unique index on `Token`** — login/refresh lookup key |
 
 All three store the **SHA-256 hex digest** (`StringLength(64)`) of the raw token, never the token itself — see [Cross-cutting patterns](#cross-cutting-patterns).
 

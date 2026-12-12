@@ -14,7 +14,6 @@ namespace BoilerplateJWT.API_Layer.Controllers.Users
     public class AuthController : ControllerBase
     {
         private static readonly TimeSpan AccessTokenLifetime = TimeSpan.FromMinutes(5);
-        private static readonly TimeSpan RefreshTokenLifetime = TimeSpan.FromDays(7);
 
         private readonly IAuthService _authService;
         private readonly IWebHostEnvironment _env;
@@ -55,7 +54,7 @@ namespace BoilerplateJWT.API_Layer.Controllers.Users
         [HttpPost("refresh")]
         public async Task<IActionResult> Refresh()
         {
-            string? refreshToken = Request.Cookies[AuthCookieNames.RefreshToken];
+            string? refreshToken = Request.Cookies[AuthCookieNames.RefreshToken(_env)];
 
             AuthResult result = await _authService.RefreshAsync(refreshToken);
             if (!result.Succeeded)
@@ -68,15 +67,15 @@ namespace BoilerplateJWT.API_Layer.Controllers.Users
         [HttpPost("logout")]
         public async Task<IActionResult> Logout()
         {
-            string? refreshToken = Request.Cookies[AuthCookieNames.RefreshToken];
+            string? refreshToken = Request.Cookies[AuthCookieNames.RefreshToken(_env)];
             await _authService.LogoutAsync(refreshToken);
 
             // Les options (Path, Secure, SameSite, HttpOnly) DOIVENT matcher celles
             // utilisées à l'émission — sinon le navigateur traite le Set-Cookie de
             // suppression comme un nouveau cookie distinct et l'ancien reste en place.
             CookieOptions deleteOptions = AuthCookieOptionsFactory.BuildDeleteCookieOptions(_env);
-            Response.Cookies.Delete(AuthCookieNames.AccessToken, deleteOptions);
-            Response.Cookies.Delete(AuthCookieNames.RefreshToken, deleteOptions);
+            Response.Cookies.Delete(AuthCookieNames.AccessToken(_env), deleteOptions);
+            Response.Cookies.Delete(AuthCookieNames.RefreshToken(_env), deleteOptions);
 
             return Ok(new { message = "Déconnexion réussie" });
         }
@@ -98,14 +97,14 @@ namespace BoilerplateJWT.API_Layer.Controllers.Users
         private OkObjectResult CompleteAuth(AuthTokens tokens)
         {
             Response.Cookies.Append(
-                AuthCookieNames.AccessToken,
+                AuthCookieNames.AccessToken(_env),
                 tokens.AccessToken,
                 AuthCookieOptionsFactory.BuildAuthCookieOptions(_env, AccessTokenLifetime));
 
             Response.Cookies.Append(
-                AuthCookieNames.RefreshToken,
+                AuthCookieNames.RefreshToken(_env),
                 tokens.RefreshToken,
-                AuthCookieOptionsFactory.BuildAuthCookieOptions(_env, RefreshTokenLifetime));
+                AuthCookieOptionsFactory.BuildAuthCookieOptions(_env, AuthSessionOptions.RefreshTokenLifetime));
 
             HttpContext.Items[AuditLogMiddleware.AuditUserIdKey] = tokens.UserId;
 

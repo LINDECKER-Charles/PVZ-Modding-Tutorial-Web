@@ -660,6 +660,10 @@
       "invalidEmail": "Email inválido.",
       "checkError": "Error al verificar la disponibilidad del email."
     },
+    "currentPassword": {
+      "label": "Contraseña actual",
+      "invalid": "La contraseña actual es incorrecta."
+    },
     "editPassword": {
       "backToProfile": "Volver al perfil",
       "eyebrow": "Seguridad",

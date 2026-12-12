@@ -13,6 +13,7 @@ using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.FileProviders;
+using BoilerplateJWT.Tests.TestDoubles;
 using Xunit;
 
 namespace BoilerplateJWT.Tests.Controllers.Admin
@@ -83,7 +84,8 @@ namespace BoilerplateJWT.Tests.Controllers.Admin
             FakeAdminModerationService? moderation = null,
             RecordingAuditLogger? audit = null,
             int actorId = 2,
-            string actorRole = Roles.Admin)
+            string actorRole = Roles.Admin,
+            RecordingSessionRevoker? revoker = null)
         {
             AdminController controller = new(
                 repo ?? new FakeUserRepository(),
@@ -91,7 +93,8 @@ namespace BoilerplateJWT.Tests.Controllers.Admin
                 new FakeWebHostEnvironment(),
                 audit ?? new RecordingAuditLogger(),
                 content ?? new FakeAdminContentService(),
-                moderation ?? new FakeAdminModerationService());
+                moderation ?? new FakeAdminModerationService(),
+                revoker ?? new RecordingSessionRevoker());
 
             ClaimsPrincipal principal = new(new ClaimsIdentity(new[]
             {
@@ -157,7 +160,81 @@ namespace BoilerplateJWT.Tests.Controllers.Admin
             Assert.True(users.SaveChangesCalled);
         }
 
+        [Fact]
+        public async Task PatchUser_UsernameOnly_AuditsWithoutRevocation()
+        {
+            StubAdminUserService users = new() { TrackedUser = TargetUser() };
+            RecordingAuditLogger audit = new();
+            RecordingSessionRevoker revoker = new();
+
+            Assert.IsType<OkObjectResult>(await Make(users: users, audit: audit, revoker: revoker)
+                .PatchUser(new UpdateUserAdminRequest("name", null, null), "a@b.com"));
+
+            Assert.Contains(audit.Entries, e => e.action == "ADMIN_USER_UPDATED" && e.userId == 2);
+            Assert.Empty(revoker.Revoked);
+        }
+
+        [Theory]
+        [InlineData("Str0ng!Passw0rd", null)]
+        [InlineData(null, "other@test.local")]
+        public async Task PatchUser_CredentialChangeOnOtherUser_AuditsAndRevokesSessions(string? password, string? email)
+        {
+            StubAdminUserService users = new() { TrackedUser = TargetUser(id: 50) };
+            RecordingAuditLogger audit = new();
+            RecordingSessionRevoker revoker = new();
+
+            Assert.IsType<OkObjectResult>(await Make(users: users, audit: audit, revoker: revoker)
+                .PatchUser(new UpdateUserAdminRequest(null, password, email), "a@b.com"));
+
+            Assert.Contains(audit.Entries, e => e.action == "ADMIN_USER_UPDATED");
+            Assert.Contains(revoker.Revoked, r => r.UserId == 50 && r.ActorId == 2);
+        }
+
+        [Theory]
+        [InlineData("Str0ng!Passw0rd", null)]
+        [InlineData(null, "other@test.local")]
+        public async Task PatchUser_OwnCredentials_AreRefused_WithoutCurrentPasswordPath(string? password, string? email)
+        {
+            // L'administrateur passe par son profil (mot de passe actuel exigé) : une session
+            // d'administrateur volée ne permet pas de détourner le compte par cet endpoint.
+            StubAdminUserService users = new() { TrackedUser = TargetUser(id: 2) }; // actorId == 2
+            RecordingSessionRevoker revoker = new();
+
+            Assert.IsType<BadRequestObjectResult>(await Make(users: users, revoker: revoker)
+                .PatchUser(new UpdateUserAdminRequest(null, password, email), "a@b.com"));
+
+            Assert.False(users.SaveChangesCalled);
+            Assert.Empty(revoker.Revoked);
+        }
+
         // ----------------------------- PatchUserRole -----------------------------
+
+        [Theory]
+        [InlineData(Roles.Moddeur, Roles.User)]
+        [InlineData(Roles.Moderateur, Roles.Banned)]
+        public async Task PatchUserRole_DemotionOrBan_RevokesSessions(string from, string to)
+        {
+            StubAdminUserService users = new() { TrackedUser = TargetUser(id: 50, role: from) };
+            RecordingSessionRevoker revoker = new();
+
+            Assert.IsType<OkObjectResult>(await Make(users: users, revoker: revoker)
+                .PatchUserRole(new UpdateUserRoleRequest(to), "a@b.com"));
+
+            Assert.Contains(revoker.Revoked, r => r.UserId == 50);
+        }
+
+        [Fact]
+        public async Task PatchUserRole_Promotion_RefreshesStateWithoutRevoking()
+        {
+            StubAdminUserService users = new() { TrackedUser = TargetUser(id: 50, role: Roles.User) };
+            RecordingSessionRevoker revoker = new();
+
+            Assert.IsType<OkObjectResult>(await Make(users: users, revoker: revoker)
+                .PatchUserRole(new UpdateUserRoleRequest(Roles.Moddeur), "a@b.com"));
+
+            Assert.Empty(revoker.Revoked);
+            Assert.Contains(50, revoker.Refreshed);
+        }
 
         [Fact]
         public async Task PatchUserRole_InvalidRole_ReturnsBadRequest()

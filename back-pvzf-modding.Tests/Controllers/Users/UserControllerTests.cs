@@ -463,10 +463,10 @@ namespace BoilerplateJWT.Tests.Controllers.Users
         [Fact]
         public async Task VerifyEmail_Statuses()
         {
-            Assert.IsType<OkObjectResult>(await Make(new FakeUserAccountService()).VerifyEmail("tok"));
-            Assert.IsType<BadRequestObjectResult>(await Make(new FakeUserAccountService { VerifyResult = VerifyEmailResult.Invalid() }).VerifyEmail("tok"));
-            Assert.IsType<BadRequestObjectResult>(await Make(new FakeUserAccountService { VerifyResult = VerifyEmailResult.Expired() }).VerifyEmail("tok"));
-            Assert.IsType<NotFoundObjectResult>(await Make(new FakeUserAccountService { VerifyResult = VerifyEmailResult.UserMissing() }).VerifyEmail("tok"));
+            Assert.IsType<OkObjectResult>(await Make(new FakeUserAccountService()).VerifyEmail(new VerifyEmailRequest("tok")));
+            Assert.IsType<BadRequestObjectResult>(await Make(new FakeUserAccountService { VerifyResult = VerifyEmailResult.Invalid() }).VerifyEmail(new VerifyEmailRequest("tok")));
+            Assert.IsType<BadRequestObjectResult>(await Make(new FakeUserAccountService { VerifyResult = VerifyEmailResult.Expired() }).VerifyEmail(new VerifyEmailRequest("tok")));
+            Assert.IsType<NotFoundObjectResult>(await Make(new FakeUserAccountService { VerifyResult = VerifyEmailResult.UserMissing() }).VerifyEmail(new VerifyEmailRequest("tok")));
         }
     }
 }

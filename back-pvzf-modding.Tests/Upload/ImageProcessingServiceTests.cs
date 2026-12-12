@@ -1,6 +1,6 @@
 using BoilerplateJWT.Infrastructure.Services.External.Upload;
+using BoilerplateJWT.Tests.TestDoubles;
 using Microsoft.AspNetCore.Hosting;
-using Microsoft.Extensions.FileProviders;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 using SixLabors.ImageSharp;
@@ -27,8 +27,8 @@ namespace BoilerplateJWT.Tests.Upload
             _root = Path.Combine(Path.GetTempPath(), "pvzf-img-tests-" + Guid.NewGuid().ToString("N"));
             Directory.CreateDirectory(_root);
             var env = new FakeEnv(_root);
-            _service = new ImageProcessingService(env, NullLogger<ImageProcessingService>.Instance);
-            _uploads = new FileUploadService(env);
+            _service = new ImageProcessingService(env, NullLogger<ImageProcessingService>.Instance, new ImageDecodeGuard());
+            _uploads = new FileUploadService(env, new ImageDecodeGuard());
         }
 
         private string WriteOriginal(string relative, int width, int height)
@@ -368,9 +368,9 @@ namespace BoilerplateJWT.Tests.Upload
             string relative = $"uploads/forum-media/{guid}.png";
             string full = Path.Combine(_root, relative.Replace('/', Path.DirectorySeparatorChar));
             Directory.CreateDirectory(Path.GetDirectoryName(full)!);
-            await File.WriteAllBytesAsync(full, PngHeaderOnly(30_000, 30_000));
+            await File.WriteAllBytesAsync(full, TestImages.PngHeaderOnly(30_000, 30_000));
             CapturingLogger logger = new();
-            ImageProcessingService service = new(new FakeEnv(_root), logger);
+            ImageProcessingService service = new(new FakeEnv(_root), logger, new ImageDecodeGuard());
 
             ImageDerivativesResult result = await service.GenerateDerivativesAsync(relative);
 
@@ -385,7 +385,7 @@ namespace BoilerplateJWT.Tests.Upload
         {
             string relative = WriteOriginal($"uploads/forum-media/{Guid.NewGuid()}.png", 600, 300);
             ImageProcessingService service = new(
-                new FakeEnv(_root), NullLogger<ImageProcessingService>.Instance, maxDecodedPixels: 600 * 300 - 1);
+                new FakeEnv(_root), NullLogger<ImageProcessingService>.Instance, BudgetGuard(600 * 300 - 1));
 
             ImageDerivativesResult result = await service.GenerateDerivativesAsync(relative);
 
@@ -398,52 +398,61 @@ namespace BoilerplateJWT.Tests.Upload
         {
             string relative = WriteOriginal("uploads/users/7/avatar/7_pdp.png", 600, 300);
             ImageProcessingService service = new(
-                new FakeEnv(_root), NullLogger<ImageProcessingService>.Instance, maxDecodedPixels: 1000);
+                new FakeEnv(_root), NullLogger<ImageProcessingService>.Instance, BudgetGuard(1000));
 
             Assert.Null(await service.GetOrCreateVariantAsync(relative, 128));
         }
 
-        /// <summary>PNG valide (CRC compris) réduit à IHDR + IDAT vide + IEND.</summary>
-        private static byte[] PngHeaderOnly(int width, int height)
-        {
-            using MemoryStream png = new();
-            png.Write(new byte[] { 0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A });
+        private static ImageDecodeGuard BudgetGuard(long maxDecodedPixels) =>
+            new(maxDecodedPixels, ImageDecodeGuard.DefaultMaxConcurrentDecodes);
 
-            byte[] ihdr = new byte[13];
-            System.Buffers.Binary.BinaryPrimitives.WriteInt32BigEndian(ihdr.AsSpan(0), width);
-            System.Buffers.Binary.BinaryPrimitives.WriteInt32BigEndian(ihdr.AsSpan(4), height);
-            ihdr[8] = 8;  // profondeur
-            ihdr[9] = 6;  // RGBA
-            WriteChunk(png, "IHDR", ihdr);
-            WriteChunk(png, "IDAT", new byte[] { 0x78, 0x9C, 0x03, 0x00, 0x00, 0x00, 0x00, 0x01 });
-            WriteChunk(png, "IEND", Array.Empty<byte>());
-            return png.ToArray();
+        // --- Métadonnées privées : jamais recopiées dans un dérivé ---
+
+        private const string Sentinel = "PVZF-SENTINEL-GPS-51c2";
+
+        private string WriteOriginalBytes(string relative, byte[] bytes)
+        {
+            string full = Path.Combine(_root, relative.Replace('/', Path.DirectorySeparatorChar));
+            Directory.CreateDirectory(Path.GetDirectoryName(full)!);
+            File.WriteAllBytes(full, bytes);
+            return relative;
         }
 
-        private static void WriteChunk(Stream png, string type, byte[] data)
+        private async Task AssertNoPrivateMetadataAsync(string relative)
         {
-            Span<byte> length = stackalloc byte[4];
-            System.Buffers.Binary.BinaryPrimitives.WriteInt32BigEndian(length, data.Length);
-            png.Write(length);
-
-            byte[] typeAndData = [.. System.Text.Encoding.ASCII.GetBytes(type), .. data];
-            png.Write(typeAndData);
-
-            Span<byte> crc = stackalloc byte[4];
-            System.Buffers.Binary.BinaryPrimitives.WriteUInt32BigEndian(crc, Crc32(typeAndData));
-            png.Write(crc);
+            string full = Path.Combine(_root, relative.Replace('/', Path.DirectorySeparatorChar));
+            Assert.False(TestImages.ContainsText(await File.ReadAllBytesAsync(full), Sentinel), relative);
+            ImageInfo info = await Image.IdentifyAsync(full);
+            Assert.Null(info.Metadata.ExifProfile);
+            Assert.Null(info.Metadata.XmpProfile);
         }
 
-        private static uint Crc32(byte[] bytes)
+        [Fact]
+        public async Task GenerateDerivatives_FromAnOriginalWithGps_WritesNoMetadata_AndAppliesOrientation()
         {
-            uint crc = 0xFFFFFFFF;
-            foreach (byte b in bytes)
-            {
-                crc ^= b;
-                for (int k = 0; k < 8; k++)
-                    crc = (crc & 1) != 0 ? (crc >> 1) ^ 0xEDB88320 : crc >> 1;
-            }
-            return ~crc;
+            // Original antérieur au nettoyage à l'envoi : EXIF/GPS/XMP présents, orientation 6.
+            string guid = Guid.NewGuid().ToString();
+            string relative = WriteOriginalBytes($"uploads/lesson-media/{guid}.jpg",
+                TestImages.WithPrivateMetadata(".jpg", Sentinel, width: 600, height: 500, orientation: 6));
+
+            ImageDerivativesResult result = await _service.GenerateDerivativesAsync(relative);
+
+            Assert.Equal($"uploads/lesson-media/{guid}.webp", result.PrimaryUrl);
+            Assert.Equal((500, 600), (result.Width, result.Height));
+            await AssertNoPrivateMetadataAsync(result.PrimaryUrl);
+            await AssertNoPrivateMetadataAsync($"uploads/lesson-media/{guid}.480.webp");
+        }
+
+        [Fact]
+        public async Task GetOrCreateVariant_FromAnAvatarWithGps_WritesNoMetadata()
+        {
+            string relative = WriteOriginalBytes("uploads/users/12/avatar/12_pdp.png",
+                TestImages.WithPrivateMetadata(".png", Sentinel, width: 300, height: 300));
+
+            string? variant = await _service.GetOrCreateVariantAsync(relative, 128);
+
+            Assert.Equal("uploads/users/12/avatar/12_pdp.128.webp", variant);
+            await AssertNoPrivateMetadataAsync(variant!);
         }
 
         private sealed class CapturingLogger : ILogger<ImageProcessingService>
@@ -465,22 +474,6 @@ namespace BoilerplateJWT.Tests.Upload
         public void Dispose()
         {
             try { Directory.Delete(_root, recursive: true); } catch { /* best-effort */ }
-        }
-
-        private sealed class FakeEnv : IWebHostEnvironment
-        {
-            public FakeEnv(string webRoot)
-            {
-                WebRootPath = webRoot;
-                ContentRootPath = webRoot;
-            }
-
-            public string WebRootPath { get; set; }
-            public IFileProvider WebRootFileProvider { get; set; } = null!;
-            public string ApplicationName { get; set; } = "tests";
-            public IFileProvider ContentRootFileProvider { get; set; } = null!;
-            public string ContentRootPath { get; set; }
-            public string EnvironmentName { get; set; } = "Development";
         }
     }
 }

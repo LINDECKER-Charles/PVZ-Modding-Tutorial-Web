@@ -48,7 +48,8 @@ describe('VerifyEmailComponent (avec token)', () => {
         ...commonTestProviders(),
         {
           provide: ActivatedRoute,
-          useValue: { snapshot: { queryParamMap: convertToParamMap({ token: 'tok-123' }) } },
+          // Jeton porté par le fragment du lien (#token=…), jamais envoyé au serveur.
+          useValue: { snapshot: { fragment: 'token=tok-123', queryParamMap: convertToParamMap({}) } },
         },
       ],
     }).compileComponents();
@@ -64,8 +65,9 @@ describe('VerifyEmailComponent (avec token)', () => {
   it('vérifie le token au chargement et affiche le message de succès', () => {
     expect(component.loading()).toBeTrue();
 
-    const req = httpMock.expectOne((r) => r.url.endsWith('/api/user/verify?token=tok-123'));
+    const req = httpMock.expectOne((r) => r.url.endsWith('/api/user/verify'));
     expect(req.request.method).toBe('POST');
+    expect(req.request.body).toEqual({ token: 'tok-123' });
     req.flush({ message: 'verified' });
 
     expect(component.loading()).toBeFalse();

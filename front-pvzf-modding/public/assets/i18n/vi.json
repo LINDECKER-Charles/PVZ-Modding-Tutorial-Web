@@ -660,6 +660,10 @@
       "invalidEmail": "Email không hợp lệ.",
       "checkError": "Lỗi khi kiểm tra tính khả dụng của email."
     },
+    "currentPassword": {
+      "label": "Mật khẩu hiện tại",
+      "invalid": "Mật khẩu hiện tại không đúng."
+    },
     "editPassword": {
       "backToProfile": "Quay lại hồ sơ",
       "eyebrow": "Bảo mật",

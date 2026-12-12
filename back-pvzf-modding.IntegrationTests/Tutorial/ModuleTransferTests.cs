@@ -65,7 +65,7 @@ public sealed class ModuleTransferTests : DatabaseTest, IDisposable
     }
 
     [Fact]
-    public async Task Reimport_in_upsert_mode_replaces_lessons_with_the_same_unique_slugs()
+    public async Task Reimport_in_upsert_mode_revises_lessons_in_place_and_keeps_their_history()
     {
         User author = await Seed.UserAsync(Db, Roles.Moddeur);
         Module module = await SeedModuleAsync(author, "en", ContentStatus.Draft);
@@ -91,8 +91,11 @@ public sealed class ModuleTransferTests : DatabaseTest, IDisposable
         Assert.Equal(
             module.Lessons.Select(l => l.Slug).Order(),
             after.Lessons.Select(l => l.Slug).Order());
-        Assert.Empty(after.Lessons.Select(l => l.Id).Intersect(originalIds));
+        // Révision en place, comme l'éditeur : mêmes Id et auteur, état antérieur versionné.
+        Assert.Equal(originalIds.Order(), after.Lessons.Select(l => l.Id).Order());
+        Assert.All(after.Lessons, l => Assert.Equal(author.Id, l.AuthorId));
         Assert.Equal(2, await read.ContentBlocks.CountAsync());
+        Assert.Equal(2 * originalIds.Length, await read.LessonVersions.CountAsync(v => originalIds.Contains(v.LessonId)));
     }
 
     [Fact]
@@ -177,7 +180,7 @@ public sealed class ModuleTransferTests : DatabaseTest, IDisposable
                 }),
             ("pixel.png", MinimalPng()));
 
-        RecordingUploads uploads = new(new FileUploadService(_web));
+        RecordingUploads uploads = new(new FileUploadService(_web, new ImageDecodeGuard()));
         DbUpdateException failure = await Assert.ThrowsAsync<DbUpdateException>(() =>
             Transfer(NewContext(), uploads).ImportAsync(int.MaxValue, Roles.Admin, new MemoryStream(archive), "import.zip", "upsert"));
         Assert.Equal(ForeignKeyViolation, Assert.IsType<PostgresException>(failure.InnerException).SqlState);
@@ -197,11 +200,11 @@ public sealed class ModuleTransferTests : DatabaseTest, IDisposable
 
     private ModuleTransferService Transfer(AppDbContext db, IFileUploadService? uploads = null)
     {
-        IFileUploadService upload = uploads ?? new FileUploadService(_web);
+        IFileUploadService upload = uploads ?? new FileUploadService(_web, new ImageDecodeGuard());
         NoOpImageProcessing imaging = new();
         return new ModuleTransferService(
             new ModuleExportService(db, _web, NoOpAuditLogger.Instance),
-            new ModuleImportService(db, upload, imaging, NoOpAuditLogger.Instance),
+            new ModuleImportService(db, upload, imaging, new LessonVersioningService(db, NoOpAuditLogger.Instance), NoOpAuditLogger.Instance),
             new ModuleDuplicationService(db, new SlugService(db), upload, imaging, _web, NoOpAuditLogger.Instance));
     }
 
@@ -291,5 +294,5 @@ public sealed class ModuleTransferTests : DatabaseTest, IDisposable
 
     /// <summary>PNG 1×1 valide (signature reconnue par FileUploadService).</summary>
     private static byte[] MinimalPng() => Convert.FromBase64String(
-        "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAAC0lEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==");
+        "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==");
 }

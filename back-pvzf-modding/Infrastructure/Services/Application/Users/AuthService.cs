@@ -62,7 +62,7 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Users
             if (user == null || user.Role == BannedRole || !passwordMatches)
                 return AuthResult.Fail(InvalidCredentialsMessage);
 
-            AuthTokens tokens = await IssueTokensAsync(user);
+            AuthTokens tokens = await IssueTokensAsync(user, newSession: true);
             _asyncAuditLogger.Log("LOGIN", user.Id, $"User: {user.Email} logged in");
             return AuthResult.Ok(tokens);
         }
@@ -85,10 +85,11 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Users
             if (user == null
                 || user.RefreshToken == null
                 || user.Role == BannedRole
-                || user.RefreshToken.ExpiresAt < DateTime.UtcNow)
+                || user.RefreshToken.ExpiresAt < DateTime.UtcNow
+                || user.RefreshToken.SessionExpiresAt < DateTime.UtcNow)
                 return AuthResult.Fail(ExpiredSessionMessage);
 
-            AuthTokens tokens = await IssueTokensAsync(user);
+            AuthTokens tokens = await IssueTokensAsync(user, newSession: false);
             _asyncAuditLogger.Log("REFRESH", user.Id, $"User: {user.Email} refreshed token");
             return AuthResult.Ok(tokens);
         }
@@ -157,15 +158,17 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Users
                 throw;
             }
 
-            AuthTokens tokens = await IssueTokensAsync(user);
+            AuthTokens tokens = await IssueTokensAsync(user, newSession: true);
             _asyncAuditLogger.Log("REGISTER", user.Id, $"User: {user.Email} registered and logged in (lang={user.PreferredLanguage})");
             return AuthResult.Ok(tokens);
         }
 
-        private async Task<AuthTokens> IssueTokensAsync(User user)
+        private async Task<AuthTokens> IssueTokensAsync(User user, bool newSession)
         {
             string accessToken = _jwtService.GenerateToken(user);
-            string refreshToken = await _refreshService.RefreshTokenAsync(user);
+            string refreshToken = newSession
+                ? await _refreshService.StartSessionAsync(user)
+                : await _refreshService.RotateAsync(user);
             return new AuthTokens(user.Id, user.Role, accessToken, refreshToken);
         }
     }

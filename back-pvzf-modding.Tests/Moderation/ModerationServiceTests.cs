@@ -12,6 +12,7 @@ using BoilerplateJWT.Infrastructure.Services.External.Notification;
 using BoilerplateJWT.Infrastructure.Services.External.Upload;
 using BoilerplateJWT.Infrastructure.Services.Security.Auth;
 using Microsoft.EntityFrameworkCore;
+using BoilerplateJWT.Tests.TestDoubles;
 using Xunit;
 
 namespace BoilerplateJWT.Tests.Moderation
@@ -31,7 +32,6 @@ namespace BoilerplateJWT.Tests.Moderation
         private readonly AppDbContext _db;
         private readonly RecordingAuditLogger _audit = new();
         private readonly RecordingNotificationService _notifications = new();
-        private readonly RecordingRefreshService _refresh;
         private readonly ModerationService _service;
 
         public ModerationServiceTests()
@@ -42,8 +42,7 @@ namespace BoilerplateJWT.Tests.Moderation
 
             _db = new AppDbContext(options);
             SeedUsers();
-            _refresh = new RecordingRefreshService(_db);
-            _service = new ModerationService(_db, _audit, _notifications, _refresh);
+            _service = new ModerationService(_db, _audit, _notifications, SessionRevokers.Real(_db, _audit));
         }
 
         private void SeedUsers()
@@ -143,8 +142,8 @@ namespace BoilerplateJWT.Tests.Moderation
         public async Task Freeze_SetsBanned_StoresPreviousRole_RevokesTokens_AuditsAndNotifies()
         {
             _db.RefreshTokens.AddRange(
-                new RefreshToken { Token = "t1", ExpiresAt = DateTime.UtcNow.AddDays(7), UserId = UserId },
-                new RefreshToken { Token = "t2", ExpiresAt = DateTime.UtcNow.AddDays(7), UserId = UserId });
+                new RefreshToken { Token = "t1", ExpiresAt = DateTime.UtcNow.AddDays(7), SessionExpiresAt = DateTime.UtcNow.AddDays(30), UserId = UserId },
+                new RefreshToken { Token = "t2", ExpiresAt = DateTime.UtcNow.AddDays(7), SessionExpiresAt = DateTime.UtcNow.AddDays(30), UserId = UserId });
             await _db.SaveChangesAsync();
 
             ServiceResult result = await _service.FreezeUser(ModderId, Roles.Moderateur, UserId, "spam");
@@ -158,7 +157,7 @@ namespace BoilerplateJWT.Tests.Moderation
             Assert.Equal("spam", user.FrozenReason);
 
             Assert.Equal(0, await _db.RefreshTokens.CountAsync(rt => rt.UserId == UserId));
-            Assert.Contains(UserId, _refresh.RevokedUserIds);
+            Assert.Contains(_audit.Entries, e => e.action == AccountSessionRevoker.AuditAction);
 
             Assert.Contains(_audit.Entries, e => e.action == "ADMIN_USER_FROZEN");
             Assert.Contains(_notifications.Created,
@@ -537,28 +536,6 @@ namespace BoilerplateJWT.Tests.Moderation
             public Task MarkAllAsReadAsync(int userId) => throw new NotSupportedException();
             public Task ClearAllAsync(int userId) => throw new NotSupportedException();
             public Task<List<Notification>> GetUserNotifications(int userId) => throw new NotSupportedException();
-        }
-
-        private sealed class RecordingRefreshService : IRefreshService
-        {
-            private readonly AppDbContext _db;
-            public List<int> RevokedUserIds { get; } = new();
-
-            public RecordingRefreshService(AppDbContext db) => _db = db;
-
-            public Task<string> RefreshTokenAsync(User user) => throw new NotSupportedException();
-            public Task InvalidateRefreshTokenAsync(User user) => throw new NotSupportedException();
-
-            public async Task RevokeAllForUserAsync(int userId)
-            {
-                // ExecuteDelete n'est pas supporté par le provider InMemory : on supprime en mémoire.
-                RevokedUserIds.Add(userId);
-                List<RefreshToken> tokens = await _db.RefreshTokens
-                    .Where(rt => rt.UserId == userId)
-                    .ToListAsync();
-                _db.RefreshTokens.RemoveRange(tokens);
-                await _db.SaveChangesAsync();
-            }
         }
 
         private sealed class NoOpFileUploadService : IFileUploadService
