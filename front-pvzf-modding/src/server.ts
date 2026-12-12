@@ -27,6 +27,7 @@ import {
   robotsHeaderFor,
   stampHtmlRoot,
 } from './app/services/meta/seo-http';
+import { HTML_CACHE_CONTROL, staticCacheControl } from './app/core/http-cache-policy';
 import {
   canonicalLanguage,
   DEFAULT_LANGUAGE,
@@ -255,14 +256,12 @@ app.get('/site.webmanifest', (_req, res) => {
   res.send(buildWebManifest(siteConfig.name));
 });
 
-/**
- * Serve static files from /browser
- */
 app.use(
   express.static(browserDistFolder, {
-    maxAge: '1y',
     index: false,
     redirect: false,
+    // Politique par famille de fichiers (hachés, catalogues i18n, assets à nom stable).
+    setHeaders: (res, filePath) => res.setHeader('Cache-Control', staticCacheControl(filePath)),
   }),
 );
 
@@ -362,6 +361,9 @@ app.use((req, res, next) => {
       }
       res.setHeader('Content-Type', 'text/html; charset=utf-8');
       res.setHeader('Content-Security-Policy', buildContentSecurityPolicy(nonce));
+      if (!response.headers.has('cache-control')) {
+        res.setHeader('Cache-Control', HTML_CACHE_CONTROL);
+      }
       res.send(html);
     })
     .catch(next);
