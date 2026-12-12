@@ -41,6 +41,7 @@ describe('CurriculumComponent', () => {
   const progressSig = signal<ReadonlyMap<number, 'done' | 'in_progress'>>(new Map());
   const isModdeurSig = signal(false);
   const isLoggedSig = signal(false);
+  const isReadySig = signal(true);
 
   let moduleStub: Partial<ModuleService>;
 
@@ -73,6 +74,7 @@ describe('CurriculumComponent', () => {
           useValue: {
             isModdeurSignal: isModdeurSig.asReadonly(),
             isLoggedSignal: isLoggedSig.asReadonly(),
+            isReadySignal: isReadySig.asReadonly(),
           },
         },
         { provide: ToastService, useValue: { success: () => {}, error: () => {} } },
@@ -89,6 +91,7 @@ describe('CurriculumComponent', () => {
   afterEach(() => {
     isModdeurSig.set(false);
     isLoggedSig.set(false);
+    isReadySig.set(true);
     progressSig.set(new Map());
     try { localStorage.removeItem('pvzf.filters.tutorial'); } catch { /* noop */ }
     TestBed.resetTestingModule();
@@ -317,11 +320,37 @@ describe('CurriculumComponent', () => {
       expect(instance()['includeDrafts']()).toBeTrue();
     });
 
-    it('restorePrefs ignore includeDrafts persisté pour un non-MODDER', async () => {
+    it('includeDrafts persisté sans effet pour un non-MODDER (aucune requête de brouillons)', async () => {
       localStorage.setItem('pvzf.filters.tutorial', JSON.stringify({ includeDrafts: true }));
       configure([makeModule()]);
+      const listSpy = spyOn(TestBed.inject(ModuleService), 'listCurriculum').and.callThrough();
       await ready();
-      expect(instance()['includeDrafts']()).toBeFalse();
+      expect(listSpy).toHaveBeenCalledTimes(1);
+      expect(listSpy.calls.mostRecent().args[0]?.includeDrafts).toBeUndefined();
+    });
+
+    it('rôle MODDER+ connu après l hydratation : recharge une fois avec la pref brouillons et la progression', async () => {
+      localStorage.setItem('pvzf.filters.tutorial', JSON.stringify({ includeDrafts: true }));
+      isReadySig.set(false);
+      configure([makeModule()]);
+      const listSpy = spyOn(TestBed.inject(ModuleService), 'listCurriculum').and.callThrough();
+      const getProgress = jasmine.createSpy('getProgress').and.returnValue(of([]));
+      (TestBed.inject(ProgressService) as unknown as { getProgress: jasmine.Spy }).getProgress = getProgress;
+      await ready();
+      expect(listSpy).toHaveBeenCalledTimes(1);
+      expect(getProgress).not.toHaveBeenCalled();
+
+      isModdeurSig.set(true);
+      isLoggedSig.set(true);
+      isReadySig.set(true);
+      fixture.detectChanges();
+      expect(instance()['loading']()).withContext('cursus affiché conservé pendant le rechargement').toBeFalse();
+      await fixture.whenStable();
+
+      expect(listSpy).toHaveBeenCalledTimes(2);
+      expect(listSpy.calls.mostRecent().args[0]?.includeDrafts).toBeTrue();
+      expect(getProgress).toHaveBeenCalled();
+      expect(instance()['includeDrafts']()).toBeTrue();
     });
 
     it('toggleReorder / toggleToc gating', async () => {

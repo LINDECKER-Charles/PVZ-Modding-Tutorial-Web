@@ -20,6 +20,7 @@ import { ModuleService } from '../../../services/request/tutorial/module.service
 import { LessonService } from '../../../services/request/tutorial/lesson.service';
 import { ProgressService } from '../../../services/request/tutorial/progress.service';
 import { AuthService } from '../../../services/request/auth.service';
+import { reloadOnViewerChange } from '../../../services/request/viewer-reload';
 import { ToastService } from '../../../services/toaster/toast.service';
 import { LanguageService } from '../../../services/core/language';
 import { FilterPrefsService } from '../../../services/core/filter-prefs.service';
@@ -152,7 +153,10 @@ export class CurriculumComponent implements OnInit {
    * détectée à la 1re visite. Découplé de la langue d'interface.
    */
   protected readonly languageFilter = signal<string>(CurriculumComponent.ALL_LANGUAGES);
-  /** Prévisualisation des brouillons (MODDER+ uniquement). */
+  /**
+   * Préférence « prévisualiser les brouillons », appliquée seulement pour un MODDER+ (cf. load) :
+   * conservée telle quelle tant que le rôle n'est pas connu (session restaurée après l'hydratation).
+   */
   protected readonly includeDrafts = signal<boolean>(false);
 
   /** Sommaire latéral repliable (<1024px). */
@@ -259,6 +263,12 @@ export class CurriculumComponent implements OnInit {
    */
   private loadToken = 0;
 
+  /**
+   * Recharge quand le lecteur change (session restaurée après l'hydratation, connexion...) :
+   * brouillons visibles et progression dépendent de lui.
+   */
+  private readonly viewer = reloadOnViewerChange(() => this.load(true));
+
   async ngOnInit(): Promise<void> {
     this.restorePrefs();
     await this.load();
@@ -276,17 +286,17 @@ export class CurriculumComponent implements OnInit {
       includeDrafts: false,
     });
     this.languageFilter.set(prefs.lang);
-    // Prévisualisation des brouillons restaurée seulement pour un MODDER+ : une pref
-    // persistée retombe à false tant que le rôle n'autorise pas la prévisualisation.
-    this.includeDrafts.set(prefs.includeDrafts && this.isModdeur());
+    this.includeDrafts.set(prefs.includeDrafts);
   }
 
-  protected async load(): Promise<void> {
+  /** `background` : rechargement du cursus affiché, sans repasser par le squelette. */
+  protected async load(background = false): Promise<void> {
     const token = ++this.loadToken;
-    this.loading.set(true);
+    const { logged, moddeur } = this.viewer.capture();
+    if (!background) this.loading.set(true);
     this.hasError.set(false);
 
-    const drafts = this.includeDrafts() && this.isModdeur();
+    const drafts = this.includeDrafts() && moddeur;
     const allLanguages = this.languageFilter() === CurriculumComponent.ALL_LANGUAGES;
 
     try {
@@ -314,7 +324,7 @@ export class CurriculumComponent implements OnInit {
       this.updateJsonLd(resolved);
 
       // Progression chargée pour les connectés ; anonyme -> map vide (géré côté service).
-      if (this.isLogged()) {
+      if (logged) {
         await firstValueFrom(this.progressService.getProgress());
       } else {
         this.progressService.reset();

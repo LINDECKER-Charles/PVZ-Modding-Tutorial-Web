@@ -145,7 +145,7 @@ describe('ModuleDetailComponent', () => {
         },
         {
           provide: AuthService,
-          useValue: { isModdeurSignal: () => isModdeur(), isLoggedSignal: () => isLogged() },
+          useValue: { isModdeurSignal: () => isModdeur(), isLoggedSignal: () => isLogged(), isReadySignal: () => true },
         },
         {
           provide: ToastService,
@@ -253,6 +253,19 @@ describe('ModuleDetailComponent', () => {
     // Plus de rechargement une fois les brouillons demandes.
     await fixture.whenStable();
     expect(getBySlug).toHaveBeenCalledTimes(2);
+  });
+
+  it('membre connecte apres hydratation : recharge pour sa progression, sans brouillons', async () => {
+    await loadModule(moduleDetail([lesson()]));
+    expect(getProgress).not.toHaveBeenCalled();
+
+    isLogged.set(true);
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    expect(getBySlug).toHaveBeenCalledTimes(2);
+    expect(getBySlug.calls.mostRecent().args).toEqual(['mod-1', false]);
+    expect(getProgress).toHaveBeenCalledWith('mod-1');
   });
 
   it('sans brouillon : ni section brouillons ni badge de statut', async () => {

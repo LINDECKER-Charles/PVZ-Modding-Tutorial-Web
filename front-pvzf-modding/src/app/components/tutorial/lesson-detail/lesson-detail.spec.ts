@@ -32,6 +32,7 @@ describe('LessonDetailComponent (logic)', () => {
     moddeur: ReturnType<typeof signal<boolean>>;
     admin: ReturnType<typeof signal<boolean>>;
     logged: ReturnType<typeof signal<boolean>>;
+    ready: ReturnType<typeof signal<boolean>>;
   };
   let paramMap: Subject<ParamMap>;
 
@@ -52,7 +53,7 @@ describe('LessonDetailComponent (logic)', () => {
     toaster = jasmine.createSpyObj<ToastService>('ToastService', ['success', 'error']);
     router = jasmine.createSpyObj<Router>('Router', ['navigate']);
     router.navigate.and.resolveTo(true);
-    auth = { moddeur: signal(true), admin: signal(false), logged: signal(true) };
+    auth = { moddeur: signal(true), admin: signal(false), logged: signal(true), ready: signal(true) };
 
     TestBed.configureTestingModule({
       imports: [LessonDetailComponent],
@@ -68,6 +69,7 @@ describe('LessonDetailComponent (logic)', () => {
           provide: AuthService,
           useValue: {
             isModdeurSignal: auth.moddeur, isAdminSignal: auth.admin, isLoggedSignal: auth.logged,
+            isReadySignal: auth.ready,
           },
         },
         { provide: Router, useValue: router },
@@ -103,6 +105,63 @@ describe('LessonDetailComponent (logic)', () => {
     auth.logged.set(false);
     await load(c);
     expect(progress.getProgress).not.toHaveBeenCalled();
+  });
+
+  it('session restaurée après l hydratation : recharge une fois avec brouillons et progression, sans repasser par le chargement', async () => {
+    const c = build();
+    auth.moddeur.set(false);
+    auth.logged.set(false);
+    auth.ready.set(false);
+    await load(c);
+    expect(lessonService.getBySlug).toHaveBeenCalledOnceWith('l1', false);
+    expect(progress.getProgress).not.toHaveBeenCalled();
+
+    auth.moddeur.set(true);
+    auth.logged.set(true);
+    auth.ready.set(true);
+    TestBed.tick();
+    expect(c['loading']()).withContext('leçon affichée conservée pendant le rechargement').toBeFalse();
+    await Promise.resolve();
+    await Promise.resolve();
+
+    expect(lessonService.getBySlug).toHaveBeenCalledTimes(2);
+    expect(lessonService.getBySlug.calls.mostRecent().args).toEqual(['l1', true]);
+    expect(progress.getProgress).toHaveBeenCalledWith('m');
+
+    TestBed.tick();
+    expect(lessonService.getBySlug).withContext('un seul rechargement').toHaveBeenCalledTimes(2);
+  });
+
+  it('session en cours de résolution : pas de rechargement tant que le statut n est pas tranché', async () => {
+    const c = build();
+    await load(c);
+    auth.logged.set(false);
+    auth.ready.set(false); // refresh de jeton en vol
+    TestBed.tick();
+    auth.logged.set(true);
+    auth.ready.set(true);
+    TestBed.tick();
+    expect(lessonService.getBySlug).toHaveBeenCalledTimes(1);
+  });
+
+  it('précédent/suivant enchaînés : une réponse plus ancienne n écrase pas la plus récente', async () => {
+    const c = build();
+    const first = new Subject<LessonDetail>();
+    const second = new Subject<LessonDetail>();
+    lessonService.getBySlug.and.returnValues(first, second);
+    await c.ngOnInit();
+    paramMap.next(convertToParamMap({ slug: 'l1' }));
+    paramMap.next(convertToParamMap({ slug: 'l2' }));
+
+    second.next(makeLesson({ id: 20, slug: 'l2' }));
+    second.complete();
+    await Promise.resolve(); await Promise.resolve();
+    first.next(makeLesson({ id: 10, slug: 'l1' }));
+    first.complete();
+    await Promise.resolve(); await Promise.resolve();
+
+    expect(c['lesson']()?.slug).toBe('l2');
+    expect(c['loading']()).toBeFalse();
   });
 
   it('404 marque notFound', async () => {
