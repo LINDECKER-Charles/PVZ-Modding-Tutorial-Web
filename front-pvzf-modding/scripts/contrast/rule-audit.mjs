@@ -37,7 +37,7 @@ const STATE_RE =
 const DARK_RE = /:host-context\(\.dark\)\s*|(?:^|\s)\.dark\s+|html\.dark\s+|\[data-theme=["']?dark["']?\]\s*/g;
 const FOCUS_RE = /:focus(?:-visible|-within)?\b/;
 const DISABLED_RE =
-  /:disabled(?![^(]*\))|\[disabled\](?![^(]*\))|\[aria-disabled=["']?true["']?\](?![^(]*\))|\.is-disabled(?![\w-])(?![^(]*\))/;
+  /:disabled(?![^(]*\))|\[disabled\](?![^(]*\))|\[aria-disabled=["']?true["']?\](?![^(]*\))|\.(?:is-|[\w-]+--)disabled(?![\w-])(?![^(]*\))/;
 const MIN_DISABLED_OPACITY = 0.7;
 const OUTLINE_PROP_RE = /^outline(?:-color|-offset|-width|-style)?$/;
 const SCENIC_RING_RE = /var\(\s*--focus-ring-on-(?:dark|light)\s*\)/;
