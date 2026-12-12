@@ -1,3 +1,5 @@
+[Documentation](../README.md) › Exécution des tests
+
 # Tests — guide d'exécution
 
 Toutes les actions de testing de la roadmap (Phase 3 du [`PLAN-IMPLEMENTATION-GLOBAL.md`](../archive/plans/PLAN-IMPLEMENTATION-GLOBAL.md) : 11, 12, 22, 23, 13) sont câblées derrière un **exécutable unique à la racine** qui affiche un récapitulatif unifié dans le terminal.
@@ -175,4 +177,4 @@ et `front-pvzf-modding/.lighthouseci/` (rapports Lighthouse par URL).
 ## Recette manuelle
 
 Les vérifications non automatisables (multi-rôles temps réel, SEO multilingue, clavier)
-restent dans [`CHECKLIST-TESTS-MANUELS.md`](recette-manuelle.md).
+restent dans la [recette manuelle](recette-manuelle.md).

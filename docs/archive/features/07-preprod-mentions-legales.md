@@ -20,7 +20,7 @@ Publier les **mentions légales** (et pages associées : politique de confidenti
 
 ### Contenu (hors-code)
 1. Rédiger : éditeur/hébergeur, contact, propriété intellectuelle, politique de confidentialité (RGPD : données collectées, base légale, durée, droits, DPO/contact), cookies, CGU.
-2. Faire valider le contenu juridique (responsabilité hors périmètre dev — fournir un gabarit à compléter par Charles).
+2. Faire valider le contenu juridique (responsabilité hors périmètre dev — fournir un gabarit à compléter par le PO).
 
 ### Frontend
 1. Routes `/{lang}/mentions-legales`, `/{lang}/confidentialite`, `/{lang}/cgu` (composants statiques).

@@ -164,7 +164,7 @@ Faire **1 → 2 → 3 → 4/5** d'abord (ils cassent ou dégradent l'usage), pui
 
 ### 10. Search : vraie barre de recherche + Entrée → page de recherche
 
-**Diagnostic.** La recherche existe comme **page dédiée** (`components/search/discovery/`) avec saisie inline ; la nav n'a qu'un **lien** `/search` (pas de champ avec navigation au clavier). Charles veut une **barre de recherche** dans la nav où **Entrée** (sans cliquer un résultat) **amène sur la page de recherche** avec la requête.
+**Diagnostic.** La recherche existe comme **page dédiée** (`components/search/discovery/`) avec saisie inline ; la nav n'a qu'un **lien** `/search` (pas de champ avec navigation au clavier). Le PO veut une **barre de recherche** dans la nav où **Entrée** (sans cliquer un résultat) **amène sur la page de recherche** avec la requête.
 
 **Fix.**
 - Remplacer le lien `/search` de la nav par un **champ de recherche** ; sur `Enter` → `router.navigate(['/search'], { queryParams: { q } })` (avec préfixe langue, cf. #4).

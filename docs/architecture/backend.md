@@ -182,7 +182,7 @@ sequenceDiagram
     B->>A: POST /api/auth/login {email, password}
     A->>S: LoginAsync
     S->>DB: load user + refresh token nav
-    Note over S: normalized email; unified error for<br/>unknown / banned / wrong password (anti-enumeration)
+    Note over S: normalized email, unified error for<br/>unknown / banned / wrong password (anti-enumeration)
     S->>S: BCrypt.Verify(password, hash)
     S->>R: rotate refresh token
     R->>DB: delete old RT, insert SHA-256(new RT)

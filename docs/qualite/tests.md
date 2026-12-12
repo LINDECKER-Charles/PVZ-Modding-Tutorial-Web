@@ -1,8 +1,8 @@
-[Documentation Hub](../README.md) › Testing
+[Documentation](../README.md) › Testing
 
 # Testing Handbook
 
-*For all contributors. ~15 min read. Companion to the French execution guide in `docs/TESTING.md`.*
+*For all contributors. ~15 min read. Companion to the French execution guide, [Exécution des tests](execution-des-tests.md), and to the [performance](performance.md) page.*
 
 How testing works in this monorepo: one unified runner at the root, eight suites across both apps, and a fail-closed 85% coverage gate.
 
@@ -253,4 +253,4 @@ Run `.\test.ps1` before pushing — the same suites gate the pipeline at 85% agg
 
 ---
 
-[Documentation Hub](../README.md) · [Getting Started](../demarrage/installation.md) · [CI/CD](../exploitation/ci-cd.md)
+[Documentation](../README.md) · [Getting Started](../demarrage/installation.md) · [CI/CD](../exploitation/ci-cd.md)

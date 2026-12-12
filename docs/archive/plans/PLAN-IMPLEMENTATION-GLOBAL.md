@@ -61,11 +61,11 @@ Lots avant pré-prod             :  FIX-PREPROD (PP-*) puis FIX-PREPROD-2 (PP2-*
 | 09 | Mise en place SEO | Pré-prod | 01,02,06,07 | [fiche](../features/09-preprod-seo.md) | [x] |
 | 10 | Check final i18n | Pré-prod | toutes features | [fiche](../features/10-preprod-check-i18n.md) | [x] |
 | 11 | Tests unitaires 85% | Test | toutes features | [fiche](../features/11-test-unitaires-coverage.md) | [x] |
-| 12 | A11y · Playwright · Lighthouse | Test | 11 + pré-prod | [fiche](../features/12-test-accessibilite-e2e-lighthouse.md) | ☐ |
-| 22 | Vérif responsive | Test | 11, 12 | [fiche](../features/22-test-responsive.md) | ☐ |
-| 23 | Contrast checker (clair + sombre) | Test | 11, 12 | [fiche](../features/23-test-contraste-themes.md) | ☐ |
-| 13 | Tests de charge | Test | 11,03,04 | [fiche](../features/13-test-charge.md) | ☐ |
-| 39 | Tests de sécurité | Test | 11, toutes features | [fiche](./feature/39-test-securite.md) | ☐ |
+| 12 | A11y · Playwright · Lighthouse | Test | 11 + pré-prod | [fiche](../features/12-test-accessibilite-e2e-lighthouse.md) | [ ] |
+| 22 | Vérif responsive | Test | 11, 12 | [fiche](../features/22-test-responsive.md) | [ ] |
+| 23 | Contrast checker (clair + sombre) | Test | 11, 12 | [fiche](../features/23-test-contraste-themes.md) | [ ] |
+| 13 | Tests de charge | Test | 11,03,04 | [fiche](../features/13-test-charge.md) | [ ] |
+| 39 | Tests de sécurité | Test | 11, toutes features | fiche jamais rédigée | [ ] |
 
 ### Refonte design & complétion des pages (features 24–31)
 
@@ -74,7 +74,7 @@ Chantier issu de l'analyse d'écart maquettes Claude Design (`design/`) ↔ code
 | # | Page | Type | Dépend de | Fiche | État |
 |---|------|------|-----------|-------|------|
 | 24 | Design-system (composants partagés) | Front | Refacto | [fiche](../features/24-design-system-composants-partages.md) | [x] |
-| 32 | Style global / charte (+ purge émojis) | Front | 24 | [fiche](../features/32-style-global-charte.md) | ☐ |
+| 32 | Style global / charte (+ purge émojis) | Front | 24 | [fiche](../features/32-style-global-charte.md) | [ ] |
 | 25 | Refonte Forum (liste) | Front (+back opt.) | 24 | [fiche](../features/25-refonte-forum-liste.md) | [x] |
 | 26 | Refonte Détail Question | Front (+back) | 24 | [fiche](../features/26-refonte-detail-question.md) | [x] |
 | 27 | Refonte Hub tutoriel | Front | 24 | [fiche](../features/27-refonte-hub-tutoriel.md) | [x] |
@@ -149,7 +149,7 @@ Troisième vague issue de la revue du **pipeline d'images serveur**. Re-fix de [
 
 | # | Fix | Domaine | Type | Fiche | État |
 |---|-----|---------|------|-------|------|
-| PP3-I1 | Suppression effective du format brut + Sharp sur avatars (formats alternatifs) | Upload / Stockage | back (+front léger) | [fiche](../features/PP3-I1-upload-suppression-brute-avatars-sharp.md) | ☐ |
+| PP3-I1 | Suppression effective du format brut + Sharp sur avatars (formats alternatifs) | Upload / Stockage | back (+front léger) | [fiche](../features/PP3-I1-upload-suppression-brute-avatars-sharp.md) | [ ] |
 
 > Contexte : le pipeline est en grande partie déjà câblé (suppression `TryDeleteRedundantOriginal`, avatars via `GenerateDerivativesAsync(…, AvatarWidths)`) mais n'aboutit pas. Pistes prioritaires (cf. fiche) : travail PP2-I1 **non commité** (absent de `HEAD`) et/ou **échec silencieux de Sharp** (le repli conserve l'original ET ne produit aucun dérivé — explique les deux symptômes).
 

@@ -1,87 +1,144 @@
-# Documentation Hub
+# Documentation de Fusion Docs
 
-*Everything about PVZ-Modding-Tutorial-Web, for every profile — from community members to backend engineers.*
+*Tout ce qu'il faut savoir sur la plateforme de tutoriels et de forum de modding pour Plants vs. Zombies Fusion, du simple curieux à l'opérateur de production.*
 
-This wiki is split into focused pages so you only read what you need. Pages are tagged by audience and include an estimated reading time. If you are new here, pick a reading path below.
+La présentation courte du projet est dans le [README](../README.md) ([version française](../README.fr.md)). Cette documentation en est la version complète : une page par sujet, chaque sujet ayant **une seule page de référence** vers laquelle les autres renvoient.
 
----
-
-## Reading paths
-
-### I am not a developer
-
-You want to understand what the platform is and what it offers.
-
-1. [Project Overview](produit/presentation.md) — what this is, in plain language
-2. [Feature Tour](produit/fonctionnalites.md) — what each kind of user can do
-3. [FAQ](produit/faq.md) — common questions, answered briefly
-4. [Glossary](produit/glossaire.md) — every term explained without jargon
-
-### I am a new developer on the project
-
-1. [Getting Started](demarrage/installation.md) — set up and run the stack step by step
-2. [Configuration Reference](demarrage/configuration.md) — every config key, by name
-3. [Conventions & Contribution Guide](../CONTRIBUTING.md) — the rules of the house
-4. [Testing Handbook](qualite/tests.md) — the unified runner and every suite
-
-### I work on the backend
-
-1. [Backend Architecture](architecture/backend.md) — layers, pipeline, auth, services
-2. [Data Model](architecture/modele-de-donnees.md) — entities, relations, migrations
-3. [API Reference](architecture/reference-api.md) — conventions and endpoint map
-4. [Security Architecture](architecture/securite.md) — the full defense-in-depth picture
-
-### I work on the frontend
-
-1. [Frontend Architecture](architecture/frontend.md) — zoneless, signals, SSR, routing
-2. [Design System](architecture/design-system.md) — theming, icons, motion, accessibility
-3. [Internationalization](domaines/i18n.md) — 8 languages, catalogs, content language
-
-### I deploy or operate the platform
-
-1. [CI/CD Pipelines](exploitation/ci-cd.md) — workflows, gates, secrets (names only)
-2. [Deployment & Infrastructure](exploitation/deploiement.md) — Docker Compose stack, infra-vps edge, ops
-3. [Security Architecture](architecture/securite.md) — CSP, headers, rate limiting
+> [!NOTE]
+> **Langues.** Cet index et les pages d'exploitation sont en français ; les pages d'architecture, de produit et de démarrage historiques sont en anglais. La colonne « Langue » des tableaux l'indique pour chaque page.
 
 ---
 
-## All pages
+## Par où commencer
 
-| Page | What it covers | Audience | Time |
-|---|---|---|---|
-| [Project Overview](produit/presentation.md) | The platform in plain language: Learn / Discuss / Connect | Everyone | ~5 min |
-| [Feature Tour](produit/fonctionnalites.md) | Capabilities role by role, with technical notes folded away | Everyone | ~10 min |
-| [FAQ](produit/faq.md) | Quick answers for users and developers | Everyone | ~5 min |
-| [Glossary](produit/glossaire.md) | Product, technical and project-specific terms | Everyone | ~5 min |
-| [Getting Started](demarrage/installation.md) | Zero-to-running local setup with checkpoints | Developers | ~15 min |
-| [Configuration Reference](demarrage/configuration.md) | Config keys, environments, ports (no secret values) | Developers | ~8 min |
-| [Testing Handbook](qualite/tests.md) | Unified runner, all suites, coverage gate, CI vs local | Developers | ~12 min |
-| [Conventions & Contribution](../CONTRIBUTING.md) | Code style, no-emoji rule, git workflow, PR checklist | Developers | ~8 min |
-| [Backend Architecture](architecture/backend.md) | Clean architecture, middleware, auth, services, SignalR, Stripe | Backend devs | ~15 min |
-| [API Reference](architecture/reference-api.md) | API conventions and per-area endpoint map | Backend devs | ~10 min |
-| [Data Model](architecture/modele-de-donnees.md) | Per-aggregate ER diagrams, entities, migrations | Backend devs | ~15 min |
-| [Frontend Architecture](architecture/frontend.md) | Zoneless signals, SSR server, routing, stores, interceptor | Frontend devs | ~15 min |
-| [Design System](architecture/design-system.md) | Tokens, dark mode, iconography, images, motion, a11y | Frontend devs, designers | ~10 min |
-| [Internationalization](domaines/i18n.md) | Language resolution, catalogs, content language, how-tos | Devs, translators | ~10 min |
-| [CI/CD Pipelines](exploitation/ci-cd.md) | Workflows, quality gates, infra automation, secrets table | Ops, devs | ~10 min |
-| [Deployment & Infrastructure](exploitation/deploiement.md) | Docker Compose stack, infra-vps edge, overlays, manual operations | Ops | ~10 min |
-| [Security Architecture](architecture/securite.md) | Transport, CSP, auth, rate limiting, audit, limitations | Ops, devs | ~12 min |
+| Je veux… | Lire, dans l'ordre |
+|---|---|
+| Comprendre le projet sans bagage technique | [Présentation](produit/presentation.md) · [Tour des fonctionnalités](produit/fonctionnalites.md) · [FAQ](produit/faq.md) · [Glossaire](produit/glossaire.md) |
+| Lancer le projet sur mon poste | [Installation](demarrage/installation.md) · [Variables d'environnement](demarrage/variables-environnement.md) · [Configuration](demarrage/configuration.md) |
+| Contribuer du code | [CONTRIBUTING](../CONTRIBUTING.md) · [Tests](qualite/tests.md) · [Exécution des tests](qualite/execution-des-tests.md) |
+| Travailler sur l'API | [Backend](architecture/backend.md) · [Référence API](architecture/reference-api.md) · [Modèle de données](architecture/modele-de-donnees.md) · [Sécurité](architecture/securite.md) |
+| Travailler sur le front | [Frontend](architecture/frontend.md) · [Design system](architecture/design-system.md) · [i18n](domaines/i18n.md) · [SEO](domaines/seo.md) |
+| Connecter une IA au site | [Serveur MCP](MCP.md) |
+| Déployer ou exploiter | [Déploiement](exploitation/deploiement.md) · [CI/CD](exploitation/ci-cd.md) · [Secrets du pipeline](DEVOPS-SECRETS.md) · [Sauvegardes](SAUVEGARDES.md) |
+| Signaler une faille | [SECURITY](../SECURITY.md) |
 
----
-
-## How the documentation maps to the system
+## Carte de la documentation
 
 ```mermaid
 flowchart LR
-    OV["Overview<br/>Features / FAQ / Glossary"] --- HUB((Hub))
-    HUB --> FE["Frontend<br/>+ Design System<br/>+ i18n"]
-    HUB --> BE["Backend<br/>+ API Reference<br/>+ Data Model"]
-    HUB --> DEV["Getting Started<br/>+ Configuration<br/>+ Testing<br/>+ Conventions"]
-    HUB --> OPS["CI/CD<br/>+ Deployment<br/>+ Security"]
+    IDX(("Index")) --> DEM["Démarrage<br/>installation, configuration,<br/>variables d'environnement"]
+    IDX --> PRO["Produit<br/>présentation, fonctionnalités,<br/>FAQ, glossaire"]
+    IDX --> ARC["Architecture<br/>backend, frontend, design system,<br/>données, API, sécurité"]
+    IDX --> DOM["Domaines<br/>i18n, SEO, e-mails,<br/>paiements, MCP"]
+    IDX --> EXP["Exploitation<br/>déploiement, CI/CD, bascule,<br/>secrets, sauvegardes"]
+    IDX --> QUA["Qualité<br/>tests, performance,<br/>recette manuelle"]
+    IDX -.-> ARCH["Archive<br/>plans et specs historiques"]
 ```
 
-> [!NOTE]
-> The root [README](../README.md) gives the condensed, single-page view of the whole system. This wiki is the detailed, audience-targeted version. The French documents elsewhere in `docs/` are internal working notes (plans, feature specs); this wiki is the maintained reference.
+---
 
-> [!IMPORTANT]
-> Documentation policy: no secret values anywhere (configuration is documented by key name only), and no emoji (project-wide rule — see [Conventions](../CONTRIBUTING.md)).
+## Toutes les pages
+
+### Démarrage
+
+| Page | Contenu | Langue |
+|---|---|---|
+| [Installation](demarrage/installation.md) | Deux parcours, Docker (trois commandes) et hors Docker (.NET, Node, PostgreSQL), points de contrôle, dépannage. | EN |
+| [Configuration](demarrage/configuration.md) | Clés `appsettings` de l'API (dont `Mcp:*`, `Backup:*`), configurations de build du front, profils de lancement, ports. | EN |
+| [Variables d'environnement](demarrage/variables-environnement.md) | Tableau exhaustif des variables des fichiers `compose*.yaml` et `.env*.example` : rôle, défaut, environnements, secret ou non. | FR |
+
+### Produit
+
+| Page | Contenu | Langue |
+|---|---|---|
+| [Présentation](produit/presentation.md) | Le projet en langage simple : apprendre, échanger, se connecter. | EN |
+| [Tour des fonctionnalités](produit/fonctionnalites.md) | Ce que chaque rôle peut faire (visiteur, membre, moddeur, modérateur, admin, super-admin), notes techniques repliées. | EN |
+| [FAQ](produit/faq.md) | Réponses courtes pour les utilisateurs et les développeurs. | EN |
+| [Glossaire](produit/glossaire.md) | Termes du produit, de la technique et du projet (brouillon, MCP, infra-vps, noindex…). | EN |
+
+### Architecture
+
+| Page | Contenu | Langue |
+|---|---|---|
+| [Backend](architecture/backend.md) | Couches, démarrage, pipeline middleware exact, authentification et rôles, règle de visibilité des brouillons, services, SignalR, journalisation et audit. | EN |
+| [Frontend](architecture/frontend.md) | Angular 22 standalone et zoneless, routage par langue, rendu par route, serveur SSR (`server.ts`), intercepteurs, stores, administration. | EN |
+| [Design system](architecture/design-system.md) | Jetons clair et sombre, contraste WCAG 2.2 AA, focus, iconographie sans émoji, sprites, composant `app-select`, animations. | EN |
+| [Modèle de données](architecture/modele-de-donnees.md) | Entités par agrégat (diagrammes ER), statuts de publication, migrations. | EN |
+| [Référence API](architecture/reference-api.md) | Conventions, carte des endpoints par zone avec rôles requis et limites de débit. | EN |
+| [Sécurité](architecture/securite.md) | Défense en profondeur : transport, CSP à nonce, en-têtes, cookies et jetons, limitation de débit, passerelle MCP, audit, limites connues. | EN |
+
+### Domaines fonctionnels
+
+| Page | Contenu | Langue |
+|---|---|---|
+| [Internationalisation](domaines/i18n.md) | Huit langues, catalogues et parité, chargeurs navigateur et SSR, langue du contenu, procédures. | EN |
+| [SEO](domaines/seo.md) | Indexabilité par environnement, `robots.txt`, sitemaps par langue, hreflang et canonical, vrais codes HTTP, JSON-LD, partage social. | FR |
+| [E-mails](domaines/e-mails.md) | E-mails transactionnels, file d'envoi, SMTP chiffré sans repli en clair, expéditeur, formulaire de contact, tests locaux. | FR |
+| [Paiements](domaines/paiements.md) | Dons Stripe : parcours Checkout, webhooks signés et idempotents, données, configuration, tests avec la CLI Stripe. | FR |
+| [Serveur MCP](MCP.md) | Connexion d'une IA par les administrateurs : jetons, scopes, outils, sécurité, administration. | FR |
+
+### Exploitation
+
+| Page | Contenu | Langue |
+|---|---|---|
+| [Déploiement](exploitation/deploiement.md) | Pile Docker Compose, routage nginx, calques par environnement, edge Caddy d'infra-vps, persistance, opérations manuelles. | EN |
+| [CI/CD](exploitation/ci-cd.md) | Workflows GitHub Actions, construction unique et promotion par retag, portes qualité, secrets (noms seulement). | EN |
+| [Secrets du pipeline](DEVOPS-SECRETS.md) | Secrets GitHub à poser, contraintes de valeurs, messagerie, prérequis de l'hôte. | FR |
+| [Sauvegardes](SAUVEGARDES.md) | Sauvegardes hors hôte chiffrées (base, médias, instantanés), restauration. | FR |
+| [Bascule vers infra-vps](exploitation/bascule-infra-vps.md) | Procédure de migration depuis l'ancien hébergement Apache et systemd, retour arrière. | FR |
+
+### Qualité
+
+| Page | Contenu | Langue |
+|---|---|---|
+| [Tests](qualite/tests.md) | Philosophie, lanceur unique `test.ps1`, suites, couverture agrégée, écrire un test. | EN |
+| [Exécution des tests](qualite/execution-des-tests.md) | Guide pratique de chaque suite : unitaires, E2E, accessibilité, responsive, contraste, Lighthouse, charge. | FR |
+| [Performance](qualite/performance.md) | Leviers en place, mesures, budgets Lighthouse et k6, limites de ressources. | FR |
+| [Recette manuelle](qualite/recette-manuelle.md) | Liste de contrôle manuelle par fonctionnalité. | FR |
+
+### Contribuer
+
+| Page | Contenu | Langue |
+|---|---|---|
+| [CONTRIBUTING](../CONTRIBUTING.md) | Flux de branches, conventions de commit et de branche, tests à lancer, règles de la maison, liste de contrôle de pull request. | EN |
+| [SECURITY](../SECURITY.md) | Signalement privé des vulnérabilités via les GitHub Security Advisories. | EN |
+
+### Archive
+
+[Archive](archive/README.md) : plans, spécifications d'origine, fiches de fonctionnalités, lots de correctifs et brouillons de tutoriels. Conservés pour la traçabilité, **non maintenus**.
+
+---
+
+## Organisation du dépôt
+
+```text
+PVZ-Modding-Tutorial-Web/
+├── back-pvzf-modding/          API .NET 10 : API Layer / Domain / Infrastructure / Migrations
+├── back-pvzf-modding.Tests/    tests xUnit, rangés par domaine
+├── front-pvzf-modding/         application Angular 22 SSR (src/app, src/server.ts, e2e/, scripts/)
+├── docker/                     Dockerfiles api/, web-ssr/, nginx/ (+ configuration nginx)
+├── compose.yaml                pile de base : postgres, migrate, api, web-ssr, nginx
+├── compose.override.yaml       local uniquement : publie nginx sur ${PVZF_HTTP_PORT:-8080}
+├── compose.deploy.yaml         staging et prod : images GHCR, labels Caddy, limites mémoire
+├── compose.sauvegarde.yaml     prod uniquement : réseau de sauvegarde et variables Backup__*
+├── .env*.example               noms des variables par cible (local, staging, prod)
+├── .github/                    workflows CI/CD, modèles d'issues et de pull request
+├── scripts/                    setup-secrets.sh (secrets GitHub depuis les dotenv)
+├── load-tests/                 scénarios k6 (smoke, lecture forum, SignalR)
+├── docs/                       cette documentation (assets/, archive/ comprises)
+├── test.ps1, test.cmd          lanceur unifié des tests
+├── test-e2e.ps1, test-e2e.cmd  raccourci E2E + accessibilité + Lighthouse
+├── coverage-summary.ps1        agrégation de la couverture back + front (porte à 85 %)
+├── CONTRIBUTING.md             guide de contribution
+└── SECURITY.md                 politique de signalement des vulnérabilités
+```
+
+---
+
+## Règles de la documentation
+
+- **Aucune valeur secrète**, adresse IP, chemin personnel ni e-mail personnel : on documente des noms de variables et de clés.
+- **Aucun émoji** (règle du projet) : badges shields.io, images de [`assets/`](assets/) et diagrammes Mermaid à la place.
+- **Une page de référence par sujet** : les autres pages résument en quelques lignes et renvoient vers elle.
+- **L'état actuel seulement** : l'historique va dans l'[archive](archive/README.md).
+- Les fichiers `MCP.md`, `SAUVEGARDES.md` et `DEVOPS-SECRETS.md` restent à la racine de `docs/` : le code, les modèles `.env` et l'interface d'administration y renvoient par ce chemin.

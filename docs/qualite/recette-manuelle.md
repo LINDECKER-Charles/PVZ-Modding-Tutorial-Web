@@ -1,3 +1,5 @@
+[Documentation](../README.md) › Recette manuelle
+
 # Checklist de tests manuels — PVZ Modding Tutorial Web
 
 Checklist de recette manuelle couvrant **toutes les features** (01→34), le **backlog de fixes** et les **vérifications transverses**. À dérouler avant une mise en prod ou après un gros lot de changements.
