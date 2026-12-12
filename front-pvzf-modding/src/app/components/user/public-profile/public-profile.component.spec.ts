@@ -67,6 +67,23 @@ describe('PublicProfileComponent (logic)', () => {
     expect(moduleService.listByAuthor).not.toHaveBeenCalled();
   });
 
+  it('og:image : logo du site sans photo uploadée, avatar sinon', () => {
+    const c = build();
+    const ogImage = () => document.head.querySelector('meta[property="og:image"]')?.getAttribute('content') ?? '';
+    userService.getPublicProfile.and.returnValue(
+      of({ slug: 'bob', role: Roles.User, pdpPath: 'public/assets/placeholder.png', hasAvatar: false } as unknown as PublicProfileModel),
+    );
+    c.ngOnInit();
+    paramMap.next(convertToParamMap({ slug: 'bob' }));
+    expect(ogImage()).not.toContain('placeholder.png');
+
+    userService.getPublicProfile.and.returnValue(
+      of({ slug: 'bob', role: Roles.User, pdpPath: 'uploads/users/2/avatar/2.webp', hasAvatar: true } as unknown as PublicProfileModel),
+    );
+    paramMap.next(convertToParamMap({ slug: 'bob' }));
+    expect(ogImage()).toContain('/uploads/users/2/avatar/2.webp');
+  });
+
   it('charge les modules pour un MODDEUR', () => {
     const c = build(Roles.Moddeur);
     c.ngOnInit();
