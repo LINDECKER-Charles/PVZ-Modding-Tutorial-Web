@@ -176,13 +176,8 @@
     transform: translateY(-1px);
   }
 
-  .comment-vote .vote-btn:focus-visible {
-    outline: 3px solid var(--sun-deep);
-    outline-offset: 2px;
-  }
-
   .comment-vote .vote-btn:disabled {
-    opacity: 0.55;
+    opacity: var(--disabled-opacity);
     cursor: not-allowed;
   }
 
@@ -192,9 +187,10 @@
     border-color: var(--sun-deep);
   }
 
+  /* Fixed cream pad: fixed danger fill, never the flipping --danger. */
   .comment-vote .vote-down.is-active {
-    color: var(--ink-inverse);
-    background: var(--danger);
+    color: var(--cream);
+    background: var(--danger-deep);
     border-color: var(--danger-deep);
   }
 
@@ -224,4 +220,20 @@
       align-items: flex-start;
     }
   }
+}
+
+/*
+ * Outside @layer on purpose: the global :focus-visible ring (styles/base.css)
+ * is unlayered and wins over any outline declared inside a layer.
+ */
+/* Fixed cream pad, too thin for an outer ring: inset, fixed ink in both themes. */
+.comment-vote .vote-btn:focus-visible {
+  outline: 3px solid var(--focus-ring-on-light);
+  outline-offset: -3px;
+}
+
+/* Cream ring on the fixed danger fill. */
+.comment-vote .vote-down.is-active:focus-visible {
+  outline: 3px solid var(--cream);
+  outline-offset: -3px;
 }

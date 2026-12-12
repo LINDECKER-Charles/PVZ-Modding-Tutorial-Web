@@ -60,7 +60,7 @@
   border-color: var(--accent);
 }
 .mod-btn:disabled {
-  opacity: 0.5;
+  opacity: var(--disabled-opacity);
   cursor: not-allowed;
 }
 .mod-btn.danger {

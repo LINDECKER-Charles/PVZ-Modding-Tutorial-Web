@@ -34,7 +34,7 @@
 }
 
 .stat-tile-active strong {
-  color: #db2777;
+  color: var(--support);
 }
 
 .history-list {
@@ -107,8 +107,8 @@
 }
 
 .history-chip-active {
-  background: rgba(236, 72, 153, 0.15);
-  color: #db2777;
+  background: var(--support-bg);
+  color: var(--support);
 }
 
 .history-status {

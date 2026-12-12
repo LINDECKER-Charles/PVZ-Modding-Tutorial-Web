@@ -68,6 +68,11 @@
     opacity: 0.5;
   }
 
+  /* Night: the sun glow behind the lead would wash the light ink out. */
+  .dark .action-hero::before {
+    opacity: 0.2;
+  }
+
   .action-hero > * {
     position: relative;
     z-index: 1;
@@ -409,7 +414,7 @@
 
   .action-result-danger .action-result-icon {
     background: var(--danger);
-    color: var(--paper-white);
+    color: var(--ink-on-danger);
   }
 
   .action-result-loading {
@@ -419,7 +424,7 @@
 
   .action-result-loading .action-result-icon {
     background: var(--sun-glow);
-    color: var(--sun-deep);
+    color: var(--wood);
     position: relative;
   }
 
@@ -462,7 +467,7 @@
     border-radius: 50%;
     background: var(--grad-sun);
     border: 2px solid var(--sun-deep);
-    color: var(--paper-white);
+    color: var(--ink-on-sun);
     font-weight: 700;
     font-size: 0.78rem;
   }

@@ -11,7 +11,7 @@ test                       :: tests unitaires (back + front, coverage) + lint  [
 test -All                  :: toutes les suites
 test -E2e -A11y            :: parcours e2e + audit accessibilite
 test -Responsive           :: verification multi-viewport
-test -Contrast             :: contraste : audit tokens + axe color-contrast clair/sombre
+test -Contrast             :: contraste : audit tokens/regles CSS + axe et sondes pixel clair/sombre
 test -Lighthouse           :: budgets Lighthouse CI
 test -Load                 :: charge k6 (requiert l'API lancee)
 test -CoverageThreshold 85 :: echoue si la couverture globale < 85%
@@ -42,7 +42,7 @@ Raccourci dédié à la feature 12 : `test-e2e` (voir section ci-dessous).
 | `unit:front` | Node + Chrome (ChromeHeadless) | `npm install` dans `front-pvzf-modding` |
 | `lint:front` | ESLint + angular-eslint | `npm install` |
 | `e2e` / `a11y` / `responsive` / `contrast:axe` | Playwright + navigateurs | `npm install` puis `npx playwright install` |
-| `contrast:tokens` | Node (aucune dépendance) | `npm install` |
+| `contrast:tokens` | Node + postcss (devDependency) | `npm install` |
 | `lighthouse` | `@lhci/cli` | `npm install` |
 | `load:k6` | [k6](https://k6.io) + API back lancée sur `:5050` | binaire k6 sur le PATH |
 
@@ -132,9 +132,39 @@ et `front-pvzf-modding/.lighthouseci/` (rapports Lighthouse par URL).
   d'overflow horizontal sur les pages clés.
 
 ### 23 — Contraste (thèmes clair + sombre)
-- `scripts/audit-token-contrast.mjs` : audit WCAG AA des paires texte/fond des tokens
-  (`src/styles/tokens.css`), thème clair **et** sombre, sans navigateur.
-- `contrast.spec.ts` : axe `color-contrast` rendu dans les deux thèmes.
+- `scripts/audit-token-contrast.mjs` (`npm run audit:contrast`), sans navigateur, clair
+  **et** sombre :
+  - matrice des tokens (`tokens.css`, `admin-theme.css`) : encres sur chaque surface et
+    chaque teinte, encres « on-fill », encres scéniques (bois, nuit, ciel), callouts,
+    bordures de contrôle et anneaux de focus à 3:1 ;
+  - audit des règles CSS (`scripts/contrast/rule-audit.mjs`) : toute règle qui peint
+    texte + fond, états (`:hover`, `.is-active`…) et surcharges sombres fusionnés, plus
+    chaque `outline` de `:focus*` à 3:1 (un anneau en retrait, `outline-offset` négatif,
+    est mesuré sur le fond de l'élément) ; exceptions motivées dans `ALLOW` ;
+  - `outline` de `:focus*` déclaré dans un `@layer` : refusé, l'anneau global
+    `:focus-visible` de `base.css` est hors couche et l'emporte toujours ;
+  - opacité d'un état désactivé (`:disabled`, `[disabled]`, `.is-disabled`, modificateur
+    BEM `--disabled`) sous `--disabled-opacity` (0,7) ;
+  - tokens consommés mais jamais déclarés (fallbacks silencieux).
+- `contrast.spec.ts`, rendu dans les deux thèmes : axe `color-contrast`, sonde pixel du
+  texte posé sur dégradé / image (axe le laisse « incomplete », texte désactivé tenu à
+  3:1) et sonde des anneaux de focus, mesurés sur les pixels réels : 15 arrêts clavier
+  depuis le haut de page puis 15 depuis `main` (`e2e/contrast-probes.ts`), plus le panneau
+  ouvert d'`app-select` par habillage (`nav`, `pill`, `compact`). Chaque côté d'anneau
+  n'est mesuré que sur sa portion droite (hors coins arrondis) ; un contrôle natif masqué
+  (case à cocher) est jugé sur le frère stylé qui porte son anneau ; le texte coupé par un
+  conteneur à défilement n'est mesuré que sur sa partie visible. Pages publiques toujours ;
+  pages API (forum, tutoriel, recherche, détails, erreur de connexion) si l'API répond ;
+  pages membre si `PVZF_E2E_EMAIL`/`PVZF_E2E_PASSWORD` ; back-office si
+  `PVZF_E2E_ADMIN_EMAIL`/`PVZF_E2E_ADMIN_PASSWORD` (rôle modérateur ou plus).
+- `PVZF_E2E_BASE_URL` vise un front déjà lancé (autre port, stack Docker) sans démarrer
+  de serveur de dev ; `PVZF_E2E_API` l'API correspondante.
+- Contrat des tokens : `--focus-ring` sur les surfaces du thème ; un conteneur scénique
+  fixe (bois, nuit, ciel, code) le re-pointe sur `--focus-ring-on-dark` /
+  `--focus-ring-on-light` ; `--border-control` pour le contour des champs ; `--ink-on-*`
+  pour le texte posé sur un aplat fixe ; `--disabled-opacity` pour les états désactivés ;
+  un anneau posé sur la bande claire `--glow-fusion` prend `--focus-ring-on-light` dans les
+  deux thèmes ; un panneau collant se cale sur `--sticky-top` (sous l'en-tête collant).
 
 ### 13 — Charge (k6)
 - `load-tests/` : `smoke.js` (sanity), `forum-read.js` (montée en charge lecture),

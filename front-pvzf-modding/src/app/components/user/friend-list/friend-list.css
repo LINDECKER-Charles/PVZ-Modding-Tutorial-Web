@@ -239,7 +239,7 @@
     min-height: 44px;
     padding: 0.75rem 0.9rem 0.75rem 2.25rem;
     border-radius: var(--radius-md);
-    border: 1px solid var(--border-strong);
+    border: 1px solid var(--border-control);
     background: var(--surface-1);
     color: var(--ink-strong);
     font-size: 0.95rem;
@@ -263,7 +263,7 @@
   }
 
   .friend-input:disabled {
-    opacity: 0.6;
+    opacity: var(--disabled-opacity);
     cursor: not-allowed;
   }
 
@@ -408,7 +408,7 @@
     height: 2.5rem;
     border-radius: 50%;
     background: var(--gradient-accent);
-    color: var(--ink-inverse);
+    color: var(--ink-on-sun);
     font-weight: 700;
     font-size: 1rem;
     flex-shrink: 0;
@@ -484,19 +484,13 @@
 
   .primary-btn {
     background: var(--gradient-accent);
-    color: var(--ink-inverse);
+    color: var(--ink-on-sun);
     box-shadow: var(--shadow-xs);
   }
 
   .primary-btn:hover:not(:disabled) {
     transform: translateY(-1px);
     box-shadow: var(--shadow-sm);
-  }
-
-  .primary-btn:focus-visible,
-  .danger-btn:focus-visible {
-    outline: 2px solid var(--accent-strong);
-    outline-offset: 2px;
   }
 
   .danger-btn {
@@ -514,7 +508,7 @@
 
   .primary-btn:disabled,
   .danger-btn:disabled {
-    opacity: 0.55;
+    opacity: var(--disabled-opacity);
     cursor: not-allowed;
     transform: none;
     box-shadow: none;

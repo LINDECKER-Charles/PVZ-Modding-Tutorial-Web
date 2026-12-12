@@ -43,7 +43,7 @@
   font-family: var(--font-head);
   font-weight: 700;
   font-size: var(--fs-small);
-  color: var(--ink);
+  color: var(--ink-on-sun);
   background: var(--sun);
   border: 2px solid var(--sun-deep);
   border-radius: var(--radius-sm);

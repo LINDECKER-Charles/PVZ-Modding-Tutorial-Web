@@ -3,6 +3,7 @@
 @layer components {
   /* Night-sky footer with a lawn strip on top (charter §9.9). */
   .site-footer {
+    --focus-ring: var(--focus-ring-on-dark);
     position: relative;
     width: 100%;
     overflow: hidden;

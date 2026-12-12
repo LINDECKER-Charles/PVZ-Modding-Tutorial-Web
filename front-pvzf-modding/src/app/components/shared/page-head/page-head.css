@@ -4,6 +4,7 @@
 
 /* Bandeau scénique : ciel ensoleillé FIXE (chrome décoratif daylight, non theme-aware par charte). */
 .page-head {
+  --focus-ring: var(--focus-ring-on-light);
   position: relative;
   background: var(--grad-sky);
   border-bottom: 4px solid var(--leaf-deep);

@@ -40,6 +40,7 @@
    Hero — sky, sun, clouds, lawn strip
 ===================================================== */
 .hero {
+  --focus-ring: var(--focus-ring-on-light);
   position: relative;
   overflow: hidden;
   background: var(--grad-sky);
@@ -515,7 +516,7 @@
 /* Pre scrollable rendu focusable (tabindex=0) : indicateur de focus visible,
    inset car le figure parent clippe (overflow: hidden) — pattern shared/code-block. */
 .code-block pre:focus-visible {
-  outline: 3px solid var(--sun-deep);
+  outline: 3px solid var(--focus-ring-on-dark);
   outline-offset: -3px;
 }
 
@@ -543,6 +544,7 @@
    CTA panel — night
 ===================================================== */
 .cta-panel {
+  --focus-ring: var(--focus-ring-on-dark);
   position: relative;
   overflow: hidden;
   max-width: 1180px;
@@ -586,7 +588,7 @@
 .cta-lead {
   margin: 0;
   font-size: 0.95rem;
-  color: var(--ink-inverse-muted);
+  color: var(--ink-on-night-muted);
 }
 
 .cta-actions {
@@ -612,9 +614,10 @@
    bouncy press-down) carrying Discord's brand identity.
 ===================================================== */
 .btn-discord {
-  --discord: #5865f2;
-  --discord-bright: #6f7bff;
-  --discord-deep: #4049b8;
+  /* Blurple deepened so the cream label keeps 4.5:1 under the candy sheen. */
+  --discord: #3f49bd;
+  --discord-bright: #4651cf;
+  --discord-deep: #333b9c;
 
   position: relative;
   display: inline-flex;
@@ -654,7 +657,7 @@
   position: absolute;
   inset: 3px 3px 45% 3px;
   border-radius: calc(var(--radius-md) - 5px) calc(var(--radius-md) - 5px) 40% 40%;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.4), rgba(255, 255, 255, 0));
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0));
   pointer-events: none;
   z-index: 0;
 }
@@ -703,8 +706,10 @@
     0 3px 8px rgba(40, 32, 88, 0.3);
 }
 
+/* The glow alone fades into the sky: keep a ring on top of it, dark since
+   it sits on the light sun-glow band in both scenes (sky and night). */
 .btn-discord:focus-visible {
-  outline: none;
+  --focus-ring: var(--focus-ring-on-light);
   box-shadow:
     0 5px 0 var(--discord-deep),
     var(--glow-fusion);

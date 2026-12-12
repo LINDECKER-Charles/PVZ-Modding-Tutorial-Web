@@ -256,3 +256,12 @@
     color: var(--surface-card);
   }
 }
+
+/*
+ * Outside @layer on purpose: the status pill tints come from the unlayered
+ * admin theme (styles/admin-theme.css), which beats any layered override.
+ * The pill would stack a second success tint on the matched card.
+ */
+.i18n-diag .diag-card.is-match .status-pill {
+  background: transparent;
+}

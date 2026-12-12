@@ -25,7 +25,7 @@
     width: 2rem;
     height: 2rem;
     border-radius: 999px;
-    color: #db2777;
+    color: var(--support-on-dark);
     transition:
       background-color var(--duration-base) var(--ease-out),
       transform var(--duration-base) var(--ease-out),
@@ -37,11 +37,6 @@
     transform: scale(1.08);
   }
 
-  .donate-icon-btn:focus-visible {
-    outline: 2px solid #db2777;
-    outline-offset: 2px;
-  }
-
   .donate-icon-btn svg {
     width: 1.05rem;
     height: 1.05rem;
@@ -49,7 +44,7 @@
   }
 
   .drawer-link-donate {
-    color: #db2777 !important;
+    color: var(--support) !important;
     font-weight: 600;
   }
 
@@ -362,6 +357,8 @@
   }
 
   .nav-drawer {
+    /* Theme surface inside the wood header: restore the surface focus ring. */
+    --focus-ring: var(--focus-ring-on-surface);
     position: fixed;
     top: 0;
     right: 0;

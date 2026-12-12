@@ -28,6 +28,7 @@
   }
 
   .side-panel .sp-head {
+    --focus-ring: var(--focus-ring-on-dark);
     display: flex;
     align-items: center;
     gap: 8px;
@@ -245,7 +246,7 @@
   }
 
   .ed-tools button:disabled {
-    opacity: 0.35;
+    opacity: var(--disabled-opacity);
     cursor: not-allowed;
   }
 
@@ -376,6 +377,12 @@
     background: var(--leaf-deep);
     color: var(--cream);
     box-shadow: 0 2px 0 var(--outline);
+  }
+
+  /* Night: bright leaf thumb so the selected state stands out from the track. */
+  .dark .seg.seg-leaf button.active {
+    background: var(--leaf-bright);
+    color: var(--ink-on-sun);
   }
 
   /* ----------------------------------------------------------------

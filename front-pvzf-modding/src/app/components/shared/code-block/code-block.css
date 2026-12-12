@@ -17,6 +17,7 @@
 }
 
 .code-block-head {
+  --focus-ring: var(--focus-ring-on-dark);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -86,7 +87,7 @@
 }
 
 .copy-btn:focus-visible {
-  outline: 3px solid var(--sun-deep);
+  outline: 3px solid var(--focus-ring-on-dark);
   outline-offset: 2px;
 }
 
@@ -110,7 +111,8 @@
 }
 
 .code-block-pre:focus-visible {
-  outline: 3px solid var(--sun-deep);
+  /* Inset on the fixed espresso code surface. */
+  outline: 3px solid var(--focus-ring-on-dark);
   outline-offset: -3px;
 }
 

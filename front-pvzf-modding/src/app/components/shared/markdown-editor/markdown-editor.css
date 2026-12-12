@@ -17,8 +17,14 @@
     box-shadow: var(--shadow-sm);
   }
 
+  /* Night: the wood-dark frame vanishes on night panels; use the control border. */
+  :host-context(.dark) .md-editor {
+    border-color: var(--border-control);
+  }
+
   /* --- Onglets « Écrire / Aperçu » : ruban bois sombre + pastilles --- */
   .md-tabs {
+    --focus-ring: var(--focus-ring-on-dark);
     display: flex;
     gap: 0.25rem;
     padding: 0.35rem;
@@ -52,13 +58,6 @@
     color: var(--ink-base);
   }
 
-  .md-tab:focus-visible,
-  .md-tool:focus-visible,
-  .md-template-btn:focus-visible {
-    outline: 3px solid var(--sun-deep);
-    outline-offset: 2px;
-  }
-
   /* --- Disposition : un seul panneau actif à la fois (toggle) --- */
   .md-split {
     display: block;
@@ -76,6 +75,7 @@
 
   /* --- Barre d'outils : ruban bois, boutons crème -> soleil au survol --- */
   .md-toolbar {
+    --focus-ring: var(--focus-ring-on-dark);
     display: flex;
     flex-wrap: wrap;
     gap: 0.2rem;
@@ -131,11 +131,6 @@
     font-size: 0.92rem;
     line-height: 1.6;
     resize: vertical;
-  }
-
-  .md-textarea:focus-visible {
-    outline: 3px solid var(--sun-deep);
-    outline-offset: -3px;
   }
 
   /* --- Pied : aide + compteur --- */
@@ -245,4 +240,13 @@
       transition: none;
     }
   }
+}
+
+/*
+ * Outside @layer on purpose: the global :focus-visible ring (styles/base.css)
+ * is unlayered and wins over any outline declared inside a layer.
+ */
+/* Inset: the editor frame clips (overflow: hidden) an outer ring. */
+.md-textarea:focus-visible {
+  outline-offset: -3px;
 }

@@ -34,14 +34,13 @@
       transform var(--duration-fast) var(--ease-bounce);
   }
 
-  /* Seed-packet button — primary call to action */
+  /* Seed-packet button — primary call to action. Dark ink on the sun
+     gradient: white lettering stays under 2:1 on gold whatever its outline. */
   .btn-primary,
   .btn-seed {
     background: var(--grad-sun);
-    color: var(--paper-white);
+    color: var(--ink-on-sun);
     border: 3px solid var(--sun-deep);
-    -webkit-text-stroke: 0.6px var(--outline);
-    paint-order: stroke fill;
     box-shadow: var(--shadow-pop);
   }
 
@@ -65,7 +64,8 @@
 
   .btn-primary:disabled,
   .btn-seed:disabled {
-    @apply cursor-not-allowed opacity-50;
+    @apply cursor-not-allowed;
+    opacity: var(--disabled-opacity);
   }
 
   /* Wood-framed neutral button */
@@ -99,19 +99,21 @@
 
   .btn-secondary:disabled,
   .btn-wood:disabled {
-    @apply cursor-not-allowed opacity-50;
+    @apply cursor-not-allowed;
+    opacity: var(--disabled-opacity);
   }
 
+  /* Cream sticker in both themes: fixed danger ink, never the flipping --danger. */
   .btn-danger {
     background: var(--cream);
-    color: var(--danger);
+    color: var(--danger-deep);
     border: 3px solid var(--danger-border);
     box-shadow: var(--shadow-sticker);
   }
 
   .btn-danger:not(:disabled):hover {
     @apply cursor-pointer;
-    background: var(--danger);
+    background: var(--danger-deep);
     color: var(--paper-white);
     border-color: var(--danger-deep);
     transform: translateY(-2px) scale(1.02);
@@ -122,7 +124,8 @@
   }
 
   .btn-danger:disabled {
-    @apply cursor-not-allowed opacity-50;
+    @apply cursor-not-allowed;
+    opacity: var(--disabled-opacity);
   }
 
   /* Leaf button — green filled variant for in-content secondary actions */
@@ -197,14 +200,10 @@
     box-shadow: none;
   }
 
-  .btn-ghost:focus-visible {
-    outline: 2px solid var(--accent-strong);
-    outline-offset: 2px;
-  }
-
   .btn-ghost:disabled,
   .btn.btn-ghost:disabled {
-    @apply cursor-not-allowed opacity-50;
+    @apply cursor-not-allowed;
+    opacity: var(--disabled-opacity);
     transform: none;
   }
 
@@ -286,17 +285,10 @@
     box-shadow: 0 4px 0 var(--sun-deep);
   }
 
-  .primary-btn:focus-visible,
-  .ghost-btn:focus-visible,
-  .compact-btn:focus-visible {
-    outline: 3px solid var(--sun-deep);
-    outline-offset: 2px;
-  }
-
   .primary-btn:disabled,
   .ghost-btn:disabled,
   .compact-btn:disabled {
-    opacity: 0.55;
+    opacity: var(--disabled-opacity);
     cursor: not-allowed;
     transform: none;
     box-shadow: none;
@@ -310,7 +302,7 @@
     @apply h-11 px-3 text-sm outline-none;
     background: var(--surface-2);
     color: var(--ink-strong);
-    border: 2px solid var(--wood-tan);
+    border: 2px solid var(--border-control);
     border-radius: var(--radius-sm);
     transition:
       border-color var(--duration-base) var(--ease-out),
@@ -320,18 +312,19 @@
 
   .input-field:hover:not(:disabled),
   .input-wood:hover:not(:disabled) {
-    border-color: var(--wood);
+    border-color: var(--ink-muted);
   }
 
   .input-field:focus,
   .input-wood:focus {
-    border-color: var(--sun-deep);
-    box-shadow: 0 0 0 3px var(--sun-glow);
+    border-color: var(--focus-ring);
+    box-shadow: 0 0 0 3px var(--accent-soft);
   }
 
   .input-field:disabled,
   .input-wood:disabled {
-    @apply cursor-not-allowed opacity-60;
+    @apply cursor-not-allowed;
+    opacity: var(--disabled-opacity);
   }
 
   /* Multiline wood field (editor textareas) — inherits base .input-wood
@@ -390,14 +383,9 @@
     background: var(--accent-soft);
   }
 
-  .visibility-button:focus-visible {
-    outline: 2px solid var(--accent-strong);
-    outline-offset: 2px;
-  }
-
   .visibility-button:disabled {
     cursor: not-allowed;
-    opacity: 0.45;
+    opacity: var(--disabled-opacity);
   }
 
   /* ================================================================
@@ -415,4 +403,13 @@
   .profil-img:hover {
     @apply backdrop-blur-3xl;
   }
+}
+
+/*
+ * Outside @layer on purpose: the global :focus-visible ring (styles/base.css)
+ * is unlayered and wins over any outline declared inside a layer.
+ */
+/* Inset: an outer ring would run over the field's own border. */
+.visibility-button:focus-visible {
+  outline-offset: -2px;
 }

@@ -64,8 +64,6 @@
   }
 
   .type-tab:focus-visible {
-    outline: 2px solid var(--accent-strong);
-    outline-offset: 2px;
     border-radius: var(--radius-xs);
   }
 
@@ -157,7 +155,7 @@
     min-height: 44px;
     padding: 0.7rem 2.4rem 0.7rem 2.4rem;
     border-radius: var(--radius-pill);
-    border: 2.5px solid var(--border-strong);
+    border: 2.5px solid var(--border-control);
     background: var(--surface-sunk);
     color: var(--ink-strong);
     font-family: var(--font-body);
@@ -208,11 +206,6 @@
   .search-clear:hover {
     background: var(--border-strong);
     color: var(--ink-strong);
-  }
-
-  .search-clear:focus-visible {
-    outline: 2px solid var(--accent-strong);
-    outline-offset: 2px;
   }
 
   .select-field {
@@ -288,9 +281,11 @@
     box-shadow: 0 2px 0 var(--outline);
   }
 
-  .sort-option:focus-visible {
-    outline: 2px solid var(--accent-strong);
-    outline-offset: 2px;
+  /* Night: the deep leaf thumb fades into the track (1.8:1); the bright leaf
+     keeps the selected state at 3:1, with the dark sticker ink. */
+  :host-context(.dark) .sort-option.is-active {
+    background: var(--leaf-bright);
+    color: var(--ink-on-sun);
   }
 
   /* =====================================================
@@ -457,11 +452,6 @@
   .primary-btn:hover {
     transform: translateY(-2px);
     box-shadow: 0 6px 0 var(--sun-deep), var(--glow-fusion);
-  }
-
-  .primary-btn:focus-visible {
-    outline: 2px solid var(--accent-strong);
-    outline-offset: 2px;
   }
 
   .new-topic-btn {

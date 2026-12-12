@@ -46,7 +46,7 @@
 
 .pg-btn:disabled,
 .pg-btn.is-disabled {
-  opacity: 0.4;
+  opacity: var(--disabled-opacity);
   cursor: not-allowed;
   transform: none;
 }

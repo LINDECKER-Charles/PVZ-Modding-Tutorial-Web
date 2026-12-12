@@ -216,8 +216,8 @@
 }
 
 .btn-primary {
-  background: var(--accent, #16a34a);
-  color: #fff;
+  background: var(--accent);
+  color: var(--ink-on-accent);
 }
 
 .btn-secondary {
@@ -237,6 +237,6 @@
 }
 
 .btn:disabled {
-  opacity: 0.6;
+  opacity: var(--disabled-opacity);
   cursor: not-allowed;
 }

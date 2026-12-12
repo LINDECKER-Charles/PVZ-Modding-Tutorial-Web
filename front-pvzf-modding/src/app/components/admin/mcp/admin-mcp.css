@@ -56,7 +56,7 @@
 
   .mcp-page .btn-compact[disabled] {
     cursor: not-allowed;
-    opacity: 0.6;
+    opacity: var(--disabled-opacity);
   }
 
   .mcp-page .mcp-danger {
@@ -163,7 +163,7 @@
 
   .mcp-page .mcp-check.is-disabled {
     cursor: not-allowed;
-    opacity: 0.55;
+    opacity: var(--disabled-opacity);
   }
 
   .mcp-page .mcp-check--inline {

@@ -73,6 +73,24 @@ pre[class*="language-"] .token.attr-name {
   color: var(--brain);
 }
 
+/* Prism marks markup tags `.token.tag`, which also matches the global `.tag`
+   chip primitive (sunk parchment fill, border, "#" prefix): pink tokens then
+   sat on a light chip (1.8:1). Neutralize the chip inside code. */
+.snippet-pre .token.tag,
+pre[class*="language-"] .token.tag {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  font-size: inherit;
+  line-height: inherit;
+}
+
+.snippet-pre .token.tag::before,
+pre[class*="language-"] .token.tag::before {
+  content: none;
+}
+
 .snippet-pre .token.function,
 .snippet-pre .token.operator,
 pre[class*="language-"] .token.function,

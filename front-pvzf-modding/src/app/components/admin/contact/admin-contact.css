@@ -29,7 +29,7 @@
 
   .contact-page .btn-compact[disabled] {
     cursor: not-allowed;
-    opacity: 0.6;
+    opacity: var(--disabled-opacity);
   }
 
   /* ============ File de cartes ============ */

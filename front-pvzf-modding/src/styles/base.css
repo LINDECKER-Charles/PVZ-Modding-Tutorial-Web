@@ -27,7 +27,8 @@ body {
 .skip-link:focus-visible {
   top: 0.5rem;
   left: 0.5rem;
-  outline: 2px solid var(--accent-strong);
+  /* Drawn over the fixed wood header. */
+  outline: 2px solid var(--focus-ring-on-dark);
   outline-offset: 2px;
 }
 
@@ -66,7 +67,7 @@ body.nav-drawer-locked {
 }
 
 :focus-visible {
-  outline: 2px solid var(--accent-strong);
+  outline: 2px solid var(--focus-ring);
   outline-offset: 2px;
   border-radius: var(--radius-xs);
 }

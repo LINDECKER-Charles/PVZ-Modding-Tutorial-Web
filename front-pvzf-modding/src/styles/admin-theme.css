@@ -239,7 +239,7 @@
   font-size: 13.5px;
   color: var(--ink);
   background: var(--surface-2);
-  border: 1px solid var(--border-strong);
+  border: 1px solid var(--border-control);
   border-radius: var(--radius-md);
   padding: 8px 12px;
   outline: none;
@@ -247,7 +247,7 @@
     box-shadow var(--duration-fast) var(--ease-out);
 }
 .adm-input:focus {
-  border-color: var(--accent);
+  border-color: var(--focus-ring);
   box-shadow: 0 0 0 3px var(--accent-soft);
 }
 .adm-input.search {
@@ -477,7 +477,8 @@
   display: flex;
   align-items: center;
   gap: var(--space-3);
-  background: var(--warning-bg);
+  /* Tint grounded on an opaque surface: the admin canvas gradient lightens under it. */
+  background: linear-gradient(var(--warning-bg), var(--warning-bg)), var(--surface-1);
   border: 1px dashed var(--warning-border);
   border-radius: var(--radius-md);
   padding: 10px 14px;

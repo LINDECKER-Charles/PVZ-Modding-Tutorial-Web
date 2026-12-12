@@ -86,11 +86,6 @@
     box-shadow: 0 2px 0 var(--sun-deep);
   }
 
-  .sort-btn:focus-visible {
-    outline: 3px solid var(--sun-deep);
-    outline-offset: 2px;
-  }
-
   /* ---- Locked banner — wood-tan relief, theme-aware fill ---- */
   .locked-banner {
     display: flex;

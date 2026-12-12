@@ -34,9 +34,9 @@
     transform: translateY(0);
   }
 
+  /* Floats over any content: a surface backplate keeps what the ring is drawn on known. */
   .admin-menu-btn:focus-visible {
-    outline: 2px solid var(--accent-strong);
-    outline-offset: 2px;
+    box-shadow: var(--shadow-md), 0 0 0 6px var(--surface-0);
   }
 
   .admin-menu-btn small {
@@ -114,7 +114,7 @@
     @apply inline-flex items-center justify-center w-10 h-10 text-sm font-semibold tracking-wide;
     border-radius: var(--radius-md);
     background: var(--gradient-accent);
-    color: var(--ink-inverse);
+    color: var(--ink-on-sun);
     box-shadow: var(--shadow-xs);
   }
 
@@ -192,11 +192,6 @@
 
   .nav-item:active {
     transform: translateY(1px);
-  }
-
-  .nav-item:focus-visible {
-    outline: 2px solid var(--accent-strong);
-    outline-offset: 2px;
   }
 
   .nav-item.is-active {

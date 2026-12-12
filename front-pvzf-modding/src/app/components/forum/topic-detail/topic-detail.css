@@ -330,13 +330,8 @@
     transform: translateY(-1px);
   }
 
-  .vote-btn:focus-visible {
-    outline: 3px solid var(--sun-deep);
-    outline-offset: 2px;
-  }
-
   .vote-btn:disabled {
-    opacity: 0.55;
+    opacity: var(--disabled-opacity);
     cursor: not-allowed;
   }
 
@@ -347,9 +342,10 @@
     border-color: var(--sun-deep);
   }
 
+  /* Fixed cream pad: fixed danger fill, never the flipping --danger. */
   .vote-down.is-active {
-    color: var(--ink-inverse);
-    background: var(--danger);
+    color: var(--cream);
+    background: var(--danger-deep);
     border-color: var(--danger-deep);
   }
 
@@ -499,6 +495,7 @@
 
   /* Wood code-block header (scenic chrome, fixed). */
   .snippet-head {
+    --focus-ring: var(--focus-ring-on-dark);
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -520,13 +517,13 @@
     font-family: var(--font-head);
     font-size: 0.9rem;
     font-weight: 700;
-    color: var(--ink-inverse);
+    color: var(--ink-on-wood);
   }
 
   .snippet-file {
     font-family: var(--font-mono);
     font-size: 0.8rem;
-    color: var(--ink-inverse-muted);
+    color: var(--ink-on-wood-muted);
   }
 
   .snippet-lang {
@@ -572,11 +569,6 @@
     box-shadow: 0 3px 0 var(--sun-deep);
   }
 
-  .copy-btn:focus-visible {
-    outline: 3px solid var(--sun-glow);
-    outline-offset: 2px;
-  }
-
   .copy-btn.is-copied {
     background: var(--leaf-bright);
     border-color: var(--leaf-deep);
@@ -592,17 +584,13 @@
     padding: 1rem;
     overflow-x: auto;
     background: var(--surface-inverse-2);
-    color: var(--ink-inverse);
+    color: var(--code-ink);
     font-family: var(--font-mono);
     font-size: 0.85rem;
     line-height: 1.55;
   }
 
   /* Focus clavier sur la zone scrollable (défilement d'un bloc large). */
-  .snippet-pre:focus-visible {
-    outline: 3px solid var(--sun-deep);
-    outline-offset: -3px;
-  }
 
   @media (prefers-reduced-motion: reduce) {
     .copy-btn {
@@ -709,17 +697,10 @@
     box-shadow: 0 4px 0 var(--danger-deep);
   }
 
-  .primary-btn:focus-visible,
-  .danger-btn:focus-visible,
-  .ghost-btn:focus-visible {
-    outline: 3px solid var(--sun-deep);
-    outline-offset: 2px;
-  }
-
   .primary-btn:disabled,
   .danger-btn:disabled,
   .ghost-btn:disabled {
-    opacity: 0.55;
+    opacity: var(--disabled-opacity);
     cursor: not-allowed;
     transform: none;
     box-shadow: none;
@@ -763,4 +744,26 @@
       gap: 0.3rem;
     }
   }
+}
+
+/*
+ * Outside @layer on purpose: the global :focus-visible ring (styles/base.css)
+ * is unlayered and wins over any outline declared inside a layer.
+ */
+/* Fixed cream pad, too thin for an outer ring: inset, fixed ink in both themes. */
+.vote-btn:focus-visible {
+  outline: 3px solid var(--focus-ring-on-light);
+  outline-offset: -3px;
+}
+
+/* Cream ring on the fixed danger fill. */
+.vote-down.is-active:focus-visible {
+  outline: 3px solid var(--cream);
+  outline-offset: -3px;
+}
+
+/* Inset on the fixed espresso code surface. */
+.snippet-pre:focus-visible {
+  outline: 3px solid var(--focus-ring-on-dark);
+  outline-offset: -3px;
 }

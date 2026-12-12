@@ -15,7 +15,6 @@
 
   .logs-dl-hero .eyebrow {
     @apply text-xs uppercase tracking-[0.16em] font-medium;
-    color: var(--ink-muted);
   }
 
   .logs-dl-hero h1 {

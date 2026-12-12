@@ -101,6 +101,12 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* Night: the near-black outline merges with the panel and becomes the glyph
+   edge (1.3:1). The gold fill alone carries the contrast there. */
+:host-context(.dark) .prog-percent {
+  -webkit-text-stroke: 0;
+}
+
 .prog-counter {
   font-family: var(--font-head);
   font-weight: 600;
@@ -253,7 +259,7 @@
    surface body. Sticky on desktop. */
 .curriculum-toc {
   position: sticky;
-  top: var(--space-4);
+  top: var(--sticky-top);
 }
 
 /* Panel header doubles as the mobile toggle. On desktop it is a static
@@ -265,6 +271,11 @@
   border: none;
   cursor: default;
   font-family: var(--font-head);
+}
+
+.toc-toggle:focus-visible {
+  /* The wood header is the control itself: keep its scenic ring inside it. */
+  outline-offset: -4px;
 }
 
 .toc-toggle .toc-chevron {
@@ -357,6 +368,7 @@
 
 /* SCENIC wood module header (fixed daylight) */
 .module-head {
+  --focus-ring: var(--focus-ring-on-dark);
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
@@ -421,7 +433,7 @@
   margin: 0.3rem 0 0;
   font-size: 13.5px;
   line-height: 1.5;
-  color: var(--ink-inverse-muted);
+  color: var(--ink-on-wood-muted);
 }
 
 /* Available-languages chips on the wood head: keep a translucent
@@ -441,7 +453,8 @@
   font-weight: 700;
   padding: 0.1rem 0.5rem;
   border-radius: var(--radius-pill);
-  background: rgba(255, 248, 231, 0.16);
+  /* Cream wash kept light: cream ink stays >= 4.5:1 on the lightest wood stop. */
+  background: rgba(255, 248, 231, 0.12);
   border: 1.5px solid rgba(255, 248, 231, 0.28);
   color: var(--cream);
   white-space: nowrap;
@@ -457,7 +470,7 @@
 /* Module completion badge reuses .cbadge (scenic). */
 .module-badge {
   font-variant-numeric: tabular-nums;
-  background: rgba(255, 248, 231, 0.2);
+  background: rgba(255, 248, 231, 0.12);
   color: var(--cream);
   border-color: var(--wood-dark);
 }
@@ -558,7 +571,9 @@
 }
 
 /* Locked lesson: reduced opacity, no hover lift. */
-.lesson-row.lesson-state-locked {
+/* Locked rows dim through their inks (--ink-muted, AA) and a faded state
+   icon: row-level opacity also faded the text under 4.5:1. */
+.lesson-row.lesson-state-locked .lr-state {
   opacity: 0.62;
 }
 
@@ -672,7 +687,7 @@
   font-family: var(--font-head);
   font-weight: 700;
   font-size: 12px;
-  color: var(--gold-fusion);
+  color: var(--ink-gold);
   white-space: nowrap;
 }
 

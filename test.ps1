@@ -18,7 +18,7 @@
 .PARAMETER E2e         Parcours e2e Playwright (lance le dev server automatiquement).
 .PARAMETER A11y        Audit accessibilite axe-core (Playwright).
 .PARAMETER Responsive  Verification multi-viewport (Playwright).
-.PARAMETER Contrast    Audit contraste : tokens (Node) + axe color-contrast clair/sombre.
+.PARAMETER Contrast    Audit contraste : tokens + regles CSS (Node) + axe et sondes pixel clair/sombre.
 .PARAMETER Lighthouse  Budgets Lighthouse CI.
 .PARAMETER Load        Test de charge k6 (smoke) — requiert le back lance.
 .PARAMETER CoverageThreshold  Seuil de couverture globale bloquant (%, ex. 85). 0 = informatif.
