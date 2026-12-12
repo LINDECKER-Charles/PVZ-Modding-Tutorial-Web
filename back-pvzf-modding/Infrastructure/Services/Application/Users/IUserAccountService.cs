@@ -6,21 +6,23 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Users
     /// <summary>
     /// Logique applicative du compte de l'utilisateur courant (profil, slug, visibilité,
     /// langue, photo de profil, vérification d'email). Le controller ne fait qu'extraire
-    /// l'identité (slug claim), appeler ce service et mapper en réponse HTTP / fichier.
+    /// l'identité (id immuable du JWT, jamais le slug : modifiable, il rendrait un jeton
+    /// émis avant un changement de slug orphelin, voire rattaché au compte qui reprend
+    /// l'ancien slug), appeler ce service et mapper en réponse HTTP / fichier.
     /// </summary>
     public interface IUserAccountService
     {
-        Task<User?> GetBySlugAsync(string? slug, CancellationToken ct = default);
+        Task<User?> GetByIdAsync(int userId, CancellationToken ct = default);
 
-        Task<UpdateProfileResult> UpdateProfileAsync(string? slug, UpdateUserRequest request, CancellationToken ct = default);
+        Task<UpdateProfileResult> UpdateProfileAsync(int userId, UpdateUserRequest request, CancellationToken ct = default);
 
-        Task<bool> DeleteAsync(string? slug, CancellationToken ct = default);
+        Task<bool> DeleteAsync(int userId, CancellationToken ct = default);
 
-        Task<UpdateSlugResult> UpdateSlugAsync(string? slug, UpdateSlugRequest request, CancellationToken ct = default);
+        Task<UpdateSlugResult> UpdateSlugAsync(int userId, UpdateSlugRequest request, CancellationToken ct = default);
 
-        Task<UpdateVisibilityResult> UpdateVisibilityAsync(string? slug, bool isPublic, CancellationToken ct = default);
+        Task<UpdateVisibilityResult> UpdateVisibilityAsync(int userId, bool isPublic, CancellationToken ct = default);
 
-        Task<UpdateLanguageResult> UpdateLanguageAsync(string? slug, string? language, CancellationToken ct = default);
+        Task<UpdateLanguageResult> UpdateLanguageAsync(int userId, string? language, CancellationToken ct = default);
 
         /// <summary>
         /// Résout un profil public en tri-état : <see cref="PublicProfileStatus.Found"/> (profil
@@ -34,9 +36,9 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Users
         Task<User?> GetPublicUserAsync(string slug, CancellationToken ct = default);
 
         /// <summary>Persiste le nouveau chemin de photo de profil. Retourne false si l'utilisateur est introuvable.</summary>
-        Task<bool> UpdatePdpPathAsync(string? slug, string filePath, CancellationToken ct = default);
+        Task<bool> UpdatePdpPathAsync(int userId, string filePath, CancellationToken ct = default);
 
-        Task<SendVerificationResult> SendVerificationEmailAsync(string? slug, CancellationToken ct = default);
+        Task<SendVerificationResult> SendVerificationEmailAsync(int userId, CancellationToken ct = default);
 
         Task<VerifyEmailResult> VerifyEmailAsync(string? token, CancellationToken ct = default);
     }

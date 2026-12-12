@@ -45,10 +45,10 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Users
             _refreshService = refreshService;
         }
 
-        public Task<User?> GetBySlugAsync(string? slug, CancellationToken ct = default) =>
-            _context.Users.AsNoTracking().FirstOrDefaultAsync(u => u.Slug == slug, ct);
+        public Task<User?> GetByIdAsync(int userId, CancellationToken ct = default) =>
+            _context.Users.AsNoTracking().FirstOrDefaultAsync(u => u.Id == userId, ct);
 
-        public async Task<UpdateProfileResult> UpdateProfileAsync(string? slug, UpdateUserRequest request, CancellationToken ct = default)
+        public async Task<UpdateProfileResult> UpdateProfileAsync(int userId, UpdateUserRequest request, CancellationToken ct = default)
         {
             // La complexité du mot de passe n'est pas exprimable en DataAnnotation (qui ne
             // couvre que la longueur) : on conserve PasswordPolicy au-delà du model binding.
@@ -62,7 +62,7 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Users
 
             User? user = await _context.Users
                 .Include(u => u.RefreshToken)
-                .FirstOrDefaultAsync(u => u.Slug == slug, ct);
+                .FirstOrDefaultAsync(u => u.Id == userId, ct);
             if (user == null)
                 return UpdateProfileResult.NotFound();
 
@@ -85,9 +85,9 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Users
             return UpdateProfileResult.Updated(passwordChange, user.Id, user.Email);
         }
 
-        public async Task<bool> DeleteAsync(string? slug, CancellationToken ct = default)
+        public async Task<bool> DeleteAsync(int userId, CancellationToken ct = default)
         {
-            User? user = await _context.Users.FirstOrDefaultAsync(u => u.Slug == slug, ct);
+            User? user = await _context.Users.FirstOrDefaultAsync(u => u.Id == userId, ct);
             if (user == null)
                 return false;
 
@@ -98,9 +98,9 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Users
             return true;
         }
 
-        public async Task<UpdateSlugResult> UpdateSlugAsync(string? slug, UpdateSlugRequest request, CancellationToken ct = default)
+        public async Task<UpdateSlugResult> UpdateSlugAsync(int userId, UpdateSlugRequest request, CancellationToken ct = default)
         {
-            User? user = await _context.Users.FirstOrDefaultAsync(u => u.Slug == slug, ct);
+            User? user = await _context.Users.FirstOrDefaultAsync(u => u.Id == userId, ct);
             if (user == null)
                 return UpdateSlugResult.NotFound();
 
@@ -132,9 +132,9 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Users
             return UpdateSlugResult.Ok(user.Slug);
         }
 
-        public async Task<UpdateVisibilityResult> UpdateVisibilityAsync(string? slug, bool isPublic, CancellationToken ct = default)
+        public async Task<UpdateVisibilityResult> UpdateVisibilityAsync(int userId, bool isPublic, CancellationToken ct = default)
         {
-            User? user = await _context.Users.FirstOrDefaultAsync(u => u.Slug == slug, ct);
+            User? user = await _context.Users.FirstOrDefaultAsync(u => u.Id == userId, ct);
             if (user == null)
                 return UpdateVisibilityResult.NotFound();
 
@@ -145,7 +145,7 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Users
             return UpdateVisibilityResult.Updated(user.IsPublic);
         }
 
-        public async Task<UpdateLanguageResult> UpdateLanguageAsync(string? slug, string? language, CancellationToken ct = default)
+        public async Task<UpdateLanguageResult> UpdateLanguageAsync(int userId, string? language, CancellationToken ct = default)
         {
             // On valide systématiquement contre la whitelist : ne jamais faire confiance
             // au code envoyé par le client (cf. spec i18n §7). Canonical normalise la casse.
@@ -153,7 +153,7 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Users
             if (code == null)
                 return UpdateLanguageResult.NotSupported();
 
-            User? user = await _context.Users.FirstOrDefaultAsync(u => u.Slug == slug, ct);
+            User? user = await _context.Users.FirstOrDefaultAsync(u => u.Id == userId, ct);
             if (user == null)
                 return UpdateLanguageResult.NotFound();
 
@@ -211,9 +211,9 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Users
                 .FirstOrDefaultAsync(u => u.Slug == normalized && u.IsPublic, ct);
         }
 
-        public async Task<bool> UpdatePdpPathAsync(string? slug, string filePath, CancellationToken ct = default)
+        public async Task<bool> UpdatePdpPathAsync(int userId, string filePath, CancellationToken ct = default)
         {
-            User? user = await _context.Users.FirstOrDefaultAsync(u => u.Slug == slug, ct);
+            User? user = await _context.Users.FirstOrDefaultAsync(u => u.Id == userId, ct);
             if (user == null)
                 return false;
 
@@ -224,11 +224,11 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Users
             return true;
         }
 
-        public async Task<SendVerificationResult> SendVerificationEmailAsync(string? slug, CancellationToken ct = default)
+        public async Task<SendVerificationResult> SendVerificationEmailAsync(int userId, CancellationToken ct = default)
         {
             User? user = await _context.Users
                 .AsNoTracking()
-                .FirstOrDefaultAsync(u => u.Slug == slug, ct);
+                .FirstOrDefaultAsync(u => u.Id == userId, ct);
 
             if (user == null)
                 return SendVerificationResult.NotFound();
@@ -236,7 +236,6 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Users
             if (user.IsVerified)
                 return SendVerificationResult.AlreadyVerified();
 
-            int userId = user.Id;
             string userEmail = user.Email;
 
             _backgroundTaskQueue.Enqueue(async token =>

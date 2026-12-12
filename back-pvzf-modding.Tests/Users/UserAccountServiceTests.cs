@@ -81,19 +81,37 @@ namespace BoilerplateJWT.Tests.Users
             return u;
         }
 
+        /// <summary>Id d'un compte seedé ; 0 (aucun compte) pour un slug inconnu.</summary>
+        private int IdOf(string slug) => _db.Users.Where(u => u.Slug == slug).Select(u => u.Id).FirstOrDefault();
+
+        // ---- Identité par id (jamais par slug) ----
+
+        [Fact]
+        public async Task AccountLookup_ById_SurvivesSlugChange_AndNeverResolvesTheNewOwnerOfTheOldSlug()
+        {
+            User alice = Seed("alice-old");
+            Assert.Equal(UpdateSlugStatus.Ok, (await _service.UpdateSlugAsync(alice.Id, new UpdateSlugRequest("alice-new"))).Status);
+            User mallory = Seed("alice-old");
+
+            Assert.Equal(alice.Id, (await _service.GetByIdAsync(alice.Id))!.Id);
+            Assert.Equal(UpdateProfileStatus.Ok, (await _service.UpdateProfileAsync(alice.Id, new UpdateUserRequest("alice", null, null))).Status);
+            Assert.Equal("alice", (await _db.Users.AsNoTracking().SingleAsync(u => u.Id == alice.Id)).Username);
+            Assert.Equal("alice-old", (await _db.Users.AsNoTracking().SingleAsync(u => u.Id == mallory.Id)).Username);
+        }
+
         // ---- UpdateProfile ----
 
         [Fact]
         public async Task UpdateProfile_NotFound()
         {
-            UpdateProfileResult r = await _service.UpdateProfileAsync("ghost", new UpdateUserRequest(null, null, null));
+            UpdateProfileResult r = await _service.UpdateProfileAsync(IdOf("ghost"), new UpdateUserRequest(null, null, null));
             Assert.Equal(UpdateProfileStatus.NotFound, r.Status);
         }
 
         [Fact]
         public async Task UpdateProfile_InvalidPassword_RejectedBeforeLookup()
         {
-            UpdateProfileResult r = await _service.UpdateProfileAsync("any", new UpdateUserRequest(null, "weak", null));
+            UpdateProfileResult r = await _service.UpdateProfileAsync(IdOf("any"), new UpdateUserRequest(null, "weak", null));
             Assert.Equal(UpdateProfileStatus.InvalidPassword, r.Status);
             Assert.NotNull(r.PolicyError);
         }
@@ -102,7 +120,7 @@ namespace BoilerplateJWT.Tests.Users
         public async Task UpdateProfile_UsernameOnly_NoPasswordChange_NoRefreshInvalidation()
         {
             Seed("alice");
-            UpdateProfileResult r = await _service.UpdateProfileAsync("alice", new UpdateUserRequest("newname", null, null));
+            UpdateProfileResult r = await _service.UpdateProfileAsync(IdOf("alice"), new UpdateUserRequest("newname", null, null));
 
             Assert.Equal(UpdateProfileStatus.Ok, r.Status);
             Assert.False(r.PasswordChanged);
@@ -115,7 +133,7 @@ namespace BoilerplateJWT.Tests.Users
         public async Task UpdateProfile_PasswordChange_InvalidatesRefresh()
         {
             Seed("bob");
-            UpdateProfileResult r = await _service.UpdateProfileAsync("bob", new UpdateUserRequest(null, "Str0ng!Passw0rd", null));
+            UpdateProfileResult r = await _service.UpdateProfileAsync(IdOf("bob"), new UpdateUserRequest(null, "Str0ng!Passw0rd", null));
 
             Assert.Equal(UpdateProfileStatus.Ok, r.Status);
             Assert.True(r.PasswordChanged);
@@ -128,7 +146,7 @@ namespace BoilerplateJWT.Tests.Users
         public async Task Delete_RemovesUser_AndAudits()
         {
             Seed("todelete");
-            Assert.True(await _service.DeleteAsync("todelete"));
+            Assert.True(await _service.DeleteAsync(IdOf("todelete")));
             Assert.False(await _db.Users.AnyAsync(u => u.Slug == "todelete"));
             Assert.Contains(_audit.Entries, e => e.action == "USER_ACCOUNT_DELETED");
         }
@@ -136,7 +154,7 @@ namespace BoilerplateJWT.Tests.Users
         [Fact]
         public async Task Delete_NotFound_ReturnsFalse()
         {
-            Assert.False(await _service.DeleteAsync("ghost"));
+            Assert.False(await _service.DeleteAsync(IdOf("ghost")));
         }
 
         // ---- UpdateSlug ----
@@ -144,7 +162,7 @@ namespace BoilerplateJWT.Tests.Users
         [Fact]
         public async Task UpdateSlug_NotFound()
         {
-            Assert.Equal(UpdateSlugStatus.NotFound, (await _service.UpdateSlugAsync("ghost", new UpdateSlugRequest("new-slug"))).Status);
+            Assert.Equal(UpdateSlugStatus.NotFound, (await _service.UpdateSlugAsync(IdOf("ghost"), new UpdateSlugRequest("new-slug"))).Status);
         }
 
         [Fact]
@@ -152,21 +170,21 @@ namespace BoilerplateJWT.Tests.Users
         {
             Seed("user1");
             _slug.ValidProvided = false;
-            Assert.Equal(UpdateSlugStatus.BadRequest, (await _service.UpdateSlugAsync("user1", new UpdateSlugRequest("bad"))).Status);
+            Assert.Equal(UpdateSlugStatus.BadRequest, (await _service.UpdateSlugAsync(IdOf("user1"), new UpdateSlugRequest("bad"))).Status);
         }
 
         [Fact]
         public async Task UpdateSlug_SameAsCurrent_BadRequest()
         {
             Seed("same");
-            Assert.Equal(UpdateSlugStatus.BadRequest, (await _service.UpdateSlugAsync("same", new UpdateSlugRequest("same"))).Status);
+            Assert.Equal(UpdateSlugStatus.BadRequest, (await _service.UpdateSlugAsync(IdOf("same"), new UpdateSlugRequest("same"))).Status);
         }
 
         [Fact]
         public async Task UpdateSlug_Cooldown_ForNonAdmin()
         {
             Seed("cooldown", slugChangedAt: DateTime.UtcNow.AddHours(-1)); // < 24h
-            UpdateSlugResult r = await _service.UpdateSlugAsync("cooldown", new UpdateSlugRequest("new-one"));
+            UpdateSlugResult r = await _service.UpdateSlugAsync(IdOf("cooldown"), new UpdateSlugRequest("new-one"));
             Assert.Equal(UpdateSlugStatus.Cooldown, r.Status);
             Assert.NotNull(r.NextAllowedAt);
         }
@@ -175,7 +193,7 @@ namespace BoilerplateJWT.Tests.Users
         public async Task UpdateSlug_AdminBypassesCooldown()
         {
             Seed("adminslug", role: Roles.Admin, slugChangedAt: DateTime.UtcNow.AddHours(-1));
-            UpdateSlugResult r = await _service.UpdateSlugAsync("adminslug", new UpdateSlugRequest("new-admin-slug"));
+            UpdateSlugResult r = await _service.UpdateSlugAsync(IdOf("adminslug"), new UpdateSlugRequest("new-admin-slug"));
             Assert.Equal(UpdateSlugStatus.Ok, r.Status);
         }
 
@@ -184,14 +202,14 @@ namespace BoilerplateJWT.Tests.Users
         {
             Seed("taker");
             _slug.SlugTaken = true;
-            Assert.Equal(UpdateSlugStatus.Conflict, (await _service.UpdateSlugAsync("taker", new UpdateSlugRequest("collision"))).Status);
+            Assert.Equal(UpdateSlugStatus.Conflict, (await _service.UpdateSlugAsync(IdOf("taker"), new UpdateSlugRequest("collision"))).Status);
         }
 
         [Fact]
         public async Task UpdateSlug_Ok_PersistsAndStampsChangedAt()
         {
             Seed("changer");
-            UpdateSlugResult r = await _service.UpdateSlugAsync("changer", new UpdateSlugRequest("BrandNew"));
+            UpdateSlugResult r = await _service.UpdateSlugAsync(IdOf("changer"), new UpdateSlugRequest("BrandNew"));
             Assert.Equal(UpdateSlugStatus.Ok, r.Status);
 
             User u = await _db.Users.SingleAsync(x => x.Id == 1 || x.Slug == "brandnew");
@@ -205,7 +223,7 @@ namespace BoilerplateJWT.Tests.Users
         public async Task UpdateVisibility_TogglesAndAudits()
         {
             Seed("vis");
-            UpdateVisibilityResult r = await _service.UpdateVisibilityAsync("vis", true);
+            UpdateVisibilityResult r = await _service.UpdateVisibilityAsync(IdOf("vis"), true);
             Assert.True(r.Found);
             Assert.True(r.IsPublic);
             Assert.Contains(_audit.Entries, e => e.action == "USER_VISIBILITY_UPDATED");
@@ -214,20 +232,20 @@ namespace BoilerplateJWT.Tests.Users
         [Fact]
         public async Task UpdateVisibility_NotFound()
         {
-            Assert.False((await _service.UpdateVisibilityAsync("ghost", true)).Found);
+            Assert.False((await _service.UpdateVisibilityAsync(IdOf("ghost"), true)).Found);
         }
 
         [Fact]
         public async Task UpdateLanguage_Unsupported()
         {
-            UpdateLanguageResult r = await _service.UpdateLanguageAsync("any", "xx-bogus");
+            UpdateLanguageResult r = await _service.UpdateLanguageAsync(IdOf("any"), "xx-bogus");
             Assert.True(r.Unsupported);
         }
 
         [Fact]
         public async Task UpdateLanguage_NotFound_WhenSupportedButUserMissing()
         {
-            UpdateLanguageResult r = await _service.UpdateLanguageAsync("ghost", "fr");
+            UpdateLanguageResult r = await _service.UpdateLanguageAsync(IdOf("ghost"), "fr");
             Assert.False(r.Found);
             Assert.False(r.Unsupported);
         }
@@ -236,7 +254,7 @@ namespace BoilerplateJWT.Tests.Users
         public async Task UpdateLanguage_Ok_CanonicalizesCase()
         {
             Seed("languser");
-            UpdateLanguageResult r = await _service.UpdateLanguageAsync("languser", "FR");
+            UpdateLanguageResult r = await _service.UpdateLanguageAsync(IdOf("languser"), "FR");
             Assert.True(r.Found);
             Assert.Equal("fr", r.Language);
         }
@@ -313,7 +331,7 @@ namespace BoilerplateJWT.Tests.Users
         public async Task UpdatePdpPath_PersistsAndAudits()
         {
             Seed("pdp");
-            Assert.True(await _service.UpdatePdpPathAsync("pdp", "uploads/profile-pictures/x.webp"));
+            Assert.True(await _service.UpdatePdpPathAsync(IdOf("pdp"), "uploads/profile-pictures/x.webp"));
             Assert.Equal("uploads/profile-pictures/x.webp", (await _db.Users.SingleAsync(u => u.Slug == "pdp")).PdpPath);
             Assert.Contains(_audit.Entries, e => e.action == "USER_PDP_UPDATED");
         }
@@ -321,7 +339,7 @@ namespace BoilerplateJWT.Tests.Users
         [Fact]
         public async Task UpdatePdpPath_NotFound()
         {
-            Assert.False(await _service.UpdatePdpPathAsync("ghost", "x"));
+            Assert.False(await _service.UpdatePdpPathAsync(IdOf("ghost"), "x"));
         }
 
         // ---- Verification email ----
@@ -329,14 +347,14 @@ namespace BoilerplateJWT.Tests.Users
         [Fact]
         public async Task SendVerification_NotFound()
         {
-            Assert.Equal(SendVerificationStatus.NotFound, (await _service.SendVerificationEmailAsync("ghost")).Status);
+            Assert.Equal(SendVerificationStatus.NotFound, (await _service.SendVerificationEmailAsync(IdOf("ghost"))).Status);
         }
 
         [Fact]
         public async Task SendVerification_AlreadyVerified()
         {
             Seed("verified", verified: true);
-            Assert.Equal(SendVerificationStatus.AlreadyVerified, (await _service.SendVerificationEmailAsync("verified")).Status);
+            Assert.Equal(SendVerificationStatus.AlreadyVerified, (await _service.SendVerificationEmailAsync(IdOf("verified"))).Status);
         }
 
         [Fact]
@@ -344,7 +362,7 @@ namespace BoilerplateJWT.Tests.Users
         {
             Seed("unverified", verified: false);
 
-            SendVerificationResult r = await _service.SendVerificationEmailAsync("unverified");
+            SendVerificationResult r = await _service.SendVerificationEmailAsync(IdOf("unverified"));
             Assert.Equal(SendVerificationStatus.Queued, r.Status);
             Assert.Contains(_audit.Entries, e => e.action == "VERIFY_EMAIL_SENT");
 

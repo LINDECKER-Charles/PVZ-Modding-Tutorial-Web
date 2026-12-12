@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using System.Text.RegularExpressions;
 
 namespace BoilerplateJWT.Infrastructure.Services.External.Upload
@@ -90,7 +91,7 @@ namespace BoilerplateJWT.Infrastructure.Services.External.Upload
         /// Faux pour le placeholder par défaut de <see cref="Domain.Entities.Users.User.PdpPath"/>, qu'aucun
         /// fichier ne sert : l'endpoint d'avatar y répondrait 404.
         /// </summary>
-        public static bool IsUploadedAvatar(string? pdpPath)
+        public static bool IsUploadedAvatar([NotNullWhen(true)] string? pdpPath)
         {
             if (string.IsNullOrWhiteSpace(pdpPath))
                 return false;

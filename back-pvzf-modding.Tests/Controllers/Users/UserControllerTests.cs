@@ -35,16 +35,19 @@ namespace BoilerplateJWT.Tests.Controllers.Users
             public SendVerificationResult SendVerification = SendVerificationResult.Queued();
             public VerifyEmailResult VerifyResult = VerifyEmailResult.Ok();
 
-            public Task<User?> GetBySlugAsync(string? slug, CancellationToken ct = default) => Task.FromResult(User);
-            public Task<UpdateProfileResult> UpdateProfileAsync(string? slug, UpdateUserRequest request, CancellationToken ct = default) => Task.FromResult(ProfileResult);
-            public Task<bool> DeleteAsync(string? slug, CancellationToken ct = default) => Task.FromResult(DeleteResult);
-            public Task<UpdateSlugResult> UpdateSlugAsync(string? slug, UpdateSlugRequest request, CancellationToken ct = default) => Task.FromResult(SlugResult);
-            public Task<UpdateVisibilityResult> UpdateVisibilityAsync(string? slug, bool isPublic, CancellationToken ct = default) => Task.FromResult(VisibilityResult);
-            public Task<UpdateLanguageResult> UpdateLanguageAsync(string? slug, string? language, CancellationToken ct = default) => Task.FromResult(LanguageResult);
+            /// <summary>Clé d'identité reçue par le dernier appel (id du JWT, jamais le slug).</summary>
+            public int? LastUserId;
+
+            public Task<User?> GetByIdAsync(int userId, CancellationToken ct = default) { LastUserId = userId; return Task.FromResult(User); }
+            public Task<UpdateProfileResult> UpdateProfileAsync(int userId, UpdateUserRequest request, CancellationToken ct = default) => Task.FromResult(ProfileResult);
+            public Task<bool> DeleteAsync(int userId, CancellationToken ct = default) => Task.FromResult(DeleteResult);
+            public Task<UpdateSlugResult> UpdateSlugAsync(int userId, UpdateSlugRequest request, CancellationToken ct = default) => Task.FromResult(SlugResult);
+            public Task<UpdateVisibilityResult> UpdateVisibilityAsync(int userId, bool isPublic, CancellationToken ct = default) => Task.FromResult(VisibilityResult);
+            public Task<UpdateLanguageResult> UpdateLanguageAsync(int userId, string? language, CancellationToken ct = default) => Task.FromResult(LanguageResult);
             public Task<PublicProfileResult> GetPublicProfileAsync(string slug, CancellationToken ct = default) => Task.FromResult(PublicProfile);
             public Task<User?> GetPublicUserAsync(string slug, CancellationToken ct = default) => Task.FromResult(PublicUser);
-            public Task<bool> UpdatePdpPathAsync(string? slug, string filePath, CancellationToken ct = default) => Task.FromResult(UpdatePdpResult);
-            public Task<SendVerificationResult> SendVerificationEmailAsync(string? slug, CancellationToken ct = default) => Task.FromResult(SendVerification);
+            public Task<bool> UpdatePdpPathAsync(int userId, string filePath, CancellationToken ct = default) => Task.FromResult(UpdatePdpResult);
+            public Task<SendVerificationResult> SendVerificationEmailAsync(int userId, CancellationToken ct = default) => Task.FromResult(SendVerification);
             public Task<VerifyEmailResult> VerifyEmailAsync(string? token, CancellationToken ct = default) => Task.FromResult(VerifyResult);
         }
 
@@ -116,6 +119,22 @@ namespace BoilerplateJWT.Tests.Controllers.Users
             Assert.IsType<NotFoundObjectResult>(await Make(new FakeUserAccountService()).GetMe());
             FakeUserAccountService found = new() { User = SampleUser() };
             Assert.IsType<OkObjectResult>(await Make(found).GetMe());
+        }
+
+        [Fact]
+        public async Task GetMe_ResolvesAccountByUserIdClaim_NotByStaleSlugClaim()
+        {
+            FakeUserAccountService found = new() { User = SampleUser() };
+            UserController controller = Make(found);
+            controller.WithUser(new ClaimsPrincipal(new ClaimsIdentity(new[]
+            {
+                new Claim(ClaimTypes.NameIdentifier, "3"),
+                new Claim(ClaimTypes.Role, Roles.User),
+                new Claim(JwtService.SlugClaim, "slug-before-rename")
+            }, "test")));
+
+            Assert.IsType<OkObjectResult>(await controller.GetMe());
+            Assert.Equal(3, found.LastUserId);
         }
 
         [Theory]
