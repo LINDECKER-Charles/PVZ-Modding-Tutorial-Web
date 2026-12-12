@@ -247,13 +247,19 @@ async function main() {
     `\n${bold('Rules')}  ${rules.rules} selectors in ${rules.files} stylesheets — ` +
       `${ruleKo.length} failing pair(s), ${ruleAllowed.length} accepted`,
   );
+  const KINDS = {
+    text: { tag: '', detail: (f) => `${f.fg} on ${f.bg} = ${f.ratio.toFixed(2)}:1 < ${f.min}` },
+    focus: { tag: '(focus ring) ', detail: (f) => `${f.fg} on ${f.bg} = ${f.ratio.toFixed(2)}:1 < ${f.min}` },
+    disabled: { tag: '(disabled) ', detail: (f) => `opacity ${f.ratio} < ${f.min} (use var(--disabled-opacity))` },
+    'layered-focus': {
+      tag: '(dead focus ring) ',
+      detail: () =>
+        'outline inside @layer: the unlayered global :focus-visible wins. Scope --focus-ring on the container, or declare the rule outside the layer',
+    },
+  };
   for (const f of ruleKo) {
-    const detail =
-      f.kind === 'disabled'
-        ? `opacity ${f.ratio} < ${f.min} (use var(--disabled-opacity))`
-        : `${f.fg} on ${f.bg} = ${f.ratio.toFixed(2)}:1 < ${f.min}`;
-    const tag = f.kind === 'text' ? '' : `(${f.kind === 'focus' ? 'focus ring' : 'disabled'}) `;
-    console.log(`  ${red('FAIL')} [${f.theme}] ${tag}${f.file}:${f.line} ${f.selector}\n       ${detail}`);
+    const k = KINDS[f.kind];
+    console.log(`  ${red('FAIL')} [${f.theme}] ${k.tag}${f.file}:${f.line} ${f.selector}\n       ${k.detail(f)}`);
   }
   for (const f of ruleAllowed) {
     console.log(dim(`  skip [${f.theme}] ${f.file}:${f.line} ${f.selector} (${f.ratio.toFixed(2)}:1) — ${f.allowed}`));

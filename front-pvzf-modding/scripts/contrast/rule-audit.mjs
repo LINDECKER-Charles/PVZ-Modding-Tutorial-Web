@@ -15,6 +15,11 @@
  * chrome opt out by using `--focus-ring-on-dark|light`, which the token matrix
  * checks against the scene fills instead.
  *
+ * The global ring (`styles/base.css` `:focus-visible`) is unlayered, so it beats
+ * every outline declared inside an `@layer`: such a declaration never applies
+ * and is reported. A scenic container re-points `--focus-ring` instead; a ring
+ * that needs its own geometry is declared outside the layer.
+ *
  * Disabled states: a `:disabled` rule may not fade below `--disabled-opacity`
  * (0.7, which keeps every button variant >= 3:1 in both themes).
  *
@@ -33,6 +38,7 @@ const DARK_RE = /:host-context\(\.dark\)\s*|(?:^|\s)\.dark\s+|html\.dark\s+|\[da
 const FOCUS_RE = /:focus(?:-visible|-within)?\b/;
 const DISABLED_RE = /:disabled(?![^(]*\))|\[disabled\](?![^(]*\))|\[aria-disabled=["']?true["']?\](?![^(]*\))/;
 const MIN_DISABLED_OPACITY = 0.7;
+const OUTLINE_PROP_RE = /^outline(?:-color|-offset|-width|-style)?$/;
 const SCENIC_RING_RE = /var\(\s*--focus-ring-on-(?:dark|light)\s*\)/;
 const TEXT_PROPS = ['color', '-webkit-text-fill-color'];
 const BG_PROPS = ['background-color', 'background'];
@@ -80,10 +86,16 @@ function fontIsLarge(decls) {
  * Collects declarations per (file, base selector, theme). Each theme bucket is
  * the ordered merge: base rule, then state rule, then dark rule (dark only).
  */
+function inLayer(node) {
+  for (let p = node.parent; p; p = p.parent) if (p.type === 'atrule' && p.name === 'layer') return true;
+  return false;
+}
+
 function collect(root, file) {
   const rules = [];
   root.walkRules((rule) => {
     if (rule.parent?.type === 'atrule' && /keyframes/i.test(rule.parent.name)) return;
+    const layered = inLayer(rule);
     const decls = new Map();
     const locals = new Map();
     rule.each((node) => {
@@ -92,7 +104,7 @@ function collect(root, file) {
       else decls.set(node.prop, node.value.replace(/\s*!important$/, ''));
     });
     for (const selector of rule.selectors) {
-      rules.push({ file, line: rule.source?.start?.line ?? 0, selector: normalize(selector), decls, locals });
+      rules.push({ file, line: rule.source?.start?.line ?? 0, selector: normalize(selector), decls, locals, layered });
     }
   });
   return rules;
@@ -209,15 +221,21 @@ export async function auditRules({ srcDir, themes, underlays, allow = [] }) {
           line: rule.line,
           selector: rule.selector,
           theme,
-          ratio: worst.ratio,
+          ratio: worst?.ratio ?? null,
           min,
-          fg: toHex(worst.fg),
-          bg: toHex(worst.bg),
-          allowed: allowed?.reason ?? null,
+          fg: worst ? toHex(worst.fg) : null,
+          bg: worst ? toHex(worst.bg) : null,
+          // Dead code is never an accepted exception.
+          allowed: kind === 'layered-focus' ? null : (allowed?.reason ?? null),
         });
       };
 
-      if (FOCUS_RE.test(rule.selector) && own.some((p) => p === 'outline' || p === 'outline-color')) {
+      const outlines = FOCUS_RE.test(rule.selector) ? own.filter((p) => OUTLINE_PROP_RE.test(p)) : [];
+      const drawsOutline = outlines.some((p) => !/^(?:none|0(?:px)?)$/.test(rule.decls.get(p).trim()));
+      if (rule.layered && drawsOutline) {
+        // Overridden by the unlayered global :focus-visible ring: dead code.
+        if (theme === 'light') report('layered-focus', null, null);
+      } else if (outlines.some((p) => p === 'outline' || p === 'outline-color')) {
         const ringDecls = new Map([...themes[theme], ...locals]);
         const ring = focusRing(decls, ringDecls);
         // An inset ring (negative offset) is drawn on the element's own fill.
@@ -230,7 +248,18 @@ export async function auditRules({ srcDir, themes, underlays, allow = [] }) {
       if (DISABLED_RE.test(rule.selector) && rule.decls.has('opacity')) {
         const opacity = parseFloat(rule.decls.get('opacity'));
         if (opacity < MIN_DISABLED_OPACITY) {
-          report('disabled', { ratio: opacity, fg: { r: 0, g: 0, b: 0, a: 1 }, bg: { r: 0, g: 0, b: 0, a: 1 } }, MIN_DISABLED_OPACITY);
+          failures.push({
+            kind: 'disabled',
+            file: rule.file,
+            line: rule.line,
+            selector: rule.selector,
+            theme,
+            ratio: opacity,
+            min: MIN_DISABLED_OPACITY,
+            fg: null,
+            bg: null,
+            allowed: allowed?.reason ?? null,
+          });
         }
       }
 
