@@ -22,7 +22,7 @@ Thanks for helping the Plants vs. Zombies Fusion modding community. This guide c
 - **Security issues are not filed as issues.** Follow [SECURITY.md](SECURITY.md).
 - For a bug or a feature idea, open an issue first with the matching template, so the approach can be agreed before you write code.
 - Set up the project with the [installation guide](docs/demarrage/installation.md): Docker (`cp .env.example .env` then `docker compose up -d --build`) or native (.NET 10, Node, PostgreSQL).
-- The project license has not been chosen yet (see the [README](README.md#license)). Until it is, opening a pull request means you agree that your contribution may be released under the license the maintainers eventually pick.
+- The project license has not been chosen yet (see the [README](README.md#license)).
 
 ## Workflow
 
@@ -89,7 +89,7 @@ One runner drives every suite for both apps (`test.cmd` is a shim for `test.ps1`
 ```powershell
 .\test.ps1                        # back + front unit tests (coverage) + quote lint
 .\test.ps1 -CoverageThreshold 85  # the exact CI gate: fails under 85 % aggregated coverage
-.\test.ps1 -Lint                  # + ESLint
+.\test.ps1 -Unit -Lint            # unit suites + quote lint + ESLint
 .\test-e2e.ps1                    # Playwright journeys + a11y + Lighthouse
 ```
 

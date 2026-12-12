@@ -15,7 +15,7 @@
 
 ## Checklist
 
-See [CONTRIBUTING.md](../CONTRIBUTING.md) for the details of each item.
+See [CONTRIBUTING.md](https://github.com/LINDECKER-Charles/PVZ-Modding-Tutorial-Web/blob/main/CONTRIBUTING.md) for the details of each item.
 
 - [ ] Branch `type/short-description` off `dev`; commits follow `type(scope): description` in French, without emoji
 - [ ] Backend: clean-architecture boundaries respected; services behind interfaces; async and `CancellationToken` on I/O paths
