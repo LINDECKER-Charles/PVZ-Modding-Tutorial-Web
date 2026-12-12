@@ -181,6 +181,10 @@ builder.Services.AddOptions<EmailSettings>()
     .PostConfigure<IConfiguration>((settings, config) => settings.ApplyDefaults(config["App:Name"]));
 builder.Services.AddScoped<IMailSender, EmailSender>();
 
+builder.Services.AddOptions<AuthSessionOptions>()
+    .BindConfiguration(AuthSessionOptions.SectionName)
+    .Validate(o => o.SessionMaxAgeDays is >= 1 and <= 365, "Auth:SessionMaxAgeDays doit être compris entre 1 et 365.")
+    .ValidateOnStart();
 builder.Services.AddScoped<IRefreshService, RefreshService>();
 builder.Services.TryAddSingleton(TimeProvider.System);
 builder.Services.AddScoped<IAccountStateCache, AccountStateCache>();

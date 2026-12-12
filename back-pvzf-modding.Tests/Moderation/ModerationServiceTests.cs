@@ -142,8 +142,8 @@ namespace BoilerplateJWT.Tests.Moderation
         public async Task Freeze_SetsBanned_StoresPreviousRole_RevokesTokens_AuditsAndNotifies()
         {
             _db.RefreshTokens.AddRange(
-                new RefreshToken { Token = "t1", ExpiresAt = DateTime.UtcNow.AddDays(7), UserId = UserId },
-                new RefreshToken { Token = "t2", ExpiresAt = DateTime.UtcNow.AddDays(7), UserId = UserId });
+                new RefreshToken { Token = "t1", ExpiresAt = DateTime.UtcNow.AddDays(7), SessionExpiresAt = DateTime.UtcNow.AddDays(30), UserId = UserId },
+                new RefreshToken { Token = "t2", ExpiresAt = DateTime.UtcNow.AddDays(7), SessionExpiresAt = DateTime.UtcNow.AddDays(30), UserId = UserId });
             await _db.SaveChangesAsync();
 
             ServiceResult result = await _service.FreezeUser(ModderId, Roles.Moderateur, UserId, "spam");

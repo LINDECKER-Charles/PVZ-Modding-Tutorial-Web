@@ -3,19 +3,22 @@ using BoilerplateJWT.Domain.Entities.Users;
 using BoilerplateJWT.Infrastructure.Data;
 using BoilerplateJWT.Infrastructure.Services.Security.Token;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
 
 namespace BoilerplateJWT.Infrastructure.Services.Security.Auth
 {
     public class RefreshService : IRefreshService
     {
         private readonly AppDbContext _context;
+        private readonly TimeSpan _sessionMaxAge;
 
-        public RefreshService(AppDbContext context)
+        public RefreshService(AppDbContext context, IOptions<AuthSessionOptions>? options = null)
         {
             _context = context;
+            _sessionMaxAge = (options?.Value ?? new AuthSessionOptions()).SessionMaxAge;
         }
 
-        private async Task<string> CreateRefreshTokenAsync(User user)
+        private async Task<string> CreateRefreshTokenAsync(User user, DateTime sessionExpiresAt)
         {
             // 256 bits via RandomNumberGenerator (cf. HexaToken).
             // Le plain token part côté client (cookie), seul le SHA-256 est stocké en base.
@@ -24,7 +27,8 @@ namespace BoilerplateJWT.Infrastructure.Services.Security.Auth
             RefreshToken token = new RefreshToken
             {
                 Token = TokenHasher.Hash(plain),
-                ExpiresAt = DateTime.UtcNow.AddDays(7),
+                ExpiresAt = Min(DateTime.UtcNow.Add(AuthSessionOptions.RefreshTokenLifetime), sessionExpiresAt),
+                SessionExpiresAt = sessionExpiresAt,
                 UserId = user.Id
             };
 
@@ -48,11 +52,21 @@ namespace BoilerplateJWT.Infrastructure.Services.Security.Auth
             return plain;
         }
 
-        public async Task<string> RefreshTokenAsync(User user)
+        public async Task<string> StartSessionAsync(User user)
         {
             await RemoveTrackedTokenAsync(user.RefreshToken);
-            return await CreateRefreshTokenAsync(user);
+            return await CreateRefreshTokenAsync(user, DateTime.UtcNow.Add(_sessionMaxAge));
         }
+
+        public async Task<string> RotateAsync(User user)
+        {
+            // Sans session en cours (cas dégradé), la rotation ouvre une session neuve.
+            DateTime sessionExpiresAt = user.RefreshToken?.SessionExpiresAt ?? DateTime.UtcNow.Add(_sessionMaxAge);
+            await RemoveTrackedTokenAsync(user.RefreshToken);
+            return await CreateRefreshTokenAsync(user, sessionExpiresAt);
+        }
+
+        private static DateTime Min(DateTime a, DateTime b) => a <= b ? a : b;
 
         public Task InvalidateRefreshTokenAsync(User user)
             => RemoveTrackedTokenAsync(user.RefreshToken);

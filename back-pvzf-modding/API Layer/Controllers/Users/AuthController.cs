@@ -14,7 +14,6 @@ namespace BoilerplateJWT.API_Layer.Controllers.Users
     public class AuthController : ControllerBase
     {
         private static readonly TimeSpan AccessTokenLifetime = TimeSpan.FromMinutes(5);
-        private static readonly TimeSpan RefreshTokenLifetime = TimeSpan.FromDays(7);
 
         private readonly IAuthService _authService;
         private readonly IWebHostEnvironment _env;
@@ -105,7 +104,7 @@ namespace BoilerplateJWT.API_Layer.Controllers.Users
             Response.Cookies.Append(
                 AuthCookieNames.RefreshToken(_env),
                 tokens.RefreshToken,
-                AuthCookieOptionsFactory.BuildAuthCookieOptions(_env, RefreshTokenLifetime));
+                AuthCookieOptionsFactory.BuildAuthCookieOptions(_env, AuthSessionOptions.RefreshTokenLifetime));
 
             HttpContext.Items[AuditLogMiddleware.AuditUserIdKey] = tokens.UserId;
 

@@ -90,6 +90,7 @@ namespace BoilerplateJWT.Tests.Users
             {
                 Token = TokenHasher.Hash(Guid.NewGuid().ToString("N")),
                 ExpiresAt = DateTime.UtcNow.AddDays(7),
+                SessionExpiresAt = DateTime.UtcNow.AddDays(30),
                 UserId = userId,
             });
             _db.SaveChanges();
