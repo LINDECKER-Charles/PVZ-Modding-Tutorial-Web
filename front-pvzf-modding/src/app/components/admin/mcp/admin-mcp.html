@@ -1,0 +1,326 @@
+<main class="mcp-page" aria-labelledby="mcp-admin-lead">
+  <p class="mcp-lead" id="mcp-admin-lead">{{ 'admin.mcp.subtitle' | translate }}</p>
+
+  @if (config() && !config()!.enabled) {
+    <div class="adm-readonly-note" role="status">{{ 'admin.mcp.disabledNote' | translate }}</div>
+  }
+
+  @if (error()) {
+    <div class="adm-readonly-note" role="alert">{{ error() }}</div>
+  }
+
+  <!-- ===== Secret affiché une seule fois ===== -->
+  @if (created(); as fresh) {
+    <section class="adm-panel mcp-secret" aria-labelledby="mcp-secret-title" role="region">
+      <div class="adm-panel__head">
+        <h2 class="adm-panel__title" id="mcp-secret-title">
+          {{ 'admin.mcp.created.title' | translate:{ name: fresh.token.name } }}
+        </h2>
+      </div>
+      <div class="adm-panel__body mcp-stack">
+        <p class="mcp-warning">
+          <svg class="adm-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" />
+            <line x1="12" y1="9" x2="12" y2="13" /><line x1="12" y1="17" x2="12.01" y2="17" />
+          </svg>
+          {{ 'admin.mcp.created.warning' | translate }}
+        </p>
+        <div class="mcp-code">
+          <code class="mcp-code__text" data-testid="mcp-secret">{{ fresh.secret }}</code>
+          <button type="button" class="btn-primary btn-compact" (click)="copy('secret', fresh.secret)">
+            {{ (copied() === 'secret' ? 'admin.mcp.copied' : 'admin.mcp.copy') | translate }}
+          </button>
+        </div>
+        <p class="mcp-hint">{{ 'admin.mcp.created.next' | translate }}</p>
+        <div>
+          <button type="button" class="btn-secondary btn-compact" (click)="dismissSecret()">
+            {{ 'admin.mcp.created.done' | translate }}
+          </button>
+        </div>
+      </div>
+    </section>
+  }
+
+  <!-- ===== Connecter une IA ===== -->
+  <section class="adm-panel" aria-labelledby="mcp-connect-title">
+    <div class="adm-panel__head">
+      <h2 class="adm-panel__title" id="mcp-connect-title">{{ 'admin.mcp.connect.title' | translate }}</h2>
+      <span class="adm-panel__sub">{{ 'admin.mcp.connect.sub' | translate }}</span>
+    </div>
+    <div class="adm-panel__body mcp-stack">
+      <div class="mcp-snippet">
+        <h3 class="mcp-snippet__title">{{ 'admin.mcp.connect.endpoint' | translate }}</h3>
+        <div class="mcp-code">
+          <code class="mcp-code__text">{{ endpoint() }}</code>
+          <button type="button" class="btn-secondary btn-compact" [disabled]="!endpoint()" (click)="copy('endpoint', endpoint())">
+            {{ (copied() === 'endpoint' ? 'admin.mcp.copied' : 'admin.mcp.copy') | translate }}
+          </button>
+        </div>
+      </div>
+
+      <div class="mcp-snippet">
+        <h3 class="mcp-snippet__title">{{ 'admin.mcp.connect.claudeCode' | translate }}</h3>
+        <div class="mcp-code">
+          <pre class="mcp-code__text">{{ claudeCodeCommand() }}</pre>
+          <button type="button" class="btn-secondary btn-compact" [disabled]="!endpoint()" (click)="copy('claudeCode', claudeCodeCommand())">
+            {{ (copied() === 'claudeCode' ? 'admin.mcp.copied' : 'admin.mcp.copy') | translate }}
+          </button>
+        </div>
+      </div>
+
+      <div class="mcp-snippet">
+        <h3 class="mcp-snippet__title">{{ 'admin.mcp.connect.json' | translate }}</h3>
+        <p class="mcp-hint">{{ 'admin.mcp.connect.jsonHint' | translate }}</p>
+        <div class="mcp-code">
+          <pre class="mcp-code__text">{{ jsonConfig() }}</pre>
+          <button type="button" class="btn-secondary btn-compact" [disabled]="!endpoint()" (click)="copy('json', jsonConfig())">
+            {{ (copied() === 'json' ? 'admin.mcp.copied' : 'admin.mcp.copy') | translate }}
+          </button>
+        </div>
+      </div>
+
+      <p class="mcp-hint">
+        {{ (created() ? 'admin.mcp.connect.tokenFilled' : 'admin.mcp.connect.tokenPlaceholder') | translate }}
+      </p>
+    </div>
+  </section>
+
+  <!-- ===== Création ===== -->
+  @if (formOpen() && config(); as cfg) {
+    <section class="adm-panel" aria-labelledby="mcp-form-title">
+      <div class="adm-panel__head">
+        <h2 class="adm-panel__title" id="mcp-form-title">{{ 'admin.mcp.form.title' | translate }}</h2>
+      </div>
+      <form class="adm-panel__body mcp-stack" (submit)="$event.preventDefault(); submit()">
+        <div class="mcp-row">
+          <div class="adm-field mcp-grow">
+            <label class="adm-field__label" for="mcp-name">{{ 'admin.mcp.form.name' | translate }}</label>
+            <input id="mcp-name" class="adm-input" type="text" maxlength="100" autocomplete="off"
+              [placeholder]="'admin.mcp.form.namePlaceholder' | translate"
+              [value]="formName()" (input)="formName.set($any($event.target).value)" />
+          </div>
+          <div class="adm-field">
+            <label class="adm-field__label" for="mcp-days">{{ 'admin.mcp.form.days' | translate }}</label>
+            <input id="mcp-days" class="adm-input mcp-days" type="number" min="1" [max]="cfg.maxTokenLifetimeDays"
+              aria-describedby="mcp-days-hint"
+              [value]="formDays()" (input)="formDays.set(+$any($event.target).value)" />
+            <span class="mcp-hint" id="mcp-days-hint">
+              {{ 'admin.mcp.form.daysHint' | translate:{ max: cfg.maxTokenLifetimeDays } }}
+            </span>
+          </div>
+        </div>
+
+        <label class="mcp-check">
+          <input type="checkbox" [checked]="formReadOnly()" (change)="setReadOnly($any($event.target).checked)" />
+          <span>
+            <strong>{{ 'admin.mcp.form.readOnly' | translate }}</strong>
+            <span class="mcp-hint">{{ 'admin.mcp.form.readOnlyHint' | translate }}</span>
+          </span>
+        </label>
+
+        <fieldset class="mcp-fieldset">
+          <legend class="adm-field__label">{{ 'admin.mcp.form.presets' | translate }}</legend>
+          <div class="mcp-presets">
+            @for (preset of presetOrder; track preset) {
+              <button type="button" class="btn-secondary btn-compact" (click)="applyPreset(preset)">
+                {{ 'admin.mcp.preset.' + preset | translate }}
+              </button>
+            }
+          </div>
+        </fieldset>
+
+        <fieldset class="mcp-fieldset">
+          <legend class="adm-field__label">
+            {{ 'admin.mcp.form.scopes' | translate:{ count: formScopes().size } }}
+          </legend>
+          <div class="mcp-domains">
+            @for (group of scopeGroups(); track group.domain) {
+              <div class="mcp-domain">
+                <h3 class="mcp-domain__title">{{ 'admin.mcp.domain.' + group.domain | translate }}</h3>
+                @for (scope of group.scopes; track scope.name) {
+                  <label class="mcp-check" [class.is-disabled]="!isScopeSelectable(scope)">
+                    <input type="checkbox"
+                      [checked]="formScopes().has(scope.name)"
+                      [disabled]="!isScopeSelectable(scope)"
+                      (change)="toggleScope(scope)" />
+                    <span>
+                      <span class="mcp-scope-name mono">{{ scope.name }}</span>
+                      @if (scope.isWrite) {
+                        <span class="status-pill st-open">{{ 'admin.mcp.form.write' | translate }}</span>
+                      }
+                      <span class="mcp-hint">{{ scopeLabelKey(scope.name) | translate }}</span>
+                      @if (!scope.grantable) {
+                        <span class="mcp-hint">{{ 'admin.mcp.form.notGrantable' | translate:{ role: scope.minRole } }}</span>
+                      }
+                    </span>
+                  </label>
+                }
+              </div>
+            }
+          </div>
+        </fieldset>
+
+        <div class="adm-field">
+          <label class="adm-field__label" for="mcp-ips">{{ 'admin.mcp.form.ips' | translate }}</label>
+          <textarea id="mcp-ips" class="adm-input" rows="2" aria-describedby="mcp-ips-hint"
+            [value]="formIps()" (input)="formIps.set($any($event.target).value)"></textarea>
+          <span class="mcp-hint" id="mcp-ips-hint">{{ 'admin.mcp.form.ipsHint' | translate }}</span>
+        </div>
+
+        <div class="mcp-actions">
+          <button type="submit" class="btn-primary btn-compact" [disabled]="!formValid() || submitting()">
+            {{ 'admin.mcp.form.submit' | translate }}
+          </button>
+          <button type="button" class="btn-secondary btn-compact" (click)="closeForm()">
+            {{ 'admin.mcp.form.cancel' | translate }}
+          </button>
+        </div>
+      </form>
+    </section>
+  }
+
+  <!-- ===== Jetons ===== -->
+  <section class="adm-panel" aria-labelledby="mcp-tokens-title">
+    <div class="adm-panel__head">
+      <h2 class="adm-panel__title" id="mcp-tokens-title">{{ 'admin.mcp.tokens.title' | translate }}</h2>
+      @if (config(); as cfg) {
+        <span class="adm-panel__sub">
+          {{ 'admin.mcp.tokens.sub' | translate:{ active: activeCount(), max: cfg.maxActiveTokensPerOwner } }}
+        </span>
+      }
+      <div class="adm-panel__actions">
+        @if (isSuperAdmin()) {
+          <label class="mcp-check mcp-check--inline">
+            <input type="checkbox" [checked]="showAllOwners()" (change)="toggleAllOwners()" />
+            <span>{{ 'admin.mcp.tokens.showAll' | translate }}</span>
+          </label>
+        }
+        <button type="button" class="btn-primary btn-compact" [disabled]="!config() || formOpen()" (click)="openForm()">
+          <svg class="adm-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"
+            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="12" y1="5" x2="12" y2="19" /><line x1="5" y1="12" x2="19" y2="12" />
+          </svg>
+          {{ 'admin.mcp.tokens.new' | translate }}
+        </button>
+      </div>
+    </div>
+
+    @if (loading()) {
+      <div class="adm-panel__body" aria-busy="true">
+        <div class="skeleton-line w-60"></div>
+        <div class="skeleton-line w-40"></div>
+      </div>
+    } @else if (tokens().length === 0) {
+      <div class="adm-panel__body">
+        <app-empty-state
+          mascot="idle"
+          [title]="'admin.mcp.tokens.emptyTitle' | translate"
+          [message]="'admin.mcp.tokens.emptyHint' | translate"
+        />
+      </div>
+    } @else {
+      <div class="adm-table-wrap">
+        <table class="adm-table">
+          <thead>
+            <tr>
+              <th scope="col">{{ 'admin.mcp.tokens.colName' | translate }}</th>
+              <th scope="col">{{ 'admin.mcp.tokens.colStatus' | translate }}</th>
+              <th scope="col">{{ 'admin.mcp.tokens.colScopes' | translate }}</th>
+              <th scope="col">{{ 'admin.mcp.tokens.colExpires' | translate }}</th>
+              <th scope="col">{{ 'admin.mcp.tokens.colLastUse' | translate }}</th>
+              <th scope="col"><span class="sr-only">{{ 'admin.mcp.tokens.colActions' | translate }}</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (token of tokens(); track trackToken($index, token)) {
+              <tr>
+                <td>
+                  <div class="mcp-token-name">{{ token.name }}</div>
+                  <div class="mono mcp-hint">{{ token.displayPrefix }}…</div>
+                  @if (showAllOwners()) {
+                    <div class="mcp-hint">{{ token.owner.username ?? token.owner.slug }}</div>
+                  }
+                </td>
+                <td>
+                  <span class="status-pill" [ngClass]="statusClass(token)">
+                    {{ 'admin.mcp.status.' + token.status | translate }}
+                  </span>
+                  @if (token.readOnly) {
+                    <div class="mcp-hint">{{ 'admin.mcp.tokens.readOnly' | translate }}</div>
+                  }
+                  @if (token.allowedIps.length > 0) {
+                    <div class="mcp-hint" [title]="token.allowedIps.join(', ')">
+                      {{ 'admin.mcp.tokens.ipRestricted' | translate:{ count: token.allowedIps.length } }}
+                    </div>
+                  }
+                </td>
+                <td>
+                  <ul class="mcp-scope-list">
+                    @for (scope of token.scopes; track scope) {
+                      <li class="mono" [class.is-inactive]="!token.effectiveScopes.includes(scope)">{{ scope }}</li>
+                    }
+                  </ul>
+                </td>
+                <td class="mono">
+                  <time [attr.datetime]="token.expiresAt">{{ token.expiresAt | date:'short' }}</time>
+                </td>
+                <td>
+                  @if (token.lastUsedAt) {
+                    <time class="mono" [attr.datetime]="token.lastUsedAt">{{ token.lastUsedAt | date:'short' }}</time>
+                    <div class="mcp-hint mono">{{ token.lastUsedIp }}</div>
+                    <div class="mcp-hint">{{ 'admin.mcp.tokens.useCount' | translate:{ count: token.useCount } }}</div>
+                  } @else {
+                    <span class="mcp-hint">{{ 'admin.mcp.tokens.neverUsed' | translate }}</span>
+                  }
+                </td>
+                <td>
+                  <div class="mcp-actions">
+                    <button type="button" class="btn-secondary btn-compact"
+                      [attr.aria-expanded]="usageTokenId() === token.id"
+                      (click)="toggleUsage(token)">
+                      {{ (usageTokenId() === token.id ? 'admin.mcp.tokens.hideUsage' : 'admin.mcp.tokens.usage') | translate }}
+                    </button>
+                    @if (token.status !== 'revoked') {
+                      <button type="button" class="btn-secondary btn-compact mcp-danger"
+                        [disabled]="revokingId() !== null"
+                        (click)="revoke(token)">
+                        {{ 'admin.mcp.tokens.revoke' | translate }}
+                      </button>
+                    }
+                  </div>
+                </td>
+              </tr>
+              @if (usageTokenId() === token.id) {
+                <tr class="mcp-usage-row">
+                  <td colspan="6">
+                    <h3 class="mcp-snippet__title">{{ 'admin.mcp.usage.title' | translate }}</h3>
+                    @if (usageEntries().length === 0 && !usageLoading()) {
+                      <p class="mcp-hint">{{ 'admin.mcp.usage.empty' | translate }}</p>
+                    } @else {
+                      <ul class="mcp-usage">
+                        @for (entry of usageEntries(); track $index) {
+                          <li class="mcp-usage__item">
+                            <time class="mono" [attr.datetime]="entry.ts">{{ entry.ts | date:'medium' }}</time>
+                            <span class="method-pill">{{ entry.action }}</span>
+                            <span class="mono mcp-usage__msg">{{ entry.message }}</span>
+                            <span class="mono mcp-hint">{{ entry.ip }}</span>
+                          </li>
+                        }
+                      </ul>
+                    }
+                    @if (usageHasMore()) {
+                      <button type="button" class="btn-secondary btn-compact" [disabled]="usageLoading()" (click)="loadUsage()">
+                        {{ 'admin.mcp.usage.loadMore' | translate }}
+                      </button>
+                    }
+                  </td>
+                </tr>
+              }
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </section>
+</main>

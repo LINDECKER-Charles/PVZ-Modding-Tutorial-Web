@@ -829,6 +829,7 @@
       "generalView": "Tổng quan",
       "userManagement": "Quản lý người dùng",
       "auditLog": "Nhật ký kiểm tra",
+      "mcp": "Kết nối AI (MCP)",
       "activeSession": "Phiên đang hoạt động",
       "devTest": "Kiểm thử dev",
       "moderation": "Kiểm duyệt",
@@ -1005,6 +1006,113 @@
       "filterPathPlaceholder": "vd: /api/user",
       "filterStatusPlaceholder": "vd: 200",
       "filterIpPlaceholder": "vd: 192.168"
+    },
+    "mcp": {
+      "subtitle": "Kết nối một AI (Claude Code, Claude Desktop hoặc ứng dụng MCP khác) với trang web bằng một token truy cập riêng. Mỗi token hành động thay bạn, chỉ trong các scope đã chọn và luôn bị giới hạn bởi vai trò hiện tại của bạn. Nội dung do AI tạo vẫn là bản nháp, chỉ bạn và quản trị viên mới thấy.",
+      "disabledNote": "Máy chủ MCP đang tắt trên môi trường này (MCP_ENABLED=false): có thể tạo trước token nhưng chúng chỉ hoạt động khi máy chủ được bật.",
+      "loadError": "Không thể tải các kết nối AI.",
+      "copy": "Sao chép",
+      "copied": "Đã sao chép",
+      "copyError": "Không thể sao chép: hãy chọn văn bản thủ công.",
+      "createSuccess": "Đã tạo token.",
+      "createError": "Không thể tạo token.",
+      "revokeConfirm": "Thu hồi token \"{{name}}\"? Mọi AI đang dùng nó sẽ mất quyền truy cập ngay lập tức.",
+      "revokeSuccess": "Đã thu hồi token.",
+      "revokeError": "Không thể thu hồi token.",
+      "created": {
+        "title": "Đã tạo token \"{{name}}\"",
+        "warning": "Hãy sao chép token này ngay: nó sẽ không bao giờ được hiển thị lại. Máy chủ chỉ lưu dấu băm của nó.",
+        "next": "Hướng dẫn kết nối bên dưới đã chứa token này.",
+        "done": "Tôi đã sao chép token"
+      },
+      "connect": {
+        "title": "Kết nối một AI",
+        "sub": "Hướng dẫn sẵn sàng sao chép, dựa trên địa chỉ công khai của trang này.",
+        "endpoint": "Địa chỉ máy chủ MCP",
+        "claudeCode": "Claude Code (dòng lệnh)",
+        "json": "Cấu hình JSON",
+        "jsonHint": "Dành cho Claude Code (tệp .mcp.json của dự án) và các ứng dụng chấp nhận máy chủ HTTP có tiêu đề. Claude Desktop chỉ chấp nhận máy chủ từ xa qua OAuth, hiện chưa được hỗ trợ.",
+        "tokenPlaceholder": "Thay <MCP_TOKEN> bằng token được tạo bên dưới.",
+        "tokenFilled": "Hướng dẫn này chứa token bạn vừa tạo: đừng chia sẻ."
+      },
+      "form": {
+        "title": "Token truy cập mới",
+        "name": "Tên",
+        "namePlaceholder": "vd. Claude Code — máy làm việc",
+        "days": "Hiệu lực (ngày)",
+        "daysHint": "Bắt buộc có hạn dùng, tối đa {{max}} ngày.",
+        "readOnly": "Chỉ đọc",
+        "readOnlyHint": "Không thể ghi, bất kể scope nào.",
+        "presets": "Thiết lập sẵn",
+        "scopes": "Scope (đã chọn {{count}})",
+        "write": "Ghi",
+        "notGrantable": "Cần vai trò {{role}} trở lên.",
+        "ips": "Giới hạn theo địa chỉ IP (tùy chọn)",
+        "ipsHint": "Địa chỉ hoặc dải CIDR, phân tách bằng dấu phẩy hoặc xuống dòng (tối đa 10). Để trống: mọi địa chỉ.",
+        "submit": "Tạo token",
+        "cancel": "Hủy"
+      },
+      "preset": {
+        "read_only": "Chỉ đọc",
+        "editor": "Biên soạn",
+        "full": "Toàn quyền"
+      },
+      "tokens": {
+        "title": "Token truy cập",
+        "sub": "{{active}} đang hoạt động / tối đa {{max}}",
+        "showAll": "Tất cả quản trị viên",
+        "new": "Token mới",
+        "emptyTitle": "Chưa có token",
+        "emptyHint": "Tạo một token để kết nối AI với trang web.",
+        "colName": "Tên",
+        "colStatus": "Trạng thái",
+        "colScopes": "Scope",
+        "colExpires": "Hết hạn",
+        "colLastUse": "Lần dùng cuối",
+        "colActions": "Thao tác",
+        "readOnly": "Chỉ đọc",
+        "ipRestricted": "Giới hạn ở {{count}} địa chỉ",
+        "useCount": "{{count}} yêu cầu",
+        "neverUsed": "Chưa từng dùng",
+        "usage": "Nhật ký",
+        "hideUsage": "Ẩn nhật ký",
+        "revoke": "Thu hồi"
+      },
+      "status": {
+        "active": "Đang hoạt động",
+        "expired": "Đã hết hạn",
+        "revoked": "Đã thu hồi",
+        "suspended": "Tạm ngưng"
+      },
+      "usage": {
+        "title": "Nhật ký sử dụng",
+        "empty": "Chưa ghi nhận hoạt động nào cho token này.",
+        "loadMore": "Tải thêm"
+      },
+      "domain": {
+        "tutorial": "Hướng dẫn",
+        "media": "Phương tiện",
+        "forum": "Diễn đàn",
+        "moderation": "Kiểm duyệt",
+        "users": "Thành viên",
+        "analytics": "Thống kê",
+        "audit": "Kiểm toán"
+      },
+      "scope": {
+        "tutorial_read": "Đọc mô-đun và bài học, kể cả bản nháp, cùng các phiên bản của chúng.",
+        "tutorial_write": "Tạo và sửa bản nháp mô-đun và bài học, nhân bản mô-đun để dịch.",
+        "tutorial_publish": "Xuất bản, gỡ xuất bản hoặc lưu trữ mô-đun và bài học, sửa nội dung đã xuất bản.",
+        "media_write": "Tải lên hình ảnh cho bài học.",
+        "forum_read": "Đọc chủ đề, bình luận, danh mục và thẻ.",
+        "forum_write": "Tạo và sửa chủ đề nháp của bạn, liên kết bản dịch.",
+        "forum_publish": "Xuất bản chủ đề của bạn, sửa chủ đề đã xuất bản.",
+        "moderation_read": "Xem báo cáo và hàng đợi duyệt.",
+        "moderation_write": "Xử lý báo cáo, ẩn hoặc hiện lại chủ đề và bình luận.",
+        "users_read": "Liệt kê thành viên (không có địa chỉ e-mail).",
+        "users_moderate": "Đóng băng hoặc mở băng tài khoản có cấp thấp hơn.",
+        "analytics_read": "Xem thống kê tổng hợp của trang.",
+        "audit_read": "Xem nhật ký kiểm toán (không có địa chỉ IP)."
+      }
     },
     "allUsers": {
       "title": "Tất cả người dùng",

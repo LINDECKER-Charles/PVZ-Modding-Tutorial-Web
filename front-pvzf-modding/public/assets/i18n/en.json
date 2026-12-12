@@ -844,6 +844,7 @@
       "generalView": "General View",
       "userManagement": "User Management",
       "auditLog": "Audit Log",
+      "mcp": "AI connections (MCP)",
       "activeSession": "Active session",
       "devTest": "Dev test",
       "moderation": "Moderation",
@@ -1013,6 +1014,113 @@
       "filterPathPlaceholder": "e.g. /api/user",
       "filterStatusPlaceholder": "e.g. 200",
       "filterIpPlaceholder": "e.g. 192.168"
+    },
+    "mcp": {
+      "subtitle": "Connect an AI (Claude Code, Claude Desktop, any MCP client) to the site with a dedicated access token. Each token acts on your behalf, limited to the chosen scopes and always capped by your current role. Content created by the AI stays a draft, visible only to you and administrators.",
+      "disabledNote": "The MCP server is disabled on this environment (MCP_ENABLED=false): tokens can be prepared but will only work once the server is enabled.",
+      "loadError": "Unable to load AI connections.",
+      "copy": "Copy",
+      "copied": "Copied",
+      "copyError": "Copy failed: select the text manually.",
+      "createSuccess": "Token created.",
+      "createError": "Unable to create the token.",
+      "revokeConfirm": "Revoke the token \"{{name}}\"? Any AI using it will lose access immediately.",
+      "revokeSuccess": "Token revoked.",
+      "revokeError": "Unable to revoke the token.",
+      "created": {
+        "title": "Token \"{{name}}\" created",
+        "warning": "Copy this token now: it will never be shown again. Only its fingerprint is kept on the server.",
+        "next": "The connection instructions below already contain this token.",
+        "done": "I have copied the token"
+      },
+      "connect": {
+        "title": "Connect an AI",
+        "sub": "Copy-ready instructions built on this site's public address.",
+        "endpoint": "MCP server address",
+        "claudeCode": "Claude Code (terminal)",
+        "json": "JSON configuration",
+        "jsonHint": "For Claude Code (project .mcp.json file) and clients that accept an HTTP server with headers. Claude Desktop only accepts remote servers through OAuth, which is not supported yet.",
+        "tokenPlaceholder": "Replace <MCP_TOKEN> with a token created below.",
+        "tokenFilled": "These instructions contain the token you just created: do not share them."
+      },
+      "form": {
+        "title": "New access token",
+        "name": "Name",
+        "namePlaceholder": "e.g. Claude Code — workstation",
+        "days": "Validity (days)",
+        "daysHint": "Expiration is mandatory, {{max}} days at most.",
+        "readOnly": "Read-only",
+        "readOnlyHint": "No write is possible, whatever the scopes.",
+        "presets": "Presets",
+        "scopes": "Scopes ({{count}} selected)",
+        "write": "Write",
+        "notGrantable": "Requires the {{role}} role or higher.",
+        "ips": "Restrict to IP addresses (optional)",
+        "ipsHint": "Addresses or CIDR ranges separated by commas or line breaks (10 at most). Empty: any address.",
+        "submit": "Create token",
+        "cancel": "Cancel"
+      },
+      "preset": {
+        "read_only": "Read-only",
+        "editor": "Editor",
+        "full": "Full access"
+      },
+      "tokens": {
+        "title": "Access tokens",
+        "sub": "{{active}} active out of {{max}} allowed",
+        "showAll": "All administrators",
+        "new": "New token",
+        "emptyTitle": "No tokens",
+        "emptyHint": "Create a token to connect an AI to the site.",
+        "colName": "Name",
+        "colStatus": "Status",
+        "colScopes": "Scopes",
+        "colExpires": "Expires",
+        "colLastUse": "Last used",
+        "colActions": "Actions",
+        "readOnly": "Read-only",
+        "ipRestricted": "Restricted to {{count}} address(es)",
+        "useCount": "{{count}} request(s)",
+        "neverUsed": "Never used",
+        "usage": "Log",
+        "hideUsage": "Hide log",
+        "revoke": "Revoke"
+      },
+      "status": {
+        "active": "Active",
+        "expired": "Expired",
+        "revoked": "Revoked",
+        "suspended": "Suspended"
+      },
+      "usage": {
+        "title": "Usage log",
+        "empty": "No activity recorded for this token.",
+        "loadMore": "Load more"
+      },
+      "domain": {
+        "tutorial": "Tutorials",
+        "media": "Media",
+        "forum": "Forum",
+        "moderation": "Moderation",
+        "users": "Members",
+        "analytics": "Analytics",
+        "audit": "Audit"
+      },
+      "scope": {
+        "tutorial_read": "Read modules and lessons, drafts included, and their versions.",
+        "tutorial_write": "Create and edit draft modules and lessons, duplicate a module to translate it.",
+        "tutorial_publish": "Publish, unpublish or archive modules and lessons, edit published content.",
+        "media_write": "Upload images for lessons.",
+        "forum_read": "Read topics, comments, categories and tags.",
+        "forum_write": "Create and edit your draft topics, link translations.",
+        "forum_publish": "Publish your topics, edit a published topic.",
+        "moderation_read": "View reports and the review queue.",
+        "moderation_write": "Handle reports, hide or unhide topics and comments.",
+        "users_read": "List members (without e-mail addresses).",
+        "users_moderate": "Freeze or unfreeze a lower-ranked account.",
+        "analytics_read": "View aggregated site statistics.",
+        "audit_read": "View the audit log (without IP addresses)."
+      }
     },
     "allUsers": {
       "title": "All Users",

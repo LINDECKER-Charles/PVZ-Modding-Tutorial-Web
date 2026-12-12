@@ -844,6 +844,7 @@
       "generalView": "Vue générale",
       "userManagement": "Gestion des utilisateurs",
       "auditLog": "Journal d'audit",
+      "mcp": "Connexions IA (MCP)",
       "activeSession": "Session active",
       "devTest": "Test dev",
       "moderation": "Modération",
@@ -1013,6 +1014,113 @@
       "filterPathPlaceholder": "ex : /api/user",
       "filterStatusPlaceholder": "ex : 200",
       "filterIpPlaceholder": "ex : 192.168"
+    },
+    "mcp": {
+      "subtitle": "Connectez une IA (Claude Code, Claude Desktop, autre client MCP) au site avec un jeton d'accès dédié. Chaque jeton agit en votre nom, limité aux scopes choisis et toujours plafonné par votre rôle actuel. Les contenus créés par l'IA restent des brouillons visibles de vous et des administrateurs seulement.",
+      "disabledNote": "Le serveur MCP est désactivé sur cet environnement (MCP_ENABLED=false) : les jetons peuvent être préparés mais ne fonctionneront qu'une fois le serveur activé.",
+      "loadError": "Impossible de charger les connexions IA.",
+      "copy": "Copier",
+      "copied": "Copié",
+      "copyError": "Copie impossible : sélectionnez le texte manuellement.",
+      "createSuccess": "Jeton créé.",
+      "createError": "Création du jeton impossible.",
+      "revokeConfirm": "Révoquer le jeton « {{name}} » ? Toute IA qui l'utilise perdra l'accès immédiatement.",
+      "revokeSuccess": "Jeton révoqué.",
+      "revokeError": "Révocation impossible.",
+      "created": {
+        "title": "Jeton « {{name}} » créé",
+        "warning": "Copiez ce jeton maintenant : il ne sera plus jamais affiché. Seule son empreinte est conservée sur le serveur.",
+        "next": "Les instructions de connexion ci-dessous contiennent déjà ce jeton.",
+        "done": "J'ai copié le jeton"
+      },
+      "connect": {
+        "title": "Connecter une IA",
+        "sub": "Instructions prêtes à copier, construites sur l'adresse publique de ce site.",
+        "endpoint": "Adresse du serveur MCP",
+        "claudeCode": "Claude Code (terminal)",
+        "json": "Configuration JSON",
+        "jsonHint": "Pour Claude Code (fichier .mcp.json du projet) et les clients qui acceptent un serveur HTTP avec en-têtes. Claude Desktop n'accepte les serveurs distants que via OAuth, non pris en charge pour l'instant.",
+        "tokenPlaceholder": "Remplacez <MCP_TOKEN> par un jeton créé ci-dessous.",
+        "tokenFilled": "Ces instructions contiennent le jeton que vous venez de créer : ne les partagez pas."
+      },
+      "form": {
+        "title": "Nouveau jeton d'accès",
+        "name": "Nom",
+        "namePlaceholder": "ex. Claude Code — poste de travail",
+        "days": "Validité (jours)",
+        "daysHint": "Expiration obligatoire, {{max}} jours au plus.",
+        "readOnly": "Lecture seule",
+        "readOnlyHint": "Aucune écriture possible, quels que soient les scopes.",
+        "presets": "Préréglages",
+        "scopes": "Scopes ({{count}} sélectionnés)",
+        "write": "Écriture",
+        "notGrantable": "Réservé au rôle {{role}} ou supérieur.",
+        "ips": "Restreindre aux adresses IP (facultatif)",
+        "ipsHint": "Adresses ou plages CIDR séparées par des virgules ou des retours à la ligne (10 au plus). Vide : toute adresse.",
+        "submit": "Créer le jeton",
+        "cancel": "Annuler"
+      },
+      "preset": {
+        "read_only": "Lecture seule",
+        "editor": "Rédaction",
+        "full": "Accès complet"
+      },
+      "tokens": {
+        "title": "Jetons d'accès",
+        "sub": "{{active}} actif(s) sur {{max}} autorisés",
+        "showAll": "Tous les administrateurs",
+        "new": "Nouveau jeton",
+        "emptyTitle": "Aucun jeton",
+        "emptyHint": "Créez un jeton pour connecter une IA au site.",
+        "colName": "Nom",
+        "colStatus": "Statut",
+        "colScopes": "Scopes",
+        "colExpires": "Expire le",
+        "colLastUse": "Dernière utilisation",
+        "colActions": "Actions",
+        "readOnly": "Lecture seule",
+        "ipRestricted": "Restreint à {{count}} adresse(s)",
+        "useCount": "{{count}} requête(s)",
+        "neverUsed": "Jamais utilisé",
+        "usage": "Journal",
+        "hideUsage": "Masquer le journal",
+        "revoke": "Révoquer"
+      },
+      "status": {
+        "active": "Actif",
+        "expired": "Expiré",
+        "revoked": "Révoqué",
+        "suspended": "Suspendu"
+      },
+      "usage": {
+        "title": "Journal d'utilisation",
+        "empty": "Aucune activité enregistrée pour ce jeton.",
+        "loadMore": "Charger plus"
+      },
+      "domain": {
+        "tutorial": "Tutoriels",
+        "media": "Médias",
+        "forum": "Forum",
+        "moderation": "Modération",
+        "users": "Membres",
+        "analytics": "Statistiques",
+        "audit": "Audit"
+      },
+      "scope": {
+        "tutorial_read": "Lire modules et leçons, brouillons compris, et leurs versions.",
+        "tutorial_write": "Créer et modifier des brouillons de modules et de leçons, dupliquer un module pour le traduire.",
+        "tutorial_publish": "Publier, dépublier ou archiver modules et leçons, modifier un contenu publié.",
+        "media_write": "Téléverser des images pour les leçons.",
+        "forum_read": "Lire sujets, commentaires, catégories et tags.",
+        "forum_write": "Créer et modifier vos sujets en brouillon, lier des traductions.",
+        "forum_publish": "Publier vos sujets, modifier un sujet publié.",
+        "moderation_read": "Consulter les signalements et la file de relecture.",
+        "moderation_write": "Traiter les signalements, masquer ou réafficher sujets et commentaires.",
+        "users_read": "Lister les membres (sans adresse e-mail).",
+        "users_moderate": "Geler ou dégeler un compte de rang inférieur.",
+        "analytics_read": "Consulter les statistiques agrégées du site.",
+        "audit_read": "Consulter le journal d'audit (sans adresse IP)."
+      }
     },
     "allUsers": {
       "title": "Tous les utilisateurs",

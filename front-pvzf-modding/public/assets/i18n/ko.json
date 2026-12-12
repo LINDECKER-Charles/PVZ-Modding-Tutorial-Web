@@ -829,6 +829,7 @@
       "generalView": "전체 보기",
       "userManagement": "사용자 관리",
       "auditLog": "감사 로그",
+      "mcp": "AI 연결 (MCP)",
       "activeSession": "활성 세션",
       "devTest": "개발 테스트",
       "moderation": "검토",
@@ -1005,6 +1006,113 @@
       "filterPathPlaceholder": "예: /api/user",
       "filterStatusPlaceholder": "예: 200",
       "filterIpPlaceholder": "예: 192.168"
+    },
+    "mcp": {
+      "subtitle": "전용 액세스 토큰으로 AI(Claude Code, Claude Desktop 또는 기타 MCP 클라이언트)를 사이트에 연결하세요. 각 토큰은 사용자를 대신해 동작하며, 선택한 스코프로 제한되고 항상 현재 역할을 넘지 않습니다. AI가 만든 콘텐츠는 초안으로 남아 본인과 관리자만 볼 수 있습니다.",
+      "disabledNote": "이 환경에서는 MCP 서버가 비활성화되어 있습니다(MCP_ENABLED=false). 토큰은 미리 만들 수 있지만 서버가 활성화된 후에만 작동합니다.",
+      "loadError": "AI 연결을 불러올 수 없습니다.",
+      "copy": "복사",
+      "copied": "복사됨",
+      "copyError": "복사할 수 없습니다. 텍스트를 직접 선택하세요.",
+      "createSuccess": "토큰이 생성되었습니다.",
+      "createError": "토큰을 생성할 수 없습니다.",
+      "revokeConfirm": "토큰 \"{{name}}\"을(를) 폐기할까요? 이 토큰을 사용하는 AI는 즉시 접근 권한을 잃습니다.",
+      "revokeSuccess": "토큰이 폐기되었습니다.",
+      "revokeError": "토큰을 폐기할 수 없습니다.",
+      "created": {
+        "title": "토큰 \"{{name}}\" 생성됨",
+        "warning": "지금 이 토큰을 복사하세요. 다시는 표시되지 않습니다. 서버에는 해시만 저장됩니다.",
+        "next": "아래 연결 안내에 이미 이 토큰이 들어 있습니다.",
+        "done": "토큰을 복사했습니다"
+      },
+      "connect": {
+        "title": "AI 연결하기",
+        "sub": "이 사이트의 공개 주소를 기준으로 만든, 바로 복사해 쓸 수 있는 안내입니다.",
+        "endpoint": "MCP 서버 주소",
+        "claudeCode": "Claude Code (터미널)",
+        "json": "JSON 설정",
+        "jsonHint": "Claude Code(프로젝트의 .mcp.json 파일)와 헤더가 있는 HTTP 서버를 지원하는 클라이언트용입니다. Claude Desktop은 원격 서버를 OAuth로만 허용하며, OAuth는 아직 지원되지 않습니다.",
+        "tokenPlaceholder": "<MCP_TOKEN>을 아래에서 만든 토큰으로 바꾸세요.",
+        "tokenFilled": "이 안내에는 방금 만든 토큰이 들어 있습니다. 공유하지 마세요."
+      },
+      "form": {
+        "title": "새 액세스 토큰",
+        "name": "이름",
+        "namePlaceholder": "예: Claude Code — 작업용 PC",
+        "days": "유효 기간(일)",
+        "daysHint": "만료일은 필수이며 최대 {{max}}일입니다.",
+        "readOnly": "읽기 전용",
+        "readOnlyHint": "스코프와 관계없이 쓰기가 불가능합니다.",
+        "presets": "프리셋",
+        "scopes": "스코프({{count}}개 선택)",
+        "write": "쓰기",
+        "notGrantable": "{{role}} 이상의 역할이 필요합니다.",
+        "ips": "IP 주소로 제한(선택)",
+        "ipsHint": "주소 또는 CIDR 범위를 쉼표나 줄바꿈으로 구분(최대 10개). 비우면 모든 주소.",
+        "submit": "토큰 만들기",
+        "cancel": "취소"
+      },
+      "preset": {
+        "read_only": "읽기 전용",
+        "editor": "편집",
+        "full": "전체 권한"
+      },
+      "tokens": {
+        "title": "액세스 토큰",
+        "sub": "활성 {{active}}개 / 허용 {{max}}개",
+        "showAll": "모든 관리자",
+        "new": "새 토큰",
+        "emptyTitle": "토큰 없음",
+        "emptyHint": "AI를 사이트에 연결하려면 토큰을 만드세요.",
+        "colName": "이름",
+        "colStatus": "상태",
+        "colScopes": "스코프",
+        "colExpires": "만료",
+        "colLastUse": "마지막 사용",
+        "colActions": "작업",
+        "readOnly": "읽기 전용",
+        "ipRestricted": "주소 {{count}}개로 제한",
+        "useCount": "요청 {{count}}건",
+        "neverUsed": "사용 기록 없음",
+        "usage": "기록",
+        "hideUsage": "기록 숨기기",
+        "revoke": "폐기"
+      },
+      "status": {
+        "active": "활성",
+        "expired": "만료됨",
+        "revoked": "폐기됨",
+        "suspended": "정지됨"
+      },
+      "usage": {
+        "title": "사용 기록",
+        "empty": "이 토큰의 활동 기록이 없습니다.",
+        "loadMore": "더 불러오기"
+      },
+      "domain": {
+        "tutorial": "튜토리얼",
+        "media": "미디어",
+        "forum": "포럼",
+        "moderation": "모더레이션",
+        "users": "회원",
+        "analytics": "통계",
+        "audit": "감사"
+      },
+      "scope": {
+        "tutorial_read": "모듈과 레슨(초안 포함) 및 그 버전을 읽습니다.",
+        "tutorial_write": "모듈과 레슨 초안을 만들고 수정하며, 번역을 위해 모듈을 복제합니다.",
+        "tutorial_publish": "모듈과 레슨을 게시·게시 취소·보관하고, 게시된 콘텐츠를 수정합니다.",
+        "media_write": "레슨용 이미지를 업로드합니다.",
+        "forum_read": "주제, 댓글, 카테고리, 태그를 읽습니다.",
+        "forum_write": "내 초안 주제를 만들고 수정하며, 번역을 연결합니다.",
+        "forum_publish": "내 주제를 게시하고, 게시된 주제를 수정합니다.",
+        "moderation_read": "신고와 검토 대기열을 확인합니다.",
+        "moderation_write": "신고를 처리하고, 주제와 댓글을 숨기거나 다시 표시합니다.",
+        "users_read": "회원 목록을 봅니다(이메일 주소 제외).",
+        "users_moderate": "하위 등급 계정을 동결하거나 해제합니다.",
+        "analytics_read": "사이트 집계 통계를 확인합니다.",
+        "audit_read": "감사 로그를 확인합니다(IP 주소 제외)."
+      }
     },
     "allUsers": {
       "title": "전체 사용자",

@@ -829,6 +829,7 @@
       "generalView": "Vista general",
       "userManagement": "Gestión de usuarios",
       "auditLog": "Registro de auditoría",
+      "mcp": "Conexiones de IA (MCP)",
       "activeSession": "Sesión activa",
       "devTest": "Prueba dev",
       "moderation": "Moderación",
@@ -1005,6 +1006,113 @@
       "filterPathPlaceholder": "p. ej. /api/user",
       "filterStatusPlaceholder": "p. ej. 200",
       "filterIpPlaceholder": "p. ej. 192.168"
+    },
+    "mcp": {
+      "subtitle": "Conecta una IA (Claude Code, Claude Desktop u otro cliente MCP) al sitio con un token de acceso dedicado. Cada token actúa en tu nombre, limitado a los scopes elegidos y siempre acotado por tu rol actual. El contenido creado por la IA queda como borrador, visible solo para ti y los administradores.",
+      "disabledNote": "El servidor MCP está desactivado en este entorno (MCP_ENABLED=false): puedes preparar tokens, pero solo funcionarán cuando se active el servidor.",
+      "loadError": "No se pudieron cargar las conexiones de IA.",
+      "copy": "Copiar",
+      "copied": "Copiado",
+      "copyError": "No se pudo copiar: selecciona el texto manualmente.",
+      "createSuccess": "Token creado.",
+      "createError": "No se pudo crear el token.",
+      "revokeConfirm": "¿Revocar el token «{{name}}»? Cualquier IA que lo use perderá el acceso de inmediato.",
+      "revokeSuccess": "Token revocado.",
+      "revokeError": "No se pudo revocar el token.",
+      "created": {
+        "title": "Token «{{name}}» creado",
+        "warning": "Copia este token ahora: no se volverá a mostrar. En el servidor solo se guarda su huella.",
+        "next": "Las instrucciones de conexión de abajo ya contienen este token.",
+        "done": "He copiado el token"
+      },
+      "connect": {
+        "title": "Conectar una IA",
+        "sub": "Instrucciones listas para copiar, basadas en la dirección pública de este sitio.",
+        "endpoint": "Dirección del servidor MCP",
+        "claudeCode": "Claude Code (terminal)",
+        "json": "Configuración JSON",
+        "jsonHint": "Para Claude Code (archivo .mcp.json del proyecto) y clientes que aceptan un servidor HTTP con cabeceras. Claude Desktop solo acepta servidores remotos mediante OAuth, que aún no está disponible.",
+        "tokenPlaceholder": "Sustituye <MCP_TOKEN> por un token creado abajo.",
+        "tokenFilled": "Estas instrucciones contienen el token que acabas de crear: no las compartas."
+      },
+      "form": {
+        "title": "Nuevo token de acceso",
+        "name": "Nombre",
+        "namePlaceholder": "p. ej. Claude Code — equipo de trabajo",
+        "days": "Validez (días)",
+        "daysHint": "Caducidad obligatoria, {{max}} días como máximo.",
+        "readOnly": "Solo lectura",
+        "readOnlyHint": "No se permite ninguna escritura, sean cuales sean los scopes.",
+        "presets": "Ajustes predefinidos",
+        "scopes": "Scopes ({{count}} seleccionados)",
+        "write": "Escritura",
+        "notGrantable": "Requiere el rol {{role}} o superior.",
+        "ips": "Restringir a direcciones IP (opcional)",
+        "ipsHint": "Direcciones o rangos CIDR separados por comas o saltos de línea (10 como máximo). Vacío: cualquier dirección.",
+        "submit": "Crear token",
+        "cancel": "Cancelar"
+      },
+      "preset": {
+        "read_only": "Solo lectura",
+        "editor": "Redacción",
+        "full": "Acceso completo"
+      },
+      "tokens": {
+        "title": "Tokens de acceso",
+        "sub": "{{active}} activo(s) de {{max}} permitidos",
+        "showAll": "Todos los administradores",
+        "new": "Nuevo token",
+        "emptyTitle": "Ningún token",
+        "emptyHint": "Crea un token para conectar una IA al sitio.",
+        "colName": "Nombre",
+        "colStatus": "Estado",
+        "colScopes": "Scopes",
+        "colExpires": "Caduca",
+        "colLastUse": "Último uso",
+        "colActions": "Acciones",
+        "readOnly": "Solo lectura",
+        "ipRestricted": "Restringido a {{count}} dirección(es)",
+        "useCount": "{{count}} solicitud(es)",
+        "neverUsed": "Nunca usado",
+        "usage": "Registro",
+        "hideUsage": "Ocultar registro",
+        "revoke": "Revocar"
+      },
+      "status": {
+        "active": "Activo",
+        "expired": "Caducado",
+        "revoked": "Revocado",
+        "suspended": "Suspendido"
+      },
+      "usage": {
+        "title": "Registro de uso",
+        "empty": "No hay actividad registrada para este token.",
+        "loadMore": "Cargar más"
+      },
+      "domain": {
+        "tutorial": "Tutoriales",
+        "media": "Multimedia",
+        "forum": "Foro",
+        "moderation": "Moderación",
+        "users": "Miembros",
+        "analytics": "Estadísticas",
+        "audit": "Auditoría"
+      },
+      "scope": {
+        "tutorial_read": "Leer módulos y lecciones, borradores incluidos, y sus versiones.",
+        "tutorial_write": "Crear y editar borradores de módulos y lecciones, duplicar un módulo para traducirlo.",
+        "tutorial_publish": "Publicar, despublicar o archivar módulos y lecciones, editar contenido publicado.",
+        "media_write": "Subir imágenes para las lecciones.",
+        "forum_read": "Leer temas, comentarios, categorías y etiquetas.",
+        "forum_write": "Crear y editar tus temas en borrador, enlazar traducciones.",
+        "forum_publish": "Publicar tus temas, editar un tema publicado.",
+        "moderation_read": "Consultar las denuncias y la cola de revisión.",
+        "moderation_write": "Tramitar denuncias, ocultar o volver a mostrar temas y comentarios.",
+        "users_read": "Listar miembros (sin dirección de correo).",
+        "users_moderate": "Congelar o descongelar una cuenta de rango inferior.",
+        "analytics_read": "Consultar las estadísticas agregadas del sitio.",
+        "audit_read": "Consultar el registro de auditoría (sin direcciones IP)."
+      }
     },
     "allUsers": {
       "title": "Todos los usuarios",
