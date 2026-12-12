@@ -38,11 +38,15 @@ x-api-environment: &api-environment
   App__JWTKey: ${JWT_KEY:?JWT_KEY is required}
   App__JWTIssuer: ${JWT_ISSUER:-pvzf-modding}
   App__JWTAudience: ${JWT_AUDIENCE:-pvzf-modding}
+  # SMTP facultatif (SMTP_HOST vide = envois désactivés). 465 = TLS implicite ; aucun mode en clair.
   EmailSettings__Host: ${SMTP_HOST:-}
-  EmailSettings__Port: ${SMTP_PORT:-587}
-  EmailSettings__UseSSL: ${SMTP_USE_SSL:-false}
+  EmailSettings__Port: ${SMTP_PORT:-465}
+  EmailSettings__UseSSL: ${SMTP_USE_SSL:-true}
   EmailSettings__Username: ${SMTP_USERNAME:-}
   EmailSettings__Password: ${SMTP_PASSWORD:-}
+  # Vides : nom = APP_NAME, adresse = SMTP_USERNAME (le From doit appartenir à la boîte authentifiée).
+  EmailSettings__FromName: ${SMTP_FROM_NAME:-}
+  EmailSettings__FromAddress: ${SMTP_FROM_ADDRESS:-}
   Contact__AdminEmails__0: ${CONTACT_ADMIN_EMAIL:-}
   Stripe__SecretKey: ${STRIPE_SECRET_KEY:-}
   Stripe__WebhookSecret: ${STRIPE_WEBHOOK_SECRET:-}
