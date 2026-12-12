@@ -43,7 +43,7 @@
           {{ headingOverride() ?? (e.headingKey | translate) }}
         </h4>
         @if (bodyHtml()) {
-          <div class="co-body markdown-body" [innerHTML]="bodyHtml()"></div>
+          <div class="co-body markdown-body" [appInnerHtml]="bodyHtml()"></div>
         }
       }
     </div>

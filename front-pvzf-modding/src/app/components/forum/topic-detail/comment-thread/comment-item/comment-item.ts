@@ -35,6 +35,7 @@ import { AvatarComponent } from '../../../../shared/avatar/avatar.component';
 import { IconComponent } from '../../../../shared/icon/icon.component';
 import { PvzfSpriteComponent } from '../../../../shared/pvzf-sprite/pvzf-sprite';
 import { apiErrorMessage } from '../../../../../core/api-error';
+import { InnerHtmlDirective } from '../../../../../directives/inner-html.directive';
 
 /**
  * Affichage d'UN commentaire (racine ou réponse) : rendu (auteur, markdown),
@@ -47,7 +48,7 @@ import { apiErrorMessage } from '../../../../../core/api-error';
 @Component({
   selector: 'app-comment-item',
   standalone: true,
-  imports: [FormsModule, RouterLink, ReactionBarComponent, ModerationModalComponent, DatePipe, TranslateModule, LocLinkPipe, AvatarComponent, IconComponent, PvzfSpriteComponent],
+  imports: [FormsModule, RouterLink, ReactionBarComponent, ModerationModalComponent, DatePipe, TranslateModule, LocLinkPipe, AvatarComponent, IconComponent, PvzfSpriteComponent, InnerHtmlDirective],
   templateUrl: './comment-item.html',
   styleUrls: ['./comment-item.css', '../comment-controls.css'],
   changeDetection: ChangeDetectionStrategy.OnPush,

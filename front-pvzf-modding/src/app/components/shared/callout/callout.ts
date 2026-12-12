@@ -15,6 +15,7 @@ import {
   getCalloutVariant,
 } from '../../../models/tutorial/callout-catalog';
 import { spriteAvif, spriteWebp } from '../../../services/utils/sprite-derivatives';
+import { InnerHtmlDirective } from '../../../directives/inner-html.directive';
 
 export type CalloutMode = 'rich' | 'compact';
 
@@ -34,7 +35,7 @@ export type CalloutMode = 'rich' | 'compact';
 @Component({
   selector: 'app-callout',
   standalone: true,
-  imports: [TranslateModule],
+  imports: [TranslateModule, InnerHtmlDirective],
   templateUrl: './callout.html',
   styleUrl: './callout.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

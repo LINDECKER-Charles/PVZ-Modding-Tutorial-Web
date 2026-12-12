@@ -203,7 +203,7 @@
       @if (isHidden() && isStaff()) {
         <span class="mod-hidden-badge">{{ 'moderation.hiddenBadge' | translate }}</span>
       }
-      <article class="topic-body markdown-body" [innerHTML]="bodyHtml()"></article>
+      <article class="topic-body markdown-body" [appInnerHtml]="bodyHtml()"></article>
     }
 
     <!-- ============ Snippets ============ -->
@@ -234,7 +234,7 @@
               class="snippet-pre language-{{ snippet.language }}"
               tabindex="0"
               [attr.aria-label]="('forum.topicDetail.snippetAriaLabel' | translate:{ lang: snippet.language })"
-            ><code [innerHTML]="md.highlightCode(snippet.code, snippet.language)"></code></pre>
+            ><code [appInnerHtml]="md.highlightCode(snippet.code, snippet.language)"></code></pre>
           </figure>
         }
       </section>

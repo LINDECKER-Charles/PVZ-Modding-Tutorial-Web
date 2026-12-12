@@ -25,5 +25,5 @@
     class="code-block-pre language-{{ lang() }}"
     tabindex="0"
     [attr.aria-label]="'shared.codeBlock.codeAriaLabel' | translate:{ lang: lang() }"
-  ><code [innerHTML]="highlighted()"></code></pre>
+  ><code [appInnerHtml]="highlighted()"></code></pre>
 </figure>
