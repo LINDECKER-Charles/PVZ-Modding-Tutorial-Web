@@ -299,20 +299,12 @@
     cursor: pointer;
   }
 
+  /* Focus : anneau global :focus-visible (base.css, hors couche) autour du texte. */
   .n-open::after {
     content: "";
     position: absolute;
     inset: 0;
     border-radius: inherit;
-  }
-
-  .n-open:focus-visible {
-    outline: none;
-  }
-
-  .n-open:focus-visible::after {
-    outline: 2px solid var(--focus-ring);
-    outline-offset: -4px;
   }
 
   .notif-row.unread .n-text {
