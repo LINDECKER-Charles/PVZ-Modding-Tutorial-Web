@@ -37,7 +37,6 @@ using BoilerplateJWT.Infrastructure.Services.External.Worker;
 using BoilerplateJWT.Infrastructure.Services.Security.Auth;
 using BoilerplateJWT.Infrastructure.Services.Security.RateLimiting;
 using Microsoft.AspNetCore.SignalR;
-using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Options;
 
 var builder = WebApplication.CreateBuilder(args);
