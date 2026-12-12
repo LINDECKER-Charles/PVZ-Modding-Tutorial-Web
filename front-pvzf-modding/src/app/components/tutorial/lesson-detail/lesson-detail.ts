@@ -26,6 +26,7 @@ import { RoleBadgeComponent } from '../../shared/role-badge/role-badge.component
 import { AuthorLinkComponent } from '../../shared/author-link/author-link';
 import { PvzfSpriteComponent } from '../../shared/pvzf-sprite/pvzf-sprite';
 import { LocLinkPipe } from '../../../pipes/loc-link.pipe';
+import { firstValueSync } from '../../../services/utils/first-value-sync';
 import { LanguageService } from '../../../services/core/language';
 import {
   absoluteImageUrl,
@@ -124,8 +125,11 @@ export class LessonDetailComponent implements OnInit {
     this.toc.set([]);
 
     try {
-      // Le back n'autorise includeDrafts qu'aux MODDER+ ; sinon il est ignoré.
-      const lesson = await firstValueFrom(this.lessonService.getBySlug(slug, this.isModdeur()));
+      // Le back n'autorise includeDrafts qu'aux MODDER+ ; sinon il est ignoré. Réponse du
+      // cache de transfert appliquée sans céder la main : le 1er rendu client reprend le DOM
+      // serveur au lieu de repasser par le squelette (cf. firstValueSync).
+      const pending = firstValueSync(this.lessonService.getBySlug(slug, this.isModdeur()));
+      const lesson = pending instanceof Promise ? await pending : pending;
       this.lesson.set(lesson);
 
       // SEO du contenu (canonical par langue, OG/Twitter, JSON-LD TechArticle
@@ -150,8 +154,10 @@ export class LessonDetailComponent implements OnInit {
         moduleSlug: lesson.moduleSlug ?? null,
       });
 
-      // Progression du module pour refléter l'état « terminé » (connectés uniquement).
+      // Progression du module pour refléter l'état « terminé » (connectés uniquement). Le
+      // contenu s'affiche sans l'attendre : le rendu serveur, anonyme, n'en porte aucune trace.
       if (this.isLogged()) {
+        this.loading.set(false);
         await firstValueFrom(this.progressService.getProgress(lesson.moduleSlug));
       }
     } catch (error) {
