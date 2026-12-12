@@ -25,7 +25,7 @@ namespace BoilerplateJWT.API_Layer.Controllers.Tutorial
         public async Task<IActionResult> GetForUser([FromQuery] string? moduleSlug = null)
         {
             IReadOnlyList<LessonProgressItem> items =
-                await _progressService.GetForUser(User.GetUserId(), moduleSlug);
+                await _progressService.GetForUser(User.GetUserId(), Roles.RoleOf(User), moduleSlug);
             return Ok(items);
         }
 
@@ -33,7 +33,7 @@ namespace BoilerplateJWT.API_Layer.Controllers.Tutorial
         [RateLimit(60, 1)]
         public async Task<IActionResult> Set(int lessonId, [FromBody] SetLessonProgressRequest req)
         {
-            var result = await _progressService.Set(User.GetUserId(), lessonId, req.State);
+            var result = await _progressService.Set(User.GetUserId(), Roles.RoleOf(User), lessonId, req.State);
             return result.Success ? Ok(result) : NotFound(result);
         }
 
@@ -41,7 +41,7 @@ namespace BoilerplateJWT.API_Layer.Controllers.Tutorial
         [RateLimit(60, 1)]
         public async Task<IActionResult> Complete(int lessonId)
         {
-            var result = await _progressService.Set(User.GetUserId(), lessonId, LessonProgressState.Done);
+            var result = await _progressService.Set(User.GetUserId(), Roles.RoleOf(User), lessonId, LessonProgressState.Done);
             return result.Success ? Ok(result) : NotFound(result);
         }
 

@@ -66,7 +66,7 @@ namespace BoilerplateJWT.API_Layer.Controllers.Forum
         public async Task<IActionResult> Update(int id, [FromBody] UpdateTopicRequest req)
         {
             var result = await _topicService.Update(User.GetUserId(), Roles.RoleOf(User), id, req);
-            return result.Success ? Ok(result) : BadRequest(result);
+            return this.ToHttpResult(result);
         }
 
         [HttpDelete("{id}")]
@@ -74,7 +74,7 @@ namespace BoilerplateJWT.API_Layer.Controllers.Forum
         public async Task<IActionResult> Delete(int id)
         {
             var result = await _topicService.Delete(User.GetUserId(), Roles.RoleOf(User), id);
-            return result.Success ? Ok(result) : BadRequest(result);
+            return this.ToHttpResult(result);
         }
 
         [HttpPost("{id}/publish")]
@@ -82,7 +82,7 @@ namespace BoilerplateJWT.API_Layer.Controllers.Forum
         public async Task<IActionResult> Publish(int id)
         {
             var result = await _topicService.Publish(User.GetUserId(), id);
-            return result.Success ? Ok(result) : BadRequest(result);
+            return this.ToHttpResult(result);
         }
 
         [HttpPost("{id}/pin")]
@@ -108,7 +108,7 @@ namespace BoilerplateJWT.API_Layer.Controllers.Forum
         public async Task<IActionResult> Vote(int id, [FromBody] CastVoteRequest req)
         {
             var result = await _voteService.Cast(User.GetUserId(), Roles.RoleOf(User), id, req.Value);
-            return result.Success ? Ok(result) : BadRequest(result);
+            return this.ToHttpResult(result);
         }
 
         [HttpPost("{id}/accept-answer")]
@@ -116,7 +116,7 @@ namespace BoilerplateJWT.API_Layer.Controllers.Forum
         public async Task<IActionResult> AcceptAnswer(int id, [FromBody] AcceptAnswerRequest req)
         {
             var result = await _topicService.AcceptAnswer(User.GetUserId(), Roles.RoleOf(User), id, req.CommentId);
-            return result.Success ? Ok(result) : BadRequest(result);
+            return this.ToHttpResult(result);
         }
 
         [HttpPost("{id}/save")]
@@ -125,7 +125,7 @@ namespace BoilerplateJWT.API_Layer.Controllers.Forum
         {
             ServiceResult<BookmarkState> result = await _topicService.ToggleBookmark(
                 User.GetUserId(), Roles.RoleOf(User), id);
-            return result.Success ? Ok(result) : BadRequest(result);
+            return this.ToHttpResult(result);
         }
 
         [HttpPost("{id}/report")]
@@ -142,7 +142,7 @@ namespace BoilerplateJWT.API_Layer.Controllers.Forum
         public async Task<IActionResult> LinkTranslation(int id, [FromBody] LinkTopicTranslationRequest req)
         {
             var result = await _topicService.LinkTranslation(User.GetUserId(), Roles.RoleOf(User), id, req.TargetSlug);
-            return result.Success ? Ok(result) : BadRequest(result);
+            return this.ToHttpResult(result);
         }
     }
 }

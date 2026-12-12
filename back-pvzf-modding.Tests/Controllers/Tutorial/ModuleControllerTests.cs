@@ -17,13 +17,18 @@ namespace BoilerplateJWT.Tests.Controllers.Tutorial
             public ServiceResult MutationResult = ServiceResult.Ok("ok");
             public ModuleDetail? Detail;
             public IReadOnlyList<ModuleListItem> ListResult = new List<ModuleListItem>();
+            public ContentViewer? LastViewer;
 
             public Task<ServiceResult<string>> Create(int actorId, string? actorRole, CreateModuleRequest req) => Task.FromResult(CreateResult);
             public Task<ServiceResult> Update(int actorId, string? actorRole, int moduleId, UpdateModuleRequest req) => Task.FromResult(MutationResult);
             public Task<ServiceResult> Delete(int actorId, string? actorRole, int moduleId) => Task.FromResult(MutationResult);
             public Task<ServiceResult> Reorder(int actorId, string? actorRole, ReorderRequest req) => Task.FromResult(MutationResult);
-            public Task<ModuleDetail?> GetBySlug(string slug, string? actorRole, bool includeDrafts) => Task.FromResult(Detail);
-            public Task<IReadOnlyList<ModuleListItem>> ListCurriculum(TutorialQuery query, string? actorRole) => Task.FromResult(ListResult);
+            public Task<ModuleDetail?> GetBySlug(string slug, ContentViewer viewer, bool includeDrafts)
+            {
+                LastViewer = viewer;
+                return Task.FromResult(Detail);
+            }
+            public Task<IReadOnlyList<ModuleListItem>> ListCurriculum(TutorialQuery query, ContentViewer viewer) => Task.FromResult(ListResult);
             public Task<IReadOnlyList<ModuleListItem>> ListByAuthor(string authorSlug) => Task.FromResult(ListResult);
         }
 
@@ -66,6 +71,21 @@ namespace BoilerplateJWT.Tests.Controllers.Tutorial
             Assert.IsType<NotFoundObjectResult>(await Make(new FakeModuleService()).GetBySlug("x"));
             FakeModuleService found = new() { Detail = ModuleDetailFactory.Empty() };
             ControllerTestHelpers.OkValue<ModuleDetail>(await Make(found).GetBySlug("x"));
+        }
+
+        [Fact]
+        public async Task GetBySlug_PassesCallerIdentityToVisibilityRule()
+        {
+            FakeModuleService svc = new() { Detail = ModuleDetailFactory.Empty() };
+            await Make(svc, userId: 42, role: Roles.Admin).GetBySlug("x");
+            Assert.Equal(ContentViewer.Of(42, Roles.Admin), svc.LastViewer);
+        }
+
+        [Fact]
+        public async Task Update_InvisibleDraft_Returns404()
+        {
+            FakeModuleService svc = new() { MutationResult = ServiceResult.NotFound("Module introuvable.") };
+            Assert.IsType<NotFoundObjectResult>(await Make(svc).Update(1, UpdateReq()));
         }
 
         [Fact]

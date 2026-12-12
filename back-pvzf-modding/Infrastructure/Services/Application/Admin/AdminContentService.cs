@@ -155,7 +155,8 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Admin
                         t.Category != null ? t.Category.Name : null,
                         t.TopicTags.Select(tt => tt.Tag.Name).ToList(),
                         t.Comments.Count, t.Reactions.Count, t.IsPinned, t.IsLocked,
-                        t.AcceptedAnswerId != null, t.CreatedAt, t.Language, t.Score),
+                        t.AcceptedAnswerId != null, t.CreatedAt, t.Language, t.Score,
+                        t.HiddenAt != null, t.HiddenReason, t.Status),
                     t.AuthorId))
                 .ToListAsync();
 

@@ -1,4 +1,5 @@
 using BoilerplateJWT.API_Layer.Dtos.Seo;
+using BoilerplateJWT.Domain.Authorization;
 using BoilerplateJWT.Domain.Entities.Forum;
 using BoilerplateJWT.Domain.Entities.Tutorial;
 using BoilerplateJWT.Infrastructure.Data;
@@ -17,11 +18,13 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Seo
 
         // Trois requêtes séparées, concaténées en mémoire : un Concat/UNION EF sur des
         // projections hétérogènes n'est pas garanti traduisible (piège Npgsql connu).
+        // Inventaire public (sitemap, mis en cache) : règle de visibilité d'un anonyme, donc
+        // aucun brouillon ni contenu archivé, quel que soit l'appelant.
         public async Task<IReadOnlyList<SitemapInventoryItem>> GetInventory()
         {
             List<SitemapInventoryItem> modules = await _context.Modules
                 .AsNoTracking()
-                .Where(m => m.Status == ContentStatus.Published)
+                .Where(ContentVisibility.Modules(ContentViewer.Anonymous))
                 // Module = mono-langue autonome : pas de regroupement hreflang (groupe null).
                 .Select(m => new SitemapInventoryItem(
                     "module", m.Slug, m.Language, null, m.UpdatedAt ?? m.CreatedAt))
@@ -31,17 +34,15 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Seo
             // module brouillon n'est pas atteignable publiquement.
             List<SitemapInventoryItem> lessons = await _context.Lessons
                 .AsNoTracking()
-                .Where(l => l.Status == ContentStatus.Published
-                         && l.Module.Status == ContentStatus.Published)
+                .Where(ContentVisibility.Lessons(ContentViewer.Anonymous))
                 .Select(l => new SitemapInventoryItem(
                     "lesson", l.Slug, l.Language, null, l.UpdatedAt ?? l.CreatedAt))
                 .ToListAsync();
 
             List<SitemapInventoryItem> topics = await _context.Topics
                 .AsNoTracking()
-                .Where(t => t.Status == TopicStatus.Published
-                         && !t.IsDeleted
-                         && t.HiddenByUserId == null)
+                .Where(ContentVisibility.Topics(ContentViewer.Anonymous))
+                .Where(t => !t.IsDeleted && t.HiddenByUserId == null)
                 .Select(t => new SitemapInventoryItem(
                     "topic", t.Slug, t.Language, t.TranslationGroupId, t.UpdatedAt ?? t.CreatedAt))
                 .ToListAsync();

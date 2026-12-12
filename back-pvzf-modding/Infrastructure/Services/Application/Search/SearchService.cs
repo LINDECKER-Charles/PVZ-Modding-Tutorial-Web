@@ -1,6 +1,7 @@
 using BoilerplateJWT.API_Layer.Dtos;
 using BoilerplateJWT.API_Layer.Dtos.Forum;
 using BoilerplateJWT.API_Layer.Dtos.Search;
+using BoilerplateJWT.Domain.Authorization;
 using BoilerplateJWT.Domain.Entities.Forum;
 using BoilerplateJWT.Domain.Entities.Tutorial;
 using BoilerplateJWT.Infrastructure.Data;
@@ -59,10 +60,10 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Search
             if (term == null)
                 return NoLessons;
 
+            // Recherche = surface publique partagée : règle de visibilité d'un anonyme.
             IQueryable<Lesson> q = _context.Lessons
                 .AsNoTracking()
-                .Where(l => l.Status == ContentStatus.Published
-                            && l.Module.Status == ContentStatus.Published);
+                .Where(ContentVisibility.Lessons(ContentViewer.Anonymous));
 
             if (language != null)
                 q = q.Where(l => l.Module.Language == language);
@@ -110,9 +111,11 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Search
         // ou les tags les plus populaires globalement quand q est vide. Plafonné.
         private async Task<IReadOnlyList<SearchTagItem>> PopularTags(string? term, string? language)
         {
+            IQueryable<Topic> publicTopics = _context.Topics
+                .Where(ContentVisibility.Topics(ContentViewer.Anonymous));
             IQueryable<TopicTag> q = _context.TopicTags
                 .AsNoTracking()
-                .Where(tt => tt.Topic.Status == TopicStatus.Published);
+                .Where(tt => publicTopics.Any(t => t.Id == tt.TopicId));
 
             if (language != null)
                 q = q.Where(tt => tt.Topic.Language == language);

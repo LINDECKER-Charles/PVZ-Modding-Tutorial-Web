@@ -26,8 +26,8 @@ namespace BoilerplateJWT.API_Layer.Controllers.Forum
         {
             int? currentUserId = User.GetUserIdOrNull();
             string? viewerRole = Roles.RoleOf(User);
-            PagedResult<CommentDto> comments = await _commentService.ListForTopic(topicId, currentUserId, viewerRole, limit, offset, sort);
-            return Ok(comments);
+            PagedResult<CommentDto>? comments = await _commentService.ListForTopic(topicId, currentUserId, viewerRole, limit, offset, sort);
+            return comments == null ? NotFound(new { message = "Topic introuvable." }) : Ok(comments);
         }
 
         [HttpPost("/api/topics/{topicId:int}/comments")]
@@ -39,7 +39,7 @@ namespace BoilerplateJWT.API_Layer.Controllers.Forum
             string? actorRole = Roles.RoleOf(User);
 
             var result = await _commentService.Create(actorId, actorRole, topicId, req);
-            return result.Success ? Ok(result) : BadRequest(result);
+            return this.ToHttpResult(result);
         }
 
         [HttpPatch("/api/comments/{id:int}")]
@@ -51,7 +51,7 @@ namespace BoilerplateJWT.API_Layer.Controllers.Forum
             string? actorRole = Roles.RoleOf(User);
 
             var result = await _commentService.Update(actorId, actorRole, id, req);
-            return result.Success ? Ok(result) : BadRequest(result);
+            return this.ToHttpResult(result);
         }
 
         [HttpDelete("/api/comments/{id:int}")]
@@ -63,7 +63,7 @@ namespace BoilerplateJWT.API_Layer.Controllers.Forum
             string? actorRole = Roles.RoleOf(User);
 
             var result = await _commentService.Delete(actorId, actorRole, id);
-            return result.Success ? Ok(result) : BadRequest(result);
+            return this.ToHttpResult(result);
         }
 
         [HttpPost("/api/comments/{id:int}/report")]

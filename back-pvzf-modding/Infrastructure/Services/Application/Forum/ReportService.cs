@@ -35,7 +35,8 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Forum
             // on ne signale pas un contenu déjà retiré ou non publié.
             Topic? topic = await _context.Topics
                 .AsNoTracking()
-                .FirstOrDefaultAsync(t => t.Id == topicId && !t.IsDeleted && t.Status == TopicStatus.Published);
+                .Where(ContentVisibility.Topics(ContentViewer.Anonymous))
+                .FirstOrDefaultAsync(t => t.Id == topicId && !t.IsDeleted);
             if (topic == null)
                 return ServiceResult.Fail("Topic introuvable.");
 

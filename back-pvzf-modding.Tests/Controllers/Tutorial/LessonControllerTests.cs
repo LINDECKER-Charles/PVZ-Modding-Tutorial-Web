@@ -27,9 +27,9 @@ namespace BoilerplateJWT.Tests.Controllers.Tutorial
             public Task<ServiceResult> Delete(int actorId, string? actorRole, int lessonId) => Task.FromResult(MutationResult);
             public Task<ServiceResult> Reorder(int actorId, string? actorRole, int moduleId, ReorderRequest req) => Task.FromResult(MutationResult);
             public Task<ServiceResult<string>> CreateDiscussion(int actorId, string? actorRole, int lessonId) => Task.FromResult(StringResult);
-            public Task<LessonDetail?> GetBySlug(string slug, string? actorRole, bool includeDrafts) => Task.FromResult(Detail);
-            public Task<ServiceResult<IReadOnlyList<LessonVersionListItem>>> GetVersions(string? actorRole, int lessonId) => Task.FromResult(VersionsResult);
-            public Task<ServiceResult<LessonVersionDetail>> GetVersion(string? actorRole, int lessonId, int versionNumber) => Task.FromResult(VersionResult);
+            public Task<LessonDetail?> GetBySlug(string slug, ContentViewer viewer, bool includeDrafts) => Task.FromResult(Detail);
+            public Task<ServiceResult<IReadOnlyList<LessonVersionListItem>>> GetVersions(ContentViewer viewer, int lessonId) => Task.FromResult(VersionsResult);
+            public Task<ServiceResult<LessonVersionDetail>> GetVersion(ContentViewer viewer, int lessonId, int versionNumber) => Task.FromResult(VersionResult);
             public Task<ServiceResult> RestoreVersion(int actorId, string? actorRole, int lessonId, int versionNumber) => Task.FromResult(MutationResult);
         }
 

@@ -11,6 +11,10 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Forum
 
         Task<ServiceResult> Delete(int actorId, string? actorRole, int commentId);
 
-        Task<PagedResult<CommentDto>> ListForTopic(int topicId, int? currentUserId, string? viewerRole, int limit, int offset, CommentSort sort = CommentSort.Top);
+        /// <summary>
+        /// Commentaires paginés d'un topic ; null si le topic est absent ou invisible pour
+        /// l'appelant (brouillon d'un tiers, cf. ContentVisibility).
+        /// </summary>
+        Task<PagedResult<CommentDto>?> ListForTopic(int topicId, int? currentUserId, string? viewerRole, int limit, int offset, CommentSort sort = CommentSort.Top);
     }
 }

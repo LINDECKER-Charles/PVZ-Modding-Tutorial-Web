@@ -1,5 +1,6 @@
 using BoilerplateJWT.API_Layer.Dtos;
 using BoilerplateJWT.API_Layer.Dtos.Tutorial;
+using BoilerplateJWT.Domain.Authorization;
 using BoilerplateJWT.Domain.Entities.Tutorial;
 using BoilerplateJWT.Infrastructure.Data;
 using BoilerplateJWT.Infrastructure.Services.Application.I18n;
@@ -109,7 +110,8 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Tutorial
                 // 2) Upsert des modules.
                 var results = new List<ModuleImportResult>();
                 foreach (ModuleNode node in export.Modules)
-                    results.Add(await UpsertModuleAsync(actorId, node, mode, mediaMap, warnings));
+                    results.Add(await UpsertModuleAsync(
+                        ContentViewer.Of(actorId, actorRole), actorId, node, mode, mediaMap, warnings));
 
                 await _context.SaveChangesAsync();
                 await tx.CommitAsync();
@@ -166,7 +168,7 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Tutorial
         // --- Upsert module ---
 
         private async Task<ModuleImportResult> UpsertModuleAsync(
-            int actorId, ModuleNode node, string mode,
+            ContentViewer viewer, int actorId, ModuleNode node, string mode,
             IReadOnlyDictionary<string, string> mediaMap,
             List<string> warnings)
         {
@@ -175,10 +177,15 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Tutorial
             string language = node.Language
                 ?? node.Lessons?.OrderBy(l => l.Order).Select(l => l.Language).FirstOrDefault(l => !string.IsNullOrWhiteSpace(l))
                 ?? SupportedLanguages.Default;
+            // Upsert borné par la règle de visibilité : le brouillon d'un tiers n'est jamais écrasé.
+            // Son slug reste pris : l'archive est alors importée comme une création suffixée.
             Module? existing = await _context.Modules
                 .Include(m => m.Lessons)
                     .ThenInclude(l => l.ContentBlocks)
+                .Where(ContentVisibility.Modules(viewer))
                 .FirstOrDefaultAsync(m => m.Slug == node.Slug && m.Language == language);
+            bool slugTaken = existing != null || await _context.Modules
+                .AnyAsync(m => m.Slug == node.Slug && m.Language == language);
 
             string action;
             Module module;
@@ -194,15 +201,23 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Tutorial
                 module.Status = ModuleArchiveCodec.ParseStatus(node.Status);
                 module.UpdatedAt = DateTime.UtcNow;
 
-                // Remplace les leçons/blocs : suppression puis recréation (idempotent).
-                _context.ContentBlocks.RemoveRange(module.Lessons.SelectMany(l => l.ContentBlocks));
-                _context.Lessons.RemoveRange(module.Lessons);
-                module.Lessons.Clear();
+                // Remplace les leçons/blocs visibles de l'importeur : suppression puis recréation
+                // (idempotent). Les brouillons d'un tiers portés par ce module sont conservés.
+                HashSet<int> replaceable = (await _context.Lessons
+                    .Where(l => l.ModuleId == module.Id)
+                    .Where(ContentVisibility.Lessons(viewer))
+                    .Select(l => l.Id)
+                    .ToListAsync()).ToHashSet();
+                List<Lesson> replaced = module.Lessons.Where(l => replaceable.Contains(l.Id)).ToList();
+                _context.ContentBlocks.RemoveRange(replaced.SelectMany(l => l.ContentBlocks));
+                _context.Lessons.RemoveRange(replaced);
+                foreach (Lesson lesson in replaced)
+                    module.Lessons.Remove(lesson);
             }
             else
             {
                 string slug = node.Slug;
-                if (existing != null) // mode create avec conflit -> suffixe
+                if (slugTaken) // mode create avec conflit, ou module d'un tiers invisible -> suffixe
                 {
                     slug = await UniqueSlugAsync(node.Slug);
                     warnings.Add($"Slug '{node.Slug}' déjà présent : importé sous '{slug}'.");

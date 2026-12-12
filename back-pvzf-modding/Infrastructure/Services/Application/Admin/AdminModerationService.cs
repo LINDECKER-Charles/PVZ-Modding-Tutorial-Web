@@ -1,6 +1,9 @@
 using System.Text.RegularExpressions;
 using BoilerplateJWT.API_Layer.Dtos;
 using BoilerplateJWT.API_Layer.Dtos.Admin;
+using BoilerplateJWT.Domain.Authorization;
+using BoilerplateJWT.Domain.Entities.Forum;
+using BoilerplateJWT.Domain.Entities.Tutorial;
 using BoilerplateJWT.Domain.Entities.Users;
 using BoilerplateJWT.Infrastructure.Data;
 using BoilerplateJWT.Infrastructure.Services.External.Upload;
@@ -110,7 +113,7 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Admin
             return new PagedResult<AdminUserMessageItem>(items, total, pageSize, offset);
         }
 
-        public async Task<PagedResult<AdminUserMediaItem>> GetUserMedia(int userId, int page, int pageSize)
+        public async Task<PagedResult<AdminUserMediaItem>> GetUserMedia(ContentViewer viewer, int userId, int page, int pageSize)
         {
             (page, pageSize) = Normalize(page, pageSize);
             int offset = (page - 1) * pageSize;
@@ -120,8 +123,8 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Admin
             // non traduisible en SQL. On matérialise donc l'ensemble une fois, trié par date desc.
             var all = new List<AdminUserMediaItem>();
 
-            all.AddRange(await CollectForumMedia(userId));
-            all.AddRange(await CollectTutorialMedia(userId));
+            all.AddRange(await CollectForumMedia(viewer, userId));
+            all.AddRange(await CollectTutorialMedia(viewer, userId));
             all.AddRange(await CollectMessageMedia(userId));
             all.AddRange(await CollectAvatarMedia(userId));
 
@@ -328,11 +331,14 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Admin
 
         // Forum : images embarquées dans le markdown des topics + commentaires de l'utilisateur.
         // On scanne le texte (uploads/forum-media/...) faute de colonne média dédiée.
-        private async Task<IEnumerable<AdminUserMediaItem>> CollectForumMedia(int userId)
+        // Sources forum/tutoriel bornées par la règle de visibilité du modérateur appelant : un
+        // MODERATEUR ne voit ni les médias ni le titre d'un brouillon (un ADMIN+ voit tout).
+        private async Task<IEnumerable<AdminUserMediaItem>> CollectForumMedia(ContentViewer viewer, int userId)
         {
             var media = new List<AdminUserMediaItem>();
+            IQueryable<Topic> visibleTopics = _context.Topics.Where(ContentVisibility.Topics(viewer));
 
-            var topics = await _context.Topics
+            var topics = await visibleTopics
                 .AsNoTracking()
                 .Where(t => t.AuthorId == userId)
                 .Select(t => new { t.BodyMarkdown, t.Slug, t.Title, t.CreatedAt })
@@ -347,7 +353,7 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Admin
 
             var comments = await _context.Comments
                 .AsNoTracking()
-                .Where(c => c.AuthorId == userId)
+                .Where(c => c.AuthorId == userId && visibleTopics.Any(t => t.Id == c.TopicId))
                 .Select(c => new { c.BodyMarkdown, TopicSlug = c.Topic.Slug, c.CreatedAt })
                 .ToListAsync();
 
@@ -363,13 +369,14 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Admin
 
         // Tutoriel : images embarquées dans les blocs de contenu des leçons rédigées par l'utilisateur
         // (markdown, ImagesJson de bloc image/gallery, URLs compare avant/après).
-        private async Task<IEnumerable<AdminUserMediaItem>> CollectTutorialMedia(int userId)
+        private async Task<IEnumerable<AdminUserMediaItem>> CollectTutorialMedia(ContentViewer viewer, int userId)
         {
             var media = new List<AdminUserMediaItem>();
+            IQueryable<Lesson> visibleLessons = _context.Lessons.Where(ContentVisibility.Lessons(viewer));
 
             var blocks = await _context.ContentBlocks
                 .AsNoTracking()
-                .Where(b => b.Lesson.AuthorId == userId)
+                .Where(b => b.Lesson.AuthorId == userId && visibleLessons.Any(l => l.Id == b.LessonId))
                 .Select(b => new
                 {
                     b.Markdown,

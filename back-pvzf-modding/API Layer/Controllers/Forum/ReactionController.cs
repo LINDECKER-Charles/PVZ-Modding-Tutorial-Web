@@ -28,7 +28,7 @@ namespace BoilerplateJWT.API_Layer.Controllers.Forum
 
             var result = await _reactionService.Toggle(userId, role, req);
 
-            return result.Success ? Ok(result) : BadRequest(result);
+            return this.ToHttpResult(result);
         }
     }
 }

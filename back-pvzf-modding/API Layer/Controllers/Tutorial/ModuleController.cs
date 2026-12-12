@@ -26,7 +26,7 @@ namespace BoilerplateJWT.API_Layer.Controllers.Tutorial
         [RateLimit(120, 1)]
         public async Task<IActionResult> List([FromQuery] TutorialQuery query)
         {
-            var curriculum = await _moduleService.ListCurriculum(query, Roles.RoleOf(User));
+            var curriculum = await _moduleService.ListCurriculum(query, ContentViewer.From(User));
             return Ok(curriculum);
         }
 
@@ -44,7 +44,7 @@ namespace BoilerplateJWT.API_Layer.Controllers.Tutorial
         [RateLimit(120, 1)]
         public async Task<IActionResult> GetBySlug(string slug, [FromQuery] bool includeDrafts = false)
         {
-            ModuleDetail? module = await _moduleService.GetBySlug(slug, Roles.RoleOf(User), includeDrafts);
+            ModuleDetail? module = await _moduleService.GetBySlug(slug, ContentViewer.From(User), includeDrafts);
             if (module == null)
                 return NotFound(new { message = "Module introuvable." });
 
@@ -66,7 +66,7 @@ namespace BoilerplateJWT.API_Layer.Controllers.Tutorial
         public async Task<IActionResult> Update(int id, [FromBody] UpdateModuleRequest req)
         {
             var result = await _moduleService.Update(User.GetUserId(), Roles.RoleOf(User), id, req);
-            return result.Success ? Ok(result) : BadRequest(result);
+            return this.ToHttpResult(result);
         }
 
         [HttpPost("reorder")]
@@ -75,7 +75,7 @@ namespace BoilerplateJWT.API_Layer.Controllers.Tutorial
         public async Task<IActionResult> Reorder([FromBody] ReorderRequest req)
         {
             var result = await _moduleService.Reorder(User.GetUserId(), Roles.RoleOf(User), req);
-            return result.Success ? Ok(result) : BadRequest(result);
+            return this.ToHttpResult(result);
         }
 
         [HttpDelete("{id}")]
@@ -84,7 +84,7 @@ namespace BoilerplateJWT.API_Layer.Controllers.Tutorial
         public async Task<IActionResult> Delete(int id)
         {
             var result = await _moduleService.Delete(User.GetUserId(), Roles.RoleOf(User), id);
-            return result.Success ? Ok(result) : BadRequest(result);
+            return this.ToHttpResult(result);
         }
 
         // Duplique un module en une copie locale indépendante (leçons + blocs + médias copiés) forcée
@@ -97,7 +97,7 @@ namespace BoilerplateJWT.API_Layer.Controllers.Tutorial
         {
             var result = await _moduleTransferService.DuplicateModuleAsync(
                 User.GetUserId(), Roles.RoleOf(User), id, HttpContext.RequestAborted);
-            return result.Success ? Ok(result) : BadRequest(result);
+            return this.ToHttpResult(result);
         }
     }
 }

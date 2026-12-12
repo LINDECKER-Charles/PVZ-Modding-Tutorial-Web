@@ -24,9 +24,14 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Forum
             if (actorRole == Roles.Banned)
                 return ServiceResult.Fail("Action non autorisée.");
 
-            Topic? topic = await _context.Topics.FirstOrDefaultAsync(t => t.Id == topicId);
+            // Source et cible bornées par la règle de visibilité : on ne lie (ni ne révèle) jamais
+            // le brouillon d'un tiers à un groupe de traduction.
+            IQueryable<Topic> visible = _context.Topics
+                .Where(ContentVisibility.Topics(ContentViewer.Of(actorId, actorRole)));
+
+            Topic? topic = await visible.FirstOrDefaultAsync(t => t.Id == topicId);
             if (topic == null)
-                return ServiceResult.Fail("Topic introuvable.");
+                return ServiceResult.NotFound("Topic introuvable.");
 
             if (!TopicService.CanMutate(topic.AuthorId, actorId, actorRole) &&
                 Roles.Rank(actorRole) < Roles.Rank(Roles.Moddeur))
@@ -36,9 +41,9 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Forum
             if (string.IsNullOrEmpty(slug))
                 return ServiceResult.Fail("Slug cible requis.");
 
-            Topic? target = await _context.Topics.FirstOrDefaultAsync(t => t.Slug == slug);
+            Topic? target = await visible.FirstOrDefaultAsync(t => t.Slug == slug);
             if (target == null)
-                return ServiceResult.Fail("Topic cible introuvable.");
+                return ServiceResult.NotFound("Topic cible introuvable.");
 
             if (target.Id == topic.Id)
                 return ServiceResult.Fail("Un topic ne peut pas être lié à lui-même.");
@@ -62,10 +67,11 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Forum
             if (groupId is not { } group)
                 return Array.Empty<TopicTranslationLink>();
 
+            // Variantes exposées sur une page partagée : règle de visibilité d'un anonyme.
             return await _context.Topics
                 .AsNoTracking()
-                .Where(t => t.TranslationGroupId == group && t.Id != selfId &&
-                            t.Status == TopicStatus.Published)
+                .Where(ContentVisibility.Topics(ContentViewer.Anonymous))
+                .Where(t => t.TranslationGroupId == group && t.Id != selfId)
                 .Select(t => new TopicTranslationLink(t.Language, t.Slug, t.Title))
                 .ToListAsync();
         }

@@ -44,11 +44,13 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Moderation
             if (reasonError != null)
                 return ServiceResult.Fail(reasonError);
 
+            // Brouillon d'un tiers : introuvable pour un modérateur non ADMIN (cf. ContentVisibility).
             Topic? topic = await _context.Topics
                 .Include(t => t.Author)
+                .Where(ContentVisibility.Topics(ContentViewer.Of(actorId, actorRole)))
                 .FirstOrDefaultAsync(t => t.Id == topicId);
             if (topic == null)
-                return ServiceResult.Fail(NotFoundMessage);
+                return ServiceResult.NotFound(NotFoundMessage);
 
             // Un MODDER ne peut pas masquer le contenu d'un pair/supérieur (rang ≥), sauf le sien.
             if (!CanModerateContent(actorRole, actorId, topic.AuthorId, topic.Author.Role))
@@ -69,11 +71,13 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Moderation
 
         public async Task<ServiceResult> UnhideTopic(int actorId, string? actorRole, int topicId)
         {
+            // Brouillon d'un tiers : introuvable pour un modérateur non ADMIN (cf. ContentVisibility).
             Topic? topic = await _context.Topics
                 .Include(t => t.Author)
+                .Where(ContentVisibility.Topics(ContentViewer.Of(actorId, actorRole)))
                 .FirstOrDefaultAsync(t => t.Id == topicId);
             if (topic == null)
-                return ServiceResult.Fail(NotFoundMessage);
+                return ServiceResult.NotFound(NotFoundMessage);
 
             if (!CanModerateContent(actorRole, actorId, topic.AuthorId, topic.Author.Role))
                 return ServiceResult.Fail(ForbiddenMessage);
