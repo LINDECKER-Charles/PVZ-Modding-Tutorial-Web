@@ -139,19 +139,25 @@ et `front-pvzf-modding/.lighthouseci/` (rapports Lighthouse par URL).
     bordures de contrôle et anneaux de focus à 3:1 ;
   - audit des règles CSS (`scripts/contrast/rule-audit.mjs`) : toute règle qui peint
     texte + fond, états (`:hover`, `.is-active`…) et surcharges sombres fusionnés, plus
-    chaque `outline` de `:focus*` à 3:1 ; exceptions motivées dans `ALLOW` ;
+    chaque `outline` de `:focus*` à 3:1 (un anneau en retrait, `outline-offset` négatif,
+    est mesuré sur le fond de l'élément) ; exceptions motivées dans `ALLOW` ;
+  - `outline` de `:focus*` déclaré dans un `@layer` : refusé, l'anneau global
+    `:focus-visible` de `base.css` est hors couche et l'emporte toujours ;
+  - opacité d'un état désactivé sous `--disabled-opacity` (0,7) ;
   - tokens consommés mais jamais déclarés (fallbacks silencieux).
 - `contrast.spec.ts`, rendu dans les deux thèmes : axe `color-contrast`, sonde pixel du
-  texte posé sur dégradé / image (axe le laisse « incomplete ») et sonde des anneaux de
-  focus des premiers arrêts clavier (`e2e/contrast-probes.ts`). Pages publiques toujours ;
+  texte posé sur dégradé / image (axe le laisse « incomplete », texte désactivé tenu à
+  3:1) et sonde des anneaux de focus, mesurés sur les pixels réels : 15 arrêts clavier
+  depuis le haut de page puis 15 depuis `main` (`e2e/contrast-probes.ts`). Pages publiques toujours ;
   pages API (forum, tutoriel, recherche, détails, erreur de connexion) si l'API répond ;
   pages membre si `PVZF_E2E_EMAIL`/`PVZF_E2E_PASSWORD` ; back-office si
   `PVZF_E2E_ADMIN_EMAIL`/`PVZF_E2E_ADMIN_PASSWORD` (rôle modérateur ou plus).
 - `PVZF_E2E_BASE_URL` vise un front déjà lancé (autre port, stack Docker) sans démarrer
   de serveur de dev ; `PVZF_E2E_API` l'API correspondante.
-- Contrat des tokens : `--focus-ring` sur les surfaces du thème, `--focus-ring-on-dark` /
-  `--focus-ring-on-light` sur le chrome scénique fixe ; `--border-control` pour le contour
-  des champs ; `--ink-on-*` pour le texte posé sur un aplat fixe.
+- Contrat des tokens : `--focus-ring` sur les surfaces du thème ; un conteneur scénique
+  fixe (bois, nuit, ciel, code) le re-pointe sur `--focus-ring-on-dark` /
+  `--focus-ring-on-light` ; `--border-control` pour le contour des champs ; `--ink-on-*`
+  pour le texte posé sur un aplat fixe ; `--disabled-opacity` pour les états désactivés.
 
 ### 13 — Charge (k6)
 - `load-tests/` : `smoke.js` (sanity), `forum-read.js` (montée en charge lecture),
