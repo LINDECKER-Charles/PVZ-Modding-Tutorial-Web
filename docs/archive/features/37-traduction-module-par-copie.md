@@ -1,6 +1,6 @@
 # 37 · Tutoriel — traduction d'un module par copie liée (à la création)
 
-> Phase 1 — Feature · Dépend de : [06 Multilingue](./06-tutoriels-multilingues.md), [14 Export/Import JSON](./14-export-import-module-json.md), [28 Détail module](./28-page-detail-module.md) · **Remplace** : [PP-T3](./PP-T3-traduction-mini-cours.md) (et l'ancien système de liaison de versions) · Débloque : —
+> Phase 1 — Feature · Dépend de : [06 Multilingue](06-tutoriels-multilingues.md), [14 Export/Import JSON](14-export-import-module-json.md), [28 Détail module](28-page-detail-module.md) · **Remplace** : [PP-T3](PP-T3-traduction-mini-cours.md) (et l'ancien système de liaison de versions) · Débloque : —
 
 ## Objectif
 
@@ -9,7 +9,7 @@ Remplacer le système de traduction actuel — impraticable et non fonctionnel �
 ## Pourquoi ce changement
 
 - L'ancien panneau de traduction (lier des versions, créer une traduction, **saisir un slug**) est compliqué, oblige à des allers-retours d'édition et **ne fonctionne pas**.
-- L'approche par mini-cours ([PP-T3](./PP-T3-traduction-mini-cours.md), déjà partiellement en base) complexifie le modèle (module multi-langues). On revient à un modèle **mono-langue par module**, plus lisible.
+- L'approche par mini-cours ([PP-T3](PP-T3-traduction-mini-cours.md), déjà partiellement en base) complexifie le modèle (module multi-langues). On revient à un modèle **mono-langue par module**, plus lisible.
 - Copier tout le module dès la création donne au traducteur le cours entier à adapter, en une fois.
 
 ## Comportement cible (UX)
@@ -52,13 +52,13 @@ Un **groupe de traduction** (`TranslationGroupId`) ne peut contenir **qu'un seul
 
 ### Front
 7. **module-editor (création)** : case « traduction d'un module existant » + **modal de sélection** (recherche par titre, exclusion des langues déjà prises dans le groupe). Supprimer l'ancien panneau de traduction (liaison par slug, versions liées).
-8. Après création de la traduction : rediriger vers l'édition du nouveau module (cf. [PP-T2](./PP-T2-redirect-creation-module.md)).
+8. Après création de la traduction : rediriger vers l'édition du nouveau module (cf. [PP-T2](PP-T2-redirect-creation-module.md)).
 9. **module-detail** : afficher les **versions traduites liées** (drapeaux/langues) avec navigation entre elles.
 
 ## Points d'attention
 
-- **Médias** : copier les fichiers (ne pas partager les mêmes URLs entre deux modules) pour éviter les suppressions en cascade ; aligner avec [PP2-I1](./PP2-I1-upload-suppression-format-brut.md) (pas de format brut conservé) lors de la régénération.
-- **Slugs** : toujours régénérés côté serveur ; jamais saisis par l'utilisateur (cf. [FIX-5](./FIX-backlog.md)).
+- **Médias** : copier les fichiers (ne pas partager les mêmes URLs entre deux modules) pour éviter les suppressions en cascade ; aligner avec [PP2-I1](PP2-I1-upload-suppression-format-brut.md) (pas de format brut conservé) lors de la régénération.
+- **Slugs** : toujours régénérés côté serveur ; jamais saisis par l'utilisateur (cf. [FIX-5](FIX-backlog.md)).
 - **Statut** : Draft forcé, non contournable côté API.
 - **Migration** : si des modules multi-langues ont été créés via PP-T3, prévoir une normalisation (un module = une langue) ou la documenter.
 - **i18n / a11y** : modal accessible (focus piégé, échap), libellés traduits, drapeaux avec alternative texte. **Aucun émoji.**

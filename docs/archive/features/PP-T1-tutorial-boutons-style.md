@@ -1,6 +1,6 @@
 # PP-T1 · Tutoriel — boutons sans style sur `/<lang>/tutorial`
 
-> Lot FIX-PREPROD · Domaine : Tutoriel · Type : front · Priorité : basse · Dépend de : — · Recoupe : [27 Hub tutoriel](./27-refonte-hub-tutoriel.md), [32 Style global](./32-style-global-charte.md)
+> Lot FIX-PREPROD · Domaine : Tutoriel · Type : front · Priorité : basse · Dépend de : — · Recoupe : [27 Hub tutoriel](27-refonte-hub-tutoriel.md), [32 Style global](32-style-global-charte.md)
 
 ## Objectif
 
@@ -26,7 +26,7 @@ Cause probable : les styles `.btn*` ne sont pas portés/importés dans la feuill
 1. Vérifier où sont définis `.btn`, `.btn-ghost`, `.btn-primary` (global vs par composant). S'ils sont globaux, s'assurer qu'ils s'appliquent ici ; sinon importer/rejouer la charte de bouton dans `curriculum.css`.
 2. Harmoniser ces boutons avec le reste du site : tailles, états **hover / focus-visible / disabled**, variantes claire/sombre.
 3. Le glyphe `↕` est un caractère neutre toléré ; si rendu incohérent, le remplacer par un **SVG** `currentColor`. **Aucun émoji**.
-4. Vérifier l'alignement responsive de la barre d'actions (cf. [PP-R1](./PP-R1-navbar-responsive.md)).
+4. Vérifier l'alignement responsive de la barre d'actions (cf. [PP-R1](PP-R1-navbar-responsive.md)).
 
 ## Critères d'acceptation
 

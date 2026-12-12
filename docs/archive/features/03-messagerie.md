@@ -1,6 +1,6 @@
 # 03 · Messagerie entre utilisateurs
 
-> Phase 1 — Feature · Dépend de : [04 Notifications](./04-notifications.md) (idéalement) · Débloque : [13 Tests de charge](./13-test-charge.md)
+> Phase 1 — Feature · Dépend de : [04 Notifications](04-notifications.md) (idéalement) · Débloque : [13 Tests de charge](13-test-charge.md)
 
 ## Objectif
 

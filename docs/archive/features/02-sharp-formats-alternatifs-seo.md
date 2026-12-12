@@ -1,6 +1,6 @@
 # 02 · Sharp auto + formats alternatifs + description SEO
 
-> Phase 1 — Feature · Dépend de : [01 Upload images](./01-upload-images-forum-tuto.md) · Débloque : [08 Sharp assets statiques](./08-preprod-sharp-assets-statiques.md), [09 SEO](./09-preprod-seo.md)
+> Phase 1 — Feature · Dépend de : [01 Upload images](01-upload-images-forum-tuto.md) · Débloque : [08 Sharp assets statiques](08-preprod-sharp-assets-statiques.md), [09 SEO](09-preprod-seo.md)
 
 ## Objectif
 

@@ -1,7 +1,7 @@
 # Corrections v3 — bugs bloquants, nettoyage UI & features (Forum / Tutoriel / Admin / i18n)
 
 > **Cible** : `front-pvzf-modding` (Angular 20, standalone, signals, `@angular/cdk`) + `back-pvzf-modding` (ASP.NET Core).
-> **Complète** : [`plan-implementation-forum-tutorial.md`](./plan-implementation-forum-tutorial.md), [`forum-ux-fixes.md`](./forum-ux-fixes.md), [`forum-tutorial-fixes-v2.md`](./forum-tutorial-fixes-v2.md), [`design-brief-forum-tutorial.md`](./design-brief-forum-tutorial.md).
+> **Complète** : [`plan-implementation-forum-tutorial.md`](../plans/plan-implementation-forum-tutorial.md), [`forum-ux-fixes.md`](forum-ux-fixes.md), [`forum-tutorial-fixes-v2.md`](forum-tutorial-fixes-v2.md), [`design-brief-forum-tutorial.md`](../design/design-brief-forum-tutorial.md).
 > **Statut** : lot de correctifs + évolutions issues des tests utilisateur. **Dernière maj : 2026-06-08.**
 > **Note** : tous les chemins ci-dessous sont **vérifiés dans le code actuel**. Diagnostic + fix + fichiers pour chaque point.
 

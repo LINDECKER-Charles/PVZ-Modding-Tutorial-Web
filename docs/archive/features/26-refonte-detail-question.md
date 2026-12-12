@@ -1,6 +1,6 @@
 # 26 · Refonte Détail d'une question — design + complétion
 
-> Phase 1 — Feature (refonte design) · Dépend de : [24 Design-system](./24-design-system-composants-partages.md) · Réf. design : `design/pages/topic-page.jsx`, `design/Topic.html`
+> Phase 1 — Feature (refonte design) · Dépend de : [24 Design-system](24-design-system-composants-partages.md) · Réf. design : `design/pages/topic-page.jsx`, `design/Topic.html`
 
 ## Objectif
 

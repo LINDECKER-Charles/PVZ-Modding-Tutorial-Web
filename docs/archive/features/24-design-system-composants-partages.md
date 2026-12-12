@@ -1,6 +1,6 @@
 # 24 · Design-system — composants partagés PvZ (socle de la refonte)
 
-> Phase 1 — Feature (refonte design) · Dépend de : refacto terminé · Débloque : [25](./25-refonte-forum-liste.md), [26](./26-refonte-detail-question.md), [27](./27-refonte-hub-tutoriel.md), [28](./28-page-detail-module.md), [29](./29-refonte-editeur-lecon.md), [30](./30-refonte-messagerie.md), [31](./31-refonte-notifications.md)
+> Phase 1 — Feature (refonte design) · Dépend de : refacto terminé · Débloque : [25](25-refonte-forum-liste.md), [26](26-refonte-detail-question.md), [27](27-refonte-hub-tutoriel.md), [28](28-page-detail-module.md), [29](29-refonte-editeur-lecon.md), [30](30-refonte-messagerie.md), [31](31-refonte-notifications.md)
 
 ## Objectif
 

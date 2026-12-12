@@ -1,6 +1,6 @@
 # 29 · Refonte Éditeur de leçon (ajout tuto) — design + complétion
 
-> Phase 1 — Feature (refonte design) · Dépend de : [24 Design-system](./24-design-system-composants-partages.md) · Réf. design : `design/app/lesson-editor.jsx` · Lié à : [15 Palette sticky](./15-editeur-menu-blocs-sticky.md)
+> Phase 1 — Feature (refonte design) · Dépend de : [24 Design-system](24-design-system-composants-partages.md) · Réf. design : `design/app/lesson-editor.jsx` · Lié à : [15 Palette sticky](15-editeur-menu-blocs-sticky.md)
 
 ## Objectif
 

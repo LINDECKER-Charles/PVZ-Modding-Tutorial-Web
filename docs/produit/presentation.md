@@ -1,4 +1,4 @@
-[Documentation Hub](README.md) › Overview
+[Documentation Hub](../README.md) › Overview
 
 # What is this project?
 
@@ -93,7 +93,7 @@ The forum is where the community talks:
 
 A simple safety rule applies throughout: **you can only act on people ranked below you**. An admin cannot freeze another admin; only a super admin can.
 
-For the full tour of each role's abilities, see the [Features](features.md) page.
+For the full tour of each role's abilities, see the [Features](fonctionnalites.md) page.
 
 ---
 
@@ -101,10 +101,10 @@ For the full tour of each role's abilities, see the [Features](features.md) page
 
 | If you are… | Read |
 |---|---|
-| A product owner or community manager | [Features](features.md), then the [FAQ](faq.md) |
-| Unsure what a term means | [Glossary](glossary.md) |
-| A developer joining the project | [Getting Started](getting-started.md), then [Backend](backend.md) and [Frontend](frontend.md) |
+| A product owner or community manager | [Features](fonctionnalites.md), then the [FAQ](faq.md) |
+| Unsure what a term means | [Glossary](glossaire.md) |
+| A developer joining the project | [Getting Started](../demarrage/installation.md), then [Backend](../architecture/backend.md) and [Frontend](../architecture/frontend.md) |
 
 ---
 
-[Documentation Hub](README.md) · Next: [Features](features.md) · See also: [FAQ](faq.md)
+[Documentation Hub](../README.md) · Next: [Features](fonctionnalites.md) · See also: [FAQ](faq.md)

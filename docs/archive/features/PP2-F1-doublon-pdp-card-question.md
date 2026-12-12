@@ -1,6 +1,6 @@
 # PP2-F1 · Doublon de PDP sur la card de question (preview)
 
-> Lot FIX-PREPROD-2 · Domaine : Forum · Type : front · Priorité : moyenne · Cause : introduit par [PP-S2](./PP-S2-pseudos-cliquables.md)
+> Lot FIX-PREPROD-2 · Domaine : Forum · Type : front · Priorité : moyenne · Cause : introduit par [PP-S2](PP-S2-pseudos-cliquables.md)
 
 ## Objectif
 

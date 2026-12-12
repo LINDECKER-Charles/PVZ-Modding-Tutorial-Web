@@ -1,10 +1,10 @@
 # Diagramme de dépendances — Roadmap post-refacto
 
-Ce document fixe **l'ordre d'implémentation** des fonctionnalités prévues après le refacto (`PLAN-REFACTORING.md`). Chaque nœud renvoie à sa fiche détaillée dans [`docs/feature/`](./feature/).
+Ce document fixe **l'ordre d'implémentation** des fonctionnalités prévues après le refacto (`PLAN-REFACTORING.md`). Chaque nœud renvoie à sa fiche détaillée dans [`docs/feature/`](../features/).
 
 > Hypothèse de départ : le refacto de `PLAN-REFACTORING.md` est terminé (extraction `userId`, `ProblemDetails`, repositories par agrégat, pagination généralisée). Tout ce qui suit s'appuie sur cette base assainie.
 
-> 🔧 **Lot de corrections** : en parallèle des features, un backlog de fixes investigués est consolidé dans [`feature/FIX-backlog.md`](./feature/FIX-backlog.md) — dont **FIX-1 critique** (3 fichiers tronqués non committés qui cassent le téléchargement des logs et l'affichage des médias) à traiter en premier. Tout le travail doit respecter le **principe ergonomie & design** (zéro émoji, SVG/sprites, composants chartés) rappelé en tête de ce fichier.
+> 🔧 **Lot de corrections** : en parallèle des features, un backlog de fixes investigués est consolidé dans [`feature/FIX-backlog.md`](../features/FIX-backlog.md) — dont **FIX-1 critique** (3 fichiers tronqués non committés qui cassent le téléchargement des logs et l'affichage des médias) à traiter en premier. Tout le travail doit respecter le **principe ergonomie & design** (zéro émoji, SVG/sprites, composants chartés) rappelé en tête de ce fichier.
 
 ## Principe
 
@@ -108,31 +108,31 @@ graph TD
 
 | # | Élément | Dépend de | Pourquoi cet ordre | Fiche |
 |---|---------|-----------|--------------------|-------|
-| 01 | Upload images (Forum + Tuto) | Refacto | Brique fondatrice : pipeline d'upload réutilisé par le reste. `FileUploadService` existe déjà (validation magic-number). | [01](./feature/01-upload-images-forum-tuto.md) |
-| 02 | Sharp + formats alternatifs + description SEO | 01 | Se branche sur le pipeline d'upload : génère AVIF/WebP et capture l'`alt`/description à l'upload. | [02](./feature/02-sharp-formats-alternatifs-seo.md) |
-| 03 | Messagerie entre utilisateurs | 04 (idéalement) | Consomme le hub SignalR et le système de notifications pour l'UX temps réel. `FriendRequest` existe déjà. | [03](./feature/03-messagerie.md) |
-| 04 | Système de notifications | Refacto | Entité `Notification` + `NotificationHub` SignalR déjà câblés. Brique transverse consommée par messagerie, modération, forum. | [04](./feature/04-notifications.md) |
-| 05 | Rôle modérateur | 04 | Notifie l'utilisateur lors d'un gel/masquage. Rôles `MODDER`/`BANNED` + `CanActOn` + file de modération admin déjà présents. | [05](./feature/05-role-moderateur.md) |
-| 06 | Tutoriels multilingues | Refacto | Indépendant. `TranslationGroupId`/`Language` déjà sur `Module`/`Lesson`, routing i18n front déjà en place. | [06](./feature/06-tutoriels-multilingues.md) |
-| 14 | Export / Import Module JSON | 01, 06 | Sérialise un module complet (leçons + blocs + médias). A besoin du modèle de contenu, de l'upload (médias) et du multilingue (groupe de traduction). | [14](./feature/14-export-import-module-json.md) |
-| 18 | Formats alternatifs avatars | 02 | Étend le pipeline Sharp aux photos de profil (`UserUploadService`). | [18](./feature/18-avatars-formats-alternatifs.md) |
-| 16 | Photos dans les messages privés | 03, 01 | Réutilise la messagerie + le pipeline d'upload/Sharp dans le fil de MP. | [16](./feature/16-photos-messages-prives.md) |
-| 20 | Modération : MP + images d'un utilisateur | 05, 03, 01 | Vues de modération agrégeant messages privés et images uploadées. Données sensibles → audit. | [20](./feature/20-moderation-messages-images-utilisateur.md) |
-| 33 | Système de modération + rôles (SUPER_ADMIN/ADMIN/MODÉRATEUR/MODDEUR/USER) | 05 | Sépare modération (forum/MP) et création tuto. Renomme MODDER→MODDEUR, ajoute MODÉRATEUR. | [33](./feature/33-systeme-moderation-roles.md) |
-| 34 | Système de signalement (poste/commentaire/MP) + page dédiée | 33 | Généralise `TopicReport`, ajoute report commentaire/MP, file mod/admin avec traitement. | [34](./feature/34-systeme-signalement.md) |
-| 15 | Éditeur : palette de blocs sticky | Refacto | Front-only, indépendant. Améliore l'éditeur de leçon existant. | [15](./feature/15-editeur-menu-blocs-sticky.md) |
-| 17 | Admin : téléchargement des logs | Refacto | Indépendant. Endpoint admin d'export des logs/audit. | [17](./feature/17-admin-telechargement-logs.md) |
-| 19 | Admin : poids wwwroot | Refacto | Indépendant. Stats de stockage (utile vu la hausse d'uploads). | [19](./feature/19-admin-poids-wwwroot.md) |
-| 07 | Page mentions légales | — | Indépendant, peut être fait tôt. Alimente le SEO (liens footer). | [07](./feature/07-preprod-mentions-legales.md) |
-| 21 | Formulaire de contact | 07 | Footer + admin + email aux administrateurs. Réutilise le service email et le footer. | [21](./feature/21-preprod-formulaire-contact.md) |
-| 08 | Sharp assets statiques | 02 | Réutilise le pipeline Sharp de la feature 02 sur les assets du repo. | [08](./feature/08-preprod-sharp-assets-statiques.md) |
-| 09 | Mise en place SEO | 01, 02, 06, 07 | A besoin des images (`og:image`, `alt`), du multilingue (`hreflang`) et de la page légale. `meta.service` + `sitemap.service` existent. | [09](./feature/09-preprod-seo.md) |
-| 10 | Check final i18n | toutes features | Vérifie que **tous** les textes statiques ont une clé — donc après que toutes les features ont introduit leurs textes. | [10](./feature/10-preprod-check-i18n.md) |
-| 11 | Tests unitaires 85% | toutes features | On fige le comportement une fois les features stabilisées. | [11](./feature/11-test-unitaires-coverage.md) |
-| 12 | A11y · Playwright · Lighthouse | 11 + pré-prod | E2E sur des parcours complets, après que SEO/i18n/pages sont en place. | [12](./feature/12-test-accessibilite-e2e-lighthouse.md) |
-| 22 | Vérif responsive | 11, 12 | Réutilise le harnais Playwright en multi-viewport sur tous les écrans clés. | [22](./feature/22-test-responsive.md) |
-| 23 | Contrast checker (clair + sombre) | 11, 12 | axe-core `color-contrast` + audit des tokens dans les deux thèmes. | [23](./feature/23-test-contraste-themes.md) |
-| 13 | Tests de charge | 11, 03, 04 | Cible les goulots : SignalR (messagerie/notifs) et requêtes DB. | [13](./feature/13-test-charge.md) |
+| 01 | Upload images (Forum + Tuto) | Refacto | Brique fondatrice : pipeline d'upload réutilisé par le reste. `FileUploadService` existe déjà (validation magic-number). | [01](../features/01-upload-images-forum-tuto.md) |
+| 02 | Sharp + formats alternatifs + description SEO | 01 | Se branche sur le pipeline d'upload : génère AVIF/WebP et capture l'`alt`/description à l'upload. | [02](../features/02-sharp-formats-alternatifs-seo.md) |
+| 03 | Messagerie entre utilisateurs | 04 (idéalement) | Consomme le hub SignalR et le système de notifications pour l'UX temps réel. `FriendRequest` existe déjà. | [03](../features/03-messagerie.md) |
+| 04 | Système de notifications | Refacto | Entité `Notification` + `NotificationHub` SignalR déjà câblés. Brique transverse consommée par messagerie, modération, forum. | [04](../features/04-notifications.md) |
+| 05 | Rôle modérateur | 04 | Notifie l'utilisateur lors d'un gel/masquage. Rôles `MODDER`/`BANNED` + `CanActOn` + file de modération admin déjà présents. | [05](../features/05-role-moderateur.md) |
+| 06 | Tutoriels multilingues | Refacto | Indépendant. `TranslationGroupId`/`Language` déjà sur `Module`/`Lesson`, routing i18n front déjà en place. | [06](../features/06-tutoriels-multilingues.md) |
+| 14 | Export / Import Module JSON | 01, 06 | Sérialise un module complet (leçons + blocs + médias). A besoin du modèle de contenu, de l'upload (médias) et du multilingue (groupe de traduction). | [14](../features/14-export-import-module-json.md) |
+| 18 | Formats alternatifs avatars | 02 | Étend le pipeline Sharp aux photos de profil (`UserUploadService`). | [18](../features/18-avatars-formats-alternatifs.md) |
+| 16 | Photos dans les messages privés | 03, 01 | Réutilise la messagerie + le pipeline d'upload/Sharp dans le fil de MP. | [16](../features/16-photos-messages-prives.md) |
+| 20 | Modération : MP + images d'un utilisateur | 05, 03, 01 | Vues de modération agrégeant messages privés et images uploadées. Données sensibles → audit. | [20](../features/20-moderation-messages-images-utilisateur.md) |
+| 33 | Système de modération + rôles (SUPER_ADMIN/ADMIN/MODÉRATEUR/MODDEUR/USER) | 05 | Sépare modération (forum/MP) et création tuto. Renomme MODDER→MODDEUR, ajoute MODÉRATEUR. | [33](../features/33-systeme-moderation-roles.md) |
+| 34 | Système de signalement (poste/commentaire/MP) + page dédiée | 33 | Généralise `TopicReport`, ajoute report commentaire/MP, file mod/admin avec traitement. | [34](../features/34-systeme-signalement.md) |
+| 15 | Éditeur : palette de blocs sticky | Refacto | Front-only, indépendant. Améliore l'éditeur de leçon existant. | [15](../features/15-editeur-menu-blocs-sticky.md) |
+| 17 | Admin : téléchargement des logs | Refacto | Indépendant. Endpoint admin d'export des logs/audit. | [17](../features/17-admin-telechargement-logs.md) |
+| 19 | Admin : poids wwwroot | Refacto | Indépendant. Stats de stockage (utile vu la hausse d'uploads). | [19](../features/19-admin-poids-wwwroot.md) |
+| 07 | Page mentions légales | — | Indépendant, peut être fait tôt. Alimente le SEO (liens footer). | [07](../features/07-preprod-mentions-legales.md) |
+| 21 | Formulaire de contact | 07 | Footer + admin + email aux administrateurs. Réutilise le service email et le footer. | [21](../features/21-preprod-formulaire-contact.md) |
+| 08 | Sharp assets statiques | 02 | Réutilise le pipeline Sharp de la feature 02 sur les assets du repo. | [08](../features/08-preprod-sharp-assets-statiques.md) |
+| 09 | Mise en place SEO | 01, 02, 06, 07 | A besoin des images (`og:image`, `alt`), du multilingue (`hreflang`) et de la page légale. `meta.service` + `sitemap.service` existent. | [09](../features/09-preprod-seo.md) |
+| 10 | Check final i18n | toutes features | Vérifie que **tous** les textes statiques ont une clé — donc après que toutes les features ont introduit leurs textes. | [10](../features/10-preprod-check-i18n.md) |
+| 11 | Tests unitaires 85% | toutes features | On fige le comportement une fois les features stabilisées. | [11](../features/11-test-unitaires-coverage.md) |
+| 12 | A11y · Playwright · Lighthouse | 11 + pré-prod | E2E sur des parcours complets, après que SEO/i18n/pages sont en place. | [12](../features/12-test-accessibilite-e2e-lighthouse.md) |
+| 22 | Vérif responsive | 11, 12 | Réutilise le harnais Playwright en multi-viewport sur tous les écrans clés. | [22](../features/22-test-responsive.md) |
+| 23 | Contrast checker (clair + sombre) | 11, 12 | axe-core `color-contrast` + audit des tokens dans les deux thèmes. | [23](../features/23-test-contraste-themes.md) |
+| 13 | Tests de charge | 11, 03, 04 | Cible les goulots : SignalR (messagerie/notifs) et requêtes DB. | [13](../features/13-test-charge.md) |
 
 ## Lecture des dépendances clés
 
@@ -175,16 +175,16 @@ graph TD
 
 | # | Page | Réf. design | Backend impliqué | Fiche |
 |---|------|-------------|------------------|-------|
-| 24 | Design-system (socle) | `shared.jsx`, `components.jsx` | — | [24](./feature/24-design-system-composants-partages.md) |
-| 32 | Style global / charte (+ purge émojis) | `pvzf-*.css`, `charte-graphique.md` | — | [32](./feature/32-style-global-charte.md) |
-| 25 | Forum (liste) | `forum-page.jsx` | vues, `isHot`, `myVote` sur liste (optionnel) | [25](./feature/25-refonte-forum-liste.md) |
-| 26 | Détail Question | `topic-page.jsx` | bookmark, report, tri commentaires | [26](./feature/26-refonte-detail-question.md) |
-| 27 | Hub tutoriel | `tutorial.jsx` | aucun | [27](./feature/27-refonte-hub-tutoriel.md) |
-| 28 | Détail module (à créer) | `module.jsx` | aucun (`getBySlug` prêt) | [28](./feature/28-page-detail-module.md) |
-| 29 | Éditeur de leçon | `lesson-editor.jsx` | aucun | [29](./feature/29-refonte-editeur-lecon.md) |
-| 30 | Messagerie | `messages.jsx` | présence en ligne, `role`, pièces jointes (→ 16) | [30](./feature/30-refonte-messagerie.md) |
-| 31 | Notifications | `notifications.jsx` | `actorRole`, filtre par type, `DELETE /{id}` | [31](./feature/31-refonte-notifications.md) |
+| 24 | Design-system (socle) | `shared.jsx`, `components.jsx` | — | [24](../features/24-design-system-composants-partages.md) |
+| 32 | Style global / charte (+ purge émojis) | `pvzf-*.css`, `charte-graphique.md` | — | [32](../features/32-style-global-charte.md) |
+| 25 | Forum (liste) | `forum-page.jsx` | vues, `isHot`, `myVote` sur liste (optionnel) | [25](../features/25-refonte-forum-liste.md) |
+| 26 | Détail Question | `topic-page.jsx` | bookmark, report, tri commentaires | [26](../features/26-refonte-detail-question.md) |
+| 27 | Hub tutoriel | `tutorial.jsx` | aucun | [27](../features/27-refonte-hub-tutoriel.md) |
+| 28 | Détail module (à créer) | `module.jsx` | aucun (`getBySlug` prêt) | [28](../features/28-page-detail-module.md) |
+| 29 | Éditeur de leçon | `lesson-editor.jsx` | aucun | [29](../features/29-refonte-editeur-lecon.md) |
+| 30 | Messagerie | `messages.jsx` | présence en ligne, `role`, pièces jointes (→ 16) | [30](../features/30-refonte-messagerie.md) |
+| 31 | Notifications | `notifications.jsx` | `actorRole`, filtre par type, `DELETE /{id}` | [31](../features/31-refonte-notifications.md) |
 
-Liens transverses : **30** complète [03](./feature/03-messagerie.md)/[16](./feature/16-photos-messages-prives.md) ; **31** complète [04](./feature/04-notifications.md) ; **26** alimente la modération ([05](./feature/05-role-moderateur.md)) via le signalement ; **29** mutualise la barre sticky avec [15](./feature/15-editeur-menu-blocs-sticky.md).
+Liens transverses : **30** complète [03](../features/03-messagerie.md)/[16](../features/16-photos-messages-prives.md) ; **31** complète [04](../features/04-notifications.md) ; **26** alimente la modération ([05](../features/05-role-moderateur.md)) via le signalement ; **29** mutualise la barre sticky avec [15](../features/15-editeur-menu-blocs-sticky.md).
 
 **Principe directeur (toutes ces fiches)** : le code dépasse souvent la maquette. On applique l'habillage et on ajoute les éléments manquants, mais on **préserve** systématiquement le temps réel SignalR, l'i18n (pas de texte en dur, pas de HTML figé), la modération, l'historique de versions, le multilingue et le gating de progression.

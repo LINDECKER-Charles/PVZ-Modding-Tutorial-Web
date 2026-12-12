@@ -1,4 +1,4 @@
-[Documentation Hub](README.md) › Features
+[Documentation Hub](../README.md) › Features
 
 # Feature Tour — by User Role
 
@@ -8,7 +8,7 @@
 
 This page walks through what the platform offers, organized by **who you are**. Each role inherits everything from the roles before it: a Member can do everything a Visitor can, a MODDEUR everything a Member can, and so on.
 
-If a term is unfamiliar, check the [Glossary](glossary.md).
+If a term is unfamiliar, check the [Glossary](glossaire.md).
 
 ---
 
@@ -198,12 +198,12 @@ Admins run the platform through a dedicated back-office, with everything moderat
 
 ## Cross-cutting features (everyone benefits)
 
-- **8 languages** with automatic detection and language-prefixed URLs — see [i18n](i18n.md).
+- **8 languages** with automatic detection and language-prefixed URLs — see [i18n](../domaines/i18n.md).
 - **Real-time everywhere**: notifications, messages, and presence are pushed live.
 - **Dark and light themes**, honoring the user's system preference and reduced-motion settings.
-- **Accessibility**: the test suite includes automated WCAG audits on both themes and four screen sizes — see [Testing](testing.md).
-- **Security-first**: email verification, HTTP-only auth cookies, rate limiting, content sanitization — see [Security](security.md).
+- **Accessibility**: the test suite includes automated WCAG audits on both themes and four screen sizes — see [Testing](../qualite/tests.md).
+- **Security-first**: email verification, HTTP-only auth cookies, rate limiting, content sanitization — see [Security](../architecture/securite.md).
 
 ---
 
-[Documentation Hub](README.md) · Previous: [Overview](overview.md) · Next: [FAQ](faq.md)
+[Documentation Hub](../README.md) · Previous: [Overview](presentation.md) · Next: [FAQ](faq.md)

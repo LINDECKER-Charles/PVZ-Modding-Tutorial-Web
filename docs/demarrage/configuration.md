@@ -1,4 +1,4 @@
-[Documentation Hub](README.md) › Configuration
+[Documentation Hub](../README.md) › Configuration
 
 # Configuration Reference
 
@@ -215,4 +215,4 @@ Convenience behavior: when both credential variables are absent **and** the back
 
 ---
 
-[Documentation Hub](README.md) · [Getting Started](getting-started.md) · [Deployment](deployment.md)
+[Documentation Hub](../README.md) · [Getting Started](installation.md) · [Deployment](../exploitation/deploiement.md)

@@ -1,4 +1,4 @@
-[Documentation Hub](README.md) › Frontend Architecture
+[Documentation Hub](../README.md) › Frontend Architecture
 
 # Frontend Architecture (Angular, SSR, Zoneless)
 
@@ -145,7 +145,7 @@ frame-ancestors 'none'; connect-src 'self' wss: <api origin> <api ws origin>; �
 
 ### Runtime origins in the container build
 
-The `docker` build configuration (`npm run build:docker`, `src/environments/environment.docker.ts`) bakes **no origin** into the bundle, so a single image serves staging and production. The public origin is resolved at runtime: `PVZF_SITE_URL` on the SSR server, the document origin in the browser. During SSR, API calls are redirected to the internal API (`PVZF_API_ORIGIN`) by [`ssr-api-origin.interceptor.ts`](../../front-pvzf-modding/src/app/core/interceptors/ssr-api-origin.interceptor.ts), and `HTTP_TRANSFER_CACHE_ORIGIN_MAP` keeps the transfer-cache keys on the public origin so the browser reuses the server-fetched responses. Every request carries `withCredentials` (auth interceptor), which Angular 22 excludes from the transfer cache by default: `app.config.ts` opts back in with `withHttpTransferCacheOptions({ includeRequestsWithCredentials: true })`. This is safe only because SSR never forwards the visitor's cookies (server-side responses are anonymous); remove it if SSR ever starts relaying the session. See [Configuration](configuration.md#frontend-configuration-front-pvzf-moddingsrcenvironments).
+The `docker` build configuration (`npm run build:docker`, `src/environments/environment.docker.ts`) bakes **no origin** into the bundle, so a single image serves staging and production. The public origin is resolved at runtime: `PVZF_SITE_URL` on the SSR server, the document origin in the browser. During SSR, API calls are redirected to the internal API (`PVZF_API_ORIGIN`) by [`ssr-api-origin.interceptor.ts`](../../front-pvzf-modding/src/app/core/interceptors/ssr-api-origin.interceptor.ts), and `HTTP_TRANSFER_CACHE_ORIGIN_MAP` keeps the transfer-cache keys on the public origin so the browser reuses the server-fetched responses. Every request carries `withCredentials` (auth interceptor), which Angular 22 excludes from the transfer cache by default: `app.config.ts` opts back in with `withHttpTransferCacheOptions({ includeRequestsWithCredentials: true })`. This is safe only because SSR never forwards the visitor's cookies (server-side responses are anonymous); remove it if SSR ever starts relaying the session. See [Configuration](../demarrage/configuration.md#frontend-configuration-front-pvzf-moddingsrcenvironments).
 
 ### Hybrid rendering: server vs client-only routes
 
@@ -353,4 +353,4 @@ Helpers (`helpers.ts`) force the theme before first paint, emulate `reducedMotio
 
 ---
 
-[Documentation Hub](README.md) · Related: [Design System](design-system.md) · [Testing](testing.md) · [i18n](i18n.md)
+[Documentation Hub](../README.md) · Related: [Design System](design-system.md) · [Testing](../qualite/tests.md) · [i18n](../domaines/i18n.md)

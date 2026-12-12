@@ -1,6 +1,6 @@
 # 05 · Rôle modérateur
 
-> Phase 1 — Feature · Dépend de : [04 Notifications](./04-notifications.md) · Débloque : —
+> Phase 1 — Feature · Dépend de : [04 Notifications](04-notifications.md) · Débloque : —
 
 ## Objectif
 

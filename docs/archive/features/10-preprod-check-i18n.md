@@ -1,6 +1,6 @@
 # 10 · Check final i18n
 
-> Phase 2 — Pré-prod · Dépend de : **toutes les features** · Débloque : [11 Tests unitaires](./11-test-unitaires-coverage.md)
+> Phase 2 — Pré-prod · Dépend de : **toutes les features** · Débloque : [11 Tests unitaires](11-test-unitaires-coverage.md)
 
 ## Objectif
 

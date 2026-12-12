@@ -1,6 +1,6 @@
 # 01 · Upload d'images (Forum + Tutoriel)
 
-> Phase 1 — Feature · Dépend de : refacto terminé · Débloque : [02 Sharp/SEO](./02-sharp-formats-alternatifs-seo.md), [09 SEO](./09-preprod-seo.md)
+> Phase 1 — Feature · Dépend de : refacto terminé · Débloque : [02 Sharp/SEO](02-sharp-formats-alternatifs-seo.md), [09 SEO](09-preprod-seo.md)
 
 ## Objectif
 

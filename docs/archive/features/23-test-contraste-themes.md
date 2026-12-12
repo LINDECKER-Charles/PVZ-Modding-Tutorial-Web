@@ -1,6 +1,6 @@
 # 23 · Contrast checker — thèmes clair et sombre
 
-> Phase 3 — Test · Dépend de : [11 Tests unitaires](./11-test-unitaires-coverage.md), [12 A11y/E2E](./12-test-accessibilite-e2e-lighthouse.md) · Débloque : —
+> Phase 3 — Test · Dépend de : [11 Tests unitaires](11-test-unitaires-coverage.md), [12 A11y/E2E](12-test-accessibilite-e2e-lighthouse.md) · Débloque : —
 
 ## Objectif
 

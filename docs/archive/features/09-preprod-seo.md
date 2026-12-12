@@ -1,6 +1,6 @@
 # 09 · Mise en place du SEO
 
-> Phase 2 — Pré-prod · Dépend de : [01](./01-upload-images-forum-tuto.md), [02](./02-sharp-formats-alternatifs-seo.md), [06](./06-tutoriels-multilingues.md), [07](./07-preprod-mentions-legales.md) · Débloque : [12 Lighthouse](./12-test-accessibilite-e2e-lighthouse.md)
+> Phase 2 — Pré-prod · Dépend de : [01](01-upload-images-forum-tuto.md), [02](02-sharp-formats-alternatifs-seo.md), [06](06-tutoriels-multilingues.md), [07](07-preprod-mentions-legales.md) · Débloque : [12 Lighthouse](12-test-accessibilite-e2e-lighthouse.md)
 
 ## Objectif
 

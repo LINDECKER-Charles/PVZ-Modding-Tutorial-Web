@@ -1,6 +1,6 @@
 # 20 · Modération — messages privés et images d'un utilisateur
 
-> Phase 1 — Feature · Dépend de : [05 Rôle modérateur](./05-role-moderateur.md), [03 Messagerie](./03-messagerie.md), [01 Upload images](./01-upload-images-forum-tuto.md) · Débloque : —
+> Phase 1 — Feature · Dépend de : [05 Rôle modérateur](05-role-moderateur.md), [03 Messagerie](03-messagerie.md), [01 Upload images](01-upload-images-forum-tuto.md) · Débloque : —
 
 ## Objectif
 

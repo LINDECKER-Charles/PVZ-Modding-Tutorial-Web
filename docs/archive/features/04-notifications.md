@@ -1,6 +1,6 @@
 # 04 · Système de notifications
 
-> Phase 1 — Feature · Dépend de : refacto terminé · Débloque : [03 Messagerie](./03-messagerie.md), [05 Rôle modérateur](./05-role-moderateur.md)
+> Phase 1 — Feature · Dépend de : refacto terminé · Débloque : [03 Messagerie](03-messagerie.md), [05 Rôle modérateur](05-role-moderateur.md)
 
 ## Objectif
 

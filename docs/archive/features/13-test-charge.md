@@ -1,6 +1,6 @@
 # 13 · Tests de charge
 
-> Phase 3 — Tests · Dépend de : [11 Tests unitaires](./11-test-unitaires-coverage.md), [03 Messagerie](./03-messagerie.md), [04 Notifications](./04-notifications.md) · Débloque : —
+> Phase 3 — Tests · Dépend de : [11 Tests unitaires](11-test-unitaires-coverage.md), [03 Messagerie](03-messagerie.md), [04 Notifications](04-notifications.md) · Débloque : —
 
 ## Objectif
 

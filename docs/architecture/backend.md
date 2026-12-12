@@ -1,4 +1,4 @@
-[Documentation Hub](README.md) › Backend
+[Documentation Hub](../README.md) › Backend
 
 # Backend Architecture
 
@@ -94,7 +94,7 @@ Everything is composed in `back-pvzf-modding/Program.cs` (no extension-method in
 - **Development only** — pending EF migrations are applied at startup (`MigrateAsync`) and `DevelopmentSeeder` seeds a pre-verified E2E account. In Test/Production, migrations are run by CI (`dotnet ef database update`), never at startup.
 
 > [!WARNING]
-> `Swashbuckle.AspNetCore` and `Scalar.AspNetCore` are referenced in the `.csproj`, but `Program.cs` currently maps **no** OpenAPI/Swagger/Scalar endpoint. There is no live API-docs UI today; the packages are staged for it. See [api-reference.md](api-reference.md) for the curated surface.
+> `Swashbuckle.AspNetCore` and `Scalar.AspNetCore` are referenced in the `.csproj`, but `Program.cs` currently maps **no** OpenAPI/Swagger/Scalar endpoint. There is no live API-docs UI today; the packages are staged for it. See [api-reference.md](reference-api.md) for the curated surface.
 
 ## Middleware pipeline (exact order)
 
@@ -327,8 +327,8 @@ Path construction is injection-proof by design: every segment is either a valida
 - `SupportedLanguages` — static registry of the **8 supported BCP-47 codes** (`zh-Hans`, `en` default, `es`, `fr`, `vi`, `ja`, `ko`, `uk`) with native/English names and a `Canonical()` normalizer (case-insensitive → canonical casing before any persistence). Adding a language is a code change, not a migration.
 - `LanguageResolver` — the single resolution chain: **explicit choice** (`?lang=` query param, then `lang` cookie) → **user preference** (the `lang` JWT claim) → **`Accept-Language` negotiation** (quality-ranked; exact/alias match first — every Chinese variant including `zh-TW`/`zh-Hant` folds to `zh-Hans` — then neutral-culture fallback `fr-CA` → `fr`) → `en`.
 - `ResolvedLanguageCultureProvider` plugs that chain into `RequestLocalization` as the **first** culture provider, so `CultureInfo.CurrentUICulture` reflects the effective language for every request. The middleware is registered *after* authentication precisely so the JWT claim is available.
-- Exposed endpoints: `GET /api/i18n/languages` (switcher data) and `GET /api/i18n/detect` (first-load detection for the frontend). Content entities (`Topic.Language`, `Module/Lesson.Language`) store validated codes; the frontend mirror of the language list must be kept in sync (see [i18n.md](i18n.md)).
+- Exposed endpoints: `GET /api/i18n/languages` (switcher data) and `GET /api/i18n/detect` (first-load detection for the frontend). Content entities (`Topic.Language`, `Module/Lesson.Language`) store validated codes; the frontend mirror of the language list must be kept in sync (see [i18n.md](../domaines/i18n.md)).
 
 ---
 
-[Documentation Hub](README.md) · [API Reference](api-reference.md) · [Data Model](data-model.md) · [Security](security.md)
+[Documentation Hub](../README.md) · [API Reference](reference-api.md) · [Data Model](modele-de-donnees.md) · [Security](securite.md)

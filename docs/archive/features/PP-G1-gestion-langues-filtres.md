@@ -1,6 +1,6 @@
 # PP-G1 · Gestion des langues (interface ≠ filtrage) + persistance des filtres
 
-> Lot FIX-PREPROD · Domaine : Global · Type : front (+back léger) · Priorité : haute · Dépend de : — · Recoupe : [06 Multilingue](./06-tutoriels-multilingues.md), [10 Check i18n](./10-preprod-check-i18n.md), diagnostic i18n (`admin/dev-test/lang-detection-test`)
+> Lot FIX-PREPROD · Domaine : Global · Type : front (+back léger) · Priorité : haute · Dépend de : — · Recoupe : [06 Multilingue](06-tutoriels-multilingues.md), [10 Check i18n](10-preprod-check-i18n.md), diagnostic i18n (`admin/dev-test/lang-detection-test`)
 
 ## Objectif
 

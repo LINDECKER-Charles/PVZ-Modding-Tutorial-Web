@@ -1,6 +1,6 @@
 # 30 · Refonte Messagerie — design + complétion
 
-> Phase 1 — Feature (refonte design) · Dépend de : [24 Design-system](./24-design-system-composants-partages.md) · Lié à : [03 Messagerie](./03-messagerie.md), [16 Photos en MP](./16-photos-messages-prives.md) · Réf. design : `design/pages/messages.jsx`, `design/Messages.html`
+> Phase 1 — Feature (refonte design) · Dépend de : [24 Design-system](24-design-system-composants-partages.md) · Lié à : [03 Messagerie](03-messagerie.md), [16 Photos en MP](16-photos-messages-prives.md) · Réf. design : `design/pages/messages.jsx`, `design/Messages.html`
 
 ## Objectif
 

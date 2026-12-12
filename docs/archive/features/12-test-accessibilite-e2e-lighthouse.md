@@ -1,6 +1,6 @@
 # 12 · Accessibilité · Playwright (E2E) · Lighthouse
 
-> Phase 3 — Tests · Dépend de : [11 Tests unitaires](./11-test-unitaires-coverage.md) + pré-prod (07→10) · Débloque : —
+> Phase 3 — Tests · Dépend de : [11 Tests unitaires](11-test-unitaires-coverage.md) + pré-prod (07→10) · Débloque : —
 
 ## Objectif
 

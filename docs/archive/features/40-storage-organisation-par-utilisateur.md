@@ -1,10 +1,10 @@
 # 40 · Storage — organisation des uploads par utilisateur
 
-> Phase 1 — Feature · Dépend de : [01 Upload images](./01-upload-images-forum-tuto.md), [16 Photos messages privés](./16-photos-messages-prives.md), [18 Avatars formats alternatifs](./18-avatars-formats-alternatifs.md), [20 Modération images utilisateur](./20-moderation-messages-images-utilisateur.md), [38 Explorateur de fichiers](./38-storage-explorateur-fichiers.md) · Débloque : audit de compte simplifié
+> Phase 1 — Feature · Dépend de : [01 Upload images](01-upload-images-forum-tuto.md), [16 Photos messages privés](16-photos-messages-prives.md), [18 Avatars formats alternatifs](18-avatars-formats-alternatifs.md), [20 Modération images utilisateur](20-moderation-messages-images-utilisateur.md), [38 Explorateur de fichiers](38-storage-explorateur-fichiers.md) · Débloque : audit de compte simplifié
 
 ## Objectif
 
-Réorganiser l'arborescence des uploads pour regrouper **tous les fichiers d'un utilisateur sous un dossier dédié** (`uploads/users/{userId}/…`) plutôt que par type de média. Objectif métier : pouvoir **auditer un compte d'un coup d'œil** (un seul dossier = tout ce que la personne a uploadé), ce qui simplifie le recoupage lors d'un **signalement** ([34](./34-systeme-signalement.md)) ou d'une action de **modération** ([20](./20-moderation-messages-images-utilisateur.md)), et rend le hublot ([38](./38-storage-explorateur-fichiers.md)) lisible.
+Réorganiser l'arborescence des uploads pour regrouper **tous les fichiers d'un utilisateur sous un dossier dédié** (`uploads/users/{userId}/…`) plutôt que par type de média. Objectif métier : pouvoir **auditer un compte d'un coup d'œil** (un seul dossier = tout ce que la personne a uploadé), ce qui simplifie le recoupage lors d'un **signalement** ([34](34-systeme-signalement.md)) ou d'une action de **modération** ([20](20-moderation-messages-images-utilisateur.md)), et rend le hublot ([38](38-storage-explorateur-fichiers.md)) lisible.
 
 ## État existant
 
@@ -24,7 +24,7 @@ Constats clés :
 - `UploadReferenceScanner` (nettoyage des orphelins) **code en dur** le motif `uploads/(forum-media|lesson-media)/…`.
 - `ModuleTransferService` (export/import) code en dur `uploads/lesson-media`.
 - `FileUploadService.DeleteWithDerivativesAsync` et le garde-fou anti path-traversal sont bornés à `wwwroot/uploads` (la nouvelle arbo reste sous ce préfixe : OK).
-- `StorageStatsService` agrège par dossier de type ; le hublot et la modération ([20](./20-moderation-messages-images-utilisateur.md)) agrègent les médias d'un user en re-scannant plusieurs dossiers.
+- `StorageStatsService` agrège par dossier de type ; le hublot et la modération ([20](20-moderation-messages-images-utilisateur.md)) agrègent les médias d'un user en re-scannant plusieurs dossiers.
 
 ## Comportement cible
 
@@ -41,7 +41,7 @@ uploads/
 ```
 
 - Regroupement par compte **tout en conservant la source** de chaque fichier (utile pour l'audit et pour distinguer un avatar d'une image de forum).
-- Le hublot ([38](./38-storage-explorateur-fichiers.md)) affiche naturellement « un dossier = un utilisateur » ; ouvrir `users/{id}/` donne l'inventaire complet du compte.
+- Le hublot ([38](38-storage-explorateur-fichiers.md)) affiche naturellement « un dossier = un utilisateur » ; ouvrir `users/{id}/` donne l'inventaire complet du compte.
 - Tous les chemins restent **relatifs sous `wwwroot/uploads`** (servis en statique comme aujourd'hui, sauf l'avatar qui transite par l'endpoint blob par slug — inchangé côté contrat front).
 
 ## Étapes d'implémentation
@@ -52,7 +52,7 @@ uploads/
 2. **Centraliser le calcul du chemin** : une fabrique unique `UserUploadPaths` (ou méthode sur `IFileUploadService`) produit `uploads/users/{userId}/{category}` à partir de l'`userId` et d'une enum `UploadCategory { Avatar, Forum, Lesson, Messages }`. Plus aucune chaîne `uploads/forum-media` codée en dur dans les services.
 3. **Adapter `UploadReferenceScanner`** : le motif doit matcher le nouveau schéma `uploads/users/{id}/(forum|lesson|messages)/…` (et, pendant la transition, **continuer à matcher l'ancien** `forum-media|lesson-media` pour ne pas casser le nettoyage des orphelins non encore migrés).
 4. **Adapter `ModuleTransferService`** (export/import) : ne plus supposer `uploads/lesson-media`, dériver le dossier depuis l'auteur du module / la fabrique de chemins. Vérifier que l'import recolle les médias dans le dossier du bon utilisateur.
-5. **Stats / hublot** : `StorageStatsService` agrège désormais par `users/{id}` ; exposer (option) une vue « poids par utilisateur » utile à l'audit. La modération ([20](./20-moderation-messages-images-utilisateur.md)) peut lister les médias d'un compte par simple parcours de `users/{id}/` au lieu de re-scanner 4 dossiers.
+5. **Stats / hublot** : `StorageStatsService` agrège désormais par `users/{id}` ; exposer (option) une vue « poids par utilisateur » utile à l'audit. La modération ([20](20-moderation-messages-images-utilisateur.md)) peut lister les médias d'un compte par simple parcours de `users/{id}/` au lieu de re-scanner 4 dossiers.
 
 ### Back — migration des données existantes
 

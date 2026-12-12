@@ -1,6 +1,6 @@
 # PP-S1 · Interactions — profil privé : message clair (≠ inexistant)
 
-> Lot FIX-PREPROD · Domaine : Interactions sociales · Type : front (+back statut) · Priorité : moyenne · Dépend de : — · Recoupe : [PP-S2](./PP-S2-pseudos-cliquables.md), [33 Modération & rôles](./33-systeme-moderation-roles.md)
+> Lot FIX-PREPROD · Domaine : Interactions sociales · Type : front (+back statut) · Priorité : moyenne · Dépend de : — · Recoupe : [PP-S2](PP-S2-pseudos-cliquables.md), [33 Modération & rôles](33-systeme-moderation-roles.md)
 
 ## Objectif
 
@@ -24,7 +24,7 @@ Quand un utilisateur clique sur un pseudo menant à un **profil privé**, affich
 2. Ajouter un état distinct `isPrivate` (signal) alimenté quand l'API répond **403**.
 3. Template : trois branches — chargement, **profil privé** (`profile.publicProfile.privateTitle` + texte), **introuvable** (`notFoundTitle` existant).
 4. Nouvelles clés i18n (`privateTitle`, `privateBody`) dans tous les fichiers de langue.
-5. Illustration cohérente (`EmptyState` / mascotte, [24](./24-design-system-composants-partages.md)) ; **pas d'émoji**.
+5. Illustration cohérente (`EmptyState` / mascotte, [24](24-design-system-composants-partages.md)) ; **pas d'émoji**.
 
 ## Points d'attention
 

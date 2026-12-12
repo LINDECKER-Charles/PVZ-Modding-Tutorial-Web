@@ -1,6 +1,6 @@
 # 32 · Implémenter le nouveau style global (charte PvZ)
 
-> Phase 1 — Feature (refonte design) · Dépend de : [24 Design-system](./24-design-system-composants-partages.md) · Lié à : [25→31](../diagramme-dependances.md) (application par page), [FIX-2](./FIX-backlog.md) (purge émojis)
+> Phase 1 — Feature (refonte design) · Dépend de : [24 Design-system](24-design-system-composants-partages.md) · Lié à : [25→31](../plans/diagramme-dependances.md) (application par page), [FIX-2](FIX-backlog.md) (purge émojis)
 
 ## Objectif
 
@@ -14,18 +14,18 @@ Le travail restant est donc surtout de l'**harmonisation et de l'application**, 
 
 ## À faire
 
-1. **Purge des émojis** → SVG/sprites partout (détaillé dans [FIX-2](./FIX-backlog.md)). C'est le principal écart fonctionnel avec la charte (« iconographie peinte cartoon », pas d'émoji).
+1. **Purge des émojis** → SVG/sprites partout (détaillé dans [FIX-2](FIX-backlog.md)). C'est le principal écart fonctionnel avec la charte (« iconographie peinte cartoon », pas d'émoji).
 2. **Aligner la nomenclature** des composants de base sur la charte si on veut coller au design (`pvzf-core.css`) :
    - boutons : le front a `.btn-primary/.btn-secondary/.btn-danger/.btn-leaf` ; la charte nomme `.btn-seed` (CTA doré « seed packet »), `.btn-leaf`, `.btn-wood`, `.btn-ghost`. Réconcilier (alias ou renommage).
    - inputs : la charte attend `.input-wood` ; le front a `.input-field` (rôle équivalent). Aligner.
-3. **Appliquer les composants chartés par page** : c'est l'objet des fiches [25→31](./25-refonte-forum-liste.md) (forum, détail question, hub, module, éditeur, messagerie, notifications). Cette feature 32 garantit le **socle commun** (tokens, boutons, inputs, page-head/ph-sun, cards parchemin, callouts almanach, `fusion-sep`, `argor`/`progbar`, `state-box`).
-4. **Vérifier la couverture thème sombre** sur tous les composants nouvellement habillés (recoupe [23 Contrast checker](./23-test-contraste-themes.md)).
+3. **Appliquer les composants chartés par page** : c'est l'objet des fiches [25→31](25-refonte-forum-liste.md) (forum, détail question, hub, module, éditeur, messagerie, notifications). Cette feature 32 garantit le **socle commun** (tokens, boutons, inputs, page-head/ph-sun, cards parchemin, callouts almanach, `fusion-sep`, `argor`/`progbar`, `state-box`).
+4. **Vérifier la couverture thème sombre** sur tous les composants nouvellement habillés (recoupe [23 Contrast checker](23-test-contraste-themes.md)).
 
 ## Fichiers impactés
 
 - `front/src/styles/` (tokens, boutons, inputs — alignement nomenclature)
-- Composants partagés ([24](./24-design-system-composants-partages.md))
-- Transverse : tous les templates touchés par la purge émojis ([FIX-2](./FIX-backlog.md))
+- Composants partagés ([24](24-design-system-composants-partages.md))
+- Transverse : tous les templates touchés par la purge émojis ([FIX-2](FIX-backlog.md))
 
 ## Points d'attention
 

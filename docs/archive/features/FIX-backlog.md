@@ -2,14 +2,14 @@
 
 > Lot de corrections transverses à traiter comme **une feature à part entière**. Chaque entrée a été investiguée (cause racine + correction). À cocher au fur et à mesure.
 >
-> Réf. : [diagramme](../diagramme-dependances.md) · [plan global](../PLAN-IMPLEMENTATION-GLOBAL.md)
+> Réf. : [diagramme](../plans/diagramme-dependances.md) · [plan global](../plans/PLAN-IMPLEMENTATION-GLOBAL.md)
 
 ## ⚠️ Principe directeur — ERGONOMIE & DESIGN (non négociable)
 
 Beaucoup de fonctionnalités ont été faites « à l'arrache ». **Avant de cocher une correction, elle doit être propre, ergonomique et cohérente avec la charte** — pas juste fonctionnelle. Le PO ne veut pas avoir à repasser derrière. Règles :
 
 1. **JAMAIS d'émoji.** On utilise exclusivement des **SVG inline** (`stroke="currentColor"`, thémables clair/sombre) ou les **sprites PvZ** (`assets/pvzf/*.png`). Cette règle est ajoutée au `CLAUDE.md` du repo.
-2. **Cohérence visuelle** : réutiliser les composants partagés (cf. [24 Design-system](./24-design-system-composants-partages.md)) — `PageHead`, `EmptyState`, `ErrorState`, skeletons, `Pagination`, `RoleTag` — plutôt que du markup ad hoc.
+2. **Cohérence visuelle** : réutiliser les composants partagés (cf. [24 Design-system](24-design-system-composants-partages.md)) — `PageHead`, `EmptyState`, `ErrorState`, skeletons, `Pagination`, `RoleTag` — plutôt que du markup ad hoc.
 3. **Feedback utilisateur systématique** : tout échec (conflit, erreur réseau, validation) doit produire un message clair **inline** + toaster, jamais un silence.
 4. **i18n** : aucun texte en dur ; clés dans tous les fichiers de langue.
 5. **a11y** : focus visible, labels, navigation clavier, `alt`/`aria` corrects.
@@ -76,7 +76,7 @@ Beaucoup de fonctionnalités ont été faites « à l'arrache ». **Avant de coc
 
 **À nettoyer aussi** : émojis dans des **commentaires de code** (`hero-elem.ts`, `auth-interceptor.ts`, `page-head.ts`…) — cosmétique, non rendu, mais à purger pour cohérence.
 
-**Recommandation** : créer un petit **composant/jeu de SVG partagé** (eye, eye-off, bookmark, flag, image, link, globe, clock) plutôt que coller du SVG inline répété (cf. [24](./24-design-system-composants-partages.md)).
+**Recommandation** : créer un petit **composant/jeu de SVG partagé** (eye, eye-off, bookmark, flag, image, link, globe, clock) plutôt que coller du SVG inline répété (cf. [24](24-design-system-composants-partages.md)).
 
 - [x] Fait
 
@@ -95,7 +95,7 @@ Beaucoup de fonctionnalités ont été faites « à l'arrache ». **Avant de coc
    - *Back* : nouvel endpoint `GET /api/admin/users/{userId}/conversations` (policy modération + `GuardInspectAsync` + audit) → DTO `AdminUserConversationItem { conversationId, otherParticipant*, lastMessageBody, lastMessageAt, messageCount }`. Détail via `GET /api/admin/users/{userId}/conversations/{conversationId}/messages` (inclure les messages **reçus** aussi, pas seulement envoyés).
    - *Front* : `admin-moderation.model.ts` (+ DTO), `api-endpoints.ts` (`userConversations`), `admin-request.ts` (`getUserConversations`), `admin-user-detail` : l'onglet « Messages » liste les conversations → clic → panneau détail. Conserver le `privacyNotice` RGPD. Réutiliser la grille/pagination existantes.
 
-**Lien** : recoupe [20 Modération MP+images](./20-moderation-messages-images-utilisateur.md) et [30 Refonte Messagerie](./30-refonte-messagerie.md).
+**Lien** : recoupe [20 Modération MP+images](20-moderation-messages-images-utilisateur.md) et [30 Refonte Messagerie](30-refonte-messagerie.md).
 
 - [x] Fait
 
@@ -103,7 +103,7 @@ Beaucoup de fonctionnalités ont été faites « à l'arrache ». **Avant de coc
 
 ## FIX-4 · Stockage admin — visualiser les images stockées
 
-**État** : le panneau Stockage (poids `wwwroot`, [feature 19](./19-admin-poids-wwwroot.md)) **existe et fonctionne** (stats agrégées : total, par dossier, par extension, top 20). Mais **aucune visualisation d'image**.
+**État** : le panneau Stockage (poids `wwwroot`, [feature 19](19-admin-poids-wwwroot.md)) **existe et fonctionne** (stats agrégées : total, par dossier, par extension, top 20). Mais **aucune visualisation d'image**.
 
 **Correction** :
 - *Back* : `GET /api/admin/storage/images?folder=...&page=&pageSize=` (policy admin) → énumère les fichiers image (`.png/.jpg/.jpeg/.webp/.gif`) d'un dossier, **anti-path-traversal** (rester sous `wwwroot`), pagination, tri date desc. DTO `StorageImageItem { relativePath, url, bytes, lastModifiedUtc }`. Pour `uploads/messages` (hors arbo statique) : passer par l'endpoint média gaté ou exclure du panneau.
@@ -126,7 +126,7 @@ Beaucoup de fonctionnalités ont été faites « à l'arrache ». **Avant de coc
 4. **Détail module orphelin.** La route `tutorial/module/:slug` → `ModuleDetailComponent` **existe déjà**, mais le **titre du module n'est pas cliquable** dans le curriculum → la page n'est atteignable que par URL directe.
    → Rendre le **titre du module cliquable** vers `tutorial/module/:slug` (curriculum + liste de traductions du panneau), pour qu'« on clique dessus pour voir le détail ».
 
-**Lien** : recoupe [27 Hub tutoriel](./27-refonte-hub-tutoriel.md), [28 Détail module](./28-page-detail-module.md) (composant déjà présent → ici on le rend accessible + ergonomique) et [06 Multilingue](./06-tutoriels-multilingues.md).
+**Lien** : recoupe [27 Hub tutoriel](27-refonte-hub-tutoriel.md), [28 Détail module](28-page-detail-module.md) (composant déjà présent → ici on le rend accessible + ergonomique) et [06 Multilingue](06-tutoriels-multilingues.md).
 
 - [x] Fait
 

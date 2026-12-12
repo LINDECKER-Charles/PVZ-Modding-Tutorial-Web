@@ -1,6 +1,6 @@
 # PP-S2 · Interactions — pseudos cliquables vers le profil public
 
-> Lot FIX-PREPROD · Domaine : Interactions sociales · Type : front · Priorité : moyenne · Dépend de : [PP-S1](./PP-S1-profil-prive-message.md) · Recoupe : [25 Refonte forum liste](./25-refonte-forum-liste.md), [27 Hub tutoriel](./27-refonte-hub-tutoriel.md)
+> Lot FIX-PREPROD · Domaine : Interactions sociales · Type : front · Priorité : moyenne · Dépend de : [PP-S1](PP-S1-profil-prive-message.md) · Recoupe : [25 Refonte forum liste](25-refonte-forum-liste.md), [27 Hub tutoriel](27-refonte-hub-tutoriel.md)
 
 ## Objectif
 
@@ -22,7 +22,7 @@ Rendre les **pseudos utilisateur cliquables** (lien vers le profil public) là o
 1. Envelopper le pseudo dans un lien (`routerLink` + `locLink`) vers le profil public, en réutilisant le `slug` déjà disponible (l'avatar l'utilise).
 2. Style de lien cohérent (hover/focus-visible), sans casser la mise en page des métadonnées auteur.
 3. Si le slug n'est pas présent dans le DTO à un endroit, l'ajouter côté back (léger).
-4. Comportement en cas de profil privé : la navigation aboutit à l'écran « profil privé » de [PP-S1](./PP-S1-profil-prive-message.md).
+4. Comportement en cas de profil privé : la navigation aboutit à l'écran « profil privé » de [PP-S1](PP-S1-profil-prive-message.md).
 5. **a11y** : lien focusable, libellé explicite (`aria-label` « Voir le profil de <pseudo> » si utile).
 
 ## Points d'attention

@@ -1,4 +1,4 @@
-[Documentation Hub](README.md) › Security
+[Documentation Hub](../README.md) › Security
 
 # Security Architecture
 
@@ -158,7 +158,7 @@ Kestrel sits behind nginx (itself behind the Caddy edge), so the client address 
 - 4xx responses may carry a domain message (validation, not-found, unauthorized); **5xx responses are generic** — no exception message, stack trace, or EF details ever reach a client. Details go to server-side logs only.
 
 > [!NOTE]
-> Operational gotcha: EF queries that are valid in-memory but untranslatable to SQL surface as a misleading 400/500 through this handler — see [Testing](testing.md) for the InMemory-provider caveat.
+> Operational gotcha: EF queries that are valid in-memory but untranslatable to SQL surface as a misleading 400/500 through this handler — see [Testing](../qualite/tests.md) for the InMemory-provider caveat.
 
 ---
 
@@ -192,4 +192,4 @@ The `/api/donation/webhook` endpoint is the only unauthenticated write surface, 
 
 ---
 
-[Documentation Hub](README.md) · See also: [Deployment](deployment.md) · [Backend](backend.md)
+[Documentation Hub](../README.md) · See also: [Deployment](../exploitation/deploiement.md) · [Backend](backend.md)

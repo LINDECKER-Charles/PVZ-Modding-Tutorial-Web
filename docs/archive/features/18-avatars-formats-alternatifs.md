@@ -1,6 +1,6 @@
 # 18 · Formats alternatifs pour les avatars utilisateurs
 
-> Phase 1 — Feature · Dépend de : [02 Sharp + formats alternatifs](./02-sharp-formats-alternatifs-seo.md) · Débloque : —
+> Phase 1 — Feature · Dépend de : [02 Sharp + formats alternatifs](02-sharp-formats-alternatifs-seo.md) · Débloque : —
 
 ## Objectif
 

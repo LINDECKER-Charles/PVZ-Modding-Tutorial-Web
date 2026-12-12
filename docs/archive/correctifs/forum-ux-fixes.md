@@ -1,7 +1,7 @@
 # Forum — Réactions custom, éditeur Markdown guidé, accessibilité & correctif brouillon
 
 > Cible : `back-pvzf-modding` (ASP.NET Core) + `front-pvzf-modding` (Angular standalone, signals).
-> Complète : [`forum-system.md`](./forum-system.md), [`charte-graphique.md`](./charte-graphique.md), [`assets-a-generer.md`](./assets-a-generer.md).
+> Complète : [`forum-system.md`](../specs/forum-system.md), [`charte-graphique.md`](../design/charte-graphique.md), [`assets-a-generer.md`](../design/assets-a-generer.md).
 > Statut : correction + amélioration. Dernière feature du lot forum. Dernière maj : 2026-06-08.
 
 ---

@@ -1,4 +1,4 @@
-[Documentation Hub](README.md) › Testing
+[Documentation Hub](../README.md) › Testing
 
 # Testing Handbook
 
@@ -105,7 +105,7 @@ Notes verified against the script:
 - `smoke.spec.ts` — backend-free journeys (home, navigation, language switching).
 - `journeys.spec.ts` — critical paths (forum, tutorial, authenticated flows), replayed in at least 2 languages.
 - The Playwright `webServer` starts the Angular dev server on `:4200` automatically — nothing to launch on the frontend side.
-- The backend is **optional**: API-dependent journeys are skipped (not failed) when `localhost:5050` is unreachable. Authenticated journeys need `PVZF_E2E_EMAIL` / `PVZF_E2E_PASSWORD` (see [Configuration](configuration.md)); `PVZF_E2E_API` overrides the API URL.
+- The backend is **optional**: API-dependent journeys are skipped (not failed) when `localhost:5050` is unreachable. Authenticated journeys need `PVZF_E2E_EMAIL` / `PVZF_E2E_PASSWORD` (see [Configuration](../demarrage/configuration.md)); `PVZF_E2E_API` overrides the API URL.
 
 ### Accessibility — axe-core (`a11y.spec.ts`)
 
@@ -253,4 +253,4 @@ Run `.\test.ps1` before pushing — the same suites gate the pipeline at 85% agg
 
 ---
 
-[Documentation Hub](README.md) · [Getting Started](getting-started.md) · [CI/CD](ci-cd.md)
+[Documentation Hub](../README.md) · [Getting Started](../demarrage/installation.md) · [CI/CD](../exploitation/ci-cd.md)

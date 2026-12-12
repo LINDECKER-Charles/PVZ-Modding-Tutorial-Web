@@ -1,6 +1,6 @@
 # 28 · Page Détail d'un module (NOUVELLE PAGE)
 
-> Phase 1 — Feature (refonte design) · Dépend de : [24 Design-system](./24-design-system-composants-partages.md), [27 Hub tutoriel](./27-refonte-hub-tutoriel.md) (logique de gating à factoriser) · Réf. design : `design/app/module.jsx`
+> Phase 1 — Feature (refonte design) · Dépend de : [24 Design-system](24-design-system-composants-partages.md), [27 Hub tutoriel](27-refonte-hub-tutoriel.md) (logique de gating à factoriser) · Réf. design : `design/app/module.jsx`
 
 ## Objectif
 

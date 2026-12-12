@@ -1,6 +1,6 @@
 # 33 · Système de modération global + modèle de rôles
 
-> Phase 1 — Feature · Dépend de : refacto terminé · Étend : [05 Rôle modérateur](./05-role-moderateur.md) · Lié à : [34 Signalement](./34-systeme-signalement.md)
+> Phase 1 — Feature · Dépend de : refacto terminé · Étend : [05 Rôle modérateur](05-role-moderateur.md) · Lié à : [34 Signalement](34-systeme-signalement.md)
 
 ## Objectif
 
@@ -14,7 +14,7 @@ SUPER_ADMIN  >  ADMIN  >  MODÉRATEUR  >  MODDEUR  >  USER        (+ BANNED = é
 
 - **USER** : utilisateur standard.
 - **MODDEUR** (= `MODDER` actuel, renommé) : **crée/édite des tutoriels** (contribution de contenu). Pas de pouvoir de modération.
-- **MODÉRATEUR** (nouveau) : **modère** — masquer/supprimer commentaires et sujets, geler un compte, traiter les signalements ([34](./34-systeme-signalement.md)). Pas de création de tuto par défaut.
+- **MODÉRATEUR** (nouveau) : **modère** — masquer/supprimer commentaires et sujets, geler un compte, traiter les signalements ([34](34-systeme-signalement.md)). Pas de création de tuto par défaut.
 - **ADMIN** : modération + gestion utilisateurs + stockage/logs.
 - **SUPER_ADMIN** : tout + gestion des admins.
 - **BANNED** : compte gelé (rang 0), ne peut rien faire.
@@ -33,7 +33,7 @@ SUPER_ADMIN  >  ADMIN  >  MODÉRATEUR  >  MODDEUR  >  USER        (+ BANNED = é
 3. **Découpler les policies** :
    - `ModerationPolicy = MODERATEUR, ADMIN, SUPER_ADMIN` → masquer/supprimer/résoudre, gel de compte, file de signalements.
    - Contribution tuto (`TutorialContent.CanContribute`) : garder **MODDEUR + ADMIN + SUPER_ADMIN** (garde explicite, **hors** MODERATEUR si on retient la séparation). `CanDelete` reste ADMIN+.
-4. Appliquer `ModerationPolicy` sur : `AdminReportsController` (aujourd'hui `ModderPolicy`), endpoints de masquage/suppression forum, gel de compte ([05](./05-role-moderateur.md)).
+4. Appliquer `ModerationPolicy` sur : `AdminReportsController` (aujourd'hui `ModderPolicy`), endpoints de masquage/suppression forum, gel de compte ([05](05-role-moderateur.md)).
 
 ### Frontend
 1. `models/.../roles.ts` : ajouter `MODERATEUR`, renommer `MODDER→MODDEUR`, mettre à jour `RANK`, `isModderRole→isModdeurRole`, ajouter `isModeratorRole`.

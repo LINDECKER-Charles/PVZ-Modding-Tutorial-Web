@@ -1,6 +1,6 @@
 # 38 · Admin — explorateur de fichiers `wwwroot`
 
-> Phase 1 — Feature · Dépend de : [19 Admin poids wwwroot](./19-admin-poids-wwwroot.md), [35 Backend analytics admin](./35-refonte-admin-backend-analytics.md) (contexte admin), FIX-4 (visualisation images) · Débloque : —
+> Phase 1 — Feature · Dépend de : [19 Admin poids wwwroot](19-admin-poids-wwwroot.md), [35 Backend analytics admin](35-refonte-admin-backend-analytics.md) (contexte admin), FIX-4 (visualisation images) · Débloque : —
 
 ## Objectif
 
@@ -8,7 +8,7 @@ Ajouter, dans le panneau **Stockage** de l'admin, un **explorateur de fichiers**
 
 ## État existant
 
-- `AdminStorageController` + `StorageStatsService` : stats agrégées (total, par dossier, par type, plus gros fichiers) — [feature 19](./19-admin-poids-wwwroot.md).
+- `AdminStorageController` + `StorageStatsService` : stats agrégées (total, par dossier, par type, plus gros fichiers) — [feature 19](19-admin-poids-wwwroot.md).
 - FIX-4 : visualisation des **images** d'un dossier (grille de miniatures).
 - Manque : une **navigation libre** dans l'arborescence avec consultation/téléchargement de tout type de fichier.
 
@@ -25,14 +25,14 @@ Ajouter, dans le panneau **Stockage** de l'admin, un **explorateur de fichiers**
 2. **Téléchargement** : `GET /api/admin/storage/file?path=<relatif>` (policy admin) → flux du fichier en `Content-Disposition: attachment` (ou `inline` pour aperçu), type MIME correct, **streaming**.
 3. **Sécurité (critique)** :
    - **Anti path-traversal** : normaliser le chemin et **vérifier qu'il reste sous `wwwroot`** (rejeter `..`, chemins absolus, liens). Refus net (`ProblemDetails` 400/403) sinon.
-   - Réservé `ADMIN`+, `RateLimit`, et **journaliser** chaque consultation/téléchargement dans l'audit (qui a accédé à quel fichier — cohérent RGPD / [17](./17-admin-telechargement-logs.md)).
+   - Réservé `ADMIN`+, `RateLimit`, et **journaliser** chaque consultation/téléchargement dans l'audit (qui a accédé à quel fichier — cohérent RGPD / [17](17-admin-telechargement-logs.md)).
    - Borne de taille pour l'aperçu inline (texte) ; au-delà → téléchargement seulement.
 4. Réutiliser la base de chemin de `StorageStatsService` (racine `wwwroot`, dossiers `uploads`/`public`).
 
 ### Front
 1. Dans `components/admin/storage-stats/` (ou nouveau sous-composant `storage-explorer`) : navigateur de dossiers (fil d'Ariane, entrer/remonter), table fichiers (nom, taille, date, actions **Consulter** / **Télécharger**).
 2. Aperçu : images en miniature/plein format (réutiliser la grille FIX-4), fichiers texte/jsonl en panneau, autres → téléchargement direct.
-3. Brancher sur les endpoints `browse` / `file`. États vide/erreur/chargement via [24](./24-design-system-composants-partages.md). **Aucun émoji** (SVG/sprites), i18n, a11y (navigation clavier, libellés).
+3. Brancher sur les endpoints `browse` / `file`. États vide/erreur/chargement via [24](24-design-system-composants-partages.md). **Aucun émoji** (SVG/sprites), i18n, a11y (navigation clavier, libellés).
 
 ## Points d'attention
 

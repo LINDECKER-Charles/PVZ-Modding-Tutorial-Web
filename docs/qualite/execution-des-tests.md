@@ -1,6 +1,6 @@
 # Tests — guide d'exécution
 
-Toutes les actions de testing de la roadmap (Phase 3 du [`PLAN-IMPLEMENTATION-GLOBAL.md`](./PLAN-IMPLEMENTATION-GLOBAL.md) : 11, 12, 22, 23, 13) sont câblées derrière un **exécutable unique à la racine** qui affiche un récapitulatif unifié dans le terminal.
+Toutes les actions de testing de la roadmap (Phase 3 du [`PLAN-IMPLEMENTATION-GLOBAL.md`](../archive/plans/PLAN-IMPLEMENTATION-GLOBAL.md) : 11, 12, 22, 23, 13) sont câblées derrière un **exécutable unique à la racine** qui affiche un récapitulatif unifié dans le terminal.
 
 ## Lancer les tests
 
@@ -112,7 +112,7 @@ authentifiés (groupe C) s'exercent donc sans configuration dès que le back tou
 Development. Toute valeur déjà présente dans l'environnement reste prioritaire ;
 sans back joignable, comportement inchangé (SKIP).
 
-**Intégration CI.** Workflow [`e2e-pvzf-modding.yml`](../.github/workflows/e2e-pvzf-modding.yml)
+**Intégration CI.** Workflow [`e2e-pvzf-modding.yml`](../../.github/workflows/e2e-pvzf-modding.yml)
 (`pull_request` vers `dev`/`main` + `workflow_dispatch`) :
 
 1. service `postgres:16` éphémère (DB `pvzf_e2e`) ;
@@ -170,9 +170,9 @@ et `front-pvzf-modding/.lighthouseci/` (rapports Lighthouse par URL).
 - `load-tests/` : `smoke.js` (sanity), `forum-read.js` (montée en charge lecture),
   `signalr-notifications.js` (hub `[Authorize]` — négociation + handshake WS,
   paramétrable par `__ENV.TOKEN`). SLO de départ dans `lib/config.js`. Cf.
-  [`feature/13-test-charge.md`](./feature/13-test-charge.md) et `load-tests/README.md`.
+  [`feature/13-test-charge.md`](../archive/features/13-test-charge.md) et `load-tests/README.md`.
 
 ## Recette manuelle
 
 Les vérifications non automatisables (multi-rôles temps réel, SEO multilingue, clavier)
-restent dans [`CHECKLIST-TESTS-MANUELS.md`](./CHECKLIST-TESTS-MANUELS.md).
+restent dans [`CHECKLIST-TESTS-MANUELS.md`](recette-manuelle.md).

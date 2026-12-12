@@ -1,6 +1,6 @@
 # PP3-I1 · Upload — supprimer réellement le format brut + Sharp sur les avatars
 
-> Lot FIX-PREPROD-3 · Domaine : Upload / Stockage · Type : back (+ front léger) · Priorité : moyenne · Re-fix de : [PP2-I1 suppression format brut](./PP2-I1-upload-suppression-format-brut.md), [18 Avatars formats alternatifs](./18-avatars-formats-alternatifs.md) · Recoupe : [02 Sharp + formats alternatifs](./02-sharp-formats-alternatifs-seo.md), [08 Sharp assets statiques](./08-preprod-sharp-assets-statiques.md), [19 Poids wwwroot](./19-admin-poids-wwwroot.md)
+> Lot FIX-PREPROD-3 · Domaine : Upload / Stockage · Type : back (+ front léger) · Priorité : moyenne · Re-fix de : [PP2-I1 suppression format brut](PP2-I1-upload-suppression-format-brut.md), [18 Avatars formats alternatifs](18-avatars-formats-alternatifs.md) · Recoupe : [02 Sharp + formats alternatifs](02-sharp-formats-alternatifs-seo.md), [08 Sharp assets statiques](08-preprod-sharp-assets-statiques.md), [19 Poids wwwroot](19-admin-poids-wwwroot.md)
 
 ## Objectif
 
@@ -42,7 +42,7 @@ Conséquence : si les formats n'apparaissent pas, ce n'est **pas** un défaut de
 
 - **Idempotence** : la génération peut être rejouée (ex. import de module) → gérer l'absence de l'original sans erreur « fichier introuvable » ; ne pas resupprimer/regénérer en boucle.
 - **Best-effort non bloquant** : un échec de suppression de l'original ne doit pas faire échouer l'upload (log + maintenance), mais un échec de **génération** doit être traité (cause 2), pas masqué.
-- **Rétroactif (optionnel)** : prévoir une commande de maintenance pour purger les `.png`/`.jpg` bruts déjà présents sur disque et regénérer les variantes d'avatars existants (gain de place, cf. [19](./19-admin-poids-wwwroot.md)).
+- **Rétroactif (optionnel)** : prévoir une commande de maintenance pour purger les `.png`/`.jpg` bruts déjà présents sur disque et regénérer les variantes d'avatars existants (gain de place, cf. [19](19-admin-poids-wwwroot.md)).
 - **Tests** : couvrir le chemin de suppression (original supprimé après succès) et le chemin de repli (original conservé si Sharp échoue), pour avatar et média forum.
 
 ## Critères d'acceptation

@@ -1,4 +1,4 @@
-[Documentation Hub](README.md) › Getting Started
+[Documentation Hub](../README.md) › Getting Started
 
 # Getting Started
 
@@ -15,7 +15,7 @@ Welcome! This guide takes you from a fresh machine to a working local stack — 
 > # → http://localhost:8080
 > ```
 >
-> `.env.example` sets `ASPNETCORE_ENVIRONMENT=Development`, so migrations are applied at startup and the E2E account is seeded. The API reads its configuration from environment variables only (see [Configuration](configuration.md)). The native workflow below (API on `:5050`, `npm start` on `:4200`) remains the way to get hot reload and debugging, and is unchanged. For how the stack is deployed, see [Deployment](deployment.md).
+> `.env.example` sets `ASPNETCORE_ENVIRONMENT=Development`, so migrations are applied at startup and the E2E account is seeded. The API reads its configuration from environment variables only (see [Configuration](configuration.md)). The native workflow below (API on `:5050`, `npm start` on `:4200`) remains the way to get hot reload and debugging, and is unchanged. For how the stack is deployed, see [Deployment](../exploitation/deploiement.md).
 
 ```mermaid
 flowchart TD
@@ -202,7 +202,7 @@ The default run executes the fast, dependency-free suites: backend xUnit tests, 
 
 > **Checkpoint** — the recap shows `unit:back`, `unit:front` and `lint:front` as **PASS**, followed by the coverage summary (target is 85%+ aggregated). Exit code is 0.
 
-See the [Testing handbook](testing.md) for all flags and the heavier suites.
+See the [Testing handbook](../qualite/tests.md) for all flags and the heavier suites.
 
 ---
 
@@ -222,17 +222,17 @@ See the [Testing handbook](testing.md) for all flags and the heavier suites.
 | `test.ps1` marks suites as `SKIP` | Tooling for that suite is absent (by design, skips are not failures) | Install the listed prerequisite (the skip message says which one) |
 
 > [!TIP]
-> When a backend behavior looks wrong only on PostgreSQL but unit tests are green: the tests use the EF **InMemory** provider, which does not validate SQL translatability. See the caveat in the [Testing handbook](testing.md).
+> When a backend behavior looks wrong only on PostgreSQL but unit tests are green: the tests use the EF **InMemory** provider, which does not validate SQL translatability. See the caveat in the [Testing handbook](../qualite/tests.md).
 
 ---
 
 ## Where to go next
 
 - [Configuration reference](configuration.md) — every config key, environment files, ports.
-- [Testing handbook](testing.md) — all suites, flags, coverage gate, writing tests.
-- [Architecture overview](overview.md) — what the platform does and how it is put together.
-- [Conventions](conventions.md) — project rules (no emoji in UI, zoneless discipline, commit format).
+- [Testing handbook](../qualite/tests.md) — all suites, flags, coverage gate, writing tests.
+- [Architecture overview](../produit/presentation.md) — what the platform does and how it is put together.
+- [Conventions](../../CONTRIBUTING.md) — project rules (no emoji in UI, zoneless discipline, commit format).
 
 ---
 
-[Documentation Hub](README.md) · [Configuration](configuration.md) · [Testing](testing.md)
+[Documentation Hub](../README.md) · [Configuration](configuration.md) · [Testing](../qualite/tests.md)

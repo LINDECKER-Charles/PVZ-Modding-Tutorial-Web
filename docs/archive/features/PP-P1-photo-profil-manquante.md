@@ -1,6 +1,6 @@
 # PP-P1 · Photo de profil manquante (tutoriels + profil public)
 
-> Lot FIX-PREPROD · Domaine : Photo de profil · Type : front (+back léger) · Priorité : haute · Dépend de : — · Recoupe : [18 Avatars formats alternatifs](./18-avatars-formats-alternatifs.md), [FIX-1](./FIX-backlog.md)
+> Lot FIX-PREPROD · Domaine : Photo de profil · Type : front (+back léger) · Priorité : haute · Dépend de : — · Recoupe : [18 Avatars formats alternatifs](18-avatars-formats-alternatifs.md), [FIX-1](FIX-backlog.md)
 
 ## Objectif
 
@@ -20,7 +20,7 @@ Le composant partagé `app-avatar` (`components/shared/avatar/avatar.component.t
 - `front/src/app/services/utils/avatar-url.ts` (`avatarUrlForSlug` / `avatarSrcsetForSlug`)
 - `front/src/app/components/user/public-profile/`
 - Affichage auteur côté tutoriel : `components/tutorial/lesson-detail/`, `components/tutorial/module-detail/`
-- Service statique des avatars côté back (cf. [FIX-1](./FIX-backlog.md) : service des `/uploads/...`)
+- Service statique des avatars côté back (cf. [FIX-1](FIX-backlog.md) : service des `/uploads/...`)
 
 ## Étapes d'implémentation
 

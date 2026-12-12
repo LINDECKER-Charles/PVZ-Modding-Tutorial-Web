@@ -1,4 +1,4 @@
-[Documentation Hub](README.md) › API Reference
+[Documentation Hub](../README.md) › API Reference
 
 # API Reference
 
@@ -133,4 +133,4 @@ Public uploads are served directly (no `/api` prefix): `/uploads/forum-media/...
 
 ---
 
-[Documentation Hub](README.md) · [Backend Architecture](backend.md) · [Security](security.md)
+[Documentation Hub](../README.md) · [Backend Architecture](backend.md) · [Security](securite.md)

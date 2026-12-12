@@ -1,4 +1,4 @@
-[Documentation Hub](README.md) › Glossary
+[Documentation Hub](../README.md) › Glossary
 
 # Glossary
 
@@ -73,8 +73,8 @@ Three tables: **product terms** (what users see), **technical terms** (explained
 ---
 
 > [!NOTE]
-> Missing a term? Most product behavior is detailed in [Features](features.md); architecture vocabulary is expanded in [Backend](backend.md) and [Frontend](frontend.md).
+> Missing a term? Most product behavior is detailed in [Features](fonctionnalites.md); architecture vocabulary is expanded in [Backend](../architecture/backend.md) and [Frontend](../architecture/frontend.md).
 
 ---
 
-[Documentation Hub](README.md) · See also: [Overview](overview.md) · [FAQ](faq.md)
+[Documentation Hub](../README.md) · See also: [Overview](presentation.md) · [FAQ](faq.md)

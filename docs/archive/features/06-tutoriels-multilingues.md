@@ -1,6 +1,6 @@
 # 06 · Tutoriels multilingues
 
-> Phase 1 — Feature · Dépend de : refacto terminé · Débloque : [09 SEO](./09-preprod-seo.md) (hreflang)
+> Phase 1 — Feature · Dépend de : refacto terminé · Débloque : [09 SEO](09-preprod-seo.md) (hreflang)
 
 ## Objectif
 

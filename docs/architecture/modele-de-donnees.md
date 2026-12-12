@@ -1,4 +1,4 @@
-[Documentation Hub](README.md) › Data Model
+[Documentation Hub](../README.md) › Data Model
 
 # Data Model
 
@@ -466,4 +466,4 @@ dotnet ef database update
 
 ---
 
-[Documentation Hub](README.md) · [Backend](backend.md) · [API Reference](api-reference.md)
+[Documentation Hub](../README.md) · [Backend](backend.md) · [API Reference](reference-api.md)

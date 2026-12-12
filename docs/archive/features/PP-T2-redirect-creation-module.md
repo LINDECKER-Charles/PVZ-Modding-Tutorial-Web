@@ -1,6 +1,6 @@
 # PP-T2 · Tutoriel — redirection après création d'un module brouillon
 
-> Lot FIX-PREPROD · Domaine : Tutoriel · Type : front · Priorité : basse · Dépend de : — · Recoupe : [FIX-5](./FIX-backlog.md), [28 Détail module](./28-page-detail-module.md)
+> Lot FIX-PREPROD · Domaine : Tutoriel · Type : front · Priorité : basse · Dépend de : — · Recoupe : [FIX-5](FIX-backlog.md), [28 Détail module](28-page-detail-module.md)
 
 ## Objectif
 
@@ -25,7 +25,7 @@ Aujourd'hui, après création d'un brouillon, l'utilisateur est renvoyé vers `/
 ## Points d'attention
 
 - S'assurer que la réponse de création expose bien le slug ; sinon, l'ajouter au DTO de retour côté back (léger).
-- Cohérent avec [PP-P1](./PP-P1-photo-profil-manquante.md) (la page détail doit afficher correctement l'auteur).
+- Cohérent avec [PP-P1](PP-P1-photo-profil-manquante.md) (la page détail doit afficher correctement l'auteur).
 
 ## Critères d'acceptation
 

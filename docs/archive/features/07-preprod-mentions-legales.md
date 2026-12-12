@@ -1,6 +1,6 @@
 # 07 · Page de mentions légales
 
-> Phase 2 — Pré-prod · Dépend de : — · Débloque : [09 SEO](./09-preprod-seo.md) (liens footer)
+> Phase 2 — Pré-prod · Dépend de : — · Débloque : [09 SEO](09-preprod-seo.md) (liens footer)
 
 ## Objectif
 

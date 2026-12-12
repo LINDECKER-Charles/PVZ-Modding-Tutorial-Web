@@ -1,6 +1,6 @@
 # 16 · Photos dans les messages privés
 
-> Phase 1 — Feature · Dépend de : [03 Messagerie](./03-messagerie.md), [01 Upload images](./01-upload-images-forum-tuto.md) (+ [02 Sharp](./02-sharp-formats-alternatifs-seo.md)) · Débloque : —
+> Phase 1 — Feature · Dépend de : [03 Messagerie](03-messagerie.md), [01 Upload images](01-upload-images-forum-tuto.md) (+ [02 Sharp](02-sharp-formats-alternatifs-seo.md)) · Débloque : —
 
 ## Objectif
 

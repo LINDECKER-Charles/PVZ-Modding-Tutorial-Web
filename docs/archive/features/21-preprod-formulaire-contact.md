@@ -1,6 +1,6 @@
 # 21 · Formulaire de contact (footer + admin + email)
 
-> Phase 2 — Pré-prod · Dépend de : [07 Mentions légales](./07-preprod-mentions-legales.md) (footer) · Débloque : —
+> Phase 2 — Pré-prod · Dépend de : [07 Mentions légales](07-preprod-mentions-legales.md) (footer) · Débloque : —
 
 ## Objectif
 

@@ -1,7 +1,7 @@
 # 41 · Audit SEO / Images alternatives / JSON-LD / Accessibilité — ce qui manque
 
 > Audit transversal réalisé le 2026-06-10. Couvre 4 axes : formats d'image alternatifs réellement servis, méta SEO par page, données structurées JSON-LD (tutoriel + forum), accessibilité (WCAG 2.1 AA).
-> Références amont : [02 Sharp/SEO](./02-sharp-formats-alternatifs-seo.md) · [08 Sharp assets statiques](./08-preprod-sharp-assets-statiques.md) · [09 SEO](./09-preprod-seo.md) · [12 A11y e2e/Lighthouse](./12-test-accessibilite-e2e-lighthouse.md)
+> Références amont : [02 Sharp/SEO](02-sharp-formats-alternatifs-seo.md) · [08 Sharp assets statiques](08-preprod-sharp-assets-statiques.md) · [09 SEO](09-preprod-seo.md) · [12 A11y e2e/Lighthouse](12-test-accessibilite-e2e-lighthouse.md)
 
 ## Résumé exécutif
 

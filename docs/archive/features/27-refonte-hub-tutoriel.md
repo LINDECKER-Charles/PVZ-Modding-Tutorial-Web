@@ -1,6 +1,6 @@
 # 27 · Refonte Hub tutoriel (curriculum) — design + complétion
 
-> Phase 1 — Feature (refonte design) · Dépend de : [24 Design-system](./24-design-system-composants-partages.md) · Réf. design : `design/app/tutorial.jsx`
+> Phase 1 — Feature (refonte design) · Dépend de : [24 Design-system](24-design-system-composants-partages.md) · Réf. design : `design/app/tutorial.jsx`
 
 ## Objectif
 

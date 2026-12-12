@@ -1,10 +1,10 @@
 # 35 · Refonte admin — backend analytics & agrégats du dashboard
 
-> Phase 1 — Feature (refonte design) · Dépend de : refacto terminé, [05](./05-role-moderateur.md), [33](./33-systeme-moderation-roles.md), [34](./34-systeme-signalement.md), [19](./19-admin-poids-wwwroot.md) · Débloque : [36](./36-refonte-admin-frontend-design.md)
+> Phase 1 — Feature (refonte design) · Dépend de : refacto terminé, [05](05-role-moderateur.md), [33](33-systeme-moderation-roles.md), [34](34-systeme-signalement.md), [19](19-admin-poids-wwwroot.md) · Débloque : [36](36-refonte-admin-frontend-design.md)
 
 ## Objectif
 
-Fournir les **endpoints d'agrégation** dont le nouveau dashboard admin (maquettes `design/admin/*`) a besoin et qui n'existent pas encore : KPIs calculés côté serveur, séries temporelles (inscriptions, contenu, signalements), distributions (rôles, statuts, langues, méthodes HTTP) et top endpoints. Cette fiche couvre **uniquement le backend** ; l'habillage front est la fiche [36](./36-refonte-admin-frontend-design.md).
+Fournir les **endpoints d'agrégation** dont le nouveau dashboard admin (maquettes `design/admin/*`) a besoin et qui n'existent pas encore : KPIs calculés côté serveur, séries temporelles (inscriptions, contenu, signalements), distributions (rôles, statuts, langues, méthodes HTTP) et top endpoints. Cette fiche couvre **uniquement le backend** ; l'habillage front est la fiche [36](36-refonte-admin-frontend-design.md).
 
 ## Contexte (analyse d'écart maquette ↔ code)
 
@@ -54,7 +54,7 @@ Le back-office expose déjà beaucoup : `AdminController` (liste/édition/rôle/
 ## Dépendances
 
 - **Amont** : refacto terminé ; rôles & modération (05/33/34) pour staff/bannis/signalements ; storage (19) pour le poids `wwwroot` réutilisé dans l'overview.
-- **Aval** : la fiche [36](./36-refonte-admin-frontend-design.md) consomme ces endpoints.
+- **Aval** : la fiche [36](36-refonte-admin-frontend-design.md) consomme ces endpoints.
 
 ## Fichiers impactés
 

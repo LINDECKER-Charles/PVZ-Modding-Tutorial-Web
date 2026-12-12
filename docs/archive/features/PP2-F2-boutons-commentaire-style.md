@@ -1,6 +1,6 @@
 # PP2-F2 · Boutons de commentaire « téléverser » et « annuler » sans style
 
-> Lot FIX-PREPROD-2 · Domaine : Forum · Type : front · Priorité : basse · Recoupe : [32 Style global](./32-style-global-charte.md), [PP-T1](./PP-T1-tutorial-boutons-style.md)
+> Lot FIX-PREPROD-2 · Domaine : Forum · Type : front · Priorité : basse · Recoupe : [32 Style global](32-style-global-charte.md), [PP-T1](PP-T1-tutorial-boutons-style.md)
 
 ## Objectif
 

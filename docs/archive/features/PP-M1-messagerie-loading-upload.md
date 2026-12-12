@@ -1,6 +1,6 @@
 # PP-M1 · Messagerie — indicateur de chargement à l'envoi d'images
 
-> Lot FIX-PREPROD · Domaine : Messagerie · Type : front · Priorité : basse · Dépend de : — · Recoupe : [16 Photos en MP](./16-photos-messages-prives.md), [30 Refonte messagerie](./30-refonte-messagerie.md)
+> Lot FIX-PREPROD · Domaine : Messagerie · Type : front · Priorité : basse · Dépend de : — · Recoupe : [16 Photos en MP](16-photos-messages-prives.md), [30 Refonte messagerie](30-refonte-messagerie.md)
 
 ## Objectif
 

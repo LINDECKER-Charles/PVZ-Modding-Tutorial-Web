@@ -1,6 +1,6 @@
 # PP-R1 · Barre de navigation responsive + revue du layout
 
-> Lot FIX-PREPROD · Domaine : Responsive · Type : front · Priorité : haute · Dépend de : — · Recoupe : [22 Vérif responsive](./22-test-responsive.md), [32 Style global](./32-style-global-charte.md)
+> Lot FIX-PREPROD · Domaine : Responsive · Type : front · Priorité : haute · Dépend de : — · Recoupe : [22 Vérif responsive](22-test-responsive.md), [32 Style global](32-style-global-charte.md)
 
 ## Objectif
 

@@ -1,6 +1,6 @@
 # 31 · Refonte Notifications — design + complétion
 
-> Phase 1 — Feature (refonte design) · Dépend de : [24 Design-system](./24-design-system-composants-partages.md) · Lié à : [04 Notifications](./04-notifications.md) · Réf. design : `design/pages/notifications.jsx`, `design/Notifications.html`
+> Phase 1 — Feature (refonte design) · Dépend de : [24 Design-system](24-design-system-composants-partages.md) · Lié à : [04 Notifications](04-notifications.md) · Réf. design : `design/pages/notifications.jsx`, `design/Notifications.html`
 
 ## Objectif
 

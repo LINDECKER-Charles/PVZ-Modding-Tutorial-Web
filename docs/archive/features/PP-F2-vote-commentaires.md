@@ -1,6 +1,6 @@
 # PP-F2 · Forum — upvote / downvote des commentaires
 
-> Lot FIX-PREPROD · Domaine : Forum · Type : back+front · Priorité : moyenne · Dépend de : — · Recoupe : [26 Refonte détail question](./26-refonte-detail-question.md)
+> Lot FIX-PREPROD · Domaine : Forum · Type : back+front · Priorité : moyenne · Dépend de : — · Recoupe : [26 Refonte détail question](26-refonte-detail-question.md)
 
 ## Objectif
 

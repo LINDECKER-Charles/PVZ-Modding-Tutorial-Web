@@ -1,6 +1,6 @@
 # PP-T4 · Tutoriel — bibliothèque de blocs sticky en édition
 
-> Lot FIX-PREPROD · Domaine : Tutoriel · Type : front · Priorité : moyenne · Dépend de : — · Recoupe : [15 Palette de blocs sticky](./15-editeur-menu-blocs-sticky.md) (marquée faite), [29 Éditeur de leçon](./29-refonte-editeur-lecon.md)
+> Lot FIX-PREPROD · Domaine : Tutoriel · Type : front · Priorité : moyenne · Dépend de : — · Recoupe : [15 Palette de blocs sticky](15-editeur-menu-blocs-sticky.md) (marquée faite), [29 Éditeur de leçon](29-refonte-editeur-lecon.md)
 
 ## Objectif
 
@@ -8,7 +8,7 @@ Rendre la **bibliothèque de blocs sticky** dans l'éditeur de mini-cours, pour 
 
 ## Symptôme / cause
 
-La [feature 15](./15-editeur-menu-blocs-sticky.md) couvrait déjà ce besoin et est cochée, mais en pratique la palette ne reste pas visible au scroll → **régression ou complétion**. À re-vérifier et corriger ici.
+La [feature 15](15-editeur-menu-blocs-sticky.md) couvrait déjà ce besoin et est cochée, mais en pratique la palette ne reste pas visible au scroll → **régression ou complétion**. À re-vérifier et corriger ici.
 
 ## Zones de code
 
@@ -20,7 +20,7 @@ La [feature 15](./15-editeur-menu-blocs-sticky.md) couvrait déjà ce besoin et 
 1. Reproduire : ouvrir un mini-cours long en édition, scroller, constater si la palette suit.
 2. Layout : passer la colonne palette en `position: sticky; top: <offset>` avec un conteneur parent autorisant le sticky (pas d'`overflow` bloquant sur un ancêtre, hauteur correcte).
 3. Gérer le cas **palette plus haute que le viewport** (scroll interne de la palette si nécessaire).
-4. **Responsive** (cf. [PP-R1](./PP-R1-navbar-responsive.md)) : en petit écran, repli en panneau déroulant/accordéon plutôt que sticky latéral.
+4. **Responsive** (cf. [PP-R1](PP-R1-navbar-responsive.md)) : en petit écran, repli en panneau déroulant/accordéon plutôt que sticky latéral.
 5. **a11y** : la palette reste atteignable au clavier ; focus non piégé.
 
 ## Points d'attention

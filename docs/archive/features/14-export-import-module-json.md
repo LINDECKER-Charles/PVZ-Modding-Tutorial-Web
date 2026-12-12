@@ -1,6 +1,6 @@
 # 14 · Export / Import d'un module au format JSON
 
-> Phase 1 — Feature · Dépend de : [01 Upload images](./01-upload-images-forum-tuto.md), [06 Tutoriels multilingues](./06-tutoriels-multilingues.md) · Débloque : —
+> Phase 1 — Feature · Dépend de : [01 Upload images](01-upload-images-forum-tuto.md), [06 Tutoriels multilingues](06-tutoriels-multilingues.md) · Débloque : —
 
 ## Objectif
 

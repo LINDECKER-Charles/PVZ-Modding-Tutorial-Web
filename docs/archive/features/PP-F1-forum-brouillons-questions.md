@@ -1,6 +1,6 @@
 # PP-F1 · Forum — séparation stricte Brouillons / Questions
 
-> Lot FIX-PREPROD · Domaine : Forum · Type : front (+back filtre) · Priorité : moyenne · Dépend de : — · Recoupe : [25 Refonte forum liste](./25-refonte-forum-liste.md)
+> Lot FIX-PREPROD · Domaine : Forum · Type : front (+back filtre) · Priorité : moyenne · Dépend de : — · Recoupe : [25 Refonte forum liste](25-refonte-forum-liste.md)
 
 ## Objectif
 
@@ -23,8 +23,8 @@ Corriger l'affichage buggé de la bascule Brouillons / Questions : les deux vues
 1. Modéliser l'onglet actif comme un état explicite (`'questions' | 'drafts'`), pas un booléen ambigu.
 2. À chaque changement d'onglet, **réinitialiser la pagination** et relancer la requête avec le bon filtre (pas de fusion des deux jeux de données en mémoire).
 3. « Brouillons » : n'afficher l'onglet que si l'utilisateur est connecté ; requête bornée à ses propres brouillons.
-4. États vides distincts via `EmptyState` ([24](./24-design-system-composants-partages.md)) : « aucun brouillon » vs « aucune question ».
-5. Persister l'onglet/filtre choisi (cf. [PP-G1](./PP-G1-gestion-langues-filtres.md), `pvzf.filters.forum.status`).
+4. États vides distincts via `EmptyState` ([24](24-design-system-composants-partages.md)) : « aucun brouillon » vs « aucune question ».
+5. Persister l'onglet/filtre choisi (cf. [PP-G1](PP-G1-gestion-langues-filtres.md), `pvzf.filters.forum.status`).
 
 ### Back (si nécessaire)
 1. `GET /api/topics?status=draft&mine=true` (brouillons de l'appelant) et `?status=published` (questions) — autorisation : un utilisateur ne voit **que ses** brouillons ; les brouillons d'autrui sont exclus côté serveur (jamais un simple filtre front).

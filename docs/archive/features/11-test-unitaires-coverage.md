@@ -1,6 +1,6 @@
 # 11 · Tests unitaires — 85% de couverture (back + front)
 
-> Phase 3 — Tests · Dépend de : **toutes les features** + [10 i18n](./10-preprod-check-i18n.md) · Débloque : [12 E2E](./12-test-accessibilite-e2e-lighthouse.md), [13 Charge](./13-test-charge.md)
+> Phase 3 — Tests · Dépend de : **toutes les features** + [10 i18n](10-preprod-check-i18n.md) · Débloque : [12 E2E](12-test-accessibilite-e2e-lighthouse.md), [13 Charge](13-test-charge.md)
 
 ## Objectif
 

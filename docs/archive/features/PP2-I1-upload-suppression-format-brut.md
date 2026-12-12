@@ -1,6 +1,6 @@
 # PP2-I1 · Upload — ne pas conserver le format brut après conversion
 
-> Lot FIX-PREPROD-2 · Domaine : Upload / Stockage · Type : back · Priorité : moyenne · Recoupe : [02 Sharp + formats alternatifs](./02-sharp-formats-alternatifs-seo.md), [08 Sharp assets statiques](./08-preprod-sharp-assets-statiques.md), [18 Avatars](./18-avatars-formats-alternatifs.md), [19 Poids wwwroot](./19-admin-poids-wwwroot.md)
+> Lot FIX-PREPROD-2 · Domaine : Upload / Stockage · Type : back · Priorité : moyenne · Recoupe : [02 Sharp + formats alternatifs](02-sharp-formats-alternatifs-seo.md), [08 Sharp assets statiques](08-preprod-sharp-assets-statiques.md), [18 Avatars](18-avatars-formats-alternatifs.md), [19 Poids wwwroot](19-admin-poids-wwwroot.md)
 
 ## Objectif
 
@@ -27,7 +27,7 @@ Cesser de **conserver le fichier original brut** après génération des dériv�
 - **GIF animé** : la conversion WebP peut ne pas préserver l'animation selon la config Sharp → si l'équivalent animé n'est pas garanti, **conserver l'original** pour ce cas (ou produire un WebP animé). À décider/tester.
 - **Original déjà WebP** : pas de doublon à supprimer (l'upload EST le format cible) ; éviter de supprimer la pleine taille.
 - **Idempotence** : la génération peut être rejouée (import) → ne pas resupprimer/regénérer en boucle ; gérer l'absence d'original.
-- **Rétroactif (optionnel)** : prévoir une commande/maintenance pour purger les originaux déjà présents en base (gain de place immédiat, cf. [19](./19-admin-poids-wwwroot.md)) — à confirmer.
+- **Rétroactif (optionnel)** : prévoir une commande/maintenance pour purger les originaux déjà présents en base (gain de place immédiat, cf. [19](19-admin-poids-wwwroot.md)) — à confirmer.
 - Best-effort non bloquant : un échec de suppression de l'original ne doit pas faire échouer l'upload (log + retry/maintenance).
 
 ## Critères d'acceptation

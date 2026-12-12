@@ -1,6 +1,6 @@
 # 08 · Sharp sur tous les assets statiques
 
-> Phase 2 — Pré-prod · Dépend de : [02 Sharp/SEO](./02-sharp-formats-alternatifs-seo.md) · Débloque : [09 SEO](./09-preprod-seo.md)
+> Phase 2 — Pré-prod · Dépend de : [02 Sharp/SEO](02-sharp-formats-alternatifs-seo.md) · Débloque : [09 SEO](09-preprod-seo.md)
 
 ## Objectif
 

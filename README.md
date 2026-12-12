@@ -17,16 +17,16 @@
 
 ## Documentation
 
-The full documentation lives in **[`docs/wiki/`](docs/wiki/README.md)** — split by topic and tagged by audience (including pages written for non-technical readers). This README is the condensed single-page view.
+The full documentation lives in **[`docs/wiki/`](docs/README.md)** — split by topic and tagged by audience (including pages written for non-technical readers). This README is the condensed single-page view.
 
 | If you want to… | Read |
 |---|---|
-| Understand the product without a tech background | [Overview](docs/wiki/overview.md) · [Feature Tour](docs/wiki/features.md) · [FAQ](docs/wiki/faq.md) · [Glossary](docs/wiki/glossary.md) |
-| Set up and run the project | [Getting Started](docs/wiki/getting-started.md) · [Configuration](docs/wiki/configuration.md) |
-| Work on the backend | [Backend Architecture](docs/wiki/backend.md) · [API Reference](docs/wiki/api-reference.md) · [Data Model](docs/wiki/data-model.md) |
-| Work on the frontend | [Frontend Architecture](docs/wiki/frontend.md) · [Design System](docs/wiki/design-system.md) · [i18n](docs/wiki/i18n.md) |
-| Test, ship, operate | [Testing](docs/wiki/testing.md) · [CI/CD](docs/wiki/ci-cd.md) · [Deployment](docs/wiki/deployment.md) · [Security](docs/wiki/security.md) |
-| Contribute | [Conventions & Contribution Guide](docs/wiki/conventions.md) |
+| Understand the product without a tech background | [Overview](docs/produit/presentation.md) · [Feature Tour](docs/produit/fonctionnalites.md) · [FAQ](docs/produit/faq.md) · [Glossary](docs/produit/glossaire.md) |
+| Set up and run the project | [Getting Started](docs/demarrage/installation.md) · [Configuration](docs/demarrage/configuration.md) |
+| Work on the backend | [Backend Architecture](docs/architecture/backend.md) · [API Reference](docs/architecture/reference-api.md) · [Data Model](docs/architecture/modele-de-donnees.md) |
+| Work on the frontend | [Frontend Architecture](docs/architecture/frontend.md) · [Design System](docs/architecture/design-system.md) · [i18n](docs/domaines/i18n.md) |
+| Test, ship, operate | [Testing](docs/qualite/tests.md) · [CI/CD](docs/exploitation/ci-cd.md) · [Deployment](docs/exploitation/deploiement.md) · [Security](docs/architecture/securite.md) |
+| Contribute | [Conventions & Contribution Guide](CONTRIBUTING.md) |
 
 ---
 
@@ -78,11 +78,11 @@ flowchart LR
     HUB -- "notifications, messages, presence" --> B
 ```
 
-Each environment (staging, prod) runs the same Compose stack, one project per environment (`pvzf-modding-staging` / `pvzf-modding-prod`). The TLS edge, shared networks, observability and off-host backups belong to the separate **infra-vps** platform; this repo only declares Caddy labels on the nginx service. Locally, the stack is published on `http://localhost:8080`; the native dev workflow keeps `4200` (front) / `5050` (API). Details: [Deployment](docs/wiki/deployment.md).
+Each environment (staging, prod) runs the same Compose stack, one project per environment (`pvzf-modding-staging` / `pvzf-modding-prod`). The TLS edge, shared networks, observability and off-host backups belong to the separate **infra-vps** platform; this repo only declares Caddy labels on the nginx service. Locally, the stack is published on `http://localhost:8080`; the native dev workflow keeps `4200` (front) / `5050` (API). Details: [Deployment](docs/exploitation/deploiement.md).
 
-**Backend** — clean architecture (API Layer → Domain ← Infrastructure), 28 controllers / ~144 endpoints across users/auth, tutorial, forum, admin, moderation, payments, search and i18n. JWT (HS256) in HTTP-only cookies with a short-lived access token and a rotating, race-tolerant refresh token; ranked roles (`USER` < `MODDEUR` < `MODERATEUR` < `ADMIN` < `SUPER_ADMIN`) with a strict actor-outranks-target rule. Per-endpoint rate limiting (minute-based windows, keyed by user id, IP fallback), RFC 7807 errors, Serilog + file-based audit logging, background task queue for email and file work. Details: [Backend](docs/wiki/backend.md) · [Data Model](docs/wiki/data-model.md).
+**Backend** — clean architecture (API Layer → Domain ← Infrastructure), 28 controllers / ~144 endpoints across users/auth, tutorial, forum, admin, moderation, payments, search and i18n. JWT (HS256) in HTTP-only cookies with a short-lived access token and a rotating, race-tolerant refresh token; ranked roles (`USER` < `MODDEUR` < `MODERATEUR` < `ADMIN` < `SUPER_ADMIN`) with a strict actor-outranks-target rule. Per-endpoint rate limiting (minute-based windows, keyed by user id, IP fallback), RFC 7807 errors, Serilog + file-based audit logging, background task queue for email and file work. Details: [Backend](docs/architecture/backend.md) · [Data Model](docs/architecture/modele-de-donnees.md).
 
-**Frontend** — fully standalone and **zoneless** (signal-first + OnPush everywhere), lazy language-prefixed routes (`/:lang/…`) with hybrid rendering: public pages SSR for SEO, private areas client-only. Signal stores (messaging, notifications, theme, language, filters), a 401 → shared-refresh → replay interceptor, ngx-translate with a filesystem loader during SSR, and a strict design system (Material 3 tokens + Tailwind 4, dark/light themes, **no emoji — inline SVG and typed PvZ sprites only**). Details: [Frontend](docs/wiki/frontend.md) · [Design System](docs/wiki/design-system.md).
+**Frontend** — fully standalone and **zoneless** (signal-first + OnPush everywhere), lazy language-prefixed routes (`/:lang/…`) with hybrid rendering: public pages SSR for SEO, private areas client-only. Signal stores (messaging, notifications, theme, language, filters), a 401 → shared-refresh → replay interceptor, ngx-translate with a filesystem loader during SSR, and a strict design system (Material 3 tokens + Tailwind 4, dark/light themes, **no emoji — inline SVG and typed PvZ sprites only**). Details: [Frontend](docs/architecture/frontend.md) · [Design System](docs/architecture/design-system.md).
 
 ---
 
@@ -113,7 +113,7 @@ PVZ-Modding-Tutorial-Web/
 
 ## Quickstart
 
-Full walkthrough with checkpoints and troubleshooting: **[Getting Started](docs/wiki/getting-started.md)**.
+Full walkthrough with checkpoints and troubleshooting: **[Getting Started](docs/demarrage/installation.md)**.
 
 **With Docker** (full stack: Postgres, API, SSR, nginx):
 
@@ -141,13 +141,13 @@ npm start
 ```
 
 > [!IMPORTANT]
-> Secrets are never committed. Configuration is documented by key name only — see [Configuration](docs/wiki/configuration.md). On Windows, force `ASPNETCORE_ENVIRONMENT=Development` so the API targets the dev database (the default resolves to Production).
+> Secrets are never committed. Configuration is documented by key name only — see [Configuration](docs/demarrage/configuration.md). On Windows, force `ASPNETCORE_ENVIRONMENT=Development` so the API targets the dev database (the default resolves to Production).
 
 ---
 
 ## Testing
 
-One runner orchestrates every suite for both apps — full reference: [Testing Handbook](docs/wiki/testing.md).
+One runner orchestrates every suite for both apps — full reference: [Testing Handbook](docs/qualite/tests.md).
 
 ```powershell
 .\test.ps1                    # default: back + front unit tests + quote lint, aggregated coverage
@@ -165,9 +165,9 @@ Suites: xUnit (EF InMemory), Karma/Jasmine (zoneless), Playwright journeys, axe-
 - **`dev`** → unit tests + **85% fail-closed coverage gate** → merge `dev` into `test` → build the three images (`api`, `web-ssr`, `nginx`) once, tagged `:<sha>` and `:staging` → SSH deploy to **staging** → retag `:staging-validated`.
 - **`main`** (manual `test` → `main` merge) → retag `:staging-validated` as `:prod` / `:latest` (**no rebuild**: the image tested on staging is the one promoted) → SSH deploy to **production**.
 - **PRs** run the Playwright e2e workflow against a seeded PostgreSQL.
-- Deploy: the host `.env` is written from the `ENV_STAGING` / `ENV_PROD` secret, images are pulled from GHCR, then `docker compose up -d --wait` (the one-shot `migrate` service runs first; if it fails the previous API keeps serving) and a public `/healthz` check closes the job. `uploads` and `logs` live in named volumes. Secrets: [`docs/DEVOPS-SECRETS.md`](docs/DEVOPS-SECRETS.md); migration runbook from the former Apache/systemd hosting: [`docs/BASCULE-INFRA-VPS.md`](docs/BASCULE-INFRA-VPS.md).
+- Deploy: the host `.env` is written from the `ENV_STAGING` / `ENV_PROD` secret, images are pulled from GHCR, then `docker compose up -d --wait` (the one-shot `migrate` service runs first; if it fails the previous API keeps serving) and a public `/healthz` check closes the job. `uploads` and `logs` live in named volumes. Secrets: [`docs/DEVOPS-SECRETS.md`](docs/DEVOPS-SECRETS.md); migration runbook from the former Apache/systemd hosting: [`docs/BASCULE-INFRA-VPS.md`](docs/exploitation/bascule-infra-vps.md).
 
-Details: [CI/CD](docs/wiki/ci-cd.md) · [Deployment](docs/wiki/deployment.md) · [Security](docs/wiki/security.md).
+Details: [CI/CD](docs/exploitation/ci-cd.md) · [Deployment](docs/exploitation/deploiement.md) · [Security](docs/architecture/securite.md).
 
 ---
 
@@ -179,4 +179,4 @@ Details: [CI/CD](docs/wiki/ci-cd.md) · [Deployment](docs/wiki/deployment.md) ·
 - **Coverage ≥ 85%**, soft-delete + audit for anything user-facing, `graphify update .` after code changes.
 - Commits: `type(scope): description` (French), branches `dev` → `test` → `main`.
 
-Full guide: [Conventions & Contribution](docs/wiki/conventions.md).
+Full guide: [Conventions & Contribution](CONTRIBUTING.md).

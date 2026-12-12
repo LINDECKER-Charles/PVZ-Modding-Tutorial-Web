@@ -22,7 +22,7 @@ Retirer **l'affichage** de la barre de recherche globale présente dans la barre
 
 1. Retirer (ou désactiver via un drapeau) les deux formulaires de recherche de la nav (desktop + drawer). Préférer un **retrait propre du markup** plutôt qu'un `display:none`.
 2. Conserver `submitSearch`, les clés i18n (`nav.searchPlaceholder`, `nav.searchLabel`) et la route/page de recherche (non supprimées) pour réactivation future.
-3. Vérifier que le **layout de la nav reste équilibré** sans la barre (cf. [PP-R1](./PP-R1-navbar-responsive.md)) — pas de trou ni de désalignement, desktop et mobile.
+3. Vérifier que le **layout de la nav reste équilibré** sans la barre (cf. [PP-R1](PP-R1-navbar-responsive.md)) — pas de trou ni de désalignement, desktop et mobile.
 4. Nettoyer le CSS devenu inutile **uniquement** s'il n'est pas réutilisé ailleurs.
 
 ## Points d'attention

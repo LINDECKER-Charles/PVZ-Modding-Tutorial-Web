@@ -1,6 +1,6 @@
 # PP2-P1 · Photo de profil absente sur le profil public (re-fix)
 
-> Lot FIX-PREPROD-2 · Domaine : Photo de profil · Type : front (+back léger) · Priorité : haute · Suite de : [PP-P1](./PP-P1-photo-profil-manquante.md) (non corrigé sur ce point) · Recoupe : [18 Avatars](./18-avatars-formats-alternatifs.md)
+> Lot FIX-PREPROD-2 · Domaine : Photo de profil · Type : front (+back léger) · Priorité : haute · Suite de : [PP-P1](PP-P1-photo-profil-manquante.md) (non corrigé sur ce point) · Recoupe : [18 Avatars](18-avatars-formats-alternatifs.md)
 
 ## Objectif
 

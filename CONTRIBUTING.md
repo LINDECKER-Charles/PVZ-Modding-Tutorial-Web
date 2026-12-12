@@ -1,4 +1,4 @@
-[Documentation Hub](README.md) › Conventions
+[Documentation Hub](docs/README.md) › Conventions
 
 # Engineering Conventions & Contribution Guide
 
@@ -27,7 +27,7 @@ The app runs **zoneless** (`provideZonelessChangeDetection()`); change detection
 - **Never mutate plain fields from async callbacks** — an HTTP subscription or `setTimeout` writing `this.someField = x` will silently not render under zoneless. Land async results in signals.
 - **Signal-store pattern** — injectable services with a private writable `signal`, a public `asReadonly()`, and `computed()` projections (see `MessagingStoreService`, `NotificationStoreService`).
 - **HTTP services per domain** — under `services/request/{forum,tutorial,user,admin,search,payment}`, extending the shared abstract base (URL building, error normalization). No ad-hoc `HttpClient` calls in components.
-- **SSR-safety** — guard browser-only APIs (`localStorage`, `navigator`, GSAP) behind `isPlatformBrowser`; never fetch over relative HTTP during SSR (see [i18n](i18n.md) for the canonical example).
+- **SSR-safety** — guard browser-only APIs (`localStorage`, `navigator`, GSAP) behind `isPlatformBrowser`; never fetch over relative HTTP during SSR (see [i18n](docs/domaines/i18n.md) for the canonical example).
 
 ## Iconography — the strict no-emoji rule
 
@@ -98,9 +98,9 @@ Use `graphify query "<question>"` for architecture questions before grepping —
 
 ## Documentation expectations
 
-- **Update `docs/wiki/` when behavior changes** — a PR that alters an API contract, a flow, a convention, or configuration must update the matching wiki page (e.g. [api-reference.md](api-reference.md), [i18n.md](i18n.md), [configuration.md](configuration.md)) in the same PR.
+- **Update `docs/wiki/` when behavior changes** — a PR that alters an API contract, a flow, a convention, or configuration must update the matching wiki page (e.g. [api-reference.md](docs/architecture/reference-api.md), [i18n.md](docs/domaines/i18n.md), [configuration.md](docs/demarrage/configuration.md)) in the same PR.
 - Implementation plans and feature specs live in `docs/` (French); the wiki (`docs/wiki/`, English) documents the *current* state, not history.
-- Never commit secret values anywhere — config docs list key **names** only (see [Configuration](configuration.md) and [Security](security.md)).
+- Never commit secret values anywhere — config docs list key **names** only (see [Configuration](docs/demarrage/configuration.md) and [Security](docs/architecture/securite.md)).
 
 ## PR checklist
 
@@ -120,4 +120,4 @@ Use `graphify query "<question>"` for architecture questions before grepping —
 
 ---
 
-[Documentation Hub](README.md) · Related: [Testing](testing.md) · [CI/CD](ci-cd.md)
+[Documentation Hub](docs/README.md) · Related: [Testing](docs/qualite/tests.md) · [CI/CD](docs/exploitation/ci-cd.md)

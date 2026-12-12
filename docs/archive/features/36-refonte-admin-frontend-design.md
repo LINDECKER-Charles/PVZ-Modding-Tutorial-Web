@@ -1,10 +1,10 @@
 # 36 · Refonte admin — application du design (front Angular)
 
-> Phase 1 — Feature (refonte design) · Dépend de : [24](./24-design-system-composants-partages.md), [32](./32-style-global-charte.md), [35](./35-refonte-admin-backend-analytics.md) · Débloque : —
+> Phase 1 — Feature (refonte design) · Dépend de : [24](24-design-system-composants-partages.md), [32](32-style-global-charte.md), [35](35-refonte-admin-backend-analytics.md) · Débloque : —
 
 ## Objectif
 
-Appliquer les maquettes Claude Design du back-office (`design/admin/*`, `design/styles/pvzf-admin.css`, `design/Admin.html`) à l'espace `/admin` Angular existant : charte « parchemin / bois / soleil », graphiques, séparation *Vue d'ensemble* / *Analytics*, profil utilisateur enrichi, diagnostic i18n. Front uniquement ; les données viennent de la fiche [35](./35-refonte-admin-backend-analytics.md).
+Appliquer les maquettes Claude Design du back-office (`design/admin/*`, `design/styles/pvzf-admin.css`, `design/Admin.html`) à l'espace `/admin` Angular existant : charte « parchemin / bois / soleil », graphiques, séparation *Vue d'ensemble* / *Analytics*, profil utilisateur enrichi, diagnostic i18n. Front uniquement ; les données viennent de la fiche [35](35-refonte-admin-backend-analytics.md).
 
 ## Contexte (analyse d'écart maquette ↔ code)
 
@@ -19,7 +19,7 @@ L'espace `/admin` existe déjà (`admin-layout`, `admin-nav`, `admin-dashboard`,
 ## Étapes principales — Frontend
 
 ### 1. Charte & layout
-- Porter `design/styles/pvzf-admin.css` en styles Angular (tokens partagés avec la fiche [32](./32-style-global-charte.md)), compatibles **thèmes clair/sombre** (recoupe la fiche [23](./23-test-contraste-themes.md)).
+- Porter `design/styles/pvzf-admin.css` en styles Angular (tokens partagés avec la fiche [32](32-style-global-charte.md)), compatibles **thèmes clair/sombre** (recoupe la fiche [23](23-test-contraste-themes.md)).
 - Aligner `admin-layout` / `admin-nav` sur la sidebar + topbar (fil d'Ariane, titre, lead, slot d'actions) de `design/admin/admin-app.jsx`.
 
 ### 2. Composants de graphiques réutilisables (`components/admin/charts/`)
@@ -55,7 +55,7 @@ L'espace `/admin` existe déjà (`admin-layout`, `admin-nav`, `admin-dashboard`,
 
 ## Dépendances
 
-- **Amont** : design-system (24) pour Pagination/EmptyState/pills, charte globale (32), et **surtout** les endpoints d'agrégation de la fiche [35](./35-refonte-admin-backend-analytics.md).
+- **Amont** : design-system (24) pour Pagination/EmptyState/pills, charte globale (32), et **surtout** les endpoints d'agrégation de la fiche [35](35-refonte-admin-backend-analytics.md).
 - **Aval** : —
 
 ## Fichiers impactés

@@ -2,7 +2,7 @@
 
 Checklist de recette manuelle couvrant **toutes les features** (01→34), le **backlog de fixes** et les **vérifications transverses**. À dérouler avant une mise en prod ou après un gros lot de changements.
 
-Réf. : [plan global](./PLAN-IMPLEMENTATION-GLOBAL.md) · [diagramme](./diagramme-dependances.md) · [fixes](./feature/FIX-backlog.md)
+Réf. : [plan global](../archive/plans/PLAN-IMPLEMENTATION-GLOBAL.md) · [diagramme](../archive/plans/diagramme-dependances.md) · [fixes](../archive/features/FIX-backlog.md)
 
 ## Comment l'utiliser
 

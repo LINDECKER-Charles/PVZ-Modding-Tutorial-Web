@@ -1,4 +1,4 @@
-[Documentation Hub](README.md) › Design System
+[Documentation Hub](../README.md) › Design System
 
 # Design System & UI Conventions
 
@@ -175,7 +175,7 @@ Beyond content rendering, [`components/shared/`](../../front-pvzf-modding/src/ap
 
 ## Accessibility practices
 
-Accessibility is gated by automated suites (see [Testing](testing.md)), not by good intentions:
+Accessibility is gated by automated suites (see [Testing](../qualite/tests.md)), not by good intentions:
 
 - **`e2e/a11y.spec.ts`** — axe-core audit over the guaranteed page set.
 - **`e2e/contrast.spec.ts`** — axe `color-contrast` only, on every guaranteed page, **in both themes**, zero violations tolerated. Dark-theme ink tokens are documented with their measured ratios in `tokens.css` (e.g. `--ink-subtle` at 4.9:1 on `--surface-card`).
@@ -196,4 +196,4 @@ Conventions to follow when building UI:
 
 ---
 
-[Documentation Hub](README.md) · Related: [Frontend Architecture](frontend.md) · [Testing](testing.md) · [Conventions](conventions.md)
+[Documentation Hub](../README.md) · Related: [Frontend Architecture](frontend.md) · [Testing](../qualite/tests.md) · [Conventions](../../CONTRIBUTING.md)

@@ -1,9 +1,9 @@
 # PP-T3 · Tutoriel — modèle de traduction porté par le mini-cours
 
-> ⚠️ **OBSOLÈTE — remplacée par la [feature 37 · Traduction de module par copie liée](./37-traduction-module-par-copie.md).**
+> ⚠️ **OBSOLÈTE — remplacée par la [feature 37 · Traduction de module par copie liée](37-traduction-module-par-copie.md).**
 > Après revue, le PO a choisi un modèle **mono-langue par module** : une traduction = une **copie liée** d'un module existant, créée en brouillon (voir feature 37). L'approche « langue portée par le mini-cours » décrite ci-dessous (partiellement implémentée : `Lesson.Language`, export 2.0) n'est **plus retenue** ; la feature 37 décrit la réconciliation. Document conservé pour historique.
 
-> Lot FIX-PREPROD · Domaine : Tutoriel · Type : back+front (évolution DB) · Priorité : haute · Dépend de : — · Recoupe : [06 Multilingue](./06-tutoriels-multilingues.md), [14 Export/Import JSON](./14-export-import-module-json.md), [29 Éditeur de leçon](./29-refonte-editeur-lecon.md)
+> Lot FIX-PREPROD · Domaine : Tutoriel · Type : back+front (évolution DB) · Priorité : haute · Dépend de : — · Recoupe : [06 Multilingue](06-tutoriels-multilingues.md), [14 Export/Import JSON](14-export-import-module-json.md), [29 Éditeur de leçon](29-refonte-editeur-lecon.md)
 
 ## Objectif
 
@@ -55,7 +55,7 @@ Inverser le modèle de traduction : la langue n'est plus définie au niveau **mo
 
 - **Intégrité** : un `TranslationGroupId` ne doit pas contenir deux mini-cours de **même langue** (contrainte logique + message d'erreur).
 - **Données existantes** : backfill obligatoire avant `NOT NULL` ; tester sur copie de base.
-- **Cohérence module** : un module peut désormais mélanger des mini-cours de langues différentes → vérifier l'affichage du curriculum et le filtrage (cf. [PP-G1](./PP-G1-gestion-langues-filtres.md)).
+- **Cohérence module** : un module peut désormais mélanger des mini-cours de langues différentes → vérifier l'affichage du curriculum et le filtrage (cf. [PP-G1](PP-G1-gestion-langues-filtres.md)).
 - **i18n / a11y** : libellés « Traduire », sélecteur de langue cible, drapeaux avec alternative texte.
 - `graphify update .` après modification ; tests unitaires (duplication, doublon de langue refusé, agrégation des langues, import legacy).
 

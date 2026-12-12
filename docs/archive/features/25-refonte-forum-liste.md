@@ -1,6 +1,6 @@
 # 25 · Refonte Forum (liste) — design + complétion
 
-> Phase 1 — Feature (refonte design) · Dépend de : [24 Design-system](./24-design-system-composants-partages.md) · Réf. design : `design/pages/forum-page.jsx`, `design/Forum.html`
+> Phase 1 — Feature (refonte design) · Dépend de : [24 Design-system](24-design-system-composants-partages.md) · Réf. design : `design/pages/forum-page.jsx`, `design/Forum.html`
 
 ## Objectif
 
