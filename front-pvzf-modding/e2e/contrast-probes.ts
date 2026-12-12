@@ -68,8 +68,9 @@ const HIDE_TEXT_CSS =
   'text-decoration-color: transparent !important; caret-color: transparent !important; }';
 
 /**
- * Fixed overlays (floating menu button, toasts) land over the page bottom in a
- * full-page capture: veiled there, their own text is measured on a viewport capture.
+ * Fixed overlays (floating menu button, toasts) and stuck bars (editor action
+ * bar) land over the content in a full-page capture: veiled there. Text inside
+ * a fixed overlay is measured on a viewport capture instead.
  */
 const VEIL_FIXED_CSS = '[data-contrast-veil] { visibility: hidden !important; }';
 
@@ -165,6 +166,7 @@ function collectTextProbes([aaText, aaLarge, disabledFloor]: readonly [number, n
   };
 
   const probes: Probe[] = [];
+  const targets: Element[] = [];
   const seen = new Set<Element>();
   const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
   for (let node = walker.nextNode(); node; node = walker.nextNode()) {
@@ -197,6 +199,7 @@ function collectTextProbes([aaText, aaLarge, disabledFloor]: readonly [number, n
     if (!boxes.length) continue;
     const size = parseFloat(cs.fontSize);
     const large = size >= 24 || (Number(cs.fontWeight) >= 700 && size >= 18.66);
+    targets.push(el);
     probes.push({
       kind: 'text',
       target: describe(el),
@@ -208,7 +211,11 @@ function collectTextProbes([aaText, aaLarge, disabledFloor]: readonly [number, n
       floating: inFixed(el),
     });
   }
-  for (const el of document.querySelectorAll('body *')) if (isFixed(el)) el.setAttribute('data-contrast-veil', '');
+  for (const el of document.querySelectorAll('body *')) {
+    const position = getComputedStyle(el).position;
+    const veiled = position === 'fixed' || (position === 'sticky' && !targets.some((t) => el.contains(t)));
+    if (veiled) el.setAttribute('data-contrast-veil', '');
+  }
   return probes;
 }
 
