@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
+import { Params, RouterLink } from '@angular/router';
 import { TranslateModule } from '@ngx-translate/core';
 
 /**
@@ -7,11 +8,15 @@ import { TranslateModule } from '@ngx-translate/core';
  *
  * Navigable au clavier (boutons natifs). Émet `pageChange` (1-based) ; le
  * conteneur reste maître de l'état (composant contrôlé).
+ *
+ * Mode lien (`pageParam`) : chaque page est un `<a href="?page=N">` crawlable
+ * (pages publiques indexables) ; la navigation passe par le routeur et le
+ * conteneur suit le paramètre d'URL — `pageChange` n'est alors pas émis.
  */
 @Component({
   selector: 'app-pagination',
   standalone: true,
-  imports: [TranslateModule],
+  imports: [TranslateModule, RouterLink],
   templateUrl: './pagination.html',
   styleUrl: './pagination.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -25,6 +30,12 @@ export class PaginationComponent {
   readonly total = input<number>(0);
   /** Pages voisines affichées de part et d'autre de la page courante. */
   readonly siblings = input<number>(1);
+
+  /**
+   * Nom du paramètre de requête portant la page (ex. `'page'`) : active le mode lien.
+   * La page 1 n'a pas de paramètre (URL canonique de la liste).
+   */
+  readonly pageParam = input<string | null>(null);
 
   readonly pageChange = output<number>();
 
@@ -68,6 +79,11 @@ export class PaginationComponent {
     }
     return out;
   });
+
+  /** Paramètres de requête du lien vers `page` (mode lien), fusionnés avec l'URL courante. */
+  protected pageQuery(param: string, page: number): Params {
+    return { [param]: page > 1 ? page : null };
+  }
 
   protected go(target: number): void {
     const clamped = Math.min(this.totalPages(), Math.max(1, target));

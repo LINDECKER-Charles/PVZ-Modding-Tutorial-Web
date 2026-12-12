@@ -12,6 +12,10 @@
 }
 
 .pg-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
   min-width: 42px;
   height: 42px;
   padding: 0 12px;
@@ -28,7 +32,7 @@
     box-shadow var(--duration-fast) ease, background var(--duration-fast) ease;
 }
 
-.pg-btn:hover:not(:disabled) {
+.pg-btn:hover:not(:disabled, .is-disabled) {
   transform: translateY(-2px);
   background: var(--accent-soft);
 }
@@ -40,7 +44,8 @@
   box-shadow: 0 3px 0 var(--sun-deep);
 }
 
-.pg-btn:disabled {
+.pg-btn:disabled,
+.pg-btn.is-disabled {
   opacity: 0.4;
   cursor: not-allowed;
   transform: none;

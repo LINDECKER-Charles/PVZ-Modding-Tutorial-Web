@@ -1,40 +1,94 @@
 <nav class="pager" [attr.aria-label]="'shared.ui.pagination.label' | translate">
-  <button
-    type="button"
-    class="pg-btn pg-edge"
-    [disabled]="!canPrev()"
-    [attr.aria-label]="'shared.ui.pagination.previous' | translate"
-    (click)="prev()"
-  >
-    <span aria-hidden="true">‹</span>
-  </button>
-
-  @for (tok of tokens(); track $index) {
-    @if (tok === null) {
-      <span class="pg-gap" aria-hidden="true">…</span>
-    } @else {
-      <button
-        type="button"
-        class="pg-btn"
-        [class.is-active]="tok === current()"
-        [attr.aria-current]="tok === current() ? 'page' : null"
-        [attr.aria-label]="'shared.ui.pagination.page' | translate: { page: tok }"
-        (click)="go(tok)"
+  @if (pageParam(); as param) {
+    @if (canPrev()) {
+      <a
+        class="pg-btn pg-edge"
+        rel="prev"
+        [routerLink]="[]"
+        [queryParams]="pageQuery(param, current() - 1)"
+        queryParamsHandling="merge"
+        [attr.aria-label]="'shared.ui.pagination.previous' | translate"
       >
-        {{ tok }}
-      </button>
+        <span aria-hidden="true">‹</span>
+      </a>
+    } @else {
+      <span class="pg-btn pg-edge is-disabled" aria-disabled="true">
+        <span aria-hidden="true">‹</span>
+      </span>
     }
-  }
 
-  <button
-    type="button"
-    class="pg-btn pg-edge"
-    [disabled]="!canNext()"
-    [attr.aria-label]="'shared.ui.pagination.next' | translate"
-    (click)="next()"
-  >
-    <span aria-hidden="true">›</span>
-  </button>
+    @for (tok of tokens(); track $index) {
+      @if (tok === null) {
+        <span class="pg-gap" aria-hidden="true">…</span>
+      } @else {
+        <a
+          class="pg-btn"
+          [class.is-active]="tok === current()"
+          [attr.aria-current]="tok === current() ? 'page' : null"
+          [attr.aria-label]="'shared.ui.pagination.page' | translate: { page: tok }"
+          [routerLink]="[]"
+          [queryParams]="pageQuery(param, tok)"
+          queryParamsHandling="merge"
+        >
+          {{ tok }}
+        </a>
+      }
+    }
+
+    @if (canNext()) {
+      <a
+        class="pg-btn pg-edge"
+        rel="next"
+        [routerLink]="[]"
+        [queryParams]="pageQuery(param, current() + 1)"
+        queryParamsHandling="merge"
+        [attr.aria-label]="'shared.ui.pagination.next' | translate"
+      >
+        <span aria-hidden="true">›</span>
+      </a>
+    } @else {
+      <span class="pg-btn pg-edge is-disabled" aria-disabled="true">
+        <span aria-hidden="true">›</span>
+      </span>
+    }
+  } @else {
+    <button
+      type="button"
+      class="pg-btn pg-edge"
+      [disabled]="!canPrev()"
+      [attr.aria-label]="'shared.ui.pagination.previous' | translate"
+      (click)="prev()"
+    >
+      <span aria-hidden="true">‹</span>
+    </button>
+
+    @for (tok of tokens(); track $index) {
+      @if (tok === null) {
+        <span class="pg-gap" aria-hidden="true">…</span>
+      } @else {
+        <button
+          type="button"
+          class="pg-btn"
+          [class.is-active]="tok === current()"
+          [attr.aria-current]="tok === current() ? 'page' : null"
+          [attr.aria-label]="'shared.ui.pagination.page' | translate: { page: tok }"
+          (click)="go(tok)"
+        >
+          {{ tok }}
+        </button>
+      }
+    }
+
+    <button
+      type="button"
+      class="pg-btn pg-edge"
+      [disabled]="!canNext()"
+      [attr.aria-label]="'shared.ui.pagination.next' | translate"
+      (click)="next()"
+    >
+      <span aria-hidden="true">›</span>
+    </button>
+  }
 </nav>
 
 @if (total() > 0) {
