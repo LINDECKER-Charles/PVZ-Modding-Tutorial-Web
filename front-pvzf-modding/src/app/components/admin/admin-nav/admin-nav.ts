@@ -24,6 +24,8 @@ export class AdminNav {
 
   /** Les sections purement administratives ne sont visibles que pour ADMIN+. */
   protected readonly isAdmin = this.auth.isAdminSignal;
+  /** Sections d'infrastructure (sauvegardes) : SUPER_ADMIN seulement. */
+  protected readonly isSuperAdmin = this.auth.isSuperAdminSignal;
 
   public toggleMenu(): void {
     this.isOpen.update((open) => !open);

@@ -107,6 +107,12 @@ export const API = {
     usage: (id: number) => `/admin/mcp/tokens/${id}/usage`,
   },
 
+  /** Onglet Sauvegardes (SUPER_ADMIN) : état + instantané à la demande. */
+  adminBackups: {
+    status: '/admin/backups',
+    run: '/admin/backups/run',
+  },
+
   /** Forum — commentaires (mutations hors contexte topic). */
   comments: {
     byId: (id: number) => `/comments/${id}`,

@@ -857,6 +857,7 @@
       "moderation": "Modération",
       "logsDownload": "Export des logs",
       "storage": "Stockage",
+      "backups": "Sauvegardes",
       "reports": "Signalements",
       "contact": "Demandes de contact",
       "staffTeam": "Équipe {{app}}"
@@ -1341,6 +1342,73 @@
         "accessDenied": "Accès refusé : ce chemin est hors de wwwroot.",
         "tabStats": "Statistiques",
         "tabExplorer": "Explorateur"
+      }
+    },
+    "backups": {
+      "title": "Sauvegardes",
+      "lead": "Copies hors hôte de la base et des médias : la base chaque nuit par infra-vps, les médias chaque nuit par l'application, et des instantanés complets à la demande.",
+      "loading": "Chargement de l'état des sauvegardes…",
+      "loadError": "Impossible de charger l'état des sauvegardes.",
+      "notConfigured": "Sauvegardes non configurées sur ce serveur : aucune archive n'est envoyée. Le journal d'infra-vps reste affiché s'il existe.",
+      "storeError": "Bucket injoignable : {{error}}",
+      "database": "Base de données",
+      "media": "Médias",
+      "lastRun": "Dernière passe applicative",
+      "never": "Aucune copie",
+      "ageHours": "il y a {{hours}} h",
+      "ageRecent": "Moins d'1 h",
+      "late": "En retard",
+      "upToDate": "À jour",
+      "sourceInfraVps": "infra-vps (restic, nuit)",
+      "sourceApplication": "application (archive chiffrée)",
+      "runNone": "Aucune depuis le démarrage",
+      "runRunning": "En cours",
+      "runSummary": "{{archives}} archive(s), {{size}}, {{pruned}} élaguée(s)",
+      "ok": "Réussie",
+      "failed": "Échec",
+      "trigger": {
+        "nightly": "Nuit",
+        "manual": "Manuelle"
+      },
+      "content": {
+        "database": "Base",
+        "media": "Médias"
+      },
+      "step": {
+        "backup": "Sauvegarde",
+        "retention": "Rétention",
+        "restore": "Test de restauration",
+        "check": "Vérification"
+      },
+      "snapshotTitle": "Instantané à la demande",
+      "snapshotHint": "Sauvegarde complète (base + médias), chiffrée puis envoyée dans le bucket. À lancer avant une opération risquée. Quatre déclenchements par heure au plus.",
+      "snapshotButton": "Lancer une sauvegarde",
+      "snapshotRunning": "Sauvegarde en cours…",
+      "snapshotDone": "Sauvegarde terminée : archives envoyées dans le bucket.",
+      "snapshotFailed": "La sauvegarde a échoué : {{error}}",
+      "snapshotBusy": "Une sauvegarde est déjà en cours, ou les sauvegardes ne sont pas configurées.",
+      "snapshotError": "Impossible de lancer la sauvegarde.",
+      "refresh": "Actualiser",
+      "schedule": "Passe nocturne à {{hour}} h UTC · rétention {{days}} jours · retard signalé au-delà de {{late}} h",
+      "nightlyOff": "Passe nocturne applicative désactivée",
+      "restoreNote": "Ni téléchargement ni restauration depuis l'interface : les archives se déchiffrent hors de l'hôte. Procédure : docs/SAUVEGARDES.md.",
+      "archivesTitle": "Archives du bucket",
+      "archivesSubtitle": "{{bucket}} · préfixe {{env}}/",
+      "archivesEmpty": "Aucune archive pour cet environnement.",
+      "journalTitle": "Journal infra-vps",
+      "journalSubtitle": "Passes nocturnes pg_dump | restic consignées dans backup_run",
+      "journalEmpty": "infra-vps n'a encore rien consigné pour cette base.",
+      "lastRestoreCheck": "Dernier test de restauration réussi : {{date}}",
+      "col": {
+        "date": "Date (UTC)",
+        "content": "Contenu",
+        "trigger": "Origine",
+        "size": "Taille",
+        "key": "Clé",
+        "step": "Étape",
+        "base": "Base",
+        "result": "Résultat",
+        "detail": "Détail"
       }
     },
     "reports": {

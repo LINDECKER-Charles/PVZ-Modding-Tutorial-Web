@@ -43,9 +43,19 @@ automatiquement au premier run ; y ajouter une règle d'approbation si voulu).
 | staging | `compose.yaml:compose.deploy.yaml` | `staging` |
 | prod | `compose.yaml:compose.deploy.yaml:compose.sauvegarde.yaml` | `prod` |
 
+### Variables de sauvegarde (prod)
+
+`ENV_PROD` doit contenir `BACKUP_AGE_RECIPIENT`, `BACKUP_ROLE_PASSWORD`,
+`BACKUP_S3_ACCESS_KEY_ID` et `BACKUP_S3_SECRET_ACCESS_KEY` : `compose.sauvegarde.yaml`
+les exige (`:?`), la livraison prod échoue sans elles. Détail et facultatives :
+`docs/SAUVEGARDES.md`. La clé privée age correspondante n'est jamais déployée (coffre,
+projet `PVZ-Modding-Tutorial-Web-secrets`).
+
 ### Contraintes sur les valeurs
 
 - `POSTGRES_PASSWORD` : `[A-Za-z0-9_-]` (inséré dans la chaîne de connexion Npgsql).
+- `BACKUP_ROLE_PASSWORD` : `[A-Za-z0-9_-]{16,}` (contrat infra-vps) ; le même dans
+  `SAUVEGARDE_PVZF_MOT_DE_PASSE` d'infra-vps.
 - `JWT_KEY` : 32 octets aléatoires minimum, différent par environnement
   (`coffre generer PVZ-Modding-Tutorial-Web .env.prod JWT_KEY`).
 - `CADDY_DOMAINS` : le premier domaine sert à la vérification publique
