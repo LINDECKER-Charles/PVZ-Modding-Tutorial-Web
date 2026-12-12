@@ -191,10 +191,10 @@ namespace BoilerplateJWT.Tests.Messaging
             Assert.Equal(MessageType.Image, stored.Type);
             Assert.StartsWith($"uploads/users/{AliceId}/messages/{convId}/", stored.ImageUrl);
 
-            // Aperçu de conversation : jeton image, pas de corps.
+            // Aperçu de conversation : type image, sans corps ni pictogramme (libellé localisé côté front).
             PagedResult<ConversationDto> page = await _service.ListConversations(BobId, 20, 0);
-            Assert.NotNull(page.Items[0].LastMessageBody);
-            Assert.NotEqual(string.Empty, page.Items[0].LastMessageBody);
+            Assert.Equal("image", page.Items[0].LastMessageType);
+            Assert.Null(page.Items[0].LastMessageBody);
         }
 
         // ----------------------------- ListMessages : réécriture média / srcset -----------------------------

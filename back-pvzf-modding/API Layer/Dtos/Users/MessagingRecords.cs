@@ -32,7 +32,12 @@ namespace BoilerplateJWT.API_Layer.Dtos.Users
 
     /// <summary>
     /// Contrat front : { id, otherUser:{ id, username, slug, role, isOnline },
-    /// lastMessageBody, lastMessageAt, unreadCount, updatedAt }.
+    /// lastMessageBody, lastMessageAt, unreadCount, updatedAt, lastMessageType }.
+    /// <para>
+    /// <paramref name="LastMessageType"/> (<c>"text"</c>/<c>"image"</c>) : un dernier message image
+    /// n'a pas de corps (<paramref name="LastMessageBody"/> null) ; le front en affiche le libellé
+    /// localisé, comme pour les aperçus poussés en temps réel.
+    /// </para>
     /// </summary>
     public record ConversationDto(
         int Id,
@@ -40,7 +45,8 @@ namespace BoilerplateJWT.API_Layer.Dtos.Users
         string? LastMessageBody,
         DateTime? LastMessageAt,
         int UnreadCount,
-        DateTime UpdatedAt);
+        DateTime UpdatedAt,
+        string? LastMessageType = null);
 
     /// <summary>
     /// Contrat front : { id, conversationId, senderId, type, body, imageUrl, srcset, createdAt, readAt }.

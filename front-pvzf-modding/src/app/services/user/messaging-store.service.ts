@@ -111,7 +111,7 @@ export class MessagingStoreService {
       const page = await firstValueFrom(
         this.rest.listConversations(CONVERSATIONS_PAGE_SIZE, 0),
       );
-      this.conversationsState.set(this.sortConversations(page.items));
+      this.conversationsState.set(this.sortConversations(page.items.map((c) => this.withPreview(c))));
       this.recomputeUnreadTotal();
     } catch (error) {
       console.error('Messagerie : chargement des conversations échoué', error);
@@ -486,6 +486,13 @@ export class MessagingStoreService {
   /** Aperçu (liste de conversations) d'un message : corps texte, ou jeton image. */
   private previewOf(message: MessageDto): string {
     return message.type === 'image' ? this.imagePreviewLabel() : message.body;
+  }
+
+  /** Aperçu d'un dernier message photo : libellé localisé, comme les aperçus temps réel. */
+  private withPreview(conversation: ConversationDto): ConversationDto {
+    return conversation.lastMessageType === 'image'
+      ? { ...conversation, lastMessageBody: this.imagePreviewLabel() }
+      : conversation;
   }
 
   private sortConversations(items: ConversationDto[]): ConversationDto[] {

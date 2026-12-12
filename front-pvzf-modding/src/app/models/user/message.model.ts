@@ -37,6 +37,8 @@ export interface ConversationDto {
   lastMessageAt: string | null;
   unreadCount: number;
   updatedAt: string;
+  /** Type du dernier message : une photo n'a pas de corps (aperçu = libellé localisé). */
+  lastMessageType?: MessageType | null;
 }
 
 /** Nature d'un message : texte brut ou photo (aligné sur le back, snake_case). */

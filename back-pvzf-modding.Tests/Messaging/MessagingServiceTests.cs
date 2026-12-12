@@ -289,6 +289,7 @@ namespace BoilerplateJWT.Tests.Messaging
             ConversationDto bobConv = page.Items.Single(c => c.Id == convBob);
             Assert.Equal(BobId, bobConv.OtherUser.Id);
             Assert.Equal("from bob", bobConv.LastMessageBody);
+            Assert.Equal("text", bobConv.LastMessageType);
             Assert.Equal(1, bobConv.UnreadCount); // message reçu non lu
         }
 
