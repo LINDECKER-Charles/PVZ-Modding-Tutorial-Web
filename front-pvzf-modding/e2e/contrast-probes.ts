@@ -165,6 +165,21 @@ function collectTextProbes([aaText, aaLarge, disabledFloor]: readonly [number, n
     return false;
   };
 
+  /** Visible part of the element: intersection of the padding boxes of every clipping box from it up. */
+  const clipOf = (el: Element): { l: number; t: number; r: number; b: number } => {
+    const c = { l: -Infinity, t: -Infinity, r: Infinity, b: Infinity };
+    for (let n: Element | null = el; n && n !== document.body; n = n.parentElement) {
+      const cs = getComputedStyle(n);
+      if (cs.overflowX === 'visible' && cs.overflowY === 'visible') continue;
+      const rect = n.getBoundingClientRect();
+      c.l = Math.max(c.l, rect.left + n.clientLeft);
+      c.t = Math.max(c.t, rect.top + n.clientTop);
+      c.r = Math.min(c.r, rect.left + n.clientLeft + n.clientWidth);
+      c.b = Math.min(c.b, rect.top + n.clientTop + n.clientHeight);
+    }
+    return c;
+  };
+
   const probes: Probe[] = [];
   const targets: Element[] = [];
   const seen = new Set<Element>();
@@ -187,13 +202,19 @@ function collectTextProbes([aaText, aaLarge, disabledFloor]: readonly [number, n
     const fill = parse(cs.webkitTextFillColor);
     if (!ink || (visibleStroke < 1 && fill?.a === 0)) continue;
 
+    // Text scrolled out of a listbox or clipped by an overflow box is not painted: measure what shows.
+    const clip = clipOf(el);
     const boxes: Box[] = [];
     const range = document.createRange();
     for (const child of el.childNodes) {
       if (child.nodeType !== Node.TEXT_NODE || !child.textContent?.trim()) continue;
       range.selectNodeContents(child);
       for (const r of range.getClientRects()) {
-        if (r.width > 1 && r.height > 1) boxes.push({ x: r.left + scrollX, y: r.top + scrollY, w: r.width, h: r.height });
+        const left = Math.max(r.left, clip.l);
+        const top = Math.max(r.top, clip.t);
+        const w = Math.min(r.right, clip.r) - left;
+        const h = Math.min(r.bottom, clip.b) - top;
+        if (w > 1 && h > 1) boxes.push({ x: left + scrollX, y: top + scrollY, w, h });
       }
     }
     if (!boxes.length) continue;
@@ -251,8 +272,13 @@ export async function probeTextOnComplexBackgrounds(page: Page): Promise<Contras
 
 /** Runs in the page: outline band (one box per side) of the focused element, viewport coordinates. */
 function focusedRing([aaNonText, vw, vh]: readonly [number, number, number]): (Probe & { readonly clip: Box }) | null {
-  const el = document.activeElement;
-  if (!el || el === document.body) return null;
+  const active = document.activeElement;
+  if (!active || active === document.body) return null;
+  // A visually hidden native control (checkbox, radio) paints its focus on the
+  // styled sibling it drives: its own clipped outline is never seen.
+  const hidden = active.getBoundingClientRect();
+  const el = hidden.width <= 1 || hidden.height <= 1 ? active.nextElementSibling : active;
+  if (!el) return null;
   const cs = getComputedStyle(el);
   const width = parseFloat(cs.outlineWidth) || 0;
   if (cs.outlineStyle === 'none' || width < 1) return null;
@@ -280,6 +306,26 @@ function focusedRing([aaNonText, vw, vh]: readonly [number, number, number]): (P
   };
   if (clip.w < 1 || clip.h < 1) return null;
   const side = (bx: number, by: number, bw: number, bh: number): Box => ({ x: bx - cx, y: by - cy, w: bw, h: bh });
+  // The outline follows border-radius: each side keeps only its straight run,
+  // past the rounded corners (a pill keeps the centre of its ends).
+  const corner = (value: string): number => {
+    const v = parseFloat(value) || 0;
+    const rc = Math.min(value.endsWith('%') ? (v / 100) * Math.min(r.width, r.height) : v, r.width / 2, r.height / 2);
+    return rc > 0 ? Math.max(0, rc + off) + width : width;
+  };
+  const tl = corner(cs.borderTopLeftRadius);
+  const tr = corner(cs.borderTopRightRadius);
+  const br = corner(cs.borderBottomRightRadius);
+  const bl = corner(cs.borderBottomLeftRadius);
+  const run = (from: number, to: number): [number, number] => {
+    if (to - from >= 2) return [from, to - from];
+    const mid = (from + to) / 2;
+    return [mid - 1, 2];
+  };
+  const [topX, topW] = run(x + tl, x + w - tr);
+  const [bottomX, bottomW] = run(x + bl, x + w - br);
+  const [leftY, leftH] = run(y + tl, y + h - bl);
+  const [rightY, rightH] = run(y + tr, y + h - br);
   const classes = [...el.classList].filter((c) => !c.startsWith('ng-')).slice(0, 2);
   return {
     kind: 'focus',
@@ -287,10 +333,10 @@ function focusedRing([aaNonText, vw, vh]: readonly [number, number, number]): (P
     text: (el.textContent ?? el.getAttribute('aria-label') ?? '').trim().slice(0, 40),
     color,
     boxes: [
-      side(x, y, w, width),
-      side(x, y + h - width, w, width),
-      side(x, y + width, width, h - 2 * width),
-      side(x + w - width, y + width, width, h - 2 * width),
+      side(topX, y, topW, width),
+      side(bottomX, y + h - width, bottomW, width),
+      side(x, leftY, width, leftH),
+      side(x + w - width, rightY, width, rightH),
     ],
     min: aaNonText,
     percentile: 0.5,
