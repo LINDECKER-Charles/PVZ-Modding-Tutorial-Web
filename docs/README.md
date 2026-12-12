@@ -1,3 +1,5 @@
+<img src="assets/logo-pvzfm-192.png" alt="" width="64" align="right">
+
 # Documentation de Fusion Docs
 
 *Tout ce qu'il faut savoir sur la plateforme de tutoriels et de forum de modding pour Plants vs. Zombies Fusion, du simple curieux à l'opérateur de production.*
@@ -5,7 +7,7 @@
 La présentation courte du projet est dans le [README](../README.md) ([version française](../README.fr.md)). Cette documentation en est la version complète : une page par sujet, chaque sujet ayant **une seule page de référence** vers laquelle les autres renvoient.
 
 > [!NOTE]
-> **Langues.** Cet index et les pages d'exploitation sont en français ; les pages d'architecture, de produit et de démarrage historiques sont en anglais. La colonne « Langue » des tableaux l'indique pour chaque page.
+> **Langues.** Cet index et les pages ajoutées depuis (variables d'environnement, SEO, e-mails, paiements, performance, exécution des tests, recette, bascule, MCP, sauvegardes, secrets) sont en français ; les pages historiques d'architecture, de produit, de démarrage, de déploiement et de CI/CD sont en anglais. La colonne « Langue » des tableaux l'indique pour chaque page.
 
 ---
 

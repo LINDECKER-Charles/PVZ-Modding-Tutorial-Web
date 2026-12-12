@@ -10,6 +10,12 @@
 
 This is the website behind **modding.pvzf-almanac.com**: a home for the *Plants vs. Zombies Fusion* (PvZF) modding community, where players learn how to create mods, discuss them with others, and connect with fellow modders — in eight languages.
 
+<p align="center">
+  <img src="../assets/screenshots/home-light.png" alt="Home page in light theme" width="560">
+  <img src="../assets/screenshots/mobile-home-dark.png" alt="Home page on a phone in dark theme" width="170">
+  <img src="../assets/screenshots/mobile-forum-light.png" alt="Forum topic list on a phone in light theme" width="170">
+</p>
+
 > [!NOTE]
 > "Modding" means modifying a video game — adding new plants, zombies, levels, or mechanics that the original game does not have. *PvZ Fusion* is a fan-made take on Plants vs. Zombies, and this platform teaches people how to build their own creations on top of it.
 
@@ -50,6 +56,8 @@ Tutorials are organized like a course:
 
 Members can mark lessons as *seen* or *done*, and the curriculum shows their progress at a glance. Tutorials are written by trusted community members (the **MODDEUR** role — French for "modder"), and every lesson keeps a version history, so a mistaken edit can always be rolled back. Authors can keep a lesson as a **private draft** until it is ready to publish.
 
+<p align="center"><img src="../assets/screenshots/lesson-dark.png" alt="A lesson in dark theme, with its table of contents and content blocks" width="720"></p>
+
 ### 2. Discuss — the forum
 
 The forum is where the community talks:
@@ -59,6 +67,8 @@ The forum is where the community talks:
 - Readers can react, vote, and reply in threaded conversations.
 - Topics can be saved as **private drafts**, visible only to their author and to administrators, until the author publishes them.
 - Topics are written in a single language, and translated versions of the same topic are linked together so each language community sees content it can read.
+
+<p align="center"><img src="../assets/screenshots/forum-topic-light.png" alt="Comments of a forum question, the accepted answer marked as Solution" width="720"></p>
 
 ### 3. Connect — the social layer
 
