@@ -660,6 +660,10 @@
       "invalidEmail": "유효하지 않은 이메일입니다.",
       "checkError": "이메일 가용성 확인 중 오류가 발생했습니다."
     },
+    "currentPassword": {
+      "label": "현재 비밀번호",
+      "invalid": "현재 비밀번호가 올바르지 않습니다."
+    },
     "editPassword": {
       "backToProfile": "프로필로 돌아가기",
       "eyebrow": "보안",

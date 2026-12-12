@@ -1,3 +1,4 @@
+using System.Text.RegularExpressions;
 using Npgsql;
 using NpgsqlTypes;
 
@@ -13,9 +14,11 @@ namespace BoilerplateJWT.IntegrationTests.Migrations;
 /// <remarks>
 /// Ligne 0 obligatoire pour toute table (échec explicite sinon) ; les suivantes sont au mieux.
 /// Les CHECK métier (paire ordonnée, cible unique, valeur ±1…) sont satisfaits par repli :
-/// entiers à 1, puis clés étrangères facultatives réduites à la première, puis à aucune.
+/// entiers à 1, puis clés étrangères facultatives réduites à la première, puis à aucune. Une
+/// colonne texte bornée par un CHECK d'énumération (<c>col IN ('a', 'b')</c>) reçoit une valeur
+/// permise, lue dans le catalogue.
 /// </remarks>
-internal sealed class SchemaSeeder(NpgsqlConnection connection)
+internal sealed partial class SchemaSeeder(NpgsqlConnection connection)
 {
     public const int RowsPerTable = 3;
 
@@ -25,7 +28,7 @@ internal sealed class SchemaSeeder(NpgsqlConnection connection)
     private static readonly HashSet<string> RetryableStates =
         [PostgresErrorCodes.CheckViolation, PostgresErrorCodes.UniqueViolation, PostgresErrorCodes.NotNullViolation];
 
-    private sealed record Column(string Name, string Udt, bool Nullable, int? MaxLength);
+    private sealed record Column(string Name, string Udt, bool Nullable, int? MaxLength, string? Allowed = null);
 
     private sealed record ForeignKey(string Name, string Table, string[] Columns, string RefTable, string[] RefColumns, bool Nullable);
 
@@ -86,8 +89,58 @@ internal sealed class SchemaSeeder(NpgsqlConnection connection)
                 list.Add(new Column(reader.GetString(1), reader.GetString(2), reader.GetBoolean(3),
                     reader.IsDBNull(4) ? null : reader.GetInt32(4)));
         }
+        await reader.CloseAsync();
+
+        Dictionary<(string Table, string Column), string> allowed = await ReadEnumeratedValuesAsync();
+        foreach ((string table, List<Column> list) in columns)
+        {
+            for (int i = 0; i < list.Count; i++)
+            {
+                if (allowed.TryGetValue((table, list[i].Name), out string? value))
+                    list[i] = list[i] with { Allowed = value };
+            }
+        }
         return columns;
     }
+
+    /// <summary>
+    /// Première valeur permise par les CHECK d'énumération de chaque colonne, que Postgres
+    /// restitue sous la forme <c>col = ANY (ARRAY['a'::text, …])</c> ; intersection quand
+    /// plusieurs CHECK bornent la même colonne.
+    /// </summary>
+    private async Task<Dictionary<(string Table, string Column), string>> ReadEnumeratedValuesAsync()
+    {
+        Dictionary<(string Table, string Column), List<string>> sets = [];
+        await using NpgsqlCommand command = new("""
+            SELECT t.relname, pg_get_constraintdef(c.oid)
+            FROM pg_constraint c
+            JOIN pg_class t ON t.oid = c.conrelid
+            WHERE c.contype = 'c' AND c.connamespace = 'public'::regnamespace
+            """, connection);
+        await using NpgsqlDataReader reader = await command.ExecuteReaderAsync();
+        while (await reader.ReadAsync())
+        {
+            string table = reader.GetString(0);
+            foreach (Match match in EnumerationCheck().Matches(reader.GetString(1)))
+            {
+                List<string> values = ArrayLiteral().Matches(match.Groups["array"].Value)
+                    .Select(v => v.Groups["value"].Value.Replace("''", "'"))
+                    .ToList();
+                (string, string) key = (table, match.Groups["column"].Value);
+                sets[key] = sets.TryGetValue(key, out List<string>? previous)
+                    ? previous.Intersect(values).ToList()
+                    : values;
+            }
+        }
+
+        return sets.Where(s => s.Value.Count > 0).ToDictionary(s => s.Key, s => s.Value[0]);
+    }
+
+    [GeneratedRegex(@"\(*""?(?<column>\w+)""?\)*(?:::[a-z ]+)?\s*=\s*ANY\s*\(+(?<array>ARRAY\[[^\]]*\])")]
+    private static partial Regex EnumerationCheck();
+
+    [GeneratedRegex(@"'(?<value>(?:[^']|'')*)'")]
+    private static partial Regex ArrayLiteral();
 
     private async Task<List<ForeignKey>> ReadForeignKeysAsync(Dictionary<string, List<Column>> columns)
     {
@@ -256,7 +309,11 @@ internal sealed class SchemaSeeder(NpgsqlConnection connection)
             "float4" => new NpgsqlParameter { NpgsqlDbType = NpgsqlDbType.Real, Value = (float)number },
             "float8" => new NpgsqlParameter { NpgsqlDbType = NpgsqlDbType.Double, Value = (double)number },
             "bool" => new NpgsqlParameter { NpgsqlDbType = NpgsqlDbType.Boolean, Value = false },
-            "varchar" or "text" or "bpchar" or "citext" => new NpgsqlParameter { NpgsqlDbType = NpgsqlDbType.Text, Value = text },
+            "varchar" or "text" or "bpchar" or "citext" => new NpgsqlParameter
+            {
+                NpgsqlDbType = NpgsqlDbType.Text,
+                Value = column.Allowed ?? text,
+            },
             "uuid" => new NpgsqlParameter { NpgsqlDbType = NpgsqlDbType.Uuid, Value = Guid.NewGuid() },
             "timestamptz" => new NpgsqlParameter { NpgsqlDbType = NpgsqlDbType.TimestampTz, Value = Epoch.AddDays(row) },
             "timestamp" => new NpgsqlParameter

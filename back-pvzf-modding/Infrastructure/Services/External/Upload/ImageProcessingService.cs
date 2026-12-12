@@ -19,7 +19,7 @@ namespace BoilerplateJWT.Infrastructure.Services.External.Upload
         private static readonly int[] TargetWidths = { 480, 960, 1440 };
 
         // Qualité WebP (lossy). 80 = bon compromis poids/qualité pour des captures/illustrations.
-        private const int WebpQuality = 80;
+        private const int WebpQuality = ImageMetadataScrubber.WebpQuality;
 
         // Verrous de génération à la demande, par chemin de dérivé : deux requêtes concurrentes sur
         // le même dérivé n'encodent qu'une fois (la seconde réutilise le fichier après le verrou).
@@ -28,27 +28,18 @@ namespace BoilerplateJWT.Infrastructure.Services.External.Upload
         private static readonly ConcurrentDictionary<string, SemaphoreSlim> VariantLocks =
             new(StringComparer.OrdinalIgnoreCase);
 
-        // Budget de décodage, en pixels cumulés sur toutes les images (GIF/WebP animés). Un PNG de
-        // quelques Mo peut annoncer 30 000 × 30 000 px, soit plusieurs Go une fois décodé : bien
-        // au-delà du plafond mémoire du conteneur. L'en-tête est lu d'abord (Identify, sans
-        // décodage) et l'image refusée au-delà du budget (~160 Mo en Rgba32), avant toute allocation.
-        internal const long DefaultMaxDecodedPixels = 40_000_000;
-
         private readonly IWebHostEnvironment _env;
         private readonly ILogger<ImageProcessingService> _logger;
-        private readonly long _maxDecodedPixels;
+        private readonly ImageDecodeGuard _decodeGuard;
 
-        public ImageProcessingService(IWebHostEnvironment env, ILogger<ImageProcessingService> logger)
-            : this(env, logger, DefaultMaxDecodedPixels)
-        {
-        }
-
-        internal ImageProcessingService(
-            IWebHostEnvironment env, ILogger<ImageProcessingService> logger, long maxDecodedPixels)
+        // L'en-tête est lu d'abord (Identify, sans décodage) et l'image refusée au-delà du budget de
+        // la garde, avant toute allocation ; le décodage lui-même attend un créneau de la garde.
+        public ImageProcessingService(
+            IWebHostEnvironment env, ILogger<ImageProcessingService> logger, ImageDecodeGuard decodeGuard)
         {
             _env = env;
             _logger = logger;
-            _maxDecodedPixels = maxDecodedPixels;
+            _decodeGuard = decodeGuard;
         }
 
         public Task<ImageDerivativesResult> GenerateDerivativesAsync(string relativeOriginalPath) =>
@@ -87,36 +78,42 @@ namespace BoilerplateJWT.Infrastructure.Services.External.Upload
                 string outputDir = Path.GetDirectoryName(originalFullPath)!;
 
                 EnsureWithinDecodeBudget(await Image.IdentifyAsync(originalFullPath));
-                using Image image = await Image.LoadAsync(originalFullPath);
-                int sourceWidth = image.Width;
-                int sourceHeight = image.Height;
-
-                var encoder = new WebpEncoder { Quality = WebpQuality };
-
-                // 1) WebP pleine taille (toujours).
                 string fullName = FullSizeName(guid);
-                await EncodeIfAbsentAsync(image, Path.Combine(outputDir, fullName), encoder, targetWidth: null);
-
-                // 2) Variantes downscale (uniquement si la source est assez large — jamais d'upscale).
-                var variants = new List<(int Width, string FileName)>();
-                foreach (int width in widths)
+                ImageDerivativesResult result = await _decodeGuard.RunAsync(async () =>
                 {
-                    if (sourceWidth < width)
-                        continue;
+                    using Image image = await Image.LoadAsync(originalFullPath);
+                    // Avant lecture des dimensions : l'orientation EXIF peut permuter largeur et hauteur.
+                    ImageMetadataScrubber.Scrub(image);
+                    int sourceWidth = image.Width;
+                    int sourceHeight = image.Height;
 
-                    string variantName = VariantName(guid, width);
-                    await EncodeIfAbsentAsync(image, Path.Combine(outputDir, variantName), encoder, width);
-                    variants.Add((width, variantName));
-                }
+                    var encoder = new WebpEncoder { Quality = WebpQuality };
 
-                string primaryUrl = CombineUrl(directoryRelative, fullName);
-                string srcset = BuildSrcset(directoryRelative, variants, fullName, sourceWidth);
+                    // 1) WebP pleine taille (toujours).
+                    await EncodeIfAbsentAsync(image, Path.Combine(outputDir, fullName), encoder, targetWidth: null);
+
+                    // 2) Variantes downscale (uniquement si la source est assez large — jamais d'upscale).
+                    var variants = new List<(int Width, string FileName)>();
+                    foreach (int width in widths)
+                    {
+                        if (sourceWidth < width)
+                            continue;
+
+                        string variantName = VariantName(guid, width);
+                        await EncodeIfAbsentAsync(image, Path.Combine(outputDir, variantName), encoder, width);
+                        variants.Add((width, variantName));
+                    }
+
+                    string primaryUrl = CombineUrl(directoryRelative, fullName);
+                    string srcset = BuildSrcset(directoryRelative, variants, fullName, sourceWidth);
+                    return new ImageDerivativesResult(primaryUrl, srcset, sourceWidth, sourceHeight);
+                });
 
                 // Le WebP pleine taille est désormais l'URL primaire servie : l'original brut n'est
                 // plus référencé. On le supprime (best-effort) pour ne pas conserver un fichier inutile.
                 TryDeleteRedundantOriginal(originalFullPath, Path.Combine(outputDir, fullName));
 
-                return new ImageDerivativesResult(primaryUrl, srcset, sourceWidth, sourceHeight);
+                return result;
             }
             catch (Exception ex)
             {
@@ -180,33 +177,37 @@ namespace BoilerplateJWT.Infrastructure.Services.External.Upload
                 if (fitsTarget && normalized.EndsWith(".webp", StringComparison.OrdinalIgnoreCase))
                     return normalized;
 
-                using Image image = await Image.LoadAsync(originalFull);
+                await _decodeGuard.RunAsync(async () =>
+                {
+                    using Image image = await Image.LoadAsync(originalFull);
+                    ImageMetadataScrubber.Scrub(image);
 
-                if (!fitsTarget)
-                {
-                    image.Mutate(ctx => ctx.Resize(new ResizeOptions
+                    if (!fitsTarget)
                     {
-                        Size = new Size(maxDimension, maxDimension), // côté long borné, ratio préservé
-                        Mode = ResizeMode.Max
-                    }));
-                }
-
-                // Écriture atomique : encodage vers un fichier temporaire puis move avec overwrite.
-                // Un lecteur concurrent ne voit jamais un dérivé partiellement écrit.
-                string temp = $"{variantFull}.{Guid.NewGuid():N}.tmp";
-                try
-                {
-                    await image.SaveAsWebpAsync(temp, new WebpEncoder { Quality = WebpQuality });
-                    File.Move(temp, variantFull, overwrite: true);
-                }
-                finally
-                {
-                    // Nettoyage best-effort du temporaire si l'encodage ou le move a échoué.
-                    if (File.Exists(temp))
-                    {
-                        try { File.Delete(temp); } catch { /* best-effort */ }
+                        image.Mutate(ctx => ctx.Resize(new ResizeOptions
+                        {
+                            Size = new Size(maxDimension, maxDimension), // côté long borné, ratio préservé
+                            Mode = ResizeMode.Max
+                        }));
                     }
-                }
+
+                    // Écriture atomique : encodage vers un fichier temporaire puis move avec overwrite.
+                    // Un lecteur concurrent ne voit jamais un dérivé partiellement écrit.
+                    string temp = $"{variantFull}.{Guid.NewGuid():N}.tmp";
+                    try
+                    {
+                        await image.SaveAsWebpAsync(temp, new WebpEncoder { Quality = WebpQuality });
+                        File.Move(temp, variantFull, overwrite: true);
+                    }
+                    finally
+                    {
+                        // Nettoyage best-effort du temporaire si l'encodage ou le move a échoué.
+                        if (File.Exists(temp))
+                        {
+                            try { File.Delete(temp); } catch { /* best-effort */ }
+                        }
+                    }
+                });
 
                 return variantRelative;
             }
@@ -225,14 +226,13 @@ namespace BoilerplateJWT.Infrastructure.Services.External.Upload
             }
         }
 
-        /// <summary>Lève si l'image décodée dépasserait le budget mémoire (cf. <see cref="DefaultMaxDecodedPixels"/>).</summary>
+        /// <summary>Lève si l'image décodée dépasserait le budget mémoire de <see cref="ImageDecodeGuard"/>.</summary>
         private void EnsureWithinDecodeBudget(ImageInfo info)
         {
-            long frames = Math.Max(1, info.FrameMetadataCollection.Count);
-            long pixels = (long)info.Width * info.Height * frames;
-            if (pixels > _maxDecodedPixels)
+            if (!_decodeGuard.Fits(info))
                 throw new InvalidDataException(
-                    $"Image trop grande pour être décodée : {info.Width}×{info.Height} px, {frames} image(s).");
+                    $"Image trop grande pour être décodée : {info.Width}×{info.Height} px, " +
+                    $"{Math.Max(1, info.FrameMetadataCollection.Count)} image(s).");
         }
 
         /// <summary>Vrai si le dérivé existe et est au moins aussi récent que l'original

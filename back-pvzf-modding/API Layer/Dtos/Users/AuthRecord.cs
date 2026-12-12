@@ -16,6 +16,12 @@ namespace BoilerplateJWT.API_Layer.Dtos.Users
         string Password,
         [Required, MinLength(3), MaxLength(100)] string Username);
 
+    /// <summary>Jeton de vérification d'e-mail, transmis dans le corps : jamais dans l'URL.</summary>
+    public record VerifyEmailRequest([Required, MaxLength(512)] string Token);
+
+    /// <summary>Adresse e-mail transmise dans le corps : jamais dans l'URL (journaux, Referer).</summary>
+    public record EmailAddressRequest([Required, MaxLength(320)] string Email);
+
     public record ResetPasswordRequest(
         [Required] string Token,
         [Required]

@@ -63,12 +63,12 @@ namespace BoilerplateJWT.Tests.Mcp
 
             // Preuve que le cookie est valide pour le site…
             HttpRequestMessage adminCall = new(HttpMethod.Get, "/api/admin/mcp/config");
-            adminCall.Headers.Add("Cookie", $"{AuthCookieNames.AccessToken}={jwt}");
+            adminCall.Headers.Add("Cookie", _factory.SessionCookie(jwt));
             Assert.Equal(HttpStatusCode.OK, (await _http.SendAsync(adminCall)).StatusCode);
 
             // …mais refusé par le point d'accès MCP, en cookie comme en Bearer.
             HttpRequestMessage withCookie = McpRpc.Request(null, new { jsonrpc = "2.0", id = 1, method = "tools/list" });
-            withCookie.Headers.Add("Cookie", $"{AuthCookieNames.AccessToken}={jwt}");
+            withCookie.Headers.Add("Cookie", _factory.SessionCookie(jwt));
             Assert.Equal(HttpStatusCode.Unauthorized, (await _http.SendAsync(withCookie)).StatusCode);
 
             HttpResponseMessage withBearerJwt = await new McpRpc(_http, jwt).SendAsync("tools/list");
@@ -86,7 +86,7 @@ namespace BoilerplateJWT.Tests.Mcp
                 jsonrpc = "2.0", id = 1, method = "tools/call",
                 @params = new { name = "mcp_whoami", arguments = new { } },
             });
-            request.Headers.Add("Cookie", $"{AuthCookieNames.AccessToken}={superJwt}");
+            request.Headers.Add("Cookie", _factory.SessionCookie(superJwt));
 
             HttpResponseMessage response = await _http.SendAsync(request);
             JsonNode message = await McpRpc.ReadMessageAsync(response);
@@ -361,7 +361,8 @@ namespace BoilerplateJWT.Tests.Mcp
             {
                 Content = JsonContent.Create(new { name = "Claude Code", scopes = new[] { McpScopes.TutorialRead }, expiresInDays = 30 }),
             };
-            create.Headers.Add("Cookie", $"{AuthCookieNames.AccessToken}={_factory.SessionJwtFor(_admin)}");
+            create.Headers.Add("Cookie", _factory.SessionCookie(_factory.SessionJwtFor(_admin)));
+            create.Headers.Add("Origin", McpApiFactory.SiteOrigin);
             HttpResponseMessage created = await _http.SendAsync(create);
 
             Assert.Equal(HttpStatusCode.OK, created.StatusCode);
@@ -372,14 +373,14 @@ namespace BoilerplateJWT.Tests.Mcp
             Assert.Equal(HttpStatusCode.OK, (await new McpRpc(_http, secret).SendAsync("tools/list")).StatusCode);
 
             HttpRequestMessage list = new(HttpMethod.Get, "/api/admin/mcp/tokens");
-            list.Headers.Add("Cookie", $"{AuthCookieNames.AccessToken}={_factory.SessionJwtFor(_admin)}");
+            list.Headers.Add("Cookie", _factory.SessionCookie(_factory.SessionJwtFor(_admin)));
             string listed = await (await _http.SendAsync(list)).Content.ReadAsStringAsync();
             Assert.Contains(body["token"]!["displayPrefix"]!.GetValue<string>(), listed);
             Assert.DoesNotContain(secret, listed);
 
             User moderator = await _factory.SeedUserAsync(9, Roles.Moderateur);
             HttpRequestMessage denied = new(HttpMethod.Get, "/api/admin/mcp/config");
-            denied.Headers.Add("Cookie", $"{AuthCookieNames.AccessToken}={_factory.SessionJwtFor(moderator)}");
+            denied.Headers.Add("Cookie", _factory.SessionCookie(_factory.SessionJwtFor(moderator)));
             Assert.Equal(HttpStatusCode.Forbidden, (await _http.SendAsync(denied)).StatusCode);
         }
 

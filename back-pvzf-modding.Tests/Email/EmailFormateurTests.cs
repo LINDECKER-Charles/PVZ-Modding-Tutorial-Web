@@ -29,8 +29,10 @@ namespace BoilerplateJWT.Tests.Email
                 "PVZF", "https://app.test", NewUser("a@test.local"), "tok en", "fr");
 
             Assert.Equal("PVZF - Vérification de votre compte", content.Subject);
-            // Langue canonique dans le chemin + token URL-encodé (espace -> +).
-            Assert.Contains("https://app.test/fr/verify?token=tok+en", content.Body);
+            // Langue canonique dans le chemin + token URL-encodé (espace -> +) dans le fragment :
+            // jamais envoyé au serveur, donc absent des journaux et du Referer.
+            Assert.Contains("https://app.test/fr/verify#token=tok+en", content.Body);
+            Assert.DoesNotContain("?token=", content.Body);
             Assert.Contains("a@test.local", content.Body);
         }
 
@@ -42,7 +44,8 @@ namespace BoilerplateJWT.Tests.Email
 
             // Sujet localisé selon la langue demandée (templates i18n).
             Assert.Equal("PVZF - Password reset", content.Subject);
-            Assert.Contains("https://app.test/en/reset?token=abc%2Fdef", content.Body);
+            Assert.Contains("https://app.test/en/reset#token=abc%2Fdef", content.Body);
+            Assert.DoesNotContain("?token=", content.Body);
         }
 
         [Fact]

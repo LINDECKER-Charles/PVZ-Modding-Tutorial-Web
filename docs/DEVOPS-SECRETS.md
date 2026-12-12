@@ -146,22 +146,12 @@ Port 465 plutôt que 587 : c'est le réglage recommandé par Hostinger, et le TL
 Le code refuse dans tous les cas un canal non chiffré. Repli possible si 465 est filtré :
 `SMTP_PORT=587` + `SMTP_USE_SSL=false` (STARTTLS obligatoire).
 
-Délivrabilité du domaine d'envoi (DNS publics, relevés le 12/12/2026) :
-
-| Enregistrement | État |
-|---|---|
-| MX | `mx1.hostinger.com` (5), `mx2.hostinger.com` (10) |
-| SPF | `v=spf1 include:_spf.mail.hostinger.com ~all` |
-| DKIM | sélecteur de signature `hostingermail1` (TXT, clé RSA) ; `hostingermail-a` (CNAME, clé), `-b` et `-c` (clé vide) |
-| DMARC | `v=DMARC1; p=none`, sans `rua` : aucun rapport, aucune politique appliquée |
-
-Envoi réel vérifié le 12/12/2026 par le formulaire de contact (boîte vers elle-même) :
-`From: Test PVZF-Modding <<adresse de la boîte>>`, soumission ESMTPSA en TLS 1.3,
-`Authentication-Results` : `spf=pass`, `dkim=pass` (`s=hostingermail1`), `dmarc=pass`.
-
-Reste à faire côté DNS : ajouter `rua=mailto:<boîte de rapports>` au DMARC, observer
-quelques semaines, puis passer à `p=quarantine` ; durcir le SPF en `-all` une fois
-confirmé que seul Hostinger émet pour le domaine.
+Délivrabilité : le domaine d'envoi publie MX, SPF, DKIM et DMARC autorisant le
+fournisseur SMTP. À chaque changement de boîte ou de DNS, vérifier par un envoi réel (le
+formulaire de contact, boîte vers elle-même) que l'en-tête `Authentication-Results`
+porte `spf=pass`, `dkim=pass` et `dmarc=pass`. L'état relevé des enregistrements et le
+plan de durcissement (rapports DMARC, politique, SPF strict) sont tenus hors dépôt, avec
+les notes d'exploitation.
 
 ## Prérequis côté hôte
 

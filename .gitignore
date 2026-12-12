@@ -44,3 +44,5 @@ back-server.log
 .eslint-errors.txt
 .ngtest-out.txt
 .tmp-*
+# Fichiers binaires d’outil MCD (ex. mcd.lo1)
+*.lo1

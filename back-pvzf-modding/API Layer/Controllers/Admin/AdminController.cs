@@ -6,6 +6,7 @@ using BoilerplateJWT.Domain.Entities.Users;
 using BoilerplateJWT.Infrastructure.Repositories.Users;
 using BoilerplateJWT.Infrastructure.Services.Application.Admin;
 using BoilerplateJWT.Infrastructure.Services.External.Logger;
+using BoilerplateJWT.Infrastructure.Services.Security.Auth;
 using BoilerplateJWT.Infrastructure.Services.Security.Email;
 using BoilerplateJWT.Infrastructure.Services.Security.Password;
 using BoilerplateJWT.Infrastructure.Services.Security.RateLimiting;
@@ -27,6 +28,7 @@ namespace BoilerplateJWT.API_Layer.Controllers.Admin
         private readonly IAuditLogger _auditLogger;
         private readonly IAdminContentService _adminContentService;
         private readonly IAdminModerationService _adminModerationService;
+        private readonly IAccountSessionRevoker _sessionRevoker;
 
         public AdminController(
             IUserRepository userRepository,
@@ -34,7 +36,8 @@ namespace BoilerplateJWT.API_Layer.Controllers.Admin
             IWebHostEnvironment env,
             IAuditLogger auditLogger,
             IAdminContentService adminContentService,
-            IAdminModerationService adminModerationService)
+            IAdminModerationService adminModerationService,
+            IAccountSessionRevoker sessionRevoker)
         {
             _userRepository = userRepository;
             _adminUserService = adminUserService;
@@ -42,6 +45,7 @@ namespace BoilerplateJWT.API_Layer.Controllers.Admin
             _auditLogger = auditLogger;
             _adminContentService = adminContentService;
             _adminModerationService = adminModerationService;
+            _sessionRevoker = sessionRevoker;
         }
 
         [HttpGet]
@@ -86,11 +90,33 @@ namespace BoilerplateJWT.API_Layer.Controllers.Admin
             if (user == null)
                 return NotFound(new { message = "Utilisateur introuvable" });
 
-            if (!IsSelf(user) && !Roles.CanActOn(CurrentRole(), user.Role))
+            bool credentialsChange = !string.IsNullOrEmpty(request.Password)
+                || (!string.IsNullOrWhiteSpace(request.Email) && EmailNormalizer.Normalize(request.Email) != user.Email);
+
+            if (IsSelf(user))
+            {
+                // Ses propres identifiants passent par le profil, qui exige le mot de passe actuel :
+                // une session d'administrateur volée ne suffit pas à s'emparer du compte.
+                if (credentialsChange)
+                    return BadRequest(new { message = "Modifiez vos propres e-mail et mot de passe depuis votre profil." });
+            }
+            else if (!Roles.CanActOn(CurrentRole(), user.Role))
+            {
                 return Forbid();
+            }
 
             user.UpdateProfileAdmin(request);
             await _adminUserService.SaveChangesAsync();
+
+            await _auditLogger.LogAsync(
+                "ADMIN_USER_UPDATED",
+                CurrentUserId(),
+                $"Profil de {user.Email} modifié (nom: {Changed(request.Username)}, e-mail: {Changed(request.Email)}, mot de passe: {Changed(request.Password)}).");
+
+            // Identifiants imposés par un administrateur : toute session et tout jeton MCP
+            // antérieurs du compte tombent.
+            if (credentialsChange)
+                await _sessionRevoker.RevokeAllAsync(user.Id, CurrentUserId(), "identifiants modifiés par un administrateur");
 
             return Ok(new { message = "Profil mis à jour avec succès." });
         }
@@ -139,6 +165,13 @@ namespace BoilerplateJWT.API_Layer.Controllers.Admin
                 "ADMIN_ROLE_CHANGED",
                 CurrentUserId(),
                 $"Role of {user.Email} changed from {previousRole} to {user.Role}");
+
+            // Rétrogradation ou bannissement : sessions et jetons MCP révoqués. Promotion :
+            // le nouveau rôle s'applique dès la requête suivante.
+            if (Roles.Rank(user.Role) < Roles.Rank(previousRole))
+                await _sessionRevoker.RevokeAllAsync(user.Id, CurrentUserId(), $"rôle {previousRole} -> {user.Role}");
+            else
+                _sessionRevoker.RefreshAccountState(user.Id);
 
             return Ok(new { message = "Rôle mis à jour.", role = user.Role });
         }
@@ -371,6 +404,8 @@ namespace BoilerplateJWT.API_Layer.Controllers.Admin
         private string? CurrentRole() => Roles.RoleOf(User);
 
         private int? CurrentUserId() => User.GetUserIdOrNull();
+
+        private static string Changed(string? value) => string.IsNullOrEmpty(value) ? "inchangé" : "modifié";
 
         private bool IsSelf(User target)
         {

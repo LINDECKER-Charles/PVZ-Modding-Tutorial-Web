@@ -660,6 +660,10 @@
       "invalidEmail": "Недійсний email.",
       "checkError": "Помилка перевірки доступності email."
     },
+    "currentPassword": {
+      "label": "Поточний пароль",
+      "invalid": "Поточний пароль неправильний."
+    },
     "editPassword": {
       "backToProfile": "Назад до профілю",
       "eyebrow": "Безпека",

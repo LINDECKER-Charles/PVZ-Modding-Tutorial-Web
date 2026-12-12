@@ -27,13 +27,13 @@ Le back envoie trois familles d'e-mails (vérification de compte, réinitialisat
 | Événement | Déclencheur | Destinataire | Langue | Jeton / validité | Limite de débit |
 |---|---|---|---|---|---|
 | Vérification de compte | `POST /api/user/send-verify` (authentifié) | Adresse du compte | `PreferredLanguage` du compte, repli `en` | Jeton à usage unique, **30 min**, haché SHA-256 en base | 3 / heure |
-| Réinitialisation de mot de passe | `POST /api/security/send-reset-password?email=` (anonyme) | Adresse du compte si elle existe | `PreferredLanguage`, repli `en` | Jeton à usage unique, **15 min**, haché SHA-256 | 3 / heure |
+| Réinitialisation de mot de passe | `POST /api/security/send-reset-password`, corps `{ email }` (anonyme) | Adresse du compte si elle existe | `PreferredLanguage`, repli `en` | Jeton à usage unique, **15 min**, haché SHA-256 | 3 / heure |
 | Notification de contact | `POST /api/contact` (anonyme ou connecté) | Adresses de `Contact:AdminEmails` | Français fixe (e-mail interne) | Aucun | 5 / heure |
 
 Précisions :
 
 - **Un seul jeton actif par utilisateur** : une nouvelle demande supprime le jeton précédent avant d'en créer un autre. Seul le hash est stocké ; le jeton en clair ne vit que dans le lien du message.
-- **Liens** : `{App:BaseUrl}/{lang}/verify?token=...` et `{App:BaseUrl}/{lang}/reset?token=...` (routes front `:lang/verify` et `:lang/reset`).
+- **Liens** : `{App:BaseUrl}/{lang}/verify#token=...` et `{App:BaseUrl}/{lang}/reset#token=...` (routes front `:lang/verify` et `:lang/reset`). Le jeton est dans le fragment, que le navigateur n'envoie jamais au serveur : il n'apparaît ni dans les journaux (nginx, edge, API) ni dans l'en-tête `Referer`. Le front le transmet ensuite dans le corps (`POST /api/user/verify` `{ token }`, `POST /api/security/reset-password`). Les pages lisent encore `?token=` pour les liens envoyés avant ce changement.
 - **Réinitialisation** : réponse constante `200` que le compte existe ou non (anti-énumération) ; rien n'est mis en file si le compte est inconnu. Les consommer (`POST /api/security/reset-password`) invalide aussi toute session active.
 - **Vérification** : la page front `check-email` déclenche l'envoi à son ouverture. Un compte déjà vérifié reçoit `400`.
 - **Changement d'adresse** : il n'existe pas de gabarit dédié. La mise à jour du profil avec un nouvel e-mail normalise l'adresse et remet `IsVerified` à `false` ; le message de vérification (ci-dessus) est à redéclencher par `send-verify`.

@@ -15,6 +15,13 @@ namespace BoilerplateJWT.Domain.Entities.AuthTokens
         [Required]
         public required DateTime ExpiresAt { get; set; }
 
+        /// <summary>
+        /// Échéance absolue de la session, fixée à la connexion et héritée à chaque rotation :
+        /// <see cref="ExpiresAt"/> ne la dépasse jamais.
+        /// </summary>
+        [Required]
+        public required DateTime SessionExpiresAt { get; set; }
+
         [ForeignKey(nameof(UserId))]
         public int UserId { get; set; }
         public User User { get; set; } = null!;

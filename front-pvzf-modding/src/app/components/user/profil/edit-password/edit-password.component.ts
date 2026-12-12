@@ -13,6 +13,7 @@ import { PasswordStrengthDirective } from '../../../../directives/password-stren
 import { LocLinkPipe } from '../../../../pipes/loc-link.pipe';
 import { FormActionComponent } from '../../../shared/form-action/form-action.component';
 import { FormState } from '../../../../services/forms/form-state';
+import { credentialChangeError } from '../../../../services/forms/current-password-error';
 
 @Component({
   selector: 'app-edit-password',
@@ -24,6 +25,7 @@ import { FormState } from '../../../../services/forms/form-state';
   providers: [FormState],
 })
 export class EditPasswordComponent {
+  public currentPassword = '';
   public password = '';
   public confirmPassword = '';
 
@@ -50,10 +52,11 @@ export class EditPasswordComponent {
     }
 
     this.state
-      .run(this.userRequest.patchUserPassword(this.password), {
+      .run(this.userRequest.patchUserPassword(this.password, this.currentPassword), {
         successMessage: this.translate.instant('profile.editPassword.success'),
-        errorMessage: this.translate.instant('profile.editPassword.error'),
+        mapError: (err) => credentialChangeError(err, this.translate, 'profile.editPassword.error'),
         onSuccess: () => {
+          this.currentPassword = '';
           this.password = '';
           this.confirmPassword = '';
         },

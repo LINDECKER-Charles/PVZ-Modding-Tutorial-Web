@@ -11,10 +11,10 @@ using BoilerplateJWT.Infrastructure.Services.Application.Tutorial;
 using BoilerplateJWT.Infrastructure.Services.Application.Users;
 using BoilerplateJWT.Infrastructure.Services.External.Logger;
 using BoilerplateJWT.Infrastructure.Services.External.Upload;
+using BoilerplateJWT.Tests.TestDoubles;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.FileProviders;
 using Xunit;
 
 namespace BoilerplateJWT.Tests.Tutorial
@@ -31,6 +31,7 @@ namespace BoilerplateJWT.Tests.Tutorial
 
         private readonly AppDbContext _db;
         private readonly ModuleTransferService _svc;
+        private readonly RecordingAudit _audit = new();
         private readonly string _webRoot;
 
         public ModuleTransferServiceTests()
@@ -52,15 +53,15 @@ namespace BoilerplateJWT.Tests.Tutorial
             Directory.CreateDirectory(_webRoot);
 
             IWebHostEnvironment env = new FakeEnv(_webRoot);
-            IFileUploadService upload = new FileUploadService(env);
+            IFileUploadService upload = new FileUploadService(env, new ImageDecodeGuard());
             IImageProcessingService imaging = new NoOpImageProcessing();
-            IAuditLogger audit = new NoOpAudit();
+            IAuditLogger audit = _audit;
 
             // Façade construite avec les VRAIS sous-services (mêmes collaborateurs qu'avant le
             // découpage) : la couverture reste de bout en bout.
             _svc = new ModuleTransferService(
                 new ModuleExportService(_db, env, audit),
-                new ModuleImportService(_db, upload, imaging, audit),
+                new ModuleImportService(_db, upload, imaging, new LessonVersioningService(_db, audit), audit),
                 new ModuleDuplicationService(_db, new SlugService(_db), upload, imaging, env, audit));
         }
 
@@ -199,6 +200,96 @@ namespace BoilerplateJWT.Tests.Tutorial
             Assert.Contains(lessons, l => l.Slug == "suite-2" && l.AuthorId == otherModderId);
         }
 
+        // --- Import par un tiers : jamais d'appropriation, mêmes règles que l'éditeur ---
+
+        [Fact]
+        public async Task Import_UpsertByThirdPartyModder_RevisesInPlace_WithoutTakingAuthorship()
+        {
+            const int otherModderId = 3;
+            _db.Users.Add(NewUser(otherModderId, "other-modder", Roles.Moddeur));
+            Module shared = await SeedPublishedAsync("collectif");
+            int introId = shared.Lessons.Single(l => l.Slug == "intro").Id;
+
+            ServiceResult<ModuleExportFile> export = await _svc.ExportAsync(otherModderId, Roles.Moddeur, shared.Id);
+            ServiceResult<ImportReport> result = await _svc.ImportAsync(
+                otherModderId, Roles.Moddeur, new MemoryStream(export.Data!.Bytes), "collectif.zip", "upsert");
+            Assert.True(result.Success, result.Message);
+
+            // Même mini-cours (Id), même auteur : la réécriture est une révision, pas une reprise.
+            Lesson intro = await _db.Lessons.AsNoTracking().SingleAsync(l => l.Slug == "intro");
+            Assert.Equal(introId, intro.Id);
+            Assert.Equal(ModderId, intro.AuthorId);
+            Assert.Equal(ModderId, (await _db.Modules.AsNoTracking().SingleAsync(m => m.Id == shared.Id)).AuthorId);
+
+            // Même historique et même audit que l'éditeur, imputés au tiers.
+            LessonVersion version = Assert.Single(
+                await _db.LessonVersions.AsNoTracking().Where(v => v.LessonId == introId).ToListAsync());
+            Assert.Equal(otherModderId, version.EditorId);
+            Assert.Contains(_audit.Entries,
+                e => e.Action == "LESSON_UPDATED" && e.UserId == otherModderId && e.Message.Contains($"#{introId} "));
+            Assert.Contains(_audit.Entries, e => e.Action == "MODULE_UPDATED" && e.UserId == otherModderId);
+        }
+
+        [Theory]
+        [InlineData(Roles.Moddeur, false)]
+        [InlineData(Roles.Admin, true)]
+        public async Task Import_Upsert_LessonMissingFromArchive_IsDeletedOnlyByAnAdmin(string role, bool deleted)
+        {
+            const int actorId = 4;
+            _db.Users.Add(NewUser(actorId, "actor", role));
+            await SeedPublishedAsync("partiel");
+            byte[] zip = ZipWith(new ModuleExport(
+                "2.0",
+                new ExportMetadata(DateTime.UtcNow, null, null),
+                new[]
+                {
+                    new ModuleNode("partiel", "Module partiel", null, 0, "Published", "fr", new[]
+                    {
+                        new LessonNode("intro", "Intro", null, "", 0, "Published", null, null, new[]
+                        {
+                            new BlockNode("Markdown", 0, Markdown: "# Révisé")
+                        }, "fr")
+                    })
+                }));
+
+            ServiceResult<ImportReport> result = await _svc.ImportAsync(
+                actorId, role, new MemoryStream(zip), "partiel.zip", "upsert");
+
+            Assert.True(result.Success, result.Message);
+            Assert.Equal(!deleted, await _db.Lessons.AnyAsync(l => l.Slug == "suite"));
+            if (deleted)
+                Assert.Contains(_audit.Entries, e => e.Action == "LESSON_DELETED" && e.UserId == actorId);
+            else
+                Assert.Contains(result.Data!.Warnings, w => w.Contains("'suite'") && w.Contains("conservé"));
+        }
+
+        [Fact]
+        public async Task Import_BlockRefusedByTheEditorRules_FailsTheImport()
+        {
+            await SeedPublishedAsync("regles");
+            byte[] zip = ZipWith(new ModuleExport(
+                "2.0",
+                new ExportMetadata(DateTime.UtcNow, null, null),
+                new[]
+                {
+                    new ModuleNode("regles", "Module règles", null, 0, "Published", "fr", new[]
+                    {
+                        new LessonNode("intro", "Intro", null, "", 0, "Published", null, null, new[]
+                        {
+                            // Hôte d'image hors liste blanche : refusé par l'éditeur, donc par l'import.
+                            new BlockNode("Image", 0, ImagesJson: "[{\"url\":\"https://tracker.example/p.png\",\"alt\":\"x\"}]")
+                        }, "fr")
+                    })
+                }));
+
+            ServiceResult<ImportReport> result = await _svc.ImportAsync(
+                ModderId, Roles.Moddeur, new MemoryStream(zip), "regles.zip", "upsert");
+
+            Assert.False(result.Success);
+            Assert.Contains("'intro'", result.Message);
+            Assert.DoesNotContain(_audit.Entries, e => e.Action == "LESSON_UPDATED");
+        }
+
         // --- schemaVersion incompatible rejeté ---
 
         [Fact]
@@ -258,7 +349,7 @@ namespace BoilerplateJWT.Tests.Tutorial
         public async Task Import_RewritesMediaUrls_WhenMediaPresent()
         {
             // Construit une archive zip contenant un PNG et un bloc image le référençant.
-            byte[] png = MinimalPng();
+            byte[] png = TestImages.MinimalPng();
             string oldName = "oldguid.png";
             string imagesJson =
                 $"[{{\"url\":\"uploads/lesson-media/{oldName}\",\"alt\":\"x\"}}]";
@@ -330,6 +421,18 @@ namespace BoilerplateJWT.Tests.Tutorial
             };
             _db.Modules.Add(module);
             await _db.SaveChangesAsync();
+        }
+
+        /// <summary>Module de l'auteur publié, avec ses deux mini-cours « intro » et « suite ».</summary>
+        private async Task<Module> SeedPublishedAsync(string slug)
+        {
+            await SeedModuleAsync(slug, "fr");
+            Module module = await _db.Modules.Include(m => m.Lessons).SingleAsync(m => m.Slug == slug);
+            module.Status = ContentStatus.Published;
+            foreach (Lesson lesson in module.Lessons)
+                lesson.Status = ContentStatus.Published;
+            await _db.SaveChangesAsync();
+            return module;
         }
 
         private async Task<byte[]> ExportZipAsync(string slug)
@@ -405,10 +508,6 @@ namespace BoilerplateJWT.Tests.Tutorial
             return doc.RootElement[0].GetProperty("url").GetString()!;
         }
 
-        /// <summary>PNG 1x1 transparent valide (signature reconnue par FileUploadService).</summary>
-        private static byte[] MinimalPng() => Convert.FromBase64String(
-            "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAAC0lEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==");
-
         private static User NewUser(int id, string slug, string role) => new()
         {
             Id = id,
@@ -426,10 +525,17 @@ namespace BoilerplateJWT.Tests.Tutorial
             GC.SuppressFinalize(this);
         }
 
-        private sealed class NoOpAudit : IAuditLogger
+        private sealed class RecordingAudit : IAuditLogger
         {
-            public Task LogAsync(string action, int? userId, string message) => Task.CompletedTask;
-            public Task LogAsync(AuditLogEntry entry) => Task.CompletedTask;
+            public List<(string Action, int? UserId, string Message)> Entries { get; } = new();
+
+            public Task LogAsync(string action, int? userId, string message)
+            {
+                Entries.Add((action, userId, message));
+                return Task.CompletedTask;
+            }
+
+            public Task LogAsync(AuditLogEntry entry) => LogAsync(entry.Action, entry.UserId, entry.Message ?? string.Empty);
         }
 
         private sealed class NoOpImageProcessing : IImageProcessingService
@@ -442,22 +548,6 @@ namespace BoilerplateJWT.Tests.Tutorial
 
             public Task<string?> GetOrCreateVariantAsync(string relativeOriginalPath, int maxDimension) =>
                 Task.FromResult<string?>(null);
-        }
-
-        private sealed class FakeEnv : IWebHostEnvironment
-        {
-            public FakeEnv(string webRoot)
-            {
-                WebRootPath = webRoot;
-                ContentRootPath = webRoot;
-            }
-
-            public string WebRootPath { get; set; }
-            public IFileProvider WebRootFileProvider { get; set; } = null!;
-            public string ApplicationName { get; set; } = "tests";
-            public IFileProvider ContentRootFileProvider { get; set; } = null!;
-            public string ContentRootPath { get; set; }
-            public string EnvironmentName { get; set; } = "Development";
         }
     }
 }

@@ -25,7 +25,7 @@ describe('AuthService', () => {
   let service: AuthService;
   let httpMock: HttpTestingController;
   let router: { url: string; navigate: jasmine.Spy };
-  let signalR: jasmine.SpyObj<Pick<NotificationSignalRService, 'startConnection' | 'stopConnection'>>;
+  let signalR: jasmine.SpyObj<Pick<NotificationSignalRService, 'startConnection' | 'stopConnection' | 'useSessionRefresher'>>;
   /** Backing store des spies localStorage : isole les specs du vrai stockage navigateur. */
   let store: Record<string, string>;
 
@@ -46,9 +46,9 @@ describe('AuthService', () => {
       url: '/en/login',
       navigate: jasmine.createSpy('navigate').and.resolveTo(true)
     };
-    signalR = jasmine.createSpyObj<Pick<NotificationSignalRService, 'startConnection' | 'stopConnection'>>(
+    signalR = jasmine.createSpyObj<Pick<NotificationSignalRService, 'startConnection' | 'stopConnection' | 'useSessionRefresher'>>(
       'NotificationSignalRService',
-      ['startConnection', 'stopConnection']
+      ['startConnection', 'stopConnection', 'useSessionRefresher']
     );
     signalR.startConnection.and.resolveTo();
     signalR.stopConnection.and.resolveTo();
@@ -254,6 +254,48 @@ describe('AuthService', () => {
       await waitFor(() => router.navigate.calls.any());
 
       expect(store[SESSION_WITNESS_KEY]).toBeUndefined();
+    });
+  });
+
+  describe('refresh : rotation unique', () => {
+    it('deux demandes concurrentes partagent un seul POST refresh', async () => {
+      await import('../user/notification-signalr.service');
+      const results: boolean[] = [];
+      service.refresh().subscribe((v) => results.push(v));
+      service.refresh().subscribe((v) => results.push(v));
+
+      httpMock.expectOne((r) => r.method === 'POST' && r.url.endsWith('/api/auth/refresh')).flush({});
+      httpMock.expectOne((r) => r.method === 'GET' && r.url.endsWith('/api/auth')).flush({ email: 'a@b.c', role: 'USER' });
+
+      expect(results).toEqual([true, true]);
+      await waitFor(() => signalR.startConnection.calls.any());
+    });
+
+    it('une fois terminée, une nouvelle demande relance un refresh', async () => {
+      await import('../user/notification-signalr.service');
+      service.refresh().subscribe();
+      httpMock
+        .expectOne((r) => r.method === 'POST' && r.url.endsWith('/api/auth/refresh'))
+        .flush(null, { status: 401, statusText: 'Unauthorized' });
+
+      service.refresh().subscribe();
+      httpMock
+        .expectOne((r) => r.method === 'POST' && r.url.endsWith('/api/auth/refresh'))
+        .flush(null, { status: 401, statusText: 'Unauthorized' });
+    });
+
+    it('branche la réouverture de session sur le hub SignalR', async () => {
+      await import('../user/notification-signalr.service');
+      service.refresh().subscribe();
+      httpMock.expectOne((r) => r.method === 'POST' && r.url.endsWith('/api/auth/refresh')).flush({});
+      httpMock.expectOne((r) => r.method === 'GET' && r.url.endsWith('/api/auth')).flush({ email: 'a@b.c', role: 'USER' });
+      await waitFor(() => signalR.useSessionRefresher.calls.any());
+
+      const refresher = signalR.useSessionRefresher.calls.mostRecent().args[0];
+      const pending = refresher();
+      httpMock.expectOne((r) => r.method === 'POST' && r.url.endsWith('/api/auth/refresh')).flush({});
+      httpMock.expectOne((r) => r.method === 'GET' && r.url.endsWith('/api/auth')).flush({ email: 'a@b.c', role: 'USER' });
+      expect(await pending).toBeTrue();
     });
   });
 

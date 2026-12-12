@@ -1,10 +1,10 @@
 using BoilerplateJWT.API_Layer.Dtos;
 using BoilerplateJWT.API_Layer.Dtos.Admin;
 using BoilerplateJWT.Infrastructure.Services.Application.Admin.Storage;
+using BoilerplateJWT.Tests.TestDoubles;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Caching.Memory;
-using Microsoft.Extensions.FileProviders;
 using Xunit;
 
 namespace BoilerplateJWT.Tests.Admin
@@ -669,22 +669,6 @@ namespace BoilerplateJWT.Tests.Admin
         public void InlinePreviewMaxBytes_IsBoundedAt512Ko()
         {
             Assert.Equal(512 * 1024, NewService().InlinePreviewMaxBytes);
-        }
-
-        private sealed class FakeEnv : IWebHostEnvironment
-        {
-            public FakeEnv(string webRoot)
-            {
-                WebRootPath = webRoot;
-                ContentRootPath = webRoot;
-            }
-
-            public string WebRootPath { get; set; }
-            public IFileProvider WebRootFileProvider { get; set; } = new NullFileProvider();
-            public string ApplicationName { get; set; } = "tests";
-            public IFileProvider ContentRootFileProvider { get; set; } = new NullFileProvider();
-            public string ContentRootPath { get; set; }
-            public string EnvironmentName { get; set; } = "Development";
         }
     }
 }

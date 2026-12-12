@@ -3,6 +3,7 @@ using System.Globalization;
 using System.Net;
 using System.Text;
 using Microsoft.AspNetCore.Localization;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using Serilog;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.HttpOverrides;
@@ -36,7 +37,6 @@ using BoilerplateJWT.Infrastructure.Services.External.Worker;
 using BoilerplateJWT.Infrastructure.Services.Security.Auth;
 using BoilerplateJWT.Infrastructure.Services.Security.RateLimiting;
 using Microsoft.AspNetCore.SignalR;
-using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Options;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -108,13 +108,16 @@ builder.Services.AddAuthentication(options =>
     {
         OnMessageReceived = context =>
         {
-            var token = context.Request.Cookies[AuthCookieNames.AccessToken];
+            var token = context.Request.Cookies[AuthCookieNames.AccessToken(builder.Environment)];
             if (!string.IsNullOrEmpty(token))
             {
                 context.Token = token;
             }
             return Task.CompletedTask;
-        }
+        },
+        // Rôle et statut relus en base : une rétrogradation, un gel ou un bannissement
+        // s'appliquent sans attendre l'expiration du jeton d'accès.
+        OnTokenValidated = JwtAccountStateValidator.ApplyAsync
     };
 });
 
@@ -122,13 +125,10 @@ if (builder.Environment.IsProduction())
 {
     // Console en plus du fichier : en conteneur, la sortie standard est le seul canal
     // que le collecteur de l'hôte lit (journald le capte aussi sous systemd).
-    Log.Logger = new LoggerConfiguration()
-        .WriteTo.Console()
-        .WriteTo.File(
-            builder.Configuration["App:SystemLogsPath"]
-            ?? "logs/system/app-.log",
-            rollingInterval: RollingInterval.Day
-        )
+    // URL, chaîne de requête et valeurs de route (jetons, e-mails) hors du journal : cf. LogRedaction.
+    Log.Logger = LogRedaction.ConfigureProduction(
+            new LoggerConfiguration(),
+            builder.Configuration["App:SystemLogsPath"] ?? "logs/system/app-.log")
         .CreateLogger();
 
     builder.Host.UseSerilog();
@@ -178,7 +178,16 @@ builder.Services.AddOptions<EmailSettings>()
     .PostConfigure<IConfiguration>((settings, config) => settings.ApplyDefaults(config["App:Name"]));
 builder.Services.AddScoped<IMailSender, EmailSender>();
 
+builder.Services.AddOptions<AuthSessionOptions>()
+    .BindConfiguration(AuthSessionOptions.SectionName)
+    .Validate(o => o.SessionMaxAgeDays is >= 1 and <= 365, "Auth:SessionMaxAgeDays doit être compris entre 1 et 365.")
+    .ValidateOnStart();
 builder.Services.AddScoped<IRefreshService, RefreshService>();
+builder.Services.TryAddSingleton(TimeProvider.System);
+builder.Services.AddScoped<IAccountStateCache, AccountStateCache>();
+builder.Services.AddScoped<IAccountSessionRevoker, AccountSessionRevoker>();
+// Garde de décodage des images : un seul budget de créneaux pour tout le processus.
+builder.Services.AddSingleton(_ => new ImageDecodeGuard());
 builder.Services.AddScoped<IFileUploadService, FileUploadService>();
 builder.Services.AddScoped<IImageProcessingService, ImageProcessingService>();
 builder.Services.AddScoped<IUserUploadService, UserUploadService>();
@@ -267,6 +276,11 @@ if (builder.Environment.IsDevelopment())
 builder.Logging.ClearProviders();
 builder.Logging.AddConsole();
 builder.Logging.SetMinimumLevel(builder.Environment.IsDevelopment() ? LogLevel.Debug : LogLevel.Information);
+// Détail complet en Development uniquement ; ailleurs, URL et chaînes de requête restent hors du journal.
+if (!builder.Environment.IsDevelopment())
+{
+    LogRedaction.Apply(builder.Logging);
+}
 
 builder.Services.AddMemoryCache();
 
@@ -275,18 +289,14 @@ builder.Services.AddMemoryCache();
 builder.Services.AddProblemDetails();
 builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 
-// Origines front autorisées : le front configuré, plus, en Development uniquement,
-// le serveur SSR local du build prod (mesures Lighthouse sur :4000).
-var corsOrigins = new List<string> { builder.Configuration["App:BaseUrl"] ?? "http://localhost:4200" };
-if (builder.Environment.IsDevelopment())
-{
-    corsOrigins.Add("http://localhost:4000");
-}
+// Origines front autorisées : partagées par CORS et le contrôle anti-CSRF des sessions.
+SiteOrigins siteOrigins = SiteOrigins.FromConfiguration(builder.Configuration, builder.Environment);
+builder.Services.AddSingleton(siteOrigins);
 
 builder.Services.AddCors(options =>
 {
     options.AddPolicy("AllowAngular",
-        p => p.WithOrigins(corsOrigins.ToArray())
+        p => p.WithOrigins(siteOrigins.All.ToArray())
               // Restreint aux méthodes/headers réellement utilisés (au lieu de AllowAny*).
               .WithMethods("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS")
               .WithHeaders("Content-Type", "Authorization", "X-Requested-With", "x-signalr-user-agent")
@@ -392,12 +402,18 @@ app.UsePvzfMcpGateway();
 
 app.UseCors("AllowAngular");
 
+// Anti-CSRF : requête mutante ou hub SignalR avec cookie de session => Origin/Referer du site.
+// Après la passerelle MCP (jeton Bearer, jamais de cookie) et avant l'authentification.
+app.UseMiddleware<SessionOriginGuardMiddleware>();
+
 // Sonde de vivacité (healthcheck conteneur) : aucune dépendance vérifiée, pour qu'une
 // panne de base ne fasse pas boucler l'API en redémarrages. Court-circuitée après le
 // routage : ni audit, ni authentification à chaque sonde.
 app.MapHealthChecks("/health/live").ShortCircuit();
 
-app.MapHub<NotificationHub>("/api/hubs/notification");
+// Connexion fermée à l'expiration du jeton d'accès : un compte révoqué, gelé ou rétrogradé ne
+// garde pas un canal temps réel ouvert ; le client rouvre sa session puis se reconnecte.
+app.MapHub<NotificationHub>("/api/hubs/notification", o => o.CloseOnAuthenticationExpiration = true);
 
 // Ces deux middlewares doivent venir avant MapControllers()
 app.UseAuthentication();

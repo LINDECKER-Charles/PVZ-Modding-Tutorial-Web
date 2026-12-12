@@ -1,5 +1,5 @@
 
-import { ChangeDetectionStrategy, Component, DestroyRef, inject, OnInit, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, RouterModule } from '@angular/router';
@@ -12,6 +12,7 @@ import { LocLinkPipe } from '../../../pipes/loc-link.pipe';
 import { FormActionComponent } from '../../shared/form-action/form-action.component';
 import { FormState } from '../../../services/forms/form-state';
 import { PvzfSpriteComponent } from '../../shared/pvzf-sprite/pvzf-sprite';
+import { linkToken } from '../../../services/utils/link-token';
 
 @Component({
   selector: 'app-reset-password',
@@ -22,7 +23,7 @@ import { PvzfSpriteComponent } from '../../shared/pvzf-sprite/pvzf-sprite';
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [FormState],
 })
-export class ResetPasswordComponent implements OnInit {
+export class ResetPasswordComponent {
   public readonly passwordMismatch = signal(false);
   public password = '';
   public confirmPassword = '';
@@ -37,15 +38,8 @@ export class ResetPasswordComponent implements OnInit {
     return this.state.success() ? 'auth.resetPassword.leadSuccess' : 'auth.resetPassword.lead';
   }
 
-  public ngOnInit(): void {
-    const token = this.route.snapshot.queryParamMap.get('token');
-    if (!token) {
-      console.log('No token provided, redirecting to login.');
-    }
-  }
-
   public onSumbit(): void {
-    const token = this.route.snapshot.queryParamMap.get('token');
+    const token = linkToken(this.route.snapshot);
     if (!token) {
       this.state.error.set(this.translate.instant('auth.resetPassword.errorNoToken'));
       return;

@@ -10,6 +10,7 @@ using BoilerplateJWT.Infrastructure.Services.Security.Token;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using BoilerplateJWT.Tests.TestDoubles;
 using Xunit;
 
 namespace BoilerplateJWT.Tests.Users
@@ -39,9 +40,7 @@ namespace BoilerplateJWT.Tests.Users
             IServiceScopeFactory scopeFactory = new ServiceCollection().BuildServiceProvider()
                 .GetRequiredService<IServiceScopeFactory>();
 
-            RefreshService refresh = new(_db);
-
-            _service = new SecurityService(_db, config, _queue, scopeFactory, _audit, refresh);
+            _service = new SecurityService(_db, config, _queue, scopeFactory, _audit, SessionRevokers.Real(_db, _audit));
         }
 
         public void Dispose()

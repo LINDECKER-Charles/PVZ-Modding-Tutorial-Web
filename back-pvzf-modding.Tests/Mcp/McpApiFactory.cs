@@ -7,6 +7,7 @@ using BoilerplateJWT.API_Layer.Dtos.Mcp;
 using BoilerplateJWT.Domain.Entities.Users;
 using BoilerplateJWT.Infrastructure.Data;
 using BoilerplateJWT.Infrastructure.Services.Application.Mcp;
+using BoilerplateJWT.Infrastructure.Services.Security.Auth;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.EntityFrameworkCore;
@@ -14,6 +15,7 @@ using Microsoft.EntityFrameworkCore.Diagnostics;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
+using Microsoft.Extensions.Hosting;
 
 namespace BoilerplateJWT.Tests.Mcp
 {
@@ -101,7 +103,11 @@ namespace BoilerplateJWT.Tests.Mcp
         }
 
         public string SessionJwtFor(User user) =>
-            Services.GetRequiredService<BoilerplateJWT.Infrastructure.Services.Security.Auth.JwtService>().GenerateToken(user);
+            Services.GetRequiredService<JwtService>().GenerateToken(user);
+
+        /// <summary>Valeur d'en-tête <c>Cookie</c> portant ce jeton d'accès, sous le nom du cookie de session de l'environnement.</summary>
+        public string SessionCookie(string jwt) =>
+            $"{AuthCookieNames.AccessToken(Services.GetRequiredService<IHostEnvironment>())}={jwt}";
 
         protected override void Dispose(bool disposing)
         {

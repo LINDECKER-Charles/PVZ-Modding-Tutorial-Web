@@ -8,6 +8,7 @@ import { SecurityRequestService } from '../../../services/request/user/security-
 import { RevealDirective } from '../../../directives/reveal.directive';
 import { LocLinkPipe } from '../../../pipes/loc-link.pipe';
 import { PvzfSpriteComponent } from '../../shared/pvzf-sprite/pvzf-sprite';
+import { linkToken } from '../../../services/utils/link-token';
 
 @Component({
   selector: 'app-verify-email',
@@ -33,7 +34,7 @@ export class VerifyEmailComponent implements OnInit {
       return;
     }
 
-    const token = this.route.snapshot.queryParamMap.get('token');
+    const token = linkToken(this.route.snapshot);
     if (!token) {
       this.loading.set(false);
       this.errorMessage.set(this.translate.instant('auth.verifyEmail.errorNoToken'));

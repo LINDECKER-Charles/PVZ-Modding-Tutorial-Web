@@ -18,23 +18,38 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Tutorial
     ///   number réutilisée), table de remappage ancien→nouveau chemin, réécriture des URLs.
     /// - Tout l'import dans une transaction EF ; rollback complet + suppression best-effort des
     ///   médias écrits en cas d'échec.
+    /// - Un import n'approprie jamais le contenu d'autrui : il suit les règles de l'éditeur. Un
+    ///   mini-cours existant (visible de l'importeur, même slug) est révisé EN PLACE (même Id, auteur
+    ///   inchangé, version archivée, LESSON_UPDATED) ; un nouveau mini-cours a l'importeur pour
+    ///   auteur ; un mini-cours absent de l'archive n'est supprimé que par un ADMIN+ (LESSON_DELETED),
+    ///   sinon il est conservé et signalé. Les blocs passent la validation de l'éditeur.
     /// </summary>
     public class ModuleImportService : IModuleImportService
     {
         private readonly AppDbContext _context;
         private readonly IAuditLogger _audit;
+        private readonly ILessonVersioningService _versioning;
         private readonly ModuleMediaTransfer _media;
 
         public ModuleImportService(
             AppDbContext context,
             IFileUploadService fileUpload,
             IImageProcessingService imageProcessing,
+            ILessonVersioningService versioning,
             IAuditLogger audit)
         {
             _context = context;
             _audit = audit;
+            _versioning = versioning;
             _media = new ModuleMediaTransfer(fileUpload, imageProcessing);
         }
+
+        /// <summary>Entrée d'audit différée après commit (les Id des créations ne sont connus qu'alors).</summary>
+        private sealed record PendingAudit(string Action, Func<string> Details);
+
+        /// <summary>Contenu d'un mini-cours importé, validé par les règles de l'éditeur.</summary>
+        private sealed record ValidatedLesson(
+            string Title, string? Summary, List<ContentBlock> Blocks, string BodyText, ContentStatus Status);
 
         // =========================================================================================
         // PREVIEW
@@ -99,6 +114,7 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Tutorial
             ModuleExport export = parsed.Export;
             var warnings = new List<string>();
             var writtenMedia = new List<string>(); // chemins relatifs écrits (rollback best-effort)
+            var audits = new List<PendingAudit>();
 
             await using var tx = await _context.Database.BeginTransactionAsync();
             try
@@ -111,11 +127,13 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Tutorial
                 var results = new List<ModuleImportResult>();
                 foreach (ModuleNode node in export.Modules)
                     results.Add(await UpsertModuleAsync(
-                        ContentViewer.Of(actorId, actorRole), actorId, node, mode, mediaMap, warnings));
+                        ContentViewer.Of(actorId, actorRole), actorId, actorRole, node, mode, mediaMap, warnings, audits));
 
                 await _context.SaveChangesAsync();
                 await tx.CommitAsync();
 
+                foreach (PendingAudit entry in audits)
+                    await _audit.LogAsync(entry.Action, actorId, entry.Details());
                 await _audit.LogAsync("MODULE_IMPORTED", actorId,
                     $"Import de {results.Count} module(s) (mode {mode}, {writtenMedia.Count} média(s)).");
 
@@ -168,9 +186,9 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Tutorial
         // --- Upsert module ---
 
         private async Task<ModuleImportResult> UpsertModuleAsync(
-            ContentViewer viewer, int actorId, ModuleNode node, string mode,
+            ContentViewer viewer, int actorId, string? actorRole, ModuleNode node, string mode,
             IReadOnlyDictionary<string, string> mediaMap,
-            List<string> warnings)
+            List<string> warnings, List<PendingAudit> audits)
         {
             // PP-T3 : langue par défaut du module. Pour une archive 2.0 sans langue de module
             // explicite, on retombe sur la langue de la 1re leçon (cohérent avec le nouveau modèle).
@@ -192,31 +210,34 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Tutorial
 
             string action;
             Module module;
-            int[] replacedIds = Array.Empty<int>();
+            ContentStatus moduleStatus = ModuleArchiveCodec.ParseStatus(node.Status);
+            // Mini-cours révisables en place : ceux du module que l'importeur voit (comme dans
+            // l'éditeur). Les brouillons d'un tiers portés par ce module restent hors de portée.
+            Dictionary<string, Lesson> revisable = new(StringComparer.Ordinal);
 
             if (existing != null && mode == "upsert")
             {
                 module = existing;
                 action = "updated";
+                bool justPublished = moduleStatus == ContentStatus.Published && module.Status != ContentStatus.Published;
 
+                // Mêmes champs que l'édition d'un module ; l'auteur du module est inchangé.
                 module.Title = node.Title;
                 module.Summary = node.Summary;
                 module.Order = node.Order;
-                module.Status = ModuleArchiveCodec.ParseStatus(node.Status);
+                module.Status = moduleStatus;
                 module.UpdatedAt = DateTime.UtcNow;
+                audits.Add(new("MODULE_UPDATED", () => $"Module #{module.Id} '{module.Slug}' mis à jour par import."));
+                if (justPublished)
+                    audits.Add(new("MODULE_PUBLISHED", () => $"Module #{module.Id} '{module.Slug}' publié par import."));
 
-                // Remplace les leçons/blocs visibles de l'importeur : suppression puis recréation
-                // (idempotent). Les brouillons d'un tiers portés par ce module sont conservés.
-                replacedIds = await _context.Lessons
+                int[] visibleIds = await _context.Lessons
                     .Where(l => l.ModuleId == module.Id)
                     .Where(ContentVisibility.Lessons(viewer))
                     .Select(l => l.Id)
                     .ToArrayAsync();
-                List<Lesson> replaced = module.Lessons.Where(l => replacedIds.Contains(l.Id)).ToList();
-                _context.ContentBlocks.RemoveRange(replaced.SelectMany(l => l.ContentBlocks));
-                _context.Lessons.RemoveRange(replaced);
-                foreach (Lesson lesson in replaced)
-                    module.Lessons.Remove(lesson);
+                foreach (Lesson lesson in module.Lessons.Where(l => visibleIds.Contains(l.Id)))
+                    revisable[lesson.Slug] = lesson;
             }
             else
             {
@@ -233,73 +254,155 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Tutorial
                     Title = node.Title,
                     Summary = node.Summary,
                     Order = node.Order,
-                    Status = ModuleArchiveCodec.ParseStatus(node.Status),
+                    Status = moduleStatus,
                     Language = language,
                     AuthorId = actorId,
                     CreatedAt = DateTime.UtcNow
                 };
                 _context.Modules.Add(module);
                 action = "created";
+                audits.Add(new("MODULE_CREATED", () => $"Module #{module.Id} '{module.Slug}' créé par import."));
+                if (moduleStatus == ContentStatus.Published)
+                    audits.Add(new("MODULE_PUBLISHED", () => $"Module #{module.Id} '{module.Slug}' publié par import."));
             }
 
-            // Slugs de mini-cours déjà pris hors des leçons remplacées (brouillons d'un tiers conservés,
+            // Slugs de mini-cours déjà pris hors des mini-cours révisables (brouillons d'un tiers,
             // autres modules) : la leçon entrante est suffixée plutôt que de violer l'unicité.
             LessonNode[] lessonNodes = (node.Lessons ?? Array.Empty<LessonNode>()).OrderBy(l => l.Order).ToArray();
             string[] incomingSlugs = lessonNodes.Select(l => l.Slug).ToArray();
+            int[] revisableIds = revisable.Values.Select(l => l.Id).ToArray();
             HashSet<string> reservedSlugs = (await _context.Lessons
-                .Where(l => incomingSlugs.Contains(l.Slug) && !replacedIds.Contains(l.Id))
+                .Where(l => incomingSlugs.Contains(l.Slug) && !revisableIds.Contains(l.Id))
                 .Select(l => l.Slug)
                 .ToListAsync()).ToHashSet(StringComparer.Ordinal);
 
             int lessonCount = 0, blockCount = 0;
             foreach (LessonNode original in lessonNodes)
             {
-                LessonNode lessonNode = original;
-                if (reservedSlugs.Contains(original.Slug))
+                ValidatedLesson content = Validate(original, mediaMap);
+                if (revisable.Remove(original.Slug, out Lesson? current))
                 {
-                    lessonNode = original with { Slug = await UniqueLessonSlugAsync(original.Slug, reservedSlugs) };
-                    warnings.Add($"Slug de mini-cours '{original.Slug}' déjà présent : importé sous '{lessonNode.Slug}'.");
+                    await ReviseLessonAsync(current, module, original, content, actorId, audits);
                 }
-                reservedSlugs.Add(lessonNode.Slug);
+                else
+                {
+                    LessonNode lessonNode = original;
+                    if (reservedSlugs.Contains(original.Slug))
+                    {
+                        lessonNode = original with { Slug = await UniqueLessonSlugAsync(original.Slug, reservedSlugs) };
+                        warnings.Add($"Slug de mini-cours '{original.Slug}' déjà présent : importé sous '{lessonNode.Slug}'.");
+                    }
 
-                Lesson lesson = BuildLesson(actorId, module, lessonNode, mediaMap, out int blocks);
-                module.Lessons.Add(lesson);
+                    Lesson lesson = BuildLesson(actorId, module, lessonNode, content);
+                    module.Lessons.Add(lesson);
+                    audits.Add(new("LESSON_CREATED", () => $"Lesson #{lesson.Id} '{lesson.Slug}' créée par import."));
+                    if (lesson.Status == ContentStatus.Published)
+                        audits.Add(new("LESSON_PUBLISHED", () => $"Lesson #{lesson.Id} '{lesson.Slug}' publiée par import."));
+                }
+
+                reservedSlugs.Add(original.Slug);
                 lessonCount++;
-                blockCount += blocks;
+                blockCount += content.Blocks.Count;
+            }
+
+            // Mini-cours visibles absents de l'archive : la suppression reste réservée aux ADMIN+,
+            // comme dans l'éditeur ; pour un contributeur, ils sont conservés et signalés.
+            foreach (Lesson orphan in revisable.Values)
+            {
+                if (!TutorialContent.CanDelete(actorRole))
+                {
+                    warnings.Add($"Mini-cours '{orphan.Slug}' absent de l'archive : conservé (suppression réservée aux administrateurs).");
+                    continue;
+                }
+
+                int orphanId = orphan.Id;
+                string orphanSlug = orphan.Slug;
+                _context.ContentBlocks.RemoveRange(orphan.ContentBlocks);
+                _context.Lessons.Remove(orphan);
+                module.Lessons.Remove(orphan);
+                audits.Add(new("LESSON_DELETED", () => $"Lesson #{orphanId} '{orphanSlug}' supprimée (absente de l'archive importée)."));
             }
 
             return new ModuleImportResult(module.Slug, action, lessonCount, blockCount);
         }
 
-        private Lesson BuildLesson(
-            int actorId, Module module, LessonNode node,
-            IReadOnlyDictionary<string, string> mediaMap,
-            out int blockCount)
+        /// <summary>
+        /// Révision en place d'un mini-cours existant, comme l'éditeur : état courant archivé dans
+        /// l'historique des versions, puis contenu remplacé. Id, slug et auteur sont conservés.
+        /// </summary>
+        private async Task ReviseLessonAsync(
+            Lesson lesson, Module module, LessonNode node, ValidatedLesson content, int actorId, List<PendingAudit> audits)
         {
-            Lesson lesson = new()
-            {
-                Slug = node.Slug,
-                Title = node.Title,
-                Summary = node.Summary,
-                // Un module = une langue : la langue de chaque leçon est forcée sur celle du module porteur.
-                Language = module.Language,
-                BodyMarkdown = node.BodyMarkdown ?? string.Empty,
-                Order = node.Order,
-                Status = ModuleArchiveCodec.ParseStatus(node.Status),
-                ReadingMinutes = node.ReadingMinutes,
-                Difficulty = node.Difficulty,
-                AuthorId = actorId,
-                CreatedAt = DateTime.UtcNow
-            };
+            bool justPublished = content.Status == ContentStatus.Published && lesson.Status != ContentStatus.Published;
 
-            blockCount = 0;
-            foreach (BlockNode blockNode in (node.Blocks ?? Array.Empty<BlockNode>()).OrderBy(b => b.Order))
-            {
-                lesson.ContentBlocks.Add(BuildBlock(blockNode, mediaMap));
-                blockCount++;
-            }
+            await _versioning.SnapshotLesson(lesson, actorId);
 
-            return lesson;
+            lesson.Title = content.Title;
+            lesson.Summary = content.Summary;
+            lesson.Language = module.Language;
+            lesson.Order = node.Order;
+            lesson.Difficulty = node.Difficulty;
+            lesson.Status = content.Status;
+            _context.ContentBlocks.RemoveRange(lesson.ContentBlocks);
+            lesson.ContentBlocks = content.Blocks;
+            lesson.BodyMarkdown = content.BodyText;
+            lesson.ReadingMinutes = TutorialContent.EstimateReadingMinutes(content.BodyText);
+            lesson.UpdatedAt = DateTime.UtcNow;
+
+            audits.Add(new("LESSON_UPDATED", () => $"Lesson #{lesson.Id} '{lesson.Slug}' mise à jour par import."));
+            if (justPublished)
+                audits.Add(new("LESSON_PUBLISHED", () => $"Lesson #{lesson.Id} '{lesson.Slug}' publiée par import."));
+        }
+
+        private static Lesson BuildLesson(int actorId, Module module, LessonNode node, ValidatedLesson content) => new()
+        {
+            Slug = node.Slug,
+            Title = content.Title,
+            Summary = content.Summary,
+            // Un module = une langue : la langue de chaque leçon est forcée sur celle du module porteur.
+            Language = module.Language,
+            BodyMarkdown = content.BodyText,
+            Order = node.Order,
+            Status = content.Status,
+            ReadingMinutes = TutorialContent.EstimateReadingMinutes(content.BodyText),
+            Difficulty = node.Difficulty,
+            AuthorId = actorId,
+            CreatedAt = DateTime.UtcNow,
+            ContentBlocks = content.Blocks
+        };
+
+        /// <summary>
+        /// Applique aux blocs du mini-cours importé, après remappage des médias, les règles de
+        /// l'éditeur (hôtes de médias, fournisseurs vidéo, langages, variantes, bornes). Une violation
+        /// fait échouer tout l'import (transaction annulée). Titre, résumé et corps gardent les bornes
+        /// de l'archive (ValidatePayload) ; un mini-cours sans bloc (contenu hérité, corps seul) est
+        /// importé tel quel.
+        /// </summary>
+        private static ValidatedLesson Validate(LessonNode node, IReadOnlyDictionary<string, string> mediaMap)
+        {
+            ContentStatus status = ModuleArchiveCodec.ParseStatus(node.Status);
+            if (node.Blocks is not { Count: > 0 } blocks)
+                return new ValidatedLesson(node.Title, node.Summary, [], node.BodyMarkdown ?? string.Empty, status);
+
+            List<ContentBlockInput> inputs = blocks
+                .OrderBy(b => b.Order)
+                .Select(b => ToInput(BuildBlock(b, mediaMap)))
+                .ToList();
+            string? error = LessonBlockBuilder.BuildBlocks(
+                inputs, legacyBody: null, out List<ContentBlock> built, out string bodyText);
+            if (error != null)
+                throw new TransferException($"Mini-cours '{node.Slug}' : {error}");
+
+            return new ValidatedLesson(node.Title, node.Summary, built, bodyText, status);
+        }
+
+        private static ContentBlockInput ToInput(ContentBlock block)
+        {
+            ContentBlockDto dto = LessonBlockBuilder.ToBlockDto(block);
+            return new ContentBlockInput(
+                0, dto.Order, dto.Type, dto.Markdown, dto.Code, dto.Language, dto.FileName,
+                dto.VideoProvider, dto.VideoUrl, dto.VideoTitle, dto.CalloutVariant, dto.Heading,
+                dto.Images, dto.Compare);
         }
 
         private static ContentBlock BuildBlock(BlockNode node, IReadOnlyDictionary<string, string> mediaMap)

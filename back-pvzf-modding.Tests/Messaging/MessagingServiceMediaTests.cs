@@ -9,11 +9,11 @@ using BoilerplateJWT.Infrastructure.Services.Application.Messaging;
 using BoilerplateJWT.Infrastructure.Services.External.Notification;
 using BoilerplateJWT.Infrastructure.Services.External.Upload;
 using BoilerplateJWT.Infrastructure.Services.Security.RateLimiting;
+using BoilerplateJWT.Tests.TestDoubles;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.SignalR;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.FileProviders;
 using Xunit;
 
 namespace BoilerplateJWT.Tests.Messaging
@@ -50,7 +50,7 @@ namespace BoilerplateJWT.Tests.Messaging
 
             IWebHostEnvironment env = new FakeEnv(_webRoot);
             NoOpPresenceTracker presence = new();
-            MessageMediaService media = new(_db, new FileUploadService(env), env, new HttpContextAccessor());
+            MessageMediaService media = new(_db, new FileUploadService(env, new ImageDecodeGuard()), env, new HttpContextAccessor());
             _service = new MessagingService(
                 _db, new NoOpNotificationService(), presence, new NoOpHubContext(),
                 _limiter, media, new MessagingProjections(_db, presence, media));
@@ -232,7 +232,7 @@ namespace BoilerplateJWT.Tests.Messaging
         public async Task ResolveMedia_UserScoped_MemberAndExistingFile_Succeeds()
         {
             int convId = SeedConversation(AliceId, BobId);
-            WriteWebRootFile($"uploads/users/{AliceId}/messages/{convId}/pic.png", MinimalPng());
+            WriteWebRootFile($"uploads/users/{AliceId}/messages/{convId}/pic.png", TestImages.MinimalPng());
 
             MessageMediaFile? file = await _service.ResolveMediaAsync(BobId, AliceId, convId, "pic.png");
 
@@ -253,7 +253,7 @@ namespace BoilerplateJWT.Tests.Messaging
         public async Task ResolveMedia_UserScoped_NonMemberActorOrOwner_ReturnsNull()
         {
             int convId = SeedConversation(AliceId, BobId);
-            WriteWebRootFile($"uploads/users/{AliceId}/messages/{convId}/pic.png", MinimalPng());
+            WriteWebRootFile($"uploads/users/{AliceId}/messages/{convId}/pic.png", TestImages.MinimalPng());
 
             // Carol (acteur) n'est pas membre.
             Assert.Null(await _service.ResolveMediaAsync(CarolId, AliceId, convId, "pic.png"));
@@ -265,7 +265,7 @@ namespace BoilerplateJWT.Tests.Messaging
         public async Task ResolveMedia_Legacy_MemberAndExistingFile_Succeeds()
         {
             int convId = SeedConversation(AliceId, BobId);
-            WriteWebRootFile($"uploads/messages/{convId}/old.png", MinimalPng());
+            WriteWebRootFile($"uploads/messages/{convId}/old.png", TestImages.MinimalPng());
 
             MessageMediaFile? file = await _service.ResolveMediaAsync(AliceId, convId, "old.png");
 
@@ -277,7 +277,7 @@ namespace BoilerplateJWT.Tests.Messaging
         public async Task ResolveMedia_Legacy_NonMember_ReturnsNull()
         {
             int convId = SeedConversation(AliceId, BobId);
-            WriteWebRootFile($"uploads/messages/{convId}/old.png", MinimalPng());
+            WriteWebRootFile($"uploads/messages/{convId}/old.png", TestImages.MinimalPng());
 
             Assert.Null(await _service.ResolveMediaAsync(CarolId, convId, "old.png"));
         }
@@ -334,7 +334,7 @@ namespace BoilerplateJWT.Tests.Messaging
             File.WriteAllBytes(full, content);
         }
 
-        private static IFormFile PngFormFile() => FormFileOf(MinimalPng(), "photo.png", "image/png");
+        private static IFormFile PngFormFile() => FormFileOf(TestImages.MinimalPng(), "photo.png", "image/png");
 
         private static IFormFile FormFileOf(byte[] content, string fileName, string contentType, long? lengthOverride = null)
         {
@@ -345,10 +345,6 @@ namespace BoilerplateJWT.Tests.Messaging
                 ContentType = contentType
             };
         }
-
-        /// <summary>PNG 1x1 valide (signature reconnue par FileUploadService).</summary>
-        private static byte[] MinimalPng() => Convert.FromBase64String(
-            "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAAC0lEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==");
 
         private static User NewUser(int id, string slug) => new()
         {
@@ -419,22 +415,6 @@ namespace BoilerplateJWT.Tests.Messaging
                 public Task AddToGroupAsync(string connectionId, string groupName, CancellationToken cancellationToken = default) => Task.CompletedTask;
                 public Task RemoveFromGroupAsync(string connectionId, string groupName, CancellationToken cancellationToken = default) => Task.CompletedTask;
             }
-        }
-
-        private sealed class FakeEnv : IWebHostEnvironment
-        {
-            public FakeEnv(string webRoot)
-            {
-                WebRootPath = webRoot;
-                ContentRootPath = webRoot;
-            }
-
-            public string WebRootPath { get; set; }
-            public IFileProvider WebRootFileProvider { get; set; } = new NullFileProvider();
-            public string ApplicationName { get; set; } = "tests";
-            public IFileProvider ContentRootFileProvider { get; set; } = new NullFileProvider();
-            public string ContentRootPath { get; set; }
-            public string EnvironmentName { get; set; } = "Development";
         }
     }
 }

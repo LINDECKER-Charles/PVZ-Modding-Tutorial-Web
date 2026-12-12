@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.WebUtilities;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
+using BoilerplateJWT.Infrastructure.Services.External.Logger;
 
 namespace BoilerplateJWT.API_Layer.Errors
 {
@@ -54,10 +55,10 @@ namespace BoilerplateJWT.API_Layer.Errors
 
             if (status >= StatusCodes.Status500InternalServerError)
                 _logger.LogError(exception, "Unhandled exception ({Status}) on {Method} {Path}",
-                    status, httpContext.Request.Method, httpContext.Request.Path);
+                    status, httpContext.Request.Method, LogRedaction.Path(httpContext.Request.Path.Value));
             else
                 _logger.LogWarning(exception, "Handled exception ({Status}) on {Method} {Path}: {Message}",
-                    status, httpContext.Request.Method, httpContext.Request.Path, exception.Message);
+                    status, httpContext.Request.Method, LogRedaction.Path(httpContext.Request.Path.Value), exception.Message);
 
             var problem = new ProblemDetails
             {

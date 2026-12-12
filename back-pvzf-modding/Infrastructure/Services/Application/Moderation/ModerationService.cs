@@ -22,18 +22,18 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Moderation
         private readonly AppDbContext _context;
         private readonly IAuditLogger _auditLogger;
         private readonly INotificationService _notificationService;
-        private readonly IRefreshService _refreshService;
+        private readonly IAccountSessionRevoker _sessionRevoker;
 
         public ModerationService(
             AppDbContext context,
             IAuditLogger auditLogger,
             INotificationService notificationService,
-            IRefreshService refreshService)
+            IAccountSessionRevoker sessionRevoker)
         {
             _context = context;
             _auditLogger = auditLogger;
             _notificationService = notificationService;
-            _refreshService = refreshService;
+            _sessionRevoker = sessionRevoker;
         }
 
         // ----------------------------- Topics -----------------------------
@@ -183,8 +183,9 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Moderation
             target.Role = Roles.Banned;
             await _context.SaveChangesAsync();
 
-            // Coupe les sessions actives : au prochain refresh, le user est rejeté.
-            await _refreshService.RevokeAllForUserAsync(target.Id);
+            // Coupe sessions et jetons MCP ; le jeton d'accès en cours est refusé dès la
+            // requête suivante (état de compte relu en base).
+            await _sessionRevoker.RevokeAllAsync(target.Id, actorId, "gel du compte");
 
             await _auditLogger.LogAsync("ADMIN_USER_FROZEN", actorId,
                 $"User #{target.Id} ({target.Email}) gelé (rôle précédent {target.PreviousRole}). Motif : {cleanReason}");
@@ -220,6 +221,7 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Moderation
             target.FrozenAt = null;
             target.FrozenReason = null;
             await _context.SaveChangesAsync();
+            _sessionRevoker.RefreshAccountState(target.Id);
 
             await _auditLogger.LogAsync("ADMIN_USER_UNFROZEN", actorId,
                 $"User #{target.Id} ({target.Email}) dégelé (rôle restauré {restoredRole}).");
