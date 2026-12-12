@@ -1,4 +1,4 @@
-import { CommonModule } from '@angular/common';
+
 import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
@@ -17,7 +17,7 @@ import { FormState } from '../../../../services/forms/form-state';
 @Component({
   selector: 'app-edit-email',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterModule, TranslateModule, LocLinkPipe, FormActionComponent],
+  imports: [FormsModule, RouterModule, TranslateModule, LocLinkPipe, FormActionComponent],
   templateUrl: './edit-email.component.html',
   styleUrl: './edit-email.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

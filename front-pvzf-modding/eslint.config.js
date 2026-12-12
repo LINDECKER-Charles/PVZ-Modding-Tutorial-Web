@@ -4,10 +4,10 @@ const tseslint = require('typescript-eslint');
 const angular = require('angular-eslint');
 
 /**
- * ESLint 9 flat config for Angular 20.
+ * ESLint 10 flat config for Angular 22.
  *
  * - TypeScript: eslint:recommended + typescript-eslint:recommended +
- *   angular-eslint:recommended. We rely on angular-eslint v20 `projectService`
+ *   angular-eslint:recommended. We rely on typescript-eslint `projectService`
  *   for the type-aware bits it needs without forcing a heavy type-checked
  *   ruleset that would produce noisy false positives.
  * - Templates: angular-eslint template:recommended + template:accessibility
@@ -31,7 +31,7 @@ module.exports = tseslint.config(
     files: ['**/*.ts'],
     languageOptions: {
       parserOptions: {
-        // angular-eslint v20: lets typescript-eslint resolve the program
+        // Lets typescript-eslint resolve the program
         // from tsconfig automatically, no explicit `project` array to maintain.
         projectService: true,
         tsconfigRootDir: __dirname,

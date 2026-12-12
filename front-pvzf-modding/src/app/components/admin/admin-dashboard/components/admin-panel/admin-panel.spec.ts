@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { AdminPanel } from './admin-panel';
@@ -6,16 +6,16 @@ import { AdminPanel } from './admin-panel';
 @Component({
   standalone: true,
   imports: [AdminPanel],
-  template: `<app-admin-panel [title]="title" [subtitle]="subtitle" [sprite]="sprite" [flush]="flush">
+  template: `<app-admin-panel [title]="title()" [subtitle]="subtitle()" [sprite]="sprite()" [flush]="flush()">
     <span actions>Action</span>
     <p projected>Contenu</p>
   </app-admin-panel>`,
 })
 class HostComponent {
-  title = 'Panneau';
-  subtitle = '';
-  sprite: string | null = null;
-  flush = false;
+  readonly title = signal('Panneau');
+  readonly subtitle = signal('');
+  readonly sprite = signal<string | null>(null);
+  readonly flush = signal(false);
 }
 
 describe('AdminPanel', () => {
@@ -37,14 +37,14 @@ describe('AdminPanel', () => {
   });
 
   it('affiche le sous-titre quand fourni', () => {
-    host.subtitle = 'desc';
+    host.subtitle.set('desc');
     fixture.detectChanges();
     expect((fixture.nativeElement as HTMLElement).textContent).toContain('desc');
   });
 
   it('rend le sprite décoratif et applique flush', () => {
-    host.sprite = 'sun';
-    host.flush = true;
+    host.sprite.set('sun');
+    host.flush.set(true);
     fixture.detectChanges();
     const img = fixture.nativeElement.querySelector('img.adm-panel__icon') as HTMLImageElement | null;
     expect(img?.getAttribute('src')).toBe('assets/pvzf/sun.png');

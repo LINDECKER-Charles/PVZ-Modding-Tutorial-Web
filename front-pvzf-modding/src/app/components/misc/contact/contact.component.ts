@@ -1,4 +1,4 @@
-import { CommonModule } from '@angular/common';
+
 import {
   ChangeDetectionStrategy,
   Component,
@@ -36,7 +36,7 @@ const MESSAGE_MAX = 4000;
 @Component({
   selector: 'app-contact',
   standalone: true,
-  imports: [CommonModule, FormsModule, TranslateModule, FormActionComponent, PvzfSpriteComponent],
+  imports: [FormsModule, TranslateModule, FormActionComponent, PvzfSpriteComponent],
   templateUrl: './contact.component.html',
   styleUrl: './contact.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

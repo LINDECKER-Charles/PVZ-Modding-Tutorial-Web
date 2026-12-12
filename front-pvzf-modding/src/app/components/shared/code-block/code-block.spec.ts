@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 
@@ -8,12 +8,12 @@ import { MarkdownService } from '../../../services/forum/markdown.service';
 @Component({
   standalone: true,
   imports: [CodeBlockComponent],
-  template: `<app-code-block [code]="code" [language]="language" [fileName]="fileName" />`,
+  template: `<app-code-block [code]="code()" [language]="language()" [fileName]="fileName()" />`,
 })
 class HostComponent {
-  code = 'const x = 1;';
-  language: string | null = 'ts';
-  fileName: string | null = null;
+  readonly code = signal('const x = 1;');
+  readonly language = signal<string | null>('ts');
+  readonly fileName = signal<string | null>(null);
 }
 
 describe('CodeBlockComponent', () => {
@@ -40,7 +40,7 @@ describe('CodeBlockComponent', () => {
   });
 
   it('langue par défaut plaintext quand absente', () => {
-    host.language = null;
+    host.language.set(null);
     fixture.detectChanges();
     expect(cmp()['lang']()).toBe('plaintext');
   });

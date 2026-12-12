@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, Input } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { RouterLink } from "@angular/router";
 import { TranslateModule } from '@ngx-translate/core';
 import { siteConfig } from '../../../site.config';
@@ -9,7 +9,7 @@ import { PvzfSpriteComponent } from '../../shared/pvzf-sprite/pvzf-sprite';
 @Component({
   selector: 'app-footer',
   standalone: true,
-  imports: [CommonModule, RouterLink, TranslateModule,  LocLinkPipe, PvzfSpriteComponent],
+  imports: [RouterLink, TranslateModule, LocLinkPipe, PvzfSpriteComponent],
   templateUrl: './footer.component.html',
   styleUrl: './footer.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

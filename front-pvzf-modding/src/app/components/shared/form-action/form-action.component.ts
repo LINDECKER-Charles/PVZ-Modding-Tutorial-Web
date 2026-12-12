@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, Input } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { RouterModule } from '@angular/router';
 import { TranslateModule } from '@ngx-translate/core';
 
@@ -21,7 +21,7 @@ import { LocLinkPipe } from '../../../pipes/loc-link.pipe';
 @Component({
   selector: 'app-form-action',
   standalone: true,
-  imports: [CommonModule, RouterModule, RevealDirective, TranslateModule, LocLinkPipe],
+  imports: [RouterModule, RevealDirective, TranslateModule, LocLinkPipe],
   templateUrl: './form-action.component.html',
   styleUrl: './form-action.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

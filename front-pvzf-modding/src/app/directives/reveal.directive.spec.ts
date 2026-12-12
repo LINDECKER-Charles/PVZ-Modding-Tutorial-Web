@@ -1,4 +1,4 @@
-import { Component, PLATFORM_ID } from '@angular/core';
+import { Component, PLATFORM_ID, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { RevealDirective, RevealVariant } from './reveal.directive';
@@ -14,10 +14,10 @@ type IoEntries = Array<Pick<IntersectionObserverEntry, 'isIntersecting'>>;
 @Component({
   standalone: true,
   imports: [RevealDirective],
-  template: `<section [appReveal]="variant"><span>a</span><span>b</span></section>`,
+  template: `<section [appReveal]="variant()"><span>a</span><span>b</span></section>`,
 })
 class HostComponent {
-  variant: RevealVariant | '' = 'up';
+  readonly variant = signal<RevealVariant | ''>('up');
 }
 
 describe('RevealDirective (fail-open)', () => {
@@ -105,7 +105,7 @@ describe('RevealDirective (fail-open)', () => {
 
   it('variant stagger : masque les enfants, pas l hôte', () => {
     const fixture = configure('browser');
-    fixture.componentInstance.variant = 'stagger';
+    fixture.componentInstance.variant.set('stagger');
     fixture.detectChanges();
     const el = section(fixture);
     const children = Array.from(el.children) as HTMLElement[];
@@ -115,7 +115,7 @@ describe('RevealDirective (fail-open)', () => {
 
   it('variant scale applique un transform scale', () => {
     const fixture = configure('browser');
-    fixture.componentInstance.variant = 'scale';
+    fixture.componentInstance.variant.set('scale');
     fixture.detectChanges();
     expect(section(fixture).style.transform).toContain('scale');
   });
@@ -135,7 +135,7 @@ describe('RevealDirective (fail-open)', () => {
 
   it('resolvedVariant retombe sur up pour la valeur vide', () => {
     const fixture = configure('browser');
-    fixture.componentInstance.variant = '';
+    fixture.componentInstance.variant.set('');
     fixture.detectChanges();
     const dir = fixture.debugElement.children[0].injector.get(RevealDirective);
     expect(dir['resolvedVariant']()).toBe('up');
@@ -144,7 +144,7 @@ describe('RevealDirective (fail-open)', () => {
   describe('variantes de transform initiales', () => {
     function transformFor(variant: RevealVariant): string {
       const fixture = configure('browser');
-      fixture.componentInstance.variant = variant;
+      fixture.componentInstance.variant.set(variant);
       fixture.detectChanges();
       return section(fixture).style.transform;
     }
@@ -165,7 +165,7 @@ describe('RevealDirective (fail-open)', () => {
 
     it('fade => pas de transform, juste opacity 0', () => {
       const fixture = configure('browser');
-      fixture.componentInstance.variant = 'fade';
+      fixture.componentInstance.variant.set('fade');
       fixture.detectChanges();
       const el = section(fixture);
       expect(el.style.opacity).toBe('0');
@@ -243,7 +243,7 @@ describe('RevealDirective (fail-open)', () => {
 
   it('revealWithoutAnimation : variant stagger restaure les enfants', () => {
     const fixture = configure('browser');
-    fixture.componentInstance.variant = 'stagger';
+    fixture.componentInstance.variant.set('stagger');
     fixture.detectChanges();
     const el = section(fixture);
     const children = Array.from(el.children) as HTMLElement[];

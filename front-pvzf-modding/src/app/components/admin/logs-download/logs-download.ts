@@ -7,7 +7,7 @@ import {
   signal,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { CommonModule, isPlatformBrowser } from '@angular/common';
+import { isPlatformBrowser } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { HttpErrorResponse } from '@angular/common/http';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
@@ -18,7 +18,7 @@ import { RevealDirective } from '../../../directives/reveal.directive';
 @Component({
   selector: 'app-admin-logs-download',
   standalone: true,
-  imports: [CommonModule, FormsModule, TranslateModule, RevealDirective],
+  imports: [FormsModule, TranslateModule, RevealDirective],
   templateUrl: './logs-download.html',
   styleUrl: './logs-download.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

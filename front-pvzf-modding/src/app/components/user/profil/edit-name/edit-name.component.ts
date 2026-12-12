@@ -1,4 +1,4 @@
-import { CommonModule } from '@angular/common';
+
 import { ChangeDetectionStrategy, Component, DestroyRef, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
@@ -14,7 +14,7 @@ import { FormState } from '../../../../services/forms/form-state';
 @Component({
   selector: 'app-edit-name',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterModule, TranslateModule, LocLinkPipe, FormActionComponent],
+  imports: [FormsModule, RouterModule, TranslateModule, LocLinkPipe, FormActionComponent],
   templateUrl: './edit-name.component.html',
   styleUrl: './edit-name.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

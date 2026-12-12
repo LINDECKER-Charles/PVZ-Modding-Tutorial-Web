@@ -1,4 +1,4 @@
-import { CommonModule } from '@angular/common';
+
 import { ChangeDetectionStrategy, Component, DestroyRef, OnInit, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { RouterModule } from '@angular/router';
@@ -11,7 +11,7 @@ import { LocLinkPipe } from '../../../../pipes/loc-link.pipe';
 @Component({
   selector: 'app-toggle-visibility',
   standalone: true,
-  imports: [CommonModule, RouterModule, RevealDirective, TranslateModule, CheckboxComponent,  LocLinkPipe],
+  imports: [RouterModule, RevealDirective, TranslateModule, CheckboxComponent, LocLinkPipe],
   templateUrl: './toggle-visibility.component.html',
   styleUrl: './toggle-visibility.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

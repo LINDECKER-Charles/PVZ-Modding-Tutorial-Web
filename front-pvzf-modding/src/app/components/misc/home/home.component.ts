@@ -1,4 +1,4 @@
-import { CommonModule, isPlatformBrowser } from '@angular/common';
+import { isPlatformBrowser } from '@angular/common';
 import {
   AfterViewInit,
   ChangeDetectionStrategy,
@@ -21,7 +21,7 @@ import { PvzfSpriteComponent } from '../../shared/pvzf-sprite/pvzf-sprite';
 @Component({
   selector: 'app-home',
   standalone: true,
-  imports: [CommonModule, RouterModule, TranslateModule, LocLinkPipe, PvzfSpriteComponent],
+  imports: [RouterModule, TranslateModule, LocLinkPipe, PvzfSpriteComponent],
   templateUrl: './home.component.html',
   styleUrl: './home.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

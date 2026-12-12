@@ -1,4 +1,4 @@
-import { CommonModule } from '@angular/common';
+
 import {
   ChangeDetectionStrategy,
   Component,
@@ -19,7 +19,7 @@ export type NavMenuAlign = 'start' | 'end';
 @Component({
   selector: 'app-nav-menu',
   standalone: true,
-  imports: [CommonModule],
+  imports: [],
   templateUrl: './nav-menu.component.html',
   styleUrl: './nav-menu.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

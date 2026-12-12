@@ -8,7 +8,7 @@ import {
   inject,
   signal,
 } from '@angular/core';
-import { CommonModule, isPlatformBrowser } from '@angular/common';
+import { isPlatformBrowser } from '@angular/common';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { forkJoin } from 'rxjs';
 import { finalize } from 'rxjs/operators';
@@ -86,7 +86,7 @@ const STATUS_TONES: Readonly<Record<string, ChartTone>> = {
 @Component({
   selector: 'app-admin-analytics',
   standalone: true,
-  imports: [CommonModule, TranslateModule, GroupBars, Donut, BarsH],
+  imports: [TranslateModule, GroupBars, Donut, BarsH],
   templateUrl: './admin-analytics.html',
   styleUrl: './admin-analytics.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

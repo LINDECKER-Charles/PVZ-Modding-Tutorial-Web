@@ -1,4 +1,4 @@
-import { CommonModule } from '@angular/common';
+
 import { ChangeDetectionStrategy, Component, DestroyRef, inject, OnInit, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
@@ -16,7 +16,7 @@ import { PvzfSpriteComponent } from '../../shared/pvzf-sprite/pvzf-sprite';
 @Component({
   selector: 'app-reset-password',
   standalone: true,
-  imports: [CommonModule, RouterModule, FormsModule, PasswordInputComponent, TranslateModule, LocLinkPipe, FormActionComponent, PvzfSpriteComponent],
+  imports: [RouterModule, FormsModule, PasswordInputComponent, TranslateModule, LocLinkPipe, FormActionComponent, PvzfSpriteComponent],
   templateUrl: './reset-password.component.html',
   styleUrl: './reset-password.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

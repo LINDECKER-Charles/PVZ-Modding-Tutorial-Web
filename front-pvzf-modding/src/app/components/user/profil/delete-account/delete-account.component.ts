@@ -1,4 +1,4 @@
-import { CommonModule } from '@angular/common';
+
 import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
@@ -19,7 +19,7 @@ type DeletionStage = 'auth' | 'deletion';
 @Component({
   selector: 'app-delete-account',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterModule, PasswordInputComponent, RevealDirective, TranslateModule, LocLinkPipe],
+  imports: [FormsModule, RouterModule, PasswordInputComponent, RevealDirective, TranslateModule, LocLinkPipe],
   templateUrl: './delete-account.component.html',
   styleUrl: './delete-account.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

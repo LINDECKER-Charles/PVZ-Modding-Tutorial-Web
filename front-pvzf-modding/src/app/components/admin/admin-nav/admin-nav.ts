@@ -1,5 +1,5 @@
 import {ChangeDetectionStrategy, Component, inject, signal} from '@angular/core';
-import {CommonModule} from '@angular/common';
+
 import {Router} from '@angular/router';
 import {TranslateModule} from '@ngx-translate/core';
 import { siteConfig } from '../../../site.config';
@@ -9,7 +9,7 @@ import { AuthService } from '../../../services/request/auth.service';
 
 @Component({
   selector: 'app-admin-nav',
-  imports: [CommonModule, TranslateModule],
+  imports: [TranslateModule],
   templateUrl: './admin-nav.html',
   styleUrl: './admin-nav.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

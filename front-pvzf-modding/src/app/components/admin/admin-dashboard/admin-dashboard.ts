@@ -9,7 +9,7 @@ import {
   signal,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { CommonModule, isPlatformBrowser } from '@angular/common';
+import { isPlatformBrowser } from '@angular/common';
 import { RouterModule } from '@angular/router';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { forkJoin } from 'rxjs';
@@ -52,7 +52,6 @@ const RECENT_SAMPLE_SIZE = 6;
   selector: 'app-admin-dashboard',
   standalone: true,
   imports: [
-    CommonModule,
     RouterModule,
     TranslateModule,
     LineChart,

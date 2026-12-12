@@ -1,6 +1,6 @@
 import {ChangeDetectionStrategy, Component, DestroyRef, OnInit, computed, inject, signal, PLATFORM_ID} from '@angular/core';
 import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
-import {CommonModule, isPlatformBrowser} from '@angular/common';
+import { CommonModule, isPlatformBrowser } from '@angular/common';
 import {RouterModule} from '@angular/router';
 import {finalize} from 'rxjs/operators';
 import {TranslateModule, TranslateService} from '@ngx-translate/core';

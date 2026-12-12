@@ -1,4 +1,4 @@
-import { CommonModule } from '@angular/common';
+
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
@@ -21,7 +21,7 @@ import {
 @Component({
   selector: 'app-donation',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterModule, RevealDirective, TranslateModule],
+  imports: [FormsModule, RouterModule, RevealDirective, TranslateModule],
   templateUrl: './donation.component.html',
   styleUrl: './donation.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

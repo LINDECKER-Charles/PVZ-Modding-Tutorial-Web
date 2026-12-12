@@ -1,4 +1,4 @@
-import { CommonModule } from '@angular/common';
+
 import { ChangeDetectionStrategy, Component, DestroyRef, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
@@ -17,7 +17,7 @@ import { FormState } from '../../../../services/forms/form-state';
 @Component({
   selector: 'app-edit-password',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterModule, PasswordInputComponent, PasswordStrengthDirective, TranslateModule, LocLinkPipe, FormActionComponent],
+  imports: [FormsModule, RouterModule, PasswordInputComponent, PasswordStrengthDirective, TranslateModule, LocLinkPipe, FormActionComponent],
   templateUrl: './edit-password.component.html',
   styleUrl: './edit-password.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

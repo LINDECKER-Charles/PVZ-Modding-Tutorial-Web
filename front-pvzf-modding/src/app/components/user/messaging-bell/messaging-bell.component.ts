@@ -1,4 +1,4 @@
-import { CommonModule } from '@angular/common';
+
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { TranslateModule } from '@ngx-translate/core';
@@ -13,7 +13,7 @@ import { LocLinkPipe } from '../../../pipes/loc-link.pipe';
 @Component({
   selector: 'app-messaging-bell',
   standalone: true,
-  imports: [CommonModule, RouterLink, TranslateModule, LocLinkPipe],
+  imports: [RouterLink, TranslateModule, LocLinkPipe],
   templateUrl: './messaging-bell.component.html',
   styleUrl: './messaging-bell.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

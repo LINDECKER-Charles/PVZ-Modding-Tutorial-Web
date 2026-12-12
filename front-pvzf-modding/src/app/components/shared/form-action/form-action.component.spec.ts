@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { FormActionComponent } from './form-action.component';
@@ -8,29 +8,29 @@ import { commonTestProviders } from '../../../../testing/test-setup';
   standalone: true,
   imports: [FormActionComponent],
   template: `<app-form-action
-    [backLink]="backLink"
-    [backLabelKey]="backLabelKey"
-    [eyebrowKey]="eyebrowKey"
-    [titleKey]="titleKey"
-    [leadKey]="leadKey"
-    [titleId]="titleId"
-    [error]="error"
-    [success]="success"
-    [danger]="danger"
+    [backLink]="backLink()"
+    [backLabelKey]="backLabelKey()"
+    [eyebrowKey]="eyebrowKey()"
+    [titleKey]="titleKey()"
+    [leadKey]="leadKey()"
+    [titleId]="titleId()"
+    [error]="error()"
+    [success]="success()"
+    [danger]="danger()"
   >
     <p projected>Body</p>
   </app-form-action>`,
 })
 class HostComponent {
-  backLink: string | null = null;
-  backLabelKey: string | null = null;
-  eyebrowKey: string | null = null;
-  titleKey: string | null = 'screen.title';
-  leadKey: string | null = null;
-  titleId: string | null = 't1';
-  error: string | null = null;
-  success: string | null = null;
-  danger = false;
+  readonly backLink = signal<string | null>(null);
+  readonly backLabelKey = signal<string | null>(null);
+  readonly eyebrowKey = signal<string | null>(null);
+  readonly titleKey = signal<string | null>('screen.title');
+  readonly leadKey = signal<string | null>(null);
+  readonly titleId = signal<string | null>('t1');
+  readonly error = signal<string | null>(null);
+  readonly success = signal<string | null>(null);
+  readonly danger = signal(false);
 }
 
 describe('FormActionComponent', () => {
@@ -62,30 +62,30 @@ describe('FormActionComponent', () => {
   });
 
   it('affiche le lien retour quand backLink fourni', () => {
-    host.backLink = '/login';
-    host.backLabelKey = 'back';
+    host.backLink.set('/login');
+    host.backLabelKey.set('back');
     fixture.detectChanges();
     expect(el('.action-back')).not.toBeNull();
   });
 
   it('affiche eyebrow et lead', () => {
-    host.eyebrowKey = 'eye';
-    host.leadKey = 'lead';
+    host.eyebrowKey.set('eye');
+    host.leadKey.set('lead');
     fixture.detectChanges();
     expect(el('.eyebrow')).not.toBeNull();
     expect(el('.action-lead')).not.toBeNull();
   });
 
   it('affiche les alertes error/success', () => {
-    host.error = 'Boom';
-    host.success = 'OK';
+    host.error.set('Boom');
+    host.success.set('OK');
     fixture.detectChanges();
     expect(el('.action-alert-danger')?.textContent).toContain('Boom');
     expect(el('.action-alert-success')?.textContent).toContain('OK');
   });
 
   it('variante danger applique les classes', () => {
-    host.danger = true;
+    host.danger.set(true);
     fixture.detectChanges();
     expect(el('.action-hero-danger')).not.toBeNull();
     expect(el('.action-card-danger')).not.toBeNull();

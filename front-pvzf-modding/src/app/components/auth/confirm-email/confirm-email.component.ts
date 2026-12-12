@@ -1,4 +1,4 @@
-import { CommonModule, isPlatformBrowser } from '@angular/common';
+import { isPlatformBrowser } from '@angular/common';
 import { ChangeDetectionStrategy, Component, DestroyRef, inject, OnInit, PLATFORM_ID, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { RouterModule } from '@angular/router';
@@ -13,7 +13,7 @@ import { FormState } from '../../../services/forms/form-state';
 @Component({
   selector: 'app-confirm-email',
   standalone: true,
-  imports: [CommonModule, RouterModule, TranslateModule, LocLinkPipe, FormActionComponent],
+  imports: [RouterModule, TranslateModule, LocLinkPipe, FormActionComponent],
   templateUrl: './confirm-email.component.html',
   styleUrl: './confirm-email.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

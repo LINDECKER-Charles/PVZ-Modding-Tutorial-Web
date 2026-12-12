@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { PageHeadComponent } from './page-head';
@@ -6,14 +6,14 @@ import { PageHeadComponent } from './page-head';
 @Component({
   standalone: true,
   imports: [PageHeadComponent],
-  template: `<app-page-head [kicker]="kicker" [heading]="heading" [lead]="lead">
+  template: `<app-page-head [kicker]="kicker()" [heading]="heading()" [lead]="lead()">
     <button actions>Act</button>
   </app-page-head>`,
 })
 class HostComponent {
-  kicker: string | null = null;
-  heading = 'The Forum';
-  lead: string | null = null;
+  readonly kicker = signal<string | null>(null);
+  readonly heading = signal('The Forum');
+  readonly lead = signal<string | null>(null);
 }
 
 describe('PageHeadComponent', () => {
@@ -39,8 +39,8 @@ describe('PageHeadComponent', () => {
   });
 
   it('affiche kicker et lead quand fournis', () => {
-    host.kicker = '🪧 Community';
-    host.lead = 'Ask, share, fuse.';
+    host.kicker.set('🪧 Community');
+    host.lead.set('Ask, share, fuse.');
     fixture.detectChanges();
     expect(el('.ph-kicker')?.textContent?.trim()).toBe('🪧 Community');
     expect(el('.ph-lead')?.textContent?.trim()).toBe('Ask, share, fuse.');
