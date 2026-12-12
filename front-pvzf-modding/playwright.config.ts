@@ -3,6 +3,13 @@ import { defineConfig, devices } from '@playwright/test';
 const isCI = !!process.env.CI;
 
 /**
+ * `PVZF_E2E_BASE_URL` points the suite at an already running front (another
+ * port, a Docker stack): no dev server is spawned then.
+ */
+const externalBaseURL = process.env['PVZF_E2E_BASE_URL'];
+const baseURL = externalBaseURL ?? 'http://localhost:4200';
+
+/**
  * Playwright configuration for the Angular 20 SSR front.
  *
  * The dev server (`npm start` = `ng serve`) is reused when already running
@@ -26,7 +33,7 @@ export default defineConfig({
     ['json', { outputFile: 'playwright-report/results.json' }],
   ],
   use: {
-    baseURL: 'http://localhost:4200',
+    baseURL,
     trace: 'on-first-retry',
     screenshot: 'only-on-failure',
   },
@@ -40,12 +47,14 @@ export default defineConfig({
       use: { ...devices['Pixel 7'] },
     },
   ],
-  webServer: {
-    command: 'npm start',
-    url: 'http://localhost:4200',
-    reuseExistingServer: !isCI,
-    timeout: 120_000,
-    stdout: 'pipe',
-    stderr: 'pipe',
-  },
+  webServer: externalBaseURL
+    ? undefined
+    : {
+        command: 'npm start',
+        url: baseURL,
+        reuseExistingServer: !isCI,
+        timeout: 120_000,
+        stdout: 'pipe',
+        stderr: 'pipe',
+      },
 });
