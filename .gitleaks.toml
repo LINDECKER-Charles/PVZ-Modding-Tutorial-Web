@@ -1,0 +1,10 @@
+# Configuration gitleaks (scripts/ci/scan.mjs secrets) : règles par défaut + exceptions ciblées.
+# Une exception vise une règle ET un chemin précis, avec sa justification. Un secret réel trouvé
+# dans l'historique se révoque (coffre), il ne s'ajoute jamais ici.
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Clés et mots de passe factices des projets de tests (JWT de test, rôle de sauvegarde éphémère)"
+targetRules = ["generic-api-key"]
+paths = ['''(^|/)back-pvzf-modding\.(Integration)?Tests/''']

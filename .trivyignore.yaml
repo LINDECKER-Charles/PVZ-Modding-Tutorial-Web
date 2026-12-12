@@ -1,0 +1,25 @@
+# Exceptions de la porte de vulnérabilités (trivy : dépendances et images, cf. scripts/ci/scan.mjs).
+# Chaque entrée : identifiant précis, paquet ET version visés (purls), justification, échéance.
+# À l'échéance l'exception tombe d'elle-même et la porte redevient rouge : décider, pas reconduire.
+
+vulnerabilities:
+  # SixLabors.ImageSharp 3.1.12 : le correctif (3.2.0+) exige une clé de licence Six Labors au
+  # build, décision de licence en attente côté ops. Exposition réduite : les uploads ne passent
+  # qu'en formats d'image web (extension + signature vérifiées par FileUploadService) et le code
+  # n'appelle ni encodeur/décodeur TIFF ni égalisation d'histogramme.
+  - id: CVE-2026-106110
+    purls: ["pkg:nuget/SixLabors.ImageSharp@3.1.12"]
+    statement: "ImageSharp 3.1.12, encodeur TIFF CCITT T4 ; correctif sous licence, décision en attente"
+    expired_at: 2027-03-31
+  - id: CVE-2026-106113
+    purls: ["pkg:nuget/SixLabors.ImageSharp@3.1.12"]
+    statement: "ImageSharp 3.1.12, HistogramEqualization non utilisé ; correctif sous licence, décision en attente"
+    expired_at: 2027-03-31
+  - id: CVE-2026-106115
+    purls: ["pkg:nuget/SixLabors.ImageSharp@3.1.12"]
+    statement: "ImageSharp 3.1.12, encodeur TIFF CCITT T6 ; correctif sous licence, décision en attente"
+    expired_at: 2027-03-31
+  - id: CVE-2026-106118
+    purls: ["pkg:nuget/SixLabors.ImageSharp@3.1.12"]
+    statement: "ImageSharp 3.1.12, TIFF tuilé fax ; correctif sous licence, décision en attente"
+    expired_at: 2027-03-31
