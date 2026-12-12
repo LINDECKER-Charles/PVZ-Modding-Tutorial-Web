@@ -122,7 +122,9 @@
 
 .pvz-checkbox__native:focus-visible + .pvz-checkbox__box,
 .pvz-checkbox__native:focus-visible + .pvz-checkbox__switch {
-  outline: none;
+  /* The sun glow alone stays under 3:1 on light surfaces. */
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
   box-shadow: var(--glow-fusion);
 }
 

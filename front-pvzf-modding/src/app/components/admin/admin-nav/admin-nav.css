@@ -34,11 +34,6 @@
     transform: translateY(0);
   }
 
-  .admin-menu-btn:focus-visible {
-    outline: 2px solid var(--accent-strong);
-    outline-offset: 2px;
-  }
-
   .admin-menu-btn small {
     @apply text-xs uppercase tracking-[0.12em];
     color: var(--ink-muted);
@@ -192,11 +187,6 @@
 
   .nav-item:active {
     transform: translateY(1px);
-  }
-
-  .nav-item:focus-visible {
-    outline: 2px solid var(--accent-strong);
-    outline-offset: 2px;
   }
 
   .nav-item.is-active {

@@ -493,12 +493,6 @@
     box-shadow: var(--shadow-sm);
   }
 
-  .primary-btn:focus-visible,
-  .danger-btn:focus-visible {
-    outline: 2px solid var(--accent-strong);
-    outline-offset: 2px;
-  }
-
   .danger-btn {
     background: var(--danger-bg);
     border-color: var(--danger-border);

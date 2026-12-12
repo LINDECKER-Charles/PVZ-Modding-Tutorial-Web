@@ -706,8 +706,10 @@
     0 3px 8px rgba(40, 32, 88, 0.3);
 }
 
+/* The glow alone fades into the sky: keep a ring on top of it, dark since
+   it sits on the light sun-glow band in both scenes (sky and night). */
 .btn-discord:focus-visible {
-  outline: none;
+  --focus-ring: var(--focus-ring-on-light);
   box-shadow:
     0 5px 0 var(--discord-deep),
     var(--glow-fusion);

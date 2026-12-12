@@ -64,8 +64,6 @@
   }
 
   .type-tab:focus-visible {
-    outline: 2px solid var(--accent-strong);
-    outline-offset: 2px;
     border-radius: var(--radius-xs);
   }
 
@@ -210,11 +208,6 @@
     color: var(--ink-strong);
   }
 
-  .search-clear:focus-visible {
-    outline: 2px solid var(--accent-strong);
-    outline-offset: 2px;
-  }
-
   .select-field {
     display: flex;
     flex-direction: column;
@@ -329,11 +322,6 @@
   :host-context(.dark) .sort-option.is-active {
     background: var(--leaf-bright);
     color: var(--ink-on-sun);
-  }
-
-  .sort-option:focus-visible {
-    outline: 2px solid var(--accent-strong);
-    outline-offset: 2px;
   }
 
   /* =====================================================
@@ -500,11 +488,6 @@
   .primary-btn:hover {
     transform: translateY(-2px);
     box-shadow: 0 6px 0 var(--sun-deep), var(--glow-fusion);
-  }
-
-  .primary-btn:focus-visible {
-    outline: 2px solid var(--accent-strong);
-    outline-offset: 2px;
   }
 
   .new-topic-btn {

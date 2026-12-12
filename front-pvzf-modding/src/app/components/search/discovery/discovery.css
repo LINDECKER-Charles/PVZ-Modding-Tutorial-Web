@@ -147,11 +147,6 @@
     color: var(--ink-strong);
   }
 
-  .clear-btn:focus-visible {
-    outline: 2px solid var(--accent-strong);
-    outline-offset: 2px;
-  }
-
   /* ===================== Scope segmented control ===================== */
   .scope-segment {
     display: inline-flex;
@@ -194,11 +189,6 @@
     border-color: var(--accent-strong);
     color: var(--accent);
     box-shadow: var(--shadow-xs);
-  }
-
-  .scope-option:focus-visible {
-    outline: 2px solid var(--accent-strong);
-    outline-offset: 2px;
   }
 
   /* ===================== Status / blocks ===================== */
@@ -285,11 +275,6 @@
     box-shadow: var(--shadow-xs);
   }
 
-  .lesson-card:focus-visible {
-    outline: 2px solid var(--accent-strong);
-    outline-offset: 2px;
-  }
-
   .lesson-module {
     font-size: 0.68rem;
     font-weight: 700;
@@ -340,11 +325,6 @@
   .cloud-tag:hover {
     border-color: var(--accent-strong);
     color: var(--accent);
-  }
-
-  .cloud-tag:focus-visible {
-    outline: 2px solid var(--accent-strong);
-    outline-offset: 2px;
   }
 
   /* Quatre paliers : seule la taille varie, le contraste reste AA. */
@@ -434,11 +414,6 @@
   .primary-btn:hover {
     transform: translateY(-1px);
     box-shadow: var(--shadow-sm);
-  }
-
-  .primary-btn:focus-visible {
-    outline: 2px solid var(--accent-strong);
-    outline-offset: 2px;
   }
 
   /* ===================== Skeletons ===================== */

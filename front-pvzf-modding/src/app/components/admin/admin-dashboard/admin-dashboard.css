@@ -106,10 +106,6 @@
   }
 
   /* ===== Table « Comptes récents » ===== */
-  .overview-page .adm-table tbody tr.clickable:focus-visible {
-    outline: 2px solid var(--accent);
-    outline-offset: -2px;
-  }
   .overview-page .manage-cell {
     font-family: var(--font-head);
     font-weight: 700;
@@ -129,4 +125,13 @@
     white-space: nowrap;
     border: 0;
   }
+}
+
+/*
+ * Outside @layer on purpose: the global :focus-visible ring (styles/base.css)
+ * is unlayered and wins over any outline declared inside a layer.
+ */
+/* Inset: a table row has no room for an outer ring. */
+.overview-page .adm-table tbody tr.clickable:focus-visible {
+  outline-offset: -2px;
 }

@@ -220,11 +220,6 @@
     transform: translateY(-1px);
   }
 
-  .identity-slug:focus-visible {
-    outline: 2px solid var(--accent-strong);
-    outline-offset: 2px;
-  }
-
   .identity-slug-text {
     font-weight: 600;
   }
@@ -442,11 +437,6 @@
   :host-context(.dark) .action-tile:hover {
     background: var(--accent-soft);
     color: var(--ink-strong);
-  }
-
-  .action-tile:focus-visible {
-    outline: 2px solid var(--accent-strong);
-    outline-offset: 2px;
   }
 
   .tile-icon {

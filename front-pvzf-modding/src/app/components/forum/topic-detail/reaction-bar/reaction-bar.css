@@ -42,11 +42,6 @@
     box-shadow: 0 4px 0 var(--wood-tan);
   }
 
-  .reaction-chip:focus-visible {
-    outline: 3px solid var(--focus-ring);
-    outline-offset: 2px;
-  }
-
   .reaction-chip:disabled {
     opacity: var(--disabled-opacity);
     cursor: progress;

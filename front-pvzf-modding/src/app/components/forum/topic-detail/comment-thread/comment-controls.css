@@ -145,14 +145,6 @@
     box-shadow: 0 5px 0 var(--wood-dark);
   }
 
-  .primary-btn:focus-visible,
-  .danger-btn:focus-visible,
-  .ghost-btn:focus-visible,
-  .solution-btn:focus-visible {
-    outline: 3px solid var(--focus-ring);
-    outline-offset: 2px;
-  }
-
   .primary-btn:disabled,
   .danger-btn:disabled,
   .ghost-btn:disabled,

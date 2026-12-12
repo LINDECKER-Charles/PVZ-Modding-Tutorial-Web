@@ -530,11 +530,6 @@
     line-height: 0;
   }
 
-  .bubble-image-btn:focus-visible {
-    outline: 2px solid var(--focus-ring);
-    outline-offset: 2px;
-  }
-
   .bubble-image {
     display: block;
     max-width: 100%;

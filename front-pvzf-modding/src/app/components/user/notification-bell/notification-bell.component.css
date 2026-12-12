@@ -36,11 +36,6 @@
     border-color: var(--sun-deep);
   }
 
-  .bell-btn:focus-visible {
-    outline: 2px solid var(--focus-ring-on-dark);
-    outline-offset: 2px;
-  }
-
   .bell-btn svg {
     width: 1.3rem;
     height: 1.3rem;
@@ -117,11 +112,6 @@
     text-decoration: underline;
   }
 
-  .bell-mark-all:focus-visible {
-    outline: 2px solid var(--accent);
-    outline-offset: 2px;
-  }
-
   .bell-empty {
     padding: 1.5rem 0.75rem;
     text-align: center;
@@ -153,11 +143,6 @@
 
   .bell-item:hover {
     background: var(--surface-sunk);
-  }
-
-  .bell-item:focus-visible {
-    outline: 2px solid var(--accent);
-    outline-offset: -2px;
   }
 
   .bell-item.is-unread {
@@ -213,11 +198,6 @@
     text-decoration: underline;
   }
 
-  .bell-see-all:focus-visible {
-    outline: 2px solid var(--accent);
-    outline-offset: -2px;
-  }
-
   /* ================================================================
      Mobile sizing — the button STAYS on the dark wood navbar bar
      (.app-header = var(--grad-wood)) at every breakpoint, so the
@@ -242,4 +222,14 @@
       height: 1.15rem;
     }
   }
+}
+
+/*
+ * Outside @layer on purpose: the global :focus-visible ring (styles/base.css)
+ * is unlayered and wins over any outline declared inside a layer.
+ */
+/* Inset: the panel clips (overflow) an outer ring around its rows. */
+.bell-item:focus-visible,
+.bell-see-all:focus-visible {
+  outline-offset: -2px;
 }

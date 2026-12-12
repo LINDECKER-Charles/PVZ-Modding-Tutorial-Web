@@ -58,13 +58,6 @@
     color: var(--ink-base);
   }
 
-  .md-tab:focus-visible,
-  .md-tool:focus-visible,
-  .md-template-btn:focus-visible {
-    outline: 3px solid var(--focus-ring-on-dark);
-    outline-offset: 2px;
-  }
-
   /* --- Disposition : un seul panneau actif à la fois (toggle) --- */
   .md-split {
     display: block;
@@ -82,6 +75,7 @@
 
   /* --- Barre d'outils : ruban bois, boutons crème -> soleil au survol --- */
   .md-toolbar {
+    --focus-ring: var(--focus-ring-on-dark);
     display: flex;
     flex-wrap: wrap;
     gap: 0.2rem;
@@ -137,11 +131,6 @@
     font-size: 0.92rem;
     line-height: 1.6;
     resize: vertical;
-  }
-
-  .md-textarea:focus-visible {
-    outline: 3px solid var(--focus-ring);
-    outline-offset: -3px;
   }
 
   /* --- Pied : aide + compteur --- */
@@ -251,4 +240,13 @@
       transition: none;
     }
   }
+}
+
+/*
+ * Outside @layer on purpose: the global :focus-visible ring (styles/base.css)
+ * is unlayered and wins over any outline declared inside a layer.
+ */
+/* Inset: the editor frame clips (overflow: hidden) an outer ring. */
+.md-textarea:focus-visible {
+  outline-offset: -3px;
 }
