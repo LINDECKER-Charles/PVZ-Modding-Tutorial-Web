@@ -206,7 +206,10 @@ jobs:
 
           # 5. Dump pré-migration, chiffré pour la clé publique age de l'hôte : c'est lui qui
           #    permet un rollback quand une migration n'est pas rétrocompatible.
-          if docker compose ps --status running --services | grep -qx postgres; then
+          # Sortie capturée d'abord : `cmd | grep -q` sous pipefail peut échouer par SIGPIPE et
+          # sauter le dump en silence.
+          running_services=$(docker compose ps --status running --services)
+          if grep -qx postgres <<< "$running_services"; then
             recipient=$(get_env BACKUP_AGE_RECIPIENT)
             if [ -n "$recipient" ] && command -v age >/dev/null 2>&1; then
               mkdir -p .deploy/backups
@@ -232,6 +235,12 @@ jobs:
 
           # 8. Journal des révisions servies : la ligne précédente est la cible d'un rollback.
           echo "$(stamp) ${REVISION}" >> .deploy/revisions
+
+          # 9. Images :<sha> de CE dépôt inutilisées depuis 7 jours (les tags immuables ne
+          #    deviennent jamais orphelins) ; rollback plus ancien = nouveau pull. Rien d'autre
+          #    n'est touché sur l'hôte partagé.
+          docker image prune -af --filter "label=org.opencontainers.image.source=${REPO_URL%.git}" \
+            --filter "until=168h" >/dev/null
           docker image prune -f >/dev/null
           docker compose ps
           SCRIPT
