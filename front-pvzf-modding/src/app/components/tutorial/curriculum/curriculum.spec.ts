@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { signal } from '@angular/core';
+import { RESPONSE_INIT, signal } from '@angular/core';
 import { TranslateModule } from '@ngx-translate/core';
 import { of, throwError } from 'rxjs';
 
@@ -57,6 +57,7 @@ describe('CurriculumComponent', () => {
       imports: [CurriculumComponent, TranslateModule.forRoot()],
       providers: [
         provideRouter([]),
+        { provide: RESPONSE_INIT, useValue: { status: 200 } },
         { provide: ModuleService, useValue: moduleStub },
         { provide: LessonService, useValue: { reorder: () => of({ success: true } as unknown as ServiceResult) } },
         {
@@ -193,6 +194,15 @@ describe('CurriculumComponent', () => {
       expect(instance()['hasError']()).toBeTrue();
       expect(errorSpy).toHaveBeenCalledWith('load-fail');
       expect(instance()['loading']()).toBeFalse();
+    });
+
+    it('rendu serveur : cursus non chargé => 503', async () => {
+      configure([makeModule()]);
+      const init = TestBed.inject(RESPONSE_INIT) as ResponseInit;
+      (TestBed.inject(ModuleService) as Partial<ModuleService>).listCurriculum = () =>
+        throwError(() => ({ error: { message: 'load-fail' } }));
+      await ready();
+      expect(init.status).toBe(503);
     });
 
     it('connecté : charge la progression', async () => {

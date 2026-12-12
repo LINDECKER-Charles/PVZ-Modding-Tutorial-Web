@@ -153,6 +153,8 @@ describe('TopicListComponent (logic)', () => {
     expect(c.hasError()).toBeTrue();
     expect(toaster.error).toHaveBeenCalledWith('boom');
     expect(c.loading()).toBeFalse();
+    // Rendu serveur : 503 plutôt qu'une liste vide indexée.
+    expect(responseInit.status).toBe(503);
   });
 
   // ===== computed =====

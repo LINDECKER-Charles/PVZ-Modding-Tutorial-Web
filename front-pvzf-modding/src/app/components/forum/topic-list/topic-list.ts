@@ -379,6 +379,8 @@ export class TopicListComponent implements OnInit, OnDestroy {
     } catch (error) {
       console.error(error);
       this.hasError.set(true);
+      // Rendu serveur sans données : 503 (à retenter) plutôt qu'une liste vide indexée.
+      this.responseStatus.unavailable();
       this.toaster.error(apiErrorMessage(error) ?? this.translate.instant('forum.error.loadTopics'));
     } finally {
       this.cancelSkeleton();

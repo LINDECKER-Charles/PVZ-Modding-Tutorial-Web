@@ -24,6 +24,7 @@ import { ToastService } from '../../../services/toaster/toast.service';
 import { LanguageService } from '../../../services/core/language';
 import { FilterPrefsService } from '../../../services/core/filter-prefs.service';
 import { MetaService } from '../../../services/meta/meta.service';
+import { ResponseStatusService } from '../../../services/meta/response-status.service';
 import { buildSiteUrl, siteConfig } from '../../../site.config';
 import {
   LessonListItem,
@@ -100,6 +101,7 @@ export class CurriculumComponent implements OnInit {
   private readonly moduleService = inject(ModuleService);
   private readonly lessonService = inject(LessonService);
   private readonly progressService = inject(ProgressService);
+  private readonly responseStatus = inject(ResponseStatusService);
   protected readonly auth = inject(AuthService);
   private readonly toaster = inject(ToastService);
   private readonly cdr = inject(ChangeDetectorRef);
@@ -309,6 +311,8 @@ export class CurriculumComponent implements OnInit {
       if (token !== this.loadToken) return;
       console.error(error);
       this.hasError.set(true);
+      // Cursus non chargé au rendu serveur : 503 (à retenter) plutôt qu'un hub vide indexé.
+      if (this.modules().length === 0) this.responseStatus.unavailable();
       this.toaster.error(apiErrorMessage(error) ?? this.translate.instant('tutorial.curriculum.errorLoad'));
     } finally {
       if (token === this.loadToken) {
