@@ -12,6 +12,9 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Forum
 {
     public class TopicQueryService : ITopicQueryService
     {
+        /// <summary>Taille de page maximale de la liste du forum (endpoint anonyme).</summary>
+        public const int MaxPageSize = 100;
+
         private readonly AppDbContext _context;
         private readonly ILanguageResolver _languageResolver;
         private readonly IHttpContextAccessor _httpContextAccessor;
@@ -182,7 +185,7 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Forum
 
             if (!string.IsNullOrWhiteSpace(query.Search))
             {
-                string pattern = $"%{query.Search.Trim()}%";
+                string pattern = LikePattern.Contains(query.Search);
                 // Le corps d'un sujet masqué n'est lisible que du staff : il ne doit pas non plus
                 // servir d'oracle de recherche (préfixe par préfixe) aux autres.
                 q = q.Where(t =>
@@ -192,7 +195,7 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Forum
 
             int total = await q.CountAsync();
 
-            int limit = query.Limit <= 0 ? 20 : query.Limit;
+            int limit = query.Limit <= 0 ? 20 : Math.Min(query.Limit, MaxPageSize);
             int offset = query.Offset < 0 ? 0 : query.Offset;
 
             if (query.Sort == TopicSort.Hot)

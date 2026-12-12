@@ -68,7 +68,7 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Search
             if (language != null)
                 q = q.Where(l => l.Module.Language == language);
 
-            string pattern = $"%{term}%";
+            string pattern = LikePattern.Contains(term);
             q = q.Where(l =>
                 EF.Functions.ILike(l.Title, pattern) ||
                 (l.Summary != null && EF.Functions.ILike(l.Summary, pattern)));
@@ -122,7 +122,7 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Search
 
             if (term != null)
             {
-                string pattern = $"%{term}%";
+                string pattern = LikePattern.Contains(term);
                 // Corps d'un sujet masqué : réservé au staff, jamais interrogeable ici (surface publique).
                 q = q.Where(tt =>
                     EF.Functions.ILike(tt.Topic.Title, pattern) ||

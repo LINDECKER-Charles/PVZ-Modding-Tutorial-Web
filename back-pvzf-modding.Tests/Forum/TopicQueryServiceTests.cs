@@ -130,6 +130,17 @@ namespace BoilerplateJWT.Tests.Forum
         }
 
         [Fact]
+        public async Task List_CapsThePageSize()
+        {
+            SeedTopic(UserId, language: "en");
+
+            PagedResult<TopicListItem> result = await NewService(HttpContextWith(langClaim: "en"))
+                .List(new TopicQuery(Limit: 1_000_000), null);
+
+            Assert.Equal(TopicQueryService.MaxPageSize, result.Limit);
+        }
+
+        [Fact]
         public async Task List_AllLanguages_DisablesLanguageFilter()
         {
             SeedTopic(UserId, language: "en");
