@@ -105,7 +105,7 @@ Sous requêtes concurrentes, plusieurs threads lisent le même `count` → la li
 
 - **Bon point** : ces fichiers sont **gitignorés** (`back-pvzf-modding/.gitignore:6-8`), donc *a priori* non commités, et un `appsettings.template.json` sert de modèle. La gravité « secret fuité dans le repo » est donc fortement réduite — **à confirmer** avec `git log` qu'aucune version antérieure ne les a commités.
 - **Reste problématique** :
-  - Le **même mot de passe** `***REMOVED*** est réutilisé pour la base **et** le SMTP, en **dev et prod** (`appsettings.json:10,17` et `appsettings.Production.json:10,17`). À segmenter (un secret par usage/environnement).
+  - Le **même mot de passe** (valeur retirée de ce document) est réutilisé pour la base **et** le SMTP, en **dev et prod** (`appsettings.json:10,17` et `appsettings.Production.json:10,17`). À segmenter (un secret par usage/environnement).
   - `EmailSettings.UseSSL = false` en production (`appsettings.Production.json:15`) → identifiants SMTP en clair sur le réseau. Passer à `true` (STARTTLS/TLS).
   - Idéalement, sortir les secrets de prod du fichier vers des **variables d'environnement** / un gestionnaire de secrets, et ne garder que des placeholders.
 
