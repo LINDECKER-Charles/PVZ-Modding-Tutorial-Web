@@ -28,13 +28,27 @@ namespace BoilerplateJWT.Infrastructure.Services.External.Upload
         private static readonly ConcurrentDictionary<string, SemaphoreSlim> VariantLocks =
             new(StringComparer.OrdinalIgnoreCase);
 
+        // Budget de décodage, en pixels cumulés sur toutes les images (GIF/WebP animés). Un PNG de
+        // quelques Mo peut annoncer 30 000 × 30 000 px, soit plusieurs Go une fois décodé : bien
+        // au-delà du plafond mémoire du conteneur. L'en-tête est lu d'abord (Identify, sans
+        // décodage) et l'image refusée au-delà du budget (~160 Mo en Rgba32), avant toute allocation.
+        internal const long DefaultMaxDecodedPixels = 40_000_000;
+
         private readonly IWebHostEnvironment _env;
         private readonly ILogger<ImageProcessingService> _logger;
+        private readonly long _maxDecodedPixels;
 
         public ImageProcessingService(IWebHostEnvironment env, ILogger<ImageProcessingService> logger)
+            : this(env, logger, DefaultMaxDecodedPixels)
+        {
+        }
+
+        internal ImageProcessingService(
+            IWebHostEnvironment env, ILogger<ImageProcessingService> logger, long maxDecodedPixels)
         {
             _env = env;
             _logger = logger;
+            _maxDecodedPixels = maxDecodedPixels;
         }
 
         public Task<ImageDerivativesResult> GenerateDerivativesAsync(string relativeOriginalPath) =>
@@ -72,6 +86,7 @@ namespace BoilerplateJWT.Infrastructure.Services.External.Upload
                 string guid = Path.GetFileNameWithoutExtension(normalizedRelative);
                 string outputDir = Path.GetDirectoryName(originalFullPath)!;
 
+                EnsureWithinDecodeBudget(await Image.IdentifyAsync(originalFullPath));
                 using Image image = await Image.LoadAsync(originalFullPath);
                 int sourceWidth = image.Width;
                 int sourceHeight = image.Height;
@@ -155,6 +170,7 @@ namespace BoilerplateJWT.Infrastructure.Services.External.Upload
                 // Identify (en-tête seul, pas de décodage complet) jette sur un fichier corrompu
                 // ou illisible -> catch global, repli null.
                 ImageInfo info = await Image.IdentifyAsync(originalFull);
+                EnsureWithinDecodeBudget(info);
                 bool fitsTarget = Math.Max(info.Width, info.Height) <= maxDimension;
 
                 // Jamais d'upscale : un WebP qui tient déjà dans la cible est servi tel quel
@@ -207,6 +223,16 @@ namespace BoilerplateJWT.Infrastructure.Services.External.Upload
             {
                 gate.Release();
             }
+        }
+
+        /// <summary>Lève si l'image décodée dépasserait le budget mémoire (cf. <see cref="DefaultMaxDecodedPixels"/>).</summary>
+        private void EnsureWithinDecodeBudget(ImageInfo info)
+        {
+            long frames = Math.Max(1, info.FrameMetadataCollection.Count);
+            long pixels = (long)info.Width * info.Height * frames;
+            if (pixels > _maxDecodedPixels)
+                throw new InvalidDataException(
+                    $"Image trop grande pour être décodée : {info.Width}×{info.Height} px, {frames} image(s).");
         }
 
         /// <summary>Vrai si le dérivé existe et est au moins aussi récent que l'original
