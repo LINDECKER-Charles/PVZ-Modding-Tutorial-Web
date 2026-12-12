@@ -60,6 +60,16 @@ describe('ReactionBarComponent', () => {
     expect(views.find((v) => v.type === 'thumbs_down')).toBeUndefined();
   });
 
+  it('nom accessible = libellé + compteur visible, sans aria-label (axe label-content-name-mismatch)', () => {
+    component.reactions = [{ type: 'heart', count: 1, reactedByMe: false }];
+    fixture.detectChanges();
+
+    const chip = fixture.nativeElement.querySelector('.reaction-chip') as HTMLButtonElement;
+    expect(chip.hasAttribute('aria-label')).toBeFalse();
+    expect(chip.querySelector('.sr-only')?.textContent?.trim()).toBeTruthy();
+    expect(chip.querySelector('.reaction-count')?.textContent?.trim()).toBe('1');
+  });
+
   it("rend des <img> décoratifs (alt vide) au lieu d'emojis", () => {
     component.reactions = [];
     fixture.detectChanges();
