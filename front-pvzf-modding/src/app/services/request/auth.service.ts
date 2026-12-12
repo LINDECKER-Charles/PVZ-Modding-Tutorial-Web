@@ -3,8 +3,8 @@ import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { isPlatformBrowser } from '@angular/common';
 import { Router } from '@angular/router';
 import { toObservable } from '@angular/core/rxjs-interop';
-import { Observable, of } from 'rxjs';
-import { catchError, map, switchMap, tap } from 'rxjs/operators';
+import { firstValueFrom, Observable, of } from 'rxjs';
+import { catchError, finalize, map, shareReplay, switchMap, tap } from 'rxjs/operators';
 
 import { environment } from '../../../environments/environment';
 import type { NotificationSignalRService } from '../user/notification-signalr.service';
@@ -52,6 +52,7 @@ export class AuthService {
   private readonly isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
   private readonly injector = inject(Injector);
   private signalRRef: NotificationSignalRService | null = null;
+  private refreshInFlight: Observable<boolean> | null = null;
 
   /**
    * Résolution paresseuse du service SignalR via l'injecteur. Évite l'import
@@ -63,6 +64,7 @@ export class AuthService {
     if (!this.signalRRef) {
       const { NotificationSignalRService } = await import('../user/notification-signalr.service');
       this.signalRRef = this.injector.get(NotificationSignalRService);
+      this.signalRRef.useSessionRefresher(() => firstValueFrom(this.refresh()));
     }
     return this.signalRRef;
   }
@@ -157,19 +159,28 @@ export class AuthService {
       return of(false);
     }
 
-    this.statusState.set('loading');
-
-    return this.http.post<void>(`${this.apiRoot}${API.auth.refresh}`, {}, {
-      withCredentials: true
-    }).pipe(
-      switchMap(() => this.init(true)),
-      map((user) => !!user),
-      catchError((error: unknown) => {
-        this.clearWitnessOnAuthRejection(error);
-        this.applyAnonymousState();
-        return of(false);
-      })
-    );
+    // Une seule rotation à la fois (intercepteur HTTP et hub SignalR peuvent la demander
+    // ensemble) : le refresh token est à usage unique, un second appel concurrent présenterait
+    // un jeton déjà consommé et fermerait la session.
+    if (!this.refreshInFlight) {
+      this.statusState.set('loading');
+      this.refreshInFlight = this.http.post<void>(`${this.apiRoot}${API.auth.refresh}`, {}, {
+        withCredentials: true
+      }).pipe(
+        switchMap(() => this.init(true)),
+        map((user) => !!user),
+        catchError((error: unknown) => {
+          this.clearWitnessOnAuthRejection(error);
+          this.applyAnonymousState();
+          return of(false);
+        }),
+        finalize(() => {
+          this.refreshInFlight = null;
+        }),
+        shareReplay({ bufferSize: 1, refCount: false }),
+      );
+    }
+    return this.refreshInFlight;
   }
 
   public logout(): void {

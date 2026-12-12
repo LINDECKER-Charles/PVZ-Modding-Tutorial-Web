@@ -8,6 +8,7 @@ import { NotificationStoreService } from './notification-store.service';
 import { MessagingStoreService } from './messaging-store.service';
 import { NotificationDto } from '../../models/user/notification.model';
 import { resolveNotificationText } from '../../pipes/notification-text.pipe';
+import { SessionRefresher, SessionRefreshingHttpClient } from './session-refreshing-http-client';
 import {
   IncomingMessagePayload,
   PresenceChangedPayload,
@@ -19,12 +20,21 @@ import {
 export class NotificationSignalRService {
 
   private connection: signalR.HubConnection | null = null;
+  private sessionRefresher: SessionRefresher | null = null;
 
   private platformId = inject(PLATFORM_ID);
   private toast = inject(ToastService);
   private store = inject(NotificationStoreService);
   private messagingStore = inject(MessagingStoreService);
   private translate = inject(TranslateService);
+
+  /**
+   * Branché par `AuthService` (résolution paresseuse, sans import croisé) : rouvre la session
+   * quand le hub, fermé à l'expiration du jeton d'accès, renégocie avec un cookie expiré.
+   */
+  public useSessionRefresher(refresher: SessionRefresher): void {
+    this.sessionRefresher = refresher;
+  }
 
   public async startConnection(): Promise<void> {
     if (!isPlatformBrowser(this.platformId)) return;
@@ -43,7 +53,11 @@ export class NotificationSignalRService {
 
     this.connection = new signalR.HubConnectionBuilder()
       .withUrl(`${environment.apiUrl}/api/hubs/notification`, {
-        withCredentials: true
+        withCredentials: true,
+        httpClient: new SessionRefreshingHttpClient(
+          new signalR.DefaultHttpClient(signalR.NullLogger.instance),
+          () => this.sessionRefresher,
+        ),
       })
       .withAutomaticReconnect()
       .build();
