@@ -11,7 +11,7 @@ test                       :: tests unitaires (back + front, coverage) + lint  [
 test -All                  :: toutes les suites
 test -E2e -A11y            :: parcours e2e + audit accessibilite
 test -Responsive           :: verification multi-viewport
-test -Contrast             :: contraste : audit tokens + axe color-contrast clair/sombre
+test -Contrast             :: contraste : audit tokens/regles CSS + axe et sondes pixel clair/sombre
 test -Lighthouse           :: budgets Lighthouse CI
 test -Load                 :: charge k6 (requiert l'API lancee)
 test -CoverageThreshold 85 :: echoue si la couverture globale < 85%
@@ -42,7 +42,7 @@ Raccourci dédié à la feature 12 : `test-e2e` (voir section ci-dessous).
 | `unit:front` | Node + Chrome (ChromeHeadless) | `npm install` dans `front-pvzf-modding` |
 | `lint:front` | ESLint + angular-eslint | `npm install` |
 | `e2e` / `a11y` / `responsive` / `contrast:axe` | Playwright + navigateurs | `npm install` puis `npx playwright install` |
-| `contrast:tokens` | Node (aucune dépendance) | `npm install` |
+| `contrast:tokens` | Node + postcss (devDependency) | `npm install` |
 | `lighthouse` | `@lhci/cli` | `npm install` |
 | `load:k6` | [k6](https://k6.io) + API back lancée sur `:5050` | binaire k6 sur le PATH |
 
@@ -132,9 +132,26 @@ et `front-pvzf-modding/.lighthouseci/` (rapports Lighthouse par URL).
   d'overflow horizontal sur les pages clés.
 
 ### 23 — Contraste (thèmes clair + sombre)
-- `scripts/audit-token-contrast.mjs` : audit WCAG AA des paires texte/fond des tokens
-  (`src/styles/tokens.css`), thème clair **et** sombre, sans navigateur.
-- `contrast.spec.ts` : axe `color-contrast` rendu dans les deux thèmes.
+- `scripts/audit-token-contrast.mjs` (`npm run audit:contrast`), sans navigateur, clair
+  **et** sombre :
+  - matrice des tokens (`tokens.css`, `admin-theme.css`) : encres sur chaque surface et
+    chaque teinte, encres « on-fill », encres scéniques (bois, nuit, ciel), callouts,
+    bordures de contrôle et anneaux de focus à 3:1 ;
+  - audit des règles CSS (`scripts/contrast/rule-audit.mjs`) : toute règle qui peint
+    texte + fond, états (`:hover`, `.is-active`…) et surcharges sombres fusionnés, plus
+    chaque `outline` de `:focus*` à 3:1 ; exceptions motivées dans `ALLOW` ;
+  - tokens consommés mais jamais déclarés (fallbacks silencieux).
+- `contrast.spec.ts`, rendu dans les deux thèmes : axe `color-contrast`, sonde pixel du
+  texte posé sur dégradé / image (axe le laisse « incomplete ») et sonde des anneaux de
+  focus des premiers arrêts clavier (`e2e/contrast-probes.ts`). Pages publiques toujours ;
+  pages API (forum, tutoriel, recherche, détails, erreur de connexion) si l'API répond ;
+  pages membre si `PVZF_E2E_EMAIL`/`PVZF_E2E_PASSWORD` ; back-office si
+  `PVZF_E2E_ADMIN_EMAIL`/`PVZF_E2E_ADMIN_PASSWORD` (rôle modérateur ou plus).
+- `PVZF_E2E_BASE_URL` vise un front déjà lancé (autre port, stack Docker) sans démarrer
+  de serveur de dev ; `PVZF_E2E_API` l'API correspondante.
+- Contrat des tokens : `--focus-ring` sur les surfaces du thème, `--focus-ring-on-dark` /
+  `--focus-ring-on-light` sur le chrome scénique fixe ; `--border-control` pour le contour
+  des champs ; `--ink-on-*` pour le texte posé sur un aplat fixe.
 
 ### 13 — Charge (k6)
 - `load-tests/` : `smoke.js` (sanity), `forum-read.js` (montée en charge lecture),
