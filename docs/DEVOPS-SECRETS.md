@@ -104,8 +104,12 @@ Délivrabilité du domaine `charles-lindecker.com` (DNS publics, relevés le 12/
 |---|---|
 | MX | `mx1.hostinger.com` (5), `mx2.hostinger.com` (10) |
 | SPF | `v=spf1 include:_spf.mail.hostinger.com ~all` |
-| DKIM | `hostingermail-a._domainkey` porte la clé RSA ; `-b` et `-c` publiés sans clé (`p=` vide) |
+| DKIM | sélecteur de signature `hostingermail1` (TXT, clé RSA) ; `hostingermail-a` (CNAME, clé), `-b` et `-c` (clé vide) |
 | DMARC | `v=DMARC1; p=none`, sans `rua` : aucun rapport, aucune politique appliquée |
+
+Envoi réel vérifié le 12/12/2026 par le formulaire de contact (boîte vers elle-même) :
+`From: Test PVZF-Modding <contact@charles-lindecker.com>`, soumission ESMTPSA en TLS 1.3,
+`Authentication-Results` : `spf=pass`, `dkim=pass` (`s=hostingermail1`), `dmarc=pass`.
 
 Reste à faire côté DNS : ajouter `rua=mailto:<boîte de rapports>` au DMARC, observer
 quelques semaines, puis passer à `p=quarantine` ; durcir le SPF en `-all` une fois
