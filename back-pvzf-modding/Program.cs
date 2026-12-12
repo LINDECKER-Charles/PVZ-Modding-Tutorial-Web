@@ -36,6 +36,7 @@ using BoilerplateJWT.Infrastructure.Services.External.Worker;
 using BoilerplateJWT.Infrastructure.Services.Security.Auth;
 using BoilerplateJWT.Infrastructure.Services.Security.RateLimiting;
 using Microsoft.AspNetCore.SignalR;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Options;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -188,6 +189,8 @@ builder.Services.AddScoped<IUserRepository, UserRepository>();
 
 builder.Services.AddScoped<IFriendRequestService, FriendRequestService>();
 builder.Services.AddScoped<ISlugService, SlugService>();
+builder.Services.TryAddSingleton(TimeProvider.System);
+builder.Services.AddSingleton<IStripeWebhookVerifier, StripeWebhookVerifier>();
 builder.Services.AddScoped<IStripeService, StripeService>();
 builder.Services.AddScoped<IDonationService, DonationService>();
 

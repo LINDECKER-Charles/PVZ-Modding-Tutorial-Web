@@ -1,5 +1,6 @@
 using System.Text.Json;
 using BoilerplateJWT.API_Layer.Errors;
+using BoilerplateJWT.Infrastructure.Services.Application.Payments;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging.Abstractions;
@@ -61,6 +62,16 @@ namespace BoilerplateJWT.Tests.Controllers
 
             Assert.Equal(StatusCodes.Status400BadRequest, status);
             Assert.Equal("état illégal", problem.Detail);
+        }
+
+        [Fact]
+        public async Task PaymentsUnavailable_Maps503_WithoutSettingName()
+        {
+            (int status, ProblemDetails problem) = await Handle(new PaymentsUnavailableException("Stripe:SecretKey"));
+
+            Assert.Equal(StatusCodes.Status503ServiceUnavailable, status);
+            Assert.Equal("Service Unavailable", problem.Title);
+            Assert.DoesNotContain("Stripe", problem.Detail!);
         }
 
         [Fact]

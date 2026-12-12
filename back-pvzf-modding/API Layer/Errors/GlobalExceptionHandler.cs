@@ -1,3 +1,4 @@
+using BoilerplateJWT.Infrastructure.Services.Application.Payments;
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
@@ -14,6 +15,7 @@ namespace BoilerplateJWT.API_Layer.Errors
     /// <list type="bullet">
     ///   <item><see cref="UnauthorizedAccessException"/> → 401</item>
     ///   <item><see cref="ArgumentException"/> / <see cref="InvalidOperationException"/> → 400</item>
+    ///   <item><see cref="PaymentsUnavailableException"/> → 503 (configuration Stripe absente)</item>
     ///   <item>défaut → 500</item>
     /// </list>
     ///
@@ -67,6 +69,11 @@ namespace BoilerplateJWT.API_Layer.Errors
                 StatusCodes.Status401Unauthorized,
                 "Unauthorized",
                 "Authentification requise."),
+
+            PaymentsUnavailableException => (
+                StatusCodes.Status503ServiceUnavailable,
+                "Service Unavailable",
+                "Les dons sont momentanément indisponibles."),
 
             ArgumentException or InvalidOperationException => (
                 StatusCodes.Status400BadRequest,
