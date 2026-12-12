@@ -205,6 +205,19 @@
 }
 
 /* ===================================================================
+   Callout lumineux (aplat or fixe dans les deux thèmes, corps injecté :
+   hors portée des styles encapsulés du composant). Les encres thémées du
+   Markdown s'y effacent : elles suivent l'encre du sticker.
+=================================================================== */
+.co-light .markdown-body :is(a, strong, b, em, i, del, s, small) {
+  color: inherit;
+}
+
+.co-light .markdown-body a:focus-visible {
+  outline-color: var(--focus-ring-on-light);
+}
+
+/* ===================================================================
    Code inline — exclut le code dans <pre> (laissé à Prism / code.css)
 =================================================================== */
 .markdown-body code {

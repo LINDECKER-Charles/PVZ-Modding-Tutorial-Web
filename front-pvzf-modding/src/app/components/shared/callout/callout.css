@@ -150,16 +150,6 @@
   font-weight: 700;
 }
 
-/* Markdown inks (--accent links, --ink-strong emphasis) flip with the theme
-   and vanish on the fixed gold fill: follow the sticker ink, links underlined. */
-.co-card.co-light .co-body :is(a, strong, em, b, i) {
-  color: inherit;
-}
-
-.co-card.co-light .co-body a {
-  text-decoration: underline;
-}
-
 .co-card.co-light .co-tone {
   color: var(--wood-dark);
   background: var(--cream);
