@@ -57,11 +57,14 @@ namespace BoilerplateJWT.Infrastructure.Services.External.Email
                 return false;
 
             string candidate = value.Trim();
-            // Une boîte nue uniquement : un nom affiché, un groupe ou une liste ferait
-            // diverger l'adresse analysée de la saisie.
-            if (!MailboxAddress.TryParse(StrictAddressParser, candidate, out MailboxAddress? parsed)
+            // Une boîte nue uniquement : ni nom affiché, ni forme <…>, ni route, ni groupe, ni
+            // liste. Pas de comparaison de chaînes : MimeKit décode les domaines punycode.
+            if (candidate.Contains('<')
+                || !InternetAddressList.TryParse(StrictAddressParser, candidate, out InternetAddressList? list)
+                || list.Count != 1
+                || list[0] is not MailboxAddress parsed
                 || !string.IsNullOrEmpty(parsed.Name)
-                || !string.Equals(parsed.Address, candidate, StringComparison.OrdinalIgnoreCase)
+                || parsed.Route.Count > 0
                 || string.IsNullOrEmpty(parsed.Domain))
                 return false;
 

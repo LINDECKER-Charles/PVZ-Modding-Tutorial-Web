@@ -1,5 +1,8 @@
 using BoilerplateJWT.Infrastructure.Services.External.Email;
 using MailKit.Security;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Options;
 using Xunit;
 
 namespace BoilerplateJWT.Tests.Email
@@ -33,6 +36,43 @@ namespace BoilerplateJWT.Tests.Email
             Assert.Equal(expected, settings.SocketOptions);
             Assert.NotEqual(SecureSocketOptions.StartTlsWhenAvailable, settings.SocketOptions);
             Assert.NotEqual(SecureSocketOptions.None, settings.SocketOptions);
+        }
+
+        [Fact]
+        public void Binding_FromConfiguration_MapsStartTlsFallbackAndDefaults()
+        {
+            // Mêmes clés que celles posées par compose (EmailSettings__*), variables vides comprises.
+            IConfiguration config = new ConfigurationBuilder()
+                .AddInMemoryCollection(new Dictionary<string, string?>
+                {
+                    ["App:Name"] = "PVZF-Modding",
+                    ["EmailSettings:Host"] = "smtp.hostinger.com",
+                    ["EmailSettings:Port"] = "587",
+                    ["EmailSettings:UseSSL"] = "false",
+                    ["EmailSettings:Username"] = "contact@example.com",
+                    ["EmailSettings:Password"] = Password,
+                    ["EmailSettings:FromName"] = "",
+                    ["EmailSettings:FromAddress"] = ""
+                })
+                .Build();
+
+            EmailSettings settings = new ServiceCollection()
+                .AddSingleton(config)
+                .AddOptions<EmailSettings>()
+                .BindConfiguration(EmailSettings.SectionName)
+                .PostConfigure<IConfiguration>((s, c) => s.ApplyDefaults(c["App:Name"]))
+                .Services
+                .BuildServiceProvider()
+                .GetRequiredService<IOptions<EmailSettings>>()
+                .Value;
+
+            Assert.Equal(587, settings.Port);
+            Assert.False(settings.UseSsl);
+            Assert.Equal(SecureSocketOptions.StartTls, settings.SocketOptions);
+            Assert.Equal("contact@example.com", settings.FromAddress);
+            Assert.Equal("PVZF-Modding", settings.FromName);
+            Assert.Equal(EmailSettings.DefaultTimeoutSeconds, settings.TimeoutSeconds);
+            Assert.Empty(settings.GetConfigurationErrors());
         }
 
         [Theory]

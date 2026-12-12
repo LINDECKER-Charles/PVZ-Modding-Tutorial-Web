@@ -63,8 +63,11 @@ namespace BoilerplateJWT.Tests.Email
         [InlineData("user@test.local\r\nBcc: victim@test.local")]
         [InlineData("user@test.local\nBcc: victim@test.local")]
         [InlineData("Evil <user@test.local>")]
+        [InlineData("<user@test.local>")]
+        [InlineData("Team: user@test.local;")]
         [InlineData("user@test.local, other@test.local")]
         [InlineData("user@test.local; other@test.local")]
+        [InlineData("user@test.local other@test.local")]
         [InlineData("not-an-address")]
         [InlineData("user@")]
         [InlineData("")]
@@ -117,6 +120,20 @@ namespace BoilerplateJWT.Tests.Email
             MimeMessage message = EmailMessageBuilder.Build(Settings(), Email());
 
             Assert.EndsWith("@example.com", message.MessageId);
+        }
+
+        [Theory]
+        [InlineData("first.last+tag@example.com")]
+        [InlineData("o'brien@example.com")]
+        [InlineData("User@Example.COM")]
+        [InlineData("user@sub.example.co.uk")]
+        [InlineData("user@xn--bcher-kva.example")]
+        [InlineData("user@bücher.example")]
+        public void Build_LegitimateRecipient_IsAccepted(string to)
+        {
+            MimeMessage message = EmailMessageBuilder.Build(Settings(), Email(to: to));
+
+            Assert.Single(message.To.Mailboxes);
         }
 
         [Theory]
