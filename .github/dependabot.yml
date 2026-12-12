@@ -1,0 +1,106 @@
+# Mises à jour de dépendances : PR hebdomadaires vers dev, groupées pour rester lisibles.
+# Chaque PR passe la CI complète (ci.yml) ; les majeures arrivent seules, à traiter une à une.
+# Actif dès que ce fichier est sur la branche par défaut du dépôt.
+version: 2
+
+updates:
+  - package-ecosystem: npm
+    directory: /front-pvzf-modding
+    target-branch: dev
+    schedule:
+      interval: weekly
+      day: monday
+      time: "06:00"
+      timezone: Europe/Paris
+    open-pull-requests-limit: 10
+    commit-message:
+      prefix: build(front)
+    groups:
+      angular:
+        patterns: ["@angular/*", "@angular-devkit/*", "@schematics/angular", "zone.js", "typescript"]
+        update-types: [minor, patch]
+      test-tooling:
+        patterns: ["@playwright/*", "playwright", "karma*", "jasmine*", "@types/jasmine", "@axe-core/*", "axe-core", "@lhci/*"]
+        update-types: [minor, patch]
+      lint:
+        patterns: ["eslint*", "@eslint/*", "typescript-eslint", "@typescript-eslint/*", "angular-eslint", "@angular-eslint/*"]
+        update-types: [minor, patch]
+      runtime:
+        patterns: ["*"]
+        update-types: [minor, patch]
+
+  - package-ecosystem: nuget
+    directories:
+      - /back-pvzf-modding
+      - /back-pvzf-modding.Tests
+      - /back-pvzf-modding.IntegrationTests
+    target-branch: dev
+    schedule:
+      interval: weekly
+      day: monday
+      time: "06:00"
+      timezone: Europe/Paris
+    open-pull-requests-limit: 10
+    commit-message:
+      prefix: build(back)
+    ignore:
+      # 3.2+ exige une clé de licence Six Labors au build : décision en attente (.trivyignore.yaml).
+      - dependency-name: SixLabors.ImageSharp
+        versions: [">= 3.2.0"]
+    groups:
+      aspnetcore-efcore:
+        patterns: ["Microsoft.AspNetCore.*", "Microsoft.EntityFrameworkCore*", "Npgsql*", "Microsoft.Bcl.*"]
+        update-types: [minor, patch]
+      test-tooling:
+        patterns: ["xunit*", "Microsoft.NET.Test.Sdk", "coverlet.*", "Testcontainers*"]
+        update-types: [minor, patch]
+      runtime:
+        patterns: ["*"]
+        update-types: [minor, patch]
+
+  - package-ecosystem: github-actions
+    directory: /
+    target-branch: dev
+    schedule:
+      interval: weekly
+      day: monday
+      time: "06:00"
+      timezone: Europe/Paris
+    commit-message:
+      prefix: ci
+    groups:
+      actions:
+        patterns: ["*"]
+
+  - package-ecosystem: docker
+    directories:
+      - /docker/api
+      - /docker/web-ssr
+      - /docker/nginx
+    target-branch: dev
+    schedule:
+      interval: weekly
+      day: monday
+      time: "06:00"
+      timezone: Europe/Paris
+    commit-message:
+      prefix: build(docker)
+    groups:
+      base-images:
+        patterns: ["*"]
+        update-types: [minor, patch]
+
+  - package-ecosystem: docker-compose
+    directory: /
+    target-branch: dev
+    schedule:
+      interval: weekly
+      day: monday
+      time: "06:00"
+      timezone: Europe/Paris
+    commit-message:
+      prefix: build(docker)
+    groups:
+      compose-images:
+        patterns: ["*"]
+        update-types: [minor, patch]

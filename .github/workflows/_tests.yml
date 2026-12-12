@@ -1,7 +1,8 @@
 name: _tests
 
-# Réutilisable : garde-fous avant toute image. Tests unitaires back (xUnit) et front
-# (Karma), lint, puis gate de couverture globale (back + front) >= 85 %, fail-closed.
+# Réutilisable : tests unitaires back (xUnit, EF InMemory) et front (Karma, ChromeHeadless) en
+# parallèle, puis porte de couverture globale (lignes back + front) >= 85 %, fail-closed.
+# Miroir local : test.ps1 -Unit -CoverageThreshold 85.
 on:
   workflow_call:
 
@@ -10,45 +11,94 @@ permissions:
 
 env:
   FRONT_DIR: front-pvzf-modding
+  DOTNET_NOLOGO: "1"
+  DOTNET_CLI_TELEMETRY_OPTOUT: "1"
 
 jobs:
-  unit:
+  back:
+    name: Unitaires back
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
-      - name: Setup Node
-        uses: actions/setup-node@v5
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Cache NuGet
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.nuget/packages
+          key: nuget-${{ runner.os }}-${{ hashFiles('**/*.csproj') }}
+          restore-keys: nuget-${{ runner.os }}-
+
+      - name: xUnit + couverture
+        run: >
+          dotnet test back-pvzf-modding.Tests/back-pvzf-modding.Tests.csproj -c Release
+          --settings coverlet.runsettings --collect:"XPlat Code Coverage"
+          --results-directory .coverage/back
+          --logger "trx;LogFileName=unit-back.trx"
+
+      - name: Couverture back
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: coverage-back
+          path: .coverage/back
+          retention-days: 7
+
+  front:
+    name: Unitaires front
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24
           cache: npm
           cache-dependency-path: ${{ env.FRONT_DIR }}/package-lock.json
 
-      - name: Setup .NET
-        uses: actions/setup-dotnet@v5
-        with:
-          dotnet-version: 10.0.x
-
-      - name: Install front dependencies
+      - name: Dépendances front
         working-directory: ${{ env.FRONT_DIR }}
-        run: npm ci
+        run: npm ci --no-audit --no-fund
 
-      - name: Guard against curly quotes
-        working-directory: ${{ env.FRONT_DIR }}
-        run: npm run lint:quotes
-
-      - name: Back unit tests (coverage)
-        run: >
-          dotnet test back-pvzf-modding.Tests/back-pvzf-modding.Tests.csproj -c Release
-          --settings coverlet.runsettings --collect:"XPlat Code Coverage"
-          --results-directory .coverage/back
-
-      - name: Front unit tests (coverage)
+      - name: Karma + couverture (ChromeHeadless)
         working-directory: ${{ env.FRONT_DIR }}
         run: npm run test:ci
 
-      - name: Coverage gate 85%
+      - name: Couverture front
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: coverage-front
+          path: ${{ env.FRONT_DIR }}/coverage/cobertura-coverage.xml
+          retention-days: 7
+
+  coverage:
+    name: Couverture globale >= 85 %
+    needs: [back, front]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: coverage-back
+          path: .coverage/back
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: coverage-front
+          path: .coverage/front
+
+      - name: Porte de couverture (fail-closed)
         shell: pwsh
-        run: >
-          ./coverage-summary.ps1 -BackCovDir .coverage/back
-          -FrontCovFile ${{ env.FRONT_DIR }}/coverage/cobertura-coverage.xml -FailUnder 85
+        run: ./coverage-summary.ps1 -BackCovDir .coverage/back -FrontCovFile .coverage/front/cobertura-coverage.xml -FailUnder 85

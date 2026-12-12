@@ -1,80 +1,122 @@
 name: CI/CD
 
-# Orchestrateur : câblage et gardes de branche uniquement. Le travail vit dans les
-# workflows réutilisables (_tests, _build, _promote, _deploy), une responsabilité chacun.
-# Aucune valeur sensible ici : hôtes, chemins et secrets applicatifs sont des secrets
-# du dépôt ; domaines et réglages vivent dans le dotenv de chaque hôte (ENV_STAGING /
-# ENV_PROD). Hébergement : VPS partagé piloté par infra-vps (edge Caddy, réseaux,
-# observabilité, sauvegardes) — ce dépôt ne fait que poser ses labels.
+# Orchestrateur : déclencheurs, enchaînement et permissions. Le travail vit dans les workflows
+# réutilisables, une responsabilité chacun :
+#   _quality      lint, contrats (i18n, contraste, sprites, dotenv), actionlint
+#   _tests        unitaires back + front, couverture globale >= 85 % (fail-closed)
+#   _integration  PostgreSQL réel (Testcontainers) + garde des migrations
+#   _security     CodeQL, gitleaks, trivy fs, dependency-review
+#   _stack        E2E Playwright + a11y sur la pile Docker, trivy images + SBOM, Lighthouse
+#   _build        images :<sha> poussées sur GHCR (une seule construction)
+#   _deploy       une révision sur un hôte (staging, prod, rollback)
+#   _promote      tags mobiles posés APRÈS un déploiement réussi
 #
-# Promotion en deux temps, artefact construit une seule fois :
-#   push dev  -> _tests -> merge dev->test -> _build (:sha + :staging) -> _deploy STAGING
-#             -> :staging-validated (les images effectivement servies en staging)
-#   push main -> _promote (:staging-validated -> :prod, :latest) -> _deploy PROD
+#   pull_request -> dev|main : toutes les vérifications, images construites localement, rien
+#                              n'est poussé ni déployé, aucun secret.
+#   push dev  : vérifications -> _build :<sha> -> _stack sur CES images -> _deploy staging
+#               -> test avancé à <sha>, tags :staging + :staging-validated.
+#   push main : révision de :staging-validated, arbre identique à main exigé
+#               -> _deploy prod (approbation de l'environnement production) -> :prod + :latest.
+#   workflow_dispatch (depuis main) : redéploiement ou rollback d'une révision déjà construite.
 #
-# `test` ne déclenche jamais ce workflow ; `main` n'est atteint que par un merge manuel
-# test -> main : ce geste humain promeut en production (la prod ne reconstruit rien).
-# Une branche de travail poussée à part ne déclenche rien.
+# `main` n'est atteint que par un merge humain test -> main : la prod ne reconstruit rien, elle
+# déploie les images exactes que staging a servies. Aucune valeur sensible ici.
 on:
+  pull_request:
+    branches: [dev, main]
   push:
     branches: [dev, main]
+  workflow_dispatch:
+    inputs:
+      target:
+        description: Environnement à (re)déployer.
+        required: true
+        type: choice
+        options: [staging, prod]
+      revision:
+        description: SHA complet d'une révision déjà construite (rollback = révision précédente).
+        required: true
+        type: string
 
+# PR : un nouveau push annule la vérification en cours. dev/main : jamais d'annulation (un
+# déploiement interrompu laisse l'hôte entre deux états) ; les runs en attente se remplacent.
 concurrency:
-  group: ci-cd-${{ github.ref }}
-  cancel-in-progress: false
+  group: ci-${{ github.event_name }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
-permissions:
-  contents: read
+permissions: {}
 
 jobs:
-  # ──────────────────────────────── chemin dev ────────────────────────────────
+  # ─────────────────────────── vérifications (PR + dev) ───────────────────────────
+  quality:
+    if: github.event_name == 'pull_request' || (github.event_name == 'push' && github.ref == 'refs/heads/dev')
+    permissions:
+      contents: read
+    uses: ./.github/workflows/_quality.yml
+
   tests:
-    if: github.ref == 'refs/heads/dev'
+    if: github.event_name == 'pull_request' || (github.event_name == 'push' && github.ref == 'refs/heads/dev')
+    permissions:
+      contents: read
     uses: ./.github/workflows/_tests.yml
 
-  merge-to-test:
-    needs: tests
-    if: github.ref == 'refs/heads/dev'
-    runs-on: ubuntu-latest
+  integration:
+    if: github.event_name == 'pull_request' || (github.event_name == 'push' && github.ref == 'refs/heads/dev')
     permissions:
-      contents: write
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v5
-        with:
-          fetch-depth: 0
+      contents: read
+    uses: ./.github/workflows/_integration.yml
 
-      - name: Merge dev -> test (créée depuis main si absente)
-        run: |
-          git config user.name  "github-actions[bot]"
-          git config user.email "github-actions[bot]@users.noreply.github.com"
-          git fetch --all --prune
-          if git show-ref --verify --quiet refs/remotes/origin/test; then
-            git checkout -B test origin/test
-          else
-            git checkout -B test origin/main
-          fi
-          git merge --no-ff --no-edit "${GITHUB_SHA}"
-          git push origin HEAD:test
+  security:
+    if: github.event_name == 'pull_request' || (github.event_name == 'push' && github.ref == 'refs/heads/dev')
+    permissions:
+      contents: read
+      actions: read
+      security-events: write
+    uses: ./.github/workflows/_security.yml
 
+  stack-pr:
+    if: github.event_name == 'pull_request'
+    permissions:
+      contents: read
+      packages: read
+    uses: ./.github/workflows/_stack.yml
+    with:
+      mode: build
+      lighthouse: true
+
+  # ──────────────────────────────── chemin dev ────────────────────────────────
   build:
-    needs: merge-to-test
-    if: github.ref == 'refs/heads/dev'
+    needs: [quality, tests, integration, security]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/dev'
     permissions:
       contents: read
       packages: write
     uses: ./.github/workflows/_build.yml
     with:
-      ref: test
-      moving_tag: staging
+      revision: ${{ github.sha }}
+
+  stack:
+    needs: build
+    if: github.event_name == 'push' && github.ref == 'refs/heads/dev'
+    permissions:
+      contents: read
+      packages: read
+    uses: ./.github/workflows/_stack.yml
+    with:
+      mode: pull
+      revision: ${{ github.sha }}
+      lighthouse: true
 
   deploy-staging:
-    needs: build
-    if: github.ref == 'refs/heads/dev'
+    needs: stack
+    if: github.event_name == 'push' && github.ref == 'refs/heads/dev'
+    permissions:
+      contents: read
+      packages: read
     uses: ./.github/workflows/_deploy.yml
     with:
       target: staging
-      branch: test
+      revision: ${{ github.sha }}
     secrets:
       SSH_KEY: ${{ secrets.STAGING_SSH_KEY }}
       SSH_HOST: ${{ secrets.STAGING_HOST }}
@@ -85,33 +127,99 @@ jobs:
 
   staging-validated:
     needs: deploy-staging
-    if: github.ref == 'refs/heads/dev'
+    if: github.event_name == 'push' && github.ref == 'refs/heads/dev'
     permissions:
       contents: read
       packages: write
     uses: ./.github/workflows/_promote.yml
     with:
-      source_tag: staging
-      target_tags: staging-validated
+      revision: ${{ github.sha }}
+      target_tags: staging staging-validated
+
+  advance-test:
+    name: Avancer test à la révision validée
+    needs: deploy-staging
+    if: github.event_name == 'push' && github.ref == 'refs/heads/dev'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      - name: Merge <sha> -> test (créée depuis main si absente)
+        run: |
+          git config user.name  "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          if git show-ref --verify --quiet refs/remotes/origin/test; then
+            git checkout -B test origin/test
+          else
+            git checkout -B test origin/main
+          fi
+          git merge --no-ff --no-edit "${GITHUB_SHA}"
+          # Garde-fou : test porte exactement le contenu validé en staging.
+          [ "$(git rev-parse 'HEAD^{tree}')" = "$(git rev-parse "${GITHUB_SHA}^{tree}")" ] \
+            || { echo "::error::test diverge de dev (changements absents de dev) : à réconcilier à la main"; exit 1; }
+          git push origin HEAD:test
 
   # ─────────────────────────────── chemin main ────────────────────────────────
-  promote:
-    if: github.ref == 'refs/heads/main'
+  resolve-prod:
+    name: Révision validée en staging
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
     permissions:
       contents: read
-      packages: write
-    uses: ./.github/workflows/_promote.yml
-    with:
-      source_tag: staging-validated
-      target_tags: prod latest
+      packages: read
+    outputs:
+      revision: ${{ steps.revision.outputs.revision }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Révision de :staging-validated, arbre identique à main
+        id: revision
+        run: |
+          img="ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/pvzf-modding"
+          revision=""
+          for svc in api web-ssr nginx; do
+            r=$(docker buildx imagetools inspect "${img}/${svc}:staging-validated" \
+                  --format '{{ index .Image.Config.Labels "org.opencontainers.image.revision" }}')
+            [[ "$r" =~ ^[0-9a-f]{40}$ ]] || { echo "::error::${svc}:staging-validated sans révision exploitable"; exit 1; }
+            [ -z "$revision" ] || [ "$r" = "$revision" ] \
+              || { echo "::error::staging-validated incohérent entre services (${revision} / ${r})"; exit 1; }
+            revision="$r"
+          done
+          git cat-file -e "${revision}^{commit}" \
+            || { echo "::error::révision ${revision} absente de l'historique"; exit 1; }
+          # La prod déploie le contenu de main : il doit être exactement celui validé en staging.
+          if [ "$(git rev-parse 'HEAD^{tree}')" != "$(git rev-parse "${revision}^{tree}")" ]; then
+            echo "::error::main diffère de la révision validée en staging (${revision}) : merger test -> main sans changement propre à main."
+            git diff --stat "${revision}" HEAD
+            exit 1
+          fi
+          echo "revision=${revision}" >> "$GITHUB_OUTPUT"
+          echo "Promotion en production de \`${revision}\`" >> "$GITHUB_STEP_SUMMARY"
 
   deploy-prod:
-    needs: promote
-    if: github.ref == 'refs/heads/main'
+    needs: resolve-prod
+    permissions:
+      contents: read
+      packages: read
     uses: ./.github/workflows/_deploy.yml
     with:
       target: prod
-      branch: main
+      revision: ${{ needs.resolve-prod.outputs.revision }}
     secrets:
       SSH_KEY: ${{ secrets.PROD_SSH_KEY }}
       SSH_HOST: ${{ secrets.PROD_HOST }}
@@ -119,3 +227,68 @@ jobs:
       SSH_KNOWN_HOSTS: ${{ secrets.PROD_SSH_KNOWN_HOSTS }}
       DEPLOY_PATH: ${{ secrets.PROD_PATH }}
       ENV_FILE: ${{ secrets.ENV_PROD }}
+
+  promote-prod:
+    needs: [resolve-prod, deploy-prod]
+    permissions:
+      contents: read
+      packages: write
+    uses: ./.github/workflows/_promote.yml
+    with:
+      revision: ${{ needs.resolve-prod.outputs.revision }}
+      target_tags: prod latest
+
+  # ───────────────────── redéploiement / rollback (manuel) ─────────────────────
+  redeploy-staging:
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.target == 'staging'
+    permissions:
+      contents: read
+      packages: read
+    uses: ./.github/workflows/_deploy.yml
+    with:
+      target: staging
+      revision: ${{ inputs.revision }}
+    secrets:
+      SSH_KEY: ${{ secrets.STAGING_SSH_KEY }}
+      SSH_HOST: ${{ secrets.STAGING_HOST }}
+      SSH_USER: ${{ secrets.STAGING_SSH_USER }}
+      SSH_KNOWN_HOSTS: ${{ secrets.STAGING_SSH_KNOWN_HOSTS }}
+      DEPLOY_PATH: ${{ secrets.STAGING_PATH }}
+      ENV_FILE: ${{ secrets.ENV_STAGING }}
+
+  retag-staging:
+    needs: redeploy-staging
+    permissions:
+      contents: read
+      packages: write
+    uses: ./.github/workflows/_promote.yml
+    with:
+      revision: ${{ inputs.revision }}
+      target_tags: staging
+
+  redeploy-prod:
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.target == 'prod'
+    permissions:
+      contents: read
+      packages: read
+    uses: ./.github/workflows/_deploy.yml
+    with:
+      target: prod
+      revision: ${{ inputs.revision }}
+    secrets:
+      SSH_KEY: ${{ secrets.PROD_SSH_KEY }}
+      SSH_HOST: ${{ secrets.PROD_HOST }}
+      SSH_USER: ${{ secrets.PROD_SSH_USER }}
+      SSH_KNOWN_HOSTS: ${{ secrets.PROD_SSH_KNOWN_HOSTS }}
+      DEPLOY_PATH: ${{ secrets.PROD_PATH }}
+      ENV_FILE: ${{ secrets.ENV_PROD }}
+
+  retag-prod:
+    needs: redeploy-prod
+    permissions:
+      contents: read
+      packages: write
+    uses: ./.github/workflows/_promote.yml
+    with:
+      revision: ${{ inputs.revision }}
+      target_tags: prod latest
