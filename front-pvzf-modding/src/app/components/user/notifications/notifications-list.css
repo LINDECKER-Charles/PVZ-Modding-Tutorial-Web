@@ -290,6 +290,33 @@
     color: var(--ink);
   }
 
+  /* Bouton d'ouverture : texte nu, zone cliquable étendue à toute la ligne. */
+  .n-open {
+    padding: 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    font-size: 0.95rem;
+    text-align: start;
+    cursor: pointer;
+  }
+
+  .n-open::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+  }
+
+  .n-open:focus-visible {
+    outline: none;
+  }
+
+  .n-open:focus-visible::after {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: -4px;
+  }
+
   .notif-row.unread .n-text {
     font-weight: 700;
     color: var(--ink-strong);
@@ -314,6 +341,9 @@
 
   /* ----- Per-row actions ----- */
   .n-actions {
+    /* Au-dessus de la zone cliquable étendue du bouton d'ouverture. */
+    position: relative;
+    z-index: 1;
     display: flex;
     align-items: center;
     gap: 0.4rem;

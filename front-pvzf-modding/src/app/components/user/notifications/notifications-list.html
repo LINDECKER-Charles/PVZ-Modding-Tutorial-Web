@@ -81,15 +81,9 @@
         <h2 class="notif-group">{{ 'notifications.groups.' + group.key | translate }}</h2>
 
         @for (view of group.rows; track trackByView($index, view)) {
-          <div
-            class="notif-row n-type-{{ view.family }}"
-            [class.unread]="!view.notif.isRead"
-            role="button"
-            tabindex="0"
-            (click)="open(view.notif)"
-            (keydown.enter)="open(view.notif)"
-            (keydown.space)="$event.preventDefault(); open(view.notif)"
-          >
+          <!-- Ligne non interactive : le bouton du texte la couvre entière (::after), à côté
+               des actions de ligne, sans imbriquer de contrôles (nested-interactive). -->
+          <div class="notif-row n-type-{{ view.family }}" [class.unread]="!view.notif.isRead">
             <span class="n-pastille" aria-hidden="true">
               @if (view.iconImg) {
                 <picture>
@@ -107,7 +101,9 @@
             </span>
 
             <span class="n-body">
-              <span class="n-text">{{ view.notif | notificationText }}</span>
+              <button type="button" class="n-text n-open" (click)="open(view.notif)">
+                {{ view.notif | notificationText }}
+              </button>
               <span class="n-meta">
                 @if (view.notif.actorRole) {
                   <app-role-badge [role]="view.notif.actorRole" />

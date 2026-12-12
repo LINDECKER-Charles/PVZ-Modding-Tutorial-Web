@@ -146,6 +146,22 @@ describe('NotificationsListComponent', () => {
     expect(nav).toHaveBeenCalled();
   });
 
+  it('ligne non interactive : le texte est le bouton d ouverture, aucun contrôle imbriqué', async () => {
+    await setup([notif({ id: 1, isRead: false, link: '/topics/5' })]);
+    spyOn(TestBed.inject(Router), 'navigateByUrl').and.resolveTo(true);
+    const host = fixture.nativeElement as HTMLElement;
+    const row = host.querySelector('.notif-row')!;
+    expect(row.getAttribute('role')).toBeNull();
+    expect(row.hasAttribute('tabindex')).toBeFalse();
+    expect(host.querySelectorAll('[role="button"] button, button button').length).toBe(0);
+
+    const openButton = row.querySelector<HTMLButtonElement>('button.n-open')!;
+    expect(openButton.textContent?.trim()).not.toBe('');
+    openButton.click();
+    await fixture.whenStable();
+    expect(store.markRead).toHaveBeenCalledWith(1);
+  });
+
   it('masque la suppression unitaire tant que l\'endpoint est absent', async () => {
     await setup([notif({ id: 1 })]);
     expect(component.showDelete).toBeFalse();
