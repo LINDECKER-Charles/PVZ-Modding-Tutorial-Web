@@ -123,9 +123,10 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Search
             if (term != null)
             {
                 string pattern = $"%{term}%";
+                // Corps d'un sujet masqué : réservé au staff, jamais interrogeable ici (surface publique).
                 q = q.Where(tt =>
                     EF.Functions.ILike(tt.Topic.Title, pattern) ||
-                    EF.Functions.ILike(tt.Topic.BodyMarkdown, pattern) ||
+                    (tt.Topic.HiddenAt == null && EF.Functions.ILike(tt.Topic.BodyMarkdown, pattern)) ||
                     EF.Functions.ILike(tt.Tag.Name, pattern));
             }
 

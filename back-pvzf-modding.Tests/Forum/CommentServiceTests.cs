@@ -271,6 +271,31 @@ namespace BoilerplateJWT.Tests.Forum
             Assert.Equal("Action non autorisée.", result.Message);
         }
 
+        // ----------------------------- Topic supprimé par la modération -----------------------------
+
+        [Fact]
+        public async Task SoftDeletedTopic_CommentsUnreachableExceptForAdmin()
+        {
+            Topic topic = SeedTopic(UserId, isDeleted: true);
+            SeedComment(topic.Id, OtherUserId);
+
+            Assert.Null(await NewService().ListForTopic(topic.Id, null, null, 20, 0, CommentSort.Newest));
+            Assert.Null(await NewService().ListForTopic(topic.Id, UserId, Roles.User, 20, 0, CommentSort.Newest));
+            Assert.Null(await NewService().ListForTopic(topic.Id, ModeratorId, Roles.Moderateur, 20, 0, CommentSort.Newest));
+            Assert.NotNull(await NewService().ListForTopic(topic.Id, AdminId, Roles.Admin, 20, 0, CommentSort.Newest));
+        }
+
+        [Fact]
+        public async Task SoftDeletedTopic_RefusesNewComments()
+        {
+            Topic topic = SeedTopic(UserId, isDeleted: true);
+
+            ServiceResult result = await NewService().Create(OtherUserId, Roles.User, topic.Id, new CreateCommentRequest("salut", null));
+
+            Assert.False(result.Success);
+            Assert.False(await Db.Comments.AnyAsync(c => c.TopicId == topic.Id));
+        }
+
         // ----------------------------- ListForTopic -----------------------------
 
         [Fact]

@@ -45,15 +45,20 @@ namespace BoilerplateJWT.Domain.Authorization
                         && (l.Module.Status == ContentStatus.Published || l.Module.AuthorId == userId);
         }
 
+        /// <summary>
+        /// Sujets visibles. Un sujet supprimé par la modération (<c>IsDeleted</c>) n'existe plus
+        /// que pour ADMIN+ (lecture de modération), auteur compris : sans ce filtre, ses
+        /// commentaires, réactions, votes et liens de traduction restaient atteignables par id.
+        /// </summary>
         public static Expression<Func<Topic, bool>> Topics(ContentViewer viewer)
         {
             if (viewer.IsAdmin)
                 return t => true;
 
             if (viewer.UserId is not int userId)
-                return t => t.Status == TopicStatus.Published;
+                return t => t.Status == TopicStatus.Published && !t.IsDeleted;
 
-            return t => t.Status == TopicStatus.Published || t.AuthorId == userId;
+            return t => (t.Status == TopicStatus.Published || t.AuthorId == userId) && !t.IsDeleted;
         }
     }
 }
