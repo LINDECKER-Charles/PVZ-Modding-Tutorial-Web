@@ -190,6 +190,23 @@ namespace BoilerplateJWT.Tests.Controllers.Admin
             Assert.Contains(revoker.Revoked, r => r.UserId == 50 && r.ActorId == 2);
         }
 
+        [Theory]
+        [InlineData("Str0ng!Passw0rd", null)]
+        [InlineData(null, "other@test.local")]
+        public async Task PatchUser_OwnCredentials_AreRefused_WithoutCurrentPasswordPath(string? password, string? email)
+        {
+            // L'administrateur passe par son profil (mot de passe actuel exigé) : une session
+            // d'administrateur volée ne permet pas de détourner le compte par cet endpoint.
+            StubAdminUserService users = new() { TrackedUser = TargetUser(id: 2) }; // actorId == 2
+            RecordingSessionRevoker revoker = new();
+
+            Assert.IsType<BadRequestObjectResult>(await Make(users: users, revoker: revoker)
+                .PatchUser(new UpdateUserAdminRequest(null, password, email), "a@b.com"));
+
+            Assert.False(users.SaveChangesCalled);
+            Assert.Empty(revoker.Revoked);
+        }
+
         // ----------------------------- PatchUserRole -----------------------------
 
         [Theory]

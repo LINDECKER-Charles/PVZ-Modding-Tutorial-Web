@@ -69,11 +69,14 @@ namespace BoilerplateJWT.Tests.Users
             GC.SuppressFinalize(this);
         }
 
+        private const string CurrentPassword = "Curr3nt!Passw0rd";
+        private static readonly string CurrentPasswordHash = BCrypt.Net.BCrypt.HashPassword(CurrentPassword, workFactor: 4);
+
         private User Seed(string slug, string role = Roles.User, bool verified = false, bool isPublic = false, DateTime? slugChangedAt = null)
         {
             User u = new()
             {
-                Email = $"{slug}@t.local", Slug = slug, Username = slug, Password = "x", Role = role,
+                Email = $"{slug}@t.local", Slug = slug, Username = slug, Password = CurrentPasswordHash, Role = role,
                 IsVerified = verified, IsPublic = isPublic, SlugChangedAt = slugChangedAt
             };
             _db.Users.Add(u);
@@ -138,13 +141,70 @@ namespace BoilerplateJWT.Tests.Users
             SeedMcpToken(bob.Id);
 
             UpdateProfileResult r = await _service.UpdateProfileAsync("bob",
-                new UpdateUserRequest(null, "Str0ng!Passw0rd", null));
+                new UpdateUserRequest(null, "Str0ng!Passw0rd", null, CurrentPassword));
 
             Assert.Equal(UpdateProfileStatus.Ok, r.Status);
             Assert.True(r.PasswordChanged);
             Assert.Equal(0, await _db.RefreshTokens.CountAsync(rt => rt.UserId == bob.Id));
             Assert.NotNull((await _db.McpAccessTokens.SingleAsync(t => t.OwnerId == bob.Id)).RevokedAt);
             Assert.Contains(_audit.Entries, e => e.action == AccountSessionRevoker.AuditAction);
+        }
+
+        [Theory]
+        [InlineData(null)]
+        [InlineData("")]
+        [InlineData("wrong-password")]
+        public async Task UpdateProfile_PasswordChange_WithoutValidCurrentPassword_IsRefused(string? current)
+        {
+            User carol = Seed("carol");
+            string hashBefore = carol.Password;
+            SeedSession(carol.Id);
+
+            UpdateProfileResult r = await _service.UpdateProfileAsync("carol",
+                new UpdateUserRequest(null, "Str0ng!Passw0rd", null, current));
+
+            Assert.Equal(UpdateProfileStatus.WrongCurrentPassword, r.Status);
+            Assert.Equal(hashBefore, (await _db.Users.AsNoTracking().SingleAsync(u => u.Id == carol.Id)).Password);
+            Assert.Equal(1, await _db.RefreshTokens.CountAsync(rt => rt.UserId == carol.Id));
+        }
+
+        [Theory]
+        [InlineData(null)]
+        [InlineData("wrong-password")]
+        public async Task UpdateProfile_EmailChange_WithoutValidCurrentPassword_IsRefused(string? current)
+        {
+            Seed("dave");
+
+            UpdateProfileResult r = await _service.UpdateProfileAsync("dave",
+                new UpdateUserRequest(null, null, "attacker@evil.test", current));
+
+            Assert.Equal(UpdateProfileStatus.WrongCurrentPassword, r.Status);
+            Assert.Equal("dave@t.local", (await _db.Users.AsNoTracking().SingleAsync(u => u.Slug == "dave")).Email);
+        }
+
+        [Fact]
+        public async Task UpdateProfile_EmailChange_WithCurrentPassword_Succeeds()
+        {
+            Seed("erin");
+
+            UpdateProfileResult r = await _service.UpdateProfileAsync("erin",
+                new UpdateUserRequest(null, null, "Erin.New@T.local", CurrentPassword));
+
+            Assert.Equal(UpdateProfileStatus.Ok, r.Status);
+            User erin = await _db.Users.AsNoTracking().SingleAsync(u => u.Slug == "erin");
+            Assert.Equal("erin.new@t.local", erin.Email);
+            Assert.False(erin.IsVerified);
+        }
+
+        [Fact]
+        public async Task UpdateProfile_SameEmail_DoesNotRequireCurrentPassword()
+        {
+            Seed("fred");
+
+            UpdateProfileResult r = await _service.UpdateProfileAsync("fred",
+                new UpdateUserRequest("Fred", null, "FRED@t.local"));
+
+            Assert.Equal(UpdateProfileStatus.Ok, r.Status);
         }
 
         // ---- Delete ----

@@ -51,10 +51,11 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Users
         public static UpdateProfileResult InvalidPassword(string error) => new(UpdateProfileStatus.InvalidPassword, false, 0, string.Empty, error);
         public static UpdateProfileResult NotFound() => new(UpdateProfileStatus.NotFound, false, 0, string.Empty, null);
         public static UpdateProfileResult EmailConflict() => new(UpdateProfileStatus.EmailConflict, false, 0, string.Empty, null);
+        public static UpdateProfileResult WrongCurrentPassword() => new(UpdateProfileStatus.WrongCurrentPassword, false, 0, string.Empty, null);
         public static UpdateProfileResult Updated(bool passwordChanged, int userId, string email) => new(UpdateProfileStatus.Ok, passwordChanged, userId, email, null);
     }
 
-    public enum UpdateProfileStatus { InvalidPassword, NotFound, EmailConflict, Ok }
+    public enum UpdateProfileStatus { InvalidPassword, NotFound, EmailConflict, WrongCurrentPassword, Ok }
 
     public sealed record UpdateSlugResult(UpdateSlugStatus Status, string? Slug, string? Message, DateTime? NextAllowedAt)
     {

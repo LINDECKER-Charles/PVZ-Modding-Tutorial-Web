@@ -5,10 +5,12 @@ namespace BoilerplateJWT.API_Layer.Dtos.Users
 {
     // Mises à jour partielles : tous les champs sont optionnels. Les validateurs de
     // format/longueur ne se déclenchent que sur les valeurs non nulles fournies.
+    /// <param name="CurrentPassword">Exigé pour changer l'e-mail ou le mot de passe.</param>
     public record UpdateUserRequest(
         [MinLength(3), MaxLength(100)] string? Username,
         [MinLength(PasswordPolicy.MinLength), MaxLength(PasswordPolicy.MaxBcryptBytes)] string? Password,
-        [EmailAddress, MaxLength(320)] string? Email);
+        [EmailAddress, MaxLength(320)] string? Email,
+        [MaxLength(PasswordPolicy.MaxBcryptBytes)] string? CurrentPassword = null);
 
     public record UpdateUserAdminRequest(
         [MinLength(3), MaxLength(100)] string? Username,

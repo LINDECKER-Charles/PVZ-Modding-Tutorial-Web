@@ -93,8 +93,17 @@ namespace BoilerplateJWT.API_Layer.Controllers.Admin
             bool credentialsChange = !string.IsNullOrEmpty(request.Password)
                 || (!string.IsNullOrWhiteSpace(request.Email) && EmailNormalizer.Normalize(request.Email) != user.Email);
 
-            if (!IsSelf(user) && !Roles.CanActOn(CurrentRole(), user.Role))
+            if (IsSelf(user))
+            {
+                // Ses propres identifiants passent par le profil, qui exige le mot de passe actuel :
+                // une session d'administrateur volée ne suffit pas à s'emparer du compte.
+                if (credentialsChange)
+                    return BadRequest(new { message = "Modifiez vos propres e-mail et mot de passe depuis votre profil." });
+            }
+            else if (!Roles.CanActOn(CurrentRole(), user.Role))
+            {
                 return Forbid();
+            }
 
             user.UpdateProfileAdmin(request);
             await _adminUserService.SaveChangesAsync();

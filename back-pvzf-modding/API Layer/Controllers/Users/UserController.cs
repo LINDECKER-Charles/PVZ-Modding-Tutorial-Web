@@ -15,6 +15,9 @@ namespace BoilerplateJWT.API_Layer.Controllers.Users
     [Route("api/[controller]")]
     public class UserController : ControllerBase
     {
+        /// <summary>Code d'erreur stable (traduit côté front) : mot de passe actuel refusé.</summary>
+        public const string CurrentPasswordInvalidCode = "current_password_invalid";
+
         /// <summary>
         /// Côté long (px) de la vignette servie PAR DÉFAUT par l'endpoint pdp public (forum,
         /// listes : rendu 32–40 px, marge HiDPI incluse). Évite de servir l'original plein
@@ -100,6 +103,9 @@ namespace BoilerplateJWT.API_Layer.Controllers.Users
                     return NotFound(new { message = "Utilisateur introuvable" });
                 case UpdateProfileStatus.EmailConflict:
                     return BadRequest(new { message = "Un compte avec cet email existe déjà." });
+                // 400 et non 401 : un 401 déclencherait le rafraîchissement de session du front.
+                case UpdateProfileStatus.WrongCurrentPassword:
+                    return BadRequest(new { message = "Mot de passe actuel incorrect.", code = CurrentPasswordInvalidCode });
             }
 
             // Le refresh token a été invalidé côté service ; on nettoie ici les cookies du

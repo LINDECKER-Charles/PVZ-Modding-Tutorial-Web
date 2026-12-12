@@ -9,6 +9,7 @@ using BoilerplateJWT.Infrastructure.Services.External.Email;
 using BoilerplateJWT.Infrastructure.Services.External.Logger;
 using BoilerplateJWT.Infrastructure.Services.External.Worker;
 using BoilerplateJWT.Infrastructure.Services.Security.Auth;
+using BoilerplateJWT.Infrastructure.Services.Security.Email;
 using BoilerplateJWT.Infrastructure.Services.Security.Password;
 using BoilerplateJWT.Infrastructure.Services.Security.Token;
 using Microsoft.EntityFrameworkCore;
@@ -66,6 +67,13 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Users
             if (user == null)
                 return UpdateProfileResult.NotFound();
 
+            // Identifiants (e-mail, mot de passe) : une session volée ne suffit pas à s'emparer
+            // du compte, le mot de passe actuel est exigé.
+            bool emailChange = !string.IsNullOrWhiteSpace(request.Email)
+                && EmailNormalizer.Normalize(request.Email) != user.Email;
+            if ((passwordChange || emailChange) && !CurrentPasswordMatches(user, request.CurrentPassword))
+                return UpdateProfileResult.WrongCurrentPassword();
+
             try
             {
                 user.UpdateProfile(request);
@@ -84,6 +92,9 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Users
             await _auditLogger.LogAsync("USER_PROFILE_UPDATED", user.Id, $"User: {user.Email} updated their profile");
             return UpdateProfileResult.Updated(passwordChange, user.Id, user.Email);
         }
+
+        private static bool CurrentPasswordMatches(User user, string? currentPassword) =>
+            !string.IsNullOrEmpty(currentPassword) && BCrypt.Net.BCrypt.Verify(currentPassword, user.Password);
 
         public async Task<bool> DeleteAsync(string? slug, CancellationToken ct = default)
         {
