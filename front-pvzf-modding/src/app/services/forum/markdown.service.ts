@@ -51,6 +51,29 @@ export class MarkdownService {
     });
 
     this.absolutizeMediaSrc();
+    this.markExternalLinks();
+  }
+
+  /**
+   * Liens externes (href absolu http/https) : `target="_blank"` et `rel="nofollow noopener
+   * noreferrer"` posés par markdown-it, donc identiques au rendu serveur et navigateur ; le hook
+   * DOMPurify ne fait plus que les confirmer. Posés côté navigateur seulement, ils rendaient le
+   * HTML client différent du HTML serveur, et l'hydratation reconstruisait tout corps contenant
+   * un lien.
+   */
+  private markExternalLinks(): void {
+    const defaultLinkOpen =
+      this.md.renderer.rules['link_open'] ??
+      ((tokens, idx, options, _env, self) => self.renderToken(tokens, idx, options));
+
+    this.md.renderer.rules['link_open'] = (tokens, idx, options, env, self) => {
+      const token = tokens[idx];
+      if (/^https?:\/\//i.test(token.attrGet('href') ?? '')) {
+        token.attrSet('target', '_blank');
+        token.attrSet('rel', 'nofollow noopener noreferrer');
+      }
+      return defaultLinkOpen(tokens, idx, options, env, self);
+    };
   }
 
   /**

@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { SecurityContext } from '@angular/core';
+import { PLATFORM_ID, SecurityContext } from '@angular/core';
 import { DomSanitizer } from '@angular/platform-browser';
 
 import { MarkdownService } from './markdown.service';
@@ -34,6 +34,24 @@ describe('MarkdownService', () => {
     const html = service.render('[ext](https://example.com)');
     expect(html).toContain('target="_blank"');
     expect(html).toContain('rel="nofollow noopener noreferrer"');
+  });
+
+  it('render : liens externes marqués dès le rendu serveur, HTML identique au navigateur', () => {
+    const source = '[doc](https://example.com/a) puis https://github.com/pardeike/Harmony et [interne](/fr/forum)';
+    const browserHtml = service.render(source);
+
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({ providers: [{ provide: PLATFORM_ID, useValue: 'server' }] });
+    const serverHtml = TestBed.inject(MarkdownService).render(source);
+
+    expect(serverHtml).toContain('<a href="https://example.com/a" target="_blank" rel="nofollow noopener noreferrer">');
+    expect(serverHtml).toContain('<a href="/fr/forum">');
+    const parsed = (html: string): string => {
+      const probe = document.createElement('template');
+      probe.innerHTML = html;
+      return probe.innerHTML;
+    };
+    expect(parsed(serverHtml)).toBe(parsed(browserHtml));
   });
 
   it('render : ancre interne non alteree (pas de target)', () => {
