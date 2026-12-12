@@ -1,8 +1,9 @@
 import { inject, Injectable } from '@angular/core';
 import { TranslateService } from '@ngx-translate/core';
 
-import { MetaService } from './meta.service';
-import { buildSiteUrl, siteConfig } from '../../site.config';
+import { MetaService, ShareImage } from './meta.service';
+import { ResponseStatusService } from './response-status.service';
+import { buildSiteUrl, NOINDEX_ROBOTS, siteConfig } from '../../site.config';
 import { DEFAULT_LANGUAGE } from '../../models/i18n/i18n.model';
 
 /** Variante d'un contenu traduit : langue BCP-47 + slug reel dans cette langue. */
@@ -62,6 +63,46 @@ export const contentAlternates = (
   return alternates;
 };
 
+/**
+ * URL absolue d'une image de contenu : https externe telle quelle, chemin du site
+ * (`/uploads/...` ou `uploads/...`, resolu contre `<base href="/">`) prefixe de
+ * l'origine publique ; null pour le reste (data URI, http en clair, `//hote`).
+ */
+export const absoluteImageUrl = (url: string | null | undefined): string | null => {
+  const value = url?.trim();
+  if (!value) return null;
+  if (/^[a-z][a-z0-9+.-]*:/i.test(value)) return /^https:\/\//i.test(value) ? value : null;
+  if (value.startsWith('//')) return null;
+  return buildSiteUrl(value.replace(/^(\.\/)+/, ''));
+};
+
+/** Premiere image markdown (`![alt](url "titre")`) d'un texte, en URL absolue. */
+export const firstMarkdownImage = (markdown: string | null | undefined): ShareImage | null => {
+  if (!markdown) return null;
+  for (const match of markdown.matchAll(/!\[([^\]]*)\]\(\s*<?([^\s)>]+)>?(?:\s+"[^"]*")?\s*\)/g)) {
+    const url = absoluteImageUrl(match[2]);
+    if (url) return { url, alt: match[1].trim() || null };
+  }
+  return null;
+};
+
+/** Ancre `@id` partagee de l'organisation editrice (graphe JSON-LD coherent entre pages). */
+export const organizationId = (): string => buildSiteUrl('/#organization');
+
+/** Organisation editrice du site (JSON-LD), logo = image de partage par defaut. */
+export const siteOrganization = (): Record<string, unknown> => ({
+  '@type': 'Organization',
+  '@id': organizationId(),
+  name: siteConfig.name,
+  url: buildSiteUrl('/'),
+  logo: {
+    '@type': 'ImageObject',
+    url: buildSiteUrl(siteConfig.defaultOgImagePath),
+    width: siteConfig.defaultOgImageSize.width,
+    height: siteConfig.defaultOgImageSize.height,
+  },
+});
+
 /** Nettoie un markdown/texte libre en description meta (~160 caracteres). */
 export const toMetaDescription = (raw: string | null | undefined, max = 160): string => {
   if (!raw) return '';
@@ -78,7 +119,10 @@ export const toMetaDescription = (raw: string | null | undefined, max = 160): st
 };
 
 /** Type de page de contenu : pilote `og:type` et le schema JSON-LD. */
-export type ContentSeoKind = 'module' | 'lesson' | 'topic-question' | 'topic-tutorial';
+export type ContentSeoKind = 'module' | 'lesson' | 'topic';
+
+/** Longueur maximale du texte d'un sujet repris dans le JSON-LD (`text`). */
+const JSON_LD_TEXT_MAX = 5000;
 
 export interface ContentSeoInput {
   kind: ContentSeoKind;
@@ -95,8 +139,12 @@ export interface ContentSeoInput {
   /** false => brouillon/archive/masque : noindex, pas d'alternates. */
   indexable: boolean;
   authorName?: string | null;
+  /** Slug public de l'auteur (-> URL de profil dans le JSON-LD). */
+  authorSlug?: string | null;
   createdAt?: string | null;
   updatedAt?: string | null;
+  /** Image propre au contenu (partage + JSON-LD) ; a defaut, image du site. */
+  image?: ShareImage | null;
   /** Cle i18n du libelle de section pour le fil d'Ariane (ex. 'nav.forum'). */
   breadcrumbSectionKey: string;
   /** Chemin neutre de la section pour le fil d'Ariane (ex. 'forum', 'tutorial'). */
@@ -107,24 +155,18 @@ export interface ContentSeoInput {
   readingMinutes?: number | null;
   /** Difficulte 1..3 (-> educationalLevel). */
   difficulty?: number | null;
-  /** Slug du module parent (-> isPartOf Course canonique). */
+  /** Slug du module parent (-> isPartOf, reference au Course du module). */
   moduleSlug?: string | null;
 
   // --- Champs enrichis module (kind === 'module') ---
-  /** Mini-cours du module (-> hasPart pour le schema Course). */
+  /** Mini-cours publies du module (-> hasPart du schema Course). */
   lessons?: ReadonlyArray<{ slug: string; title: string; language: string }>;
 
-  // --- Champs enrichis topic (kind === 'topic-question' | 'topic-tutorial') ---
-  /** Nombre de commentaires (-> answerCount / commentCount). */
-  commentCount?: number | null;
-  /** Score net (upvotes - downvotes) du topic. */
-  score?: number | null;
-  /** Id de la reponse acceptee (non nul => question resolue). */
-  acceptedAnswerId?: number | null;
-  /** Corps de la reponse acceptee (si disponible). */
-  acceptedAnswerBody?: string | null;
-  /** Auteur de la reponse acceptee. */
-  acceptedAnswerAuthor?: string | null;
+  // --- Champs enrichis sujet (kind === 'topic') ---
+  /** Corps complet du sujet (-> `text` du DiscussionForumPosting). */
+  body?: string | null;
+  /** Nombre de vues (-> interactionStatistic ViewAction). */
+  viewCount?: number | null;
 }
 
 /**
@@ -137,19 +179,20 @@ export interface ContentSeoInput {
 export class ContentSeoService {
   private readonly metaService = inject(MetaService);
   private readonly translate = inject(TranslateService);
+  private readonly responseStatus = inject(ResponseStatusService);
 
   apply(input: ContentSeoInput): void {
     const self: ContentVariant = { language: input.language, slug: input.slug };
     const canonical = contentCanonicalUrl(input.basePath, self);
     const title = `${input.title} - ${siteConfig.name}`;
     const description = toMetaDescription(input.description) || this.translate.instant('seo.default.description');
-    const image = buildSiteUrl(siteConfig.defaultOgImagePath);
+    const image = input.image?.url ? { url: input.image.url, alt: input.image.alt || input.title } : null;
     const translations = input.translations ?? [];
 
     this.metaService.updateTitle(title);
     this.metaService.updateDescription(description);
     this.metaService.updateCanonical(canonical);
-    this.metaService.updateRobots(input.indexable ? 'index, follow' : 'noindex, nofollow');
+    this.metaService.updateRobots(input.indexable ? 'index, follow' : NOINDEX_ROBOTS);
     this.metaService.updateAlternates(
       input.indexable ? contentAlternates(input.basePath, self, translations) : [],
     );
@@ -157,26 +200,41 @@ export class ContentSeoService {
     this.metaService.updateOgTitle(title);
     this.metaService.updateOgDescription(description);
     this.metaService.updateOgUrl(canonical);
-    this.metaService.updateOgImage(image);
+    this.metaService.updateShareImage(image);
     this.metaService.updateOgType('article');
     this.metaService.updateOgLocale(ogLocale(input.language));
     this.metaService.updateOgLocaleAlternates(
       input.indexable ? translations.map((t) => ogLocale(t.language)) : [],
     );
 
-    this.metaService.updateTwitterCard('summary_large_image');
     this.metaService.updateTwitterTitle(title);
     this.metaService.updateTwitterDescription(description);
-    this.metaService.updateTwitterImage(image);
 
-    this.metaService.setJsonLd('content', input.indexable ? this.buildJsonLd(input, canonical, description, image) : null);
+    const imageUrl = image?.url ?? buildSiteUrl(siteConfig.defaultOgImagePath);
+    this.metaService.setJsonLd('content', input.indexable ? this.buildJsonLd(input, canonical, description, imageUrl) : null);
     this.metaService.setJsonLd('breadcrumb', input.indexable ? this.buildBreadcrumb(input) : null);
   }
 
-  /** Page de contenu introuvable (404 applicative) : neutralise l'indexation. */
+  /** Contenu introuvable : vrai 404 cote serveur, indexation neutralisee. */
   applyNotFound(): void {
-    this.metaService.updateRobots('noindex, nofollow');
+    this.responseStatus.notFound();
+    this.neutralize();
+  }
+
+  /**
+   * Echec de chargement autre que 404 (API indisponible) : 503 cote serveur pour que
+   * les robots repassent, plutot qu'une page d'erreur indexee en 200.
+   */
+  applyUnavailable(): void {
+    this.responseStatus.unavailable();
+    this.neutralize();
+  }
+
+  private neutralize(): void {
+    this.metaService.updateRobots(NOINDEX_ROBOTS);
+    this.metaService.removeCanonical();
     this.metaService.updateAlternates([]);
+    this.metaService.updateOgLocaleAlternates([]);
     this.metaService.clearJsonLd();
   }
 
@@ -186,105 +244,73 @@ export class ContentSeoService {
     description: string,
     image: string,
   ): object {
-    const org = {
-      '@type': 'Organization',
-      name: siteConfig.name,
-      url: buildSiteUrl('/'),
-    };
-
-    const common = {
-      '@context': 'https://schema.org',
-      inLanguage: input.language,
-      url: canonical,
-      ...(input.authorName ? { author: { '@type': 'Person', name: input.authorName } } : {}),
+    const author = input.authorName
+      ? {
+          author: {
+            '@type': 'Person',
+            name: input.authorName,
+            ...(input.authorSlug
+              ? { url: buildSiteUrl(`/${input.language}/profil/${encodeURIComponent(input.authorSlug)}`) }
+              : {}),
+          },
+        }
+      : {};
+    const dates = {
       ...(input.createdAt ? { datePublished: input.createdAt } : {}),
       ...(input.updatedAt || input.createdAt
         ? { dateModified: input.updatedAt ?? input.createdAt }
         : {}),
     };
+    const common = {
+      '@context': 'https://schema.org',
+      inLanguage: input.language,
+      url: canonical,
+      image,
+      ...author,
+      ...dates,
+    };
 
     switch (input.kind) {
-      case 'topic-question': {
-        const commentCount = input.commentCount ?? null;
-        const score = input.score ?? null;
-        const hasAccepted =
-          input.acceptedAnswerId != null && input.acceptedAnswerBody != null;
-        return {
-          '@context': 'https://schema.org',
-          '@type': 'QAPage',
-          inLanguage: input.language,
-          url: canonical,
-          mainEntity: {
-            '@type': 'Question',
-            name: input.title,
-            text: description,
-            inLanguage: input.language,
-            ...(input.authorName ? { author: { '@type': 'Person', name: input.authorName } } : {}),
-            ...(input.createdAt ? { dateCreated: input.createdAt } : {}),
-            ...(commentCount != null ? { answerCount: commentCount } : {}),
-            ...(score != null
-              ? {
-                  interactionStatistic: {
-                    '@type': 'InteractionCounter',
-                    interactionType: 'https://schema.org/VoteAction',
-                    userInteractionCount: score,
-                  },
-                }
-              : {}),
-            ...(hasAccepted
-              ? {
-                  acceptedAnswer: {
-                    '@type': 'Answer',
-                    text: input.acceptedAnswerBody,
-                    ...(input.acceptedAnswerAuthor
-                      ? { author: { '@type': 'Person', name: input.acceptedAnswerAuthor } }
-                      : {}),
-                  },
-                }
-              : {}),
-          },
-        };
-      }
-      case 'topic-tutorial': {
-        const commentCount = input.commentCount ?? null;
+      case 'topic': {
+        const views = input.viewCount ?? null;
         return {
           ...common,
           '@type': 'DiscussionForumPosting',
-          headline: input.title,
-          description,
-          image,
+          '@id': `${canonical}#topic`,
           mainEntityOfPage: canonical,
-          ...(commentCount != null ? { commentCount } : {}),
+          headline: input.title,
+          text: toMetaDescription(input.body ?? input.description, JSON_LD_TEXT_MAX) || description,
+          ...(views != null && views >= 0
+            ? {
+                interactionStatistic: {
+                  '@type': 'InteractionCounter',
+                  interactionType: 'https://schema.org/ViewAction',
+                  userInteractionCount: views,
+                },
+              }
+            : {}),
         };
       }
       case 'lesson': {
-        const moduleCanonical =
-          input.moduleSlug
-            ? buildSiteUrl(`/${input.language}/tutorial/module/${input.moduleSlug}`)
-            : null;
         const timeRequired =
           input.readingMinutes != null && input.readingMinutes > 0
             ? `PT${input.readingMinutes}M`
             : null;
-        const eduLevel =
-          input.difficulty != null
-            ? (input.difficulty === 1
-                ? 'Beginner'
-                : input.difficulty === 2
-                  ? 'Intermediate'
-                  : 'Advanced')
-            : null;
+        const level = input.difficulty != null ? difficultyLevel(input.difficulty) : null;
         return {
           ...common,
           '@type': 'TechArticle',
+          '@id': `${canonical}#article`,
+          mainEntityOfPage: canonical,
           headline: input.title,
           description,
-          image,
-          mainEntityOfPage: canonical,
+          publisher: { '@id': organizationId() },
           ...(timeRequired ? { timeRequired } : {}),
-          ...(eduLevel ? { educationalLevel: eduLevel } : {}),
-          ...(moduleCanonical
-            ? { isPartOf: { '@type': 'Course', url: moduleCanonical } }
+          ...(level ? { educationalLevel: level } : {}),
+          // Reference au Course decrit sur la page du module (meme `@id`), sans
+          // le redeclarer a moitie (un Course sans nom ni description est invalide).
+          ...(input.moduleSlug
+            ? { isPartOf: { '@id': `${moduleCanonicalUrl(input.language, input.moduleSlug)}#course` } }
             : {}),
         };
       }
@@ -301,12 +327,10 @@ export class ContentSeoService {
         return {
           ...common,
           '@type': 'Course',
+          '@id': `${canonical}#course`,
           name: input.title,
           description,
-          image,
-          url: canonical,
-          inLanguage: input.language,
-          provider: org,
+          provider: siteOrganization(),
           ...(hasPart ? { hasPart } : {}),
         };
       }
@@ -341,3 +365,11 @@ export class ContentSeoService {
     };
   }
 }
+
+/** URL canonique de la page d'un module. */
+const moduleCanonicalUrl = (language: string, slug: string): string =>
+  contentCanonicalUrl('tutorial/module', { language, slug });
+
+/** Difficulte 1..3 -> niveau pedagogique schema.org. */
+const difficultyLevel = (difficulty: number): string =>
+  difficulty <= 1 ? 'Beginner' : difficulty === 2 ? 'Intermediate' : 'Advanced';
