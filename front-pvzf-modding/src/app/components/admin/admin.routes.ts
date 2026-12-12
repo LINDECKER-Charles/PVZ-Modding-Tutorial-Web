@@ -13,6 +13,8 @@ import {DevTest} from './dev-test/dev-test';
 import {AdminAnalytics} from './analytics/admin-analytics';
 import {LangDetectionTest} from './dev-test/lang-detection-test/lang-detection-test';
 import { isAdminGuard } from '../../guards/is-admin.guard';
+import {AdminBackups} from './backups/admin-backups';
+import { isSuperAdminGuard } from '../../guards/is-super-admin.guard';
 
 // L'espace /admin est accessible aux MODÉRATEUR+ (cf. app.routes.ts) ; les sections
 // purement administratives (utilisateurs, audit, logs, stockage, dev) sont restreintes
@@ -37,6 +39,8 @@ export const ADMIN_ROUTES: Routes = [
       { path: 'audit-logs', component: AdminAuditLogs, canActivate: [isAdminGuard] },
       { path: 'logs-download', component: AdminLogsDownload, canActivate: [isAdminGuard] },
       { path: 'storage', component: AdminStorageStats, canActivate: [isAdminGuard] },
+      // Sauvegardes hors hôte : état, instantané à la demande. SUPER_ADMIN seulement.
+      { path: 'backups', component: AdminBackups, canActivate: [isSuperAdminGuard] },
       // Diagnostic i18n : promu en vue de 1er niveau ; ancienne route `dev-test` conservée.
       { path: 'i18n-diagnostic', component: LangDetectionTest, canActivate: [isAdminGuard] },
       { path: 'dev-test', component: DevTest, canActivate: [isAdminGuard] }

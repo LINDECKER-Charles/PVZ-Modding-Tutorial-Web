@@ -1,0 +1,196 @@
+<main class="backups-page" aria-labelledby="backups-title">
+  <header class="backups-head">
+    <h1 id="backups-title">{{ 'admin.backups.title' | translate }}</h1>
+    <p class="backups-lead">{{ 'admin.backups.lead' | translate }}</p>
+  </header>
+
+  @if (error()) {
+    <div class="bk-alert is-danger" role="alert">{{ error() }}</div>
+  }
+
+  @if (loading() && !status()) {
+    <div class="bk-alert" aria-live="polite">
+      <span class="spinner" aria-hidden="true"></span>
+      {{ 'admin.backups.loading' | translate }}
+    </div>
+  }
+
+  @if (status(); as s) {
+    @if (!s.configured) {
+      <div class="adm-readonly-note" role="status">{{ 'admin.backups.notConfigured' | translate }}</div>
+    }
+    @if (s.storeError) {
+      <div class="bk-alert is-danger" role="alert">
+        {{ 'admin.backups.storeError' | translate: { error: s.storeError } }}
+      </div>
+    }
+
+    <section class="adm-kpi-grid" [attr.aria-label]="'admin.backups.title' | translate">
+      @for (item of freshnessCards(); track item.label) {
+        <article class="adm-kpi" [class]="'is-' + freshnessTone(item.f)">
+          <div class="adm-kpi__top">
+            <span class="adm-kpi__label">{{ item.label | translate }}</span>
+            <span class="status-pill" [class]="'tone-' + freshnessTone(item.f)">
+              {{ (item.f.late ? 'admin.backups.late' : 'admin.backups.upToDate') | translate }}
+            </span>
+          </div>
+          @if (item.f.lastSuccessAt) {
+            <span class="adm-kpi__val">
+              {{ (item.f.ageHours ?? 0) < 1
+                ? ('admin.backups.ageRecent' | translate)
+                : ('admin.backups.ageHours' | translate: { hours: item.f.ageHours }) }}
+            </span>
+            <span class="adm-kpi__sub">
+              {{ item.f.lastSuccessAt | date: 'yyyy-MM-dd HH:mm' : 'UTC' }} UTC
+              · {{ (item.f.source === 'infra_vps' ? 'admin.backups.sourceInfraVps' : 'admin.backups.sourceApplication') | translate }}
+              @if (item.f.bytes) {
+                · {{ formatBytes(item.f.bytes) }}
+              }
+            </span>
+          } @else {
+            <span class="adm-kpi__val">{{ 'admin.backups.never' | translate }}</span>
+          }
+        </article>
+      }
+
+      <article class="adm-kpi" [class]="'is-' + lastRunTone()">
+        <div class="adm-kpi__top">
+          <span class="adm-kpi__label">{{ 'admin.backups.lastRun' | translate }}</span>
+        </div>
+        @if (s.run.running) {
+          <span class="adm-kpi__val run-val">
+            <span class="spinner" aria-hidden="true"></span>{{ 'admin.backups.runRunning' | translate }}
+          </span>
+          <span class="adm-kpi__sub">{{ s.run.startedAt | date: 'yyyy-MM-dd HH:mm:ss' : 'UTC' }} UTC</span>
+        } @else if (s.run.lastRun; as last) {
+          <span class="adm-kpi__val">
+            {{ (last.succeeded ? 'admin.backups.ok' : 'admin.backups.failed') | translate }}
+          </span>
+          <span class="adm-kpi__sub">
+            {{ last.finishedAt | date: 'yyyy-MM-dd HH:mm' : 'UTC' }} UTC
+            · {{ ('admin.backups.trigger.' + last.trigger) | translate }}
+            @if (last.succeeded) {
+              · {{ 'admin.backups.runSummary' | translate: { archives: last.archives, size: formatBytes(last.bytes), pruned: last.pruned } }}
+            }
+          </span>
+          @if (last.error) {
+            <span class="run-error">{{ last.error }}</span>
+          }
+        } @else {
+          <span class="adm-kpi__val">{{ 'admin.backups.runNone' | translate }}</span>
+        }
+      </article>
+    </section>
+
+    <app-admin-panel
+      sprite="sun"
+      [title]="'admin.backups.snapshotTitle' | translate"
+      [subtitle]="s.nightlyEnabled
+        ? ('admin.backups.schedule' | translate: { hour: s.scheduleHourUtc, days: s.retentionDays, late: s.lateAfterHours })
+        : ('admin.backups.nightlyOff' | translate)"
+    >
+      <div class="snapshot">
+        <p class="snapshot-hint">{{ 'admin.backups.snapshotHint' | translate }}</p>
+        @if (notice(); as n) {
+          <div class="bk-alert" [class.is-danger]="n.tone === 'danger'" [class.is-success]="n.tone === 'success'" role="status">
+            {{ n.text }}
+          </div>
+        }
+        <div class="snapshot-actions">
+          <button class="btn-primary" type="button" [disabled]="!canTrigger()" (click)="trigger()">
+            @if (running() || triggering()) {
+              <span class="spinner" aria-hidden="true"></span>
+              {{ 'admin.backups.snapshotRunning' | translate }}
+            } @else {
+              {{ 'admin.backups.snapshotButton' | translate }}
+            }
+          </button>
+          <button class="btn-secondary" type="button" [disabled]="loading()" (click)="load()">
+            {{ 'admin.backups.refresh' | translate }}
+          </button>
+        </div>
+        <p class="snapshot-note">{{ 'admin.backups.restoreNote' | translate }}</p>
+      </div>
+    </app-admin-panel>
+
+    <app-admin-panel
+      sprite="paper"
+      [flush]="true"
+      [title]="'admin.backups.archivesTitle' | translate"
+      [subtitle]="s.bucket ? ('admin.backups.archivesSubtitle' | translate: { bucket: s.bucket, env: s.environment }) : ''"
+    >
+      @if (s.archives.length === 0) {
+        <div class="adm-empty"><p>{{ 'admin.backups.archivesEmpty' | translate }}</p></div>
+      } @else {
+        <div class="adm-table-wrap">
+          <table class="adm-table">
+            <thead>
+              <tr>
+                <th scope="col">{{ 'admin.backups.col.date' | translate }}</th>
+                <th scope="col">{{ 'admin.backups.col.content' | translate }}</th>
+                <th scope="col">{{ 'admin.backups.col.trigger' | translate }}</th>
+                <th scope="col">{{ 'admin.backups.col.size' | translate }}</th>
+                <th scope="col">{{ 'admin.backups.col.key' | translate }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (a of s.archives; track a.key) {
+                <tr>
+                  <td class="mono">{{ a.createdAt | date: 'yyyy-MM-dd HH:mm' : 'UTC' }}</td>
+                  <td>{{ ('admin.backups.content.' + a.content) | translate }}</td>
+                  <td>{{ ('admin.backups.trigger.' + a.trigger) | translate }}</td>
+                  <td class="mono">{{ formatBytes(a.bytes) }}</td>
+                  <td class="mono key">{{ a.key }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </app-admin-panel>
+
+    <app-admin-panel
+      sprite="paper"
+      [flush]="true"
+      [title]="'admin.backups.journalTitle' | translate"
+      [subtitle]="s.lastRestoreCheckAt
+        ? ('admin.backups.lastRestoreCheck' | translate: { date: (s.lastRestoreCheckAt | date: 'yyyy-MM-dd' : 'UTC') })
+        : ('admin.backups.journalSubtitle' | translate)"
+    >
+      @if (s.journal.length === 0) {
+        <div class="adm-empty"><p>{{ 'admin.backups.journalEmpty' | translate }}</p></div>
+      } @else {
+        <div class="adm-table-wrap">
+          <table class="adm-table">
+            <thead>
+              <tr>
+                <th scope="col">{{ 'admin.backups.col.date' | translate }}</th>
+                <th scope="col">{{ 'admin.backups.col.step' | translate }}</th>
+                <th scope="col">{{ 'admin.backups.col.base' | translate }}</th>
+                <th scope="col">{{ 'admin.backups.col.result' | translate }}</th>
+                <th scope="col">{{ 'admin.backups.col.size' | translate }}</th>
+                <th scope="col">{{ 'admin.backups.col.detail' | translate }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (j of s.journal; track j.id) {
+                <tr>
+                  <td class="mono">{{ j.startedAt | date: 'yyyy-MM-dd HH:mm' : 'UTC' }}</td>
+                  <td>{{ ('admin.backups.step.' + j.step) | translate }}</td>
+                  <td class="mono">{{ j.base ?? '—' }}</td>
+                  <td>
+                    <span class="status-pill" [class]="j.succeeded ? 'tone-success' : 'tone-danger'">
+                      {{ (j.succeeded ? 'admin.backups.ok' : 'admin.backups.failed') | translate }}
+                    </span>
+                  </td>
+                  <td class="mono">{{ formatBytes(j.bytesRead ?? j.repositoryBytes) }}</td>
+                  <td class="detail">{{ j.detail ?? '' }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </app-admin-panel>
+  }
+</main>

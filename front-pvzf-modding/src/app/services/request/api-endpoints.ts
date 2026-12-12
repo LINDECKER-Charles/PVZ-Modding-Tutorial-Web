@@ -99,6 +99,12 @@ export const API = {
     status: (id: number) => `/admin/contact/${id}/status`,
   },
 
+  /** Onglet Sauvegardes (SUPER_ADMIN) : état + instantané à la demande. */
+  adminBackups: {
+    status: '/admin/backups',
+    run: '/admin/backups/run',
+  },
+
   /** Forum — commentaires (mutations hors contexte topic). */
   comments: {
     byId: (id: number) => `/comments/${id}`,
