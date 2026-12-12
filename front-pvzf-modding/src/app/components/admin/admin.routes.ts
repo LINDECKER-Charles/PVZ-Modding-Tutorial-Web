@@ -19,7 +19,8 @@ import { isSuperAdminGuard } from '../../guards/is-super-admin.guard';
 
 // L'espace /admin est accessible aux MODÉRATEUR+ (cf. app.routes.ts) ; les sections
 // purement administratives (utilisateurs, audit, logs, stockage, dev) sont restreintes
-// à ADMIN+ via isAdminGuard. La modération et les signalements restent ouverts aux modérateurs.
+// à ADMIN+ via isAdminGuard. Les signalements restent ouverts aux modérateurs ; la file
+// « moderation » (brouillons à relire) est ADMIN+ comme son API et la règle des brouillons.
 export const ADMIN_ROUTES: Routes = [
   {
     path: '',
@@ -33,7 +34,7 @@ export const ADMIN_ROUTES: Routes = [
       { path: 'analytics', component: AdminAnalytics, canActivate: [isAdminGuard] },
       { path: 'users', component: AdminUsers, canActivate: [isAdminGuard] },
       { path: 'user/:email', component: AdminUserDetail, canActivate: [isAdminGuard] },
-      { path: 'moderation', component: AdminModeration },
+      { path: 'moderation', component: AdminModeration, canActivate: [isAdminGuard] },
       { path: 'reports', component: AdminReports },
       // Demandes du formulaire de contact (feature 21) : back-office ADMIN+.
       { path: 'contact', component: AdminContact, canActivate: [isAdminGuard] },
