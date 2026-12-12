@@ -299,7 +299,7 @@ Two independent channels:
 - `AuditLogReader` backs the admin UI at `/api/admin/audit-logs`, filtered by `AuditLogVisibility`.
 
 > [!NOTE]
-> The middleware's ignore list contains `/api/hubs/` and `/api/stripe/webhook` — but the actual Stripe webhook route is `/api/donation/webhook` (`DonationController` uses `[Route("api/[controller]")]`). In practice, Stripe webhook POSTs **are** audit-logged (anonymous). The hub exclusion works as intended.
+> The middleware ignores `/api/hubs/` and the Stripe webhook route `/api/donation/webhook`; webhook outcomes are recorded as business audit entries by `StripeService` (`DONATION_*`).
 
 ## Background task queue and hosted services
 
