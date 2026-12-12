@@ -1,3 +1,5 @@
+[Documentation](README.md) › Serveur MCP
+
 # Serveur MCP — connexion d'une IA par les administrateurs
 
 Les administrateurs peuvent connecter une IA (Claude Code, tout client MCP) au site pour

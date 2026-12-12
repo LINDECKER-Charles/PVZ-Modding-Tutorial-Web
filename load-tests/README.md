@@ -2,7 +2,7 @@
 
 k6 scenarios for the .NET 10 backend (`back-pvzf-modding`). They cover the public
 read surface (REST) and the SignalR notification/messaging hub (WebSocket), per
-`docs/feature/13-test-charge.md`.
+[`docs/archive/features/13-test-charge.md`](../docs/archive/features/13-test-charge.md).
 
 ## Prerequisites
 
