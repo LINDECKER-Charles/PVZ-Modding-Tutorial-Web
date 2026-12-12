@@ -1,4 +1,4 @@
-[Documentation Hub](../README.md) › Data Model
+[Documentation](../README.md) › Data Model
 
 # Data Model
 
@@ -9,10 +9,22 @@ The persistence layer is **PostgreSQL** accessed through **EF Core 10** (`Npgsql
 Key conventions:
 
 - **Enums are stored as strings** in `snake_case_lower` (e.g. `thumbs_down`, `subscription_monthly`) via `SnakeCaseLowerEnumConverter<TEnum>` (`Infrastructure/Data/Converters/`), matching the API's `JsonStringEnumConverter` with `SnakeCaseLower` naming. Columns are bounded `varchar(20)` (or `varchar(30)` for `DonationType`). Adding an enum value therefore requires **no schema migration**.
-- **Migration strategy** — in `Development`, `Program.cs` runs `db.Database.MigrateAsync()` at startup followed by the `DevelopmentSeeder`. In test/production the app never migrates itself: the CI pipelines run `dotnet ef database update` on the VPS in dedicated `migrate-test` / `migrate-prod` jobs before deploying binaries.
+- **Exception to the enum convention** — `BackupRun` (below) is written by an external container and keeps its own snake_case column names and plain-text step values.
+- **Migration strategy** — in `Development`, `Program.cs` runs `db.Database.MigrateAsync()` at startup followed by the `DevelopmentSeeder`. Outside Development the serving API never migrates itself: the Docker stack runs the **`migrate` one-shot** (`Program.cs` started with the `migrate` argument: `MigrateAsync`, then provisioning of the backup read role) before the new API version starts; a failure stops the deployment while the previous version keeps serving. See [Deployment](../exploitation/deploiement.md).
 - **Seeding** — six base forum categories are seeded via `HasData` in `OnModelCreating` (so they travel with migrations). `DevelopmentSeeder` (Development only, idempotent) creates a pre-verified E2E test account from the `E2e:TestUser` configuration keys, through the same `UserFactory` path as real registration (bcrypt hash, unique slug).
 
-The aggregates below mirror the folder layout: **Users** (incl. auth tokens, social, messaging, notifications), **Forum**, **Tutorial**, **Payments**, **Support**.
+The aggregates below mirror the folder layout: **Users** (incl. auth tokens, social, messaging, notifications), **Forum**, **Tutorial**, **Payments**, **Support**, **Mcp** and **Backups**. In total the model has 28 entity types: 27 `DbSet`s on `AppDbContext` (`McpAccessToken` included) plus `BackupRun`, which is picked up by the configuration scan and read through `Set<BackupRun>()` (no `DbSet`).
+
+### Publication status (draft / published / archived)
+
+Tutorial content and forum topics share the same lifecycle, stored as a string column:
+
+| Entity | Enum | Values (stored) | Default |
+|---|---|---|---|
+| `Module`, `Lesson` | `ContentStatus` | `draft`, `published`, `archived` | `draft` |
+| `Topic` | `TopicStatus` | `draft`, `published`, `archived` (`archived` = masked/moderated) | `published` |
+
+Only `published` content is public. A `draft` or `archived` row is visible, listable and editable only by its **author** (`AuthorId`) and by ADMIN and above; a lesson additionally requires its module to be visible. The rule is a single set of EF-translatable predicates in `Domain/Authorization/ContentVisibility.cs` — see [Draft visibility rule](backend.md#draft-visibility-rule). Content created through the [MCP server](../MCP.md) starts as a draft. `Topic.IsDeleted` (soft delete) is independent of status.
 
 ---
 
@@ -434,12 +446,64 @@ erDiagram
 
 ---
 
+## Mcp aggregate
+
+```mermaid
+erDiagram
+    USER ||--o{ MCP_ACCESS_TOKEN : "owner, cascade"
+    MCP_ACCESS_TOKEN {
+        int Id PK
+        int OwnerId FK "administrator, cascade"
+        string Name "max 100"
+        string DisplayPrefix "max 32, public start of the secret"
+        string TokenHash UK "SHA-256 hex, len 64, unique"
+        string Scopes "max 1000, space-separated"
+        bool ReadOnly "neutralizes every write scope"
+        string AllowedIps "max 500, nullable, IPs or CIDR"
+        datetime CreatedAt
+        datetime ExpiresAt "mandatory"
+        datetime RevokedAt "nullable"
+        int RevokedById "nullable, audit only, no FK"
+        datetime LastUsedAt "nullable"
+        string LastUsedIp "max 45, nullable"
+        long UseCount
+    }
+```
+
+`McpAccessToken` backs the [MCP server](../MCP.md): an administrator issues a token so that an AI client acts under their identity. The secret (`pvzfmcp_...`) is shown once at creation and **never stored** — only its SHA-256 hex digest (`TokenHash`, unique index, the sole lookup key on each MCP request) and a recognizable `DisplayPrefix`. `Scopes` holds the granted scopes (OAuth-style space-separated list; catalogue in `Domain/Authorization/McpScopes.cs`); the effective rights are recomputed on every request from the owner's **current** role, so demotion, freeze or deletion of the owner makes the token inert. `OwnerId` cascades on account deletion; `RevokedById` is informational (no FK). Index `(OwnerId, CreatedAt DESC)` serves the admin listing. Expiry is mandatory and capped by `Mcp:MaxTokenLifetimeDays`.
+
+---
+
+## Backups aggregate
+
+```mermaid
+erDiagram
+    BACKUP_RUN {
+        long id PK "identity"
+        string base "nullable, max 63, lowercase alnum"
+        string step "backup, retention, restore, check"
+        timestamptz started_at
+        timestamptz finished_at
+        bool succeeded
+        long bytes_read "nullable"
+        long bytes_added "nullable"
+        long repository_bytes "nullable"
+        string detail "nullable, max 500"
+        timestamptz recorded_at "server default now()"
+    }
+```
+
+`BackupRun` (table `public.backup_run`) is the **journal of the nightly infra-vps backup** (`pg_dump | restic`): one row per step of a pass, inserted by the backup container at the end of the step, successful or not. It follows an external contract, so its mapping departs from the rest of the model: snake_case table and column names, `BackupStep` stored as lowercase text (`backup`, `retention`, `restore`, `check`) through a dedicated converter, and CHECK constraints that protect the table from a writer outside the API (`ck_backup_run_step`, `ck_backup_run_base` — a database name is present exactly for `backup`/`restore` steps —, `ck_backup_run_period` `finished_at >= started_at`, `ck_backup_run_bytes` non-negative sizes). Index `ix_backup_run_started_at` serves the history view. The container writes under a dedicated role that has only `INSERT` on nine columns and read access to the data; that role is provisioned by the `migrate` one-shot (`BackupRoleProvisioner`), never by an EF migration. The API only **reads** this table (last 30 rows in the SUPER_ADMIN "Backups" tab). See [Backups](../SAUVEGARDES.md).
+
+---
+
 ## Cross-cutting patterns
 
 - **Soft delete vs moderation masking** — two independent mechanisms on `Topic` and `Comment`. `IsDeleted = true` keeps the row (thread structure, references) but removes the content from public reads. *Masking* (`HiddenByUserId` + `HiddenReason` + `HiddenAt`) keeps the item visible in lists while hiding its body from non-staff; the masking moderator FK is `SetNull` so the audit survives staff departure. Tutorial content uses neither: it has an `archived` status instead.
 - **Denormalized counters** — `Topic.Score` (vote sum maintained by `VoteService`), `Topic.ViewCount`, and `Topic.LastActivityAt` allow "Top"/"Recent"/"Hot" sorting directly on indexed columns without read-time aggregation. Treat the `Vote` table as the source of truth; `Score` is a cache.
 - **Per-language content** — `Topic`, `Module`, and `Lesson` are mono-language rows (required BCP-47 `Language`, max 10, validated against `SupportedLanguages`). Forum topics can be linked across languages via `Topic.TranslationGroupId` (indexed nullable `Guid`); tutorial modules are instead duplicated per language (no translation group).
-- **Token entities and hashing** — `VerificationToken`, `ResetToken`, and `RefreshToken` store the **SHA-256 hex digest** (64 chars) of CSPRNG-generated tokens (`TokenHasher`, with fixed-time comparison). No salt/bcrypt is needed because the input is already 128+ bits of randomness. Each is 1:1 with `User` and cascade-deleted.
+- **Token entities and hashing** — `VerificationToken`, `ResetToken`, and `RefreshToken` store the **SHA-256 hex digest** (64 chars) of CSPRNG-generated tokens (`TokenHasher`, with fixed-time comparison). No salt/bcrypt is needed because the input is already 128+ bits of randomness. Each is 1:1 with `User` and cascade-deleted. `McpAccessToken.TokenHash` follows the same pattern but is 1:N (an administrator may hold several tokens).
+- **Draft visibility** — `Module`, `Lesson` and `Topic` rows carry a publication status and an `AuthorId`; visibility is computed by one predicate set (`ContentVisibility`), never stored. See [Publication status](#publication-status-draft--published--archived).
 - **Polymorphic targets without FKs** — `Report.(TargetType, TargetId)` and `Topic.AcceptedAnswerId` reference rows without relational FKs; integrity is enforced at the service layer. `Reaction` is the constrained alternative: two nullable FKs plus a CHECK guaranteeing exactly one target.
 - **Stripe idempotency** — `ProcessedStripeEvent` (unique `EventId`) deduplicates webhook deliveries; combined with the unique `Donation.StripeSessionId`, a replayed event can never double-apply a donation.
 - **Delete behaviors** — the recurring scheme: *cascade* for owned children (messages, comments, blocks, votes, reactions, progress), *restrict* for authorship that must survive (comment/lesson/module authors, message senders, conversation participants), *SetNull* for informational links (category, moderator, resolver, donation/contact user).
@@ -448,7 +512,7 @@ erDiagram
 
 ## Working with migrations
 
-Migrations live in `back-pvzf-modding/Migrations/` (28 migrations from `20260412144533_Init` onward, plus the model snapshot). All commands run from `back-pvzf-modding/`:
+Migrations live in `back-pvzf-modding/Migrations/` (30 migrations from `20260412144533_Init` to `20261212194650_BackupRuns`, plus the model snapshot). The most recent ones: `DropModuleLessonTranslationGroups` (tutorial content is duplicated per language, not linked), `AddMcpAccessTokens` (MCP aggregate), `BackupRuns` (backup journal table and constraints). All commands run from `back-pvzf-modding/`:
 
 ```powershell
 # add a migration after changing entities/configurations
@@ -459,11 +523,11 @@ dotnet ef database update
 ```
 
 > [!NOTE]
-> The default environment resolves to Production — set `ASPNETCORE_ENVIRONMENT=Development` to target the dev database. In Development the API also auto-applies pending migrations at startup, so simply running the backend after a pull brings the schema up to date. Test/prod schemas are only ever migrated by the CI `migrate-*` jobs.
+> The default environment resolves to Production — set `ASPNETCORE_ENVIRONMENT=Development` to target the dev database. In Development the API also auto-applies pending migrations at startup, so simply running the backend after a pull brings the schema up to date. Test/prod schemas are only ever migrated by the `migrate` one-shot of the Docker stack (see [Deployment](../exploitation/deploiement.md)).
 
 > [!WARNING]
 > **InMemory vs Npgsql translation trap.** The unit-test suite uses the EF Core InMemory provider, which executes LINQ in memory and never validates SQL translatability. Query shapes that Npgsql cannot translate — e.g. certain `Concat`/`UNION` combinations, or `Substring` inside set operations — pass green in tests yet throw at runtime on PostgreSQL, surfacing as a misleading 400 via the `GlobalExceptionHandler`. Any non-trivial query change (projections across unions, string manipulation in set operations, grouping shapes) should be exercised against a real PostgreSQL database before merging.
 
 ---
 
-[Documentation Hub](../README.md) · [Backend](backend.md) · [API Reference](reference-api.md)
+[Documentation](../README.md) · [Backend Architecture](backend.md) · [API Reference](reference-api.md) · [Security](securite.md)
