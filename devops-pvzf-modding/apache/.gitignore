@@ -1,3 +1,0 @@
-# Configs Apache rendues (générées depuis les *.conf.template) — jamais versionnées.
-*.conf
-!*.conf.template
