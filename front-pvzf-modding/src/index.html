@@ -13,11 +13,11 @@
   <meta name="theme-color" content="#7FCBEE" />
 
   <!-- Fontes critiques au-dessus de la ligne de flottaison (titres + corps) : préchargées
-       pour limiter le CLS du swap. Les autres graisses/subsets restent en lazy via fonts.css. -->
-  <link rel="preload" href="/assets/fonts/luckiest-guy-400-latin.woff2" as="font" type="font/woff2" crossorigin />
-  <link rel="preload" href="/assets/fonts/fredoka-700-latin.woff2" as="font" type="font/woff2" crossorigin />
-  <link rel="preload" href="/assets/fonts/fredoka-600-latin.woff2" as="font" type="font/woff2" crossorigin />
-  <link rel="preload" href="/assets/fonts/nunito-400-latin.woff2" as="font" type="font/woff2" crossorigin />
+       pour limiter le CLS du swap. Un fichier par famille (polices variables, toutes les
+       graisses) ; les sous-ensembles latin-ext et les autres familles restent en lazy. -->
+  <link rel="preload" href="/assets/fonts/luckiest-guy-latin.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="/assets/fonts/fredoka-latin.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="/assets/fonts/nunito-latin.woff2" as="font" type="font/woff2" crossorigin />
 
   <link rel="icon" type="image/png" href="/favicon-96x96.png" sizes="96x96" />
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
