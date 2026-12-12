@@ -237,6 +237,24 @@ describe('ModuleDetailComponent', () => {
     expect(el.querySelector('.md-drafts a.md-draft-open')).not.toBeNull();
   });
 
+  it('recharge avec les brouillons quand le role MODDER+ se confirme apres hydratation', async () => {
+    await loadModule(moduleDetail([lesson()]));
+    expect(getBySlug).toHaveBeenCalledOnceWith('mod-1', false);
+
+    getBySlug.and.returnValue(of(moduleDetail([lesson(), lesson({ id: 2, slug: 'wip', status: 'draft' })])));
+    isModdeur.set(true);
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    expect(getBySlug).toHaveBeenCalledTimes(2);
+    expect(getBySlug.calls.mostRecent().args).toEqual(['mod-1', true]);
+    expect(component['drafts']().map((l) => l.slug)).toEqual(['wip']);
+
+    // Plus de rechargement une fois les brouillons demandes.
+    await fixture.whenStable();
+    expect(getBySlug).toHaveBeenCalledTimes(2);
+  });
+
   it('sans brouillon : ni section brouillons ni badge de statut', async () => {
     await loadModule(moduleDetail([lesson()]));
     const el = fixture.nativeElement as HTMLElement;

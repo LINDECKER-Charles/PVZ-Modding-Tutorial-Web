@@ -4,8 +4,10 @@ import {
   Component,
   OnInit,
   computed,
+  effect,
   inject,
   signal,
+  untracked,
 } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
@@ -113,6 +115,9 @@ export class ModuleDetailComponent implements OnInit {
   /** Slug courant : recharge le module et sa progression a chaque changement. */
   private readonly slug = signal<string>('');
 
+  /** Le dernier chargement demandait-il les brouillons ? null tant que rien n'est charge. */
+  private readonly loadedWithDrafts = signal<boolean | null>(null);
+
   /** Sidebar (sommaire + langues) repliable sur mobile (<1024px). */
   protected readonly sideOpen = signal<boolean>(false);
 
@@ -175,6 +180,18 @@ export class ModuleDetailComponent implements OnInit {
   /** Echelle [1,2,3] pour les soleils de difficulte en template. */
   protected readonly difficultyScale = [1, 2, 3] as const;
 
+  constructor() {
+    // La session est restauree apres l'hydratation (AuthService.ensureSession) : sur un
+    // chargement direct, la premiere requete part sans brouillons et reprend la reponse SSR
+    // anonyme du transfer cache. Des que le role MODDER+ est confirme, on recharge une fois
+    // pour exposer les brouillons visibles de l'appelant (auteur ou ADMIN+).
+    effect(() => {
+      if (this.isModdeur() && !this.loading() && this.loadedWithDrafts() === false) {
+        untracked(() => void this.load());
+      }
+    });
+  }
+
   ngOnInit(): void {
     // Recharge sur changement de slug (navigation entre modules sans demontage).
     this.route.paramMap.subscribe((params) => {
@@ -189,9 +206,12 @@ export class ModuleDetailComponent implements OnInit {
     this.hasError.set(false);
     this.notFound.set(false);
 
+    const includeDrafts = this.isModdeur();
+    this.loadedWithDrafts.set(includeDrafts);
+
     try {
-      // Le back n'autorise includeDrafts qu'aux MODDER+ ; sinon il est ignore.
-      const module = await firstValueFrom(this.moduleService.getBySlug(slug, this.isModdeur()));
+      // includeDrafts n'elargit qu'aux brouillons visibles de l'appelant (auteur ou ADMIN+).
+      const module = await firstValueFrom(this.moduleService.getBySlug(slug, includeDrafts));
       this.module.set(module);
 
       // SEO du contenu (canonical par langue, OG/Twitter, JSON-LD inLanguage)
