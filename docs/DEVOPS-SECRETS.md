@@ -89,7 +89,9 @@ Redéployer une révision antérieure **est** le rollback : Actions › CI/CD �
 depuis `main`, cible `staging` ou `prod`, révision = SHA voulu (la précédente est l'avant-dernière
 ligne de `.deploy/revisions` sur l'hôte). Le job vérifie que les images `:<sha>` existent,
 redéploie les fichiers compose **et** les images de ce commit, puis repose les tags mobiles.
-Prod : même approbation que la livraison normale.
+Prod : même approbation que la livraison normale. Portée : les révisions construites par ce
+pipeline (contrat dotenv et images `:<sha>`) ; une révision plus ancienne est refusée avec un
+message explicite.
 
 Limite : les migrations EF ne redescendent pas. Un rollback n'est sûr que si la migration
 livrée entre-temps est rétrocompatible (étendre puis contracter : colonne ajoutée nullable,

@@ -15,11 +15,11 @@ Each layer catches what the one below cannot. Lower layers are fast and run on e
 | Layer | What it proves | Tooling | Volume | CI job |
 |---|---|---|---|---|
 | Contract guards | i18n catalogs (8 languages = `SupportedLanguages.cs`, same keys, same `{{placeholders}}`, no emoji), token/CSS contrast in both themes, sprite registry, dotenv templates × compose (`env-contract.mjs`), ESLint, workflow lint | Node scripts, ESLint, actionlint | seconds | `_quality` |
-| Unit, backend | Business rules, authorization branches, services in isolation | xUnit + EF Core **InMemory** + coverlet | ~1260 tests | `_tests` |
-| Unit, frontend | Components, services, signals (zoneless) | Karma + Jasmine, ChromeHeadless | ~1360 specs | `_tests` |
+| Unit, backend | Business rules, authorization branches, services in isolation | xUnit + EF Core **InMemory** + coverlet | ~1700 tests | `_tests` |
+| Unit, frontend | Components, services, signals (zoneless) | Karma + Jasmine, ChromeHeadless | ~1580 specs | `_tests` |
 | Integration, backend | What InMemory cannot: Npgsql SQL translation, CHECK/unique constraints, the backup role really connecting, draft visibility, SEO inventory, ILIKE search, MCP over HTTP, module import/export rollback, HTTP authorization per role | xUnit + **Testcontainers PostgreSQL 18** + `WebApplicationFactory` | ~70 tests, ~20 s | `_integration` |
 | Migrations | No model change without a migration; every migration applies from zero; upgrade from the **production release schema with data** loses no rows | `IMigrator` + introspective seeder | 3 tests | `_integration` |
-| Stack E2E | The production images (`api`, `web-ssr`, `nginx`) wired by compose: migrations by the one-shot `migrate`, SSR, nginx routing, journeys, axe a11y, contrast, responsive, both themes, desktop + mobile | Playwright against `docker compose` | ~350 tests, ~10 min | `_stack` |
+| Stack E2E | The production images (`api`, `web-ssr`, `nginx`) wired by compose: migrations by the one-shot `migrate`, SSR, nginx routing, journeys, axe a11y, contrast, responsive, both themes, desktop + mobile | Playwright against `docker compose` | ~360 tests, ~4 min (2 workers) | `_stack` |
 | Image security | HIGH/CRITICAL fixable CVEs in the images, CycloneDX SBOM | trivy | 3 images | `_stack` |
 | Performance budgets | Lighthouse budgets (owned by the performance page) | LHCI | 4 URLs | `_stack` |
 
@@ -219,7 +219,7 @@ Requires the k6 binary and the backend running on `:5050`. Starting SLOs live in
 .\coverage-summary.ps1 -BackCovDir .coverage\back -FrontCovFile front-pvzf-modding\coverage\cobertura-coverage.xml -FailUnder 85
 ```
 
-Output is a per-module table plus a `TOTAL` row; the gate applies to the **total**, not to each module individually. Reference figures as of June 2026: ~1261 backend tests, ~1357 frontend specs, ~92.6% aggregated line coverage — keep new code from dragging the total toward the 85% floor.
+Output is a per-module table plus a `TOTAL` row; the gate applies to the **total**, not to each module individually. Reference figures as of December 2026: 1705 backend tests, 1584 frontend specs, 92.7% aggregated line coverage — keep new code from dragging the total toward the 85% floor.
 
 ---
 
