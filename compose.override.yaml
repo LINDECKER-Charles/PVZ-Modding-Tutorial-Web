@@ -1,0 +1,8 @@
+# Calque LOCAL, chargé automatiquement par `docker compose` quand COMPOSE_FILE n'est pas
+# défini. Jamais présent dans le COMPOSE_FILE d'un déploiement (le seul endroit où un
+# port hôte est publié).
+
+services:
+  nginx:
+    ports:
+      - "${PVZF_HTTP_PORT:-8080}:8080"

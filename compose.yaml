@@ -1,0 +1,146 @@
+# Stack applicatif PVZF-Modding : Postgres, migration one-shot, API ASP.NET Core,
+# SSR Angular et nginx (porte d'entrée unique, routage par chemin).
+#
+#   Local       : cp .env.example .env && docker compose up -d --build
+#                 (charge compose.override.yaml : port publié, environnement Development)
+#   Déploiement : COMPOSE_FILE=compose.yaml:compose.deploy.yaml[:...] — sans l'override,
+#                 images tirées du registre (cf. compose.deploy.yaml).
+#
+# Contrat infra-vps (F:\Git\infra-vps\docs\APPLICATIONS.md) respecté dès la base :
+#   - journalisation json-file bornée, jamais surchargée par un calque ;
+#   - services longs en `restart: unless-stopped`, one-shot en `restart: "no"`
+#     (la veille des stagings relance les uns, ne rejoue jamais les autres) ;
+#   - alias réseau préfixés `pvzf-modding-*` : le stack ne s'adresse jamais par nom court ;
+#   - aucun port publié ici (local : compose.override.yaml uniquement).
+
+name: pvzf-modding
+
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
+x-api-build: &api-build
+  context: .
+  dockerfile: docker/api/Dockerfile
+  args:
+    APP_REVISION: ${APP_REVISION:-local}
+
+# Configuration de l'API, exclusivement par variables (aucun appsettings dans l'image).
+x-api-environment: &api-environment
+  ASPNETCORE_ENVIRONMENT: ${ASPNETCORE_ENVIRONMENT:-Production}
+  ConnectionStrings__DefaultConnection: "Host=pvzf-modding-postgres;Port=5432;Database=${POSTGRES_DB:-pvzf_modding};Username=${POSTGRES_USER:-pvzf_modding};Password=${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}"
+  App__BaseUrl: ${PUBLIC_SITE_URL:?PUBLIC_SITE_URL is required}
+  App__Name: ${APP_NAME:-PVZF-Modding}
+  App__SystemLogsPath: logs/system/app-.log
+  App__LogsPath: logs/audit/
+  App__JWTKey: ${JWT_KEY:?JWT_KEY is required}
+  App__JWTIssuer: ${JWT_ISSUER:-pvzf-modding}
+  App__JWTAudience: ${JWT_AUDIENCE:-pvzf-modding}
+  EmailSettings__Host: ${SMTP_HOST:-}
+  EmailSettings__Port: ${SMTP_PORT:-587}
+  EmailSettings__UseSSL: ${SMTP_USE_SSL:-false}
+  EmailSettings__Username: ${SMTP_USERNAME:-}
+  EmailSettings__Password: ${SMTP_PASSWORD:-}
+  Contact__AdminEmails__0: ${CONTACT_ADMIN_EMAIL:-}
+  Stripe__SecretKey: ${STRIPE_SECRET_KEY:-}
+  Stripe__WebhookSecret: ${STRIPE_WEBHOOK_SECRET:-}
+  Stripe__SuccessUrl: ${STRIPE_SUCCESS_URL:-}
+  Stripe__CancelUrl: ${STRIPE_CANCEL_URL:-}
+  # nginx du stack : seul appelant de l'API, sur un réseau Docker privé.
+  ForwardedHeaders__KnownNetworks__0: 10.0.0.0/8
+  ForwardedHeaders__KnownNetworks__1: 172.16.0.0/12
+  ForwardedHeaders__KnownNetworks__2: 192.168.0.0/16
+
+services:
+  postgres:
+    image: postgres:18-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-pvzf_modding}
+      POSTGRES_USER: ${POSTGRES_USER:-pvzf_modding}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}
+    volumes:
+      # PG 18+ : le volume se monte sur le parent (le sous-dossier versionné est géré par l'image).
+      - pgdata:/var/lib/postgresql
+    networks:
+      default:
+        aliases: [pvzf-modding-postgres]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    logging: *logging
+
+  # Applique les migrations EF puis s'arrête, avant le démarrage de l'API.
+  migrate:
+    image: ${REGISTRY:-pvzf-modding}/api:${IMAGE_TAG:-local}
+    build: *api-build
+    command: ["migrate"]
+    restart: "no"
+    environment: *api-environment
+    depends_on:
+      postgres:
+        condition: service_healthy
+    logging: *logging
+
+  api:
+    image: ${REGISTRY:-pvzf-modding}/api:${IMAGE_TAG:-local}
+    build: *api-build
+    restart: unless-stopped
+    environment: *api-environment
+    volumes:
+      - uploads:/app/wwwroot/uploads
+      - logs:/app/logs
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    networks:
+      default:
+        aliases: [pvzf-modding-api]
+    logging: *logging
+
+  web-ssr:
+    image: ${REGISTRY:-pvzf-modding}/web-ssr:${IMAGE_TAG:-local}
+    build:
+      context: .
+      dockerfile: docker/web-ssr/Dockerfile
+      args:
+        APP_REVISION: ${APP_REVISION:-local}
+    restart: unless-stopped
+    # Node ignore SIGTERM en PID 1 : tini relaie les signaux.
+    init: true
+    environment:
+      PVZF_SITE_URL: ${PUBLIC_SITE_URL:?PUBLIC_SITE_URL is required}
+      PVZF_API_ORIGIN: http://pvzf-modding-api:8080
+      # Angular 22 refuse (400) tout Host hors liste : hôte de PVZF_SITE_URL, loopback,
+      # plus les domaines servis par l'edge (alias compris, séparés par des virgules).
+      NG_ALLOWED_HOSTS: ${CADDY_DOMAINS:-}
+      NODE_OPTIONS: --max-old-space-size=384
+    networks:
+      default:
+        aliases: [pvzf-modding-web-ssr]
+    logging: *logging
+
+  nginx:
+    image: ${REGISTRY:-pvzf-modding}/nginx:${IMAGE_TAG:-local}
+    build:
+      context: .
+      dockerfile: docker/nginx/Dockerfile
+      args:
+        APP_REVISION: ${APP_REVISION:-local}
+    restart: unless-stopped
+    depends_on:
+      api:
+        condition: service_healthy
+      web-ssr:
+        condition: service_healthy
+    logging: *logging
+
+volumes:
+  pgdata:
+  uploads:
+  logs:

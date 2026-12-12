@@ -48,13 +48,25 @@ builder.Services.AddDbContext<AppDbContext>(options =>
 
 // Derrière Apache (ProxyPass), Kestrel voit 127.0.0.1. On fait confiance au header
 // X-Forwarded-For/Proto uniquement si la requête vient de la loopback.
+// En conteneur, le proxy du stack (nginx) a une IP du réseau Docker : ses plages sont
+// déclarées par `ForwardedHeaders:KnownNetworks` (CIDR). nginx normalise déjà la
+// chaîne (real_ip) et n'envoie qu'un saut : la limite reste à 1.
+var trustedProxyNetworks = builder.Configuration
+    .GetSection("ForwardedHeaders:KnownNetworks")
+    .Get<string[]>() ?? [];
 builder.Services.Configure<ForwardedHeadersOptions>(options =>
 {
     options.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
     options.KnownProxies.Add(IPAddress.Loopback);
     options.KnownProxies.Add(IPAddress.IPv6Loopback);
+    foreach (var network in trustedProxyNetworks)
+    {
+        options.KnownIPNetworks.Add(System.Net.IPNetwork.Parse(network));
+    }
     options.ForwardLimit = 1;
 });
+
+builder.Services.AddHealthChecks();
 
 var secretKey = builder.Configuration["App:JWTKey"]
     ?? throw new Exception("App:JWTKey manquant");
@@ -103,7 +115,10 @@ builder.Services.AddAuthentication(options =>
 
 if (builder.Environment.IsProduction())
 {
+    // Console en plus du fichier : en conteneur, la sortie standard est le seul canal
+    // que le collecteur de l'hôte lit (journald le capte aussi sous systemd).
     Log.Logger = new LoggerConfiguration()
+        .WriteTo.Console()
         .WriteTo.File(
             builder.Configuration["App:SystemLogsPath"]
             ?? "logs/system/app-.log",
@@ -262,6 +277,16 @@ builder.Services.AddCors(options =>
 
 var app = builder.Build();
 
+// One-shot `migrate` (service compose `migrate`, restart "no") : applique les migrations
+// EF puis rend la main, avant que la nouvelle version de l'API ne démarre. Un échec
+// arrête le déploiement pendant que l'ancienne version continue de servir.
+if (args.Contains("migrate", StringComparer.Ordinal))
+{
+    using var migrationScope = app.Services.CreateScope();
+    await migrationScope.ServiceProvider.GetRequiredService<AppDbContext>().Database.MigrateAsync();
+    return;
+}
+
 // Development uniquement : applique les migrations EF au démarrage puis seed le compte
 // E2E pré-vérifié (parcours authentifiés Playwright). Jamais en Test/Production, où les
 // migrations restent pilotées par la CI (`dotnet ef database update`, cf. workflows).
@@ -339,6 +364,11 @@ app.UseWhen(
     }));
 
 app.UseCors("AllowAngular");
+
+// Sonde de vivacité (healthcheck conteneur) : aucune dépendance vérifiée, pour qu'une
+// panne de base ne fasse pas boucler l'API en redémarrages. Court-circuitée après le
+// routage : ni audit, ni authentification à chaque sonde.
+app.MapHealthChecks("/health/live").ShortCircuit();
 
 app.MapHub<NotificationHub>("/api/hubs/notification");
 

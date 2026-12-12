@@ -1,0 +1,23 @@
+# Calque PROD uniquement : rattache Postgres au réseau `sauvegardes` d'infra-vps
+# (externe, interne, sans sortie) pour la sauvegarde hors hôte (restic -> S3).
+# Contrat : F:\Git\infra-vps\docs\APPLICATIONS.md §7.
+#
+# Prérequis, sinon la passe de sauvegarde échoue (alerte SauvegardeEnRetard) :
+#   - rôle de lecture `pvzf_modding_sauvegarde` (pg_read_all_data, LOGIN, CONNECTION
+#     LIMIT 2), mot de passe [A-Za-z0-9_-]{16,} — SQL fourni par
+#     infra-vps/sauvegardes/role-lecture.sh ;
+#   - base déclarée côté infra-vps (SAUVEGARDE_BASES, BASES_ATTENDUES,
+#     BASES_D_APPLICATIONS) avec l'alias ci-dessous.
+# L'alias est préfixé par pile ; rien dans le stack ne l'emploie.
+
+services:
+  postgres:
+    networks:
+      default: {}
+      sauvegardes:
+        aliases: [pvzf-modding-prod-postgres]
+
+networks:
+  sauvegardes:
+    external: true
+    name: sauvegardes

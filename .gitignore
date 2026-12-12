@@ -30,3 +30,10 @@ README-pvzf-modding.md
 CLAUDE.md
 
 back-server.log
+
+# Docker : dotenv locaux et par environnement (modèles versionnés : .env*.example)
+/.env
+/.env.test
+/.env.staging
+/.env.prod
+/.env.restore

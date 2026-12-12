@@ -1,0 +1,5 @@
+# Fichiers exécutés ou lus dans des conteneurs Linux : LF quel que soit le poste.
+*.sh            text eol=lf
+docker/**       text eol=lf
+compose*.yaml   text eol=lf
+.env*.example   text eol=lf

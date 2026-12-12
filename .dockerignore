@@ -1,0 +1,35 @@
+# Contexte de build des images (docker/*/Dockerfile, contexte = racine du dépôt).
+# Liste blanche : seules les sources nécessaires entrent dans le contexte.
+*
+!docker
+!back-pvzf-modding
+!front-pvzf-modding
+
+# Configuration : jamais dans une image. Tout passe par l'environnement du conteneur
+# (appsettings.Test/Production.json existent sur les postes et contiennent des secrets).
+**/appsettings*.json
+**/.env*
+**/launchSettings.json
+
+# Artefacts et données locales du back
+back-pvzf-modding/**/bin
+back-pvzf-modding/**/obj
+back-pvzf-modding/wwwroot/uploads
+back-pvzf-modding/logs
+back-pvzf-modding/**/logs-app
+back-pvzf-modding/LoopingImage.jpg
+back-pvzf-modding/mcd.lo*
+
+# Artefacts, caches et outillage de test du front
+front-pvzf-modding/node_modules
+front-pvzf-modding/dist
+front-pvzf-modding/.angular
+front-pvzf-modding/.cache
+front-pvzf-modding/.lighthouseci
+front-pvzf-modding/coverage
+front-pvzf-modding/e2e
+front-pvzf-modding/test-results
+front-pvzf-modding/playwright-report
+front-pvzf-modding/graphify-out
+front-pvzf-modding/.idea
+front-pvzf-modding/.vscode

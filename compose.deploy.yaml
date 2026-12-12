@@ -1,0 +1,87 @@
+# Calque de déploiement de compose.yaml pour un environnement servi (staging, prod),
+# appliqué SANS compose.override.yaml :
+#
+#   COMPOSE_FILE=compose.yaml:compose.deploy.yaml               (staging)
+#   COMPOSE_FILE=compose.yaml:compose.deploy.yaml:compose.sauvegarde.yaml   (prod)
+#
+# Le .env de l'hôte (secret ENV_STAGING / ENV_PROD, modèles .env.staging.example et
+# .env.prod.example) fixe le projet (pvzf-modding-staging / pvzf-modding-prod), les
+# images et les domaines publics.
+#
+# Contrat infra-vps :
+#   - aucun port hôte : l'edge partagé (caddy-docker-proxy, propriété d'infra-vps) lit
+#     les labels de nginx et le joint par le réseau externe `edge` ; seul nginx y est ;
+#   - images du registre uniquement (build once, promotion par retag) : `build` est
+#     retiré, une image absente fait échouer le déploiement au lieu de bâtir sur l'hôte ;
+#   - limites mémoire par service : sans elles, les alertes de saturation restent
+#     muettes. Valeurs de départ, à recaler à ~2x le pic observé après une semaine :
+#       max_over_time(container_memory_working_set_bytes{stack=~"pvzf-modding-(staging|prod)"}[7d])
+#   - ne jamais surcharger `logging:` ni poser de `log` / `caddy.import: journal-acces`.
+
+x-hardening: &hardening
+  security_opt:
+    - no-new-privileges:true
+
+services:
+  postgres:
+    <<: *hardening
+    deploy:
+      resources:
+        limits:
+          memory: 512m
+          pids: 256
+
+  migrate:
+    <<: *hardening
+    image: ${REGISTRY:?REGISTRY is required}/api:${IMAGE_TAG:?IMAGE_TAG is required}
+    build: !reset null
+    cap_drop: [ALL]
+    deploy:
+      resources:
+        limits:
+          memory: 384m
+          pids: 128
+
+  api:
+    <<: *hardening
+    image: ${REGISTRY:?REGISTRY is required}/api:${IMAGE_TAG:?IMAGE_TAG is required}
+    build: !reset null
+    cap_drop: [ALL]
+    deploy:
+      resources:
+        limits:
+          memory: 768m
+          pids: 256
+
+  web-ssr:
+    <<: *hardening
+    image: ${REGISTRY:?REGISTRY is required}/web-ssr:${IMAGE_TAG:?IMAGE_TAG is required}
+    build: !reset null
+    cap_drop: [ALL]
+    deploy:
+      resources:
+        limits:
+          memory: 512m
+          pids: 128
+
+  nginx:
+    <<: *hardening
+    image: ${REGISTRY:?REGISTRY is required}/nginx:${IMAGE_TAG:?IMAGE_TAG is required}
+    build: !reset null
+    cap_drop: [ALL]
+    networks:
+      default: {}
+      edge: {}
+    labels:
+      caddy: ${CADDY_DOMAINS:?CADDY_DOMAINS is required}
+      caddy.reverse_proxy: "{{upstreams 8080}}"
+    deploy:
+      resources:
+        limits:
+          memory: 128m
+          pids: 128
+
+networks:
+  edge:
+    external: true
+    name: edge

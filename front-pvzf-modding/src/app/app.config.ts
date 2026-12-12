@@ -1,9 +1,10 @@
 import { ApplicationConfig, provideBrowserGlobalErrorListeners, provideAppInitializer, provideZonelessChangeDetection, inject } from '@angular/core';
 import { provideRouter, withInMemoryScrolling, withRouterConfig } from '@angular/router';
 import { routes } from './app.routes';
-import { provideClientHydration, withEventReplay } from '@angular/platform-browser';
+import { provideClientHydration, withEventReplay, withHttpTransferCacheOptions, withNoIncrementalHydration } from '@angular/platform-browser';
 import {provideHttpClient, withFetch, withInterceptors} from '@angular/common/http';
 import {authInterceptor} from './core/interceptors/auth-interceptor';
+import { ssrApiOriginInterceptor } from './core/interceptors/ssr-api-origin.interceptor';
 import { provideTranslateService } from '@ngx-translate/core';
 import { provideTranslateHttpLoader } from '@ngx-translate/http-loader';
 import { LanguageService } from './services/core/language';
@@ -26,10 +27,18 @@ export const appConfig: ApplicationConfig = {
         scrollPositionRestoration: 'enabled',
       })
     ),
-    provideClientHydration(withEventReplay()),
+    provideClientHydration(
+      withEventReplay(),
+      withNoIncrementalHydration(),
+      // Toutes les requêtes portent withCredentials (authInterceptor) : Angular 22 les exclut
+      // par défaut du cache de transfert, d'où un second appel de chaque API à l'hydratation.
+      // Sûr ici : le SSR ne relaie jamais les cookies du visiteur, ses réponses sont anonymes.
+      // À retirer si le SSR se met un jour à transmettre la session.
+      withHttpTransferCacheOptions({ includeRequestsWithCredentials: true }),
+    ),
     provideHttpClient(
       withFetch(),
-      withInterceptors([authInterceptor])
+      withInterceptors([authInterceptor, ssrApiOriginInterceptor])
     ),
     // Le fallback et le chargement sont déclenchés côté navigateur uniquement
     // (cf. LanguageService) : aucune requête de traduction pendant le SSR.

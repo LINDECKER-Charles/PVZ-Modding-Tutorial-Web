@@ -76,8 +76,31 @@ const buildContentSecurityPolicy = (nonce: string): string =>
     'upgrade-insecure-requests',
   ].join('; ');
 
+/**
+ * Anti-SSRF d'Angular SSR 22 : toute requête dont `Host` / `X-Forwarded-Host` n'est pas
+ * listé reçoit un 400. Source de vérité = `siteUrl` (figée au build, ou `PVZF_SITE_URL` au
+ * démarrage pour l'image docker) ; le loopback couvre l'exécution locale et un proxy qui ne
+ * préserve pas l'en-tête `Host`. Passer l'option désactive la lecture native de
+ * `NG_ALLOWED_HOSTS` : on la fusionne ici pour garder l'ajout d'alias de domaine au runtime.
+ */
+const allowedHosts = [
+  ...(environment.siteUrl ? [new URL(environment.siteUrl).hostname] : []),
+  'localhost',
+  '127.0.0.1',
+  ...(process.env['NG_ALLOWED_HOSTS'] ?? '')
+    .split(/[\s,]+/)
+    .map((host) => host.trim())
+    .filter(Boolean),
+];
+
 const app = express();
-const angularApp = new AngularNodeAppEngine();
+const angularApp = new AngularNodeAppEngine({
+  allowedHosts,
+  // Depuis Angular 22, les en-têtes X-Forwarded-* sont ignorés par défaut. Le SSR tourne
+  // derrière nginx et l'edge Caddy, qui les réécrivent : on ne fait confiance qu'à
+  // host + proto, nécessaires pour reconstruire l'URL publique de la requête.
+  trustProxyHeaders: ['x-forwarded-host', 'x-forwarded-proto'],
+});
 
 /**
  * Compression des réponses (HTML SSR, statiques, sitemap). Sans elle, un Node
@@ -87,6 +110,16 @@ const angularApp = new AngularNodeAppEngine();
  * orthogonal à la CSP (en-têtes inchangés).
  */
 app.use(compression());
+
+/**
+ * Sonde de vivacité (healthcheck conteneur). Déclarée avant la redirection de
+ * langue, qui renverrait sinon un 302 vers `/{lang}/healthz`. Ne dépend d'aucun
+ * service aval : une API indisponible ne doit pas faire redémarrer le SSR.
+ */
+app.get('/healthz', (_req, res) => {
+  res.setHeader('Cache-Control', 'no-store');
+  res.type('text/plain').send('ok');
+});
 
 /**
  * Example Express Rest API endpoints can be defined here.
@@ -102,7 +135,13 @@ app.use(compression());
 
 // --- Sitemap dynamique : inventaire des contenus publiés (slugs par langue) ---
 
-const SITEMAP_INVENTORY_URL = `${environment.apiUrl}/api/seo/sitemap-inventory`;
+/**
+ * Origine de l'API vue du serveur Node : l'API interne du stack en conteneur
+ * (`PVZF_API_ORIGIN`), sinon l'origine figée au build (déploiements historiques).
+ */
+const serverApiOrigin = process.env['PVZF_API_ORIGIN'] || environment.apiUrl;
+
+const SITEMAP_INVENTORY_URL = `${serverApiOrigin}/api/seo/sitemap-inventory`;
 const SITEMAP_CACHE_TTL_MS = 60 * 60 * 1000;
 
 let contentEntriesCache: { entries: SitemapEntry[]; expiresAt: number } | null = null;
@@ -287,6 +326,12 @@ app.use((req, res, next) => {
  * The server listens on the port defined by the `PORT` environment variable, or defaults to 4000.
  */
 if (isMainModule(import.meta.url) || process.env['pm_id']) {
+  // Build `docker` : origine publique non figée au build (cf. environment.docker.ts) ;
+  // le serveur refuse de démarrer sans elle plutôt que de rendre des URLs relatives.
+  if (!environment.siteUrl) {
+    throw new Error('PVZF_SITE_URL manquant : origine publique du site (ex. https://modding.pvzf-almanac.com)');
+  }
+
   const port = process.env['PORT'] || 4000;
   app.listen(port, (error) => {
     if (error) {
