@@ -1,13 +1,13 @@
-[Documentation Hub](../README.md) › Configuration
+[Documentation](../README.md) › Configuration Reference
 
 # Configuration Reference
 
 *For developers and operators. ~10 min read.*
 
-Everything configurable in the project: backend `appsettings` keys, per-environment injection (dotenv → environment variables), the container stack variables, frontend build configurations, and ports.
+Everything configurable in the project: backend `appsettings` keys, per-environment injection (dotenv → environment variables), frontend build configurations, and ports. The exhaustive table of container-stack (dotenv) variables lives in [Environment Variables](variables-environnement.md).
 
 > [!IMPORTANT]
-> **Never commit secrets.** Only `appsettings.template.json` (placeholder values) is versioned. `appsettings.Development.json` is local-only and git-ignored; staging and production have **no `appsettings` file at all**: the container images exclude every `appsettings*.json` and the API is configured purely by environment variables, fed from the host `.env` written at deploy time from the `ENV_STAGING` / `ENV_PROD` GitHub secrets. If a secret ever lands in a commit, rotate it — removing the commit is not enough.
+> **Never commit secrets.** `appsettings.template.json` (placeholder values) is the reference file; `appsettings.json` is git-ignored, and `appsettings.Development.json` must only ever hold throwaway local values. Staging and production have **no `appsettings` file at all**: the container images exclude every `appsettings*.json` and the API is configured purely by environment variables, fed from the host `.env` written at deploy time from the `ENV_STAGING` / `ENV_PROD` GitHub secrets. If a secret ever lands in a commit, rotate it — removing the commit is not enough.
 
 ---
 
@@ -44,6 +44,8 @@ EmailSettings
 └── TimeoutSeconds
 Contact
 └── AdminEmails            (array)
+ForwardedHeaders            (not in the template — set by compose)
+└── KnownNetworks          (array of CIDR)
 Stripe                      (not in the template — add when needed)
 ├── SecretKey
 ├── WebhookSecret
@@ -51,6 +53,20 @@ Stripe                      (not in the template — add when needed)
 ├── CancelUrl
 ├── MinAmountCents
 └── MaxAmountCents
+Mcp                         (not in the template — MCP server, off by default)
+├── Enabled
+├── MaxTokenLifetimeDays / DefaultTokenLifetimeDays / MaxActiveTokensPerOwner
+├── RequestsPerMinute / WriteCallsPerMinute / AuthFailuresPerMinute
+├── MaxRequestBodyBytes / MaxUploadBytes / MaxResultChars
+└── AllowedOrigins         (array)
+Backup                      (not in the template — encrypted backups, inert when empty)
+├── Enabled / Environment / AgeRecipient
+├── ScheduleHourUtc / NightlyDatabase / RetentionDays / LateAfterHours
+├── JournalBase / PgDumpPath / AgePath / WorkDirectory
+├── S3
+│   └── ServiceUrl / Region / Bucket / AccessKeyId / SecretAccessKey
+└── Role
+    └── Name / Password
 E2e                         (Development only — read by DevelopmentSeeder)
 └── TestUser
     ├── Email
@@ -81,6 +97,21 @@ E2e                         (Development only — read by DevelopmentSeeder)
 | `EmailSettings:FromAddress` | string | optional | Sender address; falls back to `Username`. Must belong to the authenticated mailbox (Hostinger) |
 | `EmailSettings:TimeoutSeconds` | int | optional | Upper bound of one complete send, 5–300 (code default `30`) |
 | `Contact:AdminEmails` | string[] | optional | Recipients of contact-form notifications (the visitor address goes to `Reply-To`, never `From`) |
+| `ForwardedHeaders:KnownNetworks` | string[] | optional | CIDR ranges whose `X-Forwarded-For` / `X-Forwarded-Proto` are trusted, in addition to loopback. Compose sets the three private ranges (`10.0.0.0/8`, `172.16.0.0/12`, `192.168.0.0/16`) |
+| `Mcp:Enabled` | bool | optional | Kill switch of the MCP server (`/api/mcp`); default `false` ⇒ endpoint answers 404, token management stays available |
+| `Mcp:MaxTokenLifetimeDays` | int | optional | Maximum token lifetime (default `90`; expiry is mandatory) |
+| `Mcp:DefaultTokenLifetimeDays` | int | optional | Lifetime proposed in the admin form (default `30`) |
+| `Mcp:MaxActiveTokensPerOwner` | int | optional | Active tokens per administrator (default `10`) |
+| `Mcp:RequestsPerMinute` / `Mcp:WriteCallsPerMinute` / `Mcp:AuthFailuresPerMinute` | int | optional | Rate limits per token (all requests, write tools) and per IP (authentication failures → 429); defaults `120` / `30` / `20` |
+| `Mcp:MaxRequestBodyBytes` / `Mcp:MaxUploadBytes` / `Mcp:MaxResultChars` | long / long / int | optional | Request body cap (default 12 MiB), decoded media upload cap (8 MiB), tool result size cap (200 000 characters) |
+| `Mcp:AllowedOrigins` | string[] | optional | Browser origins accepted (anti DNS-rebinding); empty by default since native MCP clients send no `Origin` |
+| `Backup:Enabled` | bool | optional | Enables the nightly application pass (manual snapshots do not depend on it). Default `false` in code; `compose.sauvegarde.yaml` (production) sets `true` |
+| `Backup:Environment` | string | required to back up | Object key prefix (`prod`, `local`…), `[a-z0-9-]`, 1–32 chars |
+| `Backup:AgeRecipient` | string | required to back up | age **public** key (`age1…`); the API only encrypts, the private identity stays off the host |
+| `Backup:S3:ServiceUrl` / `Region` / `Bucket` / `AccessKeyId` / `SecretAccessKey` | string | required to back up | S3-compatible bucket (Scaleway `fr-par` by default) and the application's write key — secret |
+| `Backup:ScheduleHourUtc` / `NightlyDatabase` / `RetentionDays` / `LateAfterHours` | int / bool / int / int | optional | Nightly hour (default `3`), include the database in the nightly pass (default `false`: infra-vps already dumps it), retention (`30` days), lateness warning threshold (`26` h) |
+| `Backup:JournalBase` / `PgDumpPath` / `AgePath` / `WorkDirectory` | string | optional | Database id in the infra-vps journal (`pvzf`), `pg_dump` and `age` binaries, scratch directory (default: system temp) |
+| `Backup:Role:Name` / `Backup:Role:Password` | string | optional | Read role provisioned by `migrate` for the infra-vps journal (`pvzf_modding_sauvegarde`); without a password `migrate` does not touch it |
 | `Stripe:SecretKey` | string | optional* | Stripe API key — use **test** keys locally; secret |
 | `Stripe:WebhookSecret` | string | optional* | Stripe webhook signature secret |
 | `Stripe:SuccessUrl` | string | optional* | Checkout success redirect URL |
@@ -91,13 +122,15 @@ E2e                         (Development only — read by DevelopmentSeeder)
 | `E2e:TestUser:Password` | string | optional | Development-only seeded E2E account password (code default in `DevelopmentSeeder.cs` — local-only, intentionally not a secret) |
 
 > [!NOTE]
-> *The `Stripe`, `E2e` and `Contact` sections are **not present in `appsettings.template.json`** — add them as needed. The donation flow throws a clear `InvalidOperationException` if `Stripe:SecretKey`, `Stripe:WebhookSecret`, `Stripe:SuccessUrl` or `Stripe:CancelUrl` is missing when the flow is exercised; the rest of the app works without them. The `E2e:TestUser` section is read only by `DevelopmentSeeder` (Development environment only).
+> The `Mcp` and `Backup` sections are fully optional and inert when absent: MCP is off, and the "Sauvegardes" tab reports "not configured". Behaviour and operations: [MCP](../MCP.md), [Backups](../SAUVEGARDES.md).
+>
+> *The `Stripe` and `E2e` sections (and `Mcp`, `Backup`, `ForwardedHeaders`) are **not present in `appsettings.template.json`** — add them as needed (`Contact` and `EmailSettings` are). The donation flow throws a clear `InvalidOperationException` if `Stripe:SecretKey`, `Stripe:WebhookSecret`, `Stripe:SuccessUrl` or `Stripe:CancelUrl` is missing when the flow is exercised; the rest of the app works without them. The `E2e:TestUser` section is read only by `DevelopmentSeeder` (Development environment only).
 
 ### Per-environment configuration and how it is injected
 
 | Environment | Source | Where it lives | How it gets there |
 |---|---|---|---|
-| Development (native) | `appsettings.Development.json` | your machine only (git-ignored) | you create it from `appsettings.template.json` |
+| Development (native) | `appsettings.Development.json` | your machine (throwaway local values only) | adapt it from `appsettings.template.json` |
 | Development (Docker) | `.env` | your machine only (git-ignored) | `cp .env.example .env` |
 | Staging | host `.env` | VPS project directory | GitHub secret `ENV_STAGING` (template `.env.staging.example`), written by `_deploy.yml` |
 | Production | host `.env` | VPS project directory | GitHub secret `ENV_PROD` (template `.env.prod.example`), written by `_deploy.yml` |
@@ -106,26 +139,7 @@ In the container stack, `compose.yaml` maps the dotenv variables to ASP.NET Core
 
 #### Container stack environment variables
 
-Names only; see the `.env*.example` templates for the full list per target.
-
-| Variable | Maps to | Notes |
-|---|---|---|
-| `ASPNETCORE_ENVIRONMENT` | `ASPNETCORE_ENVIRONMENT` | Default `Production`; `.env.example` sets `Development` (auto-migrate + seeded E2E account) |
-| `PUBLIC_SITE_URL` | `App__BaseUrl`, `PVZF_SITE_URL` (SSR) | **Required**; public origin of the environment |
-| `POSTGRES_DB` / `POSTGRES_USER` / `POSTGRES_PASSWORD` | Postgres init + `ConnectionStrings__DefaultConnection` | Password **required**; restricted to `[A-Za-z0-9_-]` (embedded in the connection string) |
-| `JWT_KEY` / `JWT_ISSUER` / `JWT_AUDIENCE` | `App__JWTKey` / `App__JWTIssuer` / `App__JWTAudience` | Key **required**; distinct per environment |
-| `APP_NAME` | `App__Name` | Optional |
-| `SMTP_HOST` / `SMTP_PORT` / `SMTP_USE_SSL` / `SMTP_USERNAME` / `SMTP_PASSWORD` | `EmailSettings__*` | Optional; compose defaults `465` / `true` (Hostinger, implicit TLS) |
-| `SMTP_FROM_NAME` / `SMTP_FROM_ADDRESS` | `EmailSettings__FromName` / `EmailSettings__FromAddress` | Optional; empty = `APP_NAME` / `SMTP_USERNAME` |
-| `CONTACT_ADMIN_EMAIL` | `Contact__AdminEmails__0` | Optional; without it contact notifications are skipped (logged) |
-| `STRIPE_SECRET_KEY` / `STRIPE_WEBHOOK_SECRET` / `STRIPE_SUCCESS_URL` / `STRIPE_CANCEL_URL` | `Stripe__*` | Optional; only the donation flow needs them |
-| `ForwardedHeaders__KnownNetworks__0..n` | `ForwardedHeaders:KnownNetworks` | CIDR list of trusted proxy networks; set in `compose.yaml` to the private ranges nginx lives in |
-| `CADDY_DOMAINS` | Caddy label | Staging/prod only; first domain is used by the post-deploy `/healthz` check |
-| `REGISTRY`, `IMAGE_TAG`, `COMPOSE_FILE` | Compose | Forced by the pipeline on staging/prod |
-| `BACKUP_AGE_RECIPIENT` | deploy script | Optional; enables the age-encrypted pre-migration dump |
-| `PVZF_HTTP_PORT` | `compose.override.yaml` | Local only; host port for nginx (default `8080`) |
-
-Secret handling and value constraints: [`docs/DEVOPS-SECRETS.md`](../DEVOPS-SECRETS.md).
+The dotenv variables of the stack (`POSTGRES_*`, `JWT_*`, `SMTP_*`, `STRIPE_*`, `MCP_*`, `BACKUP_*`, `SEO_INDEXABLE`, `CADDY_DOMAINS`, ...) and the `Section__Key` they map to are listed exhaustively, per target, in [Environment Variables](variables-environnement.md). Templates: `.env.example` (local), `.env.staging.example`, `.env.prod.example`. Secret handling and value constraints: [DevOps Secrets](../DEVOPS-SECRETS.md).
 
 For native runs, the active file is selected by `ASPNETCORE_ENVIRONMENT` at process start. Two gotchas:
 
@@ -151,7 +165,7 @@ Standard ASP.NET Core layering applies, last wins:
 ### Backend startup switches
 
 - `migrate` command-line argument (`dotnet back-boiler-auth.dll migrate`): applies EF migrations and exits. Used by the `migrate` one-shot service.
-- `ForwardedHeaders:KnownNetworks` (CIDR strings): networks whose `X-Forwarded-*` headers are trusted, in addition to loopback.
+- `ForwardedHeaders:KnownNetworks` (CIDR strings): networks whose `X-Forwarded-*` headers are trusted, in addition to loopback (see the key reference above).
 - In Production, Serilog also writes to the console so the container runtime can collect logs.
 
 ---
@@ -178,7 +192,7 @@ npm run build:lighthouse                   # lighthouse bundle (perf-measurable 
 npm run build:docker                       # container bundle (origin resolved at runtime)
 ```
 
-During SSR in the container stack, API calls go to the internal API (`PVZF_API_ORIGIN`, via `src/app/core/interceptors/ssr-api-origin.interceptor.ts`) while `HTTP_TRANSFER_CACHE_ORIGIN_MAP` keeps the transfer-cache keys on the public origin. The `test` and `production` configurations remain for the legacy hosting and standalone builds.
+During SSR in the container stack, API calls go to the internal API (`PVZF_API_ORIGIN`, via `src/app/core/interceptors/ssr-api-origin.interceptor.ts`) while `HTTP_TRANSFER_CACHE_ORIGIN_MAP` keeps the transfer-cache keys on the public origin. The `test` and `production` configurations remain for the legacy hosting and standalone builds. On the SSR server, `PVZF_SEO_INDEXABLE` (`true`/`false`, fed by `SEO_INDEXABLE` in compose) decides whether the site is indexable: only production sets it (see [SEO](../domaines/seo.md)); `PVZF_SITE_URL` gives the public origin.
 
 ---
 
@@ -197,7 +211,7 @@ During SSR in the container stack, API calls go to the internal API (`PVZF_API_O
 In staging and production nothing is published on the host: the Caddy edge reaches nginx over the external `edge` network (port 8080) using the compose labels.
 
 > [!NOTE]
-> **Legacy host topology.** `boiler-auth.config.json` still records the former loopback ports of the Apache + systemd hosting (test `4420/5065`, prod `4421/5066`). It is historical and no longer drives deployment.
+> **Legacy host topology.** A local `boiler-auth.config.json` (git-ignored, absent from a fresh clone) may record the former loopback ports of the Apache + systemd hosting (test `4420/5065`, prod `4421/5066`). It is historical and drives nothing.
 
 ---
 
@@ -215,4 +229,4 @@ Convenience behavior: when both credential variables are absent **and** the back
 
 ---
 
-[Documentation Hub](../README.md) · [Getting Started](installation.md) · [Deployment](../exploitation/deploiement.md)
+[Documentation](../README.md) · [Getting Started](installation.md) · [Deployment](../exploitation/deploiement.md)
