@@ -48,6 +48,9 @@ x-api-environment: &api-environment
   Stripe__WebhookSecret: ${STRIPE_WEBHOOK_SECRET:-}
   Stripe__SuccessUrl: ${STRIPE_SUCCESS_URL:-}
   Stripe__CancelUrl: ${STRIPE_CANCEL_URL:-}
+  # Serveur MCP (connexion d'IA par les administrateurs, docs/MCP.md) : coupé par défaut.
+  Mcp__Enabled: ${MCP_ENABLED:-false}
+  Mcp__MaxTokenLifetimeDays: ${MCP_MAX_TOKEN_LIFETIME_DAYS:-90}
   # nginx du stack : seul appelant de l'API, sur un réseau Docker privé.
   ForwardedHeaders__KnownNetworks__0: 10.0.0.0/8
   ForwardedHeaders__KnownNetworks__1: 172.16.0.0/12
