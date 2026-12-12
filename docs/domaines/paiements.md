@@ -94,7 +94,7 @@ Les erreurs métier (`ArgumentException`, `InvalidOperationException`) sont trad
 `POST /api/donation/webhook`, seule surface d'écriture non authentifiée du site ; durcie en quatre temps :
 
 1. **Charge bornée** : rejet `400` (`Payload trop volumineux.`) si `Content-Length` dépasse **64 KiB** ; la lecture du corps est de plus plafonnée à la borne + 1 même sans longueur fiable (pas de mise en mémoire non bornée).
-2. **Signature obligatoire** : en-tête `Stripe-Signature` absent : `400` (`Signature manquante.`). Présent : vérifié par `StripeWebhookVerifier` (`IStripeWebhookVerifier`, HMAC-SHA256 via `EventUtility.ConstructEvent`, fenêtre anti-rejeu de **300 s** mesurée avec `TimeProvider`) ; invalide ou périmé : `UnauthorizedAccessException`, soit `401`. Un `Stripe:WebhookSecret` vide n'est jamais utilisé comme clé HMAC : `503`, que Stripe réessaie. La version d'API n'est pas imposée (`throwOnApiVersionMismatch: false`) : seuls des champs stables sont lus (vérifié avec des événements rendus en `2019-12-03` et `2026-11-18.endive`).
+2. **Signature obligatoire** : en-tête `Stripe-Signature` absent : `400` (`Signature manquante.`). Présent : vérifié par `StripeWebhookVerifier` (`IStripeWebhookVerifier`, HMAC-SHA256 via `EventUtility.ConstructEvent`, fenêtre anti-rejeu de **300 s** mesurée avec `TimeProvider`) ; invalide ou périmé : `UnauthorizedAccessException`, soit `401`. Un `Stripe:WebhookSecret` vide n'est jamais utilisé comme clé HMAC : `503`, que Stripe réessaie. La version d'API n'est pas imposée (`throwOnApiVersionMismatch: false`) : seuls des champs stables sont lus (parcours complet vérifié avec des événements rendus en `2019-12-03`, signature et désérialisation avec `2026-11-18.endive` ; les endpoints déclarés en `2026-06-24.dahlia` restent à confirmer au premier don réel).
 3. **Idempotence** : un événement déjà présent dans `ProcessedStripeEvents` est acquitté (`200`) et ignoré. Sinon, ses effets et la ligne `ProcessedStripeEvent` sont enregistrés dans le **même** `SaveChanges` ; un doublon concurrent bute sur l'index unique `IX_ProcessedStripeEvents_EventId` et est ignoré. Les événements non gérés sont aussi enregistrés puis ignorés. L'audit métier n'est écrit qu'après validation.
 4. **Traitement** par type d'événement :
 
@@ -131,7 +131,7 @@ Section `Stripe`, absente de `appsettings.template.json` : à ajouter hors conte
 |---|---|---|---|
 | `STRIPE_SECRET_KEY` | `Stripe:SecretKey` | vide | Clé API (secret) ; mode **test** en local et staging, **live** en production. Clé restreinte recommandée : *Checkout Sessions* et *Customer portal* en écriture suffisent (création de session, réutilisation du `Customer`, portail) |
 | `STRIPE_WEBHOOK_SECRET` | `Stripe:WebhookSecret` | vide | Secret de signature du endpoint (`whsec_...`, secret) |
-| `PUBLIC_SITE_URL` | `App:BaseUrl` | `http://localhost:8080` | Base des URL de retour du Checkout et du portail (aucune URL Stripe à configurer) |
+| `PUBLIC_SITE_URL` | `App:BaseUrl` | **requis** | Base des URL de retour du Checkout et du portail (aucune URL Stripe à configurer) |
 | (hors compose) | `Stripe:MinAmountCents` | `100` | Borne basse (centimes) |
 | (hors compose) | `Stripe:MaxAmountCents` | `50000` | Borne haute (centimes) |
 
