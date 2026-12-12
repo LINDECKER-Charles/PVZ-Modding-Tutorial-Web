@@ -34,6 +34,11 @@
     transform: translateY(0);
   }
 
+  /* Floats over any content: a surface backplate keeps what the ring is drawn on known. */
+  .admin-menu-btn:focus-visible {
+    box-shadow: var(--shadow-md), 0 0 0 6px var(--surface-0);
+  }
+
   .admin-menu-btn small {
     @apply text-xs uppercase tracking-[0.12em];
     color: var(--ink-muted);
