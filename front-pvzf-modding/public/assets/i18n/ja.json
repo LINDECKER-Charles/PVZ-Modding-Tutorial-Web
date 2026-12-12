@@ -660,6 +660,10 @@
       "invalidEmail": "メールが無効です。",
       "checkError": "メールの利用可能性の確認中にエラーが発生しました。"
     },
+    "currentPassword": {
+      "label": "現在のパスワード",
+      "invalid": "現在のパスワードが正しくありません。"
+    },
     "editPassword": {
       "backToProfile": "プロフィールに戻る",
       "eyebrow": "セキュリティ",

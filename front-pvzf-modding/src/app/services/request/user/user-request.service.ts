@@ -41,12 +41,14 @@ export class UserRequestService extends AbstractRequestService {
     return this.httpGet<boolean>(API.user.isVerified);
   }
 
-  public patchUserPassword(password: string): Observable<UserModel> {
-    return this.httpPatch<UserModel>(API.user.base, { "password" : password });
+  /** Le mot de passe actuel est exigé par l'API pour tout changement d'identifiants. */
+  public patchUserPassword(password: string, currentPassword: string): Observable<UserModel> {
+    return this.httpPatch<UserModel>(API.user.base, { password, currentPassword });
   }
 
-  public patchUserEmail(email: string): Observable<UserModel> {
-    return this.httpPatch<UserModel>(API.user.base, { "email" : email });
+  /** Le mot de passe actuel est exigé par l'API pour tout changement d'identifiants. */
+  public patchUserEmail(email: string, currentPassword: string): Observable<UserModel> {
+    return this.httpPatch<UserModel>(API.user.base, { email, currentPassword });
   }
 
   public patchUserName(username: string): Observable<UserModel> {

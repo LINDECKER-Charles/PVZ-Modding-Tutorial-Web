@@ -43,6 +43,18 @@
       }
     </div>
 
+    <div class="action-field">
+      <label for="currentPassword">{{ 'profile.currentPassword.label' | translate }}</label>
+      <app-password-input
+        id="currentPassword"
+        name="currentPassword"
+        [(ngModel)]="currentPassword"
+        [disabled]="state.loading()"
+        [required]="true"
+        autocomplete="current-password"
+      ></app-password-input>
+    </div>
+
     <div class="action-buttons">
       <a [routerLink]="'/profil' | locLink" class="btn-secondary">{{ 'common.cancel' | translate }}</a>
       <button

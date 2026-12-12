@@ -13,11 +13,13 @@ import { SecurityRequestService } from '../../../../services/request/user/securi
 import { LocLinkPipe } from '../../../../pipes/loc-link.pipe';
 import { FormActionComponent } from '../../../shared/form-action/form-action.component';
 import { FormState } from '../../../../services/forms/form-state';
+import { credentialChangeError } from '../../../../services/forms/current-password-error';
+import { PasswordInputComponent } from '../../../shared/password-input/password-input.component';
 
 @Component({
   selector: 'app-edit-email',
   standalone: true,
-  imports: [FormsModule, RouterModule, TranslateModule, LocLinkPipe, FormActionComponent],
+  imports: [FormsModule, RouterModule, TranslateModule, LocLinkPipe, FormActionComponent, PasswordInputComponent],
   templateUrl: './edit-email.component.html',
   styleUrl: './edit-email.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -25,6 +27,7 @@ import { FormState } from '../../../../services/forms/form-state';
 })
 export class EditEmailComponent {
   public newEmail = '';
+  public currentPassword = '';
 
   public readonly checking = signal(true);
   public readonly emailTaken = signal(false);
@@ -85,15 +88,19 @@ export class EditEmailComponent {
 
     this.state
       .run(
-        this.userRequest.patchUserEmail(this.newEmail).pipe(switchMap(() => this.auth.refresh())),
+        this.userRequest.patchUserEmail(this.newEmail, this.currentPassword).pipe(switchMap(() => this.auth.refresh())),
         {
           successMessage: this.translate.instant('profile.editEmail.success'),
-          errorMessage: this.translate.instant('profile.editEmail.error'),
+          mapError: (err) => credentialChangeError(err, this.translate, 'profile.editEmail.error'),
+          onSuccess: () => {
+            this.currentPassword = '';
+          },
         },
       )
       .pipe(
-        catchError((err) => {
-          console.log(err);
+        catchError(() => {
+          // Nouvel essai possible (mot de passe actuel mal saisi, par exemple).
+          this.submitted.set(false);
           return EMPTY;
         }),
         takeUntilDestroyed(this.destroyRef),
