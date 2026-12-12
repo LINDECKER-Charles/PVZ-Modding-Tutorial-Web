@@ -129,8 +129,8 @@ Details, geometry of the probes and known limits: [Exécution des tests](executi
 
 ### Performance — Lighthouse CI
 
-- `npm run test:lighthouse` builds with the **lighthouse** configuration (production optimizations, local API) and runs `lhci autorun` against `/en`, `/en/about`, `/en/forum`, `/en/tutorial`.
-- Budgets (`.lighthouserc.json`): accessibility and best-practices **error at >= 0.90**, SEO **error at >= 0.95**, performance **warn at >= 0.90** (warn because the measured server is not the production stack — see `.lighthouserc.README.md` for a representative perf run).
+- `npm run test:lighthouse` builds with the **lighthouse** configuration (production optimizations, API on `:5050`, which must be running) and runs `lhci autorun` against `/en`, `/en/about`, `/en/forum`, `/en/tutorial`, `/en/mentions-legales`, browser pinned to `en-US`, median of 3 runs.
+- Budgets (`.lighthouserc.json`, explained in `.lighthouserc.README.md`): performance **error at >= 0.90**, accessibility, best-practices and SEO **error at 1**, LCP, CLS and transferred bytes per resource type as errors, TBT as a warning. The full-site campaign on the Docker stack is described on the [performance](performance.md) page.
 
 ### Load — k6 (`load-tests/`)
 

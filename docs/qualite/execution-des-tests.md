@@ -76,10 +76,12 @@ test-e2e -Help    :: aide detaillee
     rejoués en ≥ 2 langues.
   - `a11y.spec.ts` : axe-core (WCAG 2.1 A/AA) sur les pages clés (accueil, about,
     forum, tuto, légal…), zéro violation critical/serious.
-- **Lighthouse** (`.lighthouserc.json`) : pages mesurées `/en`, `/en/about`, `/en/forum`,
-  `/en/tutorial` ; budgets `a11y/best-practices ≥ 0.90` (error), `seo ≥ 0.95` (error),
-  `performance ≥ 0.90` (warn sur dev build — voir `.lighthouserc.README.md` pour un
-  run perf représentatif sur build prod).
+- **Lighthouse** (`.lighthouserc.json`) : build `lighthouse` (optimisations de production)
+  servi en SSR, **back Development sur `:5050` requis** ; pages `/en`, `/en/about`,
+  `/en/forum`, `/en/tutorial`, `/en/mentions-legales`, navigateur en `en-US`, médiane de
+  3 passes. Budgets en erreur : `performance ≥ 0.90`, `a11y / best-practices / seo = 1`,
+  LCP, CLS et octets transférés par type ; TBT en avertissement. Détail dans
+  `.lighthouserc.README.md`, campagne complète dans [Performance](performance.md).
 
 **Backend et identifiants (optionnels).** Les parcours qui exigent l'API
 (`localhost:5050`) sont marqués SKIP si elle n'est pas joignable — jamais un échec.
