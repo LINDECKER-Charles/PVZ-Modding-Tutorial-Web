@@ -1,4 +1,4 @@
-[Documentation Hub](../README.md) › Security
+[Documentation](../README.md) › Security Architecture
 
 # Security Architecture
 
@@ -87,10 +87,13 @@ With the former Apache hosting, a static fallback CSP was added via `Header seti
 | `X-Frame-Options` | `DENY` | `DENY` |
 | `Referrer-Policy` | `strict-origin-when-cross-origin` | `no-referrer` (stricter — API URLs can contain identifiers) |
 | `Strict-Transport-Security` | 1 year, `includeSubDomains` (nginx, https only) | 1 year, `includeSubDomains` (Production only) |
-| `X-XSS-Protection` | `0` (legacy auditor off, per current guidance) | — |
-| `X-Robots-Tag` | `noindex, nofollow` on private paths (admin, messaging, editors…) | — |
+| `X-Robots-Tag` | SSR: mirrors the page's robots meta (`noindex, nofollow` on private pages, 404s and client-rendered shells); **every** response outside production (`PVZF_SEO_INDEXABLE` not `true`). See [SEO](../domaines/seo.md) | nginx adds `noindex` on `/api/` (JSON is never indexed) |
 
-CORS on the API is pinned to the configured front origin (`App:BaseUrl`) with explicit methods and headers (`WithMethods`/`WithHeaders`, no `AllowAny*`) and `AllowCredentials` for the cookie flow.
+In the API, the security headers middleware runs after `UseForwardedHeaders()` and before CORS/authentication. CORS on the API is pinned to the configured front origin (`App:BaseUrl`) with explicit methods and headers (`WithMethods`/`WithHeaders`, no `AllowAny*`) and `AllowCredentials` for the cookie flow.
+
+### Search-engine indexing outside production
+
+Staging and local stacks must never be indexed. Unless `SEO_INDEXABLE=true` (mapped to `PVZF_SEO_INDEXABLE` on `web-ssr`, set only in the production dotenv), the SSR server adds `X-Robots-Tag: noindex, nofollow` to every response, pages render `<meta name="robots" content="noindex">` and `robots.txt` is `Disallow: /`. Forgetting the variable in production de-indexes the whole site; the default is deliberately fail-closed.
 
 ---
 
@@ -113,6 +116,24 @@ CORS on the API is pinned to the configured front origin (`App:BaseUrl`) with ex
 - **Ranked roles**: `BANNED (0)` < `USER (1)` < `MODDEUR (2)` < `MODERATEUR (3)` < `ADMIN (4)` < `SUPER_ADMIN (5)`, enforced through policies (`ModdeurPolicy`, `ModerationPolicy`, `AdminPolicy`).
 - **Strict outranking** — `Roles.CanActOn(actor, target)` requires the actor to **strictly outrank** the target. A moderator can mask a user's content but not another moderator's; an admin cannot freeze a peer admin. This kills lateral privilege abuse inside the staff tiers.
 - Role changes themselves go through the same hierarchy checks, and every admin/moderation action is individually audit-logged.
+
+---
+
+## MCP gateway (AI connections)
+
+Administrators can connect an AI client to `POST /api/mcp`. Full design, scopes and configuration: [MCP](../MCP.md) (French). Security properties in short:
+
+- **Off by default** (`MCP_ENABLED=false`): the endpoint answers 404.
+- **Dedicated gateway** (`UsePvzfMcpGateway`), registered **before CORS and the site's authentication**: kill switch (404), `Origin` check (403), body size (413), token authentication (401 + `WWW-Authenticate: Bearer`), per-IP authentication-failure throttling and per-token rate limiting (429 + `Retry-After`). CORS is disabled on the endpoint and the site's session cookie is never read there.
+- **Bearer tokens only** (`pvzfmcp_` prefix, 32 random bytes, shown once, only the SHA-256 hash stored, constant-time comparison); mandatory expiry (`MCP_MAX_TOKEN_LIFETIME_DAYS`, 90 by default), optional read-only mode and IP/CIDR restriction, immediate revocation.
+- **Scopes capped by the owner's current role**: a token never exceeds what its ADMIN+ owner can do today; a demoted owner makes the token inert. Tools go through the same application services as the UI (same validation, visibility and audit); there is no delete tool.
+- nginx routes `/api/mcp` unbuffered with a 13 MB body cap, one notch above the API limit (see [Deployment](../exploitation/deploiement.md)).
+
+---
+
+## Content visibility (drafts)
+
+A single rule, `ContentVisibility`, governs modules, lessons and forum topics: **published content is visible to everyone; unpublished content (draft, archived) is visible, listable, editable and transferable only by its author and by ADMIN and above**. A lesson additionally requires its module to be visible. The predicates are translatable EF expressions applied at query level, never in memory after loading, and every service goes through them whatever the entry channel (HTTP or MCP). Content created through MCP is a draft by default; publishing requires the matching `*:publish` scope.
 
 ---
 
@@ -149,6 +170,24 @@ CORS on the API is pinned to the configured front origin (`App:BaseUrl`) with ex
 ## Proxy trust
 
 Kestrel sits behind nginx (itself behind the Caddy edge), so the client address arrives in `X-Forwarded-For`. nginx restores the real client IP (`real_ip`, recursive, from the private ranges) and forwards a single `X-Forwarded-For` value. The API only honors forwarded headers when the direct peer is loopback or inside the CIDR ranges configured in `ForwardedHeaders:KnownNetworks` (the private Docker ranges in `compose.yaml`), with **`ForwardLimit = 1`** — exactly one hop is unwrapped. A client cannot spoof its IP (and thereby evade IP-based rate limits or pollute the audit log) by sending its own `X-Forwarded-For`: only the value set by nginx is trusted. `UseForwardedHeaders()` runs before authentication so `RemoteIpAddress` is correct everywhere downstream.
+
+---
+
+## Email transport
+
+The mailer never falls back to cleartext. Port 465 uses implicit TLS (`SslOnConnect`, and `SMTP_USE_SSL=true` is mandatory on that port: startup validation rejects the mismatch); any other port requires STARTTLS. `SMTP_HOST` empty disables sending. The `From` address must belong to the authenticated mailbox; a visitor's address from the contact form goes to `Reply-To`, never `From`. See [E-mails](../domaines/e-mails.md).
+
+---
+
+## Backups
+
+Off-host backups are production-only. Application archives (media, on-demand snapshots) and pre-migration dumps are **age-encrypted with the public key only on the host**: the API can encrypt but not decrypt, and the admin UI offers neither download nor restore, so a stolen admin account can neither read nor overwrite data through it. Nightly database dumps are taken by infra-vps through a dedicated read-only role (`pg_read_all_data`, limited connections) created by the `migrate` step. Details: [Backups](../SAUVEGARDES.md) (French).
+
+---
+
+## Container hardening
+
+In staging and production every service runs with `no-new-privileges` and memory/PID limits; all but `postgres` drop every Linux capability (`cap_drop: [ALL]`). All images run as non-root users, and only nginx joins the shared `edge` network. See [Deployment](../exploitation/deploiement.md).
 
 ---
 
@@ -192,4 +231,10 @@ The `/api/donation/webhook` endpoint is the only unauthenticated write surface, 
 
 ---
 
-[Documentation Hub](../README.md) · See also: [Deployment](../exploitation/deploiement.md) · [Backend](backend.md)
+## Changelog
+
+Last verified against commit `cee2b8b`.
+
+---
+
+[Documentation](../README.md) · See also: [Deployment](../exploitation/deploiement.md) · [Backend](backend.md)
