@@ -38,7 +38,7 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Forum
                 .Where(ContentVisibility.Topics(ContentViewer.Anonymous))
                 .FirstOrDefaultAsync(t => t.Id == topicId && !t.IsDeleted);
             if (topic == null)
-                return ServiceResult.Fail("Topic introuvable.");
+                return ServiceResult.NotFound("Topic introuvable.");
 
             return await PersistReport(reporterId, ReportTargetType.Topic, topicId, trimmed,
                 "TOPIC_REPORTED", $"Topic #{topicId} '{topic.Slug}' signalé. Motif : {trimmed}");
@@ -50,12 +50,14 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Forum
             if (!guard.Success)
                 return guard;
 
-            // Le commentaire doit exister et ne pas être déjà retiré (soft-delete).
+            // Le commentaire doit exister, ne pas être déjà retiré (soft-delete) et appartenir à
+            // un sujet public : un commentaire de brouillon n'est ni signalable ni révélé.
+            IQueryable<Topic> publicTopics = _context.Topics.Where(ContentVisibility.Topics(ContentViewer.Anonymous));
             bool exists = await _context.Comments
                 .AsNoTracking()
-                .AnyAsync(c => c.Id == commentId && !c.IsDeleted);
+                .AnyAsync(c => c.Id == commentId && !c.IsDeleted && publicTopics.Any(t => t.Id == c.TopicId));
             if (!exists)
-                return ServiceResult.Fail("Commentaire introuvable.");
+                return ServiceResult.NotFound("Commentaire introuvable.");
 
             return await PersistReport(reporterId, ReportTargetType.Comment, commentId, trimmed,
                 "COMMENT_REPORTED", $"Commentaire #{commentId} signalé. Motif : {trimmed}");

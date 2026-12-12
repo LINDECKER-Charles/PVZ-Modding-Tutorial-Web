@@ -134,7 +134,7 @@ namespace BoilerplateJWT.API_Layer.Controllers.Forum
         {
             ServiceResult result = await _reportService.ReportTopic(
                 User.GetUserId(), Roles.RoleOf(User), id, req.Reason);
-            return result.Success ? Ok(result) : BadRequest(result);
+            return this.ToHttpResult(result);
         }
 
         [HttpPost("{id}/translations/link")]

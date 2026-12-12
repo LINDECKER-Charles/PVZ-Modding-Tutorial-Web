@@ -5,6 +5,7 @@ using BoilerplateJWT.Domain.Authorization;
 using BoilerplateJWT.Domain.Entities.Forum;
 using BoilerplateJWT.Infrastructure.Services.Application.Forum;
 using BoilerplateJWT.Infrastructure.Services.Application.I18n;
+using BoilerplateJWT.Infrastructure.Services.Application.Moderation;
 using BoilerplateJWT.Infrastructure.Services.Application.Seo;
 using BoilerplateJWT.Infrastructure.Services.Application.Users;
 using Xunit;
@@ -127,7 +128,7 @@ namespace BoilerplateJWT.Tests.Forum
             if (!canSee)
             {
                 // Le chemin succès de la réaction (ExecuteUpdate) n'est pas exécutable sur InMemory :
-                // seul le refus est vérifié ici, le succès l'est dans ReactionServiceTests.
+                // seul le refus est vérifié ici ; le succès est couvert par le scénario Postgres.
                 ServiceResult reaction = await new ReactionService(Db)
                     .Toggle(userId, role, new ToggleReactionRequest(ReactionTarget.Topic, draft.Id, ReactionType.Heart));
                 Assert.Equal(ServiceErrorKind.NotFound, comment.ErrorKind);
@@ -176,6 +177,39 @@ namespace BoilerplateJWT.Tests.Forum
             draft.TranslationGroupId = group;
             await Db.SaveChangesAsync();
             Assert.Empty(await Translations().GetTopicTranslations(group, mine.Id));
+        }
+
+        [Fact]
+        public async Task Moderation_CommentOnDraft_NotFoundForModerator_AdminCanHide()
+        {
+            Topic draft = SeedTopic(UserId, TopicStatus.Draft);
+            Comment comment = SeedComment(draft.Id, UserId);
+            ModerationService moderation = new(Db, Audit, Notifications, null!); // jeton non sollicité
+
+            ServiceResult hiddenByModerator = await moderation.HideComment(
+                ModeratorId, Roles.Moderateur, comment.Id, "Motif de modération suffisant");
+            ServiceResult unhiddenByModerator = await moderation.UnhideComment(ModeratorId, Roles.Moderateur, comment.Id);
+            ServiceResult hiddenByAdmin = await moderation.HideComment(
+                AdminId, Roles.Admin, comment.Id, "Motif de modération suffisant");
+
+            Assert.Equal(ServiceErrorKind.NotFound, hiddenByModerator.ErrorKind);
+            Assert.Equal(ServiceErrorKind.NotFound, unhiddenByModerator.ErrorKind);
+            Assert.True(hiddenByAdmin.Success);
+        }
+
+        [Fact]
+        public async Task Report_TopicOrCommentOfDraft_IsNotFound()
+        {
+            Topic draft = SeedTopic(UserId, TopicStatus.Draft);
+            Comment comment = SeedComment(draft.Id, UserId);
+            ReportService reports = new(Db, Audit);
+
+            ServiceResult topicReport = await reports.ReportTopic(OtherUserId, Roles.User, draft.Id, "Contenu douteux à vérifier");
+            ServiceResult commentReport = await reports.ReportComment(OtherUserId, Roles.User, comment.Id, "Contenu douteux à vérifier");
+
+            Assert.Equal(ServiceErrorKind.NotFound, topicReport.ErrorKind);
+            Assert.Equal(ServiceErrorKind.NotFound, commentReport.ErrorKind);
+            Assert.Empty(Db.Reports);
         }
 
         [Fact]

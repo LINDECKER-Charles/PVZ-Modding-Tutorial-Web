@@ -189,6 +189,7 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Tutorial
 
             string action;
             Module module;
+            int[] replacedIds = Array.Empty<int>();
 
             if (existing != null && mode == "upsert")
             {
@@ -203,12 +204,12 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Tutorial
 
                 // Remplace les leçons/blocs visibles de l'importeur : suppression puis recréation
                 // (idempotent). Les brouillons d'un tiers portés par ce module sont conservés.
-                HashSet<int> replaceable = (await _context.Lessons
+                replacedIds = await _context.Lessons
                     .Where(l => l.ModuleId == module.Id)
                     .Where(ContentVisibility.Lessons(viewer))
                     .Select(l => l.Id)
-                    .ToListAsync()).ToHashSet();
-                List<Lesson> replaced = module.Lessons.Where(l => replaceable.Contains(l.Id)).ToList();
+                    .ToArrayAsync();
+                List<Lesson> replaced = module.Lessons.Where(l => replacedIds.Contains(l.Id)).ToList();
                 _context.ContentBlocks.RemoveRange(replaced.SelectMany(l => l.ContentBlocks));
                 _context.Lessons.RemoveRange(replaced);
                 foreach (Lesson lesson in replaced)
@@ -238,9 +239,26 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Tutorial
                 action = "created";
             }
 
+            // Slugs de mini-cours déjà pris hors des leçons remplacées (brouillons d'un tiers conservés,
+            // autres modules) : la leçon entrante est suffixée plutôt que de violer l'unicité.
+            LessonNode[] lessonNodes = (node.Lessons ?? Array.Empty<LessonNode>()).OrderBy(l => l.Order).ToArray();
+            string[] incomingSlugs = lessonNodes.Select(l => l.Slug).ToArray();
+            HashSet<string> reservedSlugs = (await _context.Lessons
+                .Where(l => incomingSlugs.Contains(l.Slug) && !replacedIds.Contains(l.Id))
+                .Select(l => l.Slug)
+                .ToListAsync()).ToHashSet(StringComparer.Ordinal);
+
             int lessonCount = 0, blockCount = 0;
-            foreach (LessonNode lessonNode in (node.Lessons ?? Array.Empty<LessonNode>()).OrderBy(l => l.Order))
+            foreach (LessonNode original in lessonNodes)
             {
+                LessonNode lessonNode = original;
+                if (reservedSlugs.Contains(original.Slug))
+                {
+                    lessonNode = original with { Slug = await UniqueLessonSlugAsync(original.Slug, reservedSlugs) };
+                    warnings.Add($"Slug de mini-cours '{original.Slug}' déjà présent : importé sous '{lessonNode.Slug}'.");
+                }
+                reservedSlugs.Add(lessonNode.Slug);
+
                 Lesson lesson = BuildLesson(actorId, module, lessonNode, mediaMap, out int blocks);
                 module.Lessons.Add(lesson);
                 lessonCount++;
@@ -318,6 +336,18 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Tutorial
                     return candidate;
             }
             return $"{baseSlug}-{Guid.NewGuid():N}".Substring(0, 80);
+        }
+
+        private async Task<string> UniqueLessonSlugAsync(string baseSlug, IReadOnlySet<string> reserved)
+        {
+            for (int i = 2; i < 1000; i++)
+            {
+                string candidate = $"{baseSlug}-{i}";
+                if (!reserved.Contains(candidate) && !await _context.Lessons.AnyAsync(l => l.Slug == candidate))
+                    return candidate;
+            }
+            string fallback = $"{baseSlug}-{Guid.NewGuid():N}";
+            return fallback.Length > 80 ? fallback[..80] : fallback;
         }
     }
 }
