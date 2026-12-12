@@ -15,8 +15,10 @@ using BoilerplateJWT.API_Layer.Hubs;
 using BoilerplateJWT.API_Layer.Hubs.Core;
 using BoilerplateJWT.API_Layer.Middleware;
 using BoilerplateJWT.Infrastructure.Data;
+using BoilerplateJWT.Infrastructure.Data.Roles;
 using BoilerplateJWT.Infrastructure.Repositories.Users;
 using BoilerplateJWT.Infrastructure.Services.Application.Admin;
+using BoilerplateJWT.Infrastructure.Services.Application.Admin.Backups;
 using BoilerplateJWT.Infrastructure.Services.Application.Forum;
 using BoilerplateJWT.Infrastructure.Services.Application.Friends;
 using BoilerplateJWT.Infrastructure.Services.Application.I18n;
@@ -33,6 +35,7 @@ using BoilerplateJWT.Infrastructure.Services.External.Worker;
 using BoilerplateJWT.Infrastructure.Services.Security.Auth;
 using BoilerplateJWT.Infrastructure.Services.Security.RateLimiting;
 using Microsoft.AspNetCore.SignalR;
+using Microsoft.Extensions.Options;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -235,6 +238,9 @@ builder.Services.AddScoped<BoilerplateJWT.Infrastructure.Services.Application.Ad
 builder.Services.AddScoped<BoilerplateJWT.Infrastructure.Services.Application.Admin.Stats.IAdminStatsService,
     BoilerplateJWT.Infrastructure.Services.Application.Admin.Stats.AdminStatsService>();
 
+// Sauvegardes (onglet super-admin + passe nocturne des médias) : inertes sans section Backup.
+builder.Services.AddBackups(builder.Configuration);
+
 // i18n : résolveur sans état (cf. spec i18n-system §3) + RequestLocalization.
 builder.Services.AddSingleton<ILanguageResolver, LanguageResolver>();
 
@@ -283,7 +289,13 @@ var app = builder.Build();
 if (args.Contains("migrate", StringComparer.Ordinal))
 {
     using var migrationScope = app.Services.CreateScope();
-    await migrationScope.ServiceProvider.GetRequiredService<AppDbContext>().Database.MigrateAsync();
+    var migrationDb = migrationScope.ServiceProvider.GetRequiredService<AppDbContext>();
+    await migrationDb.Database.MigrateAsync();
+    // Rôle de lecture de la sauvegarde d'infra-vps : seulement si le calque prod fournit son mot de passe.
+    await BackupRoleProvisioner.EnsureAsync(
+        migrationDb,
+        migrationScope.ServiceProvider.GetRequiredService<IOptions<BackupOptions>>().Value.Role,
+        app.Logger);
     return;
 }
 
