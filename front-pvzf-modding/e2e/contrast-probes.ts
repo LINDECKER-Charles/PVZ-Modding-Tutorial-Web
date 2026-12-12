@@ -52,6 +52,8 @@ interface Probe {
   readonly boxes: readonly Box[];
   readonly min: number;
   readonly percentile: number;
+  /** Inside a `position: fixed` overlay: measured on a viewport capture, not the full page. */
+  readonly floating?: boolean;
 }
 
 const AA_TEXT = 4.5;
@@ -64,6 +66,12 @@ const HIDE_TEXT_CSS =
   '*, *::before, *::after { color: transparent !important; -webkit-text-fill-color: transparent !important; ' +
   '-webkit-text-stroke-color: transparent !important; text-shadow: none !important; ' +
   'text-decoration-color: transparent !important; caret-color: transparent !important; }';
+
+/**
+ * Fixed overlays (floating menu button, toasts) land over the page bottom in a
+ * full-page capture: veiled there, their own text is measured on a viewport capture.
+ */
+const VEIL_FIXED_CSS = '[data-contrast-veil] { visibility: hidden !important; }';
 
 async function screenshotBase64(page: Page): Promise<string> {
   await page.evaluate(() => window.scrollTo(0, 0));
@@ -89,10 +97,12 @@ async function measureInPage([png, probes]: readonly [string, readonly Probe[]])
   return probes.map((probe) => {
     const ratios: number[] = [];
     for (const box of probe.boxes) {
-      const x = Math.max(0, Math.floor(box.x));
-      const y = Math.max(0, Math.floor(box.y));
-      const w = Math.min(bitmap.width - x, Math.ceil(box.w));
-      const h = Math.min(bitmap.height - y, Math.ceil(box.h));
+      // Rounded edges keep the pixels the box covers at least half: a 2px ring
+      // at a fractional offset must not bleed onto the row beside it.
+      const x = Math.max(0, Math.round(box.x));
+      const y = Math.max(0, Math.round(box.y));
+      const w = Math.min(bitmap.width, Math.round(box.x + box.w)) - x;
+      const h = Math.min(bitmap.height, Math.round(box.y + box.h)) - y;
       if (w <= 0 || h <= 0) continue;
       const data = ctx.getImageData(x, y, w, h).data;
       const step = Math.max(1, Math.floor((w * h) / 4000));
@@ -148,6 +158,12 @@ function collectTextProbes([aaText, aaLarge, disabledFloor]: readonly [number, n
     return false;
   };
 
+  const isFixed = (el: Element): boolean => getComputedStyle(el).position === 'fixed';
+  const inFixed = (el: Element): boolean => {
+    for (let n: Element | null = el; n; n = n.parentElement) if (isFixed(n)) return true;
+    return false;
+  };
+
   const probes: Probe[] = [];
   const seen = new Set<Element>();
   const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
@@ -189,8 +205,10 @@ function collectTextProbes([aaText, aaLarge, disabledFloor]: readonly [number, n
       boxes,
       min: el.closest(':disabled, [aria-disabled="true"]') ? disabledFloor : large ? aaLarge : aaText,
       percentile: 0.05,
+      floating: inFixed(el),
     });
   }
+  for (const el of document.querySelectorAll('body *')) if (isFixed(el)) el.setAttribute('data-contrast-veil', '');
   return probes;
 }
 
@@ -201,15 +219,31 @@ function collectTextProbes([aaText, aaLarge, disabledFloor]: readonly [number, n
 export async function probeTextOnComplexBackgrounds(page: Page): Promise<ContrastFinding[]> {
   await page.evaluate(() => window.scrollTo(0, 0));
   const probes = await page.evaluate(collectTextProbes, [AA_TEXT, AA_LARGE_TEXT, DISABLED_FLOOR] as const);
-  if (!probes.length) return [];
+  const unveil = (): Promise<void> =>
+    page.evaluate(() =>
+      document.querySelectorAll('[data-contrast-veil]').forEach((el) => el.removeAttribute('data-contrast-veil')),
+    );
+  if (!probes.length) return unveil().then(() => []);
+  const remove = (node: unknown): void => (node as Element).remove();
   const hide = await page.addStyleTag({ content: HIDE_TEXT_CSS });
-  const png = await screenshotBase64(page);
-  await hide.evaluate((node) => (node as Element).remove());
-  return measure(page, png, probes);
+  const veil = await page.addStyleTag({ content: VEIL_FIXED_CSS });
+  const fullPng = await screenshotBase64(page);
+  await veil.evaluate(remove);
+  const floating = probes.filter((p) => p.floating);
+  // At scroll 0 the page and viewport coordinates of a fixed overlay coincide.
+  const viewport = floating.length
+    ? (await page.screenshot({ animations: 'disabled', scale: 'css' })).toString('base64')
+    : null;
+  await hide.evaluate(remove);
+  await unveil();
+  return [
+    ...(await measure(page, fullPng, probes.filter((p) => !p.floating))),
+    ...(viewport ? await measure(page, viewport, floating) : []),
+  ];
 }
 
 /** Runs in the page: outline band (one box per side) of the focused element, viewport coordinates. */
-function focusedRing(aaNonText: number): (Probe & { readonly clip: Box }) | null {
+function focusedRing([aaNonText, vw, vh]: readonly [number, number, number]): (Probe & { readonly clip: Box }) | null {
   const el = document.activeElement;
   if (!el || el === document.body) return null;
   const cs = getComputedStyle(el);
@@ -227,16 +261,17 @@ function focusedRing(aaNonText: number): (Probe & { readonly clip: Box }) | null
   const y = r.top - off - width;
   const w = r.width + 2 * (off + width);
   const h = r.height + 2 * (off + width);
-  // Screenshot clip: the ring plus a margin, kept inside the viewport.
+  // Screenshot clip: the ring plus a margin, kept inside the screenshot
+  // viewport (innerWidth grows past it when a mobile page overflows).
   const cx = Math.max(0, Math.floor(x) - 2);
   const cy = Math.max(0, Math.floor(y) - 2);
   const clip = {
     x: cx,
     y: cy,
-    w: Math.min(innerWidth, Math.ceil(x + w) + 2) - cx,
-    h: Math.min(innerHeight, Math.ceil(y + h) + 2) - cy,
+    w: Math.min(vw, Math.ceil(x + w) + 2) - cx,
+    h: Math.min(vh, Math.ceil(y + h) + 2) - cy,
   };
-  if (clip.w <= 0 || clip.h <= 0) return null;
+  if (clip.w < 1 || clip.h < 1) return null;
   const side = (bx: number, by: number, bw: number, bh: number): Box => ({ x: bx - cx, y: by - cy, w: bw, h: bh });
   const classes = [...el.classList].filter((c) => !c.startsWith('ng-')).slice(0, 2);
   return {
@@ -260,18 +295,40 @@ function focusedRing(aaNonText: number): (Probe & { readonly clip: Box }) | null
 const HIDE_OUTLINE_CSS = '*, *::before, *::after { outline-color: transparent !important; }';
 
 /**
- * Focus outlines of the first `stops` keyboard focus stops, measured against
- * the pixels under each side of the ring (median per side) with the element
- * focused. A ring may cross a sticker shadow on one side, so the second worst
- * side is gated at 3:1: the ring must stand out on at least three sides.
+ * Focus outlines measured against the pixels under each side of the ring
+ * (median per side) with the element focused. A ring may cross a sticker
+ * shadow on one side, so the second worst side is gated at 3:1: the ring must
+ * stand out on at least three sides.
+ *
+ * Two keyboard passes: the first `stops` stops of the page (header chrome),
+ * then `stops` more from the start of `main`, which the header would otherwise
+ * exhaust on desktop.
  */
 export async function probeFocusIndicators(page: Page, stops = 15): Promise<ContrastFinding[]> {
-  await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
   const findings: ContrastFinding[] = [];
   const seen = new Set<string>();
+  await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
+  await tabThrough(page, stops, seen, findings);
+  const hasMain = await page.evaluate(() => {
+    const main = document.querySelector<HTMLElement>('main');
+    if (!main) return false;
+    const had = main.getAttribute('tabindex');
+    main.setAttribute('tabindex', '-1');
+    main.focus({ preventScroll: true });
+    if (had === null) main.removeAttribute('tabindex');
+    else main.setAttribute('tabindex', had);
+    return true;
+  });
+  if (hasMain) await tabThrough(page, stops, seen, findings);
+  await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
+  return findings;
+}
+
+async function tabThrough(page: Page, stops: number, seen: Set<string>, findings: ContrastFinding[]): Promise<void> {
+  const viewport = page.viewportSize() ?? { width: 1280, height: 720 };
   for (let i = 0; i < stops; i++) {
     await page.keyboard.press('Tab');
-    const ring = await page.evaluate(focusedRing, AA_NON_TEXT);
+    const ring = await page.evaluate(focusedRing, [AA_NON_TEXT, viewport.width, viewport.height] as const);
     if (!ring) continue;
     const key = `${ring.target}|${ring.text}`;
     if (seen.has(key)) continue;
@@ -289,8 +346,6 @@ export async function probeFocusIndicators(page: Page, stops = 15): Promise<Cont
       findings.push({ kind: 'focus', target: ring.target, text: ring.text, ratio: +secondWorst.toFixed(2), min: ring.min });
     }
   }
-  await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
-  return findings;
 }
 
 export function formatFindings(findings: readonly ContrastFinding[]): string {

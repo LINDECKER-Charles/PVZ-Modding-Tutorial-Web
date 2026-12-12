@@ -51,9 +51,9 @@ const ADMIN_PAGES: readonly ContrastPage[] = [
   { name: 'admin-users', path: '/en/admin/users', guaranteed: false },
   { name: 'admin-moderation', path: '/en/admin/moderation', guaranteed: false },
   { name: 'admin-reports', path: '/en/admin/reports', guaranteed: false, ready: 'main.reports-page' },
-  { name: 'admin-contact', path: '/en/admin/contact', guaranteed: false },
+  { name: 'admin-contact', path: '/en/admin/contact', guaranteed: false, ready: 'main.contact-page' },
   { name: 'admin-audit-logs', path: '/en/admin/audit-logs', guaranteed: false },
-  { name: 'admin-storage', path: '/en/admin/storage', guaranteed: false },
+  { name: 'admin-storage', path: '/en/admin/storage', guaranteed: false, ready: 'main.storage-page' },
 ];
 
 function adminCredentials(): TestCredentials | null {
