@@ -42,6 +42,7 @@ import {
 } from '../../../models/forum/forum.model';
 import { LanguageDto, NATIVE_NAMES, SUPPORTED_LANGUAGES } from '../../../models/i18n/i18n.model';
 import { LocLinkPipe } from '../../../pipes/loc-link.pipe';
+import { categoryLabelKey } from '../../../pipes/category-label.pipe';
 import { apiErrorMessage } from '../../../core/api-error';
 
 type TypeFilter = TopicType | undefined;
@@ -155,7 +156,7 @@ export class TopicListComponent implements OnInit, OnDestroy {
   /** Options du filtre catégorie : « toutes » (valeur vide) puis catégories par slug. */
   public readonly categorySelectOptions = computed<SelectOption<string>[]>(() => [
     { value: '', labelKey: 'forum.allCategories' },
-    ...this.categories().map((cat) => ({ value: cat.slug, label: cat.name })),
+    ...this.categories().map((cat) => ({ value: cat.slug, labelKey: categoryLabelKey(cat.slug), label: cat.name })),
   ]);
   public readonly total = signal<number>(0);
 

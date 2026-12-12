@@ -24,6 +24,7 @@ import { CommentThreadComponent } from './comment-thread/comment-thread';
 import { TranslationSwitcherComponent } from '../../shared/translation-switcher/translation-switcher';
 import { ModerationModalComponent } from '../../shared/moderation-modal/moderation-modal';
 import { LocLinkPipe } from '../../../pipes/loc-link.pipe';
+import { CategoryLabelPipe } from '../../../pipes/category-label.pipe';
 import { LanguageService } from '../../../services/core/language';
 import { ContentSeoService, firstMarkdownImage } from '../../../services/meta/content-seo.service';
 import { AvatarComponent } from '../../shared/avatar/avatar.component';
@@ -34,7 +35,7 @@ import { apiErrorMessage, apiErrorStatus } from '../../../core/api-error';
 @Component({
   selector: 'app-topic-detail',
   standalone: true,
-  imports: [RouterLink, DatePipe, ReactionBarComponent, CommentThreadComponent, TranslateModule, TranslationSwitcherComponent, ModerationModalComponent, LocLinkPipe, AvatarComponent, IconComponent, PvzfSpriteComponent],
+  imports: [RouterLink, DatePipe, ReactionBarComponent, CommentThreadComponent, TranslateModule, TranslationSwitcherComponent, ModerationModalComponent, LocLinkPipe, CategoryLabelPipe, AvatarComponent, IconComponent, PvzfSpriteComponent],
   templateUrl: './topic-detail.html',
   styleUrl: './topic-detail.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

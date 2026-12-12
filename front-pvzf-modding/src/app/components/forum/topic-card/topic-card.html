@@ -28,7 +28,7 @@
     @if (topic.categoryName) {
       <span class="cat-chip">
         <app-pvzf-sprite name="panneau" [displaySize]="14" loading="eager" />
-        {{ topic.categoryName }}
+        {{ topic.categoryName | categoryLabel: topic.categorySlug }}
       </span>
     }
 

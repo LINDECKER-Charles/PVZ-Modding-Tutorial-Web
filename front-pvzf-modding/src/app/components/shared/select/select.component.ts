@@ -19,6 +19,7 @@ import { ControlValueAccessor, NgControl, Validators } from '@angular/forms';
 import { _IdGenerator } from '@angular/cdk/a11y';
 import { CdkConnectedOverlay, ConnectedPosition, ConnectedOverlayPositionChange } from '@angular/cdk/overlay';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { TranslateOrPipe } from '../../../pipes/translate-or.pipe';
 
 import { IconComponent } from '../icon/icon.component';
 import { PvzfSpriteComponent } from '../pvzf-sprite/pvzf-sprite';
@@ -67,7 +68,7 @@ const ABOVE_END: ConnectedPosition = { originX: 'end', originY: 'top', overlayX:
 @Component({
   selector: 'app-select',
   standalone: true,
-  imports: [CdkConnectedOverlay, NgTemplateOutlet, TranslateModule, IconComponent, PvzfSpriteComponent],
+  imports: [CdkConnectedOverlay, NgTemplateOutlet, TranslateModule, TranslateOrPipe, IconComponent, PvzfSpriteComponent],
   templateUrl: './select.component.html',
   styleUrl: './select.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -184,7 +185,10 @@ export class SelectComponent<T> implements ControlValueAccessor, DoCheck {
   }
 
   protected labelOf(option: SelectOption<T>): string {
-    return option.labelKey ? this.translate.instant(option.labelKey) : (option.label ?? '');
+    if (!option.labelKey) return option.label ?? '';
+    const translated: unknown = this.translate.instant(option.labelKey);
+    // ngx-translate renvoie la clé elle-même quand elle manque : repli sur le libellé littéral.
+    return translated === option.labelKey && option.label !== undefined ? option.label : String(translated);
   }
 
   // ===== Ouverture / fermeture =====

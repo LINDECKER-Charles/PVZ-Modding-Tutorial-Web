@@ -2,7 +2,7 @@ import { Component, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormControl, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { OverlayContainer } from '@angular/cdk/overlay';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
 
 import { SelectComponent } from './select.component';
 import { SelectItem } from './select.model';
@@ -449,6 +449,26 @@ describe('SelectComponent', () => {
         expect(document.activeElement).toBe(trigger);
       });
     });
+  });
+
+  it('labelKey traduit, repli sur label quand la clé manque au catalogue', () => {
+    const translate = TestBed.inject(TranslateService);
+    translate.setTranslation('en', { categories: { entraide: 'Help' } });
+    translate.use('en');
+    const fixture = TestBed.createComponent(ReactiveHostComponent);
+    fixture.componentInstance.options.set([
+      { value: 'entraide', labelKey: 'categories.entraide', label: 'Entraide' },
+      { value: 'modding', labelKey: 'categories.modding', label: 'Modding' },
+    ]);
+    fixture.componentInstance.control.setValue('modding');
+    fixture.detectChanges();
+    const trigger = fixture.nativeElement.querySelector('[role="combobox"]') as HTMLButtonElement;
+    expect(trigger.textContent).toContain('Modding');
+    expect(trigger.textContent).not.toContain('categories.');
+    trigger.click();
+    fixture.detectChanges();
+    expect(optionLabels()).toEqual(['Help', 'Modding']);
+    fixture.destroy();
   });
 
   it('ngModel : valeur initiale numérique et mise à jour', async () => {

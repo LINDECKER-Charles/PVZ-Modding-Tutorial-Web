@@ -42,6 +42,8 @@ export interface TopicListItem {
   excerpt?: string | null;
   author: UserPreview;
   categoryName?: string | null;
+  /** Slug de la catégorie : clé de traduction `categories.<slug>` (cf. `categoryLabel`). */
+  categorySlug?: string | null;
   tags: string[];
   commentCount: number;
   reactionCount: number;
@@ -94,6 +96,8 @@ export interface TopicDetail {
   bodyMarkdown: string;
   author: UserPreview;
   categoryName?: string | null;
+  /** Slug de la catégorie : clé de traduction `categories.<slug>` (cf. `categoryLabel`). */
+  categorySlug?: string | null;
   tags: string[];
   snippets: CodeSnippetDto[];
   reactions: ReactionSummary[];
