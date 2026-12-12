@@ -1,0 +1,72 @@
+name: Bug report
+description: Something on the site or in the code does not work as expected.
+title: "[Bug] "
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to report a bug. English or French are both fine.
+        **Security problem?** Do not file it here: follow [SECURITY.md](https://github.com/LINDECKER-Charles/PVZ-Modding-Tutorial-Web/blob/main/SECURITY.md).
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Tutorials (curriculum, lessons, editor)
+        - Forum
+        - Accounts, profile, friends
+        - Messaging and notifications
+        - Administration and moderation
+        - AI connections (MCP)
+        - Donations
+        - Translations (i18n)
+        - Accessibility or theming
+        - Local setup, Docker or CI
+        - Other
+    validations:
+      required: true
+  - type: dropdown
+    id: environment
+    attributes:
+      label: Where did it happen?
+      options:
+        - Production site (modding.pvzf-almanac.com)
+        - Staging site
+        - Local Docker stack
+        - Local native run (dotnet run / npm start)
+    validations:
+      required: true
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: What you saw, and what you expected instead.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Go to /en/forum
+        2. Click on ...
+        3. See ...
+    validations:
+      required: true
+  - type: input
+    id: url
+    attributes:
+      label: Page URL
+      placeholder: https://modding.pvzf-almanac.com/en/...
+  - type: input
+    id: browser
+    attributes:
+      label: Browser, device and site language
+      placeholder: Firefox 140 on Windows 11, English, dark theme
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs or screenshots
+      description: Console errors, API responses or screenshots. Remove any personal data, cookie or token first.
+      render: text

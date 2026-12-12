@@ -1,0 +1,45 @@
+name: Feature request
+description: Suggest an improvement for the tutorials, the forum or the platform.
+title: "[Feature] "
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for the idea. English or French are both fine. Check the [feature tour](https://github.com/LINDECKER-Charles/PVZ-Modding-Tutorial-Web/blob/main/docs/produit/fonctionnalites.md) first: it may already exist.
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: What are you trying to do, and what gets in the way today?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposal
+      description: What should happen instead? Mockups, examples and links are welcome.
+    validations:
+      required: true
+  - type: dropdown
+    id: audience
+    attributes:
+      label: Who benefits?
+      multiple: true
+      options:
+        - Visitors and learners
+        - Members
+        - Modders (tutorial authors)
+        - Moderators
+        - Administrators
+        - Contributors to this repository
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+  - type: checkboxes
+    id: contribution
+    attributes:
+      label: Contribution
+      options:
+        - label: I would like to work on this myself (see CONTRIBUTING.md).
