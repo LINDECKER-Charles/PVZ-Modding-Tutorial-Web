@@ -98,6 +98,10 @@ jobs:
           ENV_FILE: ${{ secrets.ENV_FILE }}
         run: |
           umask 077
+          [ -f scripts/ci/env-contract.mjs ] || {
+            echo "::error::Révision antérieure à ce pipeline (pas de contrat dotenv) : hors de portée du rollback automatisé."
+            exit 1
+          }
           # COMPOSE_FILE et IMAGE_TAG sont imposés par la cible, jamais par le secret.
           printf '%s\n' "$ENV_FILE" | grep -vE '^(COMPOSE_FILE|IMAGE_TAG)=' > secret.env
           node scripts/ci/env-contract.mjs --target "$TARGET" --file secret.env
