@@ -1,6 +1,7 @@
 using BoilerplateJWT.Domain.Entities.Users;
 using BoilerplateJWT.Infrastructure.Services.External.Upload;
 using Microsoft.AspNetCore.Http;
+using Microsoft.Extensions.Logging.Abstractions;
 using Xunit;
 
 namespace BoilerplateJWT.Tests.Upload
@@ -57,22 +58,22 @@ namespace BoilerplateJWT.Tests.Upload
         // ---- Avatar ----
 
         [Fact]
-        public async Task Avatar_CleansPreviousDerivatives_AndStoresPrimary()
+        public async Task Avatar_WritesAVersionedName_LeavesThePreviousOne_AndStoresPrimary()
         {
-            RecordingUpload upload = new("uploads/users/1/avatar/1_pdp.png");
-            RecordingImageProcessing img = new(new ImageDerivativesResult("uploads/users/1/avatar/1_pdp.webp", "32w 64w", 256, 256));
-            UserUploadService service = new(upload, img);
+            RecordingUpload upload = new("uploads/users/1/avatar/1_pdp_v.png");
+            RecordingImageProcessing img = new(new ImageDerivativesResult("uploads/users/1/avatar/1_pdp_v.webp", "32w 64w", 256, 256));
+            UserUploadService service = new(upload, img, NullLogger<UserUploadService>.Instance);
 
             User user = new() { Id = 1, Email = "u@t", Slug = "u", Password = "x", Role = "USER", PdpPath = "uploads/profile-pictures/old.webp" };
 
-            AvatarUploadResult result = await service.UpdatePdpAsync(DummyFile("a.png"), user);
+            AvatarUploadResult result = await service.UpdatePdpAsync(DummyFile("a.PNG"), user);
 
-            // Ancien avatar nettoyé avant écriture du nouveau.
-            Assert.Contains("uploads/profile-pictures/old.webp", upload.DeletedWithDerivatives);
-            // Nom déterministe {id}_pdp.{ext}, rangé sous le dossier avatar de l'utilisateur (feature 40).
-            Assert.Equal("1_pdp.png", upload.LastFileName);
+            // L'ancien avatar reste servi : l'appelant le libère après enregistrement du nouveau.
+            Assert.Empty(upload.DeletedWithDerivatives);
+            // Nom versionné {id}_pdp_{version}.{ext}, rangé sous le dossier avatar de l'utilisateur (feature 40).
+            Assert.Matches("^1_pdp_[0-9a-f]{32}\\.png$", upload.LastFileName);
             Assert.Equal("uploads/users/1/avatar", upload.LastTargetFolder);
-            Assert.Equal("uploads/users/1/avatar/1_pdp.webp", result.StoredPath);
+            Assert.Equal("uploads/users/1/avatar/1_pdp_v.webp", result.StoredPath);
             // Largeurs générées bornées par la dimension réelle (256 >= toutes).
             Assert.Equal(new[] { 32, 64, 128, 256 }, result.VariantWidths);
         }
@@ -83,14 +84,14 @@ namespace BoilerplateJWT.Tests.Upload
             RecordingUpload upload = new("uploads/profile-pictures/2_pdp.png");
             // Repli sur original : srcset vide -> aucune largeur exposée.
             RecordingImageProcessing img = new(new ImageDerivativesResult("uploads/profile-pictures/2_pdp.png", string.Empty, 0, 0));
-            UserUploadService service = new(upload, img);
+            UserUploadService service = new(upload, img, NullLogger<UserUploadService>.Instance);
 
             User user = new() { Id = 2, Email = "u@t", Slug = "u2", Password = "x", Role = "USER", PdpPath = null };
 
             AvatarUploadResult result = await service.UpdatePdpAsync(DummyFile(), user);
 
             Assert.Empty(result.VariantWidths);
-            Assert.False(upload.DeletedWithDerivatives.Any()); // pas d'ancien avatar à nettoyer
+            Assert.False(upload.DeletedWithDerivatives.Any());
         }
 
         // ---- fakes ----

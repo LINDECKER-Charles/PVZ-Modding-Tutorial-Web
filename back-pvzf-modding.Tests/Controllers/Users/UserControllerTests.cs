@@ -54,7 +54,17 @@ namespace BoilerplateJWT.Tests.Controllers.Users
         private sealed class FakeUserUploadService : IUserUploadService
         {
             public AvatarUploadResult Result = new("uploads/avatar.webp", new List<int> { 64, 128 }, 256, 256);
-            public Task<AvatarUploadResult> UpdatePdpAsync(IFormFile file, User user) => Task.FromResult(Result);
+            public bool Rejects;
+            public List<string?> Deleted { get; } = new();
+
+            public Task<AvatarUploadResult> UpdatePdpAsync(IFormFile file, User user) =>
+                Rejects ? throw new ArgumentException("Fichier refusé.") : Task.FromResult(Result);
+
+            public Task DeletePdpAsync(string? pdpPath)
+            {
+                Deleted.Add(pdpPath);
+                return Task.CompletedTask;
+            }
         }
 
         private sealed class FakeImageProcessingService : IImageProcessingService
@@ -435,21 +445,44 @@ namespace BoilerplateJWT.Tests.Controllers.Users
         }
 
         [Fact]
-        public async Task UploadFile_Success_ReturnsOk()
+        public async Task UploadFile_Success_ReturnsOk_AndReleasesThePreviousAvatarAfterSaving()
         {
             byte[] bytes = { 1, 2, 3 };
             IFormFile file = new FormFile(new MemoryStream(bytes), 0, bytes.Length, "file", "a.png");
-            FakeUserAccountService svc = new() { User = SampleUser() };
-            Assert.IsType<OkObjectResult>(await Make(svc).UploadFile(file));
+            User user = SampleUser();
+            user.PdpPath = "uploads/users/3/avatar/3_pdp_old.webp";
+            FakeUserAccountService svc = new() { User = user };
+            FakeUserUploadService upload = new();
+
+            Assert.IsType<OkObjectResult>(await Make(svc, upload).UploadFile(file));
+            Assert.Equal(new[] { "uploads/users/3/avatar/3_pdp_old.webp" }, upload.Deleted);
         }
 
         [Fact]
-        public async Task UploadFile_UpdatePathFails_Returns404()
+        public async Task UploadFile_UpdatePathFails_Returns404_AndDropsTheNewAvatar()
         {
             byte[] bytes = { 1, 2, 3 };
             IFormFile file = new FormFile(new MemoryStream(bytes), 0, bytes.Length, "file", "a.png");
-            FakeUserAccountService svc = new() { User = SampleUser(), UpdatePdpResult = false };
-            Assert.IsType<NotFoundObjectResult>(await Make(svc).UploadFile(file));
+            User user = SampleUser();
+            user.PdpPath = "uploads/users/3/avatar/3_pdp_old.webp";
+            FakeUserAccountService svc = new() { User = user, UpdatePdpResult = false };
+            FakeUserUploadService upload = new();
+
+            Assert.IsType<NotFoundObjectResult>(await Make(svc, upload).UploadFile(file));
+            Assert.Equal(new[] { "uploads/avatar.webp" }, upload.Deleted);
+        }
+
+        [Fact]
+        public async Task UploadFile_RejectedFile_KeepsTheCurrentAvatar()
+        {
+            byte[] bytes = { 1, 2, 3 };
+            IFormFile file = new FormFile(new MemoryStream(bytes), 0, bytes.Length, "file", "a.png");
+            User user = SampleUser();
+            user.PdpPath = "uploads/users/3/avatar/3_pdp_old.webp";
+            FakeUserUploadService upload = new() { Rejects = true };
+
+            await Assert.ThrowsAsync<ArgumentException>(() => Make(new() { User = user }, upload).UploadFile(file));
+            Assert.Empty(upload.Deleted);
         }
 
         [Fact]

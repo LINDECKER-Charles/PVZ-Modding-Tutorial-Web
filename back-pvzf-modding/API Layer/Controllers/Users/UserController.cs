@@ -234,12 +234,20 @@ namespace BoilerplateJWT.API_Layer.Controllers.Users
             if (user == null)
                 return NotFound(new { message = "Utilisateur introuvable" });
 
-            // ArgumentException (fichier invalide) est mappée en 400 par le GlobalExceptionHandler.
+            // ArgumentException (fichier invalide) est mappée en 400 par le GlobalExceptionHandler ;
+            // levée avant toute écriture, elle laisse l'avatar courant intact.
+            string? previousPdp = user.PdpPath;
             AvatarUploadResult result = await _userUploadService.UpdatePdpAsync(file, user);
 
             bool updated = await _accountService.UpdatePdpPathAsync(CurrentUserId, result.StoredPath);
             if (!updated)
+            {
+                await _userUploadService.DeletePdpAsync(result.StoredPath);
                 return NotFound(new { message = "Utilisateur introuvable" });
+            }
+
+            // L'ancien avatar n'est libéré qu'une fois le nouveau chemin enregistré.
+            await _userUploadService.DeletePdpAsync(previousPdp);
 
             // L'avatar est servi via l'endpoint blob par slug (pas de chemin statique exposé).
             // primaryUrl = pleine taille, srcset = variantes blob `?w=` reconstruites sur le slug.
