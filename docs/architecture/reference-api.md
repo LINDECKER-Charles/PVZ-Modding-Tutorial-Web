@@ -20,7 +20,7 @@ A curated map of the HTTP API exposed by `back-pvzf-modding/`: conventions first
 
 ### Authentication
 
-- Auth is **cookie-based**: `access_token` (JWT, 5 min) and `refresh_token` (7 days), both `HttpOnly`. Clients must send credentials (`withCredentials` / `credentials: "include"`); there is no `Authorization: Bearer` flow for the SPA, although the JWT bearer handler would accept one.
+- Auth is **cookie-based**: `__Host-access_token` (JWT, 5 min) and `__Host-refresh_token` (7 days, session capped at 30 days), both `HttpOnly` (unprefixed `access_token` / `refresh_token` in Development). A cookie-authenticated mutating request must carry the site's `Origin` (or `Referer`), otherwise `403`. Clients must send credentials (`withCredentials` / `credentials: "include"`); there is no `Authorization: Bearer` flow for the SPA, although the JWT bearer handler would accept one.
 - On `401`, call `POST /api/auth/refresh` (rotates both cookies) and replay. The Angular interceptor centralizes this; any other client must implement the same single-shared-refresh discipline.
 - The only bearer-token surface is the MCP endpoint (`/api/mcp`, tokens `pvzfmcp_...`, issued by administrators). The site's cookie is never read there. See [MCP](../MCP.md).
 - Authorization levels used in the tables below:
@@ -72,8 +72,8 @@ List endpoints use `limit` / `offset` query parameters and return a `PagedResult
 | Controller (`API Layer/Controllers/Users/`) | Route group | Auth | Rate limit | Purpose |
 |---|---|---|---|---|
 | `AuthController` | `/api/auth` | anonymous (`GET /` current user: user) | login 10/min, register 3/h, refresh 30/min, logout 30/min, me 200/min | `GET /`, `POST login`, `POST refresh`, `POST logout`, `POST register`; sets/rotates/clears the cookie pair |
-| `UserController` | `/api/user` | user (public profile endpoints: anonymous) | 3/h to 200/min per action | Own profile (`GET`, `PATCH`, `DELETE`), `PATCH slug` / `visibility` / `language`, avatar `PATCH pdp` + `GET pdp`, `GET public/{slug}` + `public/{slug}/pdp`, `POST send-verify` (3/h), `POST verify` (anonymous, token query) |
-| `SecurityController` | `/api/security` | anonymous (`email-availability`: user) | 3/h to 5/min | `POST send-reset-password`, `POST reset-password`, `POST email-availability` |
+| `UserController` | `/api/user` | user (public profile endpoints: anonymous) | 3/h to 200/min per action | Own profile (`GET`, `PATCH` — changing e-mail or password requires `currentPassword`, `DELETE`), `PATCH slug` / `visibility` / `language`, avatar `PATCH pdp` + `GET pdp`, `GET public/{slug}` + `public/{slug}/pdp`, `POST send-verify` (3/h), `POST verify` (anonymous, body `{ token }`) |
+| `SecurityController` | `/api/security` | anonymous (`email-availability`: user) | 3/h to 5/min | `POST send-reset-password` (body `{ email }`), `POST reset-password`, `POST email-availability` (body `{ email }`). No token or e-mail travels in the query string; e-mailed links carry their token in the URL fragment (`#token=`) |
 | `FriendController` | `/api/friend` | user | 60/min (class) | `POST request`, `accept`, `reject`, `DELETE request` (cancel), `GET list`, `GET requests/received`, `GET requests/sent`, `DELETE friend` |
 | `MessagingController` | `/api/messages` | user | 5 to 240/min per action | Conversations (`POST`/`GET conversations`, `GET conversations/{id}`), `POST` send, `POST {id}/images`, **auth-gated media** (`GET media/{ownerId}/{convId}/{file}` and the legacy `GET media/{convId}/{file}` — membership-checked, never static), `POST conversations/{id}/read`, `GET unread-count`, `POST {id}/report` |
 | `NotificationController` | `/api/notifications` | user | 30 to 120/min | List, `unread-count`, `POST {id}/read`, `POST read-all`, `DELETE` (clear all); live push via SignalR |
@@ -144,7 +144,7 @@ List endpoints use `limit` / `offset` query parameters and return a `PagedResult
 
 ## Real-time (SignalR)
 
-Not REST, but part of the API surface: the single hub at **`/api/hubs/notification`** (`API Layer/Hubs/NotificationHb.cs`), authenticated via the same `access_token` cookie. Server-to-client events: `notification_received`, `message_received`, `presence_changed`. See [Backend Architecture](backend.md#signalr-hub-and-presence) for presence semantics.
+Not REST, but part of the API surface: the single hub at **`/api/hubs/notification`** (`API Layer/Hubs/NotificationHb.cs`), authenticated via the same access cookie, with the same `Origin` check; the connection closes when the JWT expires. Server-to-client events: `notification_received`, `message_received`, `presence_changed`. See [Backend Architecture](backend.md#signalr-hub-and-presence) for presence semantics.
 
 ## Static media
 

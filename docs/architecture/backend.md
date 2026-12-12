@@ -115,10 +115,10 @@ Order matters and is deliberate; each step maps to a statement in `Program.cs`. 
 3. **Inline security-headers middleware** — `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: no-referrer`, an API-grade CSP (`default-src 'none'; frame-ancestors 'none'`), and HSTS (1 year, `includeSubDomains`) in Production only.
 4. **Static files, strictly scoped** — three `UseStaticFiles` branches for the legacy public folders (`/uploads/forum-media`, `/uploads/lesson-media`, `/uploads/profile-pictures`) plus a `UseWhen` branch gated by the compiled regex `^/uploads/users/\d+/(?:forum|lesson|avatar)/` for the per-user scheme. **`uploads/users/{id}/messages` is deliberately not matched** — private message media never leaves through static files (see [storage](#file-uploads-and-storage-layout)).
 5. **MCP gateway** (`UsePvzfMcpGateway`, a `UseWhen` on `/api/mcp`) — kill switch, `Origin` check, body cap, MCP-token authentication and per-token rate limit, **before** CORS and the site's own auth (see [MCP server](#mcp-server)).
-6. `UseCors("AllowAngular")`.
+6. `UseCors("AllowAngular")`, then `SessionOriginGuardMiddleware` — a cookie-authenticated mutating request (or a hub request) whose `Origin`/`Referer` is not a site origin gets `403` (CSRF).
 7. `MapHealthChecks("/health/live").ShortCircuit()` — the liveness probe is answered at routing time: no CORS, authentication or audit on probe traffic.
-8. `MapHub<NotificationHub>("/api/hubs/notification")`.
-9. `UseAuthentication()` — JWT bearer, with `OnMessageReceived` reading the token from the `access_token` cookie.
+8. `MapHub<NotificationHub>("/api/hubs/notification")`, with `CloseOnAuthenticationExpiration`.
+9. `UseAuthentication()` — JWT bearer, with `OnMessageReceived` reading the token from the access cookie and `OnTokenValidated` re-reading the account's role and frozen state from the database (15 s cache).
 10. `UseAuthorization()`.
 11. `UseRequestLocalization(...)` — placed **after** authentication so the `lang` JWT claim is available to `ResolvedLanguageCultureProvider` (inserted at position 0 of the providers).
 12. `UseMiddleware<AuditLogMiddleware>()` — logs mutating requests after the response.
@@ -147,7 +147,7 @@ sequenceDiagram
     SH->>SF: /uploads/* public whitelist? serve and stop
     SF->>GW: /api/mcp: kill switch, Origin, size, token, rate
     GW->>CO: CORS policy AllowAngular
-    CO->>AU: JWT from access_token cookie -> ClaimsPrincipal
+    CO->>AU: JWT from access cookie -> ClaimsPrincipal (role re-read)
     AU->>LO: resolve CurrentUICulture (query/cookie -> claim -> Accept-Language)
     LO->>AL: continue
     AL->>RL: [RateLimit(max, minutes)] per uid/IP + path
@@ -165,10 +165,10 @@ Implemented in `Infrastructure/Services/Security/Auth/` (`JwtService`, `RefreshS
 
 | Token | Cookie | Lifetime | Contents / storage |
 |---|---|---|---|
-| Access | `access_token` | 5 min (`ClockSkew` 30 s) | HS256 JWT: user id, email, role, `slug`, `lang` claims |
-| Refresh | `refresh_token` | 7 days | 256-bit random hex (`HexaToken`); only its **SHA-256 hash** is stored (`TokenHasher`), one active token per user (unique index) |
+| Access | `__Host-access_token` (`access_token` in Development) | 5 min (`ClockSkew` 30 s) | HS256 JWT: user id, email, role, `slug`, `lang` claims; the role is replaced on each request by the current one from the database |
+| Refresh | `__Host-refresh_token` (`refresh_token` in Development) | 7 days, rotated, within an absolute session lifetime of 30 days (`Auth:SessionMaxAgeDays`) | 256-bit random hex (`HexaToken`); only its **SHA-256 hash** is stored (`TokenHasher`), one active token per user (unique index) |
 
-Cookie attributes come from `AuthCookieOptionsFactory`: `HttpOnly`, `Path=/`, `Secure` outside Development, `SameSite=Strict` in production (`Lax` in dev). Tokens are **never** exposed to JavaScript; the JWT bearer handler reads the cookie via `JwtBearerEvents.OnMessageReceived`, which also makes the cookie work for SignalR connections. Issue and delete options must match exactly — `AuthController.Logout` uses the same factory so browsers actually drop the cookies.
+Cookie names come from `AuthCookieNames`, attributes from `AuthCookieOptionsFactory`: `HttpOnly`, `Path=/`, `Secure` and the `__Host-` prefix outside Development, `SameSite=Strict` in production (`Lax` in dev). Tokens are **never** exposed to JavaScript; the JWT bearer handler reads the cookie via `JwtBearerEvents.OnMessageReceived`, which also makes the cookie work for SignalR connections. Issue and delete options must match exactly — `AuthController.Logout` uses the same factory so browsers actually drop the cookies.
 
 ```mermaid
 sequenceDiagram
@@ -188,9 +188,9 @@ sequenceDiagram
     R->>DB: delete old RT, insert SHA-256(new RT)
     Note over R: unique-index race on concurrent login:<br/>purge + single retry (last login wins)
     S-->>A: AuthTokens (JWT + plain RT)
-    A-->>B: Set-Cookie access_token (5 min) + refresh_token (7 d)<br/>body: { role }
+    A-->>B: Set-Cookie __Host-access_token (5 min) + __Host-refresh_token (7 d)<br/>body: { role }
 
-    B->>A: POST /api/auth/refresh (refresh_token cookie)
+    B->>A: POST /api/auth/refresh (__Host-refresh_token cookie)
     A->>S: RefreshAsync(cookie value)
     S->>DB: find user by SHA-256(token)
     Note over S: rejects missing / expired / banned<br/>with one unified message
@@ -288,7 +288,7 @@ Every handled exception is logged (`LogWarning` for 4xx, `LogError` for 5xx) wit
 
 Two independent channels:
 
-**System logging** — console logging at `Debug` minimum everywhere; in **Production only**, Serilog writes to the console **and** to daily-rolling files at `App:SystemLogsPath` (`builder.Host.UseSerilog()` in `Program.cs`; in containers the console is the channel the host collector reads). `AdminLogsController` (`/api/admin/logs`) exposes archive download via `LogArchiveService`.
+**System logging** — console logging at `Debug` minimum everywhere; in **Production only**, Serilog writes to the console **and** to daily-rolling files at `App:SystemLogsPath` (`LogRedaction.ConfigureProduction`; in containers the console is the channel the host collector reads). Outside Development, the `Microsoft.AspNetCore` and `HttpClient` categories, which log request URLs, are raised to `Warning` (`LogRedaction.Apply`), and logged paths mask e-mail segments. `AdminLogsController` (`/api/admin/logs`) exposes archive download via `LogArchiveService`.
 
 **Audit logging** — `Infrastructure/Services/External/Logger/`:
 
@@ -320,8 +320,8 @@ Transactional email (account verification, password reset, contact-form notifica
 
 `Infrastructure/Services/External/Upload/` provides a layered stack:
 
-- **`FileUploadService`** (`IFileUploadService`) — common validation and IO: extension allowlist per call-site, **magic-number signature checks** per extension, MIME-family cross-check against the client `Content-Type`, GUID file names, and a path-containment guard (the resolved path must stay under `wwwroot/uploads`).
-- **`ImageProcessingService`** — generates **WebP derivatives** synchronously at upload via ImageSharp: a full-size WebP (quality 80, becomes the primary served URL) plus capped responsive widths, never upscaling; animated GIFs keep the original (the WebP encoder would drop animation). Failure falls back to the original file.
+- **`FileUploadService`** (`IFileUploadService`) — common validation and IO: extension allowlist per call-site, **magic-number signature checks** per extension, MIME-family cross-check against the client `Content-Type`, GUID file names, and a path-containment guard (the resolved path must stay under `wwwroot/uploads`). Images are identified from their header before any write (pixel budget of `ImageDecodeGuard`, refusal = nothing stored) and, when they carry private metadata, re-encoded in their own format by `ImageMetadataScrubber` (EXIF/GPS, XMP, IPTC, PNG text, GIF comments removed, orientation applied); written through a temporary file then moved.
+- **`ImageProcessingService`** — generates **WebP derivatives** synchronously at upload via ImageSharp: a full-size WebP (quality 80, becomes the primary served URL) plus capped responsive widths, never upscaling; animated GIFs keep the original (the WebP encoder would drop animation). Failure falls back to the original file. Derivatives are written without metadata; every decode waits for one of the 2 slots of the singleton `ImageDecodeGuard`.
 - **Domain services** — `IUserUploadService` (avatars), `ITutorialMediaUploadService`, `IForumMediaUploadService`, `IMessageMediaService` apply per-domain rules on top.
 
 Storage layout, all under `wwwroot/uploads` (centralized in `UserUploadPaths` — no hard-coded paths elsewhere):
