@@ -27,7 +27,12 @@ import { AuthorLinkComponent } from '../../shared/author-link/author-link';
 import { PvzfSpriteComponent } from '../../shared/pvzf-sprite/pvzf-sprite';
 import { LocLinkPipe } from '../../../pipes/loc-link.pipe';
 import { LanguageService } from '../../../services/core/language';
-import { ContentSeoService } from '../../../services/meta/content-seo.service';
+import {
+  absoluteImageUrl,
+  ContentSeoService,
+  firstMarkdownImage,
+} from '../../../services/meta/content-seo.service';
+import { ShareImage } from '../../../services/meta/meta.service';
 import { apiErrorMessage, apiErrorStatus } from '../../../core/api-error';
 
 interface TocEntry {
@@ -133,7 +138,9 @@ export class LessonDetailComponent implements OnInit {
         title: lesson.title,
         description: lesson.summary ?? this.firstMarkdown(lesson),
         indexable: lesson.status === 'published',
+        image: this.shareImage(lesson),
         authorName: lesson.author?.username?.trim() || lesson.author?.slug,
+        authorSlug: lesson.author?.slug,
         createdAt: lesson.createdAt,
         updatedAt: lesson.updatedAt,
         breadcrumbSectionKey: 'nav.tutorial',
@@ -153,6 +160,7 @@ export class LessonDetailComponent implements OnInit {
         this.notFound.set(true);
         this.contentSeo.applyNotFound();
       } else {
+        this.contentSeo.applyUnavailable();
         this.toaster.error(apiErrorMessage(error) ?? this.translate.instant('tutorial.lesson.errorLoad'));
       }
     } finally {
@@ -164,6 +172,21 @@ export class LessonDetailComponent implements OnInit {
         setTimeout(() => this.buildToc(), 0);
       }
     }
+  }
+
+  /** Image de partage : 1re image (bloc image/galerie, sinon image markdown) du mini-cours. */
+  private shareImage(lesson: LessonDetail): ShareImage | null {
+    for (const block of lesson.contentBlocks ?? []) {
+      if (block.type === 'image' || block.type === 'gallery') {
+        const image = block.images?.find((i) => absoluteImageUrl(i.url));
+        if (image) return { url: absoluteImageUrl(image.url)!, alt: image.alt || image.caption || null };
+      }
+      if (block.type === 'markdown') {
+        const image = firstMarkdownImage(block.markdown);
+        if (image) return image;
+      }
+    }
+    return firstMarkdownImage(lesson.bodyMarkdown);
   }
 
   /** Premier bloc markdown du mini-cours : repli de description meta si pas de résumé. */

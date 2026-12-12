@@ -169,7 +169,7 @@
                 <span class="md-resume-kicker">
                   {{ (stats().done > 0 ? 'tutorial.module.resumeTitle' : 'tutorial.module.startTitle') | translate }}
                 </span>
-                <h3 class="md-resume-name">{{ r.title }}</h3>
+                <p class="md-resume-name">{{ r.title }}</p>
                 <p class="md-resume-meta">
                   @if (difficultyOf(r); as diff) {
                     <app-sun-rating [value]="diff"></app-sun-rating>

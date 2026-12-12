@@ -15,6 +15,7 @@ import { buildSiteUrl, siteConfig } from '../../../site.config';
 import { AuthService } from '../../../services/request/auth.service';
 import { LocLinkPipe } from '../../../pipes/loc-link.pipe';
 import { MetaService } from '../../../services/meta/meta.service';
+import { organizationId, siteOrganization } from '../../../services/meta/content-seo.service';
 import { LanguageService } from '../../../services/core/language';
 import { PvzfSpriteComponent } from '../../shared/pvzf-sprite/pvzf-sprite';
 
@@ -46,14 +47,15 @@ export class HomeComponent implements OnInit, AfterViewInit {
     const lang = this.languageService.current();
     const siteUrl = buildSiteUrl('/');
     const langUrl = buildSiteUrl(`/${lang}`);
-    const logoUrl = buildSiteUrl(siteConfig.defaultOgImagePath);
 
     this.metaService.setJsonLd('home-website', {
       '@context': 'https://schema.org',
       '@type': 'WebSite',
+      '@id': buildSiteUrl('/#website'),
       name: siteConfig.name,
       url: siteUrl,
       inLanguage: lang,
+      publisher: { '@id': organizationId() },
       potentialAction: {
         '@type': 'SearchAction',
         target: {
@@ -66,13 +68,7 @@ export class HomeComponent implements OnInit, AfterViewInit {
 
     this.metaService.setJsonLd('home-organization', {
       '@context': 'https://schema.org',
-      '@type': 'Organization',
-      name: siteConfig.name,
-      url: siteUrl,
-      logo: {
-        '@type': 'ImageObject',
-        url: logoUrl,
-      },
+      ...siteOrganization(),
     });
   }
 

@@ -15,7 +15,8 @@ namespace BoilerplateJWT.Tests.Seo
     /// atteignables alimentent le sitemap — modules publiés, mini-cours publiés d'un module publié
     /// (un mini-cours publié dans un module brouillon est exclu), topics publiés non supprimés et
     /// non masqués. Vérifie aussi la projection (type / slug / langue / groupe de traduction) et
-    /// le repli <c>UpdatedAt ?? CreatedAt</c>.
+    /// la date de dernière modification visible (<c>UpdatedAt ?? CreatedAt</c>, étendue aux
+    /// mini-cours publiés d'un module et aux commentaires visibles d'un sujet).
     /// </summary>
     public sealed class SeoInventoryServiceTests : IDisposable
     {
@@ -120,6 +121,20 @@ namespace BoilerplateJWT.Tests.Seo
             return topic;
         }
 
+        private void SeedComment(Topic topic, DateTime createdAt, bool isDeleted = false, int? hiddenBy = null)
+        {
+            _db.Comments.Add(new Comment
+            {
+                TopicId = topic.Id,
+                AuthorId = AuthorId,
+                BodyMarkdown = "réponse",
+                IsDeleted = isDeleted,
+                HiddenByUserId = hiddenBy,
+                CreatedAt = createdAt
+            });
+            _db.SaveChanges();
+        }
+
         // ----------------------------- Modules -----------------------------
 
         [Fact]
@@ -155,6 +170,24 @@ namespace BoilerplateJWT.Tests.Seo
 
             Assert.Equal(created, inventory.Single(i => i.Slug == "no-update").UpdatedAt);
             Assert.Equal(updated, inventory.Single(i => i.Slug == "with-update").UpdatedAt);
+        }
+
+        [Fact]
+        public async Task Inventory_Module_LastModifiedIncludesLatestPublishedLesson()
+        {
+            DateTime created = new(2026, 1, 10, 0, 0, 0, DateTimeKind.Utc);
+            DateTime lessonUpdated = new(2026, 3, 5, 0, 0, 0, DateTimeKind.Utc);
+            DateTime draftUpdated = new(2026, 4, 1, 0, 0, 0, DateTimeKind.Utc);
+            Module module = SeedModule("mod-dates", ContentStatus.Published, createdAt: created);
+            SeedLesson(module, "published-lesson", ContentStatus.Published,
+                createdAt: created, updatedAt: lessonUpdated);
+            // Un brouillon n'est pas visible sur la page du module : sans effet sur lastmod.
+            SeedLesson(module, "draft-lesson", ContentStatus.Draft,
+                createdAt: created, updatedAt: draftUpdated);
+
+            IReadOnlyList<SitemapInventoryItem> inventory = await _service.GetInventory();
+
+            Assert.Equal(lessonUpdated, inventory.Single(i => i.Type == "module").UpdatedAt);
         }
 
         // ----------------------------- Leçons (gating par module) -----------------------------
@@ -220,6 +253,31 @@ namespace BoilerplateJWT.Tests.Seo
             IReadOnlyList<SitemapInventoryItem> inventory = await _service.GetInventory();
 
             Assert.Empty(inventory);
+        }
+
+        [Fact]
+        public async Task Inventory_Topic_LastModifiedIncludesLatestVisibleComment()
+        {
+            Topic topic = SeedTopic("discussed", TopicStatus.Published);
+            DateTime visible = topic.CreatedAt.AddDays(2);
+            SeedComment(topic, visible);
+            // Commentaires supprimés ou masqués : invisibles sur la page, sans effet.
+            SeedComment(topic, topic.CreatedAt.AddDays(5), isDeleted: true);
+            SeedComment(topic, topic.CreatedAt.AddDays(6), hiddenBy: AuthorId);
+
+            IReadOnlyList<SitemapInventoryItem> inventory = await _service.GetInventory();
+
+            Assert.Equal(visible, Assert.Single(inventory).UpdatedAt);
+        }
+
+        [Fact]
+        public async Task Inventory_Topic_WithoutComment_UsesOwnDate()
+        {
+            Topic topic = SeedTopic("quiet", TopicStatus.Published);
+
+            IReadOnlyList<SitemapInventoryItem> inventory = await _service.GetInventory();
+
+            Assert.Equal(topic.CreatedAt, Assert.Single(inventory).UpdatedAt);
         }
 
         // ----------------------------- Agrégation -----------------------------

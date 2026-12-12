@@ -1,12 +1,14 @@
 /*
- * Rendu lisible de /sitemap.xml pour les visiteurs humains. Chrome 145+ a retiré
+ * Rendu lisible de l'index /sitemap.xml et des sitemaps /sitemaps/*.xml pour les
+ * visiteurs humains. Chrome 145+ a retiré
  * son visualiseur XML natif (dépréciation XSLT) : sans feuille de style, le XML
  * s'affiche en texte plat. Sans effet sur les crawlers (le document reste du XML pur).
  */
 @namespace url(http://www.sitemaps.org/schemas/sitemap/0.9);
 @namespace xhtml url(http://www.w3.org/1999/xhtml);
 
-urlset {
+urlset,
+sitemapindex {
   display: block;
   max-width: 72rem;
   margin: 2rem auto;
@@ -18,8 +20,9 @@ urlset {
   background: #ffffff;
 }
 
-urlset::before {
-  content: "sitemap.xml";
+urlset::before,
+sitemapindex::before {
+  content: "sitemap";
   display: block;
   margin-bottom: 1.5rem;
   padding-bottom: 0.75rem;
@@ -29,7 +32,8 @@ urlset::before {
   color: #111827;
 }
 
-url {
+url,
+sitemap {
   display: block;
   margin-bottom: 0.75rem;
   padding: 0.75rem 1rem;
@@ -80,17 +84,20 @@ xhtml|link::before {
 }
 
 @media (prefers-color-scheme: dark) {
-  urlset {
+  urlset,
+  sitemapindex {
     color: #d1d5db;
     background: #111827;
   }
 
-  urlset::before {
+  urlset::before,
+  sitemapindex::before {
     border-bottom-color: #374151;
     color: #f9fafb;
   }
 
-  url {
+  url,
+  sitemap {
     border-color: #374151;
   }
 

@@ -1,0 +1,13 @@
+<main class="not-found">
+  <section class="card-base not-found-card" aria-labelledby="not-found-title">
+    <app-pvzf-sprite name="mascotte-thinking" [displaySize]="148" loading="eager" />
+    <p class="not-found-code">404</p>
+    <h1 id="not-found-title" class="title-big">{{ 'notFoundPage.title' | translate }}</h1>
+    <p class="not-found-lead">{{ 'notFoundPage.lead' | translate }}</p>
+    <nav class="not-found-links" [attr.aria-label]="'notFoundPage.linksLabel' | translate">
+      <a class="btn-primary" [routerLink]="'/' | locLink">{{ 'notFoundPage.home' | translate }}</a>
+      <a class="btn-secondary" [routerLink]="'/tutorial' | locLink">{{ 'notFoundPage.tutorial' | translate }}</a>
+      <a class="btn-secondary" [routerLink]="'/forum' | locLink">{{ 'notFoundPage.forum' | translate }}</a>
+    </nav>
+  </section>
+</main>

@@ -16,20 +16,20 @@
       "description": "Tạo tài khoản miễn phí để học làm mod PvZ: Fusion, theo dõi tiến độ và tham gia cộng đồng."
     },
     "forum": {
-      "title": "Diễn đàn",
-      "description": "Hỏi đáp và hướng dẫn từ cộng đồng về việc làm mod Plants vs. Zombies: Fusion."
+      "title": "Diễn đàn làm mod PvZ Fusion",
+      "description": "Đặt câu hỏi, chia sẻ cách khắc phục và tìm câu trả lời về việc làm mod Plants vs. Zombies: Fusion với BepInEx, CustomizeLib, C# và Unity."
     },
     "topic": {
       "title": "Chủ đề diễn đàn",
       "description": "Một chủ đề trên diễn đàn làm mod Plants vs. Zombies: Fusion."
     },
     "tutorial": {
-      "title": "Chương trình học làm mod",
-      "description": "Chương trình chính thức để học làm mod Plants vs. Zombies: Fusion, từ cài đặt đến các fusion tùy chỉnh."
+      "title": "Chương trình học làm mod PvZ Fusion",
+      "description": "Chương trình chính thức để học làm mod Plants vs. Zombies: Fusion từng bước, từ cài đặt BepInEx đến tạo các fusion tùy chỉnh."
     },
     "blocks": {
       "title": "Thư viện khối",
-      "description": "Danh mục các khối chú thích và khối giảng dạy dùng trong các khóa học ngắn PvZ: Fusion."
+      "description": "Danh mục các khối chú thích, khối mã và thành phần giảng dạy dùng trong các khóa học ngắn về làm mod Plants vs. Zombies: Fusion."
     },
     "module": {
       "title": "Mô-đun",
@@ -49,23 +49,30 @@
     },
     "about": {
       "title": "Giới thiệu",
-      "description": "Trang web này là gì, ai xây dựng và cách đóng góp."
+      "description": "Trang web làm mod Plants vs. Zombies: Fusion này là gì, ai xây dựng và cách đóng góp hướng dẫn, bản dịch hoặc góp ý."
     },
     "legalNotice": {
       "title": "Thông tin pháp lý",
-      "description": "Thông tin pháp lý: đơn vị phát hành, nhà cung cấp lưu trữ và sở hữu trí tuệ."
+      "description": "Thông tin pháp lý của trang web làm mod Plants vs. Zombies: Fusion: đơn vị phát hành, nhà cung cấp lưu trữ, sở hữu trí tuệ và liên hệ."
     },
     "privacy": {
       "title": "Chính sách bảo mật",
-      "description": "Chính sách bảo mật (GDPR) và thông tin về cookie."
+      "description": "Chính sách bảo mật (GDPR): dữ liệu cá nhân mà trang web thu thập, mục đích, thời gian lưu trữ, quyền của bạn và cách dùng cookie."
     },
     "terms": {
       "title": "Điều khoản sử dụng",
-      "description": "Điều khoản sử dụng của trang web."
+      "description": "Điều khoản sử dụng trang web: tài khoản, nội dung đăng trên diễn đàn và trong hướng dẫn, quy tắc kiểm duyệt và trách nhiệm."
     },
     "contact": {
       "title": "Liên hệ",
-      "description": "Báo cáo sự cố hoặc gửi góp ý cho đội ngũ."
+      "description": "Liên hệ đội ngũ để báo lỗi, báo cáo nội dung không phù hợp hoặc gửi góp ý về trang web làm mod Plants vs. Zombies: Fusion."
+    },
+    "notFound": {
+      "title": "Không tìm thấy trang",
+      "description": "Trang này không tồn tại hoặc không còn khả dụng. Hãy quay lại chương trình học hoặc diễn đàn để tiếp tục làm mod Plants vs. Zombies: Fusion."
+    },
+    "pagination": {
+      "page": "Trang {{page}}"
     },
     "checkEmail": {
       "title": "Xác minh email"
@@ -1598,6 +1605,14 @@
       "githubLabel": "GitHub:"
     },
     "backHome": "Quay lại trang chủ"
+  },
+  "notFoundPage": {
+    "title": "Không tìm thấy trang",
+    "lead": "Trang này không tồn tại hoặc đã bị xóa. Hãy tiếp tục từ một trong các mục dưới đây.",
+    "linksLabel": "Các mục chính",
+    "home": "Về trang chủ",
+    "tutorial": "Xem chương trình học",
+    "forum": "Đến diễn đàn"
   },
   "shared": {
     "passwordInput": {

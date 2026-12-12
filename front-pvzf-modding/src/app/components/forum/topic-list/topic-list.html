@@ -234,7 +234,7 @@
       [page]="currentPage()"
       [pageSize]="limit()"
       [total]="total()"
-      (pageChange)="goToPage($event)"
+      [pageParam]="pageParam"
     ></app-pagination>
   }
   </div>

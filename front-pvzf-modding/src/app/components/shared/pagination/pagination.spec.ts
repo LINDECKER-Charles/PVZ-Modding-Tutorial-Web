@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 import { TranslateModule } from '@ngx-translate/core';
 
 import { PaginationComponent } from './pagination';
@@ -150,5 +151,51 @@ describe('PaginationComponent', () => {
     ) as HTMLButtonElement;
     expect(active).toBeTruthy();
     expect(active.getAttribute('aria-current')).toBe('page');
+  });
+});
+
+describe('PaginationComponent (mode liens : pagination crawlable)', () => {
+  let fixture: ComponentFixture<PaginationComponent>;
+
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [PaginationComponent, TranslateModule.forRoot()],
+      providers: [provideRouter([])],
+    }).compileComponents();
+
+    fixture = TestBed.createComponent(PaginationComponent);
+    fixture.componentRef.setInput('pageParam', 'page');
+  });
+
+  function render(page: number): HTMLElement {
+    fixture.componentRef.setInput('page', page);
+    fixture.componentRef.setInput('pageSize', 20);
+    fixture.componentRef.setInput('total', 100);
+    fixture.detectChanges();
+    return fixture.nativeElement as HTMLElement;
+  }
+
+  it('rend de vrais liens (href) au lieu de boutons, page 1 sans paramètre', () => {
+    const el = render(3);
+    expect(el.querySelector('button')).toBeNull();
+
+    const hrefs = Array.from(el.querySelectorAll('a.pg-btn:not(.pg-edge)')).map((a) =>
+      a.getAttribute('href'),
+    );
+    expect(hrefs[0]).toBe('/');
+    expect(hrefs).toContain('/?page=2');
+    expect(hrefs).toContain('/?page=5');
+  });
+
+  it('liens précédent/suivant annotés rel=prev/next', () => {
+    const el = render(3);
+    expect(el.querySelector('a[rel="prev"]')?.getAttribute('href')).toBe('/?page=2');
+    expect(el.querySelector('a[rel="next"]')?.getAttribute('href')).toBe('/?page=4');
+  });
+
+  it('bord inactif rendu sans lien, marqué aria-disabled', () => {
+    const el = render(1);
+    expect(el.querySelector('a[rel="prev"]')).toBeNull();
+    expect(el.querySelector('.pg-edge.is-disabled')?.getAttribute('aria-disabled')).toBe('true');
   });
 });

@@ -225,6 +225,7 @@ export class ModuleDetailComponent implements OnInit {
         description: module.summary,
         indexable: module.status === 'published',
         authorName: module.author?.username?.trim() || module.author?.slug,
+        authorSlug: module.author?.slug,
         createdAt: module.createdAt,
         updatedAt: module.updatedAt,
         breadcrumbSectionKey: 'nav.tutorial',
@@ -247,6 +248,7 @@ export class ModuleDetailComponent implements OnInit {
         this.contentSeo.applyNotFound();
       } else {
         this.hasError.set(true);
+        this.contentSeo.applyUnavailable();
         this.toaster.error(apiErrorMessage(error) ?? this.translate.instant('tutorial.module.errorLoad'));
       }
     } finally {

@@ -16,20 +16,20 @@
       "description": "無料アカウントを作成して、PvZ: Fusion の MOD 制作を学び、進捗を記録し、コミュニティに参加しましょう。"
     },
     "forum": {
-      "title": "フォーラム",
-      "description": "Plants vs. Zombies: Fusion の MOD 制作に関する質問・回答・コミュニティチュートリアル。"
+      "title": "PvZ Fusion MOD 制作フォーラム",
+      "description": "Plants vs. Zombies: Fusion の MOD 制作について質問し、解決策を共有し、回答を見つけましょう。BepInEx、CustomizeLib、C#、Unity に対応。"
     },
     "topic": {
       "title": "フォーラムのトピック",
       "description": "Plants vs. Zombies: Fusion MOD フォーラムのトピック。"
     },
     "tutorial": {
-      "title": "MOD 制作カリキュラム",
-      "description": "環境構築からカスタム融合まで、Plants vs. Zombies: Fusion の MOD 制作を学ぶ公式カリキュラム。"
+      "title": "PvZ Fusion MOD 制作カリキュラム",
+      "description": "BepInEx の導入からカスタム融合の作成まで、Plants vs. Zombies: Fusion の MOD 制作を段階的に学べる公式カリキュラム。"
     },
     "blocks": {
       "title": "ブロックライブラリ",
-      "description": "PvZ: Fusion のミニコースで使われるコールアウトと教材ブロックのカタログ。"
+      "description": "Plants vs. Zombies: Fusion の MOD 制作ミニコースで使われるコールアウト、コードブロック、教材コンポーネントのカタログ。"
     },
     "module": {
       "title": "モジュール",
@@ -49,23 +49,30 @@
     },
     "about": {
       "title": "このサイトについて",
-      "description": "このサイトの目的、制作者、貢献の方法について。"
+      "description": "Plants vs. Zombies: Fusion の MOD 制作サイトの概要、制作者、そしてチュートリアル・翻訳・フィードバックで貢献する方法。"
     },
     "legalNotice": {
       "title": "法的表記",
-      "description": "法的表記：発行者、ホスティング事業者、知的財産。"
+      "description": "Plants vs. Zombies: Fusion MOD 制作サイトの法的表記：発行者、ホスティング事業者、知的財産、連絡先。"
     },
     "privacy": {
       "title": "プライバシーポリシー",
-      "description": "プライバシーポリシー（GDPR）と Cookie に関する情報。"
+      "description": "プライバシーポリシー（GDPR）：本サイトが収集する個人データ、その目的と保存期間、利用者の権利、Cookie の利用について。"
     },
     "terms": {
       "title": "利用規約",
-      "description": "本サイトの利用規約。"
+      "description": "本サイトの利用規約：アカウント、フォーラムやチュートリアルに投稿されるコンテンツ、モデレーションのルール、責任について。"
     },
     "contact": {
       "title": "お問い合わせ",
-      "description": "問題の報告やフィードバックをチームに送ってください。"
+      "description": "バグや不適切なコンテンツの報告、Plants vs. Zombies: Fusion MOD 制作サイトへのフィードバックはチームまでご連絡ください。"
+    },
+    "notFound": {
+      "title": "ページが見つかりません",
+      "description": "このページは存在しないか、現在は利用できません。カリキュラムやフォーラムに戻って Plants vs. Zombies: Fusion の MOD 制作を続けましょう。"
+    },
+    "pagination": {
+      "page": "{{page}} ページ"
     },
     "checkEmail": {
       "title": "メール確認"
@@ -1598,6 +1605,14 @@
       "githubLabel": "GitHub："
     },
     "backHome": "ホームに戻る"
+  },
+  "notFoundPage": {
+    "title": "ページが見つかりません",
+    "lead": "このページは存在しないか、削除されました。以下のセクションから続きを始めてください。",
+    "linksLabel": "主なセクション",
+    "home": "ホームに戻る",
+    "tutorial": "カリキュラムを見る",
+    "forum": "フォーラムへ"
   },
   "shared": {
     "passwordInput": {

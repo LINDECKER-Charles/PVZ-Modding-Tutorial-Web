@@ -29,6 +29,16 @@ export const NATIVE_NAMES: Readonly<Record<string, string>> = {
   uk: 'Українська',
 };
 
+/**
+ * Sens d'écriture (`<html dir>`). Toutes les langues supportées s'écrivent de gauche à
+ * droite ; une langue RTL (ar, he, fa...) ajoutée au registre doit figurer ici.
+ */
+const RTL_LANGUAGES: ReadonlySet<string> = new Set<string>();
+
+export function textDirection(code: string): 'ltr' | 'rtl' {
+  return RTL_LANGUAGES.has(code) ? 'rtl' : 'ltr';
+}
+
 /** Alias région/script -> code supporté (mêmes pièges navigateurs que le backend). */
 const ALIASES: Readonly<Record<string, string>> = {
   zh: 'zh-Hans',

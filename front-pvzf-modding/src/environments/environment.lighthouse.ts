@@ -4,5 +4,6 @@ export const environment = {
   appName: "PVZF-Modding",
   production: true,
   apiUrl: "http://localhost:5050",
-  siteUrl: "http://localhost:4000"
+  siteUrl: "http://localhost:4000",
+  seoIndexable: true
 };

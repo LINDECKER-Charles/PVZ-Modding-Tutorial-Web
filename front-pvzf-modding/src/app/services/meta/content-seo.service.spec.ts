@@ -1,11 +1,14 @@
 import { TestBed } from '@angular/core/testing';
+import { RESPONSE_INIT } from '@angular/core';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 
 import {
+  absoluteImageUrl,
   contentAlternates,
   contentCanonicalUrl,
   ContentSeoInput,
   ContentSeoService,
+  firstMarkdownImage,
   ogLocale,
   toMetaDescription,
 } from './content-seo.service';
@@ -111,9 +114,29 @@ describe('content-seo helpers', () => {
   });
 });
 
+describe('content-seo images', () => {
+  it('absoluteImageUrl : https tel quel, chemins du site prefixes, le reste refuse', () => {
+    expect(absoluteImageUrl('https://cdn.example/a.webp')).toBe('https://cdn.example/a.webp');
+    expect(absoluteImageUrl('/uploads/a.webp')).toBe(`${SITE}/uploads/a.webp`);
+    expect(absoluteImageUrl('uploads/a.webp')).toBe(`${SITE}/uploads/a.webp`);
+    expect(absoluteImageUrl('http://insecure/a.png')).toBeNull();
+    expect(absoluteImageUrl('data:image/png;base64,AAAA')).toBeNull();
+    expect(absoluteImageUrl('//other-host/a.png')).toBeNull();
+    expect(absoluteImageUrl('  ')).toBeNull();
+  });
+
+  it('firstMarkdownImage : premiere image exploitable avec son alt', () => {
+    const md = 'Texte ![](data:image/png;base64,AA) puis ![Capture du menu](uploads/menu.webp "titre")';
+    expect(firstMarkdownImage(md)).toEqual({ url: `${SITE}/uploads/menu.webp`, alt: 'Capture du menu' });
+    expect(firstMarkdownImage('aucune image')).toBeNull();
+    expect(firstMarkdownImage(null)).toBeNull();
+  });
+});
+
 describe('ContentSeoService', () => {
   let service: ContentSeoService;
   let metaService: jasmine.SpyObj<MetaService>;
+  let responseInit: ResponseInit;
 
   const baseInput: ContentSeoInput = {
     kind: 'lesson',
@@ -141,21 +164,24 @@ describe('ContentSeoService', () => {
       'updateOgTitle',
       'updateOgDescription',
       'updateOgUrl',
-      'updateOgImage',
+      'updateShareImage',
       'updateOgType',
       'updateOgLocale',
       'updateOgLocaleAlternates',
-      'updateTwitterCard',
       'updateTwitterTitle',
       'updateTwitterDescription',
-      'updateTwitterImage',
+      'removeCanonical',
       'setJsonLd',
       'clearJsonLd',
     ]);
+    responseInit = { status: 200 };
 
     TestBed.configureTestingModule({
       imports: [TranslateModule.forRoot()],
-      providers: [{ provide: MetaService, useValue: metaService }],
+      providers: [
+        { provide: MetaService, useValue: metaService },
+        { provide: RESPONSE_INIT, useValue: responseInit },
+      ],
     });
 
     const translate = TestBed.inject(TranslateService);
@@ -195,12 +221,24 @@ describe('ContentSeoService', () => {
     expect(metaService.updateOgLocaleAlternates).toHaveBeenCalledWith(['en_US']);
   });
 
-  it('Twitter card + titre suffixé du nom du site', () => {
+  it('titre suffixé du nom du site, image par défaut sans image de contenu', () => {
     service.apply(baseInput);
-    expect(metaService.updateTwitterCard).toHaveBeenCalledWith('summary_large_image');
     const title = metaService.updateTitle.calls.mostRecent().args[0];
     expect(title).toContain('初めてのMOD');
     expect(metaService.updateTwitterTitle).toHaveBeenCalledWith(title);
+    expect(metaService.updateShareImage).toHaveBeenCalledWith(null);
+  });
+
+  it('image de contenu => partage + JSON-LD, alt de repli = titre', () => {
+    service.apply({ ...baseInput, image: { url: `${SITE}/uploads/a.webp` } });
+    expect(metaService.updateShareImage).toHaveBeenCalledWith({
+      url: `${SITE}/uploads/a.webp`,
+      alt: '初めてのMOD',
+    });
+    const jsonLd = metaService.setJsonLd.calls
+      .allArgs()
+      .find(([id]) => id === 'content')?.[1] as Record<string, unknown>;
+    expect(jsonLd['image']).toBe(`${SITE}/uploads/a.webp`);
   });
 
   it('JSON-LD TechArticle avec inLanguage pour un mini-cours', () => {
@@ -214,24 +252,52 @@ describe('ContentSeoService', () => {
     expect((jsonLd['author'] as Record<string, unknown>)['name']).toBe('Charles');
     expect(jsonLd['datePublished']).toBe('2026-01-01T00:00:00Z');
     expect(jsonLd['dateModified']).toBe('2026-02-01T00:00:00Z');
+    expect(jsonLd['publisher']).toEqual({ '@id': `${SITE}/#organization` });
   });
 
-  it('JSON-LD QAPage pour un topic question, DiscussionForumPosting pour un tutoriel', () => {
-    service.apply({ ...baseInput, kind: 'topic-question', basePath: 'forum' });
-    let jsonLd = metaService.setJsonLd.calls
+  it('mini-cours : isPartOf référence le Course du module par @id', () => {
+    service.apply({ ...baseInput, moduleSlug: 'bases' });
+    const jsonLd = metaService.setJsonLd.calls
       .allArgs()
-      .filter(([id]) => id === 'content')
-      .pop()?.[1] as Record<string, unknown>;
-    expect(jsonLd['@type']).toBe('QAPage');
-    expect((jsonLd['mainEntity'] as Record<string, unknown>)['inLanguage']).toBe('ja');
+      .find(([id]) => id === 'content')?.[1] as Record<string, unknown>;
+    expect(jsonLd['isPartOf']).toEqual({ '@id': `${SITE}/ja/tutorial/module/bases#course` });
+  });
 
-    service.apply({ ...baseInput, kind: 'topic-tutorial', basePath: 'forum' });
-    jsonLd = metaService.setJsonLd.calls
+  it('module : Course avec @id, description et organisation fournisseur', () => {
+    service.apply({ ...baseInput, kind: 'module', basePath: 'tutorial/module', slug: 'bases' });
+    const jsonLd = metaService.setJsonLd.calls
+      .allArgs()
+      .find(([id]) => id === 'content')?.[1] as Record<string, unknown>;
+    expect(jsonLd['@type']).toBe('Course');
+    expect(jsonLd['@id']).toBe(`${SITE}/ja/tutorial/module/bases#course`);
+    expect(jsonLd['description']).toBe('BepInEx の最初のプラグイン。');
+    expect((jsonLd['provider'] as Record<string, unknown>)['@type']).toBe('Organization');
+  });
+
+  it('JSON-LD DiscussionForumPosting pour un sujet (texte complet, auteur, vues)', () => {
+    service.apply({
+      ...baseInput,
+      kind: 'topic',
+      basePath: 'forum',
+      body: '## Titre\n\nUn **corps** complet bien plus long que la description.',
+      authorSlug: 'charles',
+      viewCount: 42,
+    });
+    const jsonLd = metaService.setJsonLd.calls
       .allArgs()
       .filter(([id]) => id === 'content')
       .pop()?.[1] as Record<string, unknown>;
     expect(jsonLd['@type']).toBe('DiscussionForumPosting');
     expect(jsonLd['inLanguage']).toBe('ja');
+    expect(jsonLd['headline']).toBe('初めてのMOD');
+    expect(jsonLd['text']).toBe('Titre Un corps complet bien plus long que la description.');
+    expect(jsonLd['datePublished']).toBe('2026-01-01T00:00:00Z');
+    expect(jsonLd['author']).toEqual({
+      '@type': 'Person',
+      name: 'Charles',
+      url: `${SITE}/ja/profil/charles`,
+    });
+    expect((jsonLd['interactionStatistic'] as Record<string, unknown>)['userInteractionCount']).toBe(42);
   });
 
   it('JSON-LD BreadcrumbList en 3 niveaux dans la langue du contenu', () => {
@@ -261,10 +327,18 @@ describe('ContentSeoService', () => {
     expect(metaService.updateDescription).toHaveBeenCalledWith('Default description.');
   });
 
-  it('applyNotFound => noindex + purge alternates et JSON-LD', () => {
+  it('applyNotFound => statut 404 côté serveur, noindex, purge canonical/alternates/JSON-LD', () => {
     service.applyNotFound();
+    expect(responseInit.status).toBe(404);
     expect(metaService.updateRobots).toHaveBeenCalledWith('noindex, nofollow');
+    expect(metaService.removeCanonical).toHaveBeenCalled();
     expect(metaService.updateAlternates).toHaveBeenCalledWith([]);
     expect(metaService.clearJsonLd).toHaveBeenCalled();
+  });
+
+  it('applyUnavailable => statut 503 côté serveur et noindex', () => {
+    service.applyUnavailable();
+    expect(responseInit.status).toBe(503);
+    expect(metaService.updateRobots).toHaveBeenCalledWith('noindex, nofollow');
   });
 });

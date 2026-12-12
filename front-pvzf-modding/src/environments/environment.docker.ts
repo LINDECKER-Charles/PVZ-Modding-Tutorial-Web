@@ -14,5 +14,8 @@ export const environment = {
   appName: "PVZF-Modding",
   production: true,
   apiUrl: publicOrigin.replace(/\/+$/, ''),
-  siteUrl: publicOrigin.replace(/\/+$/, '')
+  siteUrl: publicOrigin.replace(/\/+$/, ''),
+  // Image promue telle quelle staging -> prod : hors index tant que l'environnement
+  // ne pose pas explicitement PVZF_SEO_INDEXABLE=true (cf. site.config.ts).
+  seoIndexable: false
 };
