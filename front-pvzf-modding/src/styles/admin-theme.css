@@ -265,7 +265,10 @@
 }
 
 /* ===== Tables ===== */
+/* position: relative : bloc conteneur des descendants absolus (.sr-only d'un <th>). Sans
+   lui, ils se placent sur le document, échappent au défilement et élargissent la page mobile. */
 .adm-table-wrap {
+  position: relative;
   overflow-x: auto;
 }
 .adm-table {

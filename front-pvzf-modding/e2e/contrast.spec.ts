@@ -1,5 +1,5 @@
-import { expect, test, type Browser, type BrowserContext, type Locator, type Page } from '@playwright/test';
-import { loginViaUi, passwordField } from './auth';
+import { expect, test, type Locator, type Page } from '@playwright/test';
+import { adminCredentials, passwordField, restoreSession, sessionFor, type Session } from './auth';
 import {
   formatFindings,
   probeFocusIndicators,
@@ -66,12 +66,6 @@ const SELECT_PUBLIC = { name: 'select nav', path: '/en/about', trigger: '[data-t
 const SELECT_BACKEND = { name: 'select pill', path: '/en/forum', trigger: 'main app-select[data-appearance="pill"]' };
 const SELECT_ADMIN = { name: 'select compact', path: '/en/admin/users', trigger: 'main app-select[data-appearance="compact"]' };
 
-function adminCredentials(): TestCredentials | null {
-  const email = process.env['PVZF_E2E_ADMIN_EMAIL'];
-  const password = process.env['PVZF_E2E_ADMIN_PASSWORD'];
-  return email && password ? { email, password } : null;
-}
-
 const SETTLE_CSS = '*, *::before, *::after { transition: none !important; animation: none !important; }';
 
 /** Seeds the theme before first paint (reduced motion keeps appReveal content rendered). */
@@ -123,34 +117,6 @@ async function expectOpenSelect(page: Page, host: Locator, label: string): Promi
   await expect(page.getByRole('listbox')).toBeVisible();
   await page.keyboard.press('ArrowDown');
   await expectContrast(page, label, { focus: false });
-}
-
-type Session = Awaited<ReturnType<BrowserContext['storageState']>>;
-
-/** Logs in once and returns the session shared by the gated tests. */
-async function sessionFor(browser: Browser, baseURL: string | undefined, creds: TestCredentials): Promise<Session> {
-  // Desktop layout: the login helper waits on the desktop account menu.
-  const context = await browser.newContext({ baseURL, viewport: { width: 1280, height: 800 }, isMobile: false, hasTouch: false });
-  try {
-    await loginViaUi(await context.newPage(), creds);
-    return await context.storageState();
-  } finally {
-    await context.close();
-  }
-}
-
-/** Replays a session into the test's own page (keeps the project device and baseURL). */
-async function restoreSession(page: Page, session: Session): Promise<void> {
-  await page.context().addCookies(session.cookies);
-  for (const { origin, localStorage: items } of session.origins) {
-    await page.addInitScript(
-      ([o, entries]) => {
-        if (location.origin !== o) return;
-        for (const { name, value } of entries) window.localStorage.setItem(name, value);
-      },
-      [origin, items] as const,
-    );
-  }
 }
 
 test.describe('color contrast (WCAG AA)', () => {
