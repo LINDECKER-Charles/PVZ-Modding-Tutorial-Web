@@ -116,10 +116,9 @@ cd PVZ-Modding-Tutorial-Web
 
 ### 3. Backend configuration
 
-Secrets are **never committed**. The backend reads `appsettings.{Environment}.json`; the committed `back-pvzf-modding/appsettings.template.json` lists the keys with placeholder values (it exists and is the reference). For local work, make sure `appsettings.Development.json` holds your own values:
+Secrets are **never committed**. The backend reads `appsettings.{Environment}.json`; the committed `back-pvzf-modding/appsettings.template.json` lists the keys with placeholder values (it exists and is the reference). For local work, `back-pvzf-modding/appsettings.Development.json` is **tracked** in the repository with throwaway local values: adjust the connection string and keys to your machine, and never commit a real secret into it. If it is missing (for instance after you deleted it), recreate it from the template:
 
 ```powershell
-# Only if the file is not already there:
 Copy-Item back-pvzf-modding\appsettings.template.json back-pvzf-modding\appsettings.Development.json
 ```
 

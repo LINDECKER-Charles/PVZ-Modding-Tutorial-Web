@@ -7,7 +7,7 @@
 Everything configurable in the project: backend `appsettings` keys, per-environment injection (dotenv → environment variables), frontend build configurations, and ports. The exhaustive table of container-stack (dotenv) variables lives in [Environment Variables](variables-environnement.md).
 
 > [!IMPORTANT]
-> **Never commit secrets.** `appsettings.template.json` (placeholder values) is the reference file; `appsettings.json` is git-ignored, and `appsettings.Development.json` must only ever hold throwaway local values. Staging and production have **no `appsettings` file at all**: the container images exclude every `appsettings*.json` and the API is configured purely by environment variables, fed from the host `.env` written at deploy time from the `ENV_STAGING` / `ENV_PROD` GitHub secrets. If a secret ever lands in a commit, rotate it — removing the commit is not enough.
+> **Never commit secrets.** `appsettings.template.json` (placeholder values) is the reference file; `appsettings.json` is git-ignored, and `appsettings.Development.json` is **tracked** (the E2E workflow and the local seeding rely on it) so it must only ever hold throwaway local values. Staging and production have **no `appsettings` file at all**: the container images exclude every `appsettings*.json` and the API is configured purely by environment variables, fed from the host `.env` written at deploy time from the `ENV_STAGING` / `ENV_PROD` GitHub secrets. If a secret ever lands in a commit, rotate it — removing the commit is not enough.
 
 ---
 
@@ -130,7 +130,7 @@ E2e                         (Development only — read by DevelopmentSeeder)
 
 | Environment | Source | Where it lives | How it gets there |
 |---|---|---|---|
-| Development (native) | `appsettings.Development.json` | your machine (throwaway local values only) | adapt it from `appsettings.template.json` |
+| Development (native) | `appsettings.Development.json` | tracked in the repository, throwaway local values only | adjust it locally, never commit a real secret into it |
 | Development (Docker) | `.env` | your machine only (git-ignored) | `cp .env.example .env` |
 | Staging | host `.env` | VPS project directory | GitHub secret `ENV_STAGING` (template `.env.staging.example`), written by `_deploy.yml` |
 | Production | host `.env` | VPS project directory | GitHub secret `ENV_PROD` (template `.env.prod.example`), written by `_deploy.yml` |
