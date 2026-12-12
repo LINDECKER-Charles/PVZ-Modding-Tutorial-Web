@@ -6,6 +6,7 @@ using BoilerplateJWT.Infrastructure.Services.Application.I18n;
 using BoilerplateJWT.Infrastructure.Services.External.Logger;
 using BoilerplateJWT.Infrastructure.Services.Security.Auth;
 using BoilerplateJWT.Infrastructure.Services.Security.Email;
+using BoilerplateJWT.Infrastructure.Services.Security.Password;
 using BoilerplateJWT.Infrastructure.Services.Security.Token;
 using Microsoft.EntityFrameworkCore;
 
@@ -111,6 +112,13 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Users
 
         public async Task<AuthResult> RegisterAsync(RegisterRequest request, string? acceptLanguageHeader, CancellationToken ct = default)
         {
+            // Les DataAnnotations ne bornent que la longueur en caractères : complexité et plafond
+            // BCrypt en octets (au-delà, troncature silencieuse) ne sont garantis que par la
+            // politique, appliquée comme à la réinitialisation et au changement de mot de passe.
+            PasswordPolicyResult policy = PasswordPolicy.Validate(request.Password);
+            if (!policy.IsValid)
+                return AuthResult.Fail(policy.Error!);
+
             string normalizedEmail = EmailNormalizer.Normalize(request.Email)!;
 
             // Pré-check best-effort : la vraie garantie d'unicité vient de

@@ -130,6 +130,18 @@ namespace BoilerplateJWT.Tests.Users
             Assert.Equal(1, await _db.Users.CountAsync());
         }
 
+        [Theory]
+        [InlineData("aaaaaaaaaaaa")]                       // longueur seule, sans complexité
+        [InlineData("Aé1!éééééééééééééééééééééééééééééééééééé")] // ≤ 72 caractères mais > 72 octets
+        public async Task RegisterAsync_PasswordOutsideThePolicy_IsRefused(string password)
+        {
+            AuthResult res = await _service.RegisterAsync(
+                new RegisterRequest("weak@x.com", password, "weakling"), null);
+
+            Assert.False(res.Succeeded);
+            Assert.Equal(0, await _db.Users.CountAsync());
+        }
+
         // --- RefreshAsync ---
 
         [Fact]
