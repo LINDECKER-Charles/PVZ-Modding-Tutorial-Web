@@ -20,7 +20,7 @@
 
 .pvz-checkbox--disabled {
   cursor: not-allowed;
-  opacity: 0.55;
+  opacity: var(--disabled-opacity);
 }
 
 /* Visually-hidden native control drives state + keyboard + focus. */
@@ -122,8 +122,9 @@
 
 .pvz-checkbox__native:focus-visible + .pvz-checkbox__box,
 .pvz-checkbox__native:focus-visible + .pvz-checkbox__switch {
-  /* The sun glow alone stays under 3:1 on light surfaces. */
-  outline: 2px solid var(--focus-ring);
+  /* The sun glow alone stays under 3:1 on light surfaces; the ring sits on its
+     fixed light band, so it takes the dark scenic ink in both themes. */
+  outline: 2px solid var(--focus-ring-on-light);
   outline-offset: 2px;
   box-shadow: var(--glow-fusion);
 }
