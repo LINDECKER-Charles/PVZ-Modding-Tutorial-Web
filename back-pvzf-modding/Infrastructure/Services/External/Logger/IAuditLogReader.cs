@@ -43,6 +43,12 @@ namespace BoilerplateJWT.Infrastructure.Services.External.Logger
         /// SUPER_ADMIN's audit trail).
         /// </summary>
         public HashSet<int>? ExcludeUserIds { get; set; }
+
+        /// <summary>
+        /// Préfixe exact (ordinal) du message : rattache des entrées à un sujet encodé en tête de
+        /// message (ex. journal d'utilisation d'un jeton MCP, <c>token=12 </c>).
+        /// </summary>
+        public string? MessagePrefix { get; set; }
     }
 
     public class AuditLogPage

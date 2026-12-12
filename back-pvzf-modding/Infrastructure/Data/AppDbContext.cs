@@ -1,5 +1,6 @@
 using BoilerplateJWT.Domain.Entities.AuthTokens;
 using BoilerplateJWT.Domain.Entities.Forum;
+using BoilerplateJWT.Domain.Entities.Mcp;
 using BoilerplateJWT.Domain.Entities.Payments;
 using BoilerplateJWT.Domain.Entities.Support;
 using BoilerplateJWT.Domain.Entities.Tutorial;
@@ -42,6 +43,8 @@ namespace BoilerplateJWT.Infrastructure.Data
         public DbSet<ContentBlock> ContentBlocks { get; set; }
         public DbSet<LessonProgress> LessonProgresses { get; set; }
         public DbSet<LessonVersion> LessonVersions { get; set; }
+
+        public DbSet<McpAccessToken> McpAccessTokens { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
