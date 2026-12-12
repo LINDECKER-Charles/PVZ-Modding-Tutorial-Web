@@ -103,9 +103,10 @@ test('cohérences : origine publique, environnement ASP.NET, projet compose, Str
   assert.match(errorsOf('prod', prod({ ASPNETCORE_ENVIRONMENT: 'Development' })).join(), /ASPNETCORE_ENVIRONMENT/);
   assert.match(errorsOf('prod', prod({ COMPOSE_PROJECT_NAME: 'pvzf-modding-staging' })).join(), /COMPOSE_PROJECT_NAME/);
   assert.match(errorsOf('staging', staging({ STRIPE_SECRET_KEY: 'sk_live_x' })).join(), /LIVE interdite/);
+  // Retirée du compose (URL de retour dérivées de PUBLIC_SITE_URL) : clé morte à supprimer du dotenv.
   assert.match(
-    errorsOf('prod', prod({ STRIPE_SUCCESS_URL: 'https://evil.example/ok' })).join(),
-    /STRIPE_SUCCESS_URL/,
+    errorsOf('prod', prod({ STRIPE_SUCCESS_URL: 'https://www.example.org/ok' })).join(),
+    /STRIPE_SUCCESS_URL : consommée par aucun fichier compose/,
   );
 });
 

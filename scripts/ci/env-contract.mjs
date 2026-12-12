@@ -88,8 +88,6 @@ const RULES = {
     },
   },
   STRIPE_WEBHOOK_SECRET: { secret: true, check: (v) => (v.startsWith('whsec_') ? null : 'secret de webhook Stripe (whsec_…)') },
-  STRIPE_SUCCESS_URL: { check: (v, e, c) => sameOrigin(v, e, c) },
-  STRIPE_CANCEL_URL: { check: (v, e, c) => sameOrigin(v, e, c) },
   MCP_ENABLED: { all: true, check: (v) => (BOOL.test(v) ? null : 'true | false') },
   MCP_MAX_TOKEN_LIFETIME_DAYS: { all: true, check: (v) => (/^\d+$/.test(v) && +v >= 1 && +v <= 365 ? null : 'entier de 1 à 365') },
   BACKUP_AGE_RECIPIENT: {
@@ -108,11 +106,6 @@ const RULES = {
   BACKUP_JOURNAL_BASE: { check: (v) => (/^[a-z0-9]+$/.test(v) ? null : '[a-z0-9]+ (CHECK de backup_run)') },
   BACKUP_ROLE_NAME: { check: (v) => (/^[a-z_][a-z0-9_]{0,62}$/.test(v) ? null : 'identifiant Postgres simple') },
 };
-
-function sameOrigin(value, env, ctx) {
-  if (ctx.target === 'local') return null;
-  return value.startsWith(`${env.PUBLIC_SITE_URL}/`) ? null : 'doit être une URL de PUBLIC_SITE_URL';
-}
 
 /** Dotenv au sens de docker compose : KEY=VALUE, guillemets retirés, commentaires ignorés. */
 export function parseDotenv(text) {
