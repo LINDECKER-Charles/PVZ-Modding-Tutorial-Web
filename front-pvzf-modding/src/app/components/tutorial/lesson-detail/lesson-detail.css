@@ -9,6 +9,8 @@
 }
 
 .lesson {
+  grid-column: 1;
+  grid-row: 1;
   max-width: 760px;
   min-width: 0;
 }
@@ -112,6 +114,8 @@
 
 /* ===================== Sommaire « Sur cette page » ===================== */
 .lesson-onpage-toc {
+  grid-column: 2;
+  grid-row: 1;
   position: sticky;
   top: var(--sticky-top);
 }
@@ -157,9 +161,13 @@
     grid-template-columns: 1fr;
     gap: 1.5rem;
   }
+  .lesson,
+  .lesson-onpage-toc {
+    grid-column: auto;
+    grid-row: auto;
+  }
   .lesson-onpage-toc {
     position: static;
-    order: -1;
     border: 1px solid var(--border, #e5e7eb);
     border-radius: var(--radius-md, 0.7rem);
     padding: 0.9rem 1.1rem;

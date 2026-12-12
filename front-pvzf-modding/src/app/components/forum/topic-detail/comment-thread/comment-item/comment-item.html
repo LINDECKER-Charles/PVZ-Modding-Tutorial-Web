@@ -30,7 +30,7 @@
     </div>
     @if (canShowBody()) {
       <span class="mod-hidden-badge">{{ 'moderation.hiddenBadge' | translate }}</span>
-      <div class="comment-body markdown-body" [innerHTML]="renderedBody()"></div>
+      <div class="comment-body markdown-body" [appInnerHtml]="renderedBody()"></div>
     }
   } @else if (editing()) {
     <form class="comment-form edit-form" (ngSubmit)="submitEdit()">
@@ -49,7 +49,7 @@
       </div>
     </form>
   } @else {
-    <div class="comment-body markdown-body" [innerHTML]="renderedBody()"></div>
+    <div class="comment-body markdown-body" [appInnerHtml]="renderedBody()"></div>
   }
 
   @if (!view().isDeleted && !isModHidden()) {

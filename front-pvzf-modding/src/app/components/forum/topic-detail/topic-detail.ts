@@ -24,17 +24,19 @@ import { CommentThreadComponent } from './comment-thread/comment-thread';
 import { TranslationSwitcherComponent } from '../../shared/translation-switcher/translation-switcher';
 import { ModerationModalComponent } from '../../shared/moderation-modal/moderation-modal';
 import { LocLinkPipe } from '../../../pipes/loc-link.pipe';
+import { firstValueSync } from '../../../services/utils/first-value-sync';
 import { LanguageService } from '../../../services/core/language';
 import { ContentSeoService, firstMarkdownImage } from '../../../services/meta/content-seo.service';
 import { AvatarComponent } from '../../shared/avatar/avatar.component';
 import { IconComponent } from '../../shared/icon/icon.component';
 import { PvzfSpriteComponent } from '../../shared/pvzf-sprite/pvzf-sprite';
 import { apiErrorMessage, apiErrorStatus } from '../../../core/api-error';
+import { InnerHtmlDirective } from '../../../directives/inner-html.directive';
 
 @Component({
   selector: 'app-topic-detail',
   standalone: true,
-  imports: [RouterLink, DatePipe, ReactionBarComponent, CommentThreadComponent, TranslateModule, TranslationSwitcherComponent, ModerationModalComponent, LocLinkPipe, AvatarComponent, IconComponent, PvzfSpriteComponent],
+  imports: [RouterLink, DatePipe, ReactionBarComponent, CommentThreadComponent, TranslateModule, TranslationSwitcherComponent, ModerationModalComponent, LocLinkPipe, AvatarComponent, IconComponent, PvzfSpriteComponent, InnerHtmlDirective],
   templateUrl: './topic-detail.html',
   styleUrl: './topic-detail.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -137,6 +139,13 @@ export class TopicDetailComponent implements OnInit, OnDestroy {
   protected readonly reporting = signal<boolean>(false);
 
   async ngOnInit(): Promise<void> {
+    // Sujet d'abord, sans céder la main s'il vient du cache de transfert : le 1er rendu
+    // client reprend alors le DOM serveur (cf. firstValueSync). Le compte courant, propre
+    // au navigateur, ne règle que les actions d'auteur et arrive ensuite.
+    const slug = this.route.snapshot.paramMap.get('slug') ?? '';
+    this.slug.set(slug);
+    const loaded = this.loadTopic();
+
     if (this.auth.isLogged()) {
       try {
         const user = await firstValueFrom(this.userRequest.getUser());
@@ -146,9 +155,7 @@ export class TopicDetailComponent implements OnInit, OnDestroy {
       }
     }
 
-    const slug = this.route.snapshot.paramMap.get('slug') ?? '';
-    this.slug.set(slug);
-    await this.loadTopic();
+    await loaded;
   }
 
   ngOnDestroy(): void {
@@ -166,7 +173,8 @@ export class TopicDetailComponent implements OnInit, OnDestroy {
     this.notFound.set(false);
 
     try {
-      const topic = await firstValueFrom(this.topicService.getBySlug(this.slug()));
+      const pending = firstValueSync(this.topicService.getBySlug(this.slug()));
+      const topic = pending instanceof Promise ? await pending : pending;
       this.topic.set(topic);
 
       // SEO du contenu (canonical par langue, hreflang via le groupe de

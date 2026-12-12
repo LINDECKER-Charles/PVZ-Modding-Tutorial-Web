@@ -1,5 +1,3 @@
-@import "tailwindcss";
-
 /* Styles du fil (liste, tri, composer). Les styles d'UN commentaire vivent
    dans comment-item/comment-item.css ; les contrôles partagés (formulaires,
    boutons) dans comment-controls.css (second styleUrl des deux composants). */

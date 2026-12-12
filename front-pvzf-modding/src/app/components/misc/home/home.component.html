@@ -14,7 +14,7 @@
           <span class="hero-title-text">{{ 'home.hero.titleLine2' | translate }}</span>
         </h1>
 
-        <p class="hero-lead" data-anim-item [innerHTML]="'home.hero.lead' | translate"></p>
+        <p class="hero-lead" data-anim-item [appInnerHtml]="'home.hero.lead' | translate"></p>
 
         <div class="hero-cta" data-anim-item>
           @if (auth.isLoggedSignal()) {
@@ -94,7 +94,7 @@
         </div>
         <div class="seed-body">
           <h3>{{ 'home.path.step2.title' | translate }}</h3>
-          <p [innerHTML]="'home.path.step2.desc' | translate"></p>
+          <p [appInnerHtml]="'home.path.step2.desc' | translate"></p>
         </div>
         <div class="seed-cost">
           <span class="diff">{{ 'home.path.step2.diff' | translate }}</span>
@@ -130,7 +130,7 @@
         <span class="callout-icon"><app-pvzf-sprite name="mascotte-protips" [displaySize]="56" loading="eager" /></span>
         <div class="callout-text">
           <strong>{{ 'home.teaser.protipLabel' | translate }}</strong>
-          <p [innerHTML]="'home.teaser.protip' | translate"></p>
+          <p [appInnerHtml]="'home.teaser.protip' | translate"></p>
         </div>
       </div>
     </div>

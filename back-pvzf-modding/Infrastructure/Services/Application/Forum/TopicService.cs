@@ -106,7 +106,10 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Forum
                 return ServiceResult.Fail("Action non autorisée.");
 
             // Brouillon d'un tiers : introuvable (404) plutôt que refusé, pour ne pas révéler son existence.
+            // AsSplitQuery : deux collections incluses ; en requête unique, Postgres renverrait
+            // leur produit cartésien (extraits x tags lignes) et EF lèverait l'avertissement 20504.
             Topic? topic = await _context.Topics
+                .AsSplitQuery()
                 .Include(t => t.CodeSnippets)
                 .Include(t => t.TopicTags)
                 .Where(ContentVisibility.Topics(ContentViewer.Of(actorId, actorRole)))

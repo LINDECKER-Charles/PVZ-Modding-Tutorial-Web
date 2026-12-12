@@ -3,6 +3,7 @@ import { isPlatformBrowser } from '@angular/common';
 import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
 import DOMPurify from 'dompurify';
 import MarkdownIt from 'markdown-it';
+import './prism-manual';
 import Prism from 'prismjs';
 
 import { resolveMediaUrl } from '../utils/media-url';
@@ -50,6 +51,29 @@ export class MarkdownService {
     });
 
     this.absolutizeMediaSrc();
+    this.markExternalLinks();
+  }
+
+  /**
+   * Liens externes (href absolu http/https) : `target="_blank"` et `rel="nofollow noopener
+   * noreferrer"` posés par markdown-it, donc identiques au rendu serveur et navigateur ; le hook
+   * DOMPurify ne fait plus que les confirmer. Posés côté navigateur seulement, ils rendaient le
+   * HTML client différent du HTML serveur, et l'hydratation reconstruisait tout corps contenant
+   * un lien.
+   */
+  private markExternalLinks(): void {
+    const defaultLinkOpen =
+      this.md.renderer.rules['link_open'] ??
+      ((tokens, idx, options, _env, self) => self.renderToken(tokens, idx, options));
+
+    this.md.renderer.rules['link_open'] = (tokens, idx, options, env, self) => {
+      const token = tokens[idx];
+      if (/^https?:\/\//i.test(token.attrGet('href') ?? '')) {
+        token.attrSet('target', '_blank');
+        token.attrSet('rel', 'nofollow noopener noreferrer');
+      }
+      return defaultLinkOpen(tokens, idx, options, env, self);
+    };
   }
 
   /**
@@ -117,6 +141,33 @@ export class MarkdownService {
   }
 
   /**
+   * Textes des titres de niveau `level` d'un corps Markdown, dans l'ordre du rendu : ce que
+   * `textContent` donnera sur les `<hN>` produits par {@link render}, sans passer par le DOM.
+   */
+  headingTexts(markdown: string | null | undefined, level = 2): string[] {
+    if (!markdown) {
+      return [];
+    }
+
+    const tag = `h${level}`;
+    const tokens = this.md.parse(markdown, {});
+    const texts: string[] = [];
+
+    for (let i = 0; i < tokens.length - 1; i++) {
+      if (tokens[i].type !== 'heading_open' || tokens[i].tag !== tag) continue;
+      const inline = tokens[i + 1].children ?? [];
+      texts.push(
+        inline
+          .filter((child) => child.type === 'text' || child.type === 'code_inline')
+          .map((child) => child.content)
+          .join(''),
+      );
+    }
+
+    return texts;
+  }
+
+  /**
    * Coloration syntaxique d'un extrait de code structuré (`CodeSnippet`).
    * Retourne uniquement le HTML interne du `<code>` (tokens Prism ou code échappé),
    * sans wrapper `<pre>` — la mise en forme est laissée au composant.
@@ -137,7 +188,8 @@ export class MarkdownService {
     const cls = grammar ? `language-${lang}` : 'language-none';
     const inner = grammar ? Prism.highlight(code, grammar, lang) : this.md.utils.escapeHtml(code);
 
-    return `<pre class="${cls}"><code class="${cls}">${inner}</code></pre>`;
+    // tabindex : bloc défilable horizontalement, atteignable au clavier.
+    return `<pre class="${cls}" tabindex="0"><code class="${cls}">${inner}</code></pre>`;
   }
 
   /**

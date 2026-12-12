@@ -43,6 +43,7 @@ import {
 import { LanguageDto, NATIVE_NAMES, SUPPORTED_LANGUAGES } from '../../../models/i18n/i18n.model';
 import { LocLinkPipe } from '../../../pipes/loc-link.pipe';
 import { apiErrorMessage } from '../../../core/api-error';
+import { firstValueSync } from '../../../services/utils/first-value-sync';
 
 type TypeFilter = TopicType | undefined;
 /** Valeur du filtre langue : un code BCP-47, ou 'all' pour « toutes les langues ». */
@@ -343,7 +344,9 @@ export class TopicListComponent implements OnInit, OnDestroy {
 
   private async loadCategories(): Promise<void> {
     try {
-      const categories = await firstValueFrom(this.categoryService.list());
+      // Cache de transfert appliqué sans céder la main (cf. firstValueSync).
+      const pending = firstValueSync(this.categoryService.list());
+      const categories = pending instanceof Promise ? await pending : pending;
       this.categories.set(categories);
     } catch (error) {
       console.error(error);
@@ -380,7 +383,10 @@ export class TopicListComponent implements OnInit, OnDestroy {
     };
 
     try {
-      const result = await firstValueFrom(this.topicService.list(query));
+      // Cache de transfert appliqué sans céder la main : le 1er rendu client reprend la
+      // liste rendue par le serveur (cf. firstValueSync).
+      const pending = firstValueSync(this.topicService.list(query));
+      const result = pending instanceof Promise ? await pending : pending;
       this.topics.set(result.items);
       this.total.set(result.total);
       // En vue brouillons, le total reflète directement le compteur de l'onglet.

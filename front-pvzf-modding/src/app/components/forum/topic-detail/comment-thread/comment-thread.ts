@@ -28,6 +28,7 @@ import { UploadedImage } from '../../../../services/request/forum/forum-media.se
 import { PvzfSpriteComponent } from '../../../shared/pvzf-sprite/pvzf-sprite';
 import { CommentItemComponent } from './comment-item/comment-item';
 import { apiErrorMessage } from '../../../../core/api-error';
+import { firstValueSync } from '../../../../services/utils/first-value-sync';
 
 /**
  * Fil de commentaires d'un topic : liste paginée + tri, formulaires de
@@ -93,6 +94,9 @@ export class CommentThreadComponent implements OnInit {
   protected readonly isFrozen = computed(() => this.auth.isFrozenSignal());
 
   async ngOnInit(): Promise<void> {
+    // Fils d'abord (cache de transfert appliqué sans céder la main, cf. firstValueSync),
+    // compte courant ensuite : il ne règle que les actions d'auteur.
+    const loaded = this.reload();
     if (this.auth.isLogged()) {
       try {
         const user = await firstValueFrom(this.userRequest.getUser());
@@ -101,7 +105,7 @@ export class CommentThreadComponent implements OnInit {
         console.error(error);
       }
     }
-    await this.reload();
+    await loaded;
   }
 
   /** Recharge depuis la première page (réinitialise la pagination). */
@@ -110,9 +114,10 @@ export class CommentThreadComponent implements OnInit {
     this.offset = 0;
 
     try {
-      const page = await firstValueFrom(
+      const pending = firstValueSync(
         this.commentService.listForTopic(this.topic.id, CommentThreadComponent.PAGE_SIZE, 0, this.sort()),
       );
+      const page = pending instanceof Promise ? await pending : pending;
       this.comments.set(page.items);
       this.total.set(page.total);
       this.offset = page.items.length;

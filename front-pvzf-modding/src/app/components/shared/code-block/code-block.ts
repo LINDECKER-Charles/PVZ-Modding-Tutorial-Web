@@ -12,6 +12,7 @@ import { TranslateModule, TranslateService } from '@ngx-translate/core';
 
 import { MarkdownService } from '../../../services/forum/markdown.service';
 import { PvzfSpriteComponent } from '../pvzf-sprite/pvzf-sprite';
+import { InnerHtmlDirective } from '../../../directives/inner-html.directive';
 
 /**
  * Bloc de code réutilisable au style « bois sombre » de la charte PvZ.
@@ -22,7 +23,7 @@ import { PvzfSpriteComponent } from '../pvzf-sprite/pvzf-sprite';
 @Component({
   selector: 'app-code-block',
   standalone: true,
-  imports: [TranslateModule, PvzfSpriteComponent],
+  imports: [TranslateModule, PvzfSpriteComponent, InnerHtmlDirective],
   templateUrl: './code-block.html',
   styleUrl: './code-block.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

@@ -81,6 +81,7 @@
     "@types/node": "^24.19.5",
     "@types/prismjs": "^1.26.6",
     "angular-eslint": "^22.8.0",
+    "chrome-launcher": "^1.2.3",
     "eslint": "^10.17.0",
     "istanbul-lib-instrument": "^6.0.3",
     "jasmine-core": "~6.3.0",
@@ -89,6 +90,7 @@
     "karma-coverage": "~2.2.1",
     "karma-jasmine": "~5.1.0",
     "karma-jasmine-html-reporter": "~2.3.0",
+    "lighthouse": "^13.8.0",
     "sharp": "^0.35.6",
     "typescript": "~6.0.3",
     "typescript-eslint": "^8.75.0"

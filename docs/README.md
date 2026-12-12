@@ -95,7 +95,7 @@ flowchart LR
 |---|---|---|
 | [Tests](qualite/tests.md) | Philosophie, lanceur unique `test.ps1`, suites, couverture agrégée, écrire un test. | EN |
 | [Exécution des tests](qualite/execution-des-tests.md) | Guide pratique de chaque suite : unitaires, E2E, accessibilité, responsive, contraste, Lighthouse, charge. | FR |
-| [Performance](qualite/performance.md) | Leviers en place, mesures, budgets Lighthouse et k6, limites de ressources. | FR |
+| [Performance](qualite/performance.md) | Leviers en place, règles de non-régression, campagne de mesure sur la pile Docker, budgets Lighthouse et k6, résultats, limites de ressources. | FR |
 | [Recette manuelle](qualite/recette-manuelle.md) | Liste de contrôle manuelle par fonctionnalité. | FR |
 
 ### Contribuer

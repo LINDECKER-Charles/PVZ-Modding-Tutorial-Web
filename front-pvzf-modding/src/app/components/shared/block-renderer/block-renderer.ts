@@ -16,6 +16,7 @@ import { CalloutComponent } from '../callout/callout';
 import { MediaImageComponent } from '../media-image/media-image';
 import { MediaGalleryComponent } from '../media-gallery/media-gallery';
 import { MediaCompareComponent } from '../media-compare/media-compare';
+import { InnerHtmlDirective } from '../../../directives/inner-html.directive';
 
 /**
  * Rend une liste ordonnée de `ContentBlock` exactement comme la leçon publiée.
@@ -32,6 +33,7 @@ import { MediaCompareComponent } from '../media-compare/media-compare';
     MediaImageComponent,
     MediaGalleryComponent,
     MediaCompareComponent,
+    InnerHtmlDirective,
   ],
   templateUrl: './block-renderer.html',
   styleUrl: './block-renderer.css',

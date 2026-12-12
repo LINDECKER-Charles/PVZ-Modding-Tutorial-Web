@@ -179,7 +179,10 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Tutorial
                 ?? SupportedLanguages.Default;
             // Upsert borné par la règle de visibilité : le brouillon d'un tiers n'est jamais écrasé.
             // Son slug reste pris : l'archive est alors importée comme une création suffixée.
+            // AsSplitQuery : leçons puis blocs (deux collections imbriquées) ; en requête unique,
+            // chaque bloc dupliquerait les colonnes du module et de sa leçon (avertissement EF 20504).
             Module? existing = await _context.Modules
+                .AsSplitQuery()
                 .Include(m => m.Lessons)
                     .ThenInclude(l => l.ContentBlocks)
                 .Where(ContentVisibility.Modules(viewer))

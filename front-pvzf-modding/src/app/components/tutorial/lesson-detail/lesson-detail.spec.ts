@@ -61,7 +61,14 @@ describe('LessonDetailComponent (logic)', () => {
         { provide: LessonService, useValue: lessonService },
         { provide: ProgressService, useValue: progress },
         { provide: ToastService, useValue: toaster },
-        { provide: MarkdownService, useValue: { render: (s: string) => `<p>${s ?? ''}</p>` } },
+        {
+          provide: MarkdownService,
+          useValue: {
+            render: (s: string) => `<p>${s ?? ''}</p>`,
+            headingTexts: (s?: string) =>
+              (s ?? '').split('\n').filter((line) => line.startsWith('## ')).map((line) => line.slice(3)),
+          },
+        },
         { provide: LanguageService, useValue: { current: () => 'en' } },
         { provide: PLATFORM_ID, useValue: 'server' }, // évite buildToc/DOM
         {
@@ -96,6 +103,23 @@ describe('LessonDetailComponent (logic)', () => {
     expect(c['lesson']()?.id).toBe(10);
     expect(progress.getProgress).toHaveBeenCalledWith('m');
     expect(c['loading']()).toBeFalse();
+  });
+
+  it('tire le sommaire des données (rendu serveur) : ordre des blocs, ids uniques', async () => {
+    const c = build();
+    lessonService.getBySlug.and.returnValue(of(makeLesson({
+      contentBlocks: [
+        { id: 2, order: 2, type: 'callout', calloutVariant: 'tip', markdown: '## Astuce' },
+        { id: 1, order: 1, type: 'markdown', markdown: '## Étape un\n\n## Étape un' },
+        { id: 3, order: 3, type: 'code', code: '## pas un titre' },
+      ],
+    } as Partial<LessonDetail>)));
+    await load(c);
+    expect(c['toc']()).toEqual([
+      { id: 'etape-un', text: 'Étape un' },
+      { id: 'etape-un-2', text: 'Étape un' },
+      { id: 'astuce', text: 'Astuce' },
+    ]);
   });
 
   it('ne charge pas la progression pour un anonyme', async () => {
