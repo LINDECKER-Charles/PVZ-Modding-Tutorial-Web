@@ -11,6 +11,7 @@ using BoilerplateJWT.Infrastructure.Services.Application.Tutorial;
 using BoilerplateJWT.Infrastructure.Services.Application.Users;
 using BoilerplateJWT.Infrastructure.Services.External.Logger;
 using BoilerplateJWT.Infrastructure.Services.External.Upload;
+using BoilerplateJWT.Tests.TestDoubles;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.FileProviders;
@@ -52,7 +53,7 @@ namespace BoilerplateJWT.Tests.Tutorial
             Directory.CreateDirectory(_webRoot);
 
             IWebHostEnvironment env = new FakeEnv(_webRoot);
-            IFileUploadService upload = new FileUploadService(env);
+            IFileUploadService upload = new FileUploadService(env, new ImageDecodeGuard());
             IImageProcessingService imaging = new NoOpImageProcessing();
             IAuditLogger audit = new NoOpAudit();
 
@@ -85,7 +86,7 @@ namespace BoilerplateJWT.Tests.Tutorial
         public async Task Export_EmbedsExistingMedia_AndSkipsMissingFiles()
         {
             // Un média présent sur disque, un manquant : seul le présent est embarqué.
-            WriteWebRootFile("uploads/lesson-media/present.png", MinimalPng());
+            WriteWebRootFile("uploads/lesson-media/present.png", TestImages.MinimalPng());
             string imagesJson =
                 "[{\"url\":\"uploads/lesson-media/present.png\",\"alt\":\"a\"}," +
                 "{\"url\":\"uploads/lesson-media/missing.png\",\"alt\":\"b\"}]";
@@ -125,7 +126,7 @@ namespace BoilerplateJWT.Tests.Tutorial
         [Fact]
         public async Task Preview_ZipWithoutModuleJson_Fails()
         {
-            byte[] zip = ZipOf(("media/a.png", MinimalPng()));
+            byte[] zip = ZipOf(("media/a.png", TestImages.MinimalPng()));
             ServiceResult<ImportPreview> res =
                 await _svc.PreviewAsync(Roles.Moddeur, new MemoryStream(zip), "x.zip");
 
@@ -136,7 +137,7 @@ namespace BoilerplateJWT.Tests.Tutorial
         [Fact]
         public async Task Preview_PathTraversalEntry_IsRejected()
         {
-            byte[] zip = ZipOf(("../evil.png", MinimalPng()));
+            byte[] zip = ZipOf(("../evil.png", TestImages.MinimalPng()));
             ServiceResult<ImportPreview> res =
                 await _svc.PreviewAsync(Roles.Moddeur, new MemoryStream(zip), "x.zip");
 
@@ -332,7 +333,7 @@ namespace BoilerplateJWT.Tests.Tutorial
         {
             // Media reel reference par un bloc : il doit etre COPIE (fichiers independants)
             // et l URL reecrite vers le dossier de l auteur de la copie.
-            WriteWebRootFile("uploads/lesson-media/visu.png", MinimalPng());
+            WriteWebRootFile("uploads/lesson-media/visu.png", TestImages.MinimalPng());
             string imagesJson = "[{\"url\":\"uploads/lesson-media/visu.png\",\"alt\":\"x\"}]";
 
             Module source = SeedModule("origine", "fr", imagesJson: imagesJson);
@@ -497,9 +498,6 @@ namespace BoilerplateJWT.Tests.Tutorial
         }
 
         /// <summary>PNG 1x1 valide (signature reconnue par FileUploadService).</summary>
-        private static byte[] MinimalPng() => Convert.FromBase64String(
-            "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAAC0lEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==");
-
         private static User NewUser(int id, string slug, string role) => new()
         {
             Id = id,

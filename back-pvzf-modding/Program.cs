@@ -186,6 +186,8 @@ builder.Services.AddScoped<IRefreshService, RefreshService>();
 builder.Services.TryAddSingleton(TimeProvider.System);
 builder.Services.AddScoped<IAccountStateCache, AccountStateCache>();
 builder.Services.AddScoped<IAccountSessionRevoker, AccountSessionRevoker>();
+// Garde de décodage des images : un seul budget de créneaux pour tout le processus.
+builder.Services.AddSingleton(_ => new ImageDecodeGuard());
 builder.Services.AddScoped<IFileUploadService, FileUploadService>();
 builder.Services.AddScoped<IImageProcessingService, ImageProcessingService>();
 builder.Services.AddScoped<IUserUploadService, UserUploadService>();

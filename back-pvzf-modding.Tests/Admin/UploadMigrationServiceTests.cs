@@ -38,7 +38,7 @@ namespace BoilerplateJWT.Tests.Admin
                 .Options;
             _db = new AppDbContext(options);
 
-            _service = new UploadMigrationService(_db, new FileUploadService(new FakeEnv(_root)), new FakeEnv(_root));
+            _service = new UploadMigrationService(_db, new FileUploadService(new FakeEnv(_root), new ImageDecodeGuard()), new FakeEnv(_root));
         }
 
         public void Dispose()

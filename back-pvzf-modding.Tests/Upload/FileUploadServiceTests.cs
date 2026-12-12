@@ -1,21 +1,23 @@
-using System.Text;
 using BoilerplateJWT.Infrastructure.Services.External.Upload;
+using BoilerplateJWT.Tests.TestDoubles;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.FileProviders;
+using SixLabors.ImageSharp;
+using SixLabors.ImageSharp.Formats.Gif;
 using Xunit;
 
 namespace BoilerplateJWT.Tests.Upload
 {
     /// <summary>
     /// Tests d'<see cref="FileUploadService"/> dans un wwwroot temporaire : validation taille /
-    /// extension / signature binaire (magic number) / cross-check MIME, écriture du fichier, et
-    /// garde-fou anti path-traversal de <c>DeleteAsync</c> / <c>DeleteWithDerivativesAsync</c>.
+    /// extension / signature binaire (magic number) / cross-check MIME, budget de décodage et retrait
+    /// des métadonnées des images, écriture du fichier, et garde-fou anti path-traversal de
+    /// <c>DeleteAsync</c> / <c>DeleteWithDerivativesAsync</c>.
     /// </summary>
     public sealed class FileUploadServiceTests : IDisposable
     {
-        private static readonly byte[] PngHeader = { 0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A };
-        private static readonly byte[] JpegHeader = { 0xFF, 0xD8, 0xFF };
+        private const string Sentinel = "PVZF-SENTINEL-GPS-7f3a";
 
         private readonly string _root;
         private readonly FileUploadService _service;
@@ -24,7 +26,7 @@ namespace BoilerplateJWT.Tests.Upload
         {
             _root = Path.Combine(Path.GetTempPath(), "pvzf-upload-" + Guid.NewGuid().ToString("N"));
             Directory.CreateDirectory(_root);
-            _service = new FileUploadService(new FakeEnv(_root));
+            _service = new FileUploadService(new FakeEnv(_root), new ImageDecodeGuard());
         }
 
         public void Dispose()
@@ -38,12 +40,12 @@ namespace BoilerplateJWT.Tests.Upload
             return new FormFile(ms, 0, content.Length, "file", fileName) { Headers = new HeaderDictionary(), ContentType = contentType };
         }
 
-        private static byte[] Png(int padTo = 16)
-        {
-            byte[] buf = new byte[Math.Max(padTo, PngHeader.Length)];
-            Array.Copy(PngHeader, buf, PngHeader.Length);
-            return buf;
-        }
+        private static byte[] Png() => TestImages.Encode(".png");
+
+        private string FullPath(string relative) => Path.Combine(_root, relative.Replace('/', Path.DirectorySeparatorChar));
+
+        private IEnumerable<string> StoredFiles() =>
+            Directory.EnumerateFiles(_root, "*", SearchOption.AllDirectories);
 
         [Fact]
         public async Task Upload_ValidPng_WritesFile_AndReturnsRelativePath()
@@ -102,9 +104,7 @@ namespace BoilerplateJWT.Tests.Upload
         public async Task Upload_SignatureMismatch_Throws()
         {
             // Extension .png mais contenu JPEG : la signature binaire ne matche pas.
-            byte[] jpeg = new byte[16];
-            Array.Copy(JpegHeader, jpeg, JpegHeader.Length);
-            IFormFile file = FileFrom(jpeg, "a.png", "image/png");
+            IFormFile file = FileFrom(TestImages.Encode(".jpg"), "a.png", "image/png");
 
             await Assert.ThrowsAsync<ArgumentException>(
                 () => _service.UploadAsync(file, "uploads/x", new[] { ".png" }, 1024));
@@ -122,13 +122,118 @@ namespace BoilerplateJWT.Tests.Upload
         [Fact]
         public async Task Upload_Webp_RequiresRiffAndWebpMarkers()
         {
-            byte[] webp = new byte[16];
-            Encoding.ASCII.GetBytes("RIFF").CopyTo(webp, 0);
-            Encoding.ASCII.GetBytes("WEBP").CopyTo(webp, 8);
-            IFormFile file = FileFrom(webp, "a.webp", "image/webp");
+            IFormFile file = FileFrom(TestImages.Encode(".webp"), "a.webp", "image/webp");
 
             string path = await _service.UploadAsync(file, "uploads/x", new[] { ".webp" }, 1024);
             Assert.EndsWith(".webp", path);
+        }
+
+        // --- Bombe de décompression et contenu illisible : refusés avant toute écriture ---
+
+        [Fact]
+        public async Task Upload_DecompressionBomb_IsRefused_AndNothingIsStored()
+        {
+            // En-tête PNG annonçant 60 000 × 60 000 px (14 Go en Rgba32) pour une centaine d'octets.
+            IFormFile file = FileFrom(TestImages.PngHeaderOnly(60_000, 60_000), "bomb.png", "image/png");
+
+            ArgumentException error = await Assert.ThrowsAsync<ArgumentException>(
+                () => _service.UploadAsync(file, "uploads/forum-media", new[] { ".png" }, 1024));
+
+            Assert.Contains("trop grande", error.Message);
+            Assert.Empty(StoredFiles());
+        }
+
+        [Fact]
+        public async Task Upload_SignatureWithUnreadableBody_IsRefused_AndNothingIsStored()
+        {
+            byte[] fake = new byte[64];
+            TestImages.Encode(".png").AsSpan(0, 8).CopyTo(fake);
+            IFormFile file = FileFrom(fake, "a.png", "image/png");
+
+            await Assert.ThrowsAsync<ArgumentException>(
+                () => _service.UploadAsync(file, "uploads/forum-media", new[] { ".png" }, 1024));
+
+            Assert.Empty(StoredFiles());
+        }
+
+        // --- Métadonnées privées (EXIF/GPS, XMP, IPTC, textes PNG, commentaires GIF) ---
+
+        public static TheoryData<string> ImageFormats() => new(TestImages.Extensions);
+
+        [Theory]
+        [MemberData(nameof(ImageFormats))]
+        public async Task Upload_StripsPrivateMetadata_FromTheStoredImage(string extension)
+        {
+            byte[] original = TestImages.WithPrivateMetadata(extension, Sentinel);
+            Assert.True(TestImages.ContainsText(original, Sentinel), "fixture sans métadonnée à retirer");
+            IFormFile file = FileFrom(original, "photo" + extension, TestImages.MimeFor(extension));
+
+            string path = await _service.UploadAsync(file, "uploads/forum-media", new[] { extension }, 1024 * 1024);
+
+            string stored = Assert.Single(StoredFiles());
+            Assert.Equal(FullPath(path), stored);
+            Assert.False(TestImages.ContainsText(await File.ReadAllBytesAsync(stored), Sentinel));
+            ImageInfo info = await Image.IdentifyAsync(stored);
+            Assert.Null(info.Metadata.ExifProfile);
+            Assert.Null(info.Metadata.XmpProfile);
+            Assert.Null(info.Metadata.IptcProfile);
+        }
+
+        [Fact]
+        public async Task Upload_AppliesExifOrientation_BeforeDroppingIt()
+        {
+            // Orientation 6 = rotation de 90° : une photo 40 × 20 s'affiche 20 × 40.
+            byte[] original = TestImages.WithPrivateMetadata(".jpg", Sentinel, width: 40, height: 20, orientation: 6);
+            IFormFile file = FileFrom(original, "photo.jpg", "image/jpeg");
+
+            string path = await _service.UploadAsync(file, "uploads/forum-media", new[] { ".jpg" }, 1024 * 1024);
+
+            ImageInfo info = await Image.IdentifyAsync(FullPath(path));
+            Assert.Equal((20, 40), (info.Width, info.Height));
+            Assert.Null(info.Metadata.ExifProfile);
+        }
+
+        [Fact]
+        public async Task Upload_AnimatedGif_KeepsItsFrames_WithoutComment()
+        {
+            IFormFile file = FileFrom(TestImages.AnimatedGif(frames: 3, comment: Sentinel), "anim.gif", "image/gif");
+
+            string path = await _service.UploadAsync(file, "uploads/forum-media", new[] { ".gif" }, 1024 * 1024);
+
+            using Image stored = await Image.LoadAsync(FullPath(path));
+            Assert.Equal(3, stored.Frames.Count);
+            Assert.Empty(stored.Metadata.GetGifMetadata().Comments);
+        }
+
+        [Fact]
+        public async Task Upload_ImageWithoutMetadata_IsStoredByteForByte()
+        {
+            byte[] original = TestImages.Encode(".jpg", 32, 32);
+            IFormFile file = FileFrom(original, "clean.jpg", "image/jpeg");
+
+            string path = await _service.UploadAsync(file, "uploads/forum-media", new[] { ".jpg" }, 1024 * 1024);
+
+            Assert.Equal(original, await File.ReadAllBytesAsync(FullPath(path)));
+        }
+
+        [Fact]
+        public async Task Upload_Reencoding_WaitsForAFreeDecodeSlot()
+        {
+            ImageDecodeGuard guard = new(ImageDecodeGuard.DefaultMaxDecodedPixels, maxConcurrentDecodes: 1);
+            FileUploadService service = new(new FakeEnv(_root), guard);
+            TaskCompletionSource busy = new(TaskCreationOptions.RunContinuationsAsynchronously);
+            Task holder = guard.RunAsync(() => busy.Task);
+
+            IFormFile file = FileFrom(TestImages.WithPrivateMetadata(".png", Sentinel), "photo.png", "image/png");
+            Task<string> upload = service.UploadAsync(file, "uploads/forum-media", new[] { ".png" }, 1024 * 1024);
+
+            await Task.WhenAny(upload, Task.Delay(200));
+            Assert.False(upload.IsCompleted, "le réencodage n'a pas attendu le créneau occupé");
+            Assert.Empty(StoredFiles());
+
+            busy.SetResult();
+            await holder;
+            Assert.Equal(FullPath(await upload), Assert.Single(StoredFiles()));
         }
 
         [Fact]

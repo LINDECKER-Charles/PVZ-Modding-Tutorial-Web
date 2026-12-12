@@ -1,11 +1,17 @@
 using Microsoft.AspNetCore.StaticFiles;
+using SixLabors.ImageSharp;
 
 namespace BoilerplateJWT.Infrastructure.Services.External.Upload
 {
     public class FileUploadService : IFileUploadService
     {
         private readonly IWebHostEnvironment _env;
+        private readonly ImageDecodeGuard _decodeGuard;
         private static readonly FileExtensionContentTypeProvider MimeProvider = new();
+
+        // Formats décodés à l'envoi (budget de pixels, retrait des métadonnées) ; le PDF est
+        // stocké tel quel.
+        private static readonly HashSet<string> ImageExtensions = [".png", ".jpg", ".jpeg", ".gif", ".webp"];
 
         // Signatures binaires (magic numbers) par extension. Chaque extension possède une
         // liste d'« alternatives » ; une alternative match si TOUTES ses parties
@@ -60,9 +66,10 @@ namespace BoilerplateJWT.Infrastructure.Services.External.Upload
             [".pdf"] = new[] { "application/pdf" },
         };
 
-        public FileUploadService(IWebHostEnvironment env)
+        public FileUploadService(IWebHostEnvironment env, ImageDecodeGuard decodeGuard)
         {
             _env = env;
+            _decodeGuard = decodeGuard;
         }
 
         public async Task<string> UploadAsync(
@@ -92,16 +99,92 @@ namespace BoilerplateJWT.Infrastructure.Services.External.Upload
 
             await ValidateContentAsync(file, extension);
 
+            // Une image est jugée sur son en-tête AVANT toute écriture : une bombe de
+            // décompression ou un contenu illisible n'atteint jamais le disque.
+            ImageInfo? image = ImageExtensions.Contains(extension) ? await IdentifyImageAsync(file) : null;
+
             var uploadsPath = Path.Combine(_env.WebRootPath, targetFolder);
             Directory.CreateDirectory(uploadsPath);
 
             fileName = fileName ?? $"{Guid.NewGuid()}{extension}";
             var fullPath = Path.Combine(uploadsPath, fileName);
 
-            await using var stream = new FileStream(fullPath, FileMode.Create);
-            await file.CopyToAsync(stream);
+            // Écriture atomique (temporaire puis déplacement) : un réencodage interrompu ne laisse
+            // pas de fichier tronqué à l'emplacement servi.
+            string temp = $"{fullPath}.{Guid.NewGuid():N}.tmp";
+            try
+            {
+                if (image != null && ImageMetadataScrubber.HasPrivateMetadata(image))
+                    await _decodeGuard.RunAsync(() => WriteWithoutMetadataAsync(file, temp));
+                else
+                    await CopyAsync(file, temp);
+
+                File.Move(temp, fullPath, overwrite: true);
+            }
+            finally
+            {
+                if (File.Exists(temp))
+                {
+                    try { File.Delete(temp); } catch (IOException) { /* best-effort */ }
+                }
+            }
 
             return Path.Combine(targetFolder, fileName).Replace("\\", "/");
+        }
+
+        private async Task<ImageInfo> IdentifyImageAsync(IFormFile file)
+        {
+            ImageInfo info;
+            await using (Stream stream = file.OpenReadStream())
+            {
+                try
+                {
+                    info = await Image.IdentifyAsync(stream);
+                }
+                catch (ImageFormatException)
+                {
+                    throw new ArgumentException("Le contenu de l'image est illisible ou corrompu.");
+                }
+            }
+
+            if (!_decodeGuard.Fits(info))
+                throw new ArgumentException(
+                    $"Image trop grande pour être traitée ({info.Width}×{info.Height} px, " +
+                    $"{Math.Max(1, info.FrameMetadataCollection.Count)} image(s)). " +
+                    $"Maximum : {_decodeGuard.MaxDecodedPixels / 1_000_000} millions de pixels.");
+
+            return info;
+        }
+
+        /// <summary>
+        /// Réencode l'image dans son format d'origine sans EXIF (GPS compris), XMP, IPTC, textes PNG
+        /// ni commentaires GIF : l'original stocké est lui-même servi (WebP, GIF, image de message,
+        /// repli quand les dérivés échouent).
+        /// </summary>
+        private static async Task WriteWithoutMetadataAsync(IFormFile file, string target)
+        {
+            await using Stream source = file.OpenReadStream();
+            Image image;
+            try
+            {
+                image = await Image.LoadAsync(source);
+            }
+            catch (ImageFormatException)
+            {
+                throw new ArgumentException("Le contenu de l'image est illisible ou corrompu.");
+            }
+
+            using (image)
+            {
+                ImageMetadataScrubber.Scrub(image);
+                await image.SaveAsync(target, ImageMetadataScrubber.SameFormatEncoder(image));
+            }
+        }
+
+        private static async Task CopyAsync(IFormFile file, string target)
+        {
+            await using FileStream stream = new(target, FileMode.CreateNew);
+            await file.CopyToAsync(stream);
         }
 
         public Task DeleteAsync(string relativePath)
