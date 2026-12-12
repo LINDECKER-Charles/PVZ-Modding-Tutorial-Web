@@ -47,7 +47,7 @@
   [cdkConnectedOverlayViewportMargin]="8"
   [cdkConnectedOverlayPush]="true"
   cdkConnectedOverlayPanelClass="app-select-pane"
-  (overlayOutsideClick)="close(false)"
+  (overlayOutsideClick)="onOutsideClick($event)"
   (detach)="onOverlayDetach()"
   (positionChange)="onPositionChange($event)"
 >

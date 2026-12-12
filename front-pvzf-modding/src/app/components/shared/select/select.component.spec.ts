@@ -20,15 +20,17 @@ const FRUITS: SelectItem<string>[] = [
   standalone: true,
   imports: [SelectComponent, ReactiveFormsModule],
   template: `
-    <span id="fruit-label">Fruit</span>
-    <app-select
+    <label id="fruit-label">
+      <span class="label-text">Fruit</span>
+      <app-select
       ariaLabelledby="fruit-label"
       [options]="options()"
       [searchable]="searchable()"
       [placeholder]="placeholder()"
       [formControl]="control"
       (selectionChange)="picked.push($event)"
-    />
+      />
+    </label>
     <button type="button" id="outside">outside</button>
   `,
 })
@@ -309,6 +311,18 @@ describe('SelectComponent', () => {
       outside.dispatchEvent(new MouseEvent('click', { bubbles: true }));
       render();
       expect(trigger.getAttribute('aria-expanded')).toBe('false');
+      expect(host.control.value).toBe('banana');
+    });
+
+    it('le libellé englobant ouvre puis referme le panneau', () => {
+      const labelText: HTMLElement = fixture.nativeElement.querySelector('.label-text');
+      labelText.click();
+      render();
+      expect(listbox()).not.toBeNull();
+      labelText.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
+      labelText.click();
+      render();
+      expect(listbox()).toBeNull();
       expect(host.control.value).toBe('banana');
     });
 

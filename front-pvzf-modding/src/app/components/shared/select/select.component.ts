@@ -228,6 +228,17 @@ export class SelectComponent<T> implements ControlValueAccessor, DoCheck {
     this.lastPointerType = event.pointerType;
   }
 
+  /**
+   * Un clic sur un <label> associé au déclencheur est réémis par le navigateur
+   * sur celui-ci : on laisse ce second clic refermer, sinon le panneau se
+   * fermerait puis se rouvrirait aussitôt.
+   */
+  protected onOutsideClick(event: MouseEvent): void {
+    const label = (event.target as Element | null)?.closest?.('label');
+    if (label?.control === this.trigger().nativeElement) return;
+    this.close(false);
+  }
+
   protected onTriggerClick(): void {
     const source: OpenSource = this.lastPointerType === 'touch' ? 'touch' : 'pointer';
     this.lastPointerType = '';
