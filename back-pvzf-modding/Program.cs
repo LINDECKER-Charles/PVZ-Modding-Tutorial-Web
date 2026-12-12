@@ -125,13 +125,10 @@ if (builder.Environment.IsProduction())
 {
     // Console en plus du fichier : en conteneur, la sortie standard est le seul canal
     // que le collecteur de l'hôte lit (journald le capte aussi sous systemd).
-    Log.Logger = new LoggerConfiguration()
-        .WriteTo.Console()
-        .WriteTo.File(
-            builder.Configuration["App:SystemLogsPath"]
-            ?? "logs/system/app-.log",
-            rollingInterval: RollingInterval.Day
-        )
+    // URL, chaîne de requête et valeurs de route (jetons, e-mails) hors du journal : cf. LogRedaction.
+    Log.Logger = LogRedaction.ConfigureProduction(
+            new LoggerConfiguration(),
+            builder.Configuration["App:SystemLogsPath"] ?? "logs/system/app-.log")
         .CreateLogger();
 
     builder.Host.UseSerilog();
@@ -275,6 +272,11 @@ if (builder.Environment.IsDevelopment())
 builder.Logging.ClearProviders();
 builder.Logging.AddConsole();
 builder.Logging.SetMinimumLevel(LogLevel.Debug);
+// Détail complet en Development uniquement ; ailleurs, URL et chaînes de requête restent hors du journal.
+if (!builder.Environment.IsDevelopment())
+{
+    LogRedaction.Apply(builder.Logging);
+}
 
 builder.Services.AddMemoryCache();
 

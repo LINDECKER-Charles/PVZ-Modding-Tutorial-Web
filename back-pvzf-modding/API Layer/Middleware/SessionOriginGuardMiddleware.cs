@@ -1,4 +1,5 @@
 using BoilerplateJWT.Infrastructure.Services.Application.Mcp;
+using BoilerplateJWT.Infrastructure.Services.External.Logger;
 using BoilerplateJWT.Infrastructure.Services.Security.Auth;
 
 namespace BoilerplateJWT.API_Layer.Middleware
@@ -46,7 +47,7 @@ namespace BoilerplateJWT.API_Layer.Middleware
 
             _logger.LogWarning(
                 "Requête {Method} {Path} avec cookie de session refusée : origine absente ou étrangère au site.",
-                request.Method, request.Path.Value);
+                request.Method, LogRedaction.Path(request.Path.Value));
             await Results.Problem(
                     statusCode: StatusCodes.Status403Forbidden,
                     title: "Origine de la requête refusée.")
