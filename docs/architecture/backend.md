@@ -36,7 +36,7 @@ The backend is a single-deployable **ASP.NET Core (.NET 10)** API — a modular 
 | API | `back-pvzf-modding/back-boiler-auth.csproj` | The whole backend: API layer, domain, infrastructure, EF migrations |
 | Tests | `back-pvzf-modding.Tests/` | xUnit suite (EF Core InMemory provider), organized by domain — see [Tests](../qualite/tests.md) |
 
-Key packages (see the `.csproj`): `Npgsql.EntityFrameworkCore.PostgreSQL`, `Microsoft.AspNetCore.Authentication.JwtBearer`, `BCrypt.Net-Next`, `MailKit`, `Stripe.net`, `SixLabors.ImageSharp`, `Serilog.AspNetCore` + `Serilog.Sinks.File`, `ModelContextProtocol.AspNetCore` (MCP server), `AWSSDK.S3` (backup bucket client), `Swashbuckle.AspNetCore`, `Scalar.AspNetCore`.
+Key packages (see the `.csproj`): `Npgsql.EntityFrameworkCore.PostgreSQL`, `Microsoft.AspNetCore.Authentication.JwtBearer`, `BCrypt.Net-Next`, `MailKit`, `Stripe.net`, `SixLabors.ImageSharp`, `Serilog.AspNetCore` + `Serilog.Sinks.File`, `ModelContextProtocol.AspNetCore` (MCP server), `AWSSDK.S3` (backup bucket client).
 
 ## Clean-architecture layers
 
@@ -103,8 +103,8 @@ Everything is composed in `back-pvzf-modding/Program.cs` (the file reads top to 
 - **`migrate` one-shot** — `dotnet ... migrate` (the `migrate` compose service) applies EF migrations, then `BackupRoleProvisioner.EnsureAsync` (read-only role for the infra-vps nightly backup, only when its password is configured), then exits before serving anything. See [Deployment](../exploitation/deploiement.md).
 - **Development only** — pending EF migrations are applied at startup (`MigrateAsync`) and `DevelopmentSeeder` seeds a pre-verified E2E account. In Test/Production, migrations are run by the `migrate` one-shot / CI, never by the serving API.
 
-> [!WARNING]
-> `Swashbuckle.AspNetCore` and `Scalar.AspNetCore` are referenced in the `.csproj`, but `Program.cs` currently maps **no** OpenAPI/Swagger/Scalar endpoint. There is no live API-docs UI today; the packages are staged for it. See [API Reference](reference-api.md) for the curated surface.
+> [!NOTE]
+> The API publishes no interactive documentation: no OpenAPI/Swagger/Scalar package is referenced and no such endpoint is mapped. See [API Reference](reference-api.md) for the curated surface.
 
 ## Middleware pipeline (exact order)
 

@@ -7,7 +7,7 @@
 A curated map of the HTTP API exposed by `back-pvzf-modding/`: conventions first, then one table per feature area. The API currently declares **30 controllers and 152 REST endpoints**, plus the SignalR hub, the MCP endpoint and the `/health/live` probe. This page is **not** an exhaustive request/response contract; for exact shapes, read the controller and its DTOs (`back-pvzf-modding/API Layer/Controllers/...` and `API Layer/Dtos/...`).
 
 > [!NOTE]
-> `Swashbuckle.AspNetCore` (Swagger) and `Scalar.AspNetCore` are referenced by the project for interactive API docs, but no documentation endpoint is currently mapped in `back-pvzf-modding/Program.cs`. Until that wiring lands, the controllers and DTOs are the authoritative contract.
+> The API publishes no interactive documentation (no OpenAPI/Swagger/Scalar package or endpoint): the controllers and DTOs are the authoritative contract.
 
 ## Conventions
 
