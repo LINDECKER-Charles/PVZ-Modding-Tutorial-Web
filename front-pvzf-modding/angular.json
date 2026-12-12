@@ -45,8 +45,8 @@
               "budgets": [
                 {
                   "type": "initial",
-                  "maximumWarning": "1.3MB",
-                  "maximumError": "1.6MB"
+                  "maximumWarning": "850kB",
+                  "maximumError": "1MB"
                 }
               ],
               "optimization": {
@@ -69,8 +69,8 @@
               "budgets": [
                 {
                   "type": "initial",
-                  "maximumWarning": "1.3MB",
-                  "maximumError": "1.6MB"
+                  "maximumWarning": "850kB",
+                  "maximumError": "1MB"
                 }
               ],
               "optimization": {
@@ -93,8 +93,8 @@
               "budgets": [
                 {
                   "type": "initial",
-                  "maximumWarning": "1.3MB",
-                  "maximumError": "1.6MB"
+                  "maximumWarning": "850kB",
+                  "maximumError": "1MB"
                 }
               ],
               "optimization": {
