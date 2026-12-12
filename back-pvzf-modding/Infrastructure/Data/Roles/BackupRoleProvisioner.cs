@@ -1,8 +1,10 @@
+using System.Data.Common;
 using System.Text;
 using System.Text.RegularExpressions;
 using BoilerplateJWT.Infrastructure.Data.Configurations.Backups;
 using BoilerplateJWT.Infrastructure.Services.Application.Admin.Backups;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Storage;
 using Microsoft.Extensions.Logging;
 
 namespace BoilerplateJWT.Infrastructure.Data.Roles
@@ -48,7 +50,9 @@ namespace BoilerplateJWT.Infrastructure.Data.Roles
             bool exists = stored.Count > 0;
             bool passwordChanged = !exists || !ScramVerifier.Matches(role.Password, stored[0]);
 
-            await db.Database.ExecuteSqlRawAsync(BuildSql(name, exists, passwordChanged ? ScramVerifier.Create(role.Password) : null), ct);
+            await db.Database.ExecuteSqlRawAsync(BuildSql(name, exists), ct);
+            if (passwordChanged)
+                await SetVerifierAsync(db, BuildPasswordSql(name, ScramVerifier.Create(role.Password)), ct);
             await transaction.CommitAsync(ct);
 
             logger.LogInformation(
@@ -71,24 +75,17 @@ namespace BoilerplateJWT.Infrastructure.Data.Roles
         }
 
         /// <summary>
-        /// Le SQL d'un passage. <paramref name="verifier"/> null : mot de passe inchangé. Nom et
-        /// vérificateur sont validés avant d'y entrer (aucun paramètre possible dans du DDL).
+        /// Le SQL d'un passage, mot de passe à part (<see cref="BuildPasswordSql"/>). Le nom est
+        /// validé avant d'y entrer : aucun paramètre n'est possible dans du DDL.
         /// </summary>
-        internal static string BuildSql(string name, bool exists, string? verifier)
+        internal static string BuildSql(string name, bool exists)
         {
-            if (!NamePattern().IsMatch(name))
-                throw new ArgumentException("Nom de rôle invalide.", nameof(name));
-            if (verifier != null && !VerifierPattern().IsMatch(verifier))
-                throw new ArgumentException("Vérificateur SCRAM invalide.", nameof(verifier));
-
-            string role = $"\"{name}\"";
+            string role = Quote(name);
             StringBuilder sql = new();
             if (!exists)
                 sql.AppendLine($"CREATE ROLE {role};");
             sql.AppendLine(
                 $"ALTER ROLE {role} WITH LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS CONNECTION LIMIT 2;");
-            if (verifier != null)
-                sql.AppendLine($"ALTER ROLE {role} PASSWORD '{verifier}';");
 
             // Seule appartenance permise : pg_read_all_data ; toute autre, posée à la main, est reprise.
             sql.AppendLine($"""
@@ -110,6 +107,32 @@ namespace BoilerplateJWT.Infrastructure.Data.Roles
             sql.AppendLine($"GRANT INSERT ({JournalColumns}) ON public.{BackupRunConfiguration.TableName} TO {role};");
             return sql.ToString();
         }
+
+        /// <summary>Pose le vérificateur SCRAM (validé : il entre tel quel dans le littéral).</summary>
+        internal static string BuildPasswordSql(string name, string verifier)
+        {
+            if (!VerifierPattern().IsMatch(verifier))
+                throw new ArgumentException("Vérificateur SCRAM invalide.", nameof(verifier));
+            return $"ALTER ROLE {Quote(name)} PASSWORD '{verifier}';";
+        }
+
+        /// <summary>
+        /// Exécute hors du journal des commandes d'EF (niveau Information, collecté en
+        /// production) : même un vérificateur n'a rien à faire dans les logs.
+        /// </summary>
+        private static async Task SetVerifierAsync(AppDbContext db, string sql, CancellationToken ct)
+        {
+            DbConnection connection = db.Database.GetDbConnection();
+            await using DbCommand command = connection.CreateCommand();
+            command.Transaction = db.Database.CurrentTransaction?.GetDbTransaction();
+            command.CommandText = sql;
+            await command.ExecuteNonQueryAsync(ct);
+        }
+
+        private static string Quote(string name) =>
+            NamePattern().IsMatch(name)
+                ? $"\"{name}\""
+                : throw new ArgumentException("Nom de rôle invalide.", nameof(name));
 
         [GeneratedRegex("^[a-z_][a-z0-9_]{0,62}$")]
         private static partial Regex NamePattern();

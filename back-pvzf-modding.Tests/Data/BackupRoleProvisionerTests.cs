@@ -16,14 +16,12 @@ namespace BoilerplateJWT.Tests.Data
         [Fact]
         public void Sql_ForNewRole_CreatesItWithExactRights()
         {
-            string verifier = ScramVerifier.Create(Password);
-
-            string sql = BackupRoleProvisioner.BuildSql("pvzf_modding_sauvegarde", exists: false, verifier);
+            string sql = BackupRoleProvisioner.BuildSql("pvzf_modding_sauvegarde", exists: false);
 
             Assert.Contains("CREATE ROLE \"pvzf_modding_sauvegarde\";", sql);
             Assert.Contains(
                 "LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS CONNECTION LIMIT 2", sql);
-            Assert.Contains($"PASSWORD '{verifier}'", sql);
+            Assert.DoesNotContain("PASSWORD", sql);
             Assert.Contains("GRANT pg_read_all_data TO \"pvzf_modding_sauvegarde\";", sql);
             Assert.Contains("REVOKE ALL ON public.backup_run FROM \"pvzf_modding_sauvegarde\";", sql);
             Assert.Contains(
@@ -36,13 +34,23 @@ namespace BoilerplateJWT.Tests.Data
         }
 
         [Fact]
-        public void Sql_ForExistingRole_WithUnchangedPassword_NeitherCreatesNorSetsPassword()
+        public void Sql_ForExistingRole_DoesNotRecreateIt()
         {
-            string sql = BackupRoleProvisioner.BuildSql("pvzf_modding_sauvegarde", exists: true, verifier: null);
+            string sql = BackupRoleProvisioner.BuildSql("pvzf_modding_sauvegarde", exists: true);
 
             Assert.DoesNotContain("CREATE ROLE", sql);
-            Assert.DoesNotContain("PASSWORD", sql);
             Assert.Contains("GRANT INSERT", sql);
+        }
+
+        [Fact]
+        public void PasswordSql_SetsOnlyTheVerifier()
+        {
+            string verifier = ScramVerifier.Create(Password);
+
+            string sql = BackupRoleProvisioner.BuildPasswordSql("pvzf_modding_sauvegarde", verifier);
+
+            Assert.Equal($"ALTER ROLE \"pvzf_modding_sauvegarde\" PASSWORD '{verifier}';", sql);
+            Assert.DoesNotContain(Password, sql);
         }
 
         [Theory]
@@ -60,7 +68,8 @@ namespace BoilerplateJWT.Tests.Data
         public void BuildSql_RejectsForgedVerifier()
         {
             Assert.Throws<ArgumentException>(() =>
-                BackupRoleProvisioner.BuildSql("pvzf_modding_sauvegarde", exists: true, "x'; DROP ROLE postgres; --"));
+                BackupRoleProvisioner.BuildPasswordSql("pvzf_modding_sauvegarde", "x'; DROP ROLE postgres; --"));
+            Assert.Throws<ArgumentException>(() => BackupRoleProvisioner.BuildSql("x\"; DROP ROLE postgres; --", exists: true));
         }
 
         [Fact]
