@@ -166,6 +166,11 @@ builder.Services.AddSingleton<IBackgroundTaskQueue, BackgroundTaskQueue>();
 builder.Services.AddSingleton<IRateLimiter, RateLimiter>();
 
 builder.Services.AddHostedService<QueuedHostedService>();
+// SMTP facultatif : validé à l'envoi (journal explicite), jamais au démarrage — la pile
+// locale, l'E2E et le one-shot `migrate` tournent sans messagerie.
+builder.Services.AddOptions<EmailSettings>()
+    .BindConfiguration(EmailSettings.SectionName)
+    .PostConfigure<IConfiguration>((settings, config) => settings.ApplyDefaults(config["App:Name"]));
 builder.Services.AddScoped<IMailSender, EmailSender>();
 
 builder.Services.AddScoped<IRefreshService, RefreshService>();

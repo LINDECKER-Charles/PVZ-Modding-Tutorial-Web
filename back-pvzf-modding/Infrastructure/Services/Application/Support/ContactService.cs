@@ -179,6 +179,15 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Support
                 appName, entity.Type, entity.Email, entity.Subject, entity.Message, entity.CreatedAt);
             int requestId = entity.Id;
 
+            // Le visiteur n'est jamais l'expéditeur (From = boîte authentifiée) : son adresse va
+            // en Reply-To pour répondre directement. Une saisie acceptée par la validation du
+            // formulaire mais pas comme boîte nue (« Nom <a@b> ») est omise, la notification part.
+            string? replyTo = EmailMessageBuilder.IsValidMailbox(entity.Email) ? entity.Email : null;
+            if (replyTo is null)
+                _logger.LogWarning(
+                    "Contact request #{Id}: visitor address unusable as Reply-To, notification sent without it.",
+                    requestId);
+
             _backgroundTaskQueue.Enqueue(async token =>
             {
                 try
@@ -190,7 +199,8 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Support
 
                     foreach (string adminEmail in adminEmails)
                     {
-                        bool sent = await mailSender.SendEmailAsync(adminEmail, content.Subject, content.Body);
+                        bool sent = await mailSender.SendEmailAsync(
+                            new OutgoingEmail(adminEmail, content.Subject, content.Body, replyTo), token);
                         if (!sent)
                             logger.LogError(
                                 "Contact notification for request #{Id} failed for {Recipient} (request remains visible in admin).",

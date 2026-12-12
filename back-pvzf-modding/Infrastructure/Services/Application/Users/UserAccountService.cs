@@ -272,7 +272,8 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Users
                     plainToken,
                     persistedUser.PreferredLanguage);
 
-                await mailSender.SendEmailAsync(persistedUser.Email, emailContent.Subject, emailContent.Body);
+                await mailSender.SendEmailAsync(
+                    new OutgoingEmail(persistedUser.Email, emailContent.Subject, emailContent.Body), token);
             });
 
             await _auditLogger.LogAsync("VERIFY_EMAIL_SENT", userId, $"User: {userEmail} received verification email");

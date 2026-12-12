@@ -192,7 +192,23 @@ namespace BoilerplateJWT.Tests.Support
             Assert.Equal(2, _mail.Sent.Count);
             Assert.Contains(_mail.Sent, m => m.To == "admin1@test.local");
             Assert.Contains(_mail.Sent, m => m.To == "admin2@test.local");
-            Assert.All(_mail.Sent, m => Assert.Contains("visitor@test.local", m.Body));
+            Assert.All(_mail.Sent, m => Assert.Contains("visitor@test.local", m.HtmlBody));
+            // Le visiteur n'est jamais l'expéditeur : il est joignable par Reply-To.
+            Assert.All(_mail.Sent, m => Assert.Equal("visitor@test.local", m.ReplyTo));
+        }
+
+        [Fact]
+        public async Task Submit_VisitorAddressNotABareMailbox_NotifiesWithoutReplyTo()
+        {
+            // Accepté par la validation du formulaire (System.Net.Mail), refusé comme Reply-To.
+            ServiceResult result = await NewService("admin@test.local")
+                .SubmitAsync(ValidRequest(email: "Visitor <visitor@test.local>"), null);
+            await _queue.DrainAsync();
+
+            Assert.True(result.Success);
+            OutgoingEmail sent = Assert.Single(_mail.Sent);
+            Assert.Equal("admin@test.local", sent.To);
+            Assert.Null(sent.ReplyTo);
         }
 
         [Fact]
@@ -382,18 +398,18 @@ namespace BoilerplateJWT.Tests.Support
 
         private sealed class RecordingMailSender : IMailSender
         {
-            public List<(string To, string Subject, string Body)> Sent { get; } = new();
+            public List<OutgoingEmail> Sent { get; } = new();
             public bool ThrowOnSend { get; set; }
             public bool FailOnSend { get; set; }
 
-            public Task<bool> SendEmailAsync(string to, string subject, string htmlMessage)
+            public Task<bool> SendEmailAsync(OutgoingEmail email, CancellationToken ct = default)
             {
                 if (ThrowOnSend)
                     throw new InvalidOperationException("SMTP down");
                 if (FailOnSend)
                     return Task.FromResult(false);
 
-                Sent.Add((to, subject, htmlMessage));
+                Sent.Add(email);
                 return Task.FromResult(true);
             }
         }
