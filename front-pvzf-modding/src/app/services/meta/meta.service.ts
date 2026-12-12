@@ -1,7 +1,13 @@
 import { DOCUMENT, inject, Injectable } from '@angular/core';
 import { Meta, Title } from '@angular/platform-browser';
 
-import { siteConfig } from '../../site.config';
+import { buildSiteUrl, NOINDEX_ROBOTS, SEO_INDEXABLE, siteConfig } from '../../site.config';
+
+/** Image de partage d'une page (URL absolue). */
+export interface ShareImage {
+  url: string;
+  alt?: string | null;
+}
 
 @Injectable({
   providedIn: 'root',
@@ -10,6 +16,8 @@ export class MetaService {
   private readonly meta = inject(Meta);
   private readonly title = inject(Title);
   private readonly document = inject(DOCUMENT);
+  /** Hors production, toute page reste `noindex` quelle que soit la directive demandée. */
+  private readonly siteIndexable = inject(SEO_INDEXABLE);
 
   updateTitle(value: string): void {
     this.title.setTitle(value);
@@ -29,6 +37,12 @@ export class MetaService {
     }
 
     link.setAttribute('href', value);
+  }
+
+  /** Retire le canonical (pages non indexables : 404, privées) et l'`og:url` associé. */
+  removeCanonical(): void {
+    this.document.querySelectorAll("link[rel='canonical']").forEach((node) => node.remove());
+    this.meta.removeTag("property='og:url'");
   }
 
   /**
@@ -52,7 +66,7 @@ export class MetaService {
   }
 
   updateRobots(value: string): void {
-    this.meta.updateTag({ name: 'robots', content: value });
+    this.meta.updateTag({ name: 'robots', content: this.siteIndexable ? value : NOINDEX_ROBOTS });
   }
 
   updateOgTitle(value: string): void {
@@ -69,10 +83,38 @@ export class MetaService {
     this.meta.updateTag({ property: 'og:url', content: value });
   }
 
-  /** Pose `og:image` ; `og:image:alt` est toujours émis (repli sur le nom du site). */
-  updateOgImage(value: string, altText?: string): void {
+  /**
+   * Pose `og:image` ; `og:image:alt` est toujours émis (repli sur le nom du site).
+   * Dimensions émises seulement si connues (image par défaut), retirées sinon.
+   */
+  updateOgImage(value: string, altText?: string, size?: { width: number; height: number }): void {
     this.meta.updateTag({ property: 'og:image', content: value });
     this.meta.updateTag({ property: 'og:image:alt', content: altText?.trim() || siteConfig.name });
+    if (size) {
+      this.meta.updateTag({ property: 'og:image:width', content: String(size.width) });
+      this.meta.updateTag({ property: 'og:image:height', content: String(size.height) });
+    } else {
+      this.meta.removeTag("property='og:image:width'");
+      this.meta.removeTag("property='og:image:height'");
+    }
+  }
+
+  /**
+   * Image de partage OG + Twitter. Image de contenu => carte `summary_large_image` ;
+   * à défaut, logo carré du site (dimensions connues) => carte `summary`, qui ne le
+   * recadre pas en 2:1.
+   */
+  updateShareImage(image?: ShareImage | null): void {
+    if (image?.url) {
+      this.updateOgImage(image.url, image.alt ?? undefined);
+      this.updateTwitterCard('summary_large_image');
+      this.updateTwitterImage(image.url, image.alt ?? undefined);
+      return;
+    }
+    const fallback = buildSiteUrl(siteConfig.defaultOgImagePath);
+    this.updateOgImage(fallback, siteConfig.name, siteConfig.defaultOgImageSize);
+    this.updateTwitterCard('summary');
+    this.updateTwitterImage(fallback, siteConfig.name);
   }
 
   updateOgImageAlt(value: string): void {
@@ -146,8 +188,9 @@ export class MetaService {
       this.meta.updateTag({ name: 'twitter:creator', content: siteConfig.twitterCreatorHandle });
   }
 
-  updateTwitterImage(value: string): void {
+  updateTwitterImage(value: string, altText?: string): void {
     this.meta.updateTag({ name: 'twitter:image', content: value });
+    this.meta.updateTag({ name: 'twitter:image:alt', content: altText?.trim() || siteConfig.name });
   }
 
   updateTwitterSite(value: string): void {

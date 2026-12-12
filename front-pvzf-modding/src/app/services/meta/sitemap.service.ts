@@ -1,6 +1,6 @@
 import { Route, Routes } from '@angular/router';
 
-import { DEFAULT_LANGUAGE, SUPPORTED_LANGUAGES } from '../../models/i18n/i18n.model';
+import { canonicalLanguage, DEFAULT_LANGUAGE, SUPPORTED_LANGUAGES } from '../../models/i18n/i18n.model';
 import { buildSiteUrl } from '../../site.config';
 import { contentAlternates, ContentVariant } from './content-seo.service';
 
@@ -25,10 +25,23 @@ type IndexableRoute = {
 export type SitemapEntry = {
   alternates: { hreflang: string; href: string }[];
   changeFrequency: 'daily' | 'weekly' | 'monthly' | 'yearly';
-  lastModified: string;
+  /** Langue de l'URL : clé de répartition entre sitemaps. */
+  language: string;
+  /** Date réelle de dernière modification (W3C) ; absente si inconnue (jamais inventée). */
+  lastModified?: string;
   priority: number;
   url: string;
 };
+
+/** Résolution de `lastmod` d'une page statique, par langue et chemin neutre. */
+export type StaticLastModified = (language: string, path: string) => string | undefined;
+
+/** Plafond d'URLs par sitemap : 50 000 autorisées, marge pour rester loin des 50 Mo
+ *  (chaque URL porte jusqu'à 9 alternates hreflang). */
+export const SITEMAP_MAX_URLS = 10_000;
+
+/** Chemin public d'un sitemap enfant (`/sitemaps/<langue>-<n>.xml`). */
+export const sitemapPath = (name: string): string => `/sitemaps/${name}.xml`;
 
 const DEFAULT_PRIORITY = 0.5;
 const DEFAULT_FREQUENCY = 'monthly';
@@ -90,34 +103,28 @@ export const localizedUrl = (lang: string, path: string): string =>
   buildSiteUrl(path ? `/${lang}/${path}` : `/${lang}`);
 
 /**
- * Liste des chemins neutres indexables (sans langue), pour la résolution SEO
- * côté serveur (canonical + hreflang du rendu SSR initial).
+ * Date W3C normalisée (UTC, à la seconde) d'une date ISO du back ; undefined si
+ * absente ou invalide.
  */
-export const getIndexablePaths = (routes: Routes): string[] =>
-  collectIndexableRoutes(routes).map((r) => r.path);
-
-/**
- * Construit le bloc `<link>` SEO (canonical + hreflang) pour un chemin neutre donné,
- * si et seulement si ce chemin est indexable. Sinon renvoie une chaîne vide.
- */
-export const buildSeoHead = (routes: Routes, lang: string, neutralPath: string): string => {
-  const indexable = getIndexablePaths(routes).includes(neutralPath);
-  if (!indexable) return '';
-
-  const canonical = localizedUrl(lang, neutralPath);
-  const alternates = [
-    ...SUPPORTED_LANGUAGES.map((code) => `    <link rel="alternate" hreflang="${code}" href="${localizedUrl(code, neutralPath)}" />`),
-    `    <link rel="alternate" hreflang="x-default" href="${localizedUrl(DEFAULT_LANGUAGE, neutralPath)}" />`,
-  ].join('\n');
-
-  return `    <link rel="canonical" href="${canonical}" />\n${alternates}`;
+export const toSitemapDate = (value: string | null | undefined): string | undefined => {
+  if (!value) return undefined;
+  const time = Date.parse(value);
+  if (Number.isNaN(time)) return undefined;
+  return new Date(time).toISOString().replace(/\.\d{3}Z$/, 'Z');
 };
+
+const latest = (dates: readonly (string | undefined)[]): string | undefined =>
+  dates.filter((d): d is string => !!d).sort().at(-1);
 
 /**
  * Génère une entrée de sitemap par couple (route indexable × langue), chacune
  * portant l'ensemble des alternates hreflang (toutes langues + x-default).
+ * `lastmod` n'est émis que s'il est connu (cf. `hubLastModified`).
  */
-export const getSitemapEntries = (routes: Routes, lastModified: string): SitemapEntry[] => {
+export const getSitemapEntries = (
+  routes: Routes,
+  lastModified: StaticLastModified = () => undefined,
+): SitemapEntry[] => {
   const indexable = collectIndexableRoutes(routes);
   const seen = new Set<string>();
 
@@ -134,10 +141,12 @@ export const getSitemapEntries = (routes: Routes, lastModified: string): Sitemap
       const url = localizedUrl(lang, route.path);
       if (seen.has(url)) return null;
       seen.add(url);
+      const modified = lastModified(lang, route.path);
       return {
         alternates,
         changeFrequency: route.changeFrequency,
-        lastModified,
+        language: lang,
+        ...(modified ? { lastModified: modified } : {}),
         priority: route.priority,
         url,
       } satisfies SitemapEntry;
@@ -156,6 +165,7 @@ export interface SitemapContentItem {
   language: string;
   /** Groupe de traductions partagé entre variantes (null = contenu non traduit). */
   translationGroupId?: string | null;
+  /** Dernière modification visible de la page (contenu, activité, mini-cours...). */
   updatedAt?: string | null;
 }
 
@@ -179,26 +189,48 @@ const CONTENT_FREQUENCIES: Readonly<Record<SitemapContentType, SitemapEntry['cha
 };
 
 /**
+ * Pages « hub » listant du contenu dans leur langue (le filtre de contenu suit la
+ * langue de l'URL au rendu serveur) : leur `lastmod` est celui du contenu listé le
+ * plus récent. Les autres pages statiques n'ont pas de date réelle connue.
+ */
+const HUB_CONTENT: Readonly<Record<string, readonly SitemapContentType[]>> = {
+  forum: ['topic'],
+  tutorial: ['module', 'lesson'],
+};
+
+export const hubLastModified =
+  (items: readonly SitemapContentItem[]): StaticLastModified =>
+  (language, path) => {
+    const types = HUB_CONTENT[path];
+    if (!types) return undefined;
+    return latest(
+      items
+        .filter((item) => item.language === language && types.includes(item.type))
+        .map((item) => toSitemapDate(item.updatedAt)),
+    );
+  };
+
+/**
  * Entrées de sitemap du contenu publié : une URL par contenu, dans SA langue
  * (slug réel), avec les alternates hreflang réciproques du groupe de traductions
  * (jamais de substitution naïve du préfixe de langue). `x-default` = version en
- * langue par défaut si elle existe.
+ * langue par défaut si elle existe. Langue inconnue du registre => ignoré.
  */
-export const getContentSitemapEntries = (
-  items: readonly SitemapContentItem[],
-  fallbackLastModified: string,
-): SitemapEntry[] => {
+export const getContentSitemapEntries = (items: readonly SitemapContentItem[]): SitemapEntry[] => {
   // Regroupe les variantes traduites (même type + même groupe).
   const groups = new Map<string, SitemapContentItem[]>();
   for (const item of items) {
+    const language = canonicalLanguage(item.language);
+    if (!language || !CONTENT_BASE_PATHS[item.type]) continue;
+    const normalized = { ...item, language };
     const key = item.translationGroupId
       ? `${item.type}:${item.translationGroupId}`
       : `${item.type}:solo:${item.slug}`;
     const group = groups.get(key);
     if (group) {
-      group.push(item);
+      group.push(normalized);
     } else {
-      groups.set(key, [item]);
+      groups.set(key, [normalized]);
     }
   }
 
@@ -216,11 +248,13 @@ export const getContentSitemapEntries = (
       const others: ContentVariant[] = group
         .filter((g) => g !== item)
         .map((g) => ({ language: g.language, slug: g.slug }));
+      const modified = toSitemapDate(item.updatedAt);
 
       entries.push({
         alternates: contentAlternates(basePath, self, others),
         changeFrequency: CONTENT_FREQUENCIES[item.type],
-        lastModified: item.updatedAt?.split('T')[0] ?? fallbackLastModified,
+        language: item.language,
+        ...(modified ? { lastModified: modified } : {}),
         priority: CONTENT_PRIORITIES[item.type],
         url,
       });
@@ -230,6 +264,36 @@ export const getContentSitemapEntries = (
   return entries;
 };
 
+/** Un sitemap enfant de l'index : `<langue>-<n>` et ses entrées (≤ `maxUrls`). */
+export interface SitemapFile {
+  name: string;
+  entries: SitemapEntry[];
+  lastModified?: string;
+}
+
+/**
+ * Répartit les entrées en sitemaps par langue (ordre du registre), découpés en
+ * tranches de `maxUrls` : `en-1`, `en-2`... Une langue sans URL n'a pas de sitemap.
+ */
+export const splitSitemaps = (
+  entries: readonly SitemapEntry[],
+  maxUrls = SITEMAP_MAX_URLS,
+): SitemapFile[] =>
+  SUPPORTED_LANGUAGES.flatMap((language) => {
+    const own = entries.filter((entry) => entry.language === language);
+    const files: SitemapFile[] = [];
+    for (let start = 0; start < own.length; start += maxUrls) {
+      const chunk = own.slice(start, start + maxUrls);
+      const modified = latest(chunk.map((entry) => entry.lastModified));
+      files.push({
+        name: `${language}-${files.length + 1}`,
+        entries: chunk,
+        ...(modified ? { lastModified: modified } : {}),
+      });
+    }
+    return files;
+  });
+
 const escapeXml = (value: string): string =>
   value
     .replaceAll('&', '&amp;')
@@ -238,7 +302,13 @@ const escapeXml = (value: string): string =>
     .replaceAll('"', '&quot;')
     .replaceAll("'", '&apos;');
 
-export const buildSitemapXml = (entries: SitemapEntry[]): string => {
+// Chrome 145+ n'embarque plus de visualiseur XML (retrait XSLT) : sans feuille de
+// style, la sitemap s'affiche en texte plat. XML + CSS reste la voie supportée
+// (compatible CSP `style-src 'self'`) ; sans effet sur les crawlers.
+const XML_PROLOG = `<?xml version="1.0" encoding="UTF-8"?>
+<?xml-stylesheet type="text/css" href="/sitemap.css"?>`;
+
+export const buildSitemapXml = (entries: readonly SitemapEntry[]): string => {
   const urls = entries
     .map((entry) => {
       const links = entry.alternates
@@ -247,45 +317,77 @@ export const buildSitemapXml = (entries: SitemapEntry[]): string => {
             `    <xhtml:link rel="alternate" hreflang="${alt.hreflang}" href="${escapeXml(alt.href)}" />`,
         )
         .join('\n');
+      const lastmod = entry.lastModified ? `    <lastmod>${entry.lastModified}</lastmod>\n` : '';
       return `  <url>
     <loc>${escapeXml(entry.url)}</loc>
-${links ? `${links}\n` : ''}    <lastmod>${entry.lastModified}</lastmod>
-    <changefreq>${entry.changeFrequency}</changefreq>
+${links ? `${links}\n` : ''}${lastmod}    <changefreq>${entry.changeFrequency}</changefreq>
     <priority>${entry.priority.toFixed(1)}</priority>
   </url>`;
     })
     .join('\n');
 
-  // Chrome 145+ n'embarque plus de visualiseur XML (retrait XSLT) : sans feuille de
-  // style, la sitemap s'affiche en texte plat. XML + CSS reste la voie supportée
-  // (compatible CSP `style-src 'self'`) ; sans effet sur les crawlers.
-  return `<?xml version="1.0" encoding="UTF-8"?>
-<?xml-stylesheet type="text/css" href="/sitemap.css"?>
+  return `${XML_PROLOG}
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
 ${urls}
 </urlset>`;
 };
 
-export const buildRobotsTxt = (sitemapUrl: string): string => `User-agent: *
+/** Index des sitemaps (`/sitemap.xml`) : un `<sitemap>` par fichier enfant. */
+export const buildSitemapIndexXml = (files: readonly SitemapFile[]): string => {
+  const sitemaps = files
+    .map((file) => {
+      const lastmod = file.lastModified ? `\n    <lastmod>${file.lastModified}</lastmod>` : '';
+      return `  <sitemap>
+    <loc>${escapeXml(buildSiteUrl(sitemapPath(file.name)))}</loc>${lastmod}
+  </sitemap>`;
+    })
+    .join('\n');
+
+  return `${XML_PROLOG}
+<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${sitemaps}
+</sitemapindex>`;
+};
+
+/**
+ * Sections interdites d'exploration : espaces authentifiés et flux à jeton, sans
+ * contenu public. Les pages publiques non indexables (connexion, inscription,
+ * recherche, dons, 404) restent explorables : leur `noindex` doit pouvoir être lu,
+ * un `Disallow` le masquerait (URL indexable sans contenu si elle est liée).
+ */
+const ROBOTS_DISALLOWED = [
+  '/*/admin',
+  '/*/messages',
+  '/*/profil',
+  '/*/friend',
+  '/*/notifications',
+  '/*/check-email',
+  '/*/verify',
+  '/*/reset',
+  '/*/send-reset-password',
+  '/*/forum/new',
+  '/*/tutorial/import',
+  '/*/donation/success',
+  '/*/donation/cancel',
+  '/*/donation/history',
+  '/*/*/edit$',
+  '/*/*/new$',
+];
+
+/**
+ * robots.txt : production => exploration ouverte hors sections privées + Sitemap ;
+ * tout autre environnement => exploration interdite, sans sitemap annoncé.
+ */
+export const buildRobotsTxt = (sitemapUrl: string, indexable: boolean): string =>
+  indexable
+    ? `User-agent: *
 Allow: /
-Disallow: /*/admin
-Disallow: /*/messages
-Disallow: /*/profil
-Disallow: /*/friend
-Disallow: /*/notifications
-Disallow: /*/check-email
-Disallow: /*/verify
-Disallow: /*/reset
-Disallow: /*/send-reset-password
-Disallow: /*/forum/new
-Disallow: /*/tutorial/import
-Disallow: /*/donation/success
-Disallow: /*/donation/cancel
-Disallow: /*/donation/history
-Disallow: /*/*/edit$
-Disallow: /*/*/new$
+${ROBOTS_DISALLOWED.map((path) => `Disallow: ${path}`).join('\n')}
 
 Sitemap: ${sitemapUrl}
+`
+    : `User-agent: *
+Disallow: /
 `;
 
 export const buildWebManifest = (appName: string): string =>
