@@ -16,20 +16,20 @@
       "description": "무료 계정을 만들어 PvZ: Fusion 모딩을 배우고, 진행 상황을 기록하고, 커뮤니티에 참여하세요."
     },
     "forum": {
-      "title": "포럼",
-      "description": "Plants vs. Zombies: Fusion 모딩에 대한 질문, 답변, 커뮤니티 튜토리얼."
+      "title": "PvZ Fusion 모딩 포럼",
+      "description": "Plants vs. Zombies: Fusion 모딩에 대해 질문하고, 해결 방법을 공유하고, 답변을 찾아보세요. BepInEx, CustomizeLib, C#, Unity를 다룹니다."
     },
     "topic": {
       "title": "포럼 주제",
       "description": "Plants vs. Zombies: Fusion 모딩 포럼의 주제."
     },
     "tutorial": {
-      "title": "모딩 커리큘럼",
-      "description": "설치부터 커스텀 융합까지, Plants vs. Zombies: Fusion 모딩을 배우는 공식 커리큘럼."
+      "title": "PvZ Fusion 모딩 커리큘럼",
+      "description": "BepInEx 설치부터 커스텀 융합 제작까지, Plants vs. Zombies: Fusion 모딩을 단계별로 배우는 공식 커리큘럼."
     },
     "blocks": {
       "title": "블록 라이브러리",
-      "description": "PvZ: Fusion 미니 코스에 사용되는 콜아웃과 학습 블록 카탈로그."
+      "description": "Plants vs. Zombies: Fusion 모딩 미니 코스에서 사용하는 콜아웃, 코드 블록, 학습 컴포넌트 카탈로그."
     },
     "module": {
       "title": "모듈",
@@ -49,23 +49,30 @@
     },
     "about": {
       "title": "소개",
-      "description": "이 사이트의 목적, 만든 사람, 기여 방법."
+      "description": "Plants vs. Zombies: Fusion 모딩 사이트의 소개, 만든 사람, 그리고 튜토리얼·번역·의견으로 기여하는 방법."
     },
     "legalNotice": {
       "title": "법적 고지",
-      "description": "법적 고지: 발행인, 호스팅 제공자, 지식 재산권."
+      "description": "Plants vs. Zombies: Fusion 모딩 사이트의 법적 고지: 발행인, 호스팅 제공자, 지식 재산권, 연락처."
     },
     "privacy": {
       "title": "개인정보 처리방침",
-      "description": "개인정보 처리방침(GDPR) 및 쿠키 안내."
+      "description": "개인정보 처리방침(GDPR): 사이트가 수집하는 개인 데이터, 수집 목적과 보관 기간, 이용자의 권리, 쿠키 사용에 대한 안내."
     },
     "terms": {
       "title": "이용약관",
-      "description": "사이트 이용약관."
+      "description": "사이트 이용약관: 계정, 포럼과 튜토리얼에 게시되는 콘텐츠, 운영(모더레이션) 규칙 및 책임에 관한 사항."
     },
     "contact": {
       "title": "문의하기",
-      "description": "문제를 신고하거나 팀에 의견을 보내 주세요."
+      "description": "버그나 부적절한 콘텐츠를 신고하거나 Plants vs. Zombies: Fusion 모딩 사이트에 대한 의견을 팀에 보내 주세요."
+    },
+    "notFound": {
+      "title": "페이지를 찾을 수 없습니다",
+      "description": "이 페이지는 존재하지 않거나 더 이상 제공되지 않습니다. 커리큘럼이나 포럼으로 돌아가 Plants vs. Zombies: Fusion 모딩을 계속하세요."
+    },
+    "pagination": {
+      "page": "{{page}}페이지"
     },
     "checkEmail": {
       "title": "이메일 확인"
@@ -1598,6 +1605,14 @@
       "githubLabel": "GitHub:"
     },
     "backHome": "홈으로 돌아가기"
+  },
+  "notFoundPage": {
+    "title": "페이지를 찾을 수 없습니다",
+    "lead": "이 페이지는 존재하지 않거나 삭제되었습니다. 아래 섹션에서 다시 시작해 보세요.",
+    "linksLabel": "주요 섹션",
+    "home": "홈으로 돌아가기",
+    "tutorial": "커리큘럼 둘러보기",
+    "forum": "포럼으로 가기"
   },
   "shared": {
     "passwordInput": {

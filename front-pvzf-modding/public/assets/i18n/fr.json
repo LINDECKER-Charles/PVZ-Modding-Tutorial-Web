@@ -16,20 +16,20 @@
       "description": "Créez un compte gratuit pour apprendre le modding de PvZ: Fusion, suivre votre progression et rejoindre la communauté."
     },
     "forum": {
-      "title": "Forum",
-      "description": "Questions, réponses et tutoriels communautaires sur le modding de Plants vs. Zombies: Fusion."
+      "title": "Forum de modding PvZ Fusion",
+      "description": "Posez vos questions, partagez vos correctifs et trouvez des réponses sur le modding de Plants vs. Zombies: Fusion avec BepInEx, CustomizeLib, C# et Unity."
     },
     "topic": {
       "title": "Sujet du forum",
       "description": "Un sujet du forum de modding Plants vs. Zombies: Fusion."
     },
     "tutorial": {
-      "title": "Cursus de modding",
-      "description": "Le cursus officiel pour apprendre le modding de Plants vs. Zombies: Fusion, de l'installation aux fusions personnalisées."
+      "title": "Cursus de modding PvZ Fusion",
+      "description": "Le cursus officiel pour apprendre pas à pas le modding de Plants vs. Zombies: Fusion, de l'installation de BepInEx aux fusions personnalisées."
     },
     "blocks": {
       "title": "Bibliothèque de blocs",
-      "description": "Catalogue des encadrés et blocs pédagogiques utilisés dans les mini-cours PvZ: Fusion."
+      "description": "Catalogue des encadrés, blocs de code et composants pédagogiques utilisés dans les mini-cours de modding de Plants vs. Zombies: Fusion."
     },
     "module": {
       "title": "Module",
@@ -49,23 +49,30 @@
     },
     "about": {
       "title": "À propos",
-      "description": "Ce qu'est ce site, qui le construit et comment contribuer."
+      "description": "Ce qu'est ce site de modding de Plants vs. Zombies: Fusion, qui le développe et comment contribuer : tutoriels, traductions ou retours."
     },
     "legalNotice": {
       "title": "Mentions légales",
-      "description": "Mentions légales : éditeur, hébergeur et propriété intellectuelle."
+      "description": "Mentions légales du site de modding de Plants vs. Zombies: Fusion : éditeur, hébergeur, propriété intellectuelle et coordonnées."
     },
     "privacy": {
       "title": "Politique de confidentialité",
-      "description": "Politique de confidentialité (RGPD) et information sur les cookies."
+      "description": "Politique de confidentialité (RGPD) : données personnelles collectées par le site, finalités, durées de conservation, vos droits et cookies."
     },
     "terms": {
       "title": "Conditions d'utilisation",
-      "description": "Conditions générales d'utilisation du site."
+      "description": "Conditions générales d'utilisation du site : comptes, contenus publiés sur le forum et dans les tutoriels, règles de modération et responsabilité."
     },
     "contact": {
       "title": "Contact",
-      "description": "Signalez un problème ou envoyez vos retours à l'équipe."
+      "description": "Contactez l'équipe pour signaler un bug ou un contenu inapproprié, ou pour envoyer vos retours sur le site de modding de Plants vs. Zombies: Fusion."
+    },
+    "notFound": {
+      "title": "Page introuvable",
+      "description": "Cette page n'existe pas ou n'est plus disponible. Retournez au cursus ou au forum pour continuer à modder Plants vs. Zombies: Fusion."
+    },
+    "pagination": {
+      "page": "Page {{page}}"
     },
     "checkEmail": {
       "title": "Vérification de l'email"
@@ -1606,6 +1613,14 @@
       "githubLabel": "GitHub :"
     },
     "backHome": "Retour à l'accueil"
+  },
+  "notFoundPage": {
+    "title": "Page introuvable",
+    "lead": "Cette page n'existe pas ou a été supprimée. Reprenez là où vous en étiez depuis l'une de ces rubriques.",
+    "linksLabel": "Rubriques principales",
+    "home": "Retour à l'accueil",
+    "tutorial": "Parcourir le cursus",
+    "forum": "Aller sur le forum"
   },
   "shared": {
     "passwordInput": {

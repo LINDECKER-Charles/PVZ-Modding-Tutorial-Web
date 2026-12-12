@@ -16,20 +16,20 @@
       "description": "Create a free account to learn PvZ: Fusion modding, track your progress and join the community."
     },
     "forum": {
-      "title": "Forum",
-      "description": "Questions, answers and community tutorials about Plants vs. Zombies: Fusion modding."
+      "title": "PvZ Fusion modding forum",
+      "description": "Ask questions, share fixes and get answers about Plants vs. Zombies: Fusion modding with BepInEx, CustomizeLib, C# and Unity."
     },
     "topic": {
       "title": "Forum topic",
       "description": "A topic from the Plants vs. Zombies: Fusion modding forum."
     },
     "tutorial": {
-      "title": "Modding curriculum",
-      "description": "The official curriculum to learn Plants vs. Zombies: Fusion modding, from setup to custom fusions."
+      "title": "PvZ Fusion modding curriculum",
+      "description": "The official curriculum to learn Plants vs. Zombies: Fusion modding step by step, from setting up BepInEx to creating custom fusions."
     },
     "blocks": {
       "title": "Block library",
-      "description": "Catalogue of callouts and teaching blocks used in the PvZ: Fusion mini-courses."
+      "description": "Catalogue of the callouts, code blocks and teaching components used in the Plants vs. Zombies: Fusion modding mini-courses."
     },
     "module": {
       "title": "Module",
@@ -49,23 +49,30 @@
     },
     "about": {
       "title": "About",
-      "description": "What this site is, who builds it and how to contribute."
+      "description": "What this Plants vs. Zombies: Fusion modding site is, who builds it and how to contribute tutorials, translations or feedback."
     },
     "legalNotice": {
       "title": "Legal notice",
-      "description": "Legal notice: publisher, hosting provider and intellectual property."
+      "description": "Legal notice of the Plants vs. Zombies: Fusion modding site: publisher, hosting provider, intellectual property and contact details."
     },
     "privacy": {
       "title": "Privacy policy",
-      "description": "Privacy policy (GDPR) and cookie information."
+      "description": "Privacy policy (GDPR): which personal data the site collects, why and for how long, your rights and how cookies are used."
     },
     "terms": {
       "title": "Terms of use",
-      "description": "Terms of use of the site."
+      "description": "Terms of use of the site: accounts, content published in the forum and tutorials, moderation rules and liability."
     },
     "contact": {
       "title": "Contact",
-      "description": "Report a problem or send feedback to the team."
+      "description": "Contact the team to report a bug, flag inappropriate content or send feedback about the Plants vs. Zombies: Fusion modding site."
+    },
+    "notFound": {
+      "title": "Page not found",
+      "description": "This page does not exist or is no longer available. Head back to the curriculum or the forum to keep modding Plants vs. Zombies: Fusion."
+    },
+    "pagination": {
+      "page": "Page {{page}}"
     },
     "checkEmail": {
       "title": "Email verification"
@@ -1606,6 +1613,14 @@
       "githubLabel": "GitHub:"
     },
     "backHome": "Back to home"
+  },
+  "notFoundPage": {
+    "title": "Page not found",
+    "lead": "This page does not exist or has been removed. Pick up where you left off from one of these sections.",
+    "linksLabel": "Main sections",
+    "home": "Back to home",
+    "tutorial": "Browse the curriculum",
+    "forum": "Visit the forum"
   },
   "shared": {
     "passwordInput": {
