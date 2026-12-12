@@ -1,4 +1,4 @@
-[Documentation Hub](../README.md) › Overview
+[Documentation](../README.md) › Project Overview
 
 # What is this project?
 
@@ -22,9 +22,9 @@ This is the website behind **modding.pvzf-almanac.com**: a home for the *Plants 
 | **Curious players** | Browse tutorials and forum discussions freely — no account needed |
 | **Aspiring modders** | A structured, step-by-step curriculum that tracks their progress |
 | **Experienced modders** | A place to write tutorials, answer questions, and share knowledge |
-| **The community team** | Moderation tools, report handling, and a full administration area |
+| **The community team** | Moderation tools, report handling, a full administration area, and an optional way to connect an AI assistant to help write and review content |
 
-The site runs in two flavors: the **production** site that everyone uses, and a **staging** (test) site where new features are tried out safely before going live.
+The site runs in two flavors: the **production** site that everyone uses, and a **staging** (test) site where new features are tried out safely before going live. Only production is indexed by search engines; staging and local copies tell crawlers to stay away. In the interface the platform is branded **Fusion Docs**.
 
 ---
 
@@ -48,7 +48,7 @@ Tutorials are organized like a course:
 - Each module contains **lessons**.
 - Each lesson is built from **content blocks**: formatted text, code samples, videos, images, image galleries, before/after comparison sliders, and highlighted tips or warnings.
 
-Members can mark lessons as *seen* or *done*, and the curriculum shows their progress at a glance. Tutorials are written by trusted community members (the **MODDEUR** role — French for "modder"), and every lesson keeps a version history, so a mistaken edit can always be rolled back.
+Members can mark lessons as *seen* or *done*, and the curriculum shows their progress at a glance. Tutorials are written by trusted community members (the **MODDEUR** role — French for "modder"), and every lesson keeps a version history, so a mistaken edit can always be rolled back. Authors can keep a lesson as a **private draft** until it is ready to publish.
 
 ### 2. Discuss — the forum
 
@@ -57,6 +57,7 @@ The forum is where the community talks:
 - Topics can be **tutorials** (sharing knowledge) or **questions** (asking for help).
 - Questions can have an **accepted answer**, so future readers immediately see what solved the problem.
 - Readers can react, vote, and reply in threaded conversations.
+- Topics can be saved as **private drafts**, visible only to their author and to administrators, until the author publishes them.
 - Topics are written in a single language, and translated versions of the same topic are linked together so each language community sees content it can read.
 
 ### 3. Connect — the social layer
@@ -77,7 +78,11 @@ The forum is where the community talks:
 - **Real-time by default.** Notifications, private messages, and online/offline presence are pushed live to your browser.
 - **Safe by design.** Accounts require email verification; deleted forum content keeps the discussion structure intact; uploaded images are cleaned and re-encoded; private message photos are never publicly accessible.
 - **Optional donations.** Supporters can donate through Stripe (a widely used, secure payment provider). Donors get a supporter status; the platform never sees or stores card numbers.
-- **Fast and discoverable.** Public pages are pre-rendered on the server, so they load quickly and search engines can index them properly in every language.
+- **Fast and discoverable.** Public pages are pre-rendered on the server, so they load quickly and search engines can index them properly in every language: per-language sitemaps, correct HTTP status codes (a missing page really answers "not found"), and indexing enabled on the production site only. See [SEO](../domaines/seo.md).
+- **Real emails.** Verification, password and contact-form emails go out through a configured SMTP mailbox with a configurable sender. See [Emails](../domaines/e-mails.md).
+- **Accessible in both themes.** The light and dark themes are checked against WCAG 2.2 AA contrast requirements.
+- **AI-assisted administration (optional).** Administrators can connect an AI assistant (Claude Code or any MCP-compatible client) with a revocable, expiring access token limited to chosen permissions ("scopes"). The AI acts as that administrator, and whatever it creates stays a private draft until a human publishes it. Off by default. See [MCP](../MCP.md).
+- **Encrypted off-site backups.** Uploaded media and on-demand snapshots are encrypted and copied to an external storage bucket; the Super Admin has a dedicated "Backups" tab. See [Backups](../SAUVEGARDES.md).
 
 ---
 
@@ -89,7 +94,8 @@ The forum is where the community talks:
 | **Member (USER)** | A registered, verified account — can post, message, and donate |
 | **MODDEUR** | A trusted contributor — can also write tutorial modules and lessons |
 | **Moderator (MODERATEUR)** | Keeps the community healthy — hides content, freezes accounts, handles reports |
-| **Admin / Super Admin** | Runs the platform — user management, statistics, storage, audit logs |
+| **Admin** | Runs the platform — user management, statistics, storage, audit logs, AI connections (MCP) |
+| **Super Admin** | Everything an Admin can do, plus acting on admins and managing backups |
 
 A simple safety rule applies throughout: **you can only act on people ranked below you**. An admin cannot freeze another admin; only a super admin can.
 
@@ -107,4 +113,4 @@ For the full tour of each role's abilities, see the [Features](fonctionnalites.m
 
 ---
 
-[Documentation Hub](../README.md) · Next: [Features](fonctionnalites.md) · See also: [FAQ](faq.md)
+[Documentation](../README.md) · Next: [Features](fonctionnalites.md) · See also: [FAQ](faq.md)

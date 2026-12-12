@@ -1,4 +1,4 @@
-[Documentation Hub](../README.md) › Features
+[Documentation](../README.md) › Feature Tour
 
 # Feature Tour — by User Role
 
@@ -18,9 +18,12 @@ If a term is unfamiliar, check the [Glossary](glossaire.md).
 |---|---|---|---|---|---|---|
 | Read published tutorials & forum | x | x | x | x | x | x |
 | Create topics/comments, message, donate | | x | x | x | x | x |
-| Author tutorials (modules & lessons) | | | x | | x | x |
+| Keep forum topics as private drafts | | x | x | x | x | x |
+| Author tutorials (modules & lessons), incl. private drafts | | | x | | x | x |
 | Mask content, freeze accounts, handle reports | | | | x (lower ranks) | x (lower ranks) | x |
 | User management, audit logs, storage, analytics | | | | | x | x |
+| Connect an AI assistant (MCP tokens) | | | | | x | x |
+| Encrypted backups tab | | | | | | x |
 
 > [!IMPORTANT]
 > The hierarchy is strict: an actor can only moderate people **ranked below** them. A moderator cannot freeze an admin, and an admin cannot freeze another admin. A frozen account keeps a record of its previous role so it can be restored exactly as it was.
@@ -37,15 +40,16 @@ Anyone can use the public side of the site, in any of the 8 supported languages.
 | Read the forum | Topics, threaded comments, reactions, accepted answers |
 | Search | One search box covering tutorials, forum topics, and public profiles |
 | Switch language and theme | 8 languages, light/dark mode |
-| Contact the team | A contact form that reaches the administrators |
+| Contact the team | A contact form that reaches the administrators (it also sends them an email notification when a mailbox is configured) |
 | Register | Email-verified sign-up to become a Member |
 
-Drafts, archived content, and deleted posts are invisible to visitors — only published content shows up in pages and search results.
+Drafts, archived content, and deleted posts are invisible to visitors — only published content shows up in pages and search results. A page that does not exist (or is not public) really answers "not found" rather than showing an empty shell.
 
 <details>
 <summary>Technical notes</summary>
 
-- Public, indexable pages (home, forum, curriculum, lessons, search) are server-rendered (SSR) with per-language SEO metadata: canonical URLs, `hreflang`, Open Graph, JSON-LD, and a dynamic `/sitemap.xml`.
+- Public, indexable pages (home, forum, curriculum, lessons, search) are server-rendered (SSR) with per-language SEO metadata: canonical URLs, `hreflang`, Open Graph, JSON-LD, and a dynamic `/sitemap.xml` index pointing to per-language sitemaps under `/sitemaps/`.
+- Indexing is a per-environment switch (`SEO_INDEXABLE` in compose, `PVZF_SEO_INDEXABLE` on the SSR server): only production sets it. Elsewhere every response carries `X-Robots-Tag: noindex`, pages render `<meta name="robots" content="noindex">` and `robots.txt` disallows everything. See [SEO](../domaines/seo.md).
 - Endpoints: `GET /api/topics`, `GET /api/modules`, `GET /api/lessons/...`, `GET /api/search`, `GET /api/i18n/languages|detect`, `POST /api/contact`.
 - Registration flow: `POST /auth/register` → hashed, expiring `VerificationToken` → email via the queued MailKit sender.
 
@@ -60,6 +64,7 @@ A registered account with a verified email address unlocks the social and intera
 ### Participate in the forum
 
 - Create topics — either a **tutorial** (sharing knowledge) or a **question** (asking for help), with categories, tags, code snippets, and embedded images.
+- Save a topic as a **private draft** first: only you and the administrators can see it until you publish it.
 - Reply in **threaded comments** (replies to replies), react to posts, and vote on topics.
 - On your own questions, mark one reply as the **accepted answer**.
 - **Report** any topic, comment, or private message that breaks the rules — reports go straight to the moderation queue.
@@ -119,7 +124,7 @@ A lesson is assembled from ordered **content blocks** in a visual editor with a 
 ### Manage the curriculum
 
 - Organize content as **modules → lessons**, each in a single language.
-- Work through a **draft → published → archived** lifecycle: drafts are private until ready.
+- Work through a **draft → published → archived** lifecycle: drafts are private (visible to their author and to administrators only) until ready.
 - Every published edit creates a **version**; any previous version can be restored.
 - **Duplicate** a module (for example, to start a translation) or **export/import** modules as files to move content between environments.
 
@@ -182,13 +187,28 @@ Admins run the platform through a dedicated back-office, with everything moderat
 - **Storage explorer**: see what uploaded files weigh, and garbage-collect orphaned uploads (files no longer referenced by any content).
 - **i18n diagnostic**: spot missing or inconsistent translations across the 8 languages.
 
-**Super Admin** is the top rank — the only role that can act on admins.
+### AI connections (MCP)
+
+The **"Connexions IA (MCP)"** section of the admin area lets an administrator connect an AI assistant (Claude Code or any MCP client) to the site:
+
+- Create an **access token** with a name, an expiry date (mandatory), and the **scopes** it may use (for example "read-only", or "write tutorials but not publish"). The secret is shown once.
+- The AI acts **as the administrator who issued the token**, never beyond that administrator's current role and the chosen scopes. Demote the administrator and the token loses power immediately.
+- Everything the AI creates is a **private draft** until a human publishes it; its actions land in the audit log.
+- Tokens can be revoked at any time (by their owner, or by a Super Admin).
+- The feature is **off by default** (kill switch); when off, the endpoint answers 404.
+
+Full guide: [MCP](../MCP.md).
+
+### Super Admin only
+
+**Super Admin** is the top rank — the only role that can act on admins. It also owns the **"Sauvegardes"** (Backups) tab: status of the nightly database backup, of the encrypted media archive, and an on-demand snapshot of database and media sent to external storage (encrypted with age, so the server itself cannot decrypt it). There is deliberately no download or restore button in the interface. See [Backups](../SAUVEGARDES.md).
 
 <details>
 <summary>Technical notes</summary>
 
 - Gated by `AdminPolicy` (rank ≥ ADMIN) and `isAdminGuard` on the admin routes; admin area is client-rendered only (never SSR'd or indexed).
-- Controllers: `Admin`, `AdminStats`, `AdminStorage`, `AdminLogs`, `AdminAuditLog`, `AdminContact`, `AdminReports`.
+- Controllers: `Admin`, `AdminStats`, `AdminStorage`, `AdminLogs`, `AdminAuditLog`, `AdminContact`, `AdminReports`, `AdminMcp` (`api/admin/mcp`, ADMIN+), `AdminBackups` (SUPER_ADMIN, `isSuperAdminGuard` on `/admin/backups`).
+- MCP: Streamable HTTP endpoint `POST /api/mcp`, bearer token `pvzfmcp_...` only (the site cookie is never read there), stateless, rate-limited per token; options in the `Mcp` config section.
 - Audit logging: custom async file-based logger, daily rolling; all non-GET API requests are audit-logged with user id (webhooks/hubs excluded).
 - Orphan cleanup: `UploadReferenceScanner` scans `wwwroot/uploads/users/{id}/...` against database references.
 
@@ -201,9 +221,11 @@ Admins run the platform through a dedicated back-office, with everything moderat
 - **8 languages** with automatic detection and language-prefixed URLs — see [i18n](../domaines/i18n.md).
 - **Real-time everywhere**: notifications, messages, and presence are pushed live.
 - **Dark and light themes**, honoring the user's system preference and reduced-motion settings.
-- **Accessibility**: the test suite includes automated WCAG audits on both themes and four screen sizes — see [Testing](../qualite/tests.md).
+- **Accessibility**: text and control contrasts meet WCAG 2.2 AA in both themes, and the test suite includes automated WCAG audits on both themes and four screen sizes — see [Testing](../qualite/tests.md).
+- **Consistent controls**: dropdowns use a designed, keyboard-accessible select (`app-select`) instead of the browser default — see [Design System](../architecture/design-system.md).
+- **Transactional emails** (verification, password reset, contact notifications) via the configured SMTP mailbox — see [Emails](../domaines/e-mails.md).
 - **Security-first**: email verification, HTTP-only auth cookies, rate limiting, content sanitization — see [Security](../architecture/securite.md).
 
 ---
 
-[Documentation Hub](../README.md) · Previous: [Overview](presentation.md) · Next: [FAQ](faq.md)
+[Documentation](../README.md) · Previous: [Overview](presentation.md) · Next: [FAQ](faq.md)

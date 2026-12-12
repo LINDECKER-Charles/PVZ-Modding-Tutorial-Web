@@ -1,4 +1,4 @@
-[Documentation Hub](../README.md) › FAQ
+[Documentation](../README.md) › FAQ
 
 # Frequently Asked Questions
 
@@ -36,6 +36,26 @@ You pick an amount (within set limits) and pay through Stripe's secure checkout 
 
 No — tutorial authoring is reserved for trusted contributors holding the **MODDEUR** role, granted by the team. Anyone can share knowledge on the forum, though: "tutorial"-type topics are open to all members.
 
+### What is a draft, and who can see it?
+
+A draft is content you have saved but not published yet, for both forum topics and tutorial lessons. It is visible only to its author and to administrators; visitors, other members and search engines never see it. Publishing is an explicit action.
+
+### Can an AI help write content?
+
+Optionally. Administrators can connect an AI assistant (Claude Code or another MCP-compatible client) to the site. The AI acts as the administrator who issued its token, limited to the permissions chosen for that token, and everything it creates remains a private draft until a person publishes it. The feature is off by default. See [MCP](../MCP.md).
+
+### Are my files and the database backed up?
+
+Yes, on production. The database is backed up every night by the shared hosting platform, and uploaded media are archived nightly, encrypted, to an external storage bucket; a Super Admin can also trigger an on-demand snapshot from the "Backups" admin tab. See [Backups](../SAUVEGARDES.md).
+
+### Why does the site not appear in search engines on staging?
+
+By design: only production is indexable. Every other environment answers `noindex` and `robots.txt` disallows everything, so test content never pollutes search results. See [SEO](../domaines/seo.md).
+
+### Do you send emails?
+
+Yes: verification, password and contact-form emails, through an SMTP mailbox. If no mailbox is configured (typical on a local copy) nothing is sent and the application logs it instead of failing. See [Emails](../domaines/e-mails.md).
+
 ---
 
 ## For developers
@@ -46,7 +66,7 @@ Read the repository [README](../../README.md) (the technical source of truth), t
 
 ### How do I run it locally?
 
-You need the .NET 10 SDK, Node.js 22.22+ or 24.15+ (Angular 22 requirement), and a local PostgreSQL — or only Docker, see the Docker quick path in [Getting Started](../demarrage/installation.md). Configure `back-pvzf-modding/appsettings.Development.json` from the template (key names in [Configuration](../demarrage/configuration.md)), run `dotnet ef database update`, then `dotnet run` for the API (`:5050`) and `npm start` for the frontend (`:4200`). Full steps in [Getting Started](../demarrage/installation.md).
+Two paths in [Getting Started](../demarrage/installation.md). **Docker only**: `cp .env.example .env` then `docker compose up -d --build`, site on `http://localhost:8080`. **Native** (hot reload, debugging): .NET 10 SDK, Node.js 22.22.3+ / 24.15+ / 26+ (Angular 22 requirement), a local PostgreSQL, a configured `back-pvzf-modding/appsettings.Development.json` (key names in [Configuration](../demarrage/configuration.md)), then `dotnet run` for the API (`:5050`) and `npm start` for the frontend (`:4200`).
 
 > [!TIP]
 > On Windows, the default environment resolves to Production — set `ASPNETCORE_ENVIRONMENT=Development` to target the dev database. If `bin/Debug` is locked by a running instance, build in Release.
@@ -71,10 +91,18 @@ The supported-language list exists on **both sides** and must stay in sync: the 
 
 GitHub Actions: pushing `dev` runs the unit tests and the coverage gate, builds the Docker images once and deploys them to staging; merging `test` into `main` promotes the same images to production (no rebuild). Both land as a Docker Compose stack on the shared infra-vps platform (Caddy edge), with EF migrations applied by a one-shot `migrate` service before the API starts. Secrets live only in GitHub Actions secrets (the dotenv of each environment). See [CI/CD](../exploitation/ci-cd.md) and [Deployment](../exploitation/deploiement.md).
 
+### Where are the environment variables documented?
+
+Exhaustively in [Environment Variables](../demarrage/variables-environnement.md); the API key tree is in [Configuration](../demarrage/configuration.md). Secret handling for CI is in [DevOps Secrets](../DEVOPS-SECRETS.md).
+
+### How do I try the MCP server locally?
+
+`.env.example` sets `MCP_ENABLED=true`. Start the stack, sign in with an ADMIN or SUPER_ADMIN account, open "Connexions IA (MCP)" in the admin area, create a token and point your MCP client at `http://localhost:8080/api/mcp` with `Authorization: Bearer <token>`. The seeded E2E account is a plain USER, so it cannot create tokens: it must be promoted first. Details in [MCP](../MCP.md).
+
 ### Where is the API documented?
 
 Swagger and Scalar are exposed by the backend in development. A curated reference lives at [API Reference](../architecture/reference-api.md) — roughly 144 endpoints across 28 controllers.
 
 ---
 
-[Documentation Hub](../README.md) · See also: [Overview](presentation.md) · [Glossary](glossaire.md)
+[Documentation](../README.md) · See also: [Overview](presentation.md) · [Glossary](glossaire.md)
