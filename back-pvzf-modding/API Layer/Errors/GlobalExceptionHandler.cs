@@ -1,5 +1,7 @@
+using System.Reflection;
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.WebUtilities;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
 
@@ -12,19 +14,27 @@ namespace BoilerplateJWT.API_Layer.Errors
     ///
     /// Mapping :
     /// <list type="bullet">
+    ///   <item><see cref="BadHttpRequestException"/> → son statut (413 corps trop gros…)</item>
     ///   <item><see cref="UnauthorizedAccessException"/> → 401</item>
-    ///   <item><see cref="ArgumentException"/> / <see cref="InvalidOperationException"/> → 400</item>
-    ///   <item>défaut → 500</item>
+    ///   <item><see cref="ArgumentException"/> / <see cref="InvalidOperationException"/> levée par
+    ///   l'application → 400, message métier exposé</item>
+    ///   <item><see cref="ArgumentException"/> levée par le framework → 400, message générique</item>
+    ///   <item>défaut (dont <see cref="InvalidOperationException"/> du framework) → 500</item>
     /// </list>
     ///
-    /// En 4xx le message métier (<c>ex.Message</c>) est exposé ; en 5xx un message
-    /// générique est renvoyé pour ne pas fuiter de détails d'implémentation.
+    /// Seul un message levé par le code de l'application est relayé : celui d'une exception du
+    /// framework décrit l'implémentation (EF recopie l'arbre LINQ d'une requête non traduisible,
+    /// avec entités et colonnes) et signale un bug serveur, pas une saisie invalide.
     /// L'exception complète est systématiquement loggée.
     /// </summary>
     public sealed class GlobalExceptionHandler : IExceptionHandler
     {
         private const string GenericServerErrorDetail =
             "Une erreur interne est survenue. Veuillez réessayer plus tard.";
+
+        private const string GenericBadRequestDetail = "Requête invalide.";
+
+        private static readonly Assembly ApplicationAssembly = typeof(GlobalExceptionHandler).Assembly;
 
         private readonly ILogger<GlobalExceptionHandler> _logger;
 
@@ -61,17 +71,35 @@ namespace BoilerplateJWT.API_Layer.Errors
             return true;
         }
 
+        /// <summary>
+        /// Vrai si l'exception a été levée par le code de l'application (point de levée d'origine,
+        /// conservé par <c>throw;</c>). Une exception jamais levée ou sans métadonnées compte pour
+        /// le framework : défaut fermé, le message n'est pas relayé.
+        /// </summary>
+        internal static bool IsRaisedByApplication(Exception exception) =>
+            exception.TargetSite?.DeclaringType?.Assembly == ApplicationAssembly;
+
         private static (int Status, string Title, string Detail) Map(Exception exception) => exception switch
         {
+            BadHttpRequestException bad => (
+                bad.StatusCode,
+                ReasonPhrases.GetReasonPhrase(bad.StatusCode),
+                GenericBadRequestDetail),
+
             UnauthorizedAccessException => (
                 StatusCodes.Status401Unauthorized,
                 "Unauthorized",
                 "Authentification requise."),
 
-            ArgumentException or InvalidOperationException => (
+            ArgumentException or InvalidOperationException when IsRaisedByApplication(exception) => (
                 StatusCodes.Status400BadRequest,
                 "Bad Request",
                 exception.Message),
+
+            ArgumentException => (
+                StatusCodes.Status400BadRequest,
+                "Bad Request",
+                GenericBadRequestDetail),
 
             _ => (
                 StatusCodes.Status500InternalServerError,

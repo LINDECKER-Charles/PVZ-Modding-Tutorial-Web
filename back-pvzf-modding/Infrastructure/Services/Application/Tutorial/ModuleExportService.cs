@@ -112,9 +112,9 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Tutorial
                     if (string.IsNullOrEmpty(fileName))
                         continue;
 
-                    string fullPath = Path.GetFullPath(Path.Combine(_env.WebRootPath, relativePath));
-                    if (!File.Exists(fullPath))
-                        continue; // média manquant : ignoré (warning interne non bloquant)
+                    if (!UploadPaths.TryResolve(_env.WebRootPath, relativePath, out string fullPath)
+                        || !File.Exists(fullPath))
+                        continue; // hors uploads/ ou média manquant : ignoré (non bloquant)
 
                     ZipArchiveEntry mediaEntry = archive.CreateEntry(
                         $"{ModuleArchiveCodec.MediaFolder}/{fileName}", CompressionLevel.Optimal);

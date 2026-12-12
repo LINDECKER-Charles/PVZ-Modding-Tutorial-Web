@@ -311,7 +311,7 @@ namespace BoilerplateJWT.Tests.Forum
         public async Task Delete_ByAuthor_RemovesTopicCleansMediaAndAudits()
         {
             Topic topic = SeedTopic(UserId);
-            topic.BodyMarkdown = "![img](uploads/forum-media/abc.webp)";
+            topic.BodyMarkdown = $"![img](uploads/users/{UserId}/forum/abc.webp)";
             await Db.SaveChangesAsync();
             SeedComment(topic.Id, UserId);
 
@@ -319,8 +319,30 @@ namespace BoilerplateJWT.Tests.Forum
 
             Assert.True(result.Success);
             Assert.False(await Db.Topics.AnyAsync(t => t.Id == topic.Id));
-            Assert.Contains("uploads/forum-media/abc.webp", Uploads.DeletedWithDerivatives);
+            Assert.Contains($"uploads/users/{UserId}/forum/abc.webp", Uploads.DeletedWithDerivatives);
             Assert.Contains(Audit.Entries, e => e.action == "TOPIC_DELETED");
+        }
+
+        [Fact]
+        public async Task Delete_CleansEachBodyOnlyForItsOwnAuthor()
+        {
+            // Le topic de UserId cite une image d'OtherUserId ; un commentaire d'OtherUserId cite
+            // une image de UserId. Seul ce que chaque auteur possède est libéré.
+            Topic topic = SeedTopic(UserId);
+            topic.BodyMarkdown =
+                $"![own](uploads/users/{UserId}/forum/topic.webp) ![stolen](uploads/users/{OtherUserId}/forum/victim.webp)";
+            await Db.SaveChangesAsync();
+            Comment comment = SeedComment(topic.Id, OtherUserId);
+            comment.BodyMarkdown =
+                $"![own](uploads/users/{OtherUserId}/forum/reply.webp) ![stolen](uploads/users/{UserId}/lesson/victim.png)";
+            await Db.SaveChangesAsync();
+
+            ServiceResult result = await NewService().Delete(UserId, Roles.User, topic.Id);
+
+            Assert.True(result.Success);
+            Assert.Equal(
+                new[] { $"uploads/users/{UserId}/forum/topic.webp", $"uploads/users/{OtherUserId}/forum/reply.webp" },
+                Uploads.DeletedWithDerivatives.Order(StringComparer.Ordinal));
         }
 
         [Fact]

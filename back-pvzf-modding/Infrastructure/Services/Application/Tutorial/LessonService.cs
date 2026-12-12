@@ -369,8 +369,10 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Tutorial
             if (discussionTopicId is not { } topicId)
                 return (null, 0);
 
+            // Lien public de la page leçon : un fil supprimé ou repassé en brouillon n'est plus cité.
             var topic = await _context.Topics
                 .AsNoTracking()
+                .Where(ContentVisibility.Topics(ContentViewer.Anonymous))
                 .Where(t => t.Id == topicId)
                 .Select(t => new { t.Slug, t.Author.Id, t.Author.Role })
                 .FirstOrDefaultAsync();

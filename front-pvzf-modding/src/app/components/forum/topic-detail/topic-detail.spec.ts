@@ -128,6 +128,23 @@ describe('TopicDetailComponent (logic)', () => {
     expect(toaster.error).toHaveBeenCalledWith('boom');
   });
 
+  it('404 : pas de console.error (état attendu), notFound posé', async () => {
+    const errorSpy = spyOn(console, 'error');
+    const c = build();
+    topicService.getBySlug.and.returnValue(throwError(() => ({ status: 404 })));
+    await c.ngOnInit();
+    expect(c['notFound']()).toBeTrue();
+    expect(errorSpy).not.toHaveBeenCalled();
+  });
+
+  it('500 : console.error appelé', async () => {
+    const errorSpy = spyOn(console, 'error');
+    const c = build();
+    topicService.getBySlug.and.returnValue(throwError(() => ({ status: 500 })));
+    await c.ngOnInit();
+    expect(errorSpy).toHaveBeenCalled();
+  });
+
   // ===== computed =====
 
   it('bodyHtml et sortedSnippets', async () => {

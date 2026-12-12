@@ -12,6 +12,9 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Forum
 {
     public class TopicQueryService : ITopicQueryService
     {
+        /// <summary>Taille de page maximale de la liste du forum (endpoint anonyme).</summary>
+        public const int MaxPageSize = 100;
+
         private readonly AppDbContext _context;
         private readonly ILanguageResolver _languageResolver;
         private readonly IHttpContextAccessor _httpContextAccessor;
@@ -109,10 +112,13 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Forum
                 ToPreview(topic.Author),
                 topic.Category?.Name,
                 topic.TopicTags.Select(tt => tt.Tag.Name).ToList(),
-                topic.CodeSnippets
-                    .OrderBy(s => s.Order)
-                    .Select(s => new CodeSnippetDto(s.Id, s.Title, s.FileName, s.Language, s.Code, s.Order))
-                    .ToList(),
+                // Masqué : les extraits de code suivent le corps (staff seulement).
+                isHidden && !isStaff
+                    ? []
+                    : topic.CodeSnippets
+                        .OrderBy(s => s.Order)
+                        .Select(s => new CodeSnippetDto(s.Id, s.Title, s.FileName, s.Language, s.Code, s.Order))
+                        .ToList(),
                 AggregateReactions(topic.Reactions, currentUserId),
                 topic.ViewCount,
                 topic.IsPinned,
@@ -175,20 +181,22 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Forum
                 q = q.Where(t => t.Language == filterLang);
             }
 
+            bool isStaff = CallerIsStaff();
+
             if (!string.IsNullOrWhiteSpace(query.Search))
             {
-                string pattern = $"%{query.Search.Trim()}%";
+                string pattern = LikePattern.Contains(query.Search);
+                // Le corps d'un sujet masqué n'est lisible que du staff : il ne doit pas non plus
+                // servir d'oracle de recherche (préfixe par préfixe) aux autres.
                 q = q.Where(t =>
                     EF.Functions.ILike(t.Title, pattern) ||
-                    EF.Functions.ILike(t.BodyMarkdown, pattern));
+                    ((isStaff || t.HiddenAt == null) && EF.Functions.ILike(t.BodyMarkdown, pattern)));
             }
 
             int total = await q.CountAsync();
 
-            int limit = query.Limit <= 0 ? 20 : query.Limit;
+            int limit = query.Limit <= 0 ? 20 : Math.Min(query.Limit, MaxPageSize);
             int offset = query.Offset < 0 ? 0 : query.Offset;
-
-            bool isStaff = CallerIsStaff();
 
             if (query.Sort == TopicSort.Hot)
                 return await ListHot(q, total, limit, offset, isStaff);

@@ -6,7 +6,7 @@
 #   Déploiement : COMPOSE_FILE=compose.yaml:compose.deploy.yaml[:...] — sans l'override,
 #                 images tirées du registre (cf. compose.deploy.yaml).
 #
-# Contrat infra-vps (F:\Git\infra-vps\docs\APPLICATIONS.md) respecté dès la base :
+# Contrat infra-vps (docs/APPLICATIONS.md du dépôt infra-vps) respecté dès la base :
 #   - journalisation json-file bornée, jamais surchargée par un calque ;
 #   - services longs en `restart: unless-stopped`, one-shot en `restart: "no"`
 #     (la veille des stagings relance les uns, ne rejoue jamais les autres) ;
