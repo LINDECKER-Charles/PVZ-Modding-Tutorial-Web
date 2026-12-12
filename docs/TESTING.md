@@ -143,14 +143,17 @@ et `front-pvzf-modding/.lighthouseci/` (rapports Lighthouse par URL).
     est mesuré sur le fond de l'élément) ; exceptions motivées dans `ALLOW` ;
   - `outline` de `:focus*` déclaré dans un `@layer` : refusé, l'anneau global
     `:focus-visible` de `base.css` est hors couche et l'emporte toujours ;
-  - opacité d'un état désactivé (`:disabled`, `[disabled]`, `.is-disabled`) sous
-    `--disabled-opacity` (0,7) ;
+  - opacité d'un état désactivé (`:disabled`, `[disabled]`, `.is-disabled`, modificateur
+    BEM `--disabled`) sous `--disabled-opacity` (0,7) ;
   - tokens consommés mais jamais déclarés (fallbacks silencieux).
 - `contrast.spec.ts`, rendu dans les deux thèmes : axe `color-contrast`, sonde pixel du
   texte posé sur dégradé / image (axe le laisse « incomplete », texte désactivé tenu à
   3:1) et sonde des anneaux de focus, mesurés sur les pixels réels : 15 arrêts clavier
   depuis le haut de page puis 15 depuis `main` (`e2e/contrast-probes.ts`), plus le panneau
-  ouvert d'`app-select` par habillage (`nav`, `pill`, `compact`). Pages publiques toujours ;
+  ouvert d'`app-select` par habillage (`nav`, `pill`, `compact`). Chaque côté d'anneau
+  n'est mesuré que sur sa portion droite (hors coins arrondis) ; un contrôle natif masqué
+  (case à cocher) est jugé sur le frère stylé qui porte son anneau ; le texte coupé par un
+  conteneur à défilement n'est mesuré que sur sa partie visible. Pages publiques toujours ;
   pages API (forum, tutoriel, recherche, détails, erreur de connexion) si l'API répond ;
   pages membre si `PVZF_E2E_EMAIL`/`PVZF_E2E_PASSWORD` ; back-office si
   `PVZF_E2E_ADMIN_EMAIL`/`PVZF_E2E_ADMIN_PASSWORD` (rôle modérateur ou plus).
@@ -159,7 +162,9 @@ et `front-pvzf-modding/.lighthouseci/` (rapports Lighthouse par URL).
 - Contrat des tokens : `--focus-ring` sur les surfaces du thème ; un conteneur scénique
   fixe (bois, nuit, ciel, code) le re-pointe sur `--focus-ring-on-dark` /
   `--focus-ring-on-light` ; `--border-control` pour le contour des champs ; `--ink-on-*`
-  pour le texte posé sur un aplat fixe ; `--disabled-opacity` pour les états désactivés.
+  pour le texte posé sur un aplat fixe ; `--disabled-opacity` pour les états désactivés ;
+  un anneau posé sur la bande claire `--glow-fusion` prend `--focus-ring-on-light` dans les
+  deux thèmes ; un panneau collant se cale sur `--sticky-top` (sous l'en-tête collant).
 
 ### 13 — Charge (k6)
 - `load-tests/` : `smoke.js` (sanity), `forum-read.js` (montée en charge lecture),
