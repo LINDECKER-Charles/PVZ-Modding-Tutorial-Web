@@ -1,6 +1,7 @@
 using BoilerplateJWT.Infrastructure.Services.External.Upload;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.FileProviders;
+using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 using SixLabors.ImageSharp;
 using SixLabors.ImageSharp.Formats.Webp;
@@ -355,6 +356,110 @@ namespace BoilerplateJWT.Tests.Upload
             string dir = Path.Combine(_root, "uploads", "users", "9", "avatar");
             Assert.False(File.Exists(Path.Combine(dir, "9_pdp.png")));
             Assert.False(File.Exists(Path.Combine(dir, "9_pdp.128.webp")));
+        }
+
+        // --- Budget de décodage (bombe de décompression) ---
+
+        [Fact]
+        public async Task GenerateDerivatives_DecompressionBomb_IsRefusedBeforeDecoding()
+        {
+            // En-tête PNG annonçant 30 000 × 30 000 px (3,6 Go en Rgba32) pour quelques octets.
+            string guid = Guid.NewGuid().ToString();
+            string relative = $"uploads/forum-media/{guid}.png";
+            string full = Path.Combine(_root, relative.Replace('/', Path.DirectorySeparatorChar));
+            Directory.CreateDirectory(Path.GetDirectoryName(full)!);
+            await File.WriteAllBytesAsync(full, PngHeaderOnly(30_000, 30_000));
+            CapturingLogger logger = new();
+            ImageProcessingService service = new(new FakeEnv(_root), logger);
+
+            ImageDerivativesResult result = await service.GenerateDerivativesAsync(relative);
+
+            Assert.Equal(relative, result.PrimaryUrl);
+            Assert.Equal(0, result.Width);
+            Assert.IsType<InvalidDataException>(Assert.Single(logger.Exceptions));
+            Assert.Empty(Directory.EnumerateFiles(Path.GetDirectoryName(full)!, "*.webp"));
+        }
+
+        [Fact]
+        public async Task GenerateDerivatives_OverBudget_FallsBackToTheOriginal()
+        {
+            string relative = WriteOriginal($"uploads/forum-media/{Guid.NewGuid()}.png", 600, 300);
+            ImageProcessingService service = new(
+                new FakeEnv(_root), NullLogger<ImageProcessingService>.Instance, maxDecodedPixels: 600 * 300 - 1);
+
+            ImageDerivativesResult result = await service.GenerateDerivativesAsync(relative);
+
+            Assert.Equal(relative, result.PrimaryUrl);
+            Assert.True(File.Exists(Path.Combine(_root, relative.Replace('/', Path.DirectorySeparatorChar))));
+        }
+
+        [Fact]
+        public async Task GetOrCreateVariant_OverBudget_ReturnsNull()
+        {
+            string relative = WriteOriginal("uploads/users/7/avatar/7_pdp.png", 600, 300);
+            ImageProcessingService service = new(
+                new FakeEnv(_root), NullLogger<ImageProcessingService>.Instance, maxDecodedPixels: 1000);
+
+            Assert.Null(await service.GetOrCreateVariantAsync(relative, 128));
+        }
+
+        /// <summary>PNG valide (CRC compris) réduit à IHDR + IDAT vide + IEND.</summary>
+        private static byte[] PngHeaderOnly(int width, int height)
+        {
+            using MemoryStream png = new();
+            png.Write(new byte[] { 0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A });
+
+            byte[] ihdr = new byte[13];
+            System.Buffers.Binary.BinaryPrimitives.WriteInt32BigEndian(ihdr.AsSpan(0), width);
+            System.Buffers.Binary.BinaryPrimitives.WriteInt32BigEndian(ihdr.AsSpan(4), height);
+            ihdr[8] = 8;  // profondeur
+            ihdr[9] = 6;  // RGBA
+            WriteChunk(png, "IHDR", ihdr);
+            WriteChunk(png, "IDAT", new byte[] { 0x78, 0x9C, 0x03, 0x00, 0x00, 0x00, 0x00, 0x01 });
+            WriteChunk(png, "IEND", Array.Empty<byte>());
+            return png.ToArray();
+        }
+
+        private static void WriteChunk(Stream png, string type, byte[] data)
+        {
+            Span<byte> length = stackalloc byte[4];
+            System.Buffers.Binary.BinaryPrimitives.WriteInt32BigEndian(length, data.Length);
+            png.Write(length);
+
+            byte[] typeAndData = [.. System.Text.Encoding.ASCII.GetBytes(type), .. data];
+            png.Write(typeAndData);
+
+            Span<byte> crc = stackalloc byte[4];
+            System.Buffers.Binary.BinaryPrimitives.WriteUInt32BigEndian(crc, Crc32(typeAndData));
+            png.Write(crc);
+        }
+
+        private static uint Crc32(byte[] bytes)
+        {
+            uint crc = 0xFFFFFFFF;
+            foreach (byte b in bytes)
+            {
+                crc ^= b;
+                for (int k = 0; k < 8; k++)
+                    crc = (crc & 1) != 0 ? (crc >> 1) ^ 0xEDB88320 : crc >> 1;
+            }
+            return ~crc;
+        }
+
+        private sealed class CapturingLogger : ILogger<ImageProcessingService>
+        {
+            public List<Exception> Exceptions { get; } = new();
+
+            public IDisposable? BeginScope<TState>(TState state) where TState : notnull => null;
+
+            public bool IsEnabled(LogLevel logLevel) => true;
+
+            public void Log<TState>(LogLevel logLevel, EventId eventId, TState state, Exception? exception,
+                Func<TState, Exception?, string> formatter)
+            {
+                if (exception != null)
+                    Exceptions.Add(exception);
+            }
         }
 
         public void Dispose()

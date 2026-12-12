@@ -30,17 +30,17 @@ sequenceDiagram
     participant A as "API .NET"
     participant S as "Stripe"
     U->>F: "choisit type et montant"
-    F->>A: "POST /api/donation/checkout {amountCents, type, email?}"
+    F->>A: "POST /api/donation/checkout {amountCents, type, email?, language}"
     A->>S: "Session Checkout (payment ou subscription)"
     S-->>A: "session.id + url"
     A->>A: "Donation (Pending) enregistrée"
     A-->>F: "{ url }"
     F->>S: "redirection (window.location)"
     U->>S: "paiement sur la page Stripe"
-    S-->>U: "redirection SuccessUrl ou CancelUrl"
+    S-->>U: "redirection /<lang>/donation/success ou /cancel"
     S->>A: "POST /api/donation/webhook (checkout.session.completed)"
-    A->>A: "signature, idempotence, Donation = Completed"
-    Note over A: "lie le client Stripe et SupporterSince si l'e-mail correspond"
+    A->>A: "signature, idempotence, Donation = Completed si payée"
+    Note over A: "SupporterSince ; lie le client Stripe si l'e-mail correspond"
 ```
 
 Pages front (`front-pvzf-modding/src/app/routes/payment.routes.ts`, `components/payment/`) :
@@ -81,30 +81,35 @@ Le corps du checkout utilise des enums JSON en `snake_case` : `type` vaut `onesh
 | Mode | `payment` pour `oneshot`, `subscription` pour les deux autres (intervalle `month` ou `year`) |
 | Produit | Libellé `Don unique`, `Soutien mensuel` ou `Soutien annuel` (prix créé à la volée via `price_data`) |
 | E-mail (connecté) | L'e-mail fourni par le client est **ignoré** : l'adresse du compte est utilisée |
-| E-mail (anonyme) | Obligatoire, format valide, et **refusé s'il appartient à un compte existant** (`Connectez-vous pour utiliser cette adresse.`) |
+| E-mail (anonyme) | Facultatif. S'il est fourni : format valide (254 caractères max) et **refusé s'il appartient à un compte existant** (`Connectez-vous pour utiliser cette adresse.`). Absent : Stripe Checkout le demande, le webhook le reporte sur la `Donation` |
 | Client Stripe | Réutilisé (`Customer`) si le compte a déjà un `StripeCustomerId`, sinon `CustomerEmail` |
+| URL de retour | `DonationReturnUrls` : `App:BaseUrl` + langue (`language` de la requête, sinon langue préférée du compte, sinon langue par défaut) : `/<lang>/donation/success?session_id={CHECKOUT_SESSION_ID}` et `/<lang>/donation/cancel` ; le portail revient sur `/<lang>/donation/history` |
 | Métadonnées de session | `userId` (vide si anonyme), `type` |
 | Persistance | Ligne `Donation` en `Pending` créée à la volée, avec l'identifiant de session ; journal d'audit `DONATION_SESSION_CREATED` |
 
-Les erreurs métier (`ArgumentException`, `InvalidOperationException`) sont traduites en `400` par le `GlobalExceptionHandler` avec leur message ; `UnauthorizedAccessException` en `401`.
+Les erreurs métier (`ArgumentException`, `InvalidOperationException`) sont traduites en `400` par le `GlobalExceptionHandler` avec leur message ; `UnauthorizedAccessException` en `401` ; `PaymentsUnavailableException` (réglage Stripe absent) en `503` (`Les dons sont momentanément indisponibles.`), le nom du réglage manquant étant journalisé, jamais renvoyé.
 
 ## Webhook
 
 `POST /api/donation/webhook`, seule surface d'écriture non authentifiée du site ; durcie en quatre temps :
 
 1. **Charge bornée** : rejet `400` (`Payload trop volumineux.`) si `Content-Length` dépasse **64 KiB** ; la lecture du corps est de plus plafonnée à la borne + 1 même sans longueur fiable (pas de mise en mémoire non bornée).
-2. **Signature obligatoire** : en-tête `Stripe-Signature` absent : `400` (`Signature manquante.`). Présent mais invalide : `EventUtility.ConstructEvent` échoue avec `Stripe:WebhookSecret`, l'exception devient `UnauthorizedAccessException`, soit `401`. La version d'API n'est pas imposée (`throwOnApiVersionMismatch: false`) : seuls des champs stables sont lus.
-3. **Idempotence** : l'identifiant d'événement est cherché dans `ProcessedStripeEvents` ; un rejeu est acquitté (`200`) et ignoré. Après traitement, l'identifiant et le type sont persistés. Les événements non gérés sont aussi enregistrés puis ignorés.
+2. **Signature obligatoire** : en-tête `Stripe-Signature` absent : `400` (`Signature manquante.`). Présent : vérifié par `StripeWebhookVerifier` (`IStripeWebhookVerifier`, HMAC-SHA256 via `EventUtility.ConstructEvent`, fenêtre anti-rejeu de **300 s** mesurée avec `TimeProvider`) ; invalide ou périmé : `UnauthorizedAccessException`, soit `401`. Un `Stripe:WebhookSecret` vide n'est jamais utilisé comme clé HMAC : `503`, que Stripe réessaie. La version d'API n'est pas imposée (`throwOnApiVersionMismatch: false`) : seuls des champs stables sont lus (parcours complet vérifié avec des événements rendus en `2019-12-03`, signature et désérialisation avec `2026-11-18.endive` ; les endpoints déclarés en `2026-06-24.dahlia` restent à confirmer au premier don réel).
+3. **Idempotence** : un événement déjà présent dans `ProcessedStripeEvents` est acquitté (`200`) et ignoré. Sinon, ses effets et la ligne `ProcessedStripeEvent` sont enregistrés dans le **même** `SaveChanges` ; un doublon concurrent bute sur l'index unique `IX_ProcessedStripeEvents_EventId` et est ignoré. Les événements non gérés sont aussi enregistrés puis ignorés. L'audit métier n'est écrit qu'après validation.
 4. **Traitement** par type d'événement :
 
 | Événement | Effet |
 |---|---|
-| `checkout.session.completed` | Retrouve la `Donation` par `StripeSessionId` (introuvable : avertissement, rien d'autre). Passe en `Completed`, renseigne `CompletedAt`, `StripeCustomerId`, `StripePaymentIntentId`, `StripeSubscriptionId`. Si la donation a un utilisateur **et** que l'e-mail de la session correspond (insensible à la casse) à celui du compte : `SupporterSince` (si vide) et `StripeCustomerId` du compte (si vide). Sinon avertissement et aucun rattachement. Audit `DONATION_COMPLETED` |
+| `checkout.session.completed` | Retrouve la `Donation` par `StripeSessionId` (introuvable : avertissement, rien d'autre). Renseigne les références Stripe (client, PaymentIntent, abonnement) et l'e-mail s'il manquait. **Ne passe en `Completed` que si `payment_status` vaut `paid` ou `no_payment_required`** (un moyen différé, ex. SEPA, reste `Pending`). Donation d'un utilisateur : `SupporterSince` (si vide), y compris quand le `Customer` est réutilisé ; `StripeCustomerId` du compte rattaché seulement s'il est vide et que l'e-mail de session correspond (insensible à la casse). Audit `DONATION_COMPLETED` |
+| `checkout.session.async_payment_succeeded` | Même traitement que ci-dessus (paiement différé confirmé) |
+| `checkout.session.async_payment_failed` | Donation `Pending` passée en `Failed`. Audit `DONATION_FAILED` |
+| `checkout.session.expired` | Session abandonnée ou expirée : donation `Pending` passée en `Cancelled` |
 | `customer.subscription.deleted` | Donation la plus récente portant cet `StripeSubscriptionId` : passe en `Cancelled`. Audit `DONATION_SUBSCRIPTION_CANCELLED` |
-| `charge.refunded` | Donation portant ce `StripePaymentIntentId` : passe en `Refunded`. Audit `DONATION_REFUNDED` |
+| `charge.refunded` | Donation portant ce `StripePaymentIntentId` (PaymentIntent absent : ignoré). Remboursement **total** : `Refunded`, audit `DONATION_REFUNDED` ; **partiel** : statut inchangé, audit `DONATION_PARTIALLY_REFUNDED` |
+| `charge.dispute.created` | Audit `DONATION_DISPUTED` seulement (le litige se traite dans le tableau de bord Stripe) |
 | Autres | Journal `Debug`, aucun effet |
 
-Une requête webhook est elle-même tracée par `AuditLogMiddleware` (voir [limites](#limites-connues)).
+`AuditLogMiddleware` exclut la route du webhook ; la trace passe par l'audit métier ci-dessus.
 
 ## Modèle de données
 
@@ -116,7 +121,7 @@ Détail général dans le [modèle de données](../architecture/modele-de-donnee
 | `ProcessedStripeEvents` (`ProcessedStripeEvent`) | `Id`, `EventId` (255, **index unique**), `EventType` (100), `ProcessedAt` |
 | `Users` (colonnes ajoutées) | `StripeCustomerId?`, `SupporterSince?` |
 
-`Type` : `oneshot`, `subscription_monthly`, `subscription_yearly`. `Status` : `pending`, `completed`, `failed`, `refunded`, `cancelled` (stockés en `snake_case` minuscule via `SnakeCaseLowerEnumConverter`). Le statut `failed` est défini mais aucun gestionnaire ne le produit aujourd'hui. `HasActiveSubscription` (liste des dons) vaut vrai pour une donation `Completed` portant un `StripeSubscriptionId`.
+`Type` : `oneshot`, `subscription_monthly`, `subscription_yearly`. `Status` : `pending`, `completed`, `failed`, `refunded`, `cancelled` (stockés en `snake_case` minuscule via `SnakeCaseLowerEnumConverter`). Le statut `failed` n'est produit que par `checkout.session.async_payment_failed` (une carte refusée laisse la session ouverte, qui expire ensuite en `cancelled`). `HasActiveSubscription` (liste des dons) vaut vrai pour une donation `Completed` portant un `StripeSubscriptionId`.
 
 ## Configuration
 
@@ -124,10 +129,9 @@ Section `Stripe`, absente de `appsettings.template.json` : à ajouter hors conte
 
 | Variable stack | Clé | Défaut | Rôle |
 |---|---|---|---|
-| `STRIPE_SECRET_KEY` | `Stripe:SecretKey` | vide | Clé API secrète (secret) ; clé de **test** (`sk_test_...`) en local et staging |
+| `STRIPE_SECRET_KEY` | `Stripe:SecretKey` | vide | Clé API (secret) ; mode **test** en local et staging, **live** en production. Clé restreinte recommandée : *Checkout Sessions* et *Customer portal* en écriture suffisent (création de session, réutilisation du `Customer`, portail) |
 | `STRIPE_WEBHOOK_SECRET` | `Stripe:WebhookSecret` | vide | Secret de signature du endpoint (`whsec_...`, secret) |
-| `STRIPE_SUCCESS_URL` | `Stripe:SuccessUrl` | vide | URL de retour de succès, ex. `https://<site>/fr/donation/success` |
-| `STRIPE_CANCEL_URL` | `Stripe:CancelUrl` | vide | URL de retour d'abandon ; dérive aussi l'URL de retour du portail |
+| `PUBLIC_SITE_URL` | `App:BaseUrl` | **requis** | Base des URL de retour du Checkout et du portail (aucune URL Stripe à configurer) |
 | (hors compose) | `Stripe:MinAmountCents` | `100` | Borne basse (centimes) |
 | (hors compose) | `Stripe:MaxAmountCents` | `50000` | Borne haute (centimes) |
 
@@ -135,13 +139,11 @@ Environnements :
 
 | Environnement | Clés Stripe |
 |---|---|
-| Local | Vides par défaut (`.env.example`) : seul le parcours de don est indisponible |
-| Staging | Clés du **mode test** Stripe et secret de webhook du endpoint de test |
-| Production | Clés live ; secrets au coffre, jamais en clair (voir [DEVOPS-SECRETS](../DEVOPS-SECRETS.md)) |
+| Local | Vides par défaut (`.env.example`) : checkout, portail et webhook répondent `503`, l'historique et le statut de soutien restent servis |
+| Staging | Clé du **mode test** et secret du endpoint de test `https://test.modding.pvzf-almanac.com/api/donation/webhook` |
+| Production | Clé **live** et secret du endpoint `https://modding.pvzf-almanac.com/api/donation/webhook` ; secrets au coffre, jamais en clair (voir [DEVOPS-SECRETS](../DEVOPS-SECRETS.md)) |
 
-Le portail de facturation retire de `CancelUrl` sa query string, puis remplace `/cancel` par `/history` pour construire son URL de retour : garder `CancelUrl` de la forme `.../donation/cancel`.
-
-Côté Stripe : déclarer un endpoint `https://<site>/api/donation/webhook` abonné à `checkout.session.completed`, `customer.subscription.deleted` et `charge.refunded`, et activer le portail client dans le tableau de bord (sinon `POST /api/donation/portal` échoue côté Stripe).
+Côté Stripe, un endpoint par environnement, `<PUBLIC_SITE_URL>/api/donation/webhook`, abonné exactement aux sept événements traités : `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `checkout.session.async_payment_failed`, `checkout.session.expired`, `customer.subscription.deleted`, `charge.refunded`, `charge.dispute.created`. Activer aussi le portail client dans le tableau de bord (sinon `POST /api/donation/portal` échoue côté Stripe). Le compte Stripe est partagé avec d'autres projets : ne pas toucher à leurs endpoints, et noter que les endpoints live sont limités à trois versions d'API distinctes.
 
 ## Sécurité
 
@@ -154,37 +156,38 @@ Côté Stripe : déclarer un endpoint `https://<site>/api/donation/webhook` abon
 
 ## Tester en local
 
-1. Utiliser des clés **de test** Stripe et renseigner `STRIPE_SECRET_KEY`, `STRIPE_SUCCESS_URL=http://localhost:8080/fr/donation/success` et `STRIPE_CANCEL_URL=http://localhost:8080/fr/donation/cancel` dans l'environnement du stack (voir `.env.example`).
+1. Utiliser une clé **de test** Stripe dans `STRIPE_SECRET_KEY` (voir `.env.example`) ; les URL de retour suivent `PUBLIC_SITE_URL`.
 2. Relayer les webhooks avec la Stripe CLI :
 
    ```bash
    stripe login
-   stripe listen --forward-to http://localhost:8080/api/donation/webhook
+   stripe listen --forward-to http://localhost:8080/api/donation/webhook \
+     --events checkout.session.completed,checkout.session.async_payment_succeeded,checkout.session.async_payment_failed,checkout.session.expired,customer.subscription.deleted,charge.refunded,charge.dispute.created
    # affiche un secret whsec_... : le poser dans STRIPE_WEBHOOK_SECRET puis recréer le conteneur API
    ```
 
-3. Lancer un don depuis `/fr/donation` ; carte de test `4242 4242 4242 4242` (date future, CVC quelconque). Le `checkout.session.completed` est relayé et la donation passe en `completed` (vérifiable dans `/fr/donation/history` en connecté).
-4. Rejouer ou simuler un événement : `stripe trigger checkout.session.completed` (sans `Donation` correspondante, l'API journalise `Session ... introuvable en DB` : comportement attendu) ; renvoyer le même événement (`stripe events resend <evt_id>`) pour constater l'idempotence (`Event ... déjà traité, ignoré.`).
-5. Vérifier les rejets : requête sans `Stripe-Signature` (`400`), avec signature erronée (`401`), corps de plus de 64 KiB (`400`).
+3. Lancer un don depuis `/<lang>/donation` ; carte de test `4242 4242 4242 4242` (date future, CVC quelconque). Retour sur `/<lang>/donation/success`, la donation passe en `completed` et `SupporterSince` est posé (vérifiable dans `/<lang>/donation/history` en connecté). Carte `4000 0000 0000 0002` : refus affiché par Stripe, donation `pending` jusqu'à l'expiration de la session (`cancelled`).
+4. Rejouer ou simuler un événement : `stripe trigger checkout.session.completed` (sans `Donation` correspondante, l'API journalise `Session ... introuvable en DB` : comportement attendu) ; renvoyer le même événement (`stripe events resend <evt_id>`) pour constater l'idempotence (`Événement Stripe ... déjà traité, ignoré.`). `stripe listen --latest` rend les événements dans la dernière version d'API.
+5. Vérifier les rejets : requête sans `Stripe-Signature` (`400`), avec signature erronée (`401`), corps de plus de 64 KiB (`400`), secrets vides (`503`).
 6. Le secret `whsec_...` de la CLI diffère de celui du endpoint du tableau de bord : un mauvais secret donne systématiquement `401`.
 
-Tests automatisés : `StripeService` expose deux points de contact réseau surchargeables (`CreateSessionAsync`, `CreatePortalSessionAsync`), couvrant la logique métier sans compte Stripe ; voir [tests](../qualite/tests.md).
+Tests automatisés : `StripeService` expose deux points de contact réseau surchargeables (`CreateSessionAsync`, `CreatePortalSessionAsync`) et reçoit `IStripeWebhookVerifier` ; `StripeWebhookFixtures` signe de vrais en-têtes `Stripe-Signature`, ce qui couvre vérification, tolérance et traitement de chaque événement sans compte Stripe ; voir [tests](../qualite/tests.md).
 
 ## Limites connues
 
-- **Sans `Stripe:SecretKey`**, le constructeur de `StripeService` lève : tout endpoint `api/donation/*` (le contrôleur reçoit le service) répond `400` avec `Stripe:SecretKey manquant`, y compris `my-donations` et `supporter-status`. `WebhookSecret`, `SuccessUrl` et `CancelUrl` manquants échouent de la même façon au moment de leur usage.
 - **Renouvellements d'abonnement non suivis** : `invoice.paid` n'est pas géré ; un abonnement ne produit qu'une ligne `Donation` (le premier paiement), pas une ligne par échéance.
-- **Pas de gestion de l'échec** : ni `checkout.session.expired` ni `payment_intent.payment_failed` ne sont traités ; une session abandonnée reste `pending` indéfiniment (statut `failed` jamais écrit).
+- **Abonnement résilié** : `customer.subscription.deleted` passe la donation payée en `Cancelled`, qui sort alors du total de l'historique. Distinguer « payé » et « abonnement terminé » demande une colonne dédiée (migration).
 - **Annulation d'abonnement** appliquée à la seule donation la plus récente portant l'identifiant d'abonnement.
+- **Badge non révoqué** : un remboursement ou un litige ne retire pas `SupporterSince`.
+- **Oracle d'existence de compte** : le refus `Connectez-vous pour utiliser cette adresse.` révèle qu'un e-mail a un compte (limité à 10 essais par heure).
+- **Pas d'e-mail applicatif** : aucun reçu n'est envoyé par le site ; activer les reçus e-mail dans le tableau de bord Stripe.
 - **Webhook perdu** : une donation payée dont le webhook n'est jamais traité reste `pending` ; Stripe réessaie plusieurs jours, un rejeu manuel est possible depuis le tableau de bord.
 - **Bornes dupliquées** : 100 et 50 000 centimes sont codés en dur dans le front et configurables côté back ; changer `Stripe:MaxAmountCents` exige aussi de modifier `DonationComponent`.
-- **URLs de retour** : fixées par environnement (`STRIPE_SUCCESS_URL`, `STRIPE_CANCEL_URL`), donc dans une langue unique (les exemples `.env.staging.example` et `.env.prod.example` pointent vers `/fr/`) ; elles ne suivent pas la langue du donateur.
-- **Audit du webhook** : `AuditLogMiddleware` exclut `/api/stripe/webhook`, alors que la vraie route est `/api/donation/webhook` : les appels du webhook sont donc audités (anonymes).
 - **Devise unique** (EUR) et libellés de produit en français non localisés.
 
 ## Évolutions en cours
 
-Dernière vérification : commit cee2b8b.
+Dernière vérification : parcours complet en mode test (don unique, abonnement, portail, refus, abandon, remboursement, rejeu) le 12/12/2026, branche `fix/stripe-verification`.
 
 ---
 

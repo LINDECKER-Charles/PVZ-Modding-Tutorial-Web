@@ -48,6 +48,10 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Tutorial
         private const int MaxModules = 50;
         private const int MaxLessonsPerModule = 200;
         private const int MaxMediaEntries = 500;
+        // Cumul décompressé des médias, tous gardés en mémoire jusqu'à l'import : sans ce plafond,
+        // 500 × 8 Mo de zéros (quelques Mo zippés) saturaient la mémoire de l'api. Large devant une
+        // archive légitime (≤ 50 Mo, images déjà compressées).
+        internal const long MaxTotalMediaBytes = 128L * 1024 * 1024;
 
         public const string MediaFolder = "media";                 // dossier dans le zip
 
@@ -90,6 +94,7 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Tutorial
         {
             ModuleExport? export = null;
             var media = new List<MediaEntry>();
+            long totalMediaBytes = 0;
 
             using var archive = new ZipArchive(buffer, ZipArchiveMode.Read);
 
@@ -103,12 +108,7 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Tutorial
 
                 if (string.Equals(name, "module.json", StringComparison.OrdinalIgnoreCase))
                 {
-                    if (entry.Length > MaxJsonBytes)
-                        throw new TransferException("module.json trop volumineux.");
-                    using Stream s = entry.Open();
-                    using var ms = new MemoryStream();
-                    s.CopyTo(ms);
-                    export = DeserializeJson(ms.ToArray());
+                    export = DeserializeJson(ReadBounded(entry, MaxJsonBytes, "module.json trop volumineux."));
                 }
                 else if (name.StartsWith($"{MediaFolder}/", StringComparison.OrdinalIgnoreCase))
                 {
@@ -117,13 +117,12 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Tutorial
                         continue; // entrée de dossier
                     if (media.Count >= MaxMediaEntries)
                         throw new TransferException("Trop de médias dans l'archive.");
-                    if (entry.Length > MaxMediaBytes)
-                        throw new TransferException($"Média trop volumineux : {mediaFile}");
 
-                    using Stream s = entry.Open();
-                    using var ms = new MemoryStream();
-                    s.CopyTo(ms);
-                    media.Add(new MediaEntry(mediaFile, ms.ToArray()));
+                    byte[] content = ReadBounded(entry, MaxMediaBytes, $"Média trop volumineux : {mediaFile}");
+                    totalMediaBytes += content.Length;
+                    if (totalMediaBytes > MaxTotalMediaBytes)
+                        throw new TransferException("Médias trop volumineux une fois décompressés.");
+                    media.Add(new MediaEntry(mediaFile, content));
                 }
                 // toute autre entrée est ignorée
             }
@@ -132,6 +131,28 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Tutorial
                 throw new TransferException("Archive invalide : module.json manquant.");
 
             return new ParsedArchive(export, media);
+        }
+
+        /// <summary>
+        /// Lit une entrée en bornant les octets réellement décompressés : la taille annoncée par
+        /// l'archive (<see cref="ZipArchiveEntry.Length"/>) est déclarative, donc falsifiable.
+        /// </summary>
+        private static byte[] ReadBounded(ZipArchiveEntry entry, long maxBytes, string tooLargeMessage)
+        {
+            if (entry.Length > maxBytes)
+                throw new TransferException(tooLargeMessage);
+
+            using Stream source = entry.Open();
+            using var content = new MemoryStream();
+            byte[] chunk = new byte[81920];
+            int read;
+            while ((read = source.Read(chunk, 0, chunk.Length)) > 0)
+            {
+                if (content.Length + read > maxBytes)
+                    throw new TransferException(tooLargeMessage);
+                content.Write(chunk, 0, read);
+            }
+            return content.ToArray();
         }
 
         private static ModuleExport DeserializeJson(byte[] bytes)

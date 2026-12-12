@@ -166,9 +166,9 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Tutorial
                     || !ModuleArchiveCodec.AllowedMediaExtensions.Contains(ext))
                     continue;
 
-                string fullPath = Path.GetFullPath(Path.Combine(_env.WebRootPath, relativePath));
-                if (!File.Exists(fullPath))
-                    continue; // fichier source absent : on laisse l'URL d'origine telle quelle
+                if (!UploadPaths.TryResolve(_env.WebRootPath, relativePath, out string fullPath)
+                    || !File.Exists(fullPath))
+                    continue; // hors uploads/ ou source absente : on laisse l'URL d'origine telle quelle
 
                 byte[] content = await File.ReadAllBytesAsync(fullPath);
                 string servedPath = await _media.CopyMediaBytesAsync(content, fileName, actorId, writtenMedia);

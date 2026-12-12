@@ -56,7 +56,7 @@ namespace BoilerplateJWT.Tests.Controllers
 
         [Theory]
         [InlineData("/api/hubs/notifications")]
-        [InlineData("/api/stripe/webhook")]
+        [InlineData("/api/donation/webhook")]
         public async Task IgnoredPaths_NotLogged(string path)
         {
             RecordingLogger logger = new();

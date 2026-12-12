@@ -9,7 +9,7 @@ name: _deploy
 # scripts/ci/env-contract.mjs (règles par cible), `docker compose config` sur le runner, images
 # présentes sur le registre. Sur l'hôte, un `compose config` en échec restaure le .env précédent.
 #
-# Contrat infra-vps (F:\Git\infra-vps\docs\MIGRATION.md, APPLICATIONS.md) :
+# Contrat infra-vps (docs/MIGRATION.md et APPLICATIONS.md du dépôt infra-vps) :
 #   - l'edge et les réseaux partagés appartiennent à infra-vps : on vérifie leur
 #     présence, on n'écrit jamais dans /opt/edge (seul un redémarrage de Caddy est
 #     toléré pour l'auto-réparation du certificat) ;

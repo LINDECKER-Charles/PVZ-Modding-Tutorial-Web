@@ -19,7 +19,7 @@ describe('DonationService', () => {
   afterEach(() => http.verify());
 
   it('createCheckout : POST /donation/checkout avec body', () => {
-    const body = { amountCents: 500, type: 'oneshot' as const, email: null };
+    const body = { amountCents: 500, type: 'oneshot' as const, email: null, language: 'fr' };
     service.createCheckout(body).subscribe();
     const req = http.expectOne(`${BASE}/donation/checkout`);
     expect(req.request.method).toBe('POST');
@@ -50,10 +50,18 @@ describe('DonationService', () => {
     req.flush({ items: [], total: 0, limit: 50, offset: 100 });
   });
 
-  it('createPortalSession : POST /donation/portal', () => {
-    service.createPortalSession().subscribe();
+  it('createPortalSession : POST /donation/portal avec la langue', () => {
+    service.createPortalSession({ language: 'ko' }).subscribe();
     const req = http.expectOne(`${BASE}/donation/portal`);
     expect(req.request.method).toBe('POST');
+    expect(req.request.body).toEqual({ language: 'ko' });
+    req.flush({ url: 'https://stripe/portal' });
+  });
+
+  it('createPortalSession : corps vide par défaut', () => {
+    service.createPortalSession().subscribe();
+    const req = http.expectOne(`${BASE}/donation/portal`);
+    expect(req.request.body).toEqual({});
     req.flush({ url: 'https://stripe/portal' });
   });
 });

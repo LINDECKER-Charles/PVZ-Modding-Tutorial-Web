@@ -2,7 +2,7 @@
 #
 # 1. Base, chaque nuit, par infra-vps (pg_dump | restic -> S3, 2 h UTC) : Postgres
 #    rejoint le réseau `sauvegardes` d'infra-vps (externe, interne, sans sortie).
-#    Contrat : F:\Git\infra-vps\docs\APPLICATIONS.md §7.
+#    Contrat : docs/APPLICATIONS.md §7 du dépôt infra-vps.
 #      - rôle de lecture `pvzf_modding_sauvegarde` (pg_read_all_data, LOGIN, CONNECTION
 #        LIMIT 2, INSERT sur le journal backup_run) : posé par `migrate` à chaque
 #        déploiement depuis BACKUP_ROLE_PASSWORD, sous forme de vérificateur SCRAM ;

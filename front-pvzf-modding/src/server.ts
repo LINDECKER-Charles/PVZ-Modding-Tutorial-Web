@@ -108,6 +108,8 @@ const allowedHosts = [
 ];
 
 const app = express();
+// Ne pas révéler la pile applicative (en-tête X-Powered-By: Express).
+app.disable('x-powered-by');
 const angularApp = new AngularNodeAppEngine({
   allowedHosts,
   // Depuis Angular 22, les en-têtes X-Forwarded-* sont ignorés par défaut. Le SSR tourne

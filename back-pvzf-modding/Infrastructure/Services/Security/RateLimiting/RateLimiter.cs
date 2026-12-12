@@ -1,26 +1,34 @@
-using System.Collections.Concurrent;
 using Microsoft.Extensions.Caching.Memory;
 
 namespace BoilerplateJWT.Infrastructure.Services.Security.RateLimiting
 {
     public class RateLimiter : IRateLimiter
     {
+        /// <summary>
+        /// Nombre de verrous (puissance de 2). Les clés sont réparties par empreinte : la mémoire
+        /// reste bornée quel que soit le nombre de clés vues (une clé par IP × chemin ne doit pas
+        /// faire grossir un dictionnaire jamais purgé).
+        /// </summary>
+        internal const int LockStripes = 256;
+
         private readonly IMemoryCache _cache;
 
-        // Per-key locks: the check-then-increment must be a single critical section
-        // for a given key. This guards a single in-process instance only; for a
-        // multi-instance deployment the counter must live in a distributed store
-        // (e.g. Redis with INCR + EXPIRE or a Lua script) to stay atomic across nodes.
-        private readonly ConcurrentDictionary<string, object> _locks = new();
+        // Le couple lecture-incrément doit rester une section critique pour une clé donnée.
+        // Garantie mono-instance uniquement : en déploiement multi-instances, le compteur doit
+        // vivre dans un magasin distribué (Redis INCR + EXPIRE ou script Lua).
+        private readonly object[] _stripes;
 
         public RateLimiter(IMemoryCache cache)
         {
             _cache = cache;
+            _stripes = new object[LockStripes];
+            for (int i = 0; i < _stripes.Length; i++)
+                _stripes[i] = new object();
         }
 
         public bool IsAllowed(string key, int limit, TimeSpan window)
         {
-            var gate = _locks.GetOrAdd(key, _ => new object());
+            object gate = _stripes[(uint)StringComparer.Ordinal.GetHashCode(key) % LockStripes];
 
             lock (gate)
             {

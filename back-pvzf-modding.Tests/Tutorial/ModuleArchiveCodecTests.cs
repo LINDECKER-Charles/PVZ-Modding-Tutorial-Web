@@ -92,6 +92,23 @@ namespace BoilerplateJWT.Tests.Tutorial
             Assert.Equal(new byte[] { 1, 2 }, media.Content);
         }
 
+        [Fact]
+        public async Task ReadArchive_MediaBombOverTheCumulativeBudget_Throws()
+        {
+            // 17 × 8 Mo de zéros : chaque média respecte son plafond, le zip pèse quelques Ko,
+            // mais le cumul décompressé dépasse le budget mémoire.
+            byte[] media = new byte[ModuleArchiveCodec.MaxMediaBytes];
+            int count = (int)(ModuleArchiveCodec.MaxTotalMediaBytes / media.Length) + 1;
+            var entries = new List<(string, byte[])> { ("module.json", JsonOf(ExportWith(ValidModuleNode("m")))) };
+            for (int i = 0; i < count; i++)
+                entries.Add(($"media/{i}.png", media));
+            byte[] zip = ZipOf(entries.ToArray());
+            Assert.True(zip.Length < 1024 * 1024);
+
+            TransferException ex = await ReadFailsAsync(zip, "bomb.zip");
+            Assert.Contains("décompressés", ex.Message);
+        }
+
         // ===================================== Compatibilité de schéma =====================================
 
         [Theory]

@@ -290,6 +290,27 @@ describe('ModuleDetailComponent', () => {
     expect(component['notFound']()).toBeFalse();
   });
 
+  it('404 : pas de console.error (état attendu), notFound posé', async () => {
+    const errorSpy = spyOn(console, 'error');
+    getBySlug.and.returnValue(throwError(() => ({ status: 404 })));
+    fixture.detectChanges();
+    paramMap$.next(convertToParamMap({ slug: 'missing' }));
+    await fixture.whenStable();
+
+    expect(component['notFound']()).toBeTrue();
+    expect(errorSpy).not.toHaveBeenCalled();
+  });
+
+  it('500 : console.error appelé', async () => {
+    const errorSpy = spyOn(console, 'error');
+    getBySlug.and.returnValue(throwError(() => ({ status: 500 })));
+    fixture.detectChanges();
+    paramMap$.next(convertToParamMap({ slug: 'mod-1' }));
+    await fixture.whenStable();
+
+    expect(errorSpy).toHaveBeenCalled();
+  });
+
   it('duplicate (MODDER+) duplique puis navigue vers l édition de la copie', async () => {
     isModdeur.set(true);
     await loadModule(moduleDetail([lesson()]));

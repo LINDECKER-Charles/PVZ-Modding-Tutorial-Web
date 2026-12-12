@@ -6,7 +6,7 @@
 #   Déploiement : COMPOSE_FILE=compose.yaml:compose.deploy.yaml[:...] — sans l'override,
 #                 images tirées du registre (cf. compose.deploy.yaml).
 #
-# Contrat infra-vps (F:\Git\infra-vps\docs\APPLICATIONS.md) respecté dès la base :
+# Contrat infra-vps (docs/APPLICATIONS.md du dépôt infra-vps) respecté dès la base :
 #   - journalisation json-file bornée, jamais surchargée par un calque ;
 #   - services longs en `restart: unless-stopped`, one-shot en `restart: "no"`
 #     (la veille des stagings relance les uns, ne rejoue jamais les autres) ;
@@ -48,10 +48,10 @@ x-api-environment: &api-environment
   EmailSettings__FromName: ${SMTP_FROM_NAME:-}
   EmailSettings__FromAddress: ${SMTP_FROM_ADDRESS:-}
   Contact__AdminEmails__0: ${CONTACT_ADMIN_EMAIL:-}
+  # Dons : vides = parcours de don en 503. URL de retour dérivées de PUBLIC_SITE_URL et de la
+  # langue du donateur ; endpoint webhook Stripe : <PUBLIC_SITE_URL>/api/donation/webhook.
   Stripe__SecretKey: ${STRIPE_SECRET_KEY:-}
   Stripe__WebhookSecret: ${STRIPE_WEBHOOK_SECRET:-}
-  Stripe__SuccessUrl: ${STRIPE_SUCCESS_URL:-}
-  Stripe__CancelUrl: ${STRIPE_CANCEL_URL:-}
   # Serveur MCP (connexion d'IA par les administrateurs, docs/MCP.md) : coupé par défaut.
   Mcp__Enabled: ${MCP_ENABLED:-false}
   Mcp__MaxTokenLifetimeDays: ${MCP_MAX_TOKEN_LIFETIME_DAYS:-90}

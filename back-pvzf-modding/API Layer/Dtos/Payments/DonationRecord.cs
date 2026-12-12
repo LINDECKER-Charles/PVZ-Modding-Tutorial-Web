@@ -2,7 +2,9 @@ using BoilerplateJWT.Domain.Entities.Payments;
 
 namespace BoilerplateJWT.API_Layer.Dtos.Payments
 {
-    public record CreateCheckoutRequest(int AmountCents, DonationType Type, string? Email);
+    /// <param name="Language">Langue de l'interface du donateur : pages de retour Stripe dans cette langue.</param>
+    public record CreateCheckoutRequest(int AmountCents, DonationType Type, string? Email, string? Language = null);
+    public record CreatePortalRequest(string? Language = null);
     public record CreateCheckoutResponse(string Url);
     public record SupporterStatusResponse(bool IsSupporter, DateTime? Since, int? DurationDays);
 

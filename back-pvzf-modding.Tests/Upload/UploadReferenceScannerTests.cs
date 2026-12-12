@@ -32,6 +32,37 @@ namespace BoilerplateJWT.Tests.Upload
             Assert.Empty(UploadReferenceScanner.Scan(source));
         }
 
+        [Theory]
+        [InlineData("uploads/forum-media/../users/7/avatar/7_pdp.webp")]
+        [InlineData("uploads/users/1/forum/../../7/avatar/7_pdp.webp")]
+        [InlineData("uploads/lesson-media/../../../etc/x.png")]
+        [InlineData("uploads/users/1/lesson/sub/dir.png")]
+        public void Scan_RejectsTraversalAndNestedPaths(string source)
+        {
+            Assert.Empty(UploadReferenceScanner.Scan(source));
+        }
+
+        [Theory]
+        [InlineData("uploads/users/42/forum/3f2a.640.webp")]
+        [InlineData("uploads/users/42/lesson/3f2a-b1_c.jpeg")]
+        public void Scan_KeepsDerivativeAndGuidFileNames(string source)
+        {
+            Assert.Equal(new[] { source }, UploadReferenceScanner.Scan(source));
+        }
+
+        [Fact]
+        public void ScanOwnedBy_KeepsOnlyTheOwnersPerUserMedia()
+        {
+            var result = UploadReferenceScanner.ScanOwnedBy(
+                4,
+                "![a](uploads/users/4/forum/mine.png) ![b](uploads/users/42/forum/theirs.png)",
+                "![c](uploads/users/14/lesson/x.png) ![d](uploads/forum-media/legacy.png) UPLOADS/USERS/4/LESSON/Y.PNG");
+
+            Assert.Equal(2, result.Count);
+            Assert.Contains("uploads/users/4/forum/mine.png", result);
+            Assert.Contains("UPLOADS/USERS/4/LESSON/Y.PNG", result);
+        }
+
         [Fact]
         public void Scan_DeduplicatesAcrossSources_CaseInsensitive()
         {

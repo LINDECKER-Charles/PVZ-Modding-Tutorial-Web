@@ -125,10 +125,8 @@ Facultatif : sans ces variables, seul le parcours de don est indisponible. Déta
 
 | Variable | Rôle | Défaut | Environnements | Secret |
 |---|---|---|---|---|
-| `STRIPE_SECRET_KEY` | Clé d'API Stripe (`Stripe__SecretKey`). Clé de **test** en local et en staging. | vide | L, S, P | oui |
-| `STRIPE_WEBHOOK_SECRET` | Secret de signature des webhooks (`Stripe__WebhookSecret`). | vide | L, S, P | oui |
-| `STRIPE_SUCCESS_URL` | Redirection après paiement réussi (`Stripe__SuccessUrl`). | vide | L, S, P | non |
-| `STRIPE_CANCEL_URL` | Redirection après abandon (`Stripe__CancelUrl`). | vide | L, S, P | non |
+| `STRIPE_SECRET_KEY` | Clé d'API Stripe (`Stripe__SecretKey`). Clé de **test** en local et en staging, **live** en production (clé restreinte : *Checkout Sessions* et *Customer portal* en écriture). Vide : checkout, portail et webhook en `503`. | vide | L, S, P | oui |
+| `STRIPE_WEBHOOK_SECRET` | Secret de signature du endpoint `<PUBLIC_SITE_URL>/api/donation/webhook` (`Stripe__WebhookSecret`). Les URL de retour du Checkout dérivent de `PUBLIC_SITE_URL`. | vide | L, S, P | oui |
 
 ## Serveur MCP
 

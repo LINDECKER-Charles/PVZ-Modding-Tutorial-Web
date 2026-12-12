@@ -49,8 +49,6 @@ ForwardedHeaders            (not in the template — set by compose)
 Stripe                      (not in the template — add when needed)
 ├── SecretKey
 ├── WebhookSecret
-├── SuccessUrl
-├── CancelUrl
 ├── MinAmountCents
 └── MaxAmountCents
 Mcp                         (not in the template — MCP server, off by default)
@@ -114,8 +112,6 @@ E2e                         (Development only — read by DevelopmentSeeder)
 | `Backup:Role:Name` / `Backup:Role:Password` | string | optional | Read role provisioned by `migrate` for the infra-vps journal (`pvzf_modding_sauvegarde`); without a password `migrate` does not touch it |
 | `Stripe:SecretKey` | string | optional* | Stripe API key — use **test** keys locally; secret |
 | `Stripe:WebhookSecret` | string | optional* | Stripe webhook signature secret |
-| `Stripe:SuccessUrl` | string | optional* | Checkout success redirect URL |
-| `Stripe:CancelUrl` | string | optional* | Checkout cancel redirect URL (also derives the billing-portal return URL) |
 | `Stripe:MinAmountCents` | int | optional | Donation lower bound (code default: 100) |
 | `Stripe:MaxAmountCents` | int | optional | Donation upper bound (code default: 50000) |
 | `E2e:TestUser:Email` | string | optional | Development-only seeded E2E account email (code default: `e2e@local.test`) |
@@ -124,7 +120,7 @@ E2e                         (Development only — read by DevelopmentSeeder)
 > [!NOTE]
 > The `Mcp` and `Backup` sections are fully optional and inert when absent: MCP is off, and the "Sauvegardes" tab reports "not configured". Behaviour and operations: [MCP](../MCP.md), [Backups](../SAUVEGARDES.md).
 >
-> *The `Stripe` and `E2e` sections (and `Mcp`, `Backup`, `ForwardedHeaders`) are **not present in `appsettings.template.json`** — add them as needed (`Contact` and `EmailSettings` are). The donation flow throws a clear `InvalidOperationException` if `Stripe:SecretKey`, `Stripe:WebhookSecret`, `Stripe:SuccessUrl` or `Stripe:CancelUrl` is missing when the flow is exercised; the rest of the app works without them. The `E2e:TestUser` section is read only by `DevelopmentSeeder` (Development environment only).
+> *The `Stripe` and `E2e` sections (and `Mcp`, `Backup`, `ForwardedHeaders`) are **not present in `appsettings.template.json`** — add them as needed (`Contact` and `EmailSettings` are). If `Stripe:SecretKey` or `Stripe:WebhookSecret` is empty, checkout, portal and webhook answer **503** (`PaymentsUnavailableException`; the missing setting is logged, never returned); donation history, supporter status and the rest of the app keep working. Checkout and billing-portal return URLs derive from `App:BaseUrl` and the donor's UI language (`/<lang>/donation/success|cancel|history`): nothing to configure per environment. Webhook endpoint and subscribed events: [Payments](../domaines/paiements.md#configuration). The `E2e:TestUser` section is read only by `DevelopmentSeeder` (Development environment only).
 
 ### Per-environment configuration and how it is injected
 

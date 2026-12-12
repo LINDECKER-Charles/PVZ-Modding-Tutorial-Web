@@ -155,11 +155,11 @@ export class LessonDetailComponent implements OnInit {
         await firstValueFrom(this.progressService.getProgress(lesson.moduleSlug));
       }
     } catch (error) {
-      console.error(error);
       if (apiErrorStatus(error) === 404) {
         this.notFound.set(true);
         this.contentSeo.applyNotFound();
       } else {
+        console.error(error);
         this.contentSeo.applyUnavailable();
         this.toaster.error(apiErrorMessage(error) ?? this.translate.instant('tutorial.lesson.errorLoad'));
       }

@@ -23,6 +23,7 @@ import { AdminPanel } from '../../admin-dashboard/components/admin-panel/admin-p
 import { PaginationComponent } from '../../../shared/pagination/pagination';
 import { EmptyStateComponent } from '../../../shared/empty-state/empty-state';
 import { ErrorStateComponent } from '../../../shared/error-state/error-state';
+import { formatBytes } from '../../../../services/utils/format-bytes';
 
 /** Critère de tri des colonnes triables de l'explorateur. */
 type SortBy = 'name' | 'size' | 'date';
@@ -228,14 +229,7 @@ export class AdminStorageExplorer implements OnInit, OnDestroy {
 
   // ===== Format =====
 
-  /** Format humain Ko/Mo/Go (base 1024), arrondi à 1 décimale. */
-  public formatBytes(bytes: number): string {
-    if (bytes <= 0) return '0 o';
-    const units = ['o', 'Ko', 'Mo', 'Go', 'To'];
-    const i = Math.min(Math.floor(Math.log(bytes) / Math.log(1024)), units.length - 1);
-    const value = bytes / Math.pow(1024, i);
-    return `${i === 0 ? value : value.toFixed(1)} ${units[i]}`;
-  }
+  public readonly formatBytes = formatBytes;
 
   /** Libellé de type lisible : extension en MAJ (sans point) ou « dossier ». */
   public typeLabel(item: StorageBrowseItem): string {
