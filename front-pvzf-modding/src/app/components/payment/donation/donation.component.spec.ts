@@ -7,6 +7,7 @@ import { of, throwError } from 'rxjs';
 import { DonationComponent } from './donation.component';
 import { DonationService } from '../../../services/request/payment/donation.service';
 import { AuthService } from '../../../services/request/auth.service';
+import { LanguageService } from '../../../services/core/language';
 import { ToastService } from '../../../services/toaster/toast.service';
 import {
   MONTHLY_PRESETS,
@@ -33,6 +34,7 @@ describe('DonationComponent', () => {
         { provide: DonationService, useValue: donation },
         { provide: ToastService, useValue: toaster },
         { provide: AuthService, useValue: { isLoggedSignal: isLogged } as unknown as AuthService },
+        { provide: LanguageService, useValue: { current: signal('ja') } as unknown as LanguageService },
       ],
     }).compileComponents();
 
@@ -92,7 +94,7 @@ describe('DonationComponent', () => {
     component.amount.set(10);
     await component.submit();
     expect(donation.createCheckout).toHaveBeenCalledWith(
-      jasmine.objectContaining({ amountCents: 1000, type: 'oneshot' }),
+      jasmine.objectContaining({ amountCents: 1000, type: 'oneshot', language: 'ja' }),
     );
   });
 
@@ -104,6 +106,17 @@ describe('DonationComponent', () => {
     await component.submit();
     expect(donation.createCheckout).toHaveBeenCalledWith(
       jasmine.objectContaining({ email: 'a@b.c' }),
+    );
+  });
+
+  it('submit : anonyme sans e-mail -> email null (Stripe le demandera)', async () => {
+    donation.createCheckout.and.returnValue(of({ url: '#' }));
+    isLogged.set(false);
+    component.email.set('   ');
+    component.amount.set(5);
+    await component.submit();
+    expect(donation.createCheckout).toHaveBeenCalledWith(
+      jasmine.objectContaining({ email: null }),
     );
   });
 

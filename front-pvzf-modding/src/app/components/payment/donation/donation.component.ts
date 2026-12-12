@@ -7,6 +7,7 @@ import { TranslateModule, TranslateService } from '@ngx-translate/core';
 
 import { DonationService } from '../../../services/request/payment/donation.service';
 import { AuthService } from '../../../services/request/auth.service';
+import { LanguageService } from '../../../services/core/language';
 import { ToastService } from '../../../services/toaster/toast.service';
 import { RevealDirective } from '../../../directives/reveal.directive';
 import { DonationType } from '../../../models/payment/donation.model';
@@ -34,6 +35,7 @@ export class DonationComponent {
 
   private donationService = inject(DonationService);
   private authService = inject(AuthService);
+  private readonly language = inject(LanguageService);
   private toaster = inject(ToastService);
   private readonly translate = inject(TranslateService);
 
@@ -84,11 +86,8 @@ export class DonationComponent {
     }
 
     const logged = this.isLogged();
+    // Anonyme sans e-mail : Stripe le demande sur sa propre page.
     const email = this.email().trim();
-
-    if (!logged && !email) {
-      // Stripe demandera l'email sur sa page, mais on peut aussi l'avoir ici
-    }
 
     this.isLoading.set(true);
     try {
@@ -97,6 +96,7 @@ export class DonationComponent {
           amountCents,
           type: this.type(),
           email: !logged && email ? email : null,
+          language: this.language.current(),
         })
       );
       window.location.href = response.url;
