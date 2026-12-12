@@ -198,6 +198,21 @@ namespace BoilerplateJWT.Tests.Tutorial
         }
 
         [Fact]
+        public async Task Import_SameSlugsThriceInOneArchive_NeverReusesASuffix()
+        {
+            // Rien n'est encore en base pendant l'import : un suffixe attribué doit rester réservé,
+            // sinon le troisième module et sa leçon reprennent le « -2 » du deuxième.
+            ImportReport report = await ImportAsync(
+                ModuleArchive(("triple", "fr", "lecon"), ("triple", "en", "lecon"), ("triple", "es", "lecon")),
+                "triple.json", "upsert");
+
+            Assert.Equal(new[] { "triple", "triple-2", "triple-3" }, report.Modules.Select(m => m.Slug));
+            Assert.Equal(
+                new[] { "lecon", "lecon-2", "lecon-3" },
+                (await _db.Lessons.Select(l => l.Slug).ToListAsync()).Order());
+        }
+
+        [Fact]
         public async Task Import_ConflictOnMaxLengthSlug_StaysWithinColumnLength()
         {
             string longSlug = new('m', 80);
