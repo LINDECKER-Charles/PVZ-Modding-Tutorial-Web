@@ -108,8 +108,8 @@ namespace BoilerplateJWT.API_Layer.Controllers.Users
             if (result.PasswordChanged)
             {
                 CookieOptions deleteOptions = AuthCookieOptionsFactory.BuildDeleteCookieOptions(_env);
-                Response.Cookies.Delete(AuthCookieNames.AccessToken, deleteOptions);
-                Response.Cookies.Delete(AuthCookieNames.RefreshToken, deleteOptions);
+                Response.Cookies.Delete(AuthCookieNames.AccessToken(_env), deleteOptions);
+                Response.Cookies.Delete(AuthCookieNames.RefreshToken(_env), deleteOptions);
             }
 
             return Ok(new { message = "Profil mis à jour avec succès." });

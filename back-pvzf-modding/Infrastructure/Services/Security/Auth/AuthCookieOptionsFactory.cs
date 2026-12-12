@@ -41,10 +41,13 @@ namespace BoilerplateJWT.Infrastructure.Services.Security.Auth
         public static CookieOptions BuildDeleteCookieOptions(IWebHostEnvironment env) =>
             BuildBase(env);
 
+        /// <summary>Cookies <c>Secure</c> (et donc préfixés <c>__Host-</c>) hors développement.</summary>
+        public static bool IsSecure(IHostEnvironment env) => !env.IsDevelopment();
+
         private static CookieOptions BuildBase(IWebHostEnvironment env) => new()
         {
             HttpOnly = true,
-            Secure = !env.IsDevelopment(),
+            Secure = IsSecure(env),
             SameSite = env.IsDevelopment() ? SameSiteMode.Lax : SameSiteMode.Strict,
             Path = "/"
         };

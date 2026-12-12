@@ -107,7 +107,7 @@ builder.Services.AddAuthentication(options =>
     {
         OnMessageReceived = context =>
         {
-            var token = context.Request.Cookies[AuthCookieNames.AccessToken];
+            var token = context.Request.Cookies[AuthCookieNames.AccessToken(builder.Environment)];
             if (!string.IsNullOrEmpty(token))
             {
                 context.Token = token;
@@ -272,18 +272,14 @@ builder.Services.AddMemoryCache();
 builder.Services.AddProblemDetails();
 builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 
-// Origines front autorisées : le front configuré, plus, en Development uniquement,
-// le serveur SSR local du build prod (mesures Lighthouse sur :4000).
-var corsOrigins = new List<string> { builder.Configuration["App:BaseUrl"] ?? "http://localhost:4200" };
-if (builder.Environment.IsDevelopment())
-{
-    corsOrigins.Add("http://localhost:4000");
-}
+// Origines front autorisées : partagées par CORS et le contrôle anti-CSRF des sessions.
+SiteOrigins siteOrigins = SiteOrigins.FromConfiguration(builder.Configuration, builder.Environment);
+builder.Services.AddSingleton(siteOrigins);
 
 builder.Services.AddCors(options =>
 {
     options.AddPolicy("AllowAngular",
-        p => p.WithOrigins(corsOrigins.ToArray())
+        p => p.WithOrigins(siteOrigins.All.ToArray())
               // Restreint aux méthodes/headers réellement utilisés (au lieu de AllowAny*).
               .WithMethods("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS")
               .WithHeaders("Content-Type", "Authorization", "X-Requested-With", "x-signalr-user-agent")
@@ -389,12 +385,18 @@ app.UsePvzfMcpGateway();
 
 app.UseCors("AllowAngular");
 
+// Anti-CSRF : requête mutante ou hub SignalR avec cookie de session => Origin/Referer du site.
+// Après la passerelle MCP (jeton Bearer, jamais de cookie) et avant l'authentification.
+app.UseMiddleware<SessionOriginGuardMiddleware>();
+
 // Sonde de vivacité (healthcheck conteneur) : aucune dépendance vérifiée, pour qu'une
 // panne de base ne fasse pas boucler l'API en redémarrages. Court-circuitée après le
 // routage : ni audit, ni authentification à chaque sonde.
 app.MapHealthChecks("/health/live").ShortCircuit();
 
-app.MapHub<NotificationHub>("/api/hubs/notification");
+// Connexion fermée à l'expiration du jeton d'accès : un compte révoqué, gelé ou rétrogradé ne
+// garde pas un canal temps réel ouvert ; le client rouvre sa session puis se reconnecte.
+app.MapHub<NotificationHub>("/api/hubs/notification", o => o.CloseOnAuthenticationExpiration = true);
 
 // Ces deux middlewares doivent venir avant MapControllers()
 app.UseAuthentication();
