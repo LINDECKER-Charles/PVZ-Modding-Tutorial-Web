@@ -61,6 +61,7 @@
                 <app-avatar
                   class="conv-avatar"
                   [slug]="conv.otherUser.slug"
+                  [hasAvatar]="conv.otherUser.hasAvatar"
                   [username]="conv.otherUser.username"
                   [size]="44"
                 />
@@ -133,6 +134,7 @@
               <app-avatar
                 class="thread-avatar"
                 [slug]="conv.otherUser.slug"
+                [hasAvatar]="conv.otherUser.hasAvatar"
                 [username]="conv.otherUser.username"
                 [size]="40"
               />

@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using BoilerplateJWT.Infrastructure.Services.External.Upload;
 using BoilerplateJWT.Infrastructure.Services.Security.Password;
 
 namespace BoilerplateJWT.API_Layer.Dtos.Users
@@ -53,7 +54,11 @@ namespace BoilerplateJWT.API_Layer.Dtos.Users
         DateTime? SupporterSince,
         int Reputation,
         string Role
-    );
+    )
+    {
+        /// <summary>Photo de profil uploadée : sinon le front n'appelle pas l'endpoint d'avatar (404).</summary>
+        public bool HasAvatar => UserUploadPaths.IsUploadedAvatar(PdpPath);
+    }
 
     public record UserPreview(
         int Id,
@@ -62,7 +67,11 @@ namespace BoilerplateJWT.API_Layer.Dtos.Users
         string? PdpPath,
         string Role,
         DateTime? SupporterSince
-    );
+    )
+    {
+        /// <summary>Photo de profil uploadée : sinon le front n'appelle pas l'endpoint d'avatar (404).</summary>
+        public bool HasAvatar => UserUploadPaths.IsUploadedAvatar(PdpPath);
+    }
 
     public record FriendRequestDto(
         int RequestSenderId,

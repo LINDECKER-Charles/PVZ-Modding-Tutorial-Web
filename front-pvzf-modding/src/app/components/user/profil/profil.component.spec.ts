@@ -70,6 +70,22 @@ describe('ProfilComponent', () => {
     expect(component.loading()).toBeFalse();
   });
 
+  it('sans photo uploadée : aucune requête d avatar (pas de 404), avatar par défaut', () => {
+    configure();
+    userReq.getUser.and.returnValue(of(userModel({ hasAvatar: false })));
+    fixture.detectChanges();
+    expect(userReq.getUserPdp).not.toHaveBeenCalled();
+    expect(component.userImage()).toBeNull();
+  });
+
+  it('échec du chargement de la photo : avatar par défaut, sans erreur non gérée', () => {
+    configure();
+    userReq.getUserPdp.and.returnValue(throwError(() => new Error('404')));
+    fixture.detectChanges();
+    expect(userReq.getUserPdp).toHaveBeenCalled();
+    expect(component.userImage()).toBeNull();
+  });
+
   it('serveur (SSR) : aucun appel réseau', () => {
     configure('server');
     fixture.detectChanges();

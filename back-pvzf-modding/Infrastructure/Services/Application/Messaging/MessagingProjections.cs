@@ -2,6 +2,7 @@ using BoilerplateJWT.API_Layer.Dtos.Users;
 using BoilerplateJWT.API_Layer.Hubs.Core;
 using BoilerplateJWT.Domain.Entities.Users;
 using BoilerplateJWT.Infrastructure.Data;
+using BoilerplateJWT.Infrastructure.Services.External.Upload;
 using Microsoft.EntityFrameworkCore;
 
 namespace BoilerplateJWT.Infrastructure.Services.Application.Messaging
@@ -96,7 +97,8 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Messaging
 
             return new ConversationDto(
                 head.Id,
-                new ConversationUserDto(head.Other.Id, head.Other.Username, head.Other.Slug, head.Other.Role, otherOnline, otherLastSeenAt),
+                new ConversationUserDto(head.Other.Id, head.Other.Username, head.Other.Slug, head.Other.Role, otherOnline, otherLastSeenAt,
+                    UserUploadPaths.IsUploadedAvatar(head.Other.PdpPath)),
                 lastPreview,
                 last?.CreatedAt,
                 unread,

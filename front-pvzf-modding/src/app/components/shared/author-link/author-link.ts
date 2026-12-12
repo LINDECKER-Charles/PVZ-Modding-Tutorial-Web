@@ -46,6 +46,7 @@ import { LocLinkPipe } from '../../../pipes/loc-link.pipe';
       <app-avatar
         [slug]="slug()"
         [username]="displayName()"
+        [hasAvatar]="hasAvatar()"
         [size]="size()"
         [srcset]="srcset()"
       ></app-avatar>
@@ -94,6 +95,8 @@ export class AuthorLinkComponent {
   public readonly slug = input.required<string>();
   /** Nom affiché ; à défaut, le slug est utilisé comme libellé. */
   public readonly username = input<string | null | undefined>(null);
+  /** Photo de profil uploadée (aperçu API) : `false` évite la requête d'avatar vouée au 404. */
+  public readonly hasAvatar = input<boolean | null | undefined>(undefined);
   /** Diamètre de l'avatar en pixels. */
   public readonly size = input<number>(30);
   /** Active les variantes WebP `<picture>`/`srcset` de l'avatar (feature 18). */

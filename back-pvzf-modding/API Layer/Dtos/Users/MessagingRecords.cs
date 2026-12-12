@@ -16,6 +16,10 @@ namespace BoilerplateJWT.API_Layer.Dtos.Users
     /// le « vu il y a X » côté front ; <c>null</c> quand l'interlocuteur est en ligne (présence live prioritaire)
     /// ou s'il ne s'est jamais connecté au hub.
     /// </para>
+    /// <para>
+    /// <paramref name="HasAvatar"/> : photo de profil uploadée ; sans elle, le front n'appelle pas l'endpoint
+    /// d'avatar (qui répondrait 404) et affiche directement l'initiale.
+    /// </para>
     /// </summary>
     public record ConversationUserDto(
         int Id,
@@ -23,7 +27,8 @@ namespace BoilerplateJWT.API_Layer.Dtos.Users
         string Slug,
         string Role,
         bool IsOnline,
-        DateTime? LastSeenAt);
+        DateTime? LastSeenAt,
+        bool HasAvatar);
 
     /// <summary>
     /// Contrat front : { id, otherUser:{ id, username, slug, role, isOnline },

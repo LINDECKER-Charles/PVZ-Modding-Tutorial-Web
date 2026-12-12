@@ -28,6 +28,13 @@ describe('AuthorLinkComponent', () => {
     expect(link().querySelector('.author-link-name')?.textContent?.trim()).toBe('Jane');
   });
 
+  it('transmet hasAvatar=false à l avatar : aucune requête de photo', () => {
+    fixture.componentRef.setInput('hasAvatar', false);
+    fixture.detectChanges();
+    expect(link().querySelector('img')).toBeNull();
+    expect(link().querySelector('.avatar-letter')?.textContent?.trim()).toBe('J');
+  });
+
   it('avatar seul : aria-label porte le nom du profil cible', () => {
     fixture.componentRef.setInput('showName', false);
     fixture.detectChanges();

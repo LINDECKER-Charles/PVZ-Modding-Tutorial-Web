@@ -118,6 +118,16 @@ namespace BoilerplateJWT.Tests.Controllers.Users
             Assert.IsType<OkObjectResult>(await Make(found).GetMe());
         }
 
+        [Theory]
+        [InlineData("public/assets/placeholder.png", false)]
+        [InlineData("uploads/users/3/avatar/3_pdp.webp", true)]
+        public async Task GetMe_ExposesHasAvatar(string pdpPath, bool expected)
+        {
+            FakeUserAccountService found = new() { User = SampleUser(pdpPath) };
+            OkObjectResult ok = Assert.IsType<OkObjectResult>(await Make(found).GetMe());
+            Assert.Equal(expected, (bool)ok.Value!.GetType().GetProperty("HasAvatar")!.GetValue(ok.Value)!);
+        }
+
         [Fact]
         public async Task PatchUser_Statuses()
         {

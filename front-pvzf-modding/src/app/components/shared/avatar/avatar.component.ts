@@ -28,7 +28,11 @@ import {
  * rendu (la résolution se fait par slug) ; il existe pour les appelants qui ne disposent
  * que de l'id — il n'altère pas le comportement.
  *
- * Usage : `<app-avatar [slug]="user.slug" [username]="user.username" [size]="40" />`
+ * `hasAvatar` (exposé par l'API sur les aperçus utilisateur) : à `false`, l'initiale est
+ * affichée sans appeler l'endpoint, qui répondrait 404 ; inconnu (non fourni), l'image est
+ * tentée comme avant.
+ *
+ * Usage : `<app-avatar [slug]="user.slug" [username]="user.username" [hasAvatar]="user.hasAvatar" [size]="40" />`
  */
 @Component({
   selector: 'app-avatar',
@@ -115,20 +119,28 @@ export class AvatarComponent {
    * (`<img src>` pleine taille) — backward-compatible pour tous les appelants existants.
    */
   public readonly srcset = input<boolean>(false);
+  /** Photo de profil uploadée ? `false` : pas de requête ; non fourni : image tentée. */
+  public readonly hasAvatar = input<boolean | null | undefined>(undefined);
 
-  /** Bascule sur le fallback initiale après un échec de chargement de l'image. */
-  private readonly imageFailed = signal(false);
+  /**
+   * URL dont le chargement a échoué : bascule sur l'initiale pour CETTE image seulement
+   * (un composant réutilisé pour un autre membre retente sa propre photo).
+   */
+  private readonly failedSrc = signal<string | null>(null);
 
-  public readonly src = computed(() => avatarUrlForSlug(this.slug()));
+  public readonly src = computed(() => (this.hasAvatar() === false ? null : avatarUrlForSlug(this.slug())));
 
-  public readonly showImage = computed(() => this.src() !== null && !this.imageFailed());
+  public readonly showImage = computed(() => {
+    const src = this.src();
+    return src !== null && src !== this.failedSrc();
+  });
 
   /**
    * Valeur `srcset` (variantes blob `?w=`) quand le rendu optimisé est activé et qu'un slug
    * existe ; `null` sinon (l'`<img src>` pleine taille est alors utilisé seul).
    */
   public readonly srcsetValue = computed(() =>
-    this.srcset() ? avatarSrcsetForSlug(this.slug()) : null,
+    this.srcset() && this.src() !== null ? avatarSrcsetForSlug(this.slug()) : null,
   );
 
   /**
@@ -162,6 +174,6 @@ export class AvatarComponent {
   });
 
   protected onError(): void {
-    this.imageFailed.set(true);
+    this.failedSrc.set(this.src());
   }
 }

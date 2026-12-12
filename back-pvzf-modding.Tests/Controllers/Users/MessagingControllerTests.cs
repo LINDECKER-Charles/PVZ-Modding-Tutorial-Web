@@ -14,7 +14,7 @@ namespace BoilerplateJWT.Tests.Controllers.Users
     public class MessagingControllerTests
     {
         private static ConversationDto Conversation() =>
-            new(1, new ConversationUserDto(4, "other", "other", Roles.User, false, null), null, null, 0, DateTime.UtcNow);
+            new(1, new ConversationUserDto(4, "other", "other", Roles.User, false, null, false), null, null, 0, DateTime.UtcNow);
 
         private static MessageDto Message() =>
             new(1, 1, 3, "Text", "hi", null, null, DateTime.UtcNow, null);

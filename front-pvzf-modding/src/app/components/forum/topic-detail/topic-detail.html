@@ -113,7 +113,7 @@
 
           <div class="topic-meta">
             <a class="author-link" [routerLink]="(['/profil', t.author.slug]) | locLink">
-              <app-avatar [slug]="t.author.slug" [username]="displayName(t.author)" [size]="32" />
+              <app-avatar [slug]="t.author.slug" [username]="displayName(t.author)" [hasAvatar]="t.author.hasAvatar" [size]="32" />
               <span class="author-name">{{ displayName(t.author) }}</span>
             </a>
             <span class="meta-dot">•</span>

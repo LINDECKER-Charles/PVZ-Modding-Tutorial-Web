@@ -81,7 +81,9 @@ namespace BoilerplateJWT.API_Layer.Controllers.Users
                 user.SupporterSince,
                 user.PreferredLanguage,
                 // Bandeau « compte gelé » : non-null si le compte est gelé (rôle déjà BANNED).
-                user.FrozenReason
+                user.FrozenReason,
+                // Sans photo uploadée, GET /user/pdp répond 404 : le front ne l'appelle pas.
+                HasAvatar = UserUploadPaths.IsUploadedAvatar(user.PdpPath)
             });
         }
 

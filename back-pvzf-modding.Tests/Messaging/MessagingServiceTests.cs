@@ -108,6 +108,22 @@ namespace BoilerplateJWT.Tests.Messaging
         }
 
         [Fact]
+        public async Task GetOrCreate_ExposesWhetherTheOtherUserHasAnAvatar()
+        {
+            MakeFriends(AliceId, BobId);
+            MakeFriends(AliceId, CarolId);
+            User bob = await _db.Users.SingleAsync(u => u.Id == BobId);
+            bob.PdpPath = "uploads/users/2/avatar/2_pdp.webp";
+            await _db.SaveChangesAsync();
+
+            ConversationDto withAvatar = (await _service.GetOrCreateConversation(AliceId, BobId)).Data!;
+            ConversationDto placeholder = (await _service.GetOrCreateConversation(AliceId, CarolId)).Data!;
+
+            Assert.True(withAvatar.OtherUser.HasAvatar);
+            Assert.False(placeholder.OtherUser.HasAvatar);
+        }
+
+        [Fact]
         public async Task GetOrCreate_NotFriends_Fails()
         {
             ServiceResult<ConversationDto> result = await _service.GetOrCreateConversation(AliceId, BobId);

@@ -445,9 +445,7 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Admin
 
             // Avatar auto-hébergé : schéma hérité (uploads/profile-pictures) OU par utilisateur
             // (uploads/users/{id}/avatar, feature 40). Le placeholder par défaut est exclu.
-            if (user == null
-                || string.IsNullOrWhiteSpace(user.PdpPath)
-                || !IsUploadedAvatar(user.PdpPath))
+            if (user == null || !UserUploadPaths.IsUploadedAvatar(user.PdpPath))
             {
                 return Array.Empty<AdminUserMediaItem>();
             }
@@ -509,12 +507,6 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Admin
         }
 
         // Avatar effectivement uploadé (hérité OU rangé par utilisateur), hors placeholder par défaut.
-        private static bool IsUploadedAvatar(string path) =>
-            path.Contains("uploads/profile-pictures", StringComparison.OrdinalIgnoreCase)
-            || System.Text.RegularExpressions.Regex.IsMatch(
-                path.Replace('\\', '/'), @"uploads/users/\d+/avatar/",
-                System.Text.RegularExpressions.RegexOptions.IgnoreCase);
-
         private static string TypeToken(MessageType type) =>
             type == MessageType.Image ? "image" : "text";
 

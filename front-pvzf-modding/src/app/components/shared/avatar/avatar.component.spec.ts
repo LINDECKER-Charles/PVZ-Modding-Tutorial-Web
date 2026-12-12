@@ -43,6 +43,29 @@ describe('AvatarComponent (logic)', () => {
     expect(c.showImage()).toBeFalse();
   });
 
+  it('hasAvatar=false : initiale sans aucune requête (pas de 404 console)', () => {
+    setInputs({ slug: 'bob', username: 'Bob', hasAvatar: false, srcset: true });
+    expect(c.src()).toBeNull();
+    expect(c.srcsetValue()).toBeNull();
+    expect(c.showImage()).toBeFalse();
+    expect((fixture.nativeElement as HTMLElement).querySelector('img, source')).toBeNull();
+  });
+
+  it('hasAvatar inconnu ou vrai : image tentée', () => {
+    setInputs({ slug: 'bob' });
+    expect(c.showImage()).toBeTrue();
+    setInputs({ hasAvatar: true });
+    expect(c.showImage()).toBeTrue();
+  });
+
+  it('un échec ne masque que l image fautive : un autre membre retente la sienne', () => {
+    setInputs({ slug: 'bob' });
+    c['onError']();
+    expect(c.showImage()).toBeFalse();
+    setInputs({ slug: 'alice' });
+    expect(c.showImage()).toBeTrue();
+  });
+
   it('srcsetValue actif uniquement quand srcset=true et slug présent', () => {
     setInputs({ slug: 'bob', srcset: false });
     expect(c.srcsetValue()).toBeNull();

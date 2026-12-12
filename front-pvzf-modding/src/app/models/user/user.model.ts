@@ -10,6 +10,8 @@ export interface UserModel {
   cardFragment: number,
   slugChangedAt?: string | null,
   supporterSince?: string | null,
+  /** Photo de profil uploadée (sinon `GET /user/pdp` répond 404). */
+  hasAvatar?: boolean,
   /** Motif de gel (renseigné lorsque le compte est gelé / rôle BANNED). */
   frozenReason?: string | null,
   /** Date de gel ISO (si disponible). */
@@ -22,6 +24,8 @@ export interface PublicProfileModel {
   slug: string,
   username?: string | null,
   pdpPath?: string | null,
+  /** Photo de profil uploadée (sinon l'endpoint d'avatar répond 404). */
+  hasAvatar?: boolean,
   createdAt: string,
   supporterSince?: string | null,
   reputation?: number,
