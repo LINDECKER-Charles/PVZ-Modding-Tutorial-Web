@@ -1,0 +1,261 @@
+@import "tailwindcss";
+
+/* Charte admin globale : .adm-panel / .adm-field / .adm-input / .adm-table /
+   .status-pill / .st-* / .method-pill / .adm-readonly-note proviennent de
+   admin-theme.css. Ici : blocs de code copiables, grille des scopes par domaine,
+   journal d'utilisation déplié et skeleton. Surfaces theme-aware uniquement. */
+
+@layer components {
+  .mcp-page {
+    @apply py-4 md:py-6 flex flex-col gap-4;
+  }
+
+  .mcp-page .mcp-lead {
+    font-size: 13.5px;
+    color: var(--ink-muted);
+  }
+
+  .mcp-page .mcp-stack {
+    @apply flex flex-col gap-4;
+  }
+
+  .mcp-page .mcp-row {
+    @apply flex flex-wrap gap-4 items-start;
+  }
+
+  .mcp-page .mcp-grow {
+    flex: 1 1 240px;
+  }
+
+  .mcp-page .mcp-days {
+    width: 8rem;
+  }
+
+  .mcp-page .mcp-hint {
+    display: block;
+    font-size: 12px;
+    color: var(--ink-muted);
+  }
+
+  .mcp-page .mono {
+    font-family: var(--font-mono);
+    font-size: 12.5px;
+  }
+
+  .mcp-page .adm-ic {
+    width: 1em;
+    height: 1em;
+    flex-shrink: 0;
+  }
+
+  .mcp-page .btn-compact {
+    @apply inline-flex items-center gap-1.5 px-3 py-1.5 text-xs;
+    min-height: 44px;
+    cursor: pointer;
+  }
+
+  .mcp-page .btn-compact[disabled] {
+    cursor: not-allowed;
+    opacity: 0.6;
+  }
+
+  .mcp-page .mcp-danger {
+    color: var(--danger);
+    border-color: var(--danger-border);
+  }
+
+  .mcp-page .mcp-actions {
+    @apply flex flex-wrap gap-2 items-center;
+  }
+
+  /* ============ Secret à usage unique ============ */
+  .mcp-page .mcp-secret {
+    border-color: var(--warning);
+  }
+
+  .mcp-page .mcp-warning {
+    @apply flex items-start gap-2 text-sm font-semibold;
+    color: var(--ink-strong);
+  }
+
+  .mcp-page .mcp-warning .adm-ic {
+    color: var(--warning);
+    margin-top: 2px;
+  }
+
+  /* ============ Blocs de code copiables ============ */
+  .mcp-page .mcp-snippet__title {
+    font-family: var(--font-head);
+    font-weight: 700;
+    font-size: 14px;
+    color: var(--ink-strong);
+    margin-bottom: var(--space-2);
+  }
+
+  .mcp-page .mcp-code {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: var(--space-3);
+    align-items: start;
+    padding: var(--space-3);
+    background: var(--surface-sunk);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+  }
+
+  .mcp-page .mcp-code__text {
+    font-family: var(--font-mono);
+    font-size: 12.5px;
+    color: var(--ink);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    margin: 0;
+  }
+
+  /* ============ Formulaire ============ */
+  .mcp-page .mcp-fieldset {
+    border: 0;
+    padding: 0;
+    margin: 0;
+    @apply flex flex-col gap-2;
+  }
+
+  .mcp-page .mcp-presets {
+    @apply flex flex-wrap gap-2;
+  }
+
+  .mcp-page .mcp-domains {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: var(--space-4);
+  }
+
+  .mcp-page .mcp-domain {
+    @apply flex flex-col gap-2;
+    padding: var(--space-3) var(--space-4);
+    background: var(--surface-sunk);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+  }
+
+  .mcp-page .mcp-domain__title {
+    font-family: var(--font-head);
+    font-weight: 700;
+    font-size: 13px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--ink-muted);
+  }
+
+  .mcp-page .mcp-check {
+    @apply flex items-start gap-2 text-sm;
+    color: var(--ink);
+    cursor: pointer;
+  }
+
+  .mcp-page .mcp-check input {
+    margin-top: 3px;
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+    accent-color: var(--accent);
+  }
+
+  .mcp-page .mcp-check.is-disabled {
+    cursor: not-allowed;
+    opacity: 0.55;
+  }
+
+  .mcp-page .mcp-check--inline {
+    align-items: center;
+  }
+
+  .mcp-page .mcp-check--inline input {
+    margin-top: 0;
+  }
+
+  .mcp-page .mcp-scope-name {
+    font-weight: 700;
+    color: var(--ink-strong);
+    margin-right: var(--space-2);
+  }
+
+  /* ============ Liste des jetons ============ */
+  .mcp-page .mcp-token-name {
+    font-family: var(--font-head);
+    font-weight: 700;
+    color: var(--ink-strong);
+  }
+
+  .mcp-page .mcp-scope-list {
+    @apply flex flex-wrap gap-1;
+    max-width: 320px;
+  }
+
+  .mcp-page .mcp-scope-list li {
+    padding: 1px 6px;
+    border-radius: var(--radius-sm);
+    background: var(--surface-sunk);
+    border: 1px solid var(--border);
+  }
+
+  /* Scope accordé mais inactif (rôle du propriétaire insuffisant). */
+  .mcp-page .mcp-scope-list li.is-inactive {
+    text-decoration: line-through;
+    color: var(--ink-muted);
+  }
+
+  .mcp-page .mcp-usage-row td {
+    background: var(--surface-sunk);
+  }
+
+  .mcp-page .mcp-usage {
+    @apply flex flex-col gap-2 mb-3;
+  }
+
+  .mcp-page .mcp-usage__item {
+    display: grid;
+    grid-template-columns: auto auto minmax(0, 1fr) auto;
+    gap: var(--space-3);
+    align-items: center;
+  }
+
+  .mcp-page .mcp-usage__msg {
+    overflow-wrap: anywhere;
+  }
+
+  @media (max-width: 640px) {
+    .mcp-page .mcp-usage__item {
+      grid-template-columns: 1fr;
+      gap: var(--space-1);
+    }
+  }
+
+  /* ============ Skeleton / accessibilité ============ */
+  .mcp-page .skeleton-line {
+    height: 12px;
+    margin-bottom: var(--space-2);
+    border-radius: 999px;
+    background: var(--surface-sunk);
+  }
+
+  .mcp-page .skeleton-line.w-60 {
+    width: 60%;
+  }
+
+  .mcp-page .skeleton-line.w-40 {
+    width: 40%;
+  }
+
+  .mcp-page .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+}

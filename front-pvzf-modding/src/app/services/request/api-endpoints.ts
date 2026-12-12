@@ -99,6 +99,14 @@ export const API = {
     status: (id: number) => `/admin/contact/${id}/status`,
   },
 
+  /** Connexions IA (MCP) : configuration, jetons d'accès et journal d'utilisation (ADMIN+). */
+  adminMcp: {
+    config: '/admin/mcp/config',
+    tokens: '/admin/mcp/tokens',
+    token: (id: number) => `/admin/mcp/tokens/${id}`,
+    usage: (id: number) => `/admin/mcp/tokens/${id}/usage`,
+  },
+
   /** Forum — commentaires (mutations hors contexte topic). */
   comments: {
     byId: (id: number) => `/comments/${id}`,

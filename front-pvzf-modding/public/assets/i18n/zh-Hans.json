@@ -836,6 +836,7 @@
       "generalView": "总览",
       "userManagement": "用户管理",
       "auditLog": "审计日志",
+      "mcp": "AI 连接 (MCP)",
       "activeSession": "当前会话",
       "devTest": "开发测试",
       "moderation": "审核",
@@ -1012,6 +1013,114 @@
       "filterPathPlaceholder": "如 /api/user",
       "filterStatusPlaceholder": "如 200",
       "filterIpPlaceholder": "如 192.168"
+    },
+    "mcp": {
+      "subtitle": "使用专用访问令牌将 AI（Claude Code、Claude Desktop 或其他 MCP 客户端）连接到本站。每个令牌代表你执行操作，仅限所选权限范围，并始终受你当前角色的限制。AI 创建的内容保持为草稿，仅你和管理员可见。",
+      "disabledNote": "此环境已禁用 MCP 服务器（MCP_ENABLED=false）：可以预先创建令牌，但只有在服务器启用后才会生效。",
+      "loadError": "无法加载 AI 连接。",
+      "copy": "复制",
+      "copied": "已复制",
+      "copyError": "复制失败：请手动选择文本。",
+      "createSuccess": "令牌已创建。",
+      "createError": "无法创建令牌。",
+      "revokeConfirm": "撤销令牌「{{name}}」？正在使用它的 AI 将立即失去访问权限。",
+      "revokeSuccess": "令牌已撤销。",
+      "revokeError": "无法撤销令牌。",
+      "created": {
+        "title": "令牌「{{name}}」已创建",
+        "warning": "请立即复制此令牌：它将不会再次显示。服务器上只保存其哈希值。",
+        "next": "下方的连接说明已包含此令牌。",
+        "done": "我已复制令牌"
+      },
+      "connect": {
+        "title": "连接 AI",
+        "sub": "基于本站公开地址生成、可直接复制的说明。",
+        "endpoint": "MCP 服务器地址",
+        "claudeCode": "Claude Code（终端）",
+        "json": "JSON 配置",
+        "jsonHint": "适用于 Claude Code（项目的 .mcp.json 文件）以及任何支持带请求头的 HTTP 服务器的客户端。",
+        "desktopHint": "Claude Desktop 和 claude.ai：设置 > 连接器 > 添加自定义连接器，输入上方 URL，登录方式选择“API key”并粘贴令牌。连接来自 Anthropic 的基础设施：站点必须可通过公网 HTTPS 访问，且令牌不能设置 IP 限制。",
+        "tokenPlaceholder": "将 <MCP_TOKEN> 替换为下方创建的令牌。",
+        "tokenFilled": "这些说明包含你刚创建的令牌：请勿分享。"
+      },
+      "form": {
+        "title": "新建访问令牌",
+        "name": "名称",
+        "namePlaceholder": "例如：Claude Code — 工作电脑",
+        "days": "有效期（天）",
+        "daysHint": "必须设置过期时间，最多 {{max}} 天。",
+        "readOnly": "只读",
+        "readOnlyHint": "无论权限范围如何，都无法写入。",
+        "presets": "预设",
+        "scopes": "权限范围（已选 {{count}} 项）",
+        "write": "写入",
+        "notGrantable": "需要 {{role}} 或更高角色。",
+        "ips": "限制 IP 地址（可选）",
+        "ipsHint": "地址或 CIDR 网段，用逗号或换行分隔（最多 10 个）。留空：任意地址。",
+        "submit": "创建令牌",
+        "cancel": "取消"
+      },
+      "preset": {
+        "read_only": "只读",
+        "editor": "编辑",
+        "full": "完全访问"
+      },
+      "tokens": {
+        "title": "访问令牌",
+        "sub": "已启用 {{active}} 个，上限 {{max}} 个",
+        "showAll": "所有管理员",
+        "new": "新建令牌",
+        "emptyTitle": "暂无令牌",
+        "emptyHint": "创建令牌以将 AI 连接到本站。",
+        "colName": "名称",
+        "colStatus": "状态",
+        "colScopes": "权限范围",
+        "colExpires": "过期时间",
+        "colLastUse": "最近使用",
+        "colActions": "操作",
+        "readOnly": "只读",
+        "ipRestricted": "限制为 {{count}} 个地址",
+        "useCount": "{{count}} 次请求",
+        "neverUsed": "从未使用",
+        "usage": "日志",
+        "hideUsage": "隐藏日志",
+        "revoke": "撤销"
+      },
+      "status": {
+        "active": "有效",
+        "expired": "已过期",
+        "revoked": "已撤销",
+        "suspended": "已暂停"
+      },
+      "usage": {
+        "title": "使用日志",
+        "empty": "此令牌暂无活动记录。",
+        "loadMore": "加载更多"
+      },
+      "domain": {
+        "tutorial": "教程",
+        "media": "媒体",
+        "forum": "论坛",
+        "moderation": "审核",
+        "users": "成员",
+        "analytics": "统计",
+        "audit": "审计"
+      },
+      "scope": {
+        "tutorial_read": "读取模块和课程（包括草稿）及其版本。",
+        "tutorial_write": "创建和编辑模块与课程草稿，复制模块以便翻译。",
+        "tutorial_publish": "发布、取消发布或归档模块和课程，编辑已发布内容。",
+        "media_write": "为课程上传图片。",
+        "forum_read": "读取主题、评论、分类和标签。",
+        "forum_write": "创建和编辑你的草稿主题，关联译文。",
+        "forum_publish": "发布你的主题，编辑已发布的主题。",
+        "moderation_read": "查看举报和待审核队列。",
+        "moderation_write": "处理举报，隐藏或重新显示主题和评论。",
+        "users_read": "列出成员（不含电子邮件地址）。",
+        "users_moderate": "冻结或解冻较低等级的账号。",
+        "analytics_read": "查看站点汇总统计。",
+        "audit_read": "查看审计日志（不含 IP 地址）。"
+      }
     },
     "allUsers": {
       "title": "所有用户",

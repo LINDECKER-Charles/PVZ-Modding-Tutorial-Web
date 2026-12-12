@@ -13,6 +13,7 @@ using System.Text.Json.Serialization;
 using BoilerplateJWT.API_Layer.Errors;
 using BoilerplateJWT.API_Layer.Hubs;
 using BoilerplateJWT.API_Layer.Hubs.Core;
+using BoilerplateJWT.API_Layer.Mcp;
 using BoilerplateJWT.API_Layer.Middleware;
 using BoilerplateJWT.Infrastructure.Data;
 using BoilerplateJWT.Infrastructure.Repositories.Users;
@@ -240,6 +241,9 @@ builder.Services.AddScoped<BoilerplateJWT.Infrastructure.Services.Application.Ad
 builder.Services.AddScoped<BoilerplateJWT.Infrastructure.Services.Application.Admin.Stats.IAdminStatsService,
     BoilerplateJWT.Infrastructure.Services.Application.Admin.Stats.AdminStatsService>();
 
+// Serveur MCP (connexion d'IA par les administrateurs) : jetons, scopes, outils. Cf. docs/MCP.md.
+builder.Services.AddPvzfMcp(builder.Configuration);
+
 // i18n : résolveur sans état (cf. spec i18n-system §3) + RequestLocalization.
 builder.Services.AddSingleton<ILanguageResolver, LanguageResolver>();
 
@@ -368,6 +372,9 @@ app.UseWhen(
         RequestPath = "/uploads/users",
     }));
 
+// /api/mcp : kill switch, Origin, taille, jeton MCP et débit, AVANT CORS et l'auth du site.
+app.UsePvzfMcpGateway();
+
 app.UseCors("AllowAngular");
 
 // Sonde de vivacité (healthcheck conteneur) : aucune dépendance vérifiée, pour qu'une
@@ -398,4 +405,8 @@ app.UseRequestLocalization(localizationOptions);
 app.UseMiddleware<AuditLogMiddleware>();
 
 app.MapControllers();
+app.MapPvzfMcp();
 app.Run();
+
+// Point d'entrée exposé aux tests d'intégration (WebApplicationFactory).
+public partial class Program;

@@ -4,6 +4,7 @@ import {AdminDashboard} from './admin-dashboard/admin-dashboard';
 import {AdminUsers} from './action/admin-users/admin-users';
 import {AdminUserDetail} from './user/admin-user-detail/admin-user-detail';
 import {AdminAuditLogs} from './audit-logs/admin-audit-logs';
+import {AdminMcp} from './mcp/admin-mcp';
 import {AdminModeration} from './moderation/admin-moderation';
 import {AdminReports} from './reports/admin-reports';
 import {AdminContact} from './contact/admin-contact';
@@ -35,6 +36,8 @@ export const ADMIN_ROUTES: Routes = [
       // Demandes du formulaire de contact (feature 21) : back-office ADMIN+.
       { path: 'contact', component: AdminContact, canActivate: [isAdminGuard] },
       { path: 'audit-logs', component: AdminAuditLogs, canActivate: [isAdminGuard] },
+      // Connexions IA (MCP) : jetons d'accès des IA, ADMIN+.
+      { path: 'mcp', component: AdminMcp, canActivate: [isAdminGuard] },
       { path: 'logs-download', component: AdminLogsDownload, canActivate: [isAdminGuard] },
       { path: 'storage', component: AdminStorageStats, canActivate: [isAdminGuard] },
       // Diagnostic i18n : promu en vue de 1er niveau ; ancienne route `dev-test` conservée.
