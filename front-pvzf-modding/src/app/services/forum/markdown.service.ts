@@ -3,6 +3,7 @@ import { isPlatformBrowser } from '@angular/common';
 import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
 import DOMPurify from 'dompurify';
 import MarkdownIt from 'markdown-it';
+import './prism-manual';
 import Prism from 'prismjs';
 
 import { resolveMediaUrl } from '../utils/media-url';
@@ -137,7 +138,8 @@ export class MarkdownService {
     const cls = grammar ? `language-${lang}` : 'language-none';
     const inner = grammar ? Prism.highlight(code, grammar, lang) : this.md.utils.escapeHtml(code);
 
-    return `<pre class="${cls}"><code class="${cls}">${inner}</code></pre>`;
+    // tabindex : bloc défilable horizontalement, atteignable au clavier.
+    return `<pre class="${cls}" tabindex="0"><code class="${cls}">${inner}</code></pre>`;
   }
 
   /**

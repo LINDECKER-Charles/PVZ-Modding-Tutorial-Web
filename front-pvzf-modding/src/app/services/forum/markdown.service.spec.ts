@@ -56,6 +56,11 @@ describe('MarkdownService', () => {
     expect(html).toContain('language-json');
   });
 
+  it('render : bloc de code atteignable au clavier, sans surlignage automatique de Prism', () => {
+    expect(service.render('```csharp\nint x = 1;\n```')).toContain('<pre class="language-csharp" tabindex="0">');
+    expect((globalThis as { Prism?: { manual?: boolean } }).Prism?.manual).toBeTrue();
+  });
+
   it('render : bloc de code langage inconnu -> language-none, contenu echappe', () => {
     const html = service.render('```\n<x>\n```');
     expect(html).toContain('language-none');
