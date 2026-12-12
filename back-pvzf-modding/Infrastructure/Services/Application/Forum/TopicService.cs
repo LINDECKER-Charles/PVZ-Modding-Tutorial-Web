@@ -105,13 +105,15 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Forum
             if (actorRole == Roles.Banned)
                 return ServiceResult.Fail("Action non autorisée.");
 
+            // Brouillon d'un tiers : introuvable (404) plutôt que refusé, pour ne pas révéler son existence.
             Topic? topic = await _context.Topics
                 .Include(t => t.CodeSnippets)
                 .Include(t => t.TopicTags)
+                .Where(ContentVisibility.Topics(ContentViewer.Of(actorId, actorRole)))
                 .FirstOrDefaultAsync(t => t.Id == topicId);
 
             if (topic == null)
-                return ServiceResult.Fail("Topic introuvable.");
+                return ServiceResult.NotFound("Topic introuvable.");
 
             if (!CanMutate(topic.AuthorId, actorId, actorRole))
                 return ServiceResult.Fail("Action non autorisée.");
@@ -164,9 +166,11 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Forum
             if (actorRole == Roles.Banned)
                 return ServiceResult.Fail("Action non autorisée.");
 
-            Topic? topic = await _context.Topics.FirstOrDefaultAsync(t => t.Id == topicId);
+            Topic? topic = await _context.Topics
+                .Where(ContentVisibility.Topics(ContentViewer.Of(actorId, actorRole)))
+                .FirstOrDefaultAsync(t => t.Id == topicId);
             if (topic == null)
-                return ServiceResult.Fail("Topic introuvable.");
+                return ServiceResult.NotFound("Topic introuvable.");
 
             if (!CanMutate(topic.AuthorId, actorId, actorRole))
                 return ServiceResult.Fail("Action non autorisée.");

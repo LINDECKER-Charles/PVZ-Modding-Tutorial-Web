@@ -1,5 +1,6 @@
 using BoilerplateJWT.API_Layer.Dtos;
 using BoilerplateJWT.API_Layer.Dtos.Tutorial;
+using BoilerplateJWT.Domain.Authorization;
 using BoilerplateJWT.Domain.Entities.Tutorial;
 using BoilerplateJWT.Infrastructure.Data;
 using BoilerplateJWT.Infrastructure.Services.Application.I18n;
@@ -109,7 +110,8 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Tutorial
                 // 2) Upsert des modules.
                 var results = new List<ModuleImportResult>();
                 foreach (ModuleNode node in export.Modules)
-                    results.Add(await UpsertModuleAsync(actorId, node, mode, mediaMap, warnings));
+                    results.Add(await UpsertModuleAsync(
+                        ContentViewer.Of(actorId, actorRole), actorId, node, mode, mediaMap, warnings));
 
                 await _context.SaveChangesAsync();
                 await tx.CommitAsync();
@@ -166,7 +168,7 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Tutorial
         // --- Upsert module ---
 
         private async Task<ModuleImportResult> UpsertModuleAsync(
-            int actorId, ModuleNode node, string mode,
+            ContentViewer viewer, int actorId, ModuleNode node, string mode,
             IReadOnlyDictionary<string, string> mediaMap,
             List<string> warnings)
         {
@@ -175,13 +177,19 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Tutorial
             string language = node.Language
                 ?? node.Lessons?.OrderBy(l => l.Order).Select(l => l.Language).FirstOrDefault(l => !string.IsNullOrWhiteSpace(l))
                 ?? SupportedLanguages.Default;
+            // Upsert borné par la règle de visibilité : le brouillon d'un tiers n'est jamais écrasé.
+            // Son slug reste pris : l'archive est alors importée comme une création suffixée.
             Module? existing = await _context.Modules
                 .Include(m => m.Lessons)
                     .ThenInclude(l => l.ContentBlocks)
+                .Where(ContentVisibility.Modules(viewer))
                 .FirstOrDefaultAsync(m => m.Slug == node.Slug && m.Language == language);
+            bool slugTaken = existing != null || await _context.Modules
+                .AnyAsync(m => m.Slug == node.Slug && m.Language == language);
 
             string action;
             Module module;
+            int[] replacedIds = Array.Empty<int>();
 
             if (existing != null && mode == "upsert")
             {
@@ -194,15 +202,23 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Tutorial
                 module.Status = ModuleArchiveCodec.ParseStatus(node.Status);
                 module.UpdatedAt = DateTime.UtcNow;
 
-                // Remplace les leçons/blocs : suppression puis recréation (idempotent).
-                _context.ContentBlocks.RemoveRange(module.Lessons.SelectMany(l => l.ContentBlocks));
-                _context.Lessons.RemoveRange(module.Lessons);
-                module.Lessons.Clear();
+                // Remplace les leçons/blocs visibles de l'importeur : suppression puis recréation
+                // (idempotent). Les brouillons d'un tiers portés par ce module sont conservés.
+                replacedIds = await _context.Lessons
+                    .Where(l => l.ModuleId == module.Id)
+                    .Where(ContentVisibility.Lessons(viewer))
+                    .Select(l => l.Id)
+                    .ToArrayAsync();
+                List<Lesson> replaced = module.Lessons.Where(l => replacedIds.Contains(l.Id)).ToList();
+                _context.ContentBlocks.RemoveRange(replaced.SelectMany(l => l.ContentBlocks));
+                _context.Lessons.RemoveRange(replaced);
+                foreach (Lesson lesson in replaced)
+                    module.Lessons.Remove(lesson);
             }
             else
             {
                 string slug = node.Slug;
-                if (existing != null) // mode create avec conflit -> suffixe
+                if (slugTaken) // mode create avec conflit, ou module d'un tiers invisible -> suffixe
                 {
                     slug = await UniqueSlugAsync(node.Slug);
                     warnings.Add($"Slug '{node.Slug}' déjà présent : importé sous '{slug}'.");
@@ -223,9 +239,26 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Tutorial
                 action = "created";
             }
 
+            // Slugs de mini-cours déjà pris hors des leçons remplacées (brouillons d'un tiers conservés,
+            // autres modules) : la leçon entrante est suffixée plutôt que de violer l'unicité.
+            LessonNode[] lessonNodes = (node.Lessons ?? Array.Empty<LessonNode>()).OrderBy(l => l.Order).ToArray();
+            string[] incomingSlugs = lessonNodes.Select(l => l.Slug).ToArray();
+            HashSet<string> reservedSlugs = (await _context.Lessons
+                .Where(l => incomingSlugs.Contains(l.Slug) && !replacedIds.Contains(l.Id))
+                .Select(l => l.Slug)
+                .ToListAsync()).ToHashSet(StringComparer.Ordinal);
+
             int lessonCount = 0, blockCount = 0;
-            foreach (LessonNode lessonNode in (node.Lessons ?? Array.Empty<LessonNode>()).OrderBy(l => l.Order))
+            foreach (LessonNode original in lessonNodes)
             {
+                LessonNode lessonNode = original;
+                if (reservedSlugs.Contains(original.Slug))
+                {
+                    lessonNode = original with { Slug = await UniqueLessonSlugAsync(original.Slug, reservedSlugs) };
+                    warnings.Add($"Slug de mini-cours '{original.Slug}' déjà présent : importé sous '{lessonNode.Slug}'.");
+                }
+                reservedSlugs.Add(lessonNode.Slug);
+
                 Lesson lesson = BuildLesson(actorId, module, lessonNode, mediaMap, out int blocks);
                 module.Lessons.Add(lesson);
                 lessonCount++;
@@ -303,6 +336,18 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Tutorial
                     return candidate;
             }
             return $"{baseSlug}-{Guid.NewGuid():N}".Substring(0, 80);
+        }
+
+        private async Task<string> UniqueLessonSlugAsync(string baseSlug, IReadOnlySet<string> reserved)
+        {
+            for (int i = 2; i < 1000; i++)
+            {
+                string candidate = $"{baseSlug}-{i}";
+                if (!reserved.Contains(candidate) && !await _context.Lessons.AnyAsync(l => l.Slug == candidate))
+                    return candidate;
+            }
+            string fallback = $"{baseSlug}-{Guid.NewGuid():N}";
+            return fallback.Length > 80 ? fallback[..80] : fallback;
         }
     }
 }

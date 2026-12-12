@@ -55,8 +55,12 @@ interface ModuleProgress {
   complete: boolean;
 }
 
-/** État d'affichage d'une ligne de mini-cours. */
-type LessonState = 'done' | 'current' | 'locked' | 'available';
+/**
+ * État d'affichage d'une ligne de mini-cours. `draft` : mini-cours non publié, hors du
+ * parcours gaté — l'API ne le renvoie qu'à son auteur et aux ADMIN+, il reste donc
+ * toujours cliquable (lecture + édition) au lieu d'être pris pour une étape verrouillée.
+ */
+type LessonState = 'draft' | 'done' | 'current' | 'locked' | 'available';
 
 /**
  * Préférences persistées du cursus (`pvzf.filters.tutorial`).
@@ -328,6 +332,7 @@ export class CurriculumComponent implements OnInit {
   }
 
   protected lessonState(lesson: LessonListItem): LessonState {
+    if (lesson.status !== 'published') return 'draft';
     if (this.progressMap().get(lesson.id) === 'done') return 'done';
     if (!this.unlockedIds().has(lesson.id)) return 'locked';
     if (lesson.id === this.currentId()) return 'current';

@@ -19,13 +19,13 @@ namespace BoilerplateJWT.Tests.Controllers.Tutorial
             public (int userId, int lessonId, LessonProgressState state)? LastSet;
             public string? LastModuleSlug;
 
-            public Task<IReadOnlyList<LessonProgressItem>> GetForUser(int userId, string? moduleSlug = null)
+            public Task<IReadOnlyList<LessonProgressItem>> GetForUser(int userId, string? userRole, string? moduleSlug = null)
             {
                 LastModuleSlug = moduleSlug;
                 return Task.FromResult(Items);
             }
 
-            public Task<ServiceResult> Set(int userId, int lessonId, LessonProgressState state)
+            public Task<ServiceResult> Set(int userId, string? userRole, int lessonId, LessonProgressState state)
             {
                 LastSet = (userId, lessonId, state);
                 return Task.FromResult(SetResult);

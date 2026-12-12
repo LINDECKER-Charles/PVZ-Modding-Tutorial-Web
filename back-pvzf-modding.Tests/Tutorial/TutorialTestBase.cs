@@ -22,6 +22,15 @@ namespace BoilerplateJWT.Tests.Tutorial
         protected const int ModderId = 1;
         protected const int AdminId = 2;
         protected const int UserId = 3;
+        /// <summary>Second contributeur : « autre modder » de la matrice de visibilité des brouillons.</summary>
+        protected const int OtherModderId = 4;
+
+        // Identités d'appelant (cf. ContentVisibility) : ModderId est l'auteur par défaut des contenus.
+        protected static readonly ContentViewer Anon = ContentViewer.Anonymous;
+        protected static readonly ContentViewer AsModder = ContentViewer.Of(ModderId, Roles.Moddeur);
+        protected static readonly ContentViewer AsOtherModder = ContentViewer.Of(OtherModderId, Roles.Moddeur);
+        protected static readonly ContentViewer AsAdmin = ContentViewer.Of(AdminId, Roles.Admin);
+        protected static readonly ContentViewer AsUser = ContentViewer.Of(UserId, Roles.User);
 
         protected readonly AppDbContext Db;
         protected readonly ModuleService Modules;
@@ -53,7 +62,8 @@ namespace BoilerplateJWT.Tests.Tutorial
             Db.Users.AddRange(
                 NewUser(ModderId, "modder", Roles.Moddeur),
                 NewUser(AdminId, "admin", Roles.Admin),
-                NewUser(UserId, "user", Roles.User));
+                NewUser(UserId, "user", Roles.User),
+                NewUser(OtherModderId, "other-modder", Roles.Moddeur));
             Db.SaveChanges();
         }
 

@@ -37,11 +37,12 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Forum
             if (actorRole == Roles.Banned)
                 return ServiceResult.Fail("Action non autorisée.");
 
-            Topic? topic = await _context.Topics
+            // Brouillon d'un tiers : introuvable (aucun commentaire, donc aucune notification).
+            Topic? topic = await VisibleTopics(actorId, actorRole)
                 .FirstOrDefaultAsync(t => t.Id == topicId);
 
             if (topic == null)
-                return ServiceResult.Fail("Topic introuvable.");
+                return ServiceResult.NotFound("Topic introuvable.");
 
             if (topic.IsLocked)
                 return ServiceResult.Fail("Topic verrouillé.");
@@ -127,16 +128,27 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Forum
             return ServiceResult.Ok("Commentaire publié.");
         }
 
+        /// <summary>Topics visibles de l'appelant (cf. <see cref="ContentVisibility"/>).</summary>
+        private IQueryable<Topic> VisibleTopics(int? userId, string? role) =>
+            _context.Topics.Where(ContentVisibility.Topics(ContentViewer.Of(userId, role)));
+
+        /// <summary>Commentaires dont le topic est visible de l'appelant.</summary>
+        private IQueryable<Comment> VisibleComments(int? userId, string? role)
+        {
+            IQueryable<Topic> topics = VisibleTopics(userId, role);
+            return _context.Comments.Where(c => topics.Any(t => t.Id == c.TopicId));
+        }
+
         public async Task<ServiceResult> Update(int actorId, string? actorRole, int commentId, UpdateCommentRequest req)
         {
             if (actorRole == Roles.Banned)
                 return ServiceResult.Fail("Action non autorisée.");
 
-            Comment? comment = await _context.Comments
+            Comment? comment = await VisibleComments(actorId, actorRole)
                 .FirstOrDefaultAsync(c => c.Id == commentId);
 
             if (comment == null)
-                return ServiceResult.Fail("Commentaire introuvable.");
+                return ServiceResult.NotFound("Commentaire introuvable.");
 
             if (comment.AuthorId != actorId)
                 return ServiceResult.Fail("Action non autorisée.");
@@ -162,11 +174,11 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Forum
 
         public async Task<ServiceResult> Delete(int actorId, string? actorRole, int commentId)
         {
-            Comment? comment = await _context.Comments
+            Comment? comment = await VisibleComments(actorId, actorRole)
                 .FirstOrDefaultAsync(c => c.Id == commentId);
 
             if (comment == null)
-                return ServiceResult.Fail("Commentaire introuvable.");
+                return ServiceResult.NotFound("Commentaire introuvable.");
 
             if (comment.IsDeleted)
                 return ServiceResult.Fail("Commentaire déjà supprimé.");
@@ -223,7 +235,7 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Forum
         /// reflète le nombre total de racines, et chaque racine de la page est
         /// retournée avec l'intégralité de ses réponses.
         /// </summary>
-        public async Task<PagedResult<CommentDto>> ListForTopic(int topicId, int? currentUserId, string? viewerRole, int limit, int offset, CommentSort sort = CommentSort.Top)
+        public async Task<PagedResult<CommentDto>?> ListForTopic(int topicId, int? currentUserId, string? viewerRole, int limit, int offset, CommentSort sort = CommentSort.Top)
         {
             limit = limit <= 0 ? 20 : limit;
             offset = offset < 0 ? 0 : offset;
@@ -231,11 +243,16 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Forum
             // Staff (MODDER+) : voit le corps des commentaires masqués. Non-staff : corps caché.
             bool isStaff = Roles.Rank(viewerRole) >= Roles.Rank(Roles.Moddeur);
 
-            int? acceptedAnswerId = await _context.Topics
+            // Topic absent ou brouillon d'un tiers : null (404), ses commentaires restent privés.
+            var topic = await VisibleTopics(currentUserId, viewerRole)
                 .AsNoTracking()
                 .Where(t => t.Id == topicId)
-                .Select(t => t.AcceptedAnswerId)
+                .Select(t => new { t.AcceptedAnswerId })
                 .FirstOrDefaultAsync();
+            if (topic == null)
+                return null;
+
+            int? acceptedAnswerId = topic.AcceptedAnswerId;
 
             IQueryable<Comment> rootsBase = _context.Comments
                 .AsNoTracking()

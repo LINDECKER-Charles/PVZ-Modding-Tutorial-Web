@@ -29,7 +29,7 @@ namespace BoilerplateJWT.API_Layer.Controllers.Tutorial
         [RateLimit(120, 1)]
         public async Task<IActionResult> GetBySlug(string slug, [FromQuery] bool includeDrafts = false)
         {
-            LessonDetail? lesson = await _lessonService.GetBySlug(slug, Roles.RoleOf(User), includeDrafts);
+            LessonDetail? lesson = await _lessonService.GetBySlug(slug, ContentViewer.From(User), includeDrafts);
             if (lesson == null)
                 return NotFound(new { message = "Mini-cours introuvable." });
 
@@ -42,7 +42,7 @@ namespace BoilerplateJWT.API_Layer.Controllers.Tutorial
         public async Task<IActionResult> Create(int moduleId, [FromBody] CreateLessonRequest req)
         {
             var result = await _lessonService.Create(User.GetUserId(), Roles.RoleOf(User), moduleId, req);
-            return result.Success ? Ok(result) : BadRequest(result);
+            return this.ToHttpResult(result);
         }
 
         [HttpPatch("lessons/{id}")]
@@ -51,7 +51,7 @@ namespace BoilerplateJWT.API_Layer.Controllers.Tutorial
         public async Task<IActionResult> Update(int id, [FromBody] UpdateLessonRequest req)
         {
             var result = await _lessonService.Update(User.GetUserId(), Roles.RoleOf(User), id, req);
-            return result.Success ? Ok(result) : BadRequest(result);
+            return this.ToHttpResult(result);
         }
 
         [HttpPost("modules/{moduleId}/lessons/reorder")]
@@ -60,7 +60,7 @@ namespace BoilerplateJWT.API_Layer.Controllers.Tutorial
         public async Task<IActionResult> Reorder(int moduleId, [FromBody] ReorderRequest req)
         {
             var result = await _lessonService.Reorder(User.GetUserId(), Roles.RoleOf(User), moduleId, req);
-            return result.Success ? Ok(result) : BadRequest(result);
+            return this.ToHttpResult(result);
         }
 
         [HttpDelete("lessons/{id}")]
@@ -69,7 +69,7 @@ namespace BoilerplateJWT.API_Layer.Controllers.Tutorial
         public async Task<IActionResult> Delete(int id)
         {
             var result = await _lessonService.Delete(User.GetUserId(), Roles.RoleOf(User), id);
-            return result.Success ? Ok(result) : BadRequest(result);
+            return this.ToHttpResult(result);
         }
 
         [HttpPost("lessons/{lessonId}/discussion")]
@@ -77,7 +77,7 @@ namespace BoilerplateJWT.API_Layer.Controllers.Tutorial
         public async Task<IActionResult> CreateDiscussion(int lessonId)
         {
             var result = await _lessonService.CreateDiscussion(User.GetUserId(), Roles.RoleOf(User), lessonId);
-            return result.Success ? Ok(new { slug = result.Data }) : BadRequest(result);
+            return result.Success ? Ok(new { slug = result.Data }) : this.ToHttpResult(result);
         }
 
         [HttpPost("media")]
@@ -94,8 +94,8 @@ namespace BoilerplateJWT.API_Layer.Controllers.Tutorial
         [RateLimit(60, 1)]
         public async Task<IActionResult> GetVersions(int id)
         {
-            var result = await _lessonService.GetVersions(Roles.RoleOf(User), id);
-            return result.Success ? Ok(result.Data) : BadRequest(result);
+            var result = await _lessonService.GetVersions(ContentViewer.From(User), id);
+            return result.Success ? Ok(result.Data) : this.ToHttpResult(result);
         }
 
         [HttpGet("lessons/{id}/versions/{n}")]
@@ -103,8 +103,8 @@ namespace BoilerplateJWT.API_Layer.Controllers.Tutorial
         [RateLimit(60, 1)]
         public async Task<IActionResult> GetVersion(int id, int n)
         {
-            var result = await _lessonService.GetVersion(Roles.RoleOf(User), id, n);
-            return result.Success ? Ok(result.Data) : BadRequest(result);
+            var result = await _lessonService.GetVersion(ContentViewer.From(User), id, n);
+            return result.Success ? Ok(result.Data) : this.ToHttpResult(result);
         }
 
         [HttpPost("lessons/{id}/versions/{n}/restore")]
@@ -113,7 +113,7 @@ namespace BoilerplateJWT.API_Layer.Controllers.Tutorial
         public async Task<IActionResult> RestoreVersion(int id, int n)
         {
             var result = await _lessonService.RestoreVersion(User.GetUserId(), Roles.RoleOf(User), id, n);
-            return result.Success ? Ok(result) : BadRequest(result);
+            return this.ToHttpResult(result);
         }
     }
 }

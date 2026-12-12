@@ -25,15 +25,19 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Forum
             if (userRole == Roles.Banned)
                 return ServiceResult.Fail("Action non autorisée.");
 
+            // Cible (ou topic parent d'un commentaire) brouillon d'un tiers : introuvable.
+            IQueryable<Topic> visibleTopics = _context.Topics
+                .Where(ContentVisibility.Topics(ContentViewer.Of(userId, userRole)));
             bool targetExists = req.Target switch
             {
-                ReactionTarget.Topic => await _context.Topics.AnyAsync(t => t.Id == req.TargetId),
-                ReactionTarget.Comment => await _context.Comments.AnyAsync(c => c.Id == req.TargetId),
+                ReactionTarget.Topic => await visibleTopics.AnyAsync(t => t.Id == req.TargetId),
+                ReactionTarget.Comment => await _context.Comments.AnyAsync(c =>
+                    c.Id == req.TargetId && visibleTopics.Any(t => t.Id == c.TopicId)),
                 _ => false
             };
 
             if (!targetExists)
-                return ServiceResult.Fail("Cible introuvable.");
+                return ServiceResult.NotFound("Cible introuvable.");
 
             Reaction? existing = await _context.Reactions.FirstOrDefaultAsync(r =>
                 r.UserId == userId &&

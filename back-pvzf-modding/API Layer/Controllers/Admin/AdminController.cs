@@ -243,7 +243,7 @@ namespace BoilerplateJWT.API_Layer.Controllers.Admin
                 return guard;
 
             PagedResult<AdminUserMediaItem> result =
-                await _adminModerationService.GetUserMedia(userId, page, pageSize);
+                await _adminModerationService.GetUserMedia(ContentViewer.From(User), userId, page, pageSize);
 
             await _auditLogger.LogAsync(
                 "ADMIN_USER_MEDIA_VIEWED", CurrentUserId(),

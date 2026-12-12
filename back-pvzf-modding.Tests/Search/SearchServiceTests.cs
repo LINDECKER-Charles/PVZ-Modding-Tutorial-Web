@@ -93,6 +93,29 @@ namespace BoilerplateJWT.Tests.Search
         }
 
         [Fact]
+        public async Task Search_EmptyQuery_TagCarriedOnlyByDrafts_IsNeverExposed()
+        {
+            // La recherche n'a pas d'appelant : elle applique toujours la visibilité anonyme.
+            // Un tag porté uniquement par des brouillons ne doit pas fuiter (même son nom).
+            await SeedTagsOnPublishedTopics();
+            Tag secret = new() { Name = "projet-secret", Slug = "projet-secret" };
+            _db.Tags.Add(secret);
+            Topic draft = NewTopic("t5", TopicStatus.Draft, "fr", 1);
+            Topic archived = NewTopic("t6", TopicStatus.Archived, "fr", 1);
+            _db.Topics.AddRange(draft, archived);
+            await _db.SaveChangesAsync();
+            _db.TopicTags.AddRange(
+                new TopicTag { TopicId = draft.Id, TagId = secret.Id },
+                new TopicTag { TopicId = archived.Id, TagId = secret.Id });
+            await _db.SaveChangesAsync();
+
+            SearchResult res = await _service.Search(q: null, SearchScope.All, language: null, limit: 20);
+
+            Assert.DoesNotContain(res.Tags, t => t.Tag == "projet-secret");
+            Assert.Equal(2, res.Tags.Single(t => t.Tag == "modding").Count); // brouillon t4 non compté
+        }
+
+        [Fact]
         public async Task Search_LanguageFilter_RestrictsTags()
         {
             await SeedTagsOnPublishedTopics();
