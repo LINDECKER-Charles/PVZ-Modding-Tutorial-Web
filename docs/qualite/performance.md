@@ -121,8 +121,8 @@ La campagne mesure ce que sert la production (nginx, SSR de l'image `web-ssr`, A
 | Lighthouse accessibilité, bonnes pratiques, SEO | = 1 | erreur |
 | LCP / CLS | ≤ 2 500 ms / ≤ 0,1 | erreur |
 | TBT | ≤ 300 ms | avertissement (dépend du CPU de la machine qui mesure) |
-| Octets transférés : JS / CSS / polices / HTML / total | ≤ 280 / 30 / 180 / 40 / 650 Kio | erreur |
-| Budgets du build (`angular.json`) | bundle initial ≤ 1,3 Mo (avertissement) / 1,6 Mo (erreur) | build |
+| Octets transférés : JS / CSS / polices / HTML / total | ≤ 280 / 30 / 200 / 40 / 650 Kio | erreur |
+| Budgets du build (`angular.json`) | bundle initial ≤ 850 ko (avertissement) / 1 Mo (erreur), non compressé ; mesuré 760 ko | build |
 | k6 | SLO définis dans `load-tests/lib/config.js` | une ligne `THRESHOLD ... breached` et un code de sortie non nul signalent un SLO manqué |
 
 Valeurs mesurées et marges : [`.lighthouserc.README.md`](../../front-pvzf-modding/.lighthouserc.README.md).
@@ -153,8 +153,9 @@ Ce qui a déplacé les chiffres :
 - **Module et sujet en mobile (LCP 4,8 s et 5,8 s → 0,9 s).** Le premier rendu client affichait l'état de chargement : Angular détruisait le DOM serveur puis le reconstruisait, et le contenu reconstruit devenait un nouvel élément LCP. Les blocs de code étaient en plus recolorés par Prism et le HTML injecté réécrit. Le TBT du sujet passe de 518 à 211 ms.
 - **Leçon (CLS 0,174 → 0, 1 480 → 874 Kio en mobile).** Le sommaire, construit après coup dans le navigateur, s'insérait au-dessus de l'article ; l'échange de la police de code recomposait un paragraphe. La reconstruction de la page faisait aussi charger les images de la galerie placées sous la ligne de flottaison, malgré `loading="lazy"`.
 - **Poids de chaque page (−60 à −100 Kio).** Polices dédoublonnées (−51 à −60 Kio : 218 → 167 Kio sur l'accueil) ; Tailwind retiré des `<style>` de composants (HTML de 24 → 17 Kio sur l'accueil, 35 → 24 Kio sur le sujet, après compression).
-- **Accessibilité et bonnes pratiques (95-96 → 100).** `aria-label` sur des `<span>` sans rôle, titre d'encadré qui sautait des niveaux, sprites étirés hors de leur ratio.
-- **API.** L'avertissement EF 20504 (plusieurs collections incluses en une requête) relevé sur la mise à jour de sujet et l'import de module n'apparaît plus.
+- **Accessibilité et bonnes pratiques (95-96 → 100).** `aria-label` sur des `<span>` sans rôle, titres d'encadré et d'états vide ou d'erreur qui sautaient des niveaux, sprites étirés hors de leur ratio.
+- **HTML identique au navigateur.** Les liens externes reçoivent `target` et `rel` dès markdown-it : posés seulement côté navigateur, ils faisaient reconstruire tout corps contenant un lien.
+- **API.** L'avertissement EF 20504 (plusieurs collections incluses en une requête) relevé sur la mise à jour de sujet et l'import de module n'apparaît plus. Les index Postgres couvrent les filtres et tris des pages mesurées (clés étrangères, `(TopicId, CreatedAt)`, `(Status, LastActivityAt)`, `(LessonId, Order)`, slugs) ; à ce volume (30 sujets), les plans d'exécution ne sont pas représentatifs et n'ont pas été comparés.
 
 ## Limites de ressources en production
 
