@@ -164,6 +164,7 @@ const md = (title, paragraphs = 3) =>
       `Pensez à vérifier le journal MelonLoader après chaque modification, et à tester en partie rapide ` +
       `avant de publier votre mod.`,
   ).join('\n\n') +
+  `\n\nDocumentation : [Harmony](https://harmony.pardeike.net/articles/intro.html), sources sur https://github.com/pardeike/Harmony.` +
   `\n\n- Installer MelonLoader 0.6\n- Référencer \`Assembly-CSharp.dll\`\n- Activer le mode développeur\n\n` +
   `| Paramètre | Valeur | Effet |\n|---|---|---|\n| SunPerTick | 50 | soleils par cycle |\n| Cooldown | 7,5 s | recharge |\n`;
 
