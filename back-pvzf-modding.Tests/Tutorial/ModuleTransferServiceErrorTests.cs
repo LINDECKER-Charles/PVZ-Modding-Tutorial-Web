@@ -61,7 +61,7 @@ namespace BoilerplateJWT.Tests.Tutorial
             // découpage) : la couverture reste de bout en bout.
             _svc = new ModuleTransferService(
                 new ModuleExportService(_db, env, audit),
-                new ModuleImportService(_db, upload, imaging, audit),
+                new ModuleImportService(_db, upload, imaging, new LessonVersioningService(_db, audit), audit),
                 new ModuleDuplicationService(_db, new SlugService(_db), upload, imaging, env, audit));
         }
 
