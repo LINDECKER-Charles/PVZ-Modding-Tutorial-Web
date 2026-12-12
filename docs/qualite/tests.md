@@ -99,17 +99,20 @@ Notes verified against the script:
 - Headless Chrome (`ng test --watch=false --code-coverage --browsers=ChromeHeadless`), Cobertura output at `front-pvzf-modding/coverage/cobertura-coverage.xml`.
 - The app runs **zoneless**, but the Karma test target still declares `"polyfills": ["zone.js", "zone.js/testing"]` in `angular.json` — required by the TestBed infrastructure. Do not remove them.
 - Component/service specs that exercise change detection must provide `provideZonelessChangeDetection()` in the TestBed; anything touching HTTP needs `provideHttpClient()` + `provideHttpClientTesting()` (scaffolded specs from `ng generate` lack both and fail until you add them).
+- Shared helpers live in `src/testing/test-setup.ts`: `commonTestProviders()` with a no-op translate loader (i18n keys render as-is, no HTTP call to `/assets/i18n/`), and an `activatedRouteStub`; `src/testing/message.mock.ts` mocks the message service.
 
 ### E2E — Playwright (`front-pvzf-modding/e2e/`)
 
 - `smoke.spec.ts` — backend-free journeys (home, navigation, language switching).
 - `journeys.spec.ts` — critical paths (forum, tutorial, authenticated flows), replayed in at least 2 languages.
+- `select.spec.ts` — backend-free journey of the shared `app-select` dropdown (language switcher): keyboard, pointer, touch, and an axe scan with the panel open. Not part of `npm run e2e`; run it with `npx playwright test e2e/select.spec.ts`.
+- `helpers.ts`, `auth.ts`, `contrast-probes.ts` — shared helpers (readiness, theme forcing, axe wrapper, login, pixel and focus probes).
 - The Playwright `webServer` starts the Angular dev server on `:4200` automatically — nothing to launch on the frontend side.
 - The backend is **optional**: API-dependent journeys are skipped (not failed) when `localhost:5050` is unreachable. Authenticated journeys need `PVZF_E2E_EMAIL` / `PVZF_E2E_PASSWORD` (see [Configuration](../demarrage/configuration.md)); `PVZF_E2E_API` overrides the API URL.
 
 ### Accessibility — axe-core (`a11y.spec.ts`)
 
-- WCAG 2.1 A/AA audit via `@axe-core/playwright` on the key pages (home, about, forum, tutorial, legal). Policy: **zero critical/serious violations**.
+- WCAG A/AA audit via `@axe-core/playwright` (tags `wcag2a`, `wcag2aa`, `wcag21a`, `wcag21aa`) on the key pages (home, about, forum, tutorial, legal). Policy: **zero critical/serious violations**.
 
 ### Responsive (`responsive.spec.ts`)
 
@@ -119,8 +122,10 @@ Notes verified against the script:
 
 Two halves, run together by `-Contrast`:
 
-- `contrast:tokens` — `scripts/audit-token-contrast.mjs` checks WCAG AA contrast for the text/background token pairs in `src/styles/tokens.css`, for **light and dark** themes, without a browser.
-- `contrast:axe` — `contrast.spec.ts` runs axe `color-contrast` on rendered pages in both themes.
+- `contrast:tokens` — `npm run audit:contrast` (`scripts/audit-token-contrast.mjs` with `scripts/contrast/`): WCAG AA contrast of the text/background token pairs in `src/styles/tokens.css` for **light and dark** themes, plus a static audit of CSS rules (focus rings declared outside `@layer`, disabled-state floor), without a browser.
+- `contrast:axe` — `npm run test:contrast` (`contrast.spec.ts`): axe `color-contrast` on rendered pages in both themes, completed by pixel probes for text on gradients or images and for focus indicators (`contrast-probes.ts`), on public and signed-in pages (`PVZF_E2E_ADMIN_*` for the back-office).
+
+Details, geometry of the probes and known limits: [Exécution des tests](execution-des-tests.md).
 
 ### Performance — Lighthouse CI
 
@@ -152,7 +157,7 @@ Requires the k6 binary and the backend running on `:5050`. Starting SLOs live in
 .\coverage-summary.ps1 -BackCovDir .coverage\back -FrontCovFile front-pvzf-modding\coverage\cobertura-coverage.xml -FailUnder 85
 ```
 
-Output is a per-module table plus a `TOTAL` row; the gate applies to the **total**, not to each module individually. Reference figures at the time of writing: ~1261 backend tests, ~1357 frontend specs, ~92.6% aggregated line coverage — keep new code from dragging the total toward the 85% floor.
+Output is a per-module table plus a `TOTAL` row; the gate applies to the **total**, not to each module individually. Reference figures as of June 2026: ~1261 backend tests, ~1357 frontend specs, ~92.6% aggregated line coverage — keep new code from dragging the total toward the 85% floor.
 
 ---
 
@@ -170,11 +175,11 @@ Output is a per-module table plus a `TOTAL` row; the gate applies to the **total
 
 | Suite | Local (opt-in flags) | CI |
 |---|---|---|
-| Backend + frontend unit + coverage | default run | `build-guardrails` job on every push to `dev`/`main` |
-| Smart-quotes lint | default run | `build-guardrails` |
-| 85% coverage gate | `-CoverageThreshold 85` | `coverage-summary.ps1 ... -FailUnder 85` in `build-guardrails` — blocks the deploy pipeline |
+| Backend + frontend unit + coverage | default run | reusable `_tests.yml`, called by `ci.yml` on every push to `dev` (pushes to `main` only promote images already tested) |
+| Smart-quotes lint | default run | `_tests.yml` |
+| 85% coverage gate | `-CoverageThreshold 85` | `coverage-summary.ps1 ... -FailUnder 85` in `_tests.yml` — blocks the merge into `test` and the staging deploy |
 | E2E + a11y | `-E2e -A11y` / `test-e2e.ps1` | dedicated `e2e-pvzf-modding.yml` workflow on PRs to `dev`/`main` |
-| Responsive, contrast, Lighthouse, k6 | flags / `test-e2e.ps1 -Full` | not in CI — run locally before significant UI or perf changes |
+| Responsive, contrast, `select.spec.ts`, Lighthouse, k6 | flags / `test-e2e.ps1 -Full` | not in CI — run locally before significant UI or perf changes |
 
 The PR E2E workflow spins up an ephemeral `postgres:16` service, boots the backend in `Development` (migrations + seeding happen at startup, the seeded login is verified before tests), installs Chromium, then runs `npm run e2e` and `npm run test:a11y` with the seeded `PVZF_E2E_*` credentials. On failure it uploads `playwright-report/`, `test-results/` and the backend log.
 
@@ -252,5 +257,7 @@ Zoneless discipline applies to tests too: assert on **signals**, await the async
 Run `.\test.ps1` before pushing — the same suites gate the pipeline at 85% aggregated coverage.
 
 ---
+
+*Last verified against commit `cee2b8b`. A parallel branch is reworking the CI and test strategy; this page will be updated when it lands.*
 
 [Documentation](../README.md) · [Getting Started](../demarrage/installation.md) · [CI/CD](../exploitation/ci-cd.md)
