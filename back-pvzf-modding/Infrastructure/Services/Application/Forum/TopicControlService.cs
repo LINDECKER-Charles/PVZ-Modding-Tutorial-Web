@@ -27,9 +27,13 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Forum
 
         public async Task<ServiceResult> Publish(int actorId, int topicId)
         {
-            Topic? topic = await _context.Topics.FirstOrDefaultAsync(t => t.Id == topicId);
+            // Publication réservée à l'auteur : le brouillon d'un tiers est introuvable (même pour
+            // un ADMIN, qui n'a pas à publier à la place de l'auteur).
+            Topic? topic = await _context.Topics
+                .Where(ContentVisibility.Topics(ContentViewer.Of(actorId, null)))
+                .FirstOrDefaultAsync(t => t.Id == topicId);
             if (topic == null)
-                return ServiceResult.Fail("Topic introuvable.");
+                return ServiceResult.NotFound("Topic introuvable.");
 
             if (topic.AuthorId != actorId)
                 return ServiceResult.Fail("Action non autorisée.");
@@ -81,9 +85,11 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Forum
             if (actorRole == Roles.Banned)
                 return ServiceResult.Fail("Action non autorisée.");
 
-            Topic? topic = await _context.Topics.FirstOrDefaultAsync(t => t.Id == topicId);
+            Topic? topic = await _context.Topics
+                .Where(ContentVisibility.Topics(ContentViewer.Of(actorId, actorRole)))
+                .FirstOrDefaultAsync(t => t.Id == topicId);
             if (topic == null)
-                return ServiceResult.Fail("Topic introuvable.");
+                return ServiceResult.NotFound("Topic introuvable.");
 
             Comment? comment = await _context.Comments.FirstOrDefaultAsync(c => c.Id == commentId);
             if (comment == null)
@@ -120,9 +126,10 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Forum
 
             // Le sujet doit exister et être lisible publiquement (pas de favori sur un contenu retiré).
             bool topicExists = await _context.Topics
-                .AnyAsync(t => t.Id == topicId && !t.IsDeleted && t.Status == TopicStatus.Published);
+                .Where(ContentVisibility.Topics(ContentViewer.Anonymous))
+                .AnyAsync(t => t.Id == topicId && !t.IsDeleted);
             if (!topicExists)
-                return ServiceResult<BookmarkState>.Fail("Topic introuvable.");
+                return ServiceResult<BookmarkState>.NotFound("Topic introuvable.");
 
             TopicBookmark? existing = await _context.TopicBookmarks
                 .FirstOrDefaultAsync(b => b.TopicId == topicId && b.UserId == actorId);

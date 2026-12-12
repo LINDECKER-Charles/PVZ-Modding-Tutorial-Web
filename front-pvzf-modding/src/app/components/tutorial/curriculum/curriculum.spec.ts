@@ -143,6 +143,27 @@ describe('CurriculumComponent', () => {
     expect(el.querySelector('.lesson-link-locked')).not.toBeNull();
   });
 
+  it('un brouillon reste cliquable (lecture + édition) avec son badge, sans être verrouillé', async () => {
+    configure([makeModule({
+      lessons: [
+        { id: 10, slug: 'l1', title: 'Lesson 1', order: 0, status: 'published', language: 'en' },
+        { id: 12, slug: 'wip', title: 'Work in progress', order: 1, status: 'draft', language: 'en' },
+        { id: 13, slug: 'old', title: 'Old one', order: 2, status: 'archived', language: 'en' },
+      ],
+    })]);
+    const el = await ready();
+
+    const drafts = Array.from(el.querySelectorAll<HTMLElement>('.lesson-row.lesson-state-draft'));
+    expect(drafts.length).toBe(2);
+    expect(el.querySelector('.lesson-link-locked')).toBeNull();
+
+    const [wip, old] = drafts;
+    expect(wip.querySelector('a.lesson-link')?.getAttribute('href')).toMatch(/\/tutorial\/lecon\/wip$/);
+    expect(wip.querySelector('a.lesson-edit')?.getAttribute('href')).toMatch(/\/tutorial\/lecon\/wip\/edit$/);
+    expect(wip.querySelector('.cb-draft')?.textContent?.trim()).toBe('tutorial.curriculum.statusDraft');
+    expect(old.querySelector('.cb-draft')?.textContent?.trim()).toBe('tutorial.curriculum.statusArchived');
+  });
+
   it('montre la carte reprise enrichie pour un utilisateur connecté', async () => {
     isLoggedSig.set(true);
     configure([makeModule()]);

@@ -74,7 +74,8 @@ namespace BoilerplateJWT.API_Layer.Mcp.Tools
                 return responder.NotFound("Topic");
 
             (int l, int o) = McpPaging.Clamp(limit, offset, 50);
-            return responder.Data(await comments.ListForTopic(topic.Id, caller.OwnerId, caller.OwnerRole, l, o, sort));
+            PagedResult<CommentDto>? page = await comments.ListForTopic(topic.Id, caller.OwnerId, caller.OwnerRole, l, o, sort);
+            return page == null ? responder.NotFound("Topic") : responder.Data(page);
         }
 
         [McpServerTool(Name = "forum_list_categories", Title = "List forum categories and tags", ReadOnly = true, Destructive = false, Idempotent = true, OpenWorld = false)]

@@ -98,7 +98,7 @@ namespace BoilerplateJWT.Tests.Tutorial
                 new Comment { TopicId = topicId, AuthorId = AdminId, BodyMarkdown = "a", CreatedAt = DateTime.UtcNow });
             await Db.SaveChangesAsync();
 
-            LessonDetail? detail = await Lessons.GetBySlug(slug, Roles.Moddeur, includeDrafts: true);
+            LessonDetail? detail = await Lessons.GetBySlug(slug, AsModder, includeDrafts: true);
 
             Assert.Equal(disc.Data, detail!.DiscussionTopicSlug);
             // MODDER (auteur du topic) + ADMIN (commentaire) = 2.
@@ -115,7 +115,7 @@ namespace BoilerplateJWT.Tests.Tutorial
             await Lessons.Update(ModderId, Roles.Moddeur, id, new UpdateLessonRequest("Version deux", null, "corps2", null));
             await Lessons.Update(ModderId, Roles.Moddeur, id, new UpdateLessonRequest("Version trois", null, "corps3", null));
 
-            ServiceResult<IReadOnlyList<LessonVersionListItem>> res = await Lessons.GetVersions(Roles.Moddeur, id);
+            ServiceResult<IReadOnlyList<LessonVersionListItem>> res = await Lessons.GetVersions(AsModder, id);
 
             Assert.True(res.Success);
             Assert.Equal(2, res.Data!.Count);
@@ -125,7 +125,7 @@ namespace BoilerplateJWT.Tests.Tutorial
         [Fact]
         public async Task GetVersions_UnknownLesson_Fails()
         {
-            ServiceResult<IReadOnlyList<LessonVersionListItem>> res = await Lessons.GetVersions(Roles.Moddeur, 99999);
+            ServiceResult<IReadOnlyList<LessonVersionListItem>> res = await Lessons.GetVersions(AsModder, 99999);
             Assert.False(res.Success);
         }
 
@@ -136,7 +136,7 @@ namespace BoilerplateJWT.Tests.Tutorial
             (int id, _) = await NewLessonAsync(m);
             await Lessons.Update(ModderId, Roles.Moddeur, id, new UpdateLessonRequest("Version deux", null, "corps2", null));
 
-            Assert.False((await Lessons.GetVersion(Roles.User, id, 1)).Success);
+            Assert.False((await Lessons.GetVersion(AsUser, id, 1)).Success);
         }
 
         [Fact]
@@ -145,7 +145,7 @@ namespace BoilerplateJWT.Tests.Tutorial
             int m = await NewModuleAsync();
             (int id, _) = await NewLessonAsync(m);
 
-            ServiceResult<LessonVersionDetail> res = await Lessons.GetVersion(Roles.Moddeur, id, 999);
+            ServiceResult<LessonVersionDetail> res = await Lessons.GetVersion(AsModder, id, 999);
             Assert.False(res.Success);
             Assert.Equal("Version introuvable.", res.Message);
         }

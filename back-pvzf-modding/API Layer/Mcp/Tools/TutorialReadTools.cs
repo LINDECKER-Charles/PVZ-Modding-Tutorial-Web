@@ -16,7 +16,6 @@ namespace BoilerplateJWT.API_Layer.Mcp.Tools
         IMcpCallerAccessor callers,
         McpResponder responder,
         McpContentReader reader,
-        ILessonService lessons,
         ISearchService search)
     {
         [McpServerTool(Name = "tutorial_list_modules", Title = "List tutorial modules", ReadOnly = true, Destructive = false, Idempotent = true, OpenWorld = false)]
@@ -78,7 +77,7 @@ namespace BoilerplateJWT.API_Layer.Mcp.Tools
             if (lesson == null)
                 return responder.NotFound("Lesson");
 
-            return responder.FromService(await lessons.GetVersions(caller.OwnerRole, lesson.Id), versions => versions);
+            return responder.FromService(await reader.GetLessonVersions(caller, lesson.Id), versions => versions);
         }
 
         [McpServerTool(Name = "tutorial_get_lesson_version", Title = "Get a lesson version", ReadOnly = true, Destructive = false, Idempotent = true, OpenWorld = false)]
@@ -93,7 +92,7 @@ namespace BoilerplateJWT.API_Layer.Mcp.Tools
             if (lesson == null)
                 return responder.NotFound("Lesson");
 
-            return responder.FromService(await lessons.GetVersion(caller.OwnerRole, lesson.Id, versionNumber), v => v);
+            return responder.FromService(await reader.GetLessonVersion(caller, lesson.Id, versionNumber), v => v);
         }
     }
 }

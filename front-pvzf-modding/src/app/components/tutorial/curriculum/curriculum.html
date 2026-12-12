@@ -279,6 +279,7 @@
                           @case ('done') { <app-pvzf-sprite name="check" [displaySize]="18" loading="eager" /> }
                           @case ('current') { <app-pvzf-sprite name="plant" [displaySize]="18" imgClass="lesson-current-mark" loading="eager" /> }
                           @case ('locked') { <app-pvzf-sprite name="silver-lock" [displaySize]="18" loading="eager" /> }
+                          @case ('draft') { <span class="lesson-dot lesson-dot-draft"></span> }
                           @default { <span class="lesson-dot"></span> }
                         }
                       </span>
@@ -302,8 +303,14 @@
                       }
 
                       <span class="lesson-meta">
-                        @if (lesson.status !== 'published') {
-                          <span class="cbadge cb-draft">{{ 'tutorial.curriculum.statusDraft' | translate }}</span>
+                        @if (lessonState(lesson) === 'draft') {
+                          <span class="cbadge cb-draft">{{ (lesson.status === 'draft' ? 'tutorial.curriculum.statusDraft' : 'tutorial.curriculum.statusArchived') | translate }}</span>
+                          <a
+                            class="icon-btn lesson-edit"
+                            [routerLink]="(['/tutorial/lecon', lesson.slug, 'edit']) | locLink"
+                            [attr.title]="'tutorial.curriculum.edit' | translate"
+                            [attr.aria-label]="'tutorial.curriculum.edit' | translate"
+                          >✎</a>
                         }
                         @if (lessonState(lesson) === 'done') {
                           <span class="lesson-fused" [attr.title]="'tutorial.progress.stateDone' | translate">☯ {{ 'tutorial.curriculum.fused' | translate }}</span>

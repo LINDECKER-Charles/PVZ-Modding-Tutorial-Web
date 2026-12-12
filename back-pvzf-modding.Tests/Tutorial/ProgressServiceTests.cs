@@ -25,7 +25,7 @@ namespace BoilerplateJWT.Tests.Tutorial
         [Fact]
         public async Task Set_UnknownLesson_Fails()
         {
-            ServiceResult res = await Progress.Set(UserId, 999, LessonProgressState.Seen);
+            ServiceResult res = await Progress.Set(UserId, Roles.User, 999, LessonProgressState.Seen);
 
             Assert.False(res.Success);
             Assert.Equal(0, await Db.LessonProgresses.CountAsync());
@@ -37,7 +37,7 @@ namespace BoilerplateJWT.Tests.Tutorial
             int moduleId = await NewModuleAsync();
             int lessonId = await NewLessonAsync(moduleId);
 
-            ServiceResult res = await Progress.Set(UserId, lessonId, LessonProgressState.Seen);
+            ServiceResult res = await Progress.Set(UserId, Roles.User, lessonId, LessonProgressState.Seen);
 
             Assert.True(res.Success);
             LessonProgress row = await Db.LessonProgresses.SingleAsync();
@@ -52,10 +52,10 @@ namespace BoilerplateJWT.Tests.Tutorial
             int moduleId = await NewModuleAsync();
             int lessonId = await NewLessonAsync(moduleId);
 
-            await Progress.Set(UserId, lessonId, LessonProgressState.Seen);
+            await Progress.Set(UserId, Roles.User, lessonId, LessonProgressState.Seen);
             DateTime firstStamp = (await Db.LessonProgresses.SingleAsync()).UpdatedAt;
 
-            await Progress.Set(UserId, lessonId, LessonProgressState.Done);
+            await Progress.Set(UserId, Roles.User, lessonId, LessonProgressState.Done);
 
             LessonProgress row = await Db.LessonProgresses.SingleAsync();
             Assert.Equal(LessonProgressState.Done, row.State);
@@ -71,13 +71,13 @@ namespace BoilerplateJWT.Tests.Tutorial
             int l1 = await NewLessonAsync(m1, "Cours A");
             int l2 = await NewLessonAsync(m2, "Cours B");
 
-            await Progress.Set(UserId, l1, LessonProgressState.Done);
-            await Progress.Set(UserId, l2, LessonProgressState.Seen);
+            await Progress.Set(UserId, Roles.User, l1, LessonProgressState.Done);
+            await Progress.Set(UserId, Roles.User, l2, LessonProgressState.Seen);
 
             string m1Slug = (await Db.Modules.SingleAsync(m => m.Id == m1)).Slug;
 
-            var all = await Progress.GetForUser(UserId);
-            var scoped = await Progress.GetForUser(UserId, m1Slug);
+            var all = await Progress.GetForUser(UserId, Roles.User);
+            var scoped = await Progress.GetForUser(UserId, Roles.User, m1Slug);
 
             Assert.Equal(2, all.Count);
             Assert.Single(scoped);
@@ -91,9 +91,9 @@ namespace BoilerplateJWT.Tests.Tutorial
             int moduleId = await NewModuleAsync();
             int lessonId = await NewLessonAsync(moduleId);
 
-            await Progress.Set(UserId, lessonId, LessonProgressState.Done);
+            await Progress.Set(UserId, Roles.User, lessonId, LessonProgressState.Done);
 
-            Assert.Empty(await Progress.GetForUser(AdminId));
+            Assert.Empty(await Progress.GetForUser(AdminId, Roles.Admin));
         }
 
         [Fact]
@@ -101,7 +101,7 @@ namespace BoilerplateJWT.Tests.Tutorial
         {
             int moduleId = await NewModuleAsync();
             int lessonId = await NewLessonAsync(moduleId);
-            await Progress.Set(UserId, lessonId, LessonProgressState.Seen);
+            await Progress.Set(UserId, Roles.User, lessonId, LessonProgressState.Seen);
 
             ServiceResult first = await Progress.Clear(UserId, lessonId);
             ServiceResult second = await Progress.Clear(UserId, lessonId);

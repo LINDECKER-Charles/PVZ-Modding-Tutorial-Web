@@ -530,6 +530,16 @@
   font-weight: 800;
 }
 
+/* Édition d'un mini-cours brouillon : variante surface claire (ligne de leçon). */
+.icon-btn.lesson-edit {
+  width: 28px;
+  height: 28px;
+  font-size: 13px;
+  border-color: var(--outline);
+  background: var(--surface-card);
+  color: var(--ink-strong);
+}
+
 /* ===================== Lesson rows ===================== */
 .lesson-list {
   list-style: none;
@@ -595,12 +605,23 @@
 .lr-state-current { background: var(--leaf-bright); }
 .lr-state-locked { background: var(--silver); }
 .lr-state-available { background: var(--sun-glow); }
+.lr-state-draft { background: var(--parchment-deep); border-style: dashed; }
+
+/* Brouillon : hors parcours, mis en retrait sans être grisé comme un verrou. */
+.lesson-row.lesson-state-draft .lesson-title {
+  font-style: italic;
+}
 
 .lesson-dot {
   width: 9px;
   height: 9px;
   border-radius: 50%;
   background: var(--leaf);
+}
+
+.lesson-dot-draft {
+  background: transparent;
+  border: 2px dashed var(--ink-muted);
 }
 
 .lesson-link {

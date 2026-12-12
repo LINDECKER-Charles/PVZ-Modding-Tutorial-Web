@@ -2,6 +2,7 @@ using System.IO.Compression;
 using System.Text.Json;
 using BoilerplateJWT.API_Layer.Dtos;
 using BoilerplateJWT.API_Layer.Dtos.Tutorial;
+using BoilerplateJWT.Domain.Authorization;
 using BoilerplateJWT.Domain.Entities.Tutorial;
 using BoilerplateJWT.Infrastructure.Data;
 using BoilerplateJWT.Infrastructure.Services.External.Logger;
@@ -35,18 +36,24 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Tutorial
             if (!TutorialContent.CanContribute(actorRole))
                 return ServiceResult<ModuleExportFile>.Fail("Réservé aux modeurs.");
 
+            // Export = lecture complète : brouillons d'un tiers exclus (module introuvable, et
+            // mini-cours non visibles de l'appelant absents de l'archive), cf. ContentVisibility.
+            ContentViewer viewer = ContentViewer.Of(actorId, actorRole);
             Module? root = await _context.Modules
                 .AsNoTracking()
+                .Where(ContentVisibility.Modules(viewer))
                 .FirstOrDefaultAsync(m => m.Id == moduleId);
             if (root == null)
-                return ServiceResult<ModuleExportFile>.Fail("Module introuvable.");
+                return ServiceResult<ModuleExportFile>.NotFound("Module introuvable.");
 
-            List<Module> modules = await _context.Modules
+            List<Lesson> visibleLessons = await _context.Lessons
                 .AsNoTracking()
-                .Where(m => m.Id == root.Id)
-                .Include(m => m.Lessons)
-                    .ThenInclude(l => l.ContentBlocks)
+                .Where(l => l.ModuleId == root.Id)
+                .Where(ContentVisibility.Lessons(viewer))
+                .Include(l => l.ContentBlocks)
                 .ToListAsync();
+            root.Lessons = visibleLessons;
+            List<Module> modules = new() { root };
 
             var nodes = new List<ModuleNode>(modules.Count);
             var mediaPaths = new HashSet<string>(StringComparer.OrdinalIgnoreCase);

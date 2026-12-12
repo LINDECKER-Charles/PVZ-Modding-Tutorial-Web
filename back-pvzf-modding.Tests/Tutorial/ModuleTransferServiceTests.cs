@@ -153,6 +153,52 @@ namespace BoilerplateJWT.Tests.Tutorial
             Assert.Equal(2, await _db.Modules.CountAsync());
         }
 
+        [Fact]
+        public async Task Import_Create_SuffixesConflictingLessonSlugs()
+        {
+            await SeedModuleAsync("conflit", "fr");
+            byte[] zip = await ExportZipAsync("conflit");
+
+            ImportReport report = await ImportAsync(zip, "conflit.zip", "create");
+
+            Module copy = await _db.Modules.Include(m => m.Lessons).SingleAsync(m => m.Slug == "conflit-2");
+            Assert.Equal(new[] { "intro-2", "suite-2" }, copy.Lessons.OrderBy(l => l.Order).Select(l => l.Slug));
+            Assert.Contains(report.Warnings, w => w.Contains("'intro'"));
+        }
+
+        // --- Brouillons d'un tiers : jamais exportés, écrasés ni dupliqués par un import ---
+
+        [Fact]
+        public async Task Import_UpsertByThirdParty_KeepsAuthorDraftLessons()
+        {
+            const int otherModderId = 3;
+            _db.Users.Add(NewUser(otherModderId, "other-modder", Roles.Moddeur));
+            await SeedModuleAsync("partage", "fr");
+            Module shared = await _db.Modules.Include(m => m.Lessons).SingleAsync(m => m.Slug == "partage");
+            shared.Status = ContentStatus.Published;
+            shared.Lessons.Single(l => l.Slug == "intro").Status = ContentStatus.Published;
+            await _db.SaveChangesAsync();
+
+            // L'export d'un tiers ne contient que ce qu'il voit : le brouillon « suite » en est absent.
+            ServiceResult<ModuleExportFile> export = await _svc.ExportAsync(otherModderId, Roles.Moddeur, shared.Id);
+            Assert.True(export.Success, export.Message);
+            ServiceResult<ImportReport> upsert = await _svc.ImportAsync(
+                otherModderId, Roles.Moddeur, new MemoryStream(export.Data!.Bytes), "partage.zip", "upsert");
+            Assert.True(upsert.Success, upsert.Message);
+            Assert.Equal(1, upsert.Data!.Modules[0].Lessons);
+
+            // Même avec l'archive de l'auteur, le brouillon conservé n'est ni écrasé ni réattribué.
+            byte[] authorZip = await ExportZipAsync("partage");
+            ServiceResult<ImportReport> again = await _svc.ImportAsync(
+                otherModderId, Roles.Moddeur, new MemoryStream(authorZip), "auteur.zip", "upsert");
+            Assert.True(again.Success, again.Message);
+
+            List<Lesson> lessons = await _db.Lessons.AsNoTracking().Where(l => l.ModuleId == shared.Id).ToListAsync();
+            Lesson draft = Assert.Single(lessons, l => l.Slug == "suite");
+            Assert.Equal(ModderId, draft.AuthorId);
+            Assert.Contains(lessons, l => l.Slug == "suite-2" && l.AuthorId == otherModderId);
+        }
+
         // --- schemaVersion incompatible rejeté ---
 
         [Fact]

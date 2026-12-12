@@ -44,11 +44,13 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Moderation
             if (reasonError != null)
                 return ServiceResult.Fail(reasonError);
 
+            // Brouillon d'un tiers : introuvable pour un modérateur non ADMIN (cf. ContentVisibility).
             Topic? topic = await _context.Topics
                 .Include(t => t.Author)
+                .Where(ContentVisibility.Topics(ContentViewer.Of(actorId, actorRole)))
                 .FirstOrDefaultAsync(t => t.Id == topicId);
             if (topic == null)
-                return ServiceResult.Fail(NotFoundMessage);
+                return ServiceResult.NotFound(NotFoundMessage);
 
             // Un MODDER ne peut pas masquer le contenu d'un pair/supérieur (rang ≥), sauf le sien.
             if (!CanModerateContent(actorRole, actorId, topic.AuthorId, topic.Author.Role))
@@ -69,11 +71,13 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Moderation
 
         public async Task<ServiceResult> UnhideTopic(int actorId, string? actorRole, int topicId)
         {
+            // Brouillon d'un tiers : introuvable pour un modérateur non ADMIN (cf. ContentVisibility).
             Topic? topic = await _context.Topics
                 .Include(t => t.Author)
+                .Where(ContentVisibility.Topics(ContentViewer.Of(actorId, actorRole)))
                 .FirstOrDefaultAsync(t => t.Id == topicId);
             if (topic == null)
-                return ServiceResult.Fail(NotFoundMessage);
+                return ServiceResult.NotFound(NotFoundMessage);
 
             if (!CanModerateContent(actorRole, actorId, topic.AuthorId, topic.Author.Role))
                 return ServiceResult.Fail(ForbiddenMessage);
@@ -97,12 +101,12 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Moderation
             if (reasonError != null)
                 return ServiceResult.Fail(reasonError);
 
-            Comment? comment = await _context.Comments
+            Comment? comment = await VisibleComments(actorId, actorRole)
                 .Include(c => c.Author)
                 .Include(c => c.Topic)
                 .FirstOrDefaultAsync(c => c.Id == commentId);
             if (comment == null)
-                return ServiceResult.Fail(NotFoundMessage);
+                return ServiceResult.NotFound(NotFoundMessage);
 
             if (!CanModerateContent(actorRole, actorId, comment.AuthorId, comment.Author.Role))
                 return ServiceResult.Fail(ForbiddenMessage);
@@ -123,11 +127,11 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Moderation
 
         public async Task<ServiceResult> UnhideComment(int actorId, string? actorRole, int commentId)
         {
-            Comment? comment = await _context.Comments
+            Comment? comment = await VisibleComments(actorId, actorRole)
                 .Include(c => c.Author)
                 .FirstOrDefaultAsync(c => c.Id == commentId);
             if (comment == null)
-                return ServiceResult.Fail(NotFoundMessage);
+                return ServiceResult.NotFound(NotFoundMessage);
 
             if (!CanModerateContent(actorRole, actorId, comment.AuthorId, comment.Author.Role))
                 return ServiceResult.Fail(ForbiddenMessage);
@@ -141,6 +145,17 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Moderation
                 $"Comment #{comment.Id} démasqué.");
 
             return ServiceResult.Ok("Commentaire démasqué.");
+        }
+
+        /// <summary>
+        /// Commentaires dont le sujet est visible du modérateur : un commentaire de brouillon
+        /// (auteur + ADMIN+ seulement) est introuvable pour un MODERATEUR.
+        /// </summary>
+        private IQueryable<Comment> VisibleComments(int actorId, string? actorRole)
+        {
+            IQueryable<Topic> topics = _context.Topics
+                .Where(ContentVisibility.Topics(ContentViewer.Of(actorId, actorRole)));
+            return _context.Comments.Where(c => topics.Any(t => t.Id == c.TopicId));
         }
 
         // ----------------------------- Gel de compte -----------------------------

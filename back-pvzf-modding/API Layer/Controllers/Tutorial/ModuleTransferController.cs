@@ -28,7 +28,8 @@ namespace BoilerplateJWT.API_Layer.Controllers.Tutorial
 
         /// <summary>
         /// GET /api/tutorial/modules/{id}/export
-        /// → archive ZIP (module.json + media/). 200 application/zip ou 400.
+        /// → archive ZIP (module.json + media/). 200 application/zip, 404 (module absent ou
+        /// brouillon d'un tiers) ou 400.
         /// </summary>
         [HttpGet("{id:int}/export")]
         [RateLimit(20, 1)]
@@ -37,10 +38,12 @@ namespace BoilerplateJWT.API_Layer.Controllers.Tutorial
             ServiceResult<ModuleExportFile> result =
                 await _transfer.ExportAsync(User.GetUserId(), Roles.RoleOf(User), id);
 
-            if (!result.Success || result.Data == null)
-                return BadRequest(new { message = result.Message });
+            if (result.Success && result.Data != null)
+                return File(result.Data.Bytes, "application/zip", result.Data.FileName);
 
-            return File(result.Data.Bytes, "application/zip", result.Data.FileName);
+            return result.ErrorKind == ServiceErrorKind.NotFound
+                ? NotFound(new { message = result.Message })
+                : BadRequest(new { message = result.Message });
         }
 
         /// <summary>

@@ -26,13 +26,15 @@ Depuis `appsettings.<Env>.json` de l'ancien hôte (ou le secret
 | appsettings | dotenv |
 |---|---|
 | `App:JWTKey` / `JWTIssuer` / `JWTAudience` | `JWT_KEY` / `JWT_ISSUER` / `JWT_AUDIENCE` (mêmes valeurs = sessions conservées) |
-| `EmailSettings:*` | `SMTP_HOST` / `SMTP_PORT` / `SMTP_USE_SSL` / `SMTP_USERNAME` / `SMTP_PASSWORD` |
-| `Contact:AdminEmails[0]` | `CONTACT_ADMIN_EMAIL` |
 | `Stripe:*` | `STRIPE_*` |
 | `App:BaseUrl` | `PUBLIC_SITE_URL` |
 
 Le mot de passe Postgres est nouveau (`coffre generer`) : la base cible est un
 conteneur neuf.
+
+La messagerie ne se reprend pas : l'ancien serveur SMTP est abandonné au profit de la
+boîte Hostinger, dont les clés `SMTP_*` et `CONTACT_ADMIN_EMAIL` sont déjà au coffre
+(cf. `docs/DEVOPS-SECRETS.md`, section Messagerie).
 
 ## 2. Premier déploiement (base vide)
 

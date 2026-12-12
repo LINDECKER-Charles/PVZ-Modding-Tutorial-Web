@@ -1,6 +1,7 @@
 using BoilerplateJWT.API_Layer.Dtos;
 using BoilerplateJWT.API_Layer.Dtos.Tutorial;
 using BoilerplateJWT.API_Layer.Dtos.Users;
+using BoilerplateJWT.Domain.Authorization;
 using BoilerplateJWT.Domain.Entities.Tutorial;
 using BoilerplateJWT.Infrastructure.Data;
 using BoilerplateJWT.Infrastructure.Services.External.Logger;
@@ -19,13 +20,13 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Tutorial
             _auditLogger = auditLogger;
         }
 
-        public async Task<ServiceResult<IReadOnlyList<LessonVersionListItem>>> GetVersions(string? actorRole, int lessonId)
+        public async Task<ServiceResult<IReadOnlyList<LessonVersionListItem>>> GetVersions(ContentViewer viewer, int lessonId)
         {
-            if (!TutorialContent.CanContribute(actorRole))
+            if (!TutorialContent.CanContribute(viewer.Role))
                 return ServiceResult<IReadOnlyList<LessonVersionListItem>>.Fail("Réservé aux modeurs.");
 
-            if (!await _context.Lessons.AnyAsync(l => l.Id == lessonId))
-                return ServiceResult<IReadOnlyList<LessonVersionListItem>>.Fail("Mini-cours introuvable.");
+            if (!await IsVisible(viewer, lessonId))
+                return ServiceResult<IReadOnlyList<LessonVersionListItem>>.NotFound("Mini-cours introuvable.");
 
             List<LessonVersionListItem> versions = await _context.LessonVersions
                 .AsNoTracking()
@@ -40,10 +41,13 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Tutorial
             return ServiceResult<IReadOnlyList<LessonVersionListItem>>.Ok("Versions récupérées.", versions);
         }
 
-        public async Task<ServiceResult<LessonVersionDetail>> GetVersion(string? actorRole, int lessonId, int versionNumber)
+        public async Task<ServiceResult<LessonVersionDetail>> GetVersion(ContentViewer viewer, int lessonId, int versionNumber)
         {
-            if (!TutorialContent.CanContribute(actorRole))
+            if (!TutorialContent.CanContribute(viewer.Role))
                 return ServiceResult<LessonVersionDetail>.Fail("Réservé aux modeurs.");
+
+            if (!await IsVisible(viewer, lessonId))
+                return ServiceResult<LessonVersionDetail>.NotFound("Mini-cours introuvable.");
 
             LessonVersion? version = await _context.LessonVersions
                 .AsNoTracking()
@@ -67,9 +71,10 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Tutorial
 
             Lesson? lesson = await _context.Lessons
                 .Include(l => l.ContentBlocks)
+                .Where(ContentVisibility.Lessons(ContentViewer.Of(actorId, actorRole)))
                 .FirstOrDefaultAsync(l => l.Id == lessonId);
             if (lesson == null)
-                return ServiceResult.Fail("Mini-cours introuvable.");
+                return ServiceResult.NotFound("Mini-cours introuvable.");
 
             LessonVersion? version = await _context.LessonVersions
                 .AsNoTracking()
@@ -104,6 +109,11 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Tutorial
 
             return ServiceResult.Ok("Version restaurée.");
         }
+
+        private Task<bool> IsVisible(ContentViewer viewer, int lessonId) =>
+            _context.Lessons
+                .Where(ContentVisibility.Lessons(viewer))
+                .AnyAsync(l => l.Id == lessonId);
 
         public async Task SnapshotLesson(Lesson lesson, int editorId)
         {

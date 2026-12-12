@@ -57,6 +57,7 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Forum
 
             // AsSplitQuery : 3 collections (CodeSnippets, TopicTags, Reactions) en un seul
             // Include provoquent une explosion cartésienne (snippets × tags × réactions).
+            // Brouillon / archivé : visible uniquement par l'auteur ou ADMIN+ (cf. ContentVisibility).
             Topic? topic = await _context.Topics
                 .AsNoTracking()
                 .AsSplitQuery()
@@ -65,18 +66,10 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Forum
                 .Include(t => t.CodeSnippets)
                 .Include(t => t.TopicTags).ThenInclude(tt => tt.Tag)
                 .Include(t => t.Reactions)
+                .Where(ContentVisibility.Topics(ContentViewer.Of(currentUserId, currentRole)))
                 .FirstOrDefaultAsync(t => t.Slug == slug);
 
             if (topic == null)
-                return null;
-
-            // Brouillon / archivé : visible uniquement par l'auteur ou un modérateur ADMIN+.
-            bool canSeeUnpublished =
-                currentUserId.HasValue &&
-                (topic.AuthorId == currentUserId.Value ||
-                 Roles.Rank(currentRole) >= Roles.Rank(Roles.Admin));
-
-            if (topic.Status != TopicStatus.Published && !canSeeUnpublished)
                 return null;
 
             // Topic soft-deleté : visible uniquement par un modérateur ADMIN+ (lecture de modération).
@@ -142,8 +135,9 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Forum
             // Les topics soft-deletés (modération) sont exclus de toute lecture publique.
             IQueryable<Topic> q = _context.Topics.AsNoTracking().Where(t => !t.IsDeleted);
 
-            // « Mes sujets » : l'auteur authentifié peut lister ses brouillons/archivés.
-            // Sinon (anonyme ou Mine=false), comportement public inchangé : Published only.
+            // « Mes sujets » : l'auteur authentifié liste ses propres sujets, brouillons/archivés
+            // compris (visibles de lui par construction). Sinon (anonyme ou Mine=false) : vue
+            // publique, règle de visibilité d'un anonyme quel que soit l'appelant.
             if (query.Mine && currentUserId.HasValue)
             {
                 q = q.Where(t => t.AuthorId == currentUserId.Value);
@@ -152,7 +146,7 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Forum
             }
             else
             {
-                q = q.Where(t => t.Status == TopicStatus.Published);
+                q = q.Where(ContentVisibility.Topics(ContentViewer.Anonymous));
             }
 
             if (query.Type.HasValue)
@@ -258,7 +252,8 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Forum
                 t.Language,
                 t.Score,
                 t.HiddenAt != null,
-                t.HiddenReason);
+                t.HiddenReason,
+                t.Status);
 
         // Tri « Hot » : score amorti (reactions*2 + comments*3) / (heures_depuis_activité + 2)^1.5,
         // épinglés toujours en tête. Le score (power, diff de dates) n'est pas fiablement traduisible
@@ -295,7 +290,8 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Forum
                         t.Language,
                         t.Score,
                         t.HiddenAt != null,
-                        t.HiddenReason),
+                        t.HiddenReason,
+                        t.Status),
                     t.IsPinned,
                     t.LastActivityAt,
                     t.Reactions.Count,

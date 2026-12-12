@@ -27,9 +27,11 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Forum
             if (value != 1 && value != -1)
                 return ServiceResult<VoteState>.Fail("Valeur de vote invalide.");
 
-            Topic? topic = await _context.Topics.FirstOrDefaultAsync(t => t.Id == topicId && !t.IsDeleted);
+            Topic? topic = await _context.Topics
+                .Where(ContentVisibility.Topics(ContentViewer.Of(userId, userRole)))
+                .FirstOrDefaultAsync(t => t.Id == topicId && !t.IsDeleted);
             if (topic == null)
-                return ServiceResult<VoteState>.Fail("Topic introuvable.");
+                return ServiceResult<VoteState>.NotFound("Topic introuvable.");
 
             Vote? existing = await _context.Votes
                 .FirstOrDefaultAsync(v => v.UserId == userId && v.TopicId == topicId);

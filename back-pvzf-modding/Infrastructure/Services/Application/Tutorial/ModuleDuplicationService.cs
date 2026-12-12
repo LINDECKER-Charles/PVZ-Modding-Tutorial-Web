@@ -1,4 +1,5 @@
 using BoilerplateJWT.API_Layer.Dtos;
+using BoilerplateJWT.Domain.Authorization;
 using BoilerplateJWT.Domain.Entities.Tutorial;
 using BoilerplateJWT.Infrastructure.Data;
 using BoilerplateJWT.Infrastructure.Services.Application.Users;
@@ -41,13 +42,22 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Tutorial
         {
             // Charge la source (AsNoTracking : copie pure, aucune mutation de la source) avec ses
             // leçons + blocs ordonnés.
+            // Brouillon d'un tiers : introuvable ; seuls les mini-cours visibles de l'appelant sont
+            // copiés (cf. ContentVisibility) — une duplication ne doit pas exfiltrer un brouillon.
+            ContentViewer viewer = ContentViewer.Of(actorId, actorRole);
             Module? source = await _context.Modules
                 .AsNoTracking()
-                .Include(m => m.Lessons)
-                    .ThenInclude(l => l.ContentBlocks)
+                .Where(ContentVisibility.Modules(viewer))
                 .FirstOrDefaultAsync(m => m.Id == sourceModuleId, ct);
             if (source == null)
-                return ServiceResult<string>.Fail("Module introuvable.");
+                return ServiceResult<string>.NotFound("Module introuvable.");
+
+            source.Lessons = await _context.Lessons
+                .AsNoTracking()
+                .Where(l => l.ModuleId == source.Id)
+                .Where(ContentVisibility.Lessons(viewer))
+                .Include(l => l.ContentBlocks)
+                .ToListAsync(ct);
 
             // MODDER+ ou auteur de la source.
             if (!TutorialContent.CanContribute(actorRole) && source.AuthorId != actorId)

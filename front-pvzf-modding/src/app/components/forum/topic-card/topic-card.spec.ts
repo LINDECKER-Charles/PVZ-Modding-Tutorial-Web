@@ -92,6 +92,21 @@ describe('TopicCardComponent', () => {
     expect(el.querySelector('.cb-resolved')).not.toBeNull();
   });
 
+  it('signale un brouillon (badge + lien d\'édition) en gardant le titre cliquable', () => {
+    const el = render(makeTopic({ status: 'draft' }));
+    expect(el.querySelector('.tc-status.cb-draft')?.textContent).toContain('forum.topicDetail.draft');
+    expect(el.querySelector('a.tc-title')?.getAttribute('href')).toMatch(/\/forum\/sunpea-double-sun$/);
+    expect(el.querySelector('a.tc-edit')?.getAttribute('href')).toMatch(/\/forum\/sunpea-double-sun\/edit$/);
+  });
+
+  it('n\'affiche ni badge de statut ni lien d\'édition pour un sujet publié', () => {
+    for (const status of ['published', undefined] as const) {
+      const el = render(makeTopic({ status }));
+      expect(el.querySelector('.tc-status')).toBeNull();
+      expect(el.querySelector('.tc-edit')).toBeNull();
+    }
+  });
+
   it('garde l\'upvote en lecture seule (désactivé) par défaut', () => {
     const el = render(makeTopic());
     const btn = el.querySelector('.counter-vote') as HTMLButtonElement;

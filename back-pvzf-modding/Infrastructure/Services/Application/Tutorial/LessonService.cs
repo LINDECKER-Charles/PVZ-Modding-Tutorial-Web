@@ -45,12 +45,14 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Tutorial
                 return ServiceResult<string>.Fail("Réservé aux modeurs.");
 
             // Un module = une langue : la langue de la leçon est TOUJOURS celle du module porteur.
+            // Module brouillon d'un tiers : introuvable (cf. ContentVisibility).
             string? moduleLanguage = await _context.Modules
+                .Where(ContentVisibility.Modules(ContentViewer.Of(actorId, actorRole)))
                 .Where(m => m.Id == moduleId)
                 .Select(m => m.Language)
                 .FirstOrDefaultAsync();
             if (moduleLanguage == null)
-                return ServiceResult<string>.Fail("Module introuvable.");
+                return ServiceResult<string>.NotFound("Module introuvable.");
 
             string language = SupportedLanguages.Canonical(moduleLanguage) ?? SupportedLanguages.Default;
 
@@ -107,11 +109,13 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Tutorial
             if (!TutorialContent.CanContribute(actorRole))
                 return ServiceResult.Fail("Réservé aux modeurs.");
 
+            // Brouillon d'un tiers (ou mini-cours d'un module brouillon d'un tiers) : introuvable.
             Lesson? lesson = await _context.Lessons
                 .Include(l => l.ContentBlocks)
+                .Where(ContentVisibility.Lessons(ContentViewer.Of(actorId, actorRole)))
                 .FirstOrDefaultAsync(l => l.Id == lessonId);
             if (lesson == null)
-                return ServiceResult.Fail("Mini-cours introuvable.");
+                return ServiceResult.NotFound("Mini-cours introuvable.");
 
             string title = req.Title != null ? req.Title.Trim() : lesson.Title;
             string? rawSummary = req.Summary ?? lesson.Summary;
@@ -183,9 +187,10 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Tutorial
 
             Lesson? lesson = await _context.Lessons
                 .Include(l => l.ContentBlocks)
+                .Where(ContentVisibility.Lessons(ContentViewer.Of(actorId, actorRole)))
                 .FirstOrDefaultAsync(l => l.Id == lessonId);
             if (lesson == null)
-                return ServiceResult.Fail("Mini-cours introuvable.");
+                return ServiceResult.NotFound("Mini-cours introuvable.");
 
             // Hard-delete : collecte les médias uploadés (lesson-media) embarqués dans les blocs
             // avant suppression, pour les libérer une fois la suppression DB confirmée. Les URLs
@@ -215,12 +220,14 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Tutorial
             if (req.OrderedIds == null || req.OrderedIds.Count == 0)
                 return ServiceResult.Fail("Liste d'ordre vide.");
 
+            // Seuls les mini-cours visibles de l'appelant sont réordonnables (cf. ContentVisibility).
             List<Lesson> lessons = await _context.Lessons
+                .Where(ContentVisibility.Lessons(ContentViewer.Of(actorId, actorRole)))
                 .Where(l => l.ModuleId == moduleId && req.OrderedIds.Contains(l.Id))
                 .ToListAsync();
 
             if (lessons.Count != req.OrderedIds.Count)
-                return ServiceResult.Fail("Un ou plusieurs mini-cours sont introuvables dans ce module.");
+                return ServiceResult.NotFound("Un ou plusieurs mini-cours sont introuvables dans ce module.");
 
             Dictionary<int, Lesson> byId = lessons.ToDictionary(l => l.Id);
             for (int i = 0; i < req.OrderedIds.Count; i++)
@@ -241,9 +248,18 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Tutorial
 
             Lesson? lesson = await _context.Lessons
                 .Include(l => l.Module)
+                .Where(ContentVisibility.Lessons(ContentViewer.Of(actorId, actorRole)))
                 .FirstOrDefaultAsync(l => l.Id == lessonId);
             if (lesson == null)
-                return ServiceResult<string>.Fail("Mini-cours introuvable.");
+                return ServiceResult<string>.NotFound("Mini-cours introuvable.");
+
+            // La discussion est un topic PUBLIÉ qui cite le titre et le lien du mini-cours : elle ne
+            // s'ouvre que sur un contenu déjà public, sans quoi elle divulguerait le brouillon.
+            bool isPublic = await _context.Lessons
+                .Where(ContentVisibility.Lessons(ContentViewer.Anonymous))
+                .AnyAsync(l => l.Id == lessonId);
+            if (!isPublic)
+                return ServiceResult<string>.Fail("La discussion s'ouvre une fois le mini-cours publié.");
 
             // Topic déjà rattaché : on renvoie son slug (idempotent).
             if (lesson.DiscussionTopicId is { } existingId)
@@ -289,33 +305,32 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Tutorial
             return ServiceResult<string>.Ok("Discussion créée.", created.Data);
         }
 
-        public async Task<LessonDetail?> GetBySlug(string slug, string? actorRole, bool includeDrafts)
+        public async Task<LessonDetail?> GetBySlug(string slug, ContentViewer viewer, bool includeDrafts)
         {
             if (string.IsNullOrWhiteSpace(slug))
                 return null;
 
-            bool canSeeDrafts = includeDrafts && TutorialContent.CanContribute(actorRole);
-
+            // Mini-cours (ou module porteur) non publié d'un tiers : introuvable (cf. ContentVisibility).
             Lesson? lesson = await _context.Lessons
                 .AsNoTracking()
                 .Include(l => l.Author)
                 .Include(l => l.Module)
                 .Include(l => l.ContentBlocks)
+                .Where(ContentVisibility.Lessons(viewer))
                 .FirstOrDefaultAsync(l => l.Slug == slug);
 
             if (lesson == null)
                 return null;
 
-            // Brouillon de mini-cours OU module non publié : invisible au public.
-            if (!canSeeDrafts &&
-                (lesson.Status != ContentStatus.Published || lesson.Module.Status != ContentStatus.Published))
-                return null;
-
-            // Navigation parmi les mini-cours visibles du même module, dans l'ordre.
+            // Navigation parmi les mini-cours visibles du même module, dans l'ordre. Les non publiés
+            // n'y figurent que sur demande ou quand on consulte soi-même un contenu non publié.
+            bool withDrafts = includeDrafts
+                              || lesson.Status != ContentStatus.Published
+                              || lesson.Module.Status != ContentStatus.Published;
             List<(int Order, string Slug, string Title)> siblings = await _context.Lessons
                 .AsNoTracking()
-                .Where(l => l.ModuleId == lesson.ModuleId &&
-                            (canSeeDrafts || l.Status == ContentStatus.Published))
+                .Where(l => l.ModuleId == lesson.ModuleId)
+                .Where(ContentVisibility.Lessons(withDrafts ? viewer : ContentViewer.Anonymous))
                 .OrderBy(l => l.Order)
                 .Select(l => new ValueTuple<int, string, string>(l.Order, l.Slug, l.Title))
                 .ToListAsync();
@@ -383,11 +398,11 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Tutorial
 
         // --- Versions : délégué à ILessonVersioningService (contrat ILessonService inchangé) ---
 
-        public Task<ServiceResult<IReadOnlyList<LessonVersionListItem>>> GetVersions(string? actorRole, int lessonId) =>
-            _versioningService.GetVersions(actorRole, lessonId);
+        public Task<ServiceResult<IReadOnlyList<LessonVersionListItem>>> GetVersions(ContentViewer viewer, int lessonId) =>
+            _versioningService.GetVersions(viewer, lessonId);
 
-        public Task<ServiceResult<LessonVersionDetail>> GetVersion(string? actorRole, int lessonId, int versionNumber) =>
-            _versioningService.GetVersion(actorRole, lessonId, versionNumber);
+        public Task<ServiceResult<LessonVersionDetail>> GetVersion(ContentViewer viewer, int lessonId, int versionNumber) =>
+            _versioningService.GetVersion(viewer, lessonId, versionNumber);
 
         public Task<ServiceResult> RestoreVersion(int actorId, string? actorRole, int lessonId, int versionNumber) =>
             _versioningService.RestoreVersion(actorId, actorRole, lessonId, versionNumber);

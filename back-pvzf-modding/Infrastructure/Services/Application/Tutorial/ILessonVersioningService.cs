@@ -1,5 +1,6 @@
 using BoilerplateJWT.API_Layer.Dtos;
 using BoilerplateJWT.API_Layer.Dtos.Tutorial;
+using BoilerplateJWT.Domain.Authorization;
 using BoilerplateJWT.Domain.Entities.Tutorial;
 
 namespace BoilerplateJWT.Infrastructure.Services.Application.Tutorial
@@ -10,11 +11,14 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Tutorial
     /// </summary>
     public interface ILessonVersioningService
     {
-        /// <summary>Historique des versions (snapshots) du mini-cours, du plus récent au plus ancien. MODDER+.</summary>
-        Task<ServiceResult<IReadOnlyList<LessonVersionListItem>>> GetVersions(string? actorRole, int lessonId);
+        /// <summary>
+        /// Historique des versions (snapshots) du mini-cours, du plus récent au plus ancien. MODDER+,
+        /// mini-cours visible de <paramref name="viewer"/> (cf. <see cref="ContentVisibility"/>).
+        /// </summary>
+        Task<ServiceResult<IReadOnlyList<LessonVersionListItem>>> GetVersions(ContentViewer viewer, int lessonId);
 
-        /// <summary>Snapshot complet d'une version donnée. MODDER+.</summary>
-        Task<ServiceResult<LessonVersionDetail>> GetVersion(string? actorRole, int lessonId, int versionNumber);
+        /// <summary>Snapshot complet d'une version donnée. MODDER+, mini-cours visible de l'appelant.</summary>
+        Task<ServiceResult<LessonVersionDetail>> GetVersion(ContentViewer viewer, int lessonId, int versionNumber);
 
         /// <summary>
         /// Restaure l'état d'une version : snapshot de l'état courant puis application du titre/résumé/
