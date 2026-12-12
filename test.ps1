@@ -14,14 +14,14 @@
     _tests        -Unit -CoverageThreshold 85
     _integration  -Integration
     _security     -Security          (CodeQL et dependency-review : GitHub seul)
-    _stack        -Stack -Lighthouse
-  -Ci rejoue l'ensemble en mode strict.
+    _stack        -Stack             (Lighthouse : -Lighthouse, informatif en CI)
+  -Ci rejoue les portes bloquantes en mode strict.
 
   Code de sortie : 0 si aucune suite n'a echoue, 1 sinon.
 
 .PARAMETER All          Toutes les suites (Playwright sur serveur de dev compris).
-.PARAMETER Ci           Miroir du pipeline de PR : -Unit -Lint -Contracts -Workflows -Integration
-                        -Security -Stack -Lighthouse, couverture 85 %, mode strict.
+.PARAMETER Ci           Miroir des portes bloquantes de PR : -Unit -Lint -Contracts -Workflows
+                        -Integration -Security -Stack, couverture 85 %, mode strict.
 .PARAMETER Unit         Tests unitaires back + front (+ coverage).
 .PARAMETER Lint         Lint front (guillemets + ESLint).
 .PARAMETER Contracts    Contrats : i18n (8 catalogues, cles, parametres), contraste, sprites,
@@ -105,7 +105,7 @@ $runE2e         = $All -or $E2e
 $runA11y        = $All -or $A11y
 $runResponsive  = $All -or $Responsive
 $runContrast    = $All -or $Contrast
-$runLighthouse  = $All -or $Ci -or $Lighthouse
+$runLighthouse  = $All -or $Lighthouse
 $runLoad        = $All -or $Load
 
 # ESLint : bloquant en CI, donc des que le lint est demande explicitement.

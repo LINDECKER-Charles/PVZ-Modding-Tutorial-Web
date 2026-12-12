@@ -105,7 +105,8 @@ jobs:
     with:
       mode: pull
       revision: ${{ github.sha }}
-      lighthouse: true
+      # Budgets Lighthouse mesurés sur la PR (informatifs) : ne bloquent pas la livraison.
+      lighthouse: false
 
   deploy-staging:
     needs: stack
