@@ -1,7 +1,19 @@
 import { TestBed } from '@angular/core/testing';
 
-import { localizeCommands, LocLinkPipe } from './loc-link.pipe';
+import { localizeCommands, localizeUrl, LocLinkPipe } from './loc-link.pipe';
 import { LanguageService } from '../services/core/language';
+
+describe('localizeUrl', () => {
+  it('préfixe la langue en conservant query et fragment', () => {
+    expect(localizeUrl('/forum/mon-sujet#c12', 'fr')).toBe('/fr/forum/mon-sujet#c12');
+    expect(localizeUrl('messages/3?x=1', 'en')).toBe('/en/messages/3?x=1');
+  });
+
+  it('cibles externes et ancres laissées intactes', () => {
+    expect(localizeUrl('https://example.com/a', 'fr')).toBe('https://example.com/a');
+    expect(localizeUrl('#top', 'fr')).toBe('#top');
+  });
+});
 
 describe('localizeCommands', () => {
   it('chaine interne simple -> commandes prefixees', () => {

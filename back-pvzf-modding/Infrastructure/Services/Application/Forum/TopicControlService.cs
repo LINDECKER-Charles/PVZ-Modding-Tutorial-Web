@@ -111,7 +111,7 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Forum
                     comment.AuthorId,
                     "answer_accepted",
                     "Votre réponse a été acceptée",
-                    $"/topics/{topic.Slug}#c{comment.Id}");
+                    NotificationLinks.Comment(topic.Slug, comment.Id));
 
             await _auditLogger.LogAsync("ANSWER_ACCEPTED", actorId,
                 $"Commentaire #{commentId} accepté comme solution du topic #{topicId} '{topic.Slug}'.");

@@ -138,12 +138,12 @@ describe('NotificationsListComponent', () => {
   });
 
   it('ouvre une notification : marque lu puis navigue sur le lien', async () => {
-    await setup([notif({ id: 1, isRead: false, link: '/topics/5' })]);
+    await setup([notif({ id: 1, isRead: false, link: '/forum/mon-sujet#c4' })]);
     const router = TestBed.inject(Router);
     const nav = spyOn(router, 'navigateByUrl').and.resolveTo(true);
     await component.open(component.items()[0]);
     expect(store.markRead).toHaveBeenCalledWith(1);
-    expect(nav).toHaveBeenCalled();
+    expect(nav).toHaveBeenCalledOnceWith(jasmine.stringMatching(/^\/[a-z]{2}\/forum\/mon-sujet#c4$/));
   });
 
   it('ligne non interactive : le texte est le bouton d ouverture, aucun contrôle imbriqué', async () => {

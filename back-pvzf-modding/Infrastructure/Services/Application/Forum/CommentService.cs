@@ -99,7 +99,7 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Forum
                 await _notificationService.CreateAsync(
                     topic.AuthorId,
                     NotificationTypes.TopicComment,
-                    $"/topics/{topic.Slug}",
+                    NotificationLinks.Topic(topic.Slug),
                     new Dictionary<string, string?>
                     {
                         ["actorName"] = actorName,
@@ -120,7 +120,7 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Forum
                     await _notificationService.CreateAsync(
                         parentAuthorId,
                         NotificationTypes.CommentReply,
-                        $"/topics/{topic.Slug}#c{comment.Id}",
+                        NotificationLinks.Comment(topic.Slug, comment.Id),
                         new Dictionary<string, string?> { ["actorName"] = actorName });
                 }
             }

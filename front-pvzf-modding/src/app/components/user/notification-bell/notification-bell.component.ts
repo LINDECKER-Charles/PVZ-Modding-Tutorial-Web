@@ -17,7 +17,7 @@ import { TranslateModule } from '@ngx-translate/core';
 import { NotificationStoreService } from '../../../services/user/notification-store.service';
 import { LanguageService } from '../../../services/core/language';
 import { NotificationDto } from '../../../models/user/notification.model';
-import { localizeCommands } from '../../../pipes/loc-link.pipe';
+import { localizeUrl } from '../../../pipes/loc-link.pipe';
 import { LocLinkPipe } from '../../../pipes/loc-link.pipe';
 import { NotificationTextPipe } from '../../../pipes/notification-text.pipe';
 
@@ -75,12 +75,7 @@ export class NotificationBellComponent {
     void this.store.markRead(notif.id);
 
     if (notif.link) {
-      const commands = localizeCommands(notif.link, this.language.current());
-      if (typeof commands === 'string') {
-        void this.router.navigateByUrl(commands);
-      } else {
-        void this.router.navigate(commands);
-      }
+      void this.router.navigateByUrl(localizeUrl(notif.link, this.language.current()));
     }
   }
 

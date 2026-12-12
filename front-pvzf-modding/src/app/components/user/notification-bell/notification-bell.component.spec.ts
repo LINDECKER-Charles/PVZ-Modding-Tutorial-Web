@@ -97,10 +97,10 @@ describe('NotificationBellComponent', () => {
   it('openNotification : navigue sur lien interne (localisé)', async () => {
     const router = TestBed.inject(Router);
     const navByUrl = spyOn(router, 'navigateByUrl').and.resolveTo(true);
-    const navigate = spyOn(router, 'navigate').and.resolveTo(true);
-    await component.openNotification(notif({ id: 2, link: '/forum/5' }));
+    await component.openNotification(notif({ id: 2, link: '/forum/mon-sujet#c7' }));
     expect(markRead).toHaveBeenCalledWith(2);
-    expect(navByUrl.calls.any() || navigate.calls.any()).toBeTrue();
+    // Fragment analysé (et non encodé dans le slug) : `/fr/forum/mon-sujet%23c7` serait un 404.
+    expect(navByUrl).toHaveBeenCalledOnceWith('/fr/forum/mon-sujet#c7');
   });
 
   it('trackById renvoie l\'id', () => {

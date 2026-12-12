@@ -77,7 +77,7 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Forum
                     await _notificationService.CreateAsync(
                         topic.AuthorId,
                         NotificationTypes.TopicVote,
-                        $"/topics/{topic.Slug}",
+                        NotificationLinks.Topic(topic.Slug),
                         new Dictionary<string, string?> { ["topicTitle"] = topic.Title });
                 }
                 catch

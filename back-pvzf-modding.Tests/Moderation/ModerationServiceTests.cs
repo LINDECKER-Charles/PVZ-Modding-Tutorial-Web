@@ -270,7 +270,7 @@ namespace BoilerplateJWT.Tests.Moderation
 
             Assert.Contains(_audit.Entries, e => e.action == "TOPIC_HIDDEN_BY_MOD");
             Assert.Contains(_notifications.Created,
-                n => n.userId == UserId && n.type == NotificationTypes.ContentHidden);
+                n => n.userId == UserId && n.type == NotificationTypes.ContentHidden && n.link == $"/forum/{topic.Slug}");
         }
 
         [Fact]
@@ -318,8 +318,10 @@ namespace BoilerplateJWT.Tests.Moderation
             Assert.False(comment.IsDeleted);
 
             Assert.Contains(_audit.Entries, e => e.action == "COMMENT_HIDDEN_BY_MOD");
+            string topicSlug = (await _db.Topics.SingleAsync(t => t.Id == topicId)).Slug;
             Assert.Contains(_notifications.Created,
-                n => n.userId == UserId && n.type == NotificationTypes.ContentHidden);
+                n => n.userId == UserId && n.type == NotificationTypes.ContentHidden
+                    && n.link == $"/forum/{topicSlug}#c{commentId}");
         }
 
         [Fact]
