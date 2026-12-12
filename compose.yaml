@@ -116,6 +116,9 @@ services:
     environment:
       PVZF_SITE_URL: ${PUBLIC_SITE_URL:?PUBLIC_SITE_URL is required}
       PVZF_API_ORIGIN: http://pvzf-modding-api:8080
+      # Indexation par les moteurs : `true` en production SEULEMENT. Toute autre valeur
+      # (défaut compris) => noindex (meta + X-Robots-Tag) et robots.txt `Disallow: /`.
+      PVZF_SEO_INDEXABLE: ${SEO_INDEXABLE:-false}
       # Angular 22 refuse (400) tout Host hors liste : hôte de PVZF_SITE_URL, loopback,
       # plus les domaines servis par l'edge (alias compris, séparés par des virgules).
       NG_ALLOWED_HOSTS: ${CADDY_DOMAINS:-}

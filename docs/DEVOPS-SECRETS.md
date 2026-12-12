@@ -50,6 +50,9 @@ automatiquement au premier run ; y ajouter une règle d'approbation si voulu).
   (`coffre generer PVZ-Modding-Tutorial-Web .env.prod JWT_KEY`).
 - `CADDY_DOMAINS` : le premier domaine sert à la vérification publique
   `https://<domaine>/healthz` en fin de déploiement.
+- `SEO_INDEXABLE` : `true` dans `.env.prod` uniquement. Absente ou toute autre valeur
+  (staging, local) : `noindex` sur chaque page (meta + `X-Robots-Tag`) et `robots.txt`
+  en `Disallow: /`. L'oublier en prod désindexe le site entier.
 
 ## Poser les secrets
 
