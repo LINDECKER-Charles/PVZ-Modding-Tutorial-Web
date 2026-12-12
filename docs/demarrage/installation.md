@@ -29,7 +29,7 @@ What you get:
 
 - **Site and API on `http://localhost:8080`** (nginx entry point, published by `compose.override.yaml`; change it with `PVZF_HTTP_PORT` in `.env`). Nothing else is published on the host.
 - `.env.example` sets `ASPNETCORE_ENVIRONMENT=Development`: migrations are applied at startup and a **seeded, email-verified E2E account** is created (`e2e@local.test`, role USER; the default password is in `back-pvzf-modding/Infrastructure/Data/DevelopmentSeeder.cs`).
-- **MCP server enabled** (`MCP_ENABLED=true`): sign in with an ADMIN or SUPER_ADMIN account, open "Connexions IA (MCP)" in the admin area and create a token to connect an AI client at `http://localhost:8080/api/mcp`. The seeded account is a plain USER, so it cannot create tokens (see [MCP](../MCP.md)).
+- **MCP server enabled** (`MCP_ENABLED=true`): sign in with an ADMIN or SUPER_ADMIN account, open "Connexions IA (MCP)" in the admin area and create a token to connect an AI client at `http://localhost:8080/api/mcp`. The seeded account is a plain USER, so it cannot create tokens until you promote it (below; see [MCP](../MCP.md)).
 - Search engines are kept out (`SEO_INDEXABLE=false`); no email leaves the machine unless you provide `SMTP_*` values; the donation flow is unavailable without `STRIPE_*`.
 - The `.env.example` values are disposable and local-only: never reuse them on a served environment.
 
@@ -39,6 +39,13 @@ Useful commands:
 docker compose logs -f api        # API logs (also: web-ssr, nginx, postgres, migrate)
 docker compose down               # stop (data kept in the pgdata volume)
 docker compose down -v            # stop and wipe the database
+```
+
+To try the administration area (moderation, AI connections, backups tab) locally, promote the seeded account in the throwaway database, then sign out and in again so the session carries the new role:
+
+```bash
+docker compose exec postgres psql -U pvzf_modding -d pvzf_modding \
+  -c "UPDATE \"Users\" SET \"Role\" = 'SUPER_ADMIN' WHERE \"Email\" = 'e2e@local.test';"
 ```
 
 The full variable reference lives in [Environment Variables](variables-environnement.md); how the stack reaches staging and production is in [Deployment](../exploitation/deploiement.md).
@@ -163,7 +170,7 @@ dotnet run --project back-boiler-auth.csproj
 
 The `http` launch profile binds the API to **`http://localhost:5050`** and sets `ASPNETCORE_ENVIRONMENT=Development`. An `https` profile exists on `https://localhost:7243`.
 
-> **Checkpoint** — the console shows the app listening on `http://localhost:5050`. `http://localhost:5050/swagger` lists the endpoints (Scalar docs are also served in development).
+> **Checkpoint** — the console shows the app listening on `http://localhost:5050`. `http://localhost:5050/health/live` answers `Healthy`. There is no interactive OpenAPI page: endpoints are listed in the [API Reference](../architecture/reference-api.md).
 
 ### 6. Frontend install
 

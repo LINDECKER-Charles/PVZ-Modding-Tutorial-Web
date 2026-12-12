@@ -101,7 +101,7 @@ Exhaustively in [Environment Variables](../demarrage/variables-environnement.md)
 
 ### Where is the API documented?
 
-Swagger and Scalar are exposed by the backend in development. A curated reference lives at [API Reference](../architecture/reference-api.md) — roughly 144 endpoints across 28 controllers.
+In the [API Reference](../architecture/reference-api.md): 152 REST endpoints across 30 controllers, with required roles and rate limits, plus the MCP endpoint. No interactive OpenAPI page is mapped at the moment, although the Swagger and Scalar packages are referenced.
 
 ---
 

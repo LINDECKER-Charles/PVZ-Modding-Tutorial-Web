@@ -41,7 +41,7 @@ Three tables: **product terms** (what users see), **technical terms** (explained
 
 | Term | Meaning |
 |---|---|
-| **API** | The backend's "service counter": a set of web addresses (~144 here) the frontend calls to read or change data. |
+| **API** | The backend's "service counter": a set of web addresses (about 150 here) the frontend calls to read or change data. |
 | **age** | A simple file-encryption tool. Backups are encrypted with a public key only: the server can encrypt but never decrypt them; the private key is kept off the server. |
 | **app-select** | The site's designed dropdown component (`<app-select>`), used instead of the browser's native `<select>`: themed, searchable and keyboard-accessible. |
 | **Audit log** | A permanent, append-only record of who did what and when — every admin and moderation action lands here. |
