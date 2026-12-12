@@ -9,6 +9,8 @@ import {AdminRequest} from '../../../services/request/admin/admin-request';
 import {AuditLogEntry, AuditLogQuery} from '../../../models/audit/audit-log.model';
 import {RevealDirective} from '../../../directives/reveal.directive';
 import {EmptyStateComponent} from '../../shared/empty-state/empty-state';
+import {SelectComponent} from '../../shared/select/select.component';
+import {literalOptions} from '../../shared/select/select-options';
 import {finalize} from 'rxjs/operators';
 
 type HttpMethod = 'POST' | 'PUT' | 'PATCH' | 'DELETE';
@@ -16,7 +18,7 @@ type HttpMethod = 'POST' | 'PUT' | 'PATCH' | 'DELETE';
 @Component({
   selector: 'app-admin-audit-logs',
   standalone: true,
-  imports: [CommonModule, RouterModule, FormsModule, TranslateModule, RevealDirective, EmptyStateComponent],
+  imports: [CommonModule, RouterModule, FormsModule, TranslateModule, RevealDirective, EmptyStateComponent, SelectComponent],
   templateUrl: './admin-audit-logs.html',
   styleUrl: './admin-audit-logs.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -24,6 +26,7 @@ type HttpMethod = 'POST' | 'PUT' | 'PATCH' | 'DELETE';
 export class AdminAuditLogs implements OnInit {
   public readonly availableMethods: HttpMethod[] = ['POST', 'PUT', 'PATCH', 'DELETE'];
   public readonly pageSizeOptions: number[] = [25, 50, 100, 200];
+  public readonly pageSizeSelectOptions = literalOptions(this.pageSizeOptions);
 
   public readonly entries = signal<AuditLogEntry[]>([]);
   public readonly hasMore = signal(false);

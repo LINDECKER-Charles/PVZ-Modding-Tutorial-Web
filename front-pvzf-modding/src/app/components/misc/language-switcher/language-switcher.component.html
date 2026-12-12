@@ -1,20 +1,19 @@
-<label class="lang-switcher">
-  <span class="sr-only">{{ 'language.label' | translate }}</span>
-  <svg class="lang-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+<app-select
+  class="lang-switcher"
+  data-testid="lang-select"
+  appearance="nav"
+  panelAlign="end"
+  [searchable]="true"
+  [options]="options()"
+  [value]="current()"
+  [ariaLabel]="'language.select' | translate"
+  (selectionChange)="onSelect($event)"
+>
+  <svg appSelectLeading class="lang-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
     <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.8" />
     <path
       d="M3 12h18M12 3c2.5 2.6 2.5 15.4 0 18M12 3c-2.5 2.6-2.5 15.4 0 18"
       stroke="currentColor" stroke-width="1.8" stroke-linecap="round"
     />
   </svg>
-  <select
-    class="lang-select"
-    data-testid="lang-select"
-    (change)="onChange($event)"
-    [attr.aria-label]="'language.select' | translate"
-  >
-    @for (lang of options(); track lang.code) {
-      <option [value]="lang.code" [selected]="lang.code === current()">{{ lang.nativeName }}</option>
-    }
-  </select>
-</label>
+</app-select>

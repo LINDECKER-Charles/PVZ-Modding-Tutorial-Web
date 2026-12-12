@@ -1,6 +1,6 @@
 @import "tailwindcss";
 
-/* Charte admin globale : .adm-toolbar / .adm-field / .adm-input / .adm-select /
+/* Charte admin globale : .adm-toolbar / .adm-field / .adm-input /
    .adm-panel* / .adm-table* / .method-pill / .m-* / .tb-spacer proviennent de
    admin-theme.css. Ici : chips de méthode (multi-sélection), pills de statut
    numériques (paliers 2xx/4xx/5xx), états de chargement et barre de pagination. */

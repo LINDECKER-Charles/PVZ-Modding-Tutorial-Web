@@ -210,9 +210,9 @@ describe('TopicListComponent (logic)', () => {
 
   it('onCategoryChange applique la catégorie et recharge', async () => {
     const c = build();
-    c.onCategoryChange({ target: { value: 'cat' } } as unknown as Event);
+    c.onCategoryChange('cat');
     expect(c.category()).toBe('cat');
-    c.onCategoryChange({ target: { value: '' } } as unknown as Event);
+    c.onCategoryChange('');
     expect(c.category()).toBeUndefined();
   });
 
@@ -243,7 +243,7 @@ describe('TopicListComponent (logic)', () => {
 
   it('changeLanguageFilter via onLanguageFilterChange persiste et recharge', async () => {
     const c = build();
-    c.onLanguageFilterChange({ target: { value: 'fr' } } as unknown as Event);
+    c.onLanguageFilterChange('fr');
     await Promise.resolve();
     expect(c.languageFilter()).toBe('fr');
     expect(JSON.parse(localStorage.getItem('pvzf.filters.forum')!).lang).toBe('fr');
@@ -354,7 +354,7 @@ describe('TopicListComponent (logic)', () => {
   it('un changement de langue d interface ne modifie plus le filtre de contenu', async () => {
     const c = build();
     await c.ngOnInit();
-    c.onLanguageFilterChange({ target: { value: 'fr' } } as unknown as Event);
+    c.onLanguageFilterChange('fr');
     await Promise.resolve();
     langSig.set('es'); // bascule de l interface : ne doit plus impacter le filtre
     await Promise.resolve();

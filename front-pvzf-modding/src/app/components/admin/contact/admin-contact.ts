@@ -23,6 +23,8 @@ import {
 } from '../../../models/support/contact.model';
 import { PaginationComponent } from '../../shared/pagination/pagination';
 import { EmptyStateComponent } from '../../shared/empty-state/empty-state';
+import { SelectComponent } from '../../shared/select/select.component';
+import { keyedOptions } from '../../shared/select/select-options';
 
 /** Valeur de filtre : un type/statut précis ou `'all'` (pas de filtre serveur). */
 type TypeFilter = ContactRequestType | 'all';
@@ -36,7 +38,7 @@ type StatusFilter = ContactRequestStatus | 'all';
 @Component({
   selector: 'app-admin-contact',
   standalone: true,
-  imports: [CommonModule, TranslateModule, PaginationComponent, EmptyStateComponent],
+  imports: [CommonModule, TranslateModule, PaginationComponent, EmptyStateComponent, SelectComponent],
   templateUrl: './admin-contact.html',
   styleUrl: './admin-contact.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -64,8 +66,8 @@ export class AdminContact implements OnInit {
   /** Demande dont le changement de statut est en cours (verrou par ligne). */
   public readonly processingId = signal<number | null>(null);
 
-  public readonly typeOptions: readonly TypeFilter[] = ['all', 'problem', 'feedback'];
-  public readonly statusOptions: readonly StatusFilter[] = ['all', 'new', 'processed'];
+  public readonly typeOptions = keyedOptions<TypeFilter>(['all', 'problem', 'feedback'], 'admin.contact.type.');
+  public readonly statusOptions = keyedOptions<StatusFilter>(['all', 'new', 'processed'], 'admin.contact.status.');
 
   public readonly pageSize = AdminContact.PAGE_SIZE;
   public readonly totalPages = computed(() =>

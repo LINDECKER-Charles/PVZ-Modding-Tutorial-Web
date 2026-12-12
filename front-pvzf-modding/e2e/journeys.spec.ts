@@ -102,7 +102,8 @@ test.describe('journeys: public navigation and forms (no backend)', () => {
     const homeLink = page.locator('nav.nav-desktop a.nav-link').first();
     await expect(homeLink).toHaveText('Home');
 
-    await page.getByTestId('lang-select').selectOption('fr');
+    await page.getByTestId('lang-select').getByRole('combobox').click();
+    await page.getByRole('option', { name: 'Français' }).click();
 
     await expect(page).toHaveURL(/\/fr(\/|$)/);
     await expect(homeLink).toHaveText('Accueil');

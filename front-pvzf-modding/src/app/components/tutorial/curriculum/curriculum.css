@@ -231,21 +231,6 @@
   color: var(--ink-muted);
 }
 
-.field select {
-  padding: 0.5rem 0.8rem;
-  font-family: var(--font-head);
-  font-weight: 700;
-  font-size: 13px;
-  text-transform: none;
-  letter-spacing: 0;
-  color: var(--ink-strong);
-  background: var(--surface-card);
-  border: 2.5px solid var(--border-strong);
-  border-radius: var(--radius-pill);
-  box-shadow: var(--shadow-xs);
-  cursor: pointer;
-}
-
 .curriculum-drafts-check {
   font-family: var(--font-head);
   font-weight: 700;

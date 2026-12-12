@@ -18,36 +18,36 @@
     </label>
 
     <label class="adm-field">
-      <span class="adm-field__label">{{ 'admin.users.colRole' | translate }}</span>
-      <select class="adm-select" [(ngModel)]="roleFilter" (ngModelChange)="onFilterChange()">
-        <option value="ALL">{{ 'admin.users.allRoles' | translate }}</option>
-        <option value="USER">{{ 'common.role.USER' | translate }}</option>
-        <option value="ADMIN">{{ 'common.role.ADMIN' | translate }}</option>
-        <option value="SUPER_ADMIN">{{ 'common.role.SUPER_ADMIN' | translate }}</option>
-        <option value="BANNED">{{ 'admin.users.banned' | translate }}</option>
-      </select>
+      <span class="adm-field__label" id="users-role-label">{{ 'admin.users.colRole' | translate }}</span>
+      <app-select
+        appearance="compact"
+        ariaLabelledby="users-role-label"
+        [options]="roleOptions"
+        [(ngModel)]="roleFilter"
+        (ngModelChange)="onFilterChange()"
+      />
     </label>
 
     <label class="adm-field">
-      <span class="adm-field__label">{{ 'admin.users.colStatus' | translate }}</span>
-      <select class="adm-select" [(ngModel)]="verificationFilter" (ngModelChange)="onFilterChange()">
-        <option value="ALL">{{ 'admin.users.allStatuses' | translate }}</option>
-        <option value="VERIFIED">{{ 'admin.users.verified' | translate }}</option>
-        <option value="UNVERIFIED">{{ 'admin.users.unverified' | translate }}</option>
-      </select>
+      <span class="adm-field__label" id="users-status-label">{{ 'admin.users.colStatus' | translate }}</span>
+      <app-select
+        appearance="compact"
+        ariaLabelledby="users-status-label"
+        [options]="verificationOptions"
+        [(ngModel)]="verificationFilter"
+        (ngModelChange)="onFilterChange()"
+      />
     </label>
 
     <label class="adm-field">
-      <span class="adm-field__label">{{ 'admin.users.perPage' | translate }}</span>
-      <select
-        class="adm-select"
+      <span class="adm-field__label" id="users-per-page-label">{{ 'admin.users.perPage' | translate }}</span>
+      <app-select
+        appearance="compact"
+        ariaLabelledby="users-per-page-label"
+        [options]="pageSizeSelectOptions"
         [ngModel]="pageSize()"
         (ngModelChange)="onPageSizeChange($event)"
-      >
-        @for (size of pageSizeOptions; track size) {
-          <option [ngValue]="size">{{ size }}</option>
-        }
-      </select>
+      />
     </label>
 
     <span class="tb-spacer"></span>

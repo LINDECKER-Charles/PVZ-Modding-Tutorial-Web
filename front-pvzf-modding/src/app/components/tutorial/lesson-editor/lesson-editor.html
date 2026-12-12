@@ -149,12 +149,9 @@
                       @case ('code') {
                         <div class="code-fields">
                           <label class="field field-inline">
-                            <span>{{ 'tutorial.lessonEditor.codeLanguage' | translate }}</span>
-                            <select class="input-wood" [formControl]="block.language">
-                              @for (lang of languages; track lang.value) {
-                                <option [value]="lang.value">{{ lang.value === 'plaintext' ? ('common.plainText' | translate) : lang.label }}</option>
-                              }
-                            </select>
+                            <span [id]="'code-language-label-' + block.uid">{{ 'tutorial.lessonEditor.codeLanguage' | translate }}</span>
+                            <app-select appearance="wood" [ariaLabelledby]="'code-language-label-' + block.uid"
+                                        [searchable]="true" [options]="codeLanguageOptions" [formControl]="block.language" />
                           </label>
                           <label class="field field-inline">
                             <span>{{ 'tutorial.lessonEditor.codeFileName' | translate }}</span>
@@ -265,12 +262,8 @@
         <app-checkbox formControlName="publish" [label]="'tutorial.lessonEditor.publishNow' | translate"></app-checkbox>
       } @else {
         <label class="field">
-          <span>{{ 'tutorial.lessonEditor.fieldStatus' | translate }}</span>
-          <select class="input-wood" formControlName="status">
-            @for (s of statuses; track s.value) {
-              <option [value]="s.value">{{ s.labelKey | translate }}</option>
-            }
-          </select>
+          <span id="lesson-status-label">{{ 'tutorial.lessonEditor.fieldStatus' | translate }}</span>
+          <app-select appearance="wood" ariaLabelledby="lesson-status-label" [options]="statuses" formControlName="status" />
         </label>
       }
 
