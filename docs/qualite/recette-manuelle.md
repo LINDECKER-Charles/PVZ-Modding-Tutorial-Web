@@ -31,7 +31,7 @@ Cocher chaque case **uniquement** si le comportement est correct **ET** propre (
 
 > Ces points s'appliquent partout. Les cocher page par page dans les sections suivantes, mais voici la grille de référence.
 
-- [ ] **Zéro émoji** affiché (icônes = SVG `currentColor` ou sprites PvZ). Vérifier en priorité les posts forum (plus de 📂 catégorie, plus de 👁 vues).
+- [ ] **Zéro émoji** affiché (icônes = SVG `currentColor` ou sprites PvZ). Vérifier en priorité les posts forum (plus de U+1F4C2 catégorie, plus de U+1F441 vues).
 - [ ] **i18n** : aucun texte en dur ; tout se traduit en changeant de langue ; pas de clé brute (`forum.xxx`) visible ; pluriels/dates localisés.
 - [ ] **Thèmes clair/sombre** : lisibilité et contrastes OK dans les deux ; pas de couleur en dur cassée en sombre.
 - [ ] **Responsive** : pas de débordement horizontal, pas d'élément tronqué/superposé ; cibles tactiles ≥ 44px.
@@ -162,7 +162,7 @@ Cocher chaque case **uniquement** si le comportement est correct **ET** propre (
 ## 11. Design / charte & purge émojis (32) + FIX-2
 
 - [ ] **Aucun émoji** nulle part (re-balayer forum, tuto, messagerie, notifications, admin) — sprites/SVG uniquement.
-- [ ] Décision PO sur le **☯ Fusion** appliquée (gardé tel quel ou converti en asset/SVG).
+- [ ] Décision PO sur le **yin-yang Fusion** appliquée (gardé tel quel ou converti en asset/SVG).
 - [ ] Boutons/inputs/cards suivent une nomenclature unique chartée ; composants partagés (PageHead, EmptyState, ErrorState, Pagination, RoleTag) réutilisés partout.
 - [ ] Cohérence visuelle clair **et** sombre.
 
