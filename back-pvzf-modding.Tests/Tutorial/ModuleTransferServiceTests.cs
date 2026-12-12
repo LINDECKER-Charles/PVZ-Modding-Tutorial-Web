@@ -15,7 +15,6 @@ using BoilerplateJWT.Tests.TestDoubles;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.FileProviders;
 using Xunit;
 
 namespace BoilerplateJWT.Tests.Tutorial
@@ -509,7 +508,6 @@ namespace BoilerplateJWT.Tests.Tutorial
             return doc.RootElement[0].GetProperty("url").GetString()!;
         }
 
-        /// <summary>PNG 1x1 transparent valide (signature reconnue par FileUploadService).</summary>
         private static User NewUser(int id, string slug, string role) => new()
         {
             Id = id,
@@ -550,22 +548,6 @@ namespace BoilerplateJWT.Tests.Tutorial
 
             public Task<string?> GetOrCreateVariantAsync(string relativeOriginalPath, int maxDimension) =>
                 Task.FromResult<string?>(null);
-        }
-
-        private sealed class FakeEnv : IWebHostEnvironment
-        {
-            public FakeEnv(string webRoot)
-            {
-                WebRootPath = webRoot;
-                ContentRootPath = webRoot;
-            }
-
-            public string WebRootPath { get; set; }
-            public IFileProvider WebRootFileProvider { get; set; } = null!;
-            public string ApplicationName { get; set; } = "tests";
-            public IFileProvider ContentRootFileProvider { get; set; } = null!;
-            public string ContentRootPath { get; set; }
-            public string EnvironmentName { get; set; } = "Development";
         }
     }
 }

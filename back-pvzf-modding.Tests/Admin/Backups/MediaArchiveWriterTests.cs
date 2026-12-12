@@ -2,9 +2,9 @@ using System.Formats.Tar;
 using System.IO.Compression;
 using BoilerplateJWT.Infrastructure.Services.Application.Admin.Backups;
 using BoilerplateJWT.Infrastructure.Services.External.Backup;
+using BoilerplateJWT.Tests.TestDoubles;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.Configuration;
-using Microsoft.Extensions.FileProviders;
 using Xunit;
 
 namespace BoilerplateJWT.Tests.Admin.Backups
@@ -112,22 +112,6 @@ namespace BoilerplateJWT.Tests.Admin.Backups
                 archiver.CreateAsync(BackupContent.Media, Path.Combine(_root, "out.age"), CancellationToken.None));
 
             Assert.Contains("a échoué (code", ex.Message);
-        }
-
-        private sealed class FakeEnv : IWebHostEnvironment
-        {
-            public FakeEnv(string root)
-            {
-                WebRootPath = root;
-                ContentRootPath = root;
-            }
-
-            public string WebRootPath { get; set; }
-            public IFileProvider WebRootFileProvider { get; set; } = new NullFileProvider();
-            public string ApplicationName { get; set; } = "tests";
-            public IFileProvider ContentRootFileProvider { get; set; } = new NullFileProvider();
-            public string ContentRootPath { get; set; }
-            public string EnvironmentName { get; set; } = "Test";
         }
     }
 }

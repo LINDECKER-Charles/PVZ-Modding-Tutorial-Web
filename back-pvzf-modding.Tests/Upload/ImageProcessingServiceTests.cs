@@ -1,7 +1,6 @@
 using BoilerplateJWT.Infrastructure.Services.External.Upload;
 using BoilerplateJWT.Tests.TestDoubles;
 using Microsoft.AspNetCore.Hosting;
-using Microsoft.Extensions.FileProviders;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 using SixLabors.ImageSharp;
@@ -475,22 +474,6 @@ namespace BoilerplateJWT.Tests.Upload
         public void Dispose()
         {
             try { Directory.Delete(_root, recursive: true); } catch { /* best-effort */ }
-        }
-
-        private sealed class FakeEnv : IWebHostEnvironment
-        {
-            public FakeEnv(string webRoot)
-            {
-                WebRootPath = webRoot;
-                ContentRootPath = webRoot;
-            }
-
-            public string WebRootPath { get; set; }
-            public IFileProvider WebRootFileProvider { get; set; } = null!;
-            public string ApplicationName { get; set; } = "tests";
-            public IFileProvider ContentRootFileProvider { get; set; } = null!;
-            public string ContentRootPath { get; set; }
-            public string EnvironmentName { get; set; } = "Development";
         }
     }
 }

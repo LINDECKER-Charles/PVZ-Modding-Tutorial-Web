@@ -14,7 +14,6 @@ using BoilerplateJWT.Infrastructure.Services.External.Upload;
 using BoilerplateJWT.Tests.TestDoubles;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.FileProviders;
 using Xunit;
 
 namespace BoilerplateJWT.Tests.Tutorial
@@ -404,7 +403,6 @@ namespace BoilerplateJWT.Tests.Tutorial
             Assert.Contains("uploads/lesson-media/fantome.png", block.ImagesJson);
         }
 
-
         // ===================================== Helpers =====================================
 
         private async Task AssertImportFails(ModuleExport export, string messageFragment)
@@ -497,7 +495,6 @@ namespace BoilerplateJWT.Tests.Tutorial
             return module;
         }
 
-        /// <summary>PNG 1x1 valide (signature reconnue par FileUploadService).</summary>
         private static User NewUser(int id, string slug, string role) => new()
         {
             Id = id,
@@ -524,22 +521,6 @@ namespace BoilerplateJWT.Tests.Tutorial
 
             public Task<string?> GetOrCreateVariantAsync(string relativeOriginalPath, int maxDimension) =>
                 Task.FromResult<string?>(null);
-        }
-
-        private sealed class FakeEnv : IWebHostEnvironment
-        {
-            public FakeEnv(string webRoot)
-            {
-                WebRootPath = webRoot;
-                ContentRootPath = webRoot;
-            }
-
-            public string WebRootPath { get; set; }
-            public IFileProvider WebRootFileProvider { get; set; } = new NullFileProvider();
-            public string ApplicationName { get; set; } = "tests";
-            public IFileProvider ContentRootFileProvider { get; set; } = new NullFileProvider();
-            public string ContentRootPath { get; set; }
-            public string EnvironmentName { get; set; } = "Development";
         }
     }
 }
