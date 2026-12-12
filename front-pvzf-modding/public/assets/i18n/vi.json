@@ -1031,7 +1031,8 @@
         "endpoint": "Địa chỉ máy chủ MCP",
         "claudeCode": "Claude Code (dòng lệnh)",
         "json": "Cấu hình JSON",
-        "jsonHint": "Dành cho Claude Code (tệp .mcp.json của dự án) và các ứng dụng chấp nhận máy chủ HTTP có tiêu đề. Claude Desktop chỉ chấp nhận máy chủ từ xa qua OAuth, hiện chưa được hỗ trợ.",
+        "jsonHint": "Dành cho Claude Code (tệp .mcp.json của dự án) và mọi ứng dụng khách hỗ trợ máy chủ HTTP có header.",
+        "desktopHint": "Claude Desktop và claude.ai: Cài đặt > Trình kết nối > Thêm trình kết nối tùy chỉnh, nhập URL ở trên, chọn phương thức đăng nhập \"API key\" rồi dán token. Kết nối xuất phát từ hạ tầng của Anthropic: trang web phải truy cập được qua HTTPS công khai và token không được giới hạn theo IP.",
         "tokenPlaceholder": "Thay <MCP_TOKEN> bằng token được tạo bên dưới.",
         "tokenFilled": "Hướng dẫn này chứa token bạn vừa tạo: đừng chia sẻ."
       },

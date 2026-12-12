@@ -72,6 +72,7 @@
       <div class="mcp-snippet">
         <h3 class="mcp-snippet__title">{{ 'admin.mcp.connect.json' | translate }}</h3>
         <p class="mcp-hint">{{ 'admin.mcp.connect.jsonHint' | translate }}</p>
+        <p class="mcp-hint">{{ 'admin.mcp.connect.desktopHint' | translate }}</p>
         <div class="mcp-code">
           <pre class="mcp-code__text">{{ jsonConfig() }}</pre>
           <button type="button" class="btn-secondary btn-compact" [disabled]="!endpoint()" (click)="copy('json', jsonConfig())">

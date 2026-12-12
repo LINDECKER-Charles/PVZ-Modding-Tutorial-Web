@@ -1039,7 +1039,8 @@
         "endpoint": "Adresse du serveur MCP",
         "claudeCode": "Claude Code (terminal)",
         "json": "Configuration JSON",
-        "jsonHint": "Pour Claude Code (fichier .mcp.json du projet) et les clients qui acceptent un serveur HTTP avec en-têtes. Claude Desktop n'accepte les serveurs distants que via OAuth, non pris en charge pour l'instant.",
+        "jsonHint": "Pour Claude Code (fichier .mcp.json du projet) et tout client qui accepte un serveur HTTP avec en-têtes.",
+        "desktopHint": "Claude Desktop et claude.ai : Réglages > Connecteurs > Ajouter un connecteur personnalisé, saisir l'URL ci-dessus, choisir la méthode « API key » puis coller le jeton. La connexion part de l'infrastructure d'Anthropic : le site doit être joignable en HTTPS public et le jeton ne doit pas être restreint par IP.",
         "tokenPlaceholder": "Remplacez <MCP_TOKEN> par un jeton créé ci-dessous.",
         "tokenFilled": "Ces instructions contiennent le jeton que vous venez de créer : ne les partagez pas."
       },

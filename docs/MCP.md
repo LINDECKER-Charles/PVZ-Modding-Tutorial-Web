@@ -109,8 +109,14 @@ serveur HTTP avec en-têtes) :
 }
 ```
 
-Claude Desktop n'accepte les serveurs distants que par OAuth : non pris en charge pour
-l'instant (voir « Suite »). Vérifier la connexion avec l'outil `mcp_whoami`.
+Claude Desktop et claude.ai : *Réglages > Connecteurs > Ajouter un connecteur personnalisé*,
+URL ci-dessus, méthode de connexion « API key » (envoyée en `Authorization: Bearer`), puis le
+jeton. La connexion part de l'infrastructure d'Anthropic, pas du poste : le site doit être
+joignable en HTTPS public (pas `localhost`) et le jeton ne doit pas être restreint par IP. Sur
+les offres Team/Enterprise, un identifiant fixe est partagé par tous les utilisateurs du
+connecteur : réserver ce mode à un jeton en lecture seule ou à scopes minimaux.
+
+Vérifier la connexion avec l'outil `mcp_whoami`.
 
 ## Configuration
 
@@ -149,7 +155,8 @@ Migration : `AddMcpAccessTokens` (table `McpAccessTokens`, index unique sur l'em
 ## Limites et suite
 
 - **OAuth 2.1** (découverte des métadonnées de ressource protégée, enregistrement dynamique,
-  PKCE) non implémenté : prérequis pour Claude Desktop et les connecteurs claude.ai. Le
+  PKCE) non implémenté : il remplacerait le jeton fixe des connecteurs Claude Desktop /
+  claude.ai par une connexion propre à chaque administrateur. Le
   schéma `McpToken` est isolé derrière une politique d'autorisation dédiée, ce qui permet
   d'ajouter un second schéma sans toucher aux outils.
 - Pas de suppression de contenu, de gestion des rôles ni d'envoi de messages privés par MCP.

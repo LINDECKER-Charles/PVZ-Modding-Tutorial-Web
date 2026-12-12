@@ -1031,7 +1031,8 @@
         "endpoint": "MCP 서버 주소",
         "claudeCode": "Claude Code (터미널)",
         "json": "JSON 설정",
-        "jsonHint": "Claude Code(프로젝트의 .mcp.json 파일)와 헤더가 있는 HTTP 서버를 지원하는 클라이언트용입니다. Claude Desktop은 원격 서버를 OAuth로만 허용하며, OAuth는 아직 지원되지 않습니다.",
+        "jsonHint": "Claude Code(프로젝트 .mcp.json 파일) 및 헤더가 있는 HTTP 서버를 지원하는 모든 클라이언트용입니다.",
+        "desktopHint": "Claude Desktop 및 claude.ai: 설정 > 커넥터 > 사용자 지정 커넥터 추가에서 위 URL을 입력하고 로그인 방식으로 \"API key\"를 선택한 뒤 토큰을 붙여 넣으세요. 연결은 Anthropic 인프라에서 이루어지므로 사이트는 공개 HTTPS로 접근할 수 있어야 하며 토큰에 IP 제한이 없어야 합니다.",
         "tokenPlaceholder": "<MCP_TOKEN>을 아래에서 만든 토큰으로 바꾸세요.",
         "tokenFilled": "이 안내에는 방금 만든 토큰이 들어 있습니다. 공유하지 마세요."
       },

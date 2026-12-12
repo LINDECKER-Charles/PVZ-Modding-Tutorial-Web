@@ -1031,7 +1031,8 @@
         "endpoint": "MCP 服务器地址",
         "claudeCode": "Claude Code（终端）",
         "json": "JSON 配置",
-        "jsonHint": "适用于 Claude Code（项目的 .mcp.json 文件）以及支持带请求头 HTTP 服务器的客户端。Claude Desktop 仅通过 OAuth 接受远程服务器，目前尚不支持 OAuth。",
+        "jsonHint": "适用于 Claude Code（项目的 .mcp.json 文件）以及任何支持带请求头的 HTTP 服务器的客户端。",
+        "desktopHint": "Claude Desktop 和 claude.ai：设置 > 连接器 > 添加自定义连接器，输入上方 URL，登录方式选择“API key”并粘贴令牌。连接来自 Anthropic 的基础设施：站点必须可通过公网 HTTPS 访问，且令牌不能设置 IP 限制。",
         "tokenPlaceholder": "将 <MCP_TOKEN> 替换为下方创建的令牌。",
         "tokenFilled": "这些说明包含你刚创建的令牌：请勿分享。"
       },

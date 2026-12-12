@@ -1031,7 +1031,8 @@
         "endpoint": "Dirección del servidor MCP",
         "claudeCode": "Claude Code (terminal)",
         "json": "Configuración JSON",
-        "jsonHint": "Para Claude Code (archivo .mcp.json del proyecto) y clientes que aceptan un servidor HTTP con cabeceras. Claude Desktop solo acepta servidores remotos mediante OAuth, que aún no está disponible.",
+        "jsonHint": "Para Claude Code (archivo .mcp.json del proyecto) y cualquier cliente que acepte un servidor HTTP con cabeceras.",
+        "desktopHint": "Claude Desktop y claude.ai: Ajustes > Conectores > Añadir conector personalizado, introduce la URL anterior, elige el método de acceso \"API key\" y pega el token. La conexión sale de la infraestructura de Anthropic: el sitio debe ser accesible por HTTPS público y el token no debe estar restringido por IP.",
         "tokenPlaceholder": "Sustituye <MCP_TOKEN> por un token creado abajo.",
         "tokenFilled": "Estas instrucciones contienen el token que acabas de crear: no las compartas."
       },
