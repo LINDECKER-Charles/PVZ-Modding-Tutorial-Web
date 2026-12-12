@@ -1612,6 +1612,13 @@
       "show": "Show password",
       "hide": "Hide password"
     },
+    "select": {
+      "placeholder": "Choose an option",
+      "filterLabel": "Filter options",
+      "filterPlaceholder": "Type to filter",
+      "noResults": "No option matches \"{{query}}\"",
+      "empty": "No options available"
+    },
     "markdownEditor": {
       "tablistLabel": "Editing mode",
       "tabWrite": "Write",

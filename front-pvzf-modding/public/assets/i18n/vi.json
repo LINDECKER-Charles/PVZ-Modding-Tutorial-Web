@@ -1604,6 +1604,13 @@
       "show": "Hiện mật khẩu",
       "hide": "Ẩn mật khẩu"
     },
+    "select": {
+      "placeholder": "Chọn một tùy chọn",
+      "filterLabel": "Lọc tùy chọn",
+      "filterPlaceholder": "Nhập để lọc",
+      "noResults": "Không có tùy chọn nào khớp với \"{{query}}\"",
+      "empty": "Không có tùy chọn nào"
+    },
     "markdownEditor": {
       "tablistLabel": "Chế độ chỉnh sửa",
       "tabWrite": "Viết",

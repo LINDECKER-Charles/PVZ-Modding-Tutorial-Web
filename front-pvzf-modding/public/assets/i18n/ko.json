@@ -1604,6 +1604,13 @@
       "show": "비밀번호 표시",
       "hide": "비밀번호 숨기기"
     },
+    "select": {
+      "placeholder": "옵션 선택",
+      "filterLabel": "옵션 필터",
+      "filterPlaceholder": "입력하여 필터링",
+      "noResults": "\"{{query}}\"와(과) 일치하는 옵션이 없습니다",
+      "empty": "사용 가능한 옵션이 없습니다"
+    },
     "markdownEditor": {
       "tablistLabel": "편집 모드",
       "tabWrite": "작성",

@@ -1,0 +1,163 @@
+<button
+  #trigger
+  type="button"
+  class="app-select__trigger"
+  role="combobox"
+  aria-haspopup="listbox"
+  [id]="triggerId()"
+  [attr.aria-expanded]="isOpen()"
+  [attr.aria-controls]="isOpen() ? listboxId : null"
+  [attr.aria-activedescendant]="filterFocused() ? null : activeDescendant()"
+  [attr.aria-label]="ariaLabel() ?? null"
+  [attr.aria-labelledby]="ariaLabelledby() ?? null"
+  [attr.aria-describedby]="ariaDescribedby() ?? null"
+  [attr.aria-invalid]="isInvalid() ? 'true' : null"
+  [attr.aria-required]="isRequired() ? 'true' : null"
+  [disabled]="isDisabled()"
+  (pointerdown)="onTriggerPointerDown($event)"
+  (click)="onTriggerClick()"
+  (keydown)="onTriggerKeydown($event)"
+  (keyup)="onTriggerKeyup($event)"
+  (blur)="onTriggerBlur()"
+>
+  <ng-content select="[appSelectLeading]" />
+  @if (selected(); as current) {
+    <ng-container *ngTemplateOutlet="media; context: { $implicit: current.option }" />
+    <span class="app-select__value" [attr.lang]="current.option.lang ?? null">
+      {{ current.option.labelKey ? (current.option.labelKey | translate) : current.option.label }}
+    </span>
+  } @else {
+    <span class="app-select__value is-placeholder">
+      {{ placeholder() ?? ('shared.select.placeholder' | translate) }}
+    </span>
+  }
+  <span class="app-select__cap" aria-hidden="true">
+    <svg class="app-select__chevron" viewBox="0 0 24 24" focusable="false">
+      <path d="M6 9.5l6 6 6-6" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+    </svg>
+  </span>
+</button>
+
+<ng-template
+  cdkConnectedOverlay
+  [cdkConnectedOverlayOrigin]="trigger"
+  [cdkConnectedOverlayOpen]="isOpen()"
+  [cdkConnectedOverlayPositions]="positions()"
+  [cdkConnectedOverlayMinWidth]="triggerWidth()"
+  [cdkConnectedOverlayViewportMargin]="8"
+  [cdkConnectedOverlayPush]="true"
+  cdkConnectedOverlayPanelClass="app-select-pane"
+  (overlayOutsideClick)="close(false)"
+  (detach)="onOverlayDetach()"
+  (positionChange)="onPositionChange($event)"
+>
+  <div
+    class="app-select__panel"
+    [style.--app-select-trigger-width.px]="triggerWidth()"
+    [class.is-above]="panelAbove()"
+    [class.app-select__panel--compact]="appearance() === 'compact' || appearance() === 'nav'"
+    (mousedown)="onPanelMouseDown($event)"
+  >
+    @if (searchable()) {
+      <div class="app-select__search">
+        <svg class="app-select__search-icon" viewBox="0 0 24 24" focusable="false" aria-hidden="true">
+          <circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="2.4" />
+          <path d="M16 16l4.5 4.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" />
+        </svg>
+        <input
+          #filter
+          type="text"
+          class="app-select__filter"
+          role="combobox"
+          aria-autocomplete="list"
+          aria-expanded="true"
+          autocomplete="off"
+          spellcheck="false"
+          [attr.aria-controls]="listboxId"
+          [attr.aria-activedescendant]="activeDescendant()"
+          [attr.aria-label]="'shared.select.filterLabel' | translate"
+          [placeholder]="'shared.select.filterPlaceholder' | translate"
+          [value]="query()"
+          (input)="onFilterInput($event)"
+          (keydown)="onFilterKeydown($event)"
+          (focus)="filterFocused.set(true)"
+          (blur)="filterFocused.set(false)"
+        />
+      </div>
+    }
+
+    @if (visibleOptions().length > 0) {
+      <ul
+        #listbox
+        class="app-select__listbox"
+        role="listbox"
+        [id]="listboxId"
+        [attr.aria-label]="ariaLabel() ?? null"
+        [attr.aria-labelledby]="ariaLabelledby() ?? null"
+      >
+        @for (section of visibleSections(); track section.key) {
+          @if (section.group; as group) {
+            <li role="presentation" class="app-select__group">
+              <ul role="group" class="app-select__group-list" [attr.aria-labelledby]="groupId(section.key)">
+                <li role="presentation" class="app-select__group-label" [id]="groupId(section.key)">
+                  {{ group.labelKey ? (group.labelKey | translate) : group.label }}
+                </li>
+                @for (entry of section.options; track entry.index) {
+                  <ng-container *ngTemplateOutlet="optionTpl; context: { $implicit: entry }" />
+                }
+              </ul>
+            </li>
+          } @else {
+            @for (entry of section.options; track entry.index) {
+              <ng-container *ngTemplateOutlet="optionTpl; context: { $implicit: entry }" />
+            }
+          }
+        }
+      </ul>
+    } @else {
+      <p class="app-select__empty" role="status">
+        @if (query()) {
+          {{ 'shared.select.noResults' | translate: { query: query() } }}
+        } @else {
+          {{ 'shared.select.empty' | translate }}
+        }
+      </p>
+    }
+  </div>
+</ng-template>
+
+<ng-template #optionTpl let-entry>
+  <!-- Options non focalisables par conception (APG) : le clavier est porté par le
+       combobox via aria-activedescendant ; le clic n'est que le geste pointeur. -->
+  <!-- eslint-disable-next-line @angular-eslint/template/click-events-have-key-events, @angular-eslint/template/interactive-supports-focus -->
+  <li
+    role="option"
+    class="app-select__option"
+    [id]="optionId(entry.index)"
+    [class.is-active]="entry.index === activeIndex()"
+    [class.is-selected]="entry.index === selectedIndex()"
+    [class.is-disabled]="entry.option.disabled"
+    [attr.aria-selected]="entry.index === selectedIndex()"
+    [attr.aria-disabled]="entry.option.disabled ? 'true' : null"
+    (click)="choose(entry)"
+    (pointermove)="onOptionPointerMove(entry)"
+  >
+    <ng-container *ngTemplateOutlet="media; context: { $implicit: entry.option }" />
+    <span class="app-select__label" [attr.lang]="entry.option.lang ?? null">
+      {{ entry.option.labelKey ? (entry.option.labelKey | translate) : entry.option.label }}
+    </span>
+    <span class="app-select__token" aria-hidden="true">
+      <svg viewBox="0 0 24 24" focusable="false">
+        <path d="M5 12.5l4.4 4.4L19 7.3" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" />
+      </svg>
+    </span>
+  </li>
+</ng-template>
+
+<ng-template #media let-option>
+  @if (option.sprite) {
+    <app-pvzf-sprite class="app-select__media" [name]="option.sprite" [displaySize]="24" loading="eager" />
+  } @else if (option.icon) {
+    <app-icon class="app-select__media app-select__media--icon" [name]="option.icon" />
+  }
+</ng-template>

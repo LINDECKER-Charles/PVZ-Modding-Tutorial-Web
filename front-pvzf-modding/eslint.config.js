@@ -65,6 +65,12 @@ module.exports = tseslint.config(
       // en `!== null` changerait le comportement (undefined passerait), et le
       // doubler (`!== null && !== undefined`) alourdirait les templates.
       '@angular-eslint/template/eqeqeq': ['error', { allowNullOrUndefined: true }],
+      // <app-select> porte un <button role="combobox"> labellisable : un <label>
+      // qui l'enveloppe lui est associé comme à un contrôle natif.
+      '@angular-eslint/template/label-has-associated-control': [
+        'error',
+        { controlComponents: ['app-select'] },
+      ],
     },
   }
 );

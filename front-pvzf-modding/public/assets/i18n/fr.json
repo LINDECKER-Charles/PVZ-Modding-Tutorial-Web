@@ -1612,6 +1612,13 @@
       "show": "Afficher le mot de passe",
       "hide": "Masquer le mot de passe"
     },
+    "select": {
+      "placeholder": "Choisir une option",
+      "filterLabel": "Filtrer les options",
+      "filterPlaceholder": "Tapez pour filtrer",
+      "noResults": "Aucune option ne correspond à « {{query}} »",
+      "empty": "Aucune option disponible"
+    },
     "markdownEditor": {
       "tablistLabel": "Mode d'édition",
       "tabWrite": "Écrire",

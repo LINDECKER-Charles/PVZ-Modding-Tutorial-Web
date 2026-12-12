@@ -1,0 +1,512 @@
+/*
+ * app-select — liste déroulante PvZ.
+ *
+ * Déclencheur : habillé selon `appearance` pour épouser les champs voisins
+ * (field = champ texte, wood = champ bois, pill = filtres, compact = admin,
+ * nav = pastille du bandeau, scène fixe dans les deux thèmes).
+ *
+ * Panneau : fiche « almanach » flottante en relief sticker. L'option active
+ * est une fente en creux marquée d'une tige d'accent ; l'option choisie porte
+ * un jeton soleil coché, même grammaire que app-checkbox. Le panneau vit dans
+ * l'overlay CDK, hors de l'hôte : aucun :host() ici, uniquement des jetons
+ * sémantiques hérités de html.dark.
+ */
+
+:host {
+  display: block;
+  min-width: 0;
+  max-width: 100%;
+}
+
+:host([data-appearance='pill']),
+:host([data-appearance='compact']),
+:host([data-appearance='nav']) {
+  display: inline-block;
+}
+
+/* ===================== Déclencheur ===================== */
+.app-select__trigger {
+  position: relative;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  width: 100%;
+  min-height: 44px;
+  margin: 0;
+  padding: 0.35rem 0.4rem 0.35rem 0.85rem;
+  font: inherit;
+  font-family: var(--font-body);
+  font-weight: 600;
+  font-size: 0.95rem;
+  line-height: 1.25;
+  letter-spacing: normal;
+  text-transform: none;
+  color: var(--ink-strong);
+  text-align: start;
+  background: var(--surface-1);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  outline: none;
+  transition:
+    border-color var(--duration-base) var(--ease-out),
+    box-shadow var(--duration-base) var(--ease-out),
+    background-color var(--duration-base) var(--ease-out);
+}
+
+.app-select__trigger:hover:not(:disabled) {
+  border-color: var(--accent);
+}
+
+.app-select__trigger:focus-visible,
+:host(.is-open) .app-select__trigger {
+  border-color: var(--accent-strong);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+.app-select__trigger:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+:host(.is-invalid) .app-select__trigger,
+:host(.is-invalid) .app-select__trigger:hover:not(:disabled) {
+  border-color: var(--danger);
+}
+
+:host(.is-invalid) .app-select__trigger:focus-visible,
+:host(.is-invalid.is-open) .app-select__trigger {
+  box-shadow: 0 0 0 3px var(--danger-bg);
+}
+
+.app-select__value {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.app-select__value.is-placeholder {
+  color: var(--ink-subtle);
+  font-weight: 500;
+}
+
+/* Capuchon du chevron : petite pastille en creux qui s'allume à l'ouverture. */
+.app-select__cap {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: var(--radius-pill);
+  background: var(--surface-sunk);
+  color: var(--ink-muted);
+  transition:
+    background-color var(--duration-fast) var(--ease-out),
+    color var(--duration-fast) var(--ease-out);
+}
+
+.app-select__chevron {
+  width: 1rem;
+  height: 1rem;
+  transition: transform var(--duration-base) var(--ease-bounce);
+}
+
+:host(.is-open) .app-select__cap {
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+}
+
+:host(.is-open) .app-select__chevron {
+  transform: rotate(180deg);
+}
+
+/* --- wood : champ bois des éditeurs (.input-wood) --- */
+:host([data-appearance='wood']) .app-select__trigger {
+  font-size: 0.875rem;
+  background: var(--surface-2);
+  border: 2px solid var(--wood-tan);
+  border-radius: var(--radius-sm);
+}
+
+:host([data-appearance='wood']) .app-select__trigger:hover:not(:disabled) {
+  border-color: var(--wood);
+}
+
+:host([data-appearance='wood']) .app-select__trigger:focus-visible,
+:host([data-appearance='wood'].is-open) .app-select__trigger {
+  border-color: var(--sun-deep);
+  box-shadow: 0 0 0 3px var(--sun-glow);
+}
+
+/* --- pill : filtres de liste (forum, cursus) --- */
+:host([data-appearance='pill']) .app-select__trigger {
+  padding-left: 0.95rem;
+  font-family: var(--font-head);
+  font-weight: 700;
+  font-size: 0.85rem;
+  background: var(--surface-card);
+  border: 2.5px solid var(--border-strong);
+  border-radius: var(--radius-pill);
+}
+
+/* --- compact : barres d'outils admin (aligné sur .adm-input) --- */
+:host([data-appearance='compact']) .app-select__trigger {
+  min-height: 38px;
+  gap: 0.4rem;
+  padding: 0.2rem 0.3rem 0.2rem 0.75rem;
+  font-family: var(--font-head);
+  font-weight: 700;
+  font-size: 13.5px;
+  color: var(--ink);
+  background: var(--surface-2);
+}
+
+:host([data-appearance='compact']) .app-select__cap,
+:host([data-appearance='nav']) .app-select__cap {
+  width: 1.4rem;
+  height: 1.4rem;
+}
+
+/* --- nav : pastille du bandeau (scène fixe, même habillage que le bouton de thème) --- */
+:host([data-appearance='nav']) .app-select__trigger {
+  min-height: 2.25rem;
+  gap: 0.35rem;
+  padding: 0.15rem 0.2rem 0.15rem 0.55rem;
+  font-family: var(--font-head);
+  font-weight: 700;
+  font-size: 0.85rem;
+  color: var(--wood-dark);
+  background: var(--cream);
+  border: 2px solid var(--wood-tan);
+  border-radius: var(--radius-pill);
+  box-shadow: var(--shadow-sticker);
+}
+
+:host([data-appearance='nav']) .app-select__trigger:hover:not(:disabled),
+:host([data-appearance='nav'].is-open) .app-select__trigger {
+  background: var(--sun-glow);
+  border-color: var(--sun-deep);
+}
+
+:host([data-appearance='nav']) .app-select__trigger:focus-visible {
+  border-color: var(--sun-deep);
+  box-shadow: var(--shadow-sticker), var(--glow-fusion);
+}
+
+:host([data-appearance='nav']) .app-select__cap {
+  background: transparent;
+  color: currentColor;
+}
+
+/* Bandeau étroit : pastille icône seule (valeur conservée pour les lecteurs d'écran). */
+@media (max-width: 520px) {
+  :host([data-appearance='nav']) .app-select__trigger {
+    justify-content: center;
+    width: 2.25rem;
+    padding: 0;
+  }
+
+  :host([data-appearance='nav']) .app-select__value {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  :host([data-appearance='nav']) .app-select__cap {
+    display: none;
+  }
+}
+
+/* ===================== Panneau ===================== */
+.app-select__panel {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  width: 100%;
+  /* Jamais plus étroit que le déclencheur ; au-delà, borné à 26rem et à l'écran. */
+  min-width: var(--app-select-trigger-width, 0px);
+  max-width: max(var(--app-select-trigger-width, 0px), min(26rem, calc(100vw - 16px)));
+  padding: 0.4rem;
+  font-family: var(--font-head);
+  color: var(--ink-strong);
+  background: var(--surface-card);
+  border: 2.5px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-md);
+  transform-origin: top center;
+  animation: app-select-pop var(--duration-fast) var(--ease-bounce);
+}
+
+.app-select__panel.is-above {
+  transform-origin: bottom center;
+  animation-name: app-select-pop-up;
+}
+
+@keyframes app-select-pop {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.97);
+  }
+}
+
+@keyframes app-select-pop-up {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.97);
+  }
+}
+
+/* --- Filtre --- */
+.app-select__search {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.app-select__search-icon {
+  position: absolute;
+  left: 0.65rem;
+  width: 1rem;
+  height: 1rem;
+  color: var(--ink-muted);
+  pointer-events: none;
+}
+
+.app-select__filter {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 40px;
+  padding: 0.45rem 0.75rem 0.45rem 2.1rem;
+  font-family: var(--font-body);
+  /* >= 16px : évite le zoom automatique iOS à la mise au point. */
+  font-size: 1rem;
+  color: var(--ink-strong);
+  background: var(--surface-sunk);
+  border: 2px solid transparent;
+  border-radius: var(--radius-sm);
+  outline: none;
+  transition:
+    border-color var(--duration-fast) var(--ease-out),
+    background-color var(--duration-fast) var(--ease-out);
+}
+
+.app-select__filter::placeholder {
+  color: var(--ink-subtle);
+}
+
+.app-select__filter:focus {
+  background: var(--surface-2);
+  border-color: var(--accent);
+}
+
+/* --- Liste --- */
+.app-select__listbox,
+.app-select__group-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.app-select__listbox {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  max-height: min(18rem, 50vh);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-strong) transparent;
+  /* Ombres de défilement : n'apparaissent que s'il reste du contenu masqué. */
+  background:
+    linear-gradient(var(--surface-card) 40%, transparent) center top / 100% 1.5rem no-repeat local,
+    linear-gradient(transparent, var(--surface-card) 60%) center bottom / 100% 1.5rem no-repeat local,
+    radial-gradient(farthest-side at 50% 0, var(--border-strong), transparent) center top / 100% 0.5rem no-repeat,
+    radial-gradient(farthest-side at 50% 100%, var(--border-strong), transparent) center bottom / 100% 0.5rem no-repeat;
+}
+
+.app-select__group-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.app-select__group + .app-select__group,
+.app-select__option + .app-select__group {
+  margin-top: 0.3rem;
+}
+
+.app-select__group-label {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.35rem 0.6rem 0.2rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--ink-muted);
+}
+
+.app-select__group-label::after {
+  content: '';
+  flex: 1;
+  height: 2px;
+  border-radius: var(--radius-pill);
+  background: var(--divider);
+}
+
+/* --- Option --- */
+.app-select__option {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 44px;
+  padding: 0.4rem 0.55rem 0.4rem 0.85rem;
+  font-weight: 600;
+  font-size: 0.95rem;
+  line-height: 1.25;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  user-select: none;
+}
+
+/* Option active : case « en creux » (fente de la banque de graines) marquée
+   d'une tige d'accent — repère de forme, pas seulement de couleur. */
+.app-select__option::before {
+  content: '';
+  position: absolute;
+  left: 0.25rem;
+  top: 22%;
+  bottom: 22%;
+  width: 4px;
+  border-radius: var(--radius-pill);
+  background: var(--accent);
+  transform: scaleY(0);
+  transition: transform var(--duration-fast) var(--ease-bounce);
+}
+
+.app-select__option.is-active {
+  background: var(--surface-sunk);
+  box-shadow: inset 0 2px 0 var(--border);
+}
+
+.app-select__option.is-active::before {
+  transform: scaleY(1);
+}
+
+.app-select__option.is-selected {
+  font-weight: 700;
+}
+
+.app-select__option.is-disabled {
+  cursor: not-allowed;
+  color: var(--ink-subtle);
+  opacity: 0.6;
+}
+
+.app-select__label {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.app-select__media {
+  flex: 0 0 auto;
+  display: inline-flex;
+  width: 1.5rem;
+  height: 1.5rem;
+}
+
+.app-select__media--icon {
+  width: 1.15rem;
+  height: 1.15rem;
+  color: var(--ink-muted);
+}
+
+/* Jeton soleil de l'option choisie (même grammaire que app-checkbox). */
+.app-select__token {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  border: 2px solid var(--outline);
+  border-radius: 50%;
+  background: var(--grad-sun);
+  color: var(--outline);
+  box-shadow: 0 2px 0 var(--outline);
+  opacity: 0;
+  transform: scale(0.4) rotate(-30deg);
+  transition:
+    opacity var(--duration-fast) var(--ease-out),
+    transform var(--duration-base) var(--ease-bounce);
+}
+
+.app-select__token svg {
+  width: 0.95rem;
+  height: 0.95rem;
+}
+
+.app-select__option.is-selected .app-select__token {
+  opacity: 1;
+  transform: none;
+}
+
+.app-select__empty {
+  margin: 0;
+  padding: 0.85rem 0.75rem;
+  font-family: var(--font-body);
+  font-size: 0.9rem;
+  color: var(--ink-muted);
+  text-align: center;
+}
+
+/* --- Panneau dense (admin, bandeau) --- */
+.app-select__panel--compact .app-select__option {
+  min-height: 40px;
+  font-size: 0.875rem;
+}
+
+.app-select__panel--compact .app-select__token {
+  width: 1.3rem;
+  height: 1.3rem;
+}
+
+/* ===================== Modes système ===================== */
+@media (forced-colors: active) {
+  .app-select__option.is-active {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
+
+  .app-select__token {
+    forced-color-adjust: none;
+    background: Highlight;
+    color: HighlightText;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-select__trigger,
+  .app-select__cap,
+  .app-select__chevron,
+  .app-select__option::before,
+  .app-select__token,
+  .app-select__filter {
+    transition: none;
+  }
+
+  .app-select__panel,
+  .app-select__panel.is-above {
+    animation: none;
+  }
+}
