@@ -104,14 +104,5 @@ namespace BoilerplateJWT.Infrastructure.Services.Security.Auth
                     _context.Entry(rt).State = EntityState.Detached;
             }
         }
-
-        public async Task RevokeAllForUserAsync(int userId)
-        {
-            // Suppression en masse de tous les RT du user (un compte peut en cumuler
-            // plusieurs malgré la nav 1-1 sur User). ExecuteDelete : un seul DELETE ciblé.
-            await _context.RefreshTokens
-                .Where(rt => rt.UserId == userId)
-                .ExecuteDeleteAsync();
-        }
     }
 }

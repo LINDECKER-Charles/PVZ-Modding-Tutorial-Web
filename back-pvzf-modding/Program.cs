@@ -3,6 +3,7 @@ using System.Globalization;
 using System.Net;
 using System.Text;
 using Microsoft.AspNetCore.Localization;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using Serilog;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.HttpOverrides;
@@ -113,7 +114,10 @@ builder.Services.AddAuthentication(options =>
                 context.Token = token;
             }
             return Task.CompletedTask;
-        }
+        },
+        // Rôle et statut relus en base : une rétrogradation, un gel ou un bannissement
+        // s'appliquent sans attendre l'expiration du jeton d'accès.
+        OnTokenValidated = JwtAccountStateValidator.ApplyAsync
     };
 });
 
@@ -178,6 +182,9 @@ builder.Services.AddOptions<EmailSettings>()
 builder.Services.AddScoped<IMailSender, EmailSender>();
 
 builder.Services.AddScoped<IRefreshService, RefreshService>();
+builder.Services.TryAddSingleton(TimeProvider.System);
+builder.Services.AddScoped<IAccountStateCache, AccountStateCache>();
+builder.Services.AddScoped<IAccountSessionRevoker, AccountSessionRevoker>();
 builder.Services.AddScoped<IFileUploadService, FileUploadService>();
 builder.Services.AddScoped<IImageProcessingService, ImageProcessingService>();
 builder.Services.AddScoped<IUserUploadService, UserUploadService>();

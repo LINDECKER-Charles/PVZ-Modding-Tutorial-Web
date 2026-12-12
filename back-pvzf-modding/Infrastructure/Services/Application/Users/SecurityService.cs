@@ -23,7 +23,7 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Users
         private readonly IBackgroundTaskQueue _backgroundTaskQueue;
         private readonly IServiceScopeFactory _scopeFactory;
         private readonly IAuditLogger _auditLogger;
-        private readonly IRefreshService _refreshService;
+        private readonly IAccountSessionRevoker _sessionRevoker;
 
         public SecurityService(
             AppDbContext context,
@@ -31,14 +31,14 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Users
             IBackgroundTaskQueue backgroundTaskQueue,
             IServiceScopeFactory scopeFactory,
             IAuditLogger auditLogger,
-            IRefreshService refreshService)
+            IAccountSessionRevoker sessionRevoker)
         {
             _context = context;
             _config = config;
             _backgroundTaskQueue = backgroundTaskQueue;
             _scopeFactory = scopeFactory;
             _auditLogger = auditLogger;
-            _refreshService = refreshService;
+            _sessionRevoker = sessionRevoker;
         }
 
         public async Task RequestPasswordResetAsync(string? email, CancellationToken ct = default)
@@ -122,11 +122,11 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Users
             user.Password = BCrypt.Net.BCrypt.HashPassword(request.NewPassword);
             _context.ResetTokens.Remove(resetToken);
 
-            // Invalide toute session active (refresh token existant) : un attaquant qui a
-            // compromis un refresh token conserverait l'accès 7 jours après le reset sinon.
-            await _refreshService.InvalidateRefreshTokenAsync(user);
-
             await _context.SaveChangesAsync(ct);
+
+            // Coupe tout accès antérieur (sessions et jetons MCP) : un attaquant qui détient une
+            // session ou un jeton le conserverait sinon après la réinitialisation.
+            await _sessionRevoker.RevokeAllAsync(user.Id, user.Id, "réinitialisation du mot de passe", ct);
 
             await _auditLogger.LogAsync("RESET_PASSWORD_COMPLETED", user.Id, $"User: {user.Email} reset their password");
             return PasswordResetResult.Ok("Mot de passe réinitialisé avec succès.");

@@ -25,7 +25,7 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Users
         private readonly IServiceScopeFactory _scopeFactory;
         private readonly IAuditLogger _auditLogger;
         private readonly ISlugService _slugService;
-        private readonly IRefreshService _refreshService;
+        private readonly IAccountSessionRevoker _sessionRevoker;
 
         public UserAccountService(
             AppDbContext context,
@@ -34,7 +34,7 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Users
             IServiceScopeFactory scopeFactory,
             IAuditLogger auditLogger,
             ISlugService slugService,
-            IRefreshService refreshService)
+            IAccountSessionRevoker sessionRevoker)
         {
             _context = context;
             _config = config;
@@ -42,7 +42,7 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Users
             _scopeFactory = scopeFactory;
             _auditLogger = auditLogger;
             _slugService = slugService;
-            _refreshService = refreshService;
+            _sessionRevoker = sessionRevoker;
         }
 
         public Task<User?> GetBySlugAsync(string? slug, CancellationToken ct = default) =>
@@ -76,10 +76,10 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Users
                 return UpdateProfileResult.EmailConflict();
             }
 
-            // Un changement de mot de passe invalide le refresh token : les autres sessions
-            // (device volé, backup compromis) perdent leur accès à l'expiration de l'access_token.
+            // Un changement de mot de passe coupe toutes les sessions et les jetons MCP : un
+            // device volé ou un jeton fuité perd son accès (le device courant se reconnecte).
             if (passwordChange)
-                await _refreshService.InvalidateRefreshTokenAsync(user);
+                await _sessionRevoker.RevokeAllAsync(user.Id, user.Id, "changement de mot de passe", ct);
 
             await _auditLogger.LogAsync("USER_PROFILE_UPDATED", user.Id, $"User: {user.Email} updated their profile");
             return UpdateProfileResult.Updated(passwordChange, user.Id, user.Email);

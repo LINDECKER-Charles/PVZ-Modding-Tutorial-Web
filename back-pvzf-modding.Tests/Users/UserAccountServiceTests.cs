@@ -13,6 +13,7 @@ using BoilerplateJWT.Infrastructure.Services.Security.Token;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using BoilerplateJWT.Tests.TestDoubles;
 using Xunit;
 
 namespace BoilerplateJWT.Tests.Users
@@ -28,7 +29,6 @@ namespace BoilerplateJWT.Tests.Users
         private readonly AppDbContext _db;
         private readonly RecordingAuditLogger _audit = new();
         private readonly FakeSlugService _slug = new();
-        private readonly RecordingRefreshService _refresh = new();
         private readonly BackgroundTaskQueue _queue = new();
         private readonly ServiceProvider _provider;
         private readonly FakeMailSender _mail = new();
@@ -59,7 +59,7 @@ namespace BoilerplateJWT.Tests.Users
             _service = new UserAccountService(
                 _db, config, _queue,
                 _provider.GetRequiredService<IServiceScopeFactory>(),
-                _audit, _slug, _refresh);
+                _audit, _slug, SessionRevokers.Real(_db, _audit));
         }
 
         public void Dispose()
@@ -81,6 +81,23 @@ namespace BoilerplateJWT.Tests.Users
             return u;
         }
 
+        private void SeedSession(int userId)
+        {
+            _db.RefreshTokens.Add(new RefreshToken
+            {
+                Token = TokenHasher.Hash(Guid.NewGuid().ToString("N")),
+                ExpiresAt = DateTime.UtcNow.AddDays(7),
+                UserId = userId,
+            });
+            _db.SaveChanges();
+        }
+
+        private void SeedMcpToken(int userId)
+        {
+            _db.McpAccessTokens.Add(McpTokenFixtures.Active(userId));
+            _db.SaveChanges();
+        }
+
         // ---- UpdateProfile ----
 
         [Fact]
@@ -99,27 +116,35 @@ namespace BoilerplateJWT.Tests.Users
         }
 
         [Fact]
-        public async Task UpdateProfile_UsernameOnly_NoPasswordChange_NoRefreshInvalidation()
+        public async Task UpdateProfile_UsernameOnly_NoPasswordChange_NoRevocation()
         {
-            Seed("alice");
+            User alice = Seed("alice");
+            SeedSession(alice.Id);
             UpdateProfileResult r = await _service.UpdateProfileAsync("alice", new UpdateUserRequest("newname", null, null));
 
             Assert.Equal(UpdateProfileStatus.Ok, r.Status);
             Assert.False(r.PasswordChanged);
             Assert.Equal("newname", (await _db.Users.SingleAsync(u => u.Slug == "alice")).Username);
-            Assert.Empty(_refresh.Invalidated);
+            Assert.Equal(1, await _db.RefreshTokens.CountAsync(rt => rt.UserId == alice.Id));
+            Assert.DoesNotContain(_audit.Entries, e => e.action == AccountSessionRevoker.AuditAction);
             Assert.Contains(_audit.Entries, e => e.action == "USER_PROFILE_UPDATED");
         }
 
         [Fact]
-        public async Task UpdateProfile_PasswordChange_InvalidatesRefresh()
+        public async Task UpdateProfile_PasswordChange_RevokesSessionsAndMcpTokens()
         {
-            Seed("bob");
-            UpdateProfileResult r = await _service.UpdateProfileAsync("bob", new UpdateUserRequest(null, "Str0ng!Passw0rd", null));
+            User bob = Seed("bob");
+            SeedSession(bob.Id);
+            SeedMcpToken(bob.Id);
+
+            UpdateProfileResult r = await _service.UpdateProfileAsync("bob",
+                new UpdateUserRequest(null, "Str0ng!Passw0rd", null));
 
             Assert.Equal(UpdateProfileStatus.Ok, r.Status);
             Assert.True(r.PasswordChanged);
-            Assert.Single(_refresh.Invalidated);
+            Assert.Equal(0, await _db.RefreshTokens.CountAsync(rt => rt.UserId == bob.Id));
+            Assert.NotNull((await _db.McpAccessTokens.SingleAsync(t => t.OwnerId == bob.Id)).RevokedAt);
+            Assert.Contains(_audit.Entries, e => e.action == AccountSessionRevoker.AuditAction);
         }
 
         // ---- Delete ----
@@ -415,14 +440,6 @@ namespace BoilerplateJWT.Tests.Users
             public Task<string> GenerateUniqueTopicSlugAsync(string title, CancellationToken ct = default) => Task.FromResult(title);
             public Task<string> GenerateUniqueModuleSlugAsync(string title, CancellationToken ct = default) => Task.FromResult(title);
             public Task<string> GenerateUniqueLessonSlugAsync(string title, CancellationToken ct = default) => Task.FromResult(title);
-        }
-
-        private sealed class RecordingRefreshService : IRefreshService
-        {
-            public List<int> Invalidated { get; } = new();
-            public Task<string> RefreshTokenAsync(User user) => throw new NotSupportedException();
-            public Task InvalidateRefreshTokenAsync(User user) { Invalidated.Add(user.Id); return Task.CompletedTask; }
-            public Task RevokeAllForUserAsync(int userId) => Task.CompletedTask;
         }
 
         private sealed class RecordingAuditLogger : IAuditLogger
