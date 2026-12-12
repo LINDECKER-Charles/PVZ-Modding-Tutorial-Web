@@ -1,0 +1,210 @@
+name: _deploy
+
+# Réutilisable : déploie le stack sur UN hôte par SSH. Même logique pour staging et
+# prod, entièrement paramétrée par `target` + secrets. L'hôte suit la branche (`test`
+# ou `main`) pour les fichiers compose ; les images viennent du registre (build once).
+#
+# Contrat infra-vps (F:\Git\infra-vps\docs\MIGRATION.md, APPLICATIONS.md) :
+#   - l'edge et les réseaux partagés appartiennent à infra-vps : on vérifie leur
+#     présence, on n'écrit jamais dans /opt/edge (seul un redémarrage de Caddy est
+#     toléré pour l'auto-réparation du certificat) ;
+#   - projet compose `pvzf-modding-<target>` : le suffixe -staging soumet la pile à la
+#     veille des stagings, que chaque déploiement relève ;
+#   - dump pré-migration chiffré (age) sur l'hôte, ou pas de dump du tout.
+#
+# Piège : `docker compose` lit stdin. Le script distant est donc déposé dans un fichier
+# puis exécuté avec stdin sur /dev/null, jamais envoyé par heredoc à `ssh bash -s`.
+on:
+  workflow_call:
+    inputs:
+      target:
+        description: Environnement (staging | prod).
+        required: true
+        type: string
+      branch:
+        description: Branche suivie par l'hôte (test | main).
+        required: true
+        type: string
+    secrets:
+      SSH_KEY:
+        description: Clé privée SSH de déploiement.
+        required: true
+      SSH_HOST:
+        description: Hôte cible (IP ou FQDN).
+        required: true
+      SSH_USER:
+        description: Utilisateur SSH (root par défaut).
+        required: false
+      SSH_KNOWN_HOSTS:
+        description: Lignes known_hosts de l'hôte (sinon ssh-keyscan, avec avertissement).
+        required: false
+      DEPLOY_PATH:
+        description: Dossier du projet sur l'hôte (ex. /opt/pvzf-modding-staging).
+        required: true
+      ENV_FILE:
+        description: Dotenv complet de l'hôte (modèle .env.<target>.example).
+        required: true
+
+permissions:
+  contents: read
+  packages: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment: ${{ inputs.target == 'prod' && 'production' || 'staging' }}
+    concurrency:
+      group: deploy-${{ inputs.target }}
+      cancel-in-progress: false
+    env:
+      TARGET: ${{ inputs.target }}
+      BRANCH: ${{ inputs.branch }}
+      SSH_HOST: ${{ secrets.SSH_HOST }}
+      SSH_USER: ${{ secrets.SSH_USER || 'root' }}
+      DEPLOY_PATH: ${{ secrets.DEPLOY_PATH }}
+      REPO_URL: ${{ github.server_url }}/${{ github.repository }}.git
+    steps:
+      - name: Vérifier les secrets requis
+        env:
+          SSH_KEY: ${{ secrets.SSH_KEY }}
+          ENV_FILE: ${{ secrets.ENV_FILE }}
+        run: |
+          missing=()
+          for name in SSH_KEY SSH_HOST DEPLOY_PATH ENV_FILE; do
+            [ -n "${!name}" ] || missing+=("$name")
+          done
+          if [ "${#missing[@]}" -gt 0 ]; then
+            echo "::error::Secrets manquants pour ${TARGET} : ${missing[*]}"
+            exit 1
+          fi
+          case "$TARGET" in staging|prod) ;; *) echo "::error::Cible inconnue : $TARGET"; exit 1 ;; esac
+
+      - name: Agent SSH
+        uses: webfactory/ssh-agent@v0.9.0
+        with:
+          ssh-private-key: ${{ secrets.SSH_KEY }}
+
+      - name: Known hosts
+        env:
+          KNOWN_HOSTS: ${{ secrets.SSH_KNOWN_HOSTS }}
+        run: |
+          mkdir -p ~/.ssh && chmod 700 ~/.ssh
+          if [ -n "$KNOWN_HOSTS" ]; then
+            printf '%s\n' "$KNOWN_HOSTS" >> ~/.ssh/known_hosts
+          else
+            echo "::warning::SSH_KNOWN_HOSTS absent : empreinte de ${SSH_HOST} acceptée via ssh-keyscan."
+            ssh-keyscan -H "$SSH_HOST" >> ~/.ssh/known_hosts
+          fi
+
+      - name: Préparer le dotenv et le script distant
+        env:
+          ENV_FILE: ${{ secrets.ENV_FILE }}
+        run: |
+          case "$TARGET" in
+            staging) compose_file=compose.yaml:compose.deploy.yaml ;;
+            prod)    compose_file=compose.yaml:compose.deploy.yaml:compose.sauvegarde.yaml ;;
+          esac
+          # COMPOSE_FILE et IMAGE_TAG sont imposés par la cible, jamais par le secret.
+          {
+            printf '%s\n' "$ENV_FILE" | grep -vE '^(COMPOSE_FILE|IMAGE_TAG)='
+            printf 'COMPOSE_FILE=%s\n' "$compose_file"
+            printf 'IMAGE_TAG=%s\n' "$TARGET"
+          } > host.env
+          domain=$(sed -n 's/^CADDY_DOMAINS=//p' host.env | tail -n1 | tr -d '"'\'' ' | cut -d, -f1)
+          [ -n "$domain" ] || { echo "::error::CADDY_DOMAINS absent du dotenv ${TARGET}"; exit 1; }
+          echo "PUBLIC_DOMAIN=$domain" >> "$GITHUB_ENV"
+
+          cat > deploy.sh <<'SCRIPT'
+          #!/usr/bin/env bash
+          set -euo pipefail
+          : "${DEPLOY_PATH:?}" "${TARGET:?}" "${BRANCH:?}" "${REPO_URL:?}"
+          cd "$DEPLOY_PATH"
+          umask 077
+
+          get_env() { sed -n "s/^$1=//p" .env | tail -n1 | sed -e 's/^"//' -e 's/"$//'; }
+          prune() { ls -1t "$1" 2>/dev/null | tail -n +11 | while read -r f; do rm -f -- "$1/$f"; done; }
+
+          # 1. Fichiers compose au commit de la branche suivie (le .env non suivi est intact).
+          [ -d .git ] || { git init -q; git remote add origin "$REPO_URL"; }
+          git remote set-url origin "$REPO_URL"
+          git fetch -q origin "$BRANCH"
+          git checkout -q -B "$BRANCH" "origin/$BRANCH"
+          git reset -q --hard "origin/$BRANCH"
+
+          # 2. Dotenv : l'actuel est gardé (10 derniers), le nouveau prend sa place.
+          mkdir -p .deploy/env-backups
+          [ -f .env ] && cp -p .env ".deploy/env-backups/env.$(date -u +%Y%m%dT%H%M%SZ)"
+          prune .deploy/env-backups
+          mv -f .deploy/incoming.env .env
+          chmod 600 .env
+
+          # 3. Infrastructure partagée : propriété d'infra-vps, vérifiée, jamais créée.
+          networks=(edge)
+          [ "$TARGET" = prod ] && networks+=(sauvegardes)
+          for net in "${networks[@]}"; do
+            docker network inspect "$net" >/dev/null 2>&1 \
+              || { echo "Réseau '$net' absent : déployer infra-vps d'abord." >&2; exit 1; }
+          done
+
+          docker compose config --quiet
+
+          # 4. Images du registre, avec reprise (le registre coupe parfois une couche).
+          for attempt in 1 2 3 4 5; do
+            docker compose pull --quiet && break
+            [ "$attempt" = 5 ] && { echo "docker compose pull : échec après 5 tentatives" >&2; exit 1; }
+            sleep $((attempt * 10))
+          done
+
+          # 5. Dump pré-migration, chiffré pour la clé publique age de l'hôte.
+          if docker compose ps --status running --services | grep -qx postgres; then
+            recipient=$(get_env BACKUP_AGE_RECIPIENT)
+            if [ -n "$recipient" ] && command -v age >/dev/null 2>&1; then
+              mkdir -p .deploy/backups
+              docker compose exec -T postgres sh -c 'pg_dump -Fc -U "$POSTGRES_USER" "$POSTGRES_DB"' \
+                | age -r "$recipient" > ".deploy/backups/pre-deploy-$(date -u +%Y%m%dT%H%M%SZ).dump.age"
+              prune .deploy/backups
+            else
+              echo "Dump pré-migration ignoré : BACKUP_AGE_RECIPIENT ou age absent sur l'hôte." >&2
+            fi
+          fi
+
+          # 6. Migration one-shot puis services. Si `migrate` échoue, l'API n'est pas
+          #    recréée et l'ancienne version continue de servir.
+          docker compose up -d --no-build --remove-orphans --wait --wait-timeout 300
+          docker image prune -f >/dev/null
+          docker compose ps
+          SCRIPT
+
+      - name: Déposer le dotenv et le script sur l'hôte
+        run: |
+          ssh "$SSH_USER@$SSH_HOST" "umask 077 && mkdir -p '$DEPLOY_PATH/.deploy' && cat > '$DEPLOY_PATH/.deploy/incoming.env'" < host.env
+          ssh "$SSH_USER@$SSH_HOST" "umask 077 && cat > '$DEPLOY_PATH/.deploy/deploy.sh'" < deploy.sh
+
+      - name: Login GHCR sur l'hôte (jeton du run)
+        env:
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          printf '%s' "$GHCR_TOKEN" \
+            | ssh "$SSH_USER@$SSH_HOST" "docker login ghcr.io -u '${{ github.actor }}' --password-stdin" >/dev/null
+
+      - name: Déployer
+        run: |
+          ssh "$SSH_USER@$SSH_HOST" \
+            "DEPLOY_PATH='$DEPLOY_PATH' TARGET='$TARGET' BRANCH='$BRANCH' REPO_URL='$REPO_URL' bash '$DEPLOY_PATH/.deploy/deploy.sh'" \
+            < /dev/null
+
+      - name: Logout GHCR sur l'hôte
+        if: always()
+        run: ssh "$SSH_USER@$SSH_HOST" "docker logout ghcr.io" < /dev/null >/dev/null 2>&1 || true
+
+      - name: Vérification publique (TLS + edge + stack)
+        run: |
+          check() { curl -fsS --max-time 10 -o /dev/null "https://${PUBLIC_DOMAIN}/healthz"; }
+          wait_ok() { for _ in $(seq 1 12); do check && return 0; sleep 10; done; return 1; }
+          if wait_ok; then exit 0; fi
+          # Auto-réparation tolérée par infra-vps : redémarrer Caddy, sans réécrire l'edge.
+          echo "::warning::https://${PUBLIC_DOMAIN}/healthz injoignable : redémarrage de l'edge Caddy."
+          ssh "$SSH_USER@$SSH_HOST" \
+            'c=$(docker ps -q --filter label=com.docker.compose.project=edge --filter label=com.docker.compose.service=caddy); [ -n "$c" ] && docker restart $c' \
+            < /dev/null
+          wait_ok || { echo "::error::https://${PUBLIC_DOMAIN}/healthz toujours injoignable"; exit 1; }

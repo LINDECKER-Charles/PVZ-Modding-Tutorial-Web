@@ -1,0 +1,121 @@
+name: CI/CD
+
+# Orchestrateur : câblage et gardes de branche uniquement. Le travail vit dans les
+# workflows réutilisables (_tests, _build, _promote, _deploy), une responsabilité chacun.
+# Aucune valeur sensible ici : hôtes, chemins et secrets applicatifs sont des secrets
+# du dépôt ; domaines et réglages vivent dans le dotenv de chaque hôte (ENV_STAGING /
+# ENV_PROD). Hébergement : VPS partagé piloté par infra-vps (edge Caddy, réseaux,
+# observabilité, sauvegardes) — ce dépôt ne fait que poser ses labels.
+#
+# Promotion en deux temps, artefact construit une seule fois :
+#   push dev  -> _tests -> merge dev->test -> _build (:sha + :staging) -> _deploy STAGING
+#             -> :staging-validated (les images effectivement servies en staging)
+#   push main -> _promote (:staging-validated -> :prod, :latest) -> _deploy PROD
+#
+# `test` ne déclenche jamais ce workflow ; `main` n'est atteint que par un merge manuel
+# test -> main : ce geste humain promeut en production (la prod ne reconstruit rien).
+# Une branche de travail poussée à part ne déclenche rien.
+on:
+  push:
+    branches: [dev, main]
+
+concurrency:
+  group: ci-cd-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  # ──────────────────────────────── chemin dev ────────────────────────────────
+  tests:
+    if: github.ref == 'refs/heads/dev'
+    uses: ./.github/workflows/_tests.yml
+
+  merge-to-test:
+    needs: tests
+    if: github.ref == 'refs/heads/dev'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+
+      - name: Merge dev -> test (créée depuis main si absente)
+        run: |
+          git config user.name  "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git fetch --all --prune
+          if git show-ref --verify --quiet refs/remotes/origin/test; then
+            git checkout -B test origin/test
+          else
+            git checkout -B test origin/main
+          fi
+          git merge --no-ff --no-edit "${GITHUB_SHA}"
+          git push origin HEAD:test
+
+  build:
+    needs: merge-to-test
+    if: github.ref == 'refs/heads/dev'
+    permissions:
+      contents: read
+      packages: write
+    uses: ./.github/workflows/_build.yml
+    with:
+      ref: test
+      moving_tag: staging
+
+  deploy-staging:
+    needs: build
+    if: github.ref == 'refs/heads/dev'
+    uses: ./.github/workflows/_deploy.yml
+    with:
+      target: staging
+      branch: test
+    secrets:
+      SSH_KEY: ${{ secrets.STAGING_SSH_KEY }}
+      SSH_HOST: ${{ secrets.STAGING_HOST }}
+      SSH_USER: ${{ secrets.STAGING_SSH_USER }}
+      SSH_KNOWN_HOSTS: ${{ secrets.STAGING_SSH_KNOWN_HOSTS }}
+      DEPLOY_PATH: ${{ secrets.STAGING_PATH }}
+      ENV_FILE: ${{ secrets.ENV_STAGING }}
+
+  staging-validated:
+    needs: deploy-staging
+    if: github.ref == 'refs/heads/dev'
+    permissions:
+      contents: read
+      packages: write
+    uses: ./.github/workflows/_promote.yml
+    with:
+      source_tag: staging
+      target_tags: staging-validated
+
+  # ─────────────────────────────── chemin main ────────────────────────────────
+  promote:
+    if: github.ref == 'refs/heads/main'
+    permissions:
+      contents: read
+      packages: write
+    uses: ./.github/workflows/_promote.yml
+    with:
+      source_tag: staging-validated
+      target_tags: prod latest
+
+  deploy-prod:
+    needs: promote
+    if: github.ref == 'refs/heads/main'
+    uses: ./.github/workflows/_deploy.yml
+    with:
+      target: prod
+      branch: main
+    secrets:
+      SSH_KEY: ${{ secrets.PROD_SSH_KEY }}
+      SSH_HOST: ${{ secrets.PROD_HOST }}
+      SSH_USER: ${{ secrets.PROD_SSH_USER }}
+      SSH_KNOWN_HOSTS: ${{ secrets.PROD_SSH_KNOWN_HOSTS }}
+      DEPLOY_PATH: ${{ secrets.PROD_PATH }}
+      ENV_FILE: ${{ secrets.ENV_PROD }}

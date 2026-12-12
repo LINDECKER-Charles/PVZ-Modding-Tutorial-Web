@@ -1,0 +1,54 @@
+name: _tests
+
+# Réutilisable : garde-fous avant toute image. Tests unitaires back (xUnit) et front
+# (Karma), lint, puis gate de couverture globale (back + front) >= 85 %, fail-closed.
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+
+env:
+  FRONT_DIR: front-pvzf-modding
+
+jobs:
+  unit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Setup Node
+        uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: ${{ env.FRONT_DIR }}/package-lock.json
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Install front dependencies
+        working-directory: ${{ env.FRONT_DIR }}
+        run: npm ci
+
+      - name: Guard against curly quotes
+        working-directory: ${{ env.FRONT_DIR }}
+        run: npm run lint:quotes
+
+      - name: Back unit tests (coverage)
+        run: >
+          dotnet test back-pvzf-modding.Tests/back-pvzf-modding.Tests.csproj -c Release
+          --settings coverlet.runsettings --collect:"XPlat Code Coverage"
+          --results-directory .coverage/back
+
+      - name: Front unit tests (coverage)
+        working-directory: ${{ env.FRONT_DIR }}
+        run: npm run test:ci
+
+      - name: Coverage gate 85%
+        shell: pwsh
+        run: >
+          ./coverage-summary.ps1 -BackCovDir .coverage/back
+          -FrontCovFile ${{ env.FRONT_DIR }}/coverage/cobertura-coverage.xml -FailUnder 85
