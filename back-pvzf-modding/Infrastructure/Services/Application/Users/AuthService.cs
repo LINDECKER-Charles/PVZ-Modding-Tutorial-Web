@@ -42,6 +42,9 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Users
             _languageResolver = languageResolver;
         }
 
+        /// <summary>Hash au coût par défaut, celui des mots de passe stockés.</summary>
+        internal static readonly string TimingDummyHash = BCrypt.Net.BCrypt.HashPassword(Guid.NewGuid().ToString("N"));
+
         public async Task<AuthResult> LoginAsync(LoginRequest request, CancellationToken ct = default)
         {
             string? email = EmailNormalizer.Normalize(request.Email);
@@ -52,11 +55,11 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Users
                 .Include(u => u.RefreshToken)
                 .FirstOrDefaultAsync(u => u.Email == email, ct);
 
-            // Un compte banni ou inexistant renvoie le même message pour éviter
-            // toute énumération côté client.
-            if (user == null
-                || user.Role == BannedRole
-                || !BCrypt.Net.BCrypt.Verify(request.Password, user.Password))
+            // Un compte banni ou inexistant renvoie le même message, et coûte la même
+            // vérification BCrypt (hash factice) : ni le contenu ni la durée de la réponse ne
+            // permettent d'énumérer les comptes.
+            bool passwordMatches = BCrypt.Net.BCrypt.Verify(request.Password, user?.Password ?? TimingDummyHash);
+            if (user == null || user.Role == BannedRole || !passwordMatches)
                 return AuthResult.Fail(InvalidCredentialsMessage);
 
             AuthTokens tokens = await IssueTokensAsync(user);

@@ -100,6 +100,16 @@ namespace BoilerplateJWT.Tests.Users
         public async Task LoginAsync_MalformedEmail_Fails(string email) =>
             Assert.False((await _service.LoginAsync(new LoginRequest(email, "Secret123!aa"))).Succeeded);
 
+        [Fact]
+        public void LoginAsync_TimingDummyHash_CostsAsMuchAsAStoredPassword()
+        {
+            string stored = BCrypt.Net.BCrypt.HashPassword("Secret123!aa");
+
+            Assert.Equal(
+                BCrypt.Net.BCrypt.InterrogateHash(stored).WorkFactor,
+                BCrypt.Net.BCrypt.InterrogateHash(AuthService.TimingDummyHash).WorkFactor);
+        }
+
         // --- RegisterAsync ---
 
         [Fact]
