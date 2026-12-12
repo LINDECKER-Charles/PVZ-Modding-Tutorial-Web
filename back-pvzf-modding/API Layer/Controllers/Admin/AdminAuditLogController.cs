@@ -36,21 +36,11 @@ namespace BoilerplateJWT.API_Layer.Controllers.Admin
             [FromQuery] int offset = 0,
             CancellationToken ct = default)
         {
-            bool isSuperAdmin = Roles.RoleOf(User) == Roles.SuperAdmin;
-
-            HashSet<int>? excludedIds = null;
-
-            if (!isSuperAdmin)
-            {
-                // A non-super-admin is never allowed to read a super-admin's trail.
-                List<int> superAdminIds = await _adminUserService.GetSuperAdminIdsAsync(ct);
-
-                if (userId.HasValue && superAdminIds.Contains(userId.Value))
-                    return Forbid();
-
-                if (superAdminIds.Count > 0)
-                    excludedIds = superAdminIds.ToHashSet();
-            }
+            // A non-super-admin is never allowed to read a super-admin's trail.
+            AuditLogScope scope = await AuditLogVisibility.ResolveAsync(
+                _adminUserService, Roles.RoleOf(User), userId, ct);
+            if (scope.Forbidden)
+                return Forbid();
 
             AuditLogPage page = await _reader.QueryAsync(
                 new AuditLogQuery
@@ -65,7 +55,7 @@ namespace BoilerplateJWT.API_Layer.Controllers.Admin
                     To = to,
                     Limit = limit,
                     Offset = offset,
-                    ExcludeUserIds = excludedIds
+                    ExcludeUserIds = scope.ExcludedUserIds
                 },
                 ct
             );

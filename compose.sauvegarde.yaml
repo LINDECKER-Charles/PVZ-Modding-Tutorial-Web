@@ -1,13 +1,18 @@
-# Calque PROD uniquement : rattache Postgres au réseau `sauvegardes` d'infra-vps
-# (externe, interne, sans sortie) pour la sauvegarde hors hôte (restic -> S3).
-# Contrat : F:\Git\infra-vps\docs\APPLICATIONS.md §7.
+# Calque PROD uniquement : sauvegardes hors hôte. Runbook : docs/SAUVEGARDES.md.
 #
-# Prérequis, sinon la passe de sauvegarde échoue (alerte SauvegardeEnRetard) :
-#   - rôle de lecture `pvzf_modding_sauvegarde` (pg_read_all_data, LOGIN, CONNECTION
-#     LIMIT 2), mot de passe [A-Za-z0-9_-]{16,} — SQL fourni par
-#     infra-vps/sauvegardes/role-lecture.sh ;
-#   - base déclarée côté infra-vps (SAUVEGARDE_BASES, BASES_ATTENDUES,
-#     BASES_D_APPLICATIONS) avec l'alias ci-dessous.
+# 1. Base, chaque nuit, par infra-vps (pg_dump | restic -> S3, 2 h UTC) : Postgres
+#    rejoint le réseau `sauvegardes` d'infra-vps (externe, interne, sans sortie).
+#    Contrat : F:\Git\infra-vps\docs\APPLICATIONS.md §7.
+#      - rôle de lecture `pvzf_modding_sauvegarde` (pg_read_all_data, LOGIN, CONNECTION
+#        LIMIT 2, INSERT sur le journal backup_run) : posé par `migrate` à chaque
+#        déploiement depuis BACKUP_ROLE_PASSWORD, sous forme de vérificateur SCRAM ;
+#      - base déclarée côté infra-vps (SAUVEGARDE_PVZF_*, SAUVEGARDE_BASES,
+#        SAUVEGARDE_JOURNAL_PAR_BASE, BASES_ATTENDUES, BASES_D_APPLICATIONS) avec
+#        l'alias ci-dessous et le même mot de passe.
+# 2. Médias (uploads), chaque nuit, et instantanés à la demande (base + médias) par
+#    l'API : archives chiffrées age (clé publique seulement sur l'hôte), envoyées dans
+#    le bucket pvzf-sauvegardes (Scaleway fr-par, verrouillage COMPLIANCE 30 jours).
+#
 # L'alias est préfixé par pile ; rien dans le stack ne l'emploie.
 
 services:
@@ -16,6 +21,26 @@ services:
       default: {}
       sauvegardes:
         aliases: [pvzf-modding-prod-postgres]
+
+  migrate:
+    environment:
+      Backup__Role__Name: ${BACKUP_ROLE_NAME:-pvzf_modding_sauvegarde}
+      Backup__Role__Password: ${BACKUP_ROLE_PASSWORD:?BACKUP_ROLE_PASSWORD is required}
+
+  api:
+    environment:
+      Backup__Enabled: ${BACKUP_ENABLED:-true}
+      Backup__Environment: ${BACKUP_ENVIRONMENT:-prod}
+      Backup__ScheduleHourUtc: ${BACKUP_SCHEDULE_HOUR_UTC:-3}
+      Backup__NightlyDatabase: ${BACKUP_NIGHTLY_DATABASE:-false}
+      Backup__RetentionDays: ${BACKUP_RETENTION_DAYS:-30}
+      Backup__JournalBase: ${BACKUP_JOURNAL_BASE:-pvzf}
+      Backup__AgeRecipient: ${BACKUP_AGE_RECIPIENT:?BACKUP_AGE_RECIPIENT is required}
+      Backup__S3__ServiceUrl: ${BACKUP_S3_SERVICE_URL:-https://s3.fr-par.scw.cloud}
+      Backup__S3__Region: ${BACKUP_S3_REGION:-fr-par}
+      Backup__S3__Bucket: ${BACKUP_S3_BUCKET:-pvzf-sauvegardes}
+      Backup__S3__AccessKeyId: ${BACKUP_S3_ACCESS_KEY_ID:?BACKUP_S3_ACCESS_KEY_ID is required}
+      Backup__S3__SecretAccessKey: ${BACKUP_S3_SECRET_ACCESS_KEY:?BACKUP_S3_SECRET_ACCESS_KEY is required}
 
 networks:
   sauvegardes:

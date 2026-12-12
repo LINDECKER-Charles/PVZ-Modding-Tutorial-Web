@@ -28,11 +28,14 @@
     ></app-error-state>
   } @else if (module(); as m) {
     <app-page-head
-      [kicker]="('tutorial.module.kicker' | translate:{ order: m.order }) + (m.status !== 'published' ? ' · ' + (('tutorial.module.status.' + m.status) | translate) : '')"
+      [kicker]="'tutorial.module.kicker' | translate:{ order: m.order }"
       [heading]="m.title"
       [lead]="m.summary || null"
     >
       <div class="md-head-aside" actions>
+        @if (m.status !== 'published') {
+          <span class="cbadge cb-draft md-status">{{ ('tutorial.module.status.' + m.status) | translate }}</span>
+        }
         <nav class="md-breadcrumb" [attr.aria-label]="'tutorial.module.breadcrumbLabel' | translate">
           <a [routerLink]="'/tutorial' | locLink">{{ 'tutorial.module.breadcrumbRoot' | translate }}</a>
           <span class="md-crumb-sep" aria-hidden="true">›</span>
@@ -166,7 +169,7 @@
                 <span class="md-resume-kicker">
                   {{ (stats().done > 0 ? 'tutorial.module.resumeTitle' : 'tutorial.module.startTitle') | translate }}
                 </span>
-                <h3 class="md-resume-name">{{ r.title }}</h3>
+                <p class="md-resume-name">{{ r.title }}</p>
                 <p class="md-resume-meta">
                   @if (difficultyOf(r); as diff) {
                     <app-sun-rating [value]="diff"></app-sun-rating>
@@ -296,6 +299,39 @@
               <span aria-hidden="true">→</span>
             </a>
           </div>
+        }
+
+        <!-- Brouillons (auteur + ADMIN+ uniquement) : hors parcours, toujours ouvrables -->
+        @if (drafts().length > 0) {
+          <section class="md-drafts" aria-labelledby="md-drafts-title">
+            <h2 id="md-drafts-title" class="md-section-title">{{ 'tutorial.module.draftsTitle' | translate }}</h2>
+            <p class="md-drafts-hint">{{ 'tutorial.module.draftsHint' | translate }}</p>
+            <ol class="md-list">
+              @for (lesson of drafts(); track trackBySlug($index, lesson)) {
+                <li class="md-row s-draft">
+                  <span class="md-row-state s-draft" aria-hidden="true"></span>
+                  <div class="md-row-body">
+                    <span class="md-row-title">
+                      {{ lesson.title }}
+                      <span class="cbadge cb-draft">{{ ('tutorial.module.status.' + lesson.status) | translate }}</span>
+                    </span>
+                    @if (lesson.summary) {
+                      <span class="md-row-sum">{{ lesson.summary }}</span>
+                    }
+                  </div>
+                  <span class="md-row-actions">
+                    <a class="md-row-go md-draft-open" [routerLink]="(['/tutorial/lecon', lesson.slug]) | locLink">
+                      {{ 'tutorial.module.openDraft' | translate }}
+                      <span aria-hidden="true">→</span>
+                    </a>
+                    <a class="md-row-go md-draft-edit" [routerLink]="(['/tutorial/lecon', lesson.slug, 'edit']) | locLink">
+                      {{ 'tutorial.module.editDraft' | translate }}
+                    </a>
+                  </span>
+                </li>
+              }
+            </ol>
+          </section>
         }
       </div>
     </div>

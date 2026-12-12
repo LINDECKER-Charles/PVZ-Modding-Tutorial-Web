@@ -38,7 +38,10 @@ EmailSettings
 ├── Port
 ├── UseSSL
 ├── Username
-└── Password
+├── Password
+├── FromName
+├── FromAddress
+└── TimeoutSeconds
 Contact
 └── AdminEmails            (array)
 Stripe                      (not in the template — add when needed)
@@ -69,12 +72,15 @@ E2e                         (Development only — read by DevelopmentSeeder)
 | `App:JWTKey` | string | **required** | HS256 signing key — long random secret (32+ chars) |
 | `App:JWTIssuer` | string | **required** | JWT `iss` claim |
 | `App:JWTAudience` | string | **required** | JWT `aud` claim |
-| `EmailSettings:Host` | string | optional | SMTP host (email flows no-op/fail gracefully without it in dev) |
-| `EmailSettings:Port` | int | optional | SMTP port |
-| `EmailSettings:UseSSL` | bool | optional | SMTP TLS mode |
-| `EmailSettings:Username` | string | optional | SMTP account |
-| `EmailSettings:Password` | string | optional | SMTP password — secret |
-| `Contact:AdminEmails` | string[] | optional | Recipients of contact-form notifications |
+| `EmailSettings:Host` | string | optional | SMTP host (`smtp.hostinger.com`). Empty = sending disabled: each send logs `SMTP non configuré` and returns `false`, nothing fails at startup |
+| `EmailSettings:Port` | int | optional | SMTP port (code default `465`) |
+| `EmailSettings:UseSSL` | bool | optional | `true` (default): implicit TLS on 465, mandatory STARTTLS on any other port. `false`: mandatory STARTTLS (rejected on 465). No mode ever falls back to cleartext |
+| `EmailSettings:Username` | string | required if `Host` set | Full mailbox address used to authenticate |
+| `EmailSettings:Password` | string | required if `Host` set | Mailbox password — secret |
+| `EmailSettings:FromName` | string | optional | Sender display name; falls back to `App:Name` |
+| `EmailSettings:FromAddress` | string | optional | Sender address; falls back to `Username`. Must belong to the authenticated mailbox (Hostinger) |
+| `EmailSettings:TimeoutSeconds` | int | optional | Upper bound of one complete send, 5–300 (code default `30`) |
+| `Contact:AdminEmails` | string[] | optional | Recipients of contact-form notifications (the visitor address goes to `Reply-To`, never `From`) |
 | `Stripe:SecretKey` | string | optional* | Stripe API key — use **test** keys locally; secret |
 | `Stripe:WebhookSecret` | string | optional* | Stripe webhook signature secret |
 | `Stripe:SuccessUrl` | string | optional* | Checkout success redirect URL |
@@ -109,8 +115,9 @@ Names only; see the `.env*.example` templates for the full list per target.
 | `POSTGRES_DB` / `POSTGRES_USER` / `POSTGRES_PASSWORD` | Postgres init + `ConnectionStrings__DefaultConnection` | Password **required**; restricted to `[A-Za-z0-9_-]` (embedded in the connection string) |
 | `JWT_KEY` / `JWT_ISSUER` / `JWT_AUDIENCE` | `App__JWTKey` / `App__JWTIssuer` / `App__JWTAudience` | Key **required**; distinct per environment |
 | `APP_NAME` | `App__Name` | Optional |
-| `SMTP_HOST` / `SMTP_PORT` / `SMTP_USE_SSL` / `SMTP_USERNAME` / `SMTP_PASSWORD` | `EmailSettings__*` | Optional |
-| `CONTACT_ADMIN_EMAIL` | `Contact__AdminEmails__0` | Optional |
+| `SMTP_HOST` / `SMTP_PORT` / `SMTP_USE_SSL` / `SMTP_USERNAME` / `SMTP_PASSWORD` | `EmailSettings__*` | Optional; compose defaults `465` / `true` (Hostinger, implicit TLS) |
+| `SMTP_FROM_NAME` / `SMTP_FROM_ADDRESS` | `EmailSettings__FromName` / `EmailSettings__FromAddress` | Optional; empty = `APP_NAME` / `SMTP_USERNAME` |
+| `CONTACT_ADMIN_EMAIL` | `Contact__AdminEmails__0` | Optional; without it contact notifications are skipped (logged) |
 | `STRIPE_SECRET_KEY` / `STRIPE_WEBHOOK_SECRET` / `STRIPE_SUCCESS_URL` / `STRIPE_CANCEL_URL` | `Stripe__*` | Optional; only the donation flow needs them |
 | `ForwardedHeaders__KnownNetworks__0..n` | `ForwardedHeaders:KnownNetworks` | CIDR list of trusted proxy networks; set in `compose.yaml` to the private ranges nginx lives in |
 | `CADDY_DOMAINS` | Caddy label | Staging/prod only; first domain is used by the post-deploy `/healthz` check |

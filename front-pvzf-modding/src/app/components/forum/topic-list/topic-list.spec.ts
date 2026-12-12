@@ -1,5 +1,6 @@
 import { TestBed } from '@angular/core/testing';
-import { signal } from '@angular/core';
+import { RESPONSE_INIT, signal } from '@angular/core';
+import { ActivatedRoute, convertToParamMap, Router } from '@angular/router';
 import { of, throwError } from 'rxjs';
 
 import { TopicListComponent } from './topic-list';
@@ -9,7 +10,8 @@ import { ForumCategoryService } from '../../../services/request/forum/forum-cate
 import { AuthService } from '../../../services/request/auth.service';
 import { LanguageService } from '../../../services/core/language';
 import { ToastService } from '../../../services/toaster/toast.service';
-import { commonTestProviders } from '../../../../testing/test-setup';
+import { activatedRouteStub, commonTestProviders } from '../../../../testing/test-setup';
+import { MetaService } from '../../../services/meta/meta.service';
 import { TopicListItem } from '../../../models/forum/forum.model';
 
 function makeItem(over: Partial<TopicListItem> = {}): TopicListItem {
@@ -30,8 +32,12 @@ describe('TopicListComponent (logic)', () => {
   let logged: ReturnType<typeof signal<boolean>>;
   let frozen: ReturnType<typeof signal<boolean>>;
   let fixture: import('@angular/core/testing').ComponentFixture<TopicListComponent>;
+  let responseInit: ResponseInit;
 
-  function build(): TopicListComponent {
+  /** `query` : paramètres d'URL de la page (`?page=N`). */
+  function build(query: Record<string, string> = {}): TopicListComponent {
+    const queryParamMap = convertToParamMap(query);
+    responseInit = { status: 200 };
     topicService = jasmine.createSpyObj<TopicService>('TopicService', ['list', 'listMyDrafts']);
     topicService.list.and.returnValue(of({ items: [makeItem()], total: 1 } as unknown as PagedResult<TopicListItem>));
     topicService.listMyDrafts.and.returnValue(of({ items: [], total: 2 } as unknown as PagedResult<TopicListItem>));
@@ -59,6 +65,15 @@ describe('TopicListComponent (logic)', () => {
           useValue: { current: langSig, languages: () => [], detectedLang: () => langSig() },
         },
         { provide: ToastService, useValue: toaster },
+        {
+          provide: ActivatedRoute,
+          useValue: {
+            ...activatedRouteStub,
+            snapshot: { ...activatedRouteStub.snapshot, queryParamMap },
+            queryParamMap: of(queryParamMap),
+          },
+        },
+        { provide: RESPONSE_INIT, useValue: responseInit },
       ],
     });
 
@@ -138,6 +153,8 @@ describe('TopicListComponent (logic)', () => {
     expect(c.hasError()).toBeTrue();
     expect(toaster.error).toHaveBeenCalledWith('boom');
     expect(c.loading()).toBeFalse();
+    // Rendu serveur : 503 plutôt qu'une liste vide indexée.
+    expect(responseInit.status).toBe(503);
   });
 
   // ===== computed =====
@@ -210,9 +227,9 @@ describe('TopicListComponent (logic)', () => {
 
   it('onCategoryChange applique la catégorie et recharge', async () => {
     const c = build();
-    c.onCategoryChange({ target: { value: 'cat' } } as unknown as Event);
+    c.onCategoryChange('cat');
     expect(c.category()).toBe('cat');
-    c.onCategoryChange({ target: { value: '' } } as unknown as Event);
+    c.onCategoryChange('');
     expect(c.category()).toBeUndefined();
   });
 
@@ -243,7 +260,7 @@ describe('TopicListComponent (logic)', () => {
 
   it('changeLanguageFilter via onLanguageFilterChange persiste et recharge', async () => {
     const c = build();
-    c.onLanguageFilterChange({ target: { value: 'fr' } } as unknown as Event);
+    c.onLanguageFilterChange('fr');
     await Promise.resolve();
     expect(c.languageFilter()).toBe('fr');
     expect(JSON.parse(localStorage.getItem('pvzf.filters.forum')!).lang).toBe('fr');
@@ -310,6 +327,58 @@ describe('TopicListComponent (logic)', () => {
     expect(topicService.list).not.toHaveBeenCalled();
   });
 
+  it('goToPage reflète la page dans l URL (paramètre retiré en page 1)', async () => {
+    const c = build({ page: '2' });
+    const navigate = spyOn(TestBed.inject(Router), 'navigate').and.resolveTo(true);
+    topicService.list.and.returnValue(of({ items: [makeItem()], total: 60 } as unknown as PagedResult<TopicListItem>));
+    await c.ngOnInit();
+
+    await c.goToPage(3);
+    expect(navigate.calls.mostRecent().args[1]?.queryParams).toEqual({ page: 3 });
+    await c.goToPage(1);
+    expect(navigate.calls.mostRecent().args[1]?.queryParams).toEqual({ page: null });
+  });
+
+  // ===== pagination crawlable (?page=N) =====
+
+  it('ngOnInit lit la page dans l URL (rendu serveur d une page 2+)', async () => {
+    const c = build({ page: '3' });
+    await c.ngOnInit();
+    expect(c.offset()).toBe(40);
+    expect(topicService.list.calls.mostRecent().args[0]).toEqual(jasmine.objectContaining({ offset: 40 }));
+  });
+
+  it('paramètre page invalide => première page', async () => {
+    const c = build({ page: 'abc' });
+    await c.ngOnInit();
+    expect(c.offset()).toBe(0);
+  });
+
+  it('page 2+ : canonical auto-référent avec ?page=N et sans hreflang', async () => {
+    const c = build({ page: '2' });
+    const meta = TestBed.inject(MetaService);
+    const canonical = spyOn(meta, 'updateCanonical');
+    const alternates = spyOn(meta, 'updateAlternates');
+    topicService.list.and.returnValue(of({ items: [makeItem()], total: 30 } as unknown as PagedResult<TopicListItem>));
+
+    await c.ngOnInit();
+
+    expect(canonical).toHaveBeenCalledWith(jasmine.stringMatching(/\/en\/forum\?page=2$/));
+    expect(alternates).toHaveBeenCalledWith([]);
+    expect(responseInit.status).toBe(200);
+  });
+
+  it('page hors plage (aucun sujet) : 404 + noindex, pas de liste vide indexée', async () => {
+    const c = build({ page: '9' });
+    const robots = spyOn(TestBed.inject(MetaService), 'updateRobots');
+    topicService.list.and.returnValue(of({ items: [], total: 30 } as unknown as PagedResult<TopicListItem>));
+
+    await c.ngOnInit();
+
+    expect(responseInit.status).toBe(404);
+    expect(robots).toHaveBeenCalledWith('noindex, nofollow');
+  });
+
   it('nextPage no-op en fin de liste', async () => {
     const c = build();
     c.limit.set(20);
@@ -354,7 +423,7 @@ describe('TopicListComponent (logic)', () => {
   it('un changement de langue d interface ne modifie plus le filtre de contenu', async () => {
     const c = build();
     await c.ngOnInit();
-    c.onLanguageFilterChange({ target: { value: 'fr' } } as unknown as Event);
+    c.onLanguageFilterChange('fr');
     await Promise.resolve();
     langSig.set('es'); // bascule de l interface : ne doit plus impacter le filtre
     await Promise.resolve();

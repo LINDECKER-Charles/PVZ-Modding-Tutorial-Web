@@ -12,6 +12,7 @@ import {
   LanguageDto,
   matchNavigatorLanguage,
   SUPPORTED_LANGUAGES,
+  textDirection,
 } from '../../models/i18n/i18n.model';
 
 /**
@@ -53,7 +54,9 @@ export class LanguageService {
    * contenu. Indépendante de l'interface : changer l'UI ne la modifie jamais.
    */
   public detectedLang(): string {
-    if (!this.isBrowser) return DEFAULT_LANGUAGE;
+    // SSR (robots, aperçus de liens) : aucune préférence visiteur, la langue de l'URL
+    // fait foi — `/fr/forum` liste le contenu français, pas celui de la langue par défaut.
+    if (!this.isBrowser) return this.currentState();
 
     const stored = canonicalLanguage(this.read(LanguageService.DETECTED_KEY));
     if (stored) return stored;
@@ -131,7 +134,7 @@ export class LanguageService {
 
     // `<html lang>` reflète toujours l'URL (même si la langue active est déjà la bonne :
     // cas SSR où currentState part du défaut sans passer par apply()).
-    this.document.documentElement.setAttribute('lang', lang);
+    this.setDocumentLanguage(lang);
 
     // SSR : même si la langue est déjà la bonne (cas du défaut), le catalogue n'a
     // peut-être jamais été chargé -> on force un apply() au premier passage.
@@ -184,11 +187,18 @@ export class LanguageService {
     void this.router.navigateByUrl(tree);
   }
 
+  /** `<html lang>` + `<html dir>` (SEO / a11y), côté serveur comme navigateur. */
+  private setDocumentLanguage(lang: string): void {
+    const root = this.document.documentElement;
+    root.setAttribute('lang', lang);
+    root.setAttribute('dir', textDirection(lang));
+  }
+
   /** Applique la langue (signal + `<html lang>` + chargement des traductions + persistance). */
   private async apply(lang: string, explicit: boolean): Promise<void> {
     this.currentState.set(lang);
     // `<html lang>` synchronisé côté SSR (SEO/a11y) comme côté navigateur.
-    this.document.documentElement.setAttribute('lang', lang);
+    this.setDocumentLanguage(lang);
 
     if (this.isBrowser) {
       this.write(LanguageService.STORAGE_KEY, lang);

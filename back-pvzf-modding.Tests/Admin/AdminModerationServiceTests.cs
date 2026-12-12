@@ -25,6 +25,7 @@ namespace BoilerplateJWT.Tests.Admin
         private const int Alice = 1;
         private const int Bob = 2;
         private const int Carol = 3;
+        private static readonly ContentViewer AdminViewer = ContentViewer.Of(999, Roles.Admin);
 
         private readonly AppDbContext _db;
         private readonly AdminModerationService _service;
@@ -173,7 +174,7 @@ namespace BoilerplateJWT.Tests.Admin
             alice.PdpPath = "uploads/profile-pictures/alice.webp";
             await _db.SaveChangesAsync();
 
-            PagedResult<AdminUserMediaItem> page = await _service.GetUserMedia(Alice, 1, 50);
+            PagedResult<AdminUserMediaItem> page = await _service.GetUserMedia(AdminViewer, Alice, 1, 50);
 
             Assert.Contains(page.Items, m => m.Source == AdminMediaSource.Message);
             Assert.Contains(page.Items, m => m.Source == AdminMediaSource.Forum && m.Url.Contains("uploads/forum-media/a.png"));
@@ -204,15 +205,47 @@ namespace BoilerplateJWT.Tests.Admin
             });
             _db.SaveChanges();
 
-            PagedResult<AdminUserMediaItem> page = await _service.GetUserMedia(Alice, 1, 50);
+            PagedResult<AdminUserMediaItem> page = await _service.GetUserMedia(AdminViewer, Alice, 1, 50);
             Assert.Contains(page.Items, x => x.Source == AdminMediaSource.Tutorial && x.Url.Contains("uploads/lesson-media/b.png"));
+        }
+
+        [Fact]
+        public async Task GetUserMedia_ModeratorBelowAdmin_DoesNotSeeDraftSources()
+        {
+            _db.Topics.Add(new Domain.Entities.Forum.Topic
+            {
+                Slug = "brouillon", Title = "Brouillon", Type = Domain.Entities.Forum.TopicType.Question,
+                Status = Domain.Entities.Forum.TopicStatus.Draft, Language = "en",
+                BodyMarkdown = "![x](uploads/forum-media/draft.png)", AuthorId = Alice,
+                CreatedAt = DateTime.UtcNow, LastActivityAt = DateTime.UtcNow
+            });
+            Module m = new() { Slug = "m", Title = "M", Language = "en", AuthorId = Alice, Status = ContentStatus.Draft, CreatedAt = DateTime.UtcNow };
+            _db.Modules.Add(m);
+            _db.SaveChanges();
+            Lesson l = new() { ModuleId = m.Id, Slug = "l", Title = "L", BodyMarkdown = "b", Language = "en", AuthorId = Alice, Status = ContentStatus.Draft, CreatedAt = DateTime.UtcNow };
+            _db.Lessons.Add(l);
+            _db.SaveChanges();
+            _db.ContentBlocks.Add(new ContentBlock
+            {
+                LessonId = l.Id, Order = 0, Type = ContentBlockType.Image,
+                ImagesJson = "[\"uploads/lesson-media/draft.png\"]"
+            });
+            _db.SaveChanges();
+
+            PagedResult<AdminUserMediaItem> asModerator =
+                await _service.GetUserMedia(ContentViewer.Of(Carol, Roles.Moderateur), Alice, 1, 50);
+            PagedResult<AdminUserMediaItem> asAdmin = await _service.GetUserMedia(AdminViewer, Alice, 1, 50);
+
+            Assert.DoesNotContain(asModerator.Items, x => x.Source is AdminMediaSource.Forum or AdminMediaSource.Tutorial);
+            Assert.Contains(asAdmin.Items, x => x.Source == AdminMediaSource.Forum);
+            Assert.Contains(asAdmin.Items, x => x.Source == AdminMediaSource.Tutorial);
         }
 
         [Fact]
         public async Task GetUserMedia_IgnoresPlaceholderAvatar()
         {
             // PdpPath par défaut (public/assets/...) : pas un upload -> exclu.
-            PagedResult<AdminUserMediaItem> page = await _service.GetUserMedia(Bob, 1, 50);
+            PagedResult<AdminUserMediaItem> page = await _service.GetUserMedia(AdminViewer, Bob, 1, 50);
             Assert.DoesNotContain(page.Items, m => m.Source == AdminMediaSource.Avatar);
         }
 

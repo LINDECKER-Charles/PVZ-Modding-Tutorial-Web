@@ -25,7 +25,7 @@ import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { filter, map, mergeMap, switchMap, take } from 'rxjs';
 import { AuthService } from './services/request/auth.service';
 import { ToastContainerComponent } from './services/toaster/toast-container.component';
-import { siteConfig, buildSiteUrl } from './site.config';
+import { siteConfig, buildSiteUrl, NOINDEX_ROBOTS } from './site.config';
 import {
   canonicalLanguage,
   DEFAULT_LANGUAGE,
@@ -115,7 +115,7 @@ export class App implements OnInit {
         const lang = this.activeLanguage();
         const neutralPath = this.neutralPath(data['canonical']);
         const canonical = this.localizedUrl(lang, neutralPath);
-        const indexable = data['robots'] !== 'noindex, nofollow';
+        const indexable = data['robots'] !== NOINDEX_ROBOTS;
         // Pages de contenu (module/lecon/topic) : canonical, hreflang, OG et
         // JSON-LD sont poses par le composant detail via ContentSeoService, avec
         // les slugs reels par langue. Ici : seulement les replis (titre/robots).
@@ -139,25 +139,22 @@ export class App implements OnInit {
 
         this.metaService.updateOgTitle(title);
         this.metaService.updateOgDescription(description);
-        this.metaService.updateOgImage(data['ogImage']);
         this.metaService.updateOgType(data['ogType']);
         this.metaService.updateOgLocale(ogLocale(lang));
+        this.metaService.updateShareImage(null);
 
-        this.metaService.updateTwitterCard('summary_large_image');
         this.metaService.updateTwitterTitle(title);
         this.metaService.updateTwitterDescription(description);
-        this.metaService.updateTwitterImage(data['ogImage']);
 
         if (contentSeo) return;
-
-        // Canonical SANS parametres (tri/pagination/recherche) : construit a
-        // partir du chemin applicatif neutre uniquement.
-        this.metaService.updateCanonical(canonical);
-        this.metaService.updateOgUrl(canonical);
 
         // Alternates hreflang : seulement pour les pages indexables. Valide pour
         // les pages statiques (meme chemin dans toutes les langues).
         if (indexable) {
+          // Canonical SANS parametres (tri/recherche) : construit a partir du chemin
+          // applicatif neutre ; une page paginee pose le sien (cf. TopicListComponent).
+          this.metaService.updateCanonical(canonical);
+          this.metaService.updateOgUrl(canonical);
           this.metaService.updateAlternates([
             ...SUPPORTED_LANGUAGES.map((code) => ({
               hreflang: code,
@@ -169,6 +166,8 @@ export class App implements OnInit {
             SUPPORTED_LANGUAGES.filter((code) => code !== lang).map((code) => ogLocale(code)),
           );
         } else {
+          // Page exclue de l'index (privee, 404) : aucun canonical vers une autre URL.
+          this.metaService.removeCanonical();
           this.metaService.updateAlternates([]);
           this.metaService.updateOgLocaleAlternates([]);
         }

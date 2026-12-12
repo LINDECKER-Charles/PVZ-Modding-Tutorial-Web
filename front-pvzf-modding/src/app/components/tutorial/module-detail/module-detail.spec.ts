@@ -213,6 +213,55 @@ describe('ModuleDetailComponent', () => {
     expect(component['isEmpty']()).toBeTrue();
   });
 
+  it('liste les brouillons hors parcours, ouvrables et editables, avec leur badge', async () => {
+    await loadModule(moduleDetail([
+      lesson({ id: 1, slug: 'a' }),
+      lesson({ id: 2, slug: 'wip', status: 'draft' }),
+    ]));
+    const el = fixture.nativeElement as HTMLElement;
+
+    expect(component['stats']().total).toBe(1); // parcours gate inchange
+    const rows = el.querySelectorAll<HTMLElement>('.md-drafts .md-row');
+    expect(rows.length).toBe(1);
+    expect(rows[0].querySelector('.cb-draft')?.textContent?.trim()).toBe('tutorial.module.status.draft');
+    expect(rows[0].querySelector('a.md-draft-open')?.getAttribute('href')).toMatch(/\/tutorial\/lecon\/wip$/);
+    expect(rows[0].querySelector('a.md-draft-edit')?.getAttribute('href')).toMatch(/\/tutorial\/lecon\/wip\/edit$/);
+  });
+
+  it('module brouillon sans mini-cours publie : etat vide + brouillons accessibles + badge en-tete', async () => {
+    await loadModule(moduleDetail([lesson({ id: 1, slug: 'wip', status: 'draft' })], { status: 'draft' }));
+    const el = fixture.nativeElement as HTMLElement;
+
+    expect(component['isEmpty']()).toBeTrue();
+    expect(el.querySelector('.md-status.cb-draft')?.textContent?.trim()).toBe('tutorial.module.status.draft');
+    expect(el.querySelector('.md-drafts a.md-draft-open')).not.toBeNull();
+  });
+
+  it('recharge avec les brouillons quand le role MODDER+ se confirme apres hydratation', async () => {
+    await loadModule(moduleDetail([lesson()]));
+    expect(getBySlug).toHaveBeenCalledOnceWith('mod-1', false);
+
+    getBySlug.and.returnValue(of(moduleDetail([lesson(), lesson({ id: 2, slug: 'wip', status: 'draft' })])));
+    isModdeur.set(true);
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    expect(getBySlug).toHaveBeenCalledTimes(2);
+    expect(getBySlug.calls.mostRecent().args).toEqual(['mod-1', true]);
+    expect(component['drafts']().map((l) => l.slug)).toEqual(['wip']);
+
+    // Plus de rechargement une fois les brouillons demandes.
+    await fixture.whenStable();
+    expect(getBySlug).toHaveBeenCalledTimes(2);
+  });
+
+  it('sans brouillon : ni section brouillons ni badge de statut', async () => {
+    await loadModule(moduleDetail([lesson()]));
+    const el = fixture.nativeElement as HTMLElement;
+    expect(el.querySelector('.md-drafts')).toBeNull();
+    expect(el.querySelector('.md-status')).toBeNull();
+  });
+
   it('charge la progression du module pour un utilisateur connecte', async () => {
     isLogged.set(true);
     await loadModule(moduleDetail([lesson()]));

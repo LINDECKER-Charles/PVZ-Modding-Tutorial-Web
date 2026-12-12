@@ -141,6 +141,21 @@
       <button
         type="button"
         class="nav-item"
+        [class.is-active]="isActive('/admin/mcp')"
+        (click)="navigateTo('/admin/mcp')"
+      >
+        <span class="nav-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="4" y="7" width="16" height="12" rx="2" /><path d="M12 7V3" /><circle cx="12" cy="3" r="1" />
+            <line x1="9" y1="12" x2="9" y2="13" /><line x1="15" y1="12" x2="15" y2="13" /><path d="M9.5 16h5" />
+          </svg>
+        </span>
+        <span class="nav-label">{{ 'admin.nav.mcp' | translate }}</span>
+      </button>
+
+      <button
+        type="button"
+        class="nav-item"
         [class.is-active]="isActive('/admin/storage')"
         (click)="navigateTo('/admin/storage')"
       >
@@ -152,6 +167,22 @@
         </span>
         <span class="nav-label">{{ 'admin.nav.storage' | translate }}</span>
       </button>
+
+      @if (isSuperAdmin()) {
+        <button
+          type="button"
+          class="nav-item"
+          [class.is-active]="isActive('/admin/backups')"
+          (click)="navigateTo('/admin/backups')"
+        >
+          <span class="nav-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 3l8 3v5c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6z" /><polyline points="9 12 11 14 15 10" />
+            </svg>
+          </span>
+          <span class="nav-label">{{ 'admin.nav.backups' | translate }}</span>
+        </button>
+      }
 
       <button
         type="button"

@@ -74,6 +74,15 @@ export class TopicCardComponent {
   /** Vrai si l'utilisateur courant a vote pour ce sujet (etat « mine » de l'upvote). */
   protected readonly hasUpvoted = computed<boolean>(() => this._topic()?.myVote === 1);
 
+  /**
+   * Sujet non publie (brouillon / archive). Seuls son auteur et les ADMIN+ le recoivent
+   * de l'API : la carte affiche le badge de statut et un acces direct a l'edition.
+   */
+  protected readonly isUnpublished = computed<boolean>(() => {
+    const status = this._topic()?.status;
+    return status != null && status !== 'published';
+  });
+
   /** Vrai si le sujet est marque « chaud » par le back (badge Hot). */
   protected readonly isHot = computed<boolean>(() => this._topic()?.isHot === true);
 

@@ -62,7 +62,8 @@ namespace BoilerplateJWT.API_Layer.Dtos.Forum
         UserPreview Author, string? CategoryName, IReadOnlyList<string> Tags,
         int CommentCount, int ReactionCount, bool IsPinned, bool IsLocked,
         bool IsResolved, DateTime CreatedAt, string Language, int Score,
-        bool IsHidden = false, string? HiddenReason = null);
+        bool IsHidden = false, string? HiddenReason = null,
+        TopicStatus Status = TopicStatus.Published);
 
     public record TopicDetail(
         int Id, string Slug, string Title, TopicType Type, TopicStatus Status,

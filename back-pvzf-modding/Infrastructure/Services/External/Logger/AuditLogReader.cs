@@ -239,6 +239,11 @@ namespace BoilerplateJWT.Infrastructure.Services.External.Logger
 
             if (query.Status.HasValue && entry.Status != query.Status.Value) return false;
 
+            if (!string.IsNullOrEmpty(query.MessagePrefix)
+                && (entry.Message == null
+                    || !entry.Message.StartsWith(query.MessagePrefix, StringComparison.Ordinal)))
+                return false;
+
             if (query.From.HasValue && entry.Ts < query.From.Value) return false;
             if (query.To.HasValue && entry.Ts > query.To.Value) return false;
             return true;

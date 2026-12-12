@@ -435,9 +435,9 @@ namespace BoilerplateJWT.Tests.Users
         private sealed class FakeMailSender : IMailSender
         {
             public List<(string to, string subject)> Sent { get; } = new();
-            public Task<bool> SendEmailAsync(string to, string subject, string htmlMessage)
+            public Task<bool> SendEmailAsync(OutgoingEmail email, CancellationToken ct = default)
             {
-                Sent.Add((to, subject));
+                Sent.Add((email.To, email.Subject));
                 return Task.FromResult(true);
             }
         }

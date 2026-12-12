@@ -24,6 +24,7 @@ import { ToastService } from '../../../services/toaster/toast.service';
 import { LanguageService } from '../../../services/core/language';
 import { FilterPrefsService } from '../../../services/core/filter-prefs.service';
 import { MetaService } from '../../../services/meta/meta.service';
+import { ResponseStatusService } from '../../../services/meta/response-status.service';
 import { buildSiteUrl, siteConfig } from '../../../site.config';
 import {
   LessonListItem,
@@ -35,6 +36,9 @@ import {
   SUPPORTED_LANGUAGES,
 } from '../../../models/i18n/i18n.model';
 import { CheckboxComponent } from '../../shared/checkbox/checkbox.component';
+import { SelectComponent } from '../../shared/select/select.component';
+import { SelectOption } from '../../shared/select/select.model';
+import { languageOptions } from '../../shared/select/select-options';
 import { PageHeadComponent } from '../../shared/page-head/page-head';
 import { EmptyStateComponent } from '../../shared/empty-state/empty-state';
 import { ProgBarComponent } from '../../shared/prog-bar/prog-bar';
@@ -55,8 +59,12 @@ interface ModuleProgress {
   complete: boolean;
 }
 
-/** État d'affichage d'une ligne de mini-cours. */
-type LessonState = 'done' | 'current' | 'locked' | 'available';
+/**
+ * État d'affichage d'une ligne de mini-cours. `draft` : mini-cours non publié, hors du
+ * parcours gaté — l'API ne le renvoie qu'à son auteur et aux ADMIN+, il reste donc
+ * toujours cliquable (lecture + édition) au lieu d'être pris pour une étape verrouillée.
+ */
+type LessonState = 'draft' | 'done' | 'current' | 'locked' | 'available';
 
 /**
  * Préférences persistées du cursus (`pvzf.filters.tutorial`).
@@ -87,6 +95,7 @@ interface TutorialFilterPrefs {
     SkeletonCardComponent,
     PvzfSpriteComponent,
     LocLinkPipe,
+    SelectComponent,
   ],
   templateUrl: './curriculum.html',
   styleUrl: './curriculum.css',
@@ -100,6 +109,7 @@ export class CurriculumComponent implements OnInit {
   private readonly moduleService = inject(ModuleService);
   private readonly lessonService = inject(LessonService);
   private readonly progressService = inject(ProgressService);
+  private readonly responseStatus = inject(ResponseStatusService);
   protected readonly auth = inject(AuthService);
   private readonly toaster = inject(ToastService);
   private readonly cdr = inject(ChangeDetectorRef);
@@ -111,8 +121,6 @@ export class CurriculumComponent implements OnInit {
   /** Scope de persistance des filtres (`pvzf.filters.tutorial`). */
   private static readonly PREFS_SCOPE = 'tutorial';
 
-  protected readonly ALL_LANGUAGES = CurriculumComponent.ALL_LANGUAGES;
-
   /** Langues proposées au filtre (backend si dispo, sinon repli statique). */
   protected readonly languageOptions = computed<LanguageDto[]>(() => {
     const fromApi = this.languageService.languages();
@@ -123,6 +131,12 @@ export class CurriculumComponent implements OnInit {
       englishName: code,
     }));
   });
+
+  /** Options du filtre langue : « toutes » puis noms natifs. */
+  protected readonly languageSelectOptions = computed<SelectOption<string>[]>(() => [
+    { value: CurriculumComponent.ALL_LANGUAGES, labelKey: 'tutorial.curriculum.allLanguages' },
+    ...languageOptions(this.languageOptions()),
+  ]);
 
   /** Mode réorganisation (drag-and-drop) — MODDER+ uniquement. */
   protected readonly reorderMode = signal<boolean>(false);
@@ -309,6 +323,8 @@ export class CurriculumComponent implements OnInit {
       if (token !== this.loadToken) return;
       console.error(error);
       this.hasError.set(true);
+      // Cursus non chargé au rendu serveur : 503 (à retenter) plutôt qu'un hub vide indexé.
+      if (this.modules().length === 0) this.responseStatus.unavailable();
       this.toaster.error(apiErrorMessage(error) ?? this.translate.instant('tutorial.curriculum.errorLoad'));
     } finally {
       if (token === this.loadToken) {
@@ -328,6 +344,7 @@ export class CurriculumComponent implements OnInit {
   }
 
   protected lessonState(lesson: LessonListItem): LessonState {
+    if (lesson.status !== 'published') return 'draft';
     if (this.progressMap().get(lesson.id) === 'done') return 'done';
     if (!this.unlockedIds().has(lesson.id)) return 'locked';
     if (lesson.id === this.currentId()) return 'current';
@@ -336,8 +353,7 @@ export class CurriculumComponent implements OnInit {
 
   // --- Filtres / toolbar ---
 
-  protected onLanguageChange(event: Event): void {
-    const value = (event.target as HTMLSelectElement).value;
+  protected onLanguageChange(value: string): void {
     this.languageFilter.set(value);
     this.filterPrefs.patch<TutorialFilterPrefs>(CurriculumComponent.PREFS_SCOPE, { lang: value });
     void this.load();

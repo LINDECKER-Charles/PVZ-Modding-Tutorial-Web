@@ -3,6 +3,9 @@ import { DOCUMENT } from '@angular/common';
 import { Meta, Title } from '@angular/platform-browser';
 
 import { MetaService } from './meta.service';
+import { SEO_INDEXABLE } from '../../site.config';
+
+const SITE = 'http://localhost:4200';
 
 describe('MetaService', () => {
   let service: MetaService;
@@ -11,7 +14,7 @@ describe('MetaService', () => {
   let doc: Document;
 
   beforeEach(() => {
-    TestBed.configureTestingModule({});
+    TestBed.configureTestingModule({ providers: [{ provide: SEO_INDEXABLE, useValue: true }] });
     service = TestBed.inject(MetaService);
     meta = TestBed.inject(Meta);
     title = TestBed.inject(Title);
@@ -54,6 +57,42 @@ describe('MetaService', () => {
     expect(spy).toHaveBeenCalledWith({ property: 'og:url', content: 'u' });
     expect(spy).toHaveBeenCalledWith({ property: 'og:image', content: 'i' });
     expect(spy).toHaveBeenCalledWith({ property: 'og:type', content: 'article' });
+  });
+
+  it('updateRobots : directive demandée transmise sur un site indexable', () => {
+    const spy = spyOn(meta, 'updateTag');
+    service.updateRobots('index, follow');
+    expect(spy).toHaveBeenCalledWith({ name: 'robots', content: 'index, follow' });
+  });
+
+  it('updateShareImage : image de contenu => carte large, sans dimensions', () => {
+    const spy = spyOn(meta, 'updateTag');
+    const removed = spyOn(meta, 'removeTag');
+    service.updateShareImage({ url: 'https://x/a.webp', alt: 'Capture' });
+    expect(spy).toHaveBeenCalledWith({ property: 'og:image', content: 'https://x/a.webp' });
+    expect(spy).toHaveBeenCalledWith({ property: 'og:image:alt', content: 'Capture' });
+    expect(spy).toHaveBeenCalledWith({ name: 'twitter:card', content: 'summary_large_image' });
+    expect(spy).toHaveBeenCalledWith({ name: 'twitter:image:alt', content: 'Capture' });
+    expect(removed).toHaveBeenCalledWith("property='og:image:width'");
+  });
+
+  it('updateShareImage : à défaut, logo carré du site => carte summary avec dimensions', () => {
+    const spy = spyOn(meta, 'updateTag');
+    service.updateShareImage(null);
+    expect(spy).toHaveBeenCalledWith({
+      property: 'og:image',
+      content: `${SITE}/assets/pvzf/fusion-logo.png`,
+    });
+    expect(spy).toHaveBeenCalledWith({ property: 'og:image:width', content: '1254' });
+    expect(spy).toHaveBeenCalledWith({ name: 'twitter:card', content: 'summary' });
+  });
+
+  it('removeCanonical retire le canonical et og:url', () => {
+    service.updateCanonical('https://x/a');
+    service.updateOgUrl('https://x/a');
+    service.removeCanonical();
+    expect(doc.querySelector("link[rel='canonical']")).toBeNull();
+    expect(meta.getTag("property='og:url'")).toBeNull();
   });
 
   it('balises Twitter', () => {
@@ -177,5 +216,15 @@ describe('MetaService', () => {
       service.updateAlternates([]);
       expect(doc.querySelectorAll("link[rel='alternate'][data-managed-hreflang]").length).toBe(0);
     });
+  });
+});
+
+describe('MetaService (site non indexable : staging, local)', () => {
+  it('force noindex quelle que soit la directive demandée', () => {
+    TestBed.configureTestingModule({ providers: [{ provide: SEO_INDEXABLE, useValue: false }] });
+    const service = TestBed.inject(MetaService);
+    const spy = spyOn(TestBed.inject(Meta), 'updateTag');
+    service.updateRobots('index, follow');
+    expect(spy).toHaveBeenCalledWith({ name: 'robots', content: 'noindex, nofollow' });
   });
 });

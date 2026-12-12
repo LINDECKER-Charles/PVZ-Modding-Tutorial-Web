@@ -208,11 +208,10 @@
     flex: 0 0 auto;
   }
 
-  /* The language switcher is the only width-greedy control (a <select> sized
-     to native language names like "Português brasileiro"). The host element
-     lives in this template so we can constrain it here; the inner .lang-select
-     width is overridden globally in layout.css (child view-encapsulation
-     prevents reaching it from here). It is the sole shrinkable control. */
+  /* The language switcher is the only width-greedy control (sized to native
+     language names). The host element lives in this template so we can let it
+     shrink here; its `nav` appearance ellipsizes the name and collapses to an
+     icon-only pill below 520px. It is the sole shrinkable control. */
   .nav-controls > app-language-switcher {
     min-width: 0;
     display: inline-flex;
@@ -559,8 +558,7 @@
     .nav-controls {
       gap: 0.3rem;
     }
-    /* Language switcher -> icon-only width handled globally in layout.css
-       (child view-encapsulation prevents reaching .lang-select from here). */
+    /* Language switcher -> icon-only pill (app-select `nav` appearance). */
   }
 
   /* Very small phones: prevent the control cluster from overflowing by

@@ -26,11 +26,10 @@ describe('App', () => {
     events$ = new Subject();
     routeData = {};
     meta = jasmine.createSpyObj<MetaService>('MetaService', [
-      'updateTitle', 'updateDescription', 'updateCanonical', 'updateRobots',
-      'updateOgTitle', 'updateOgDescription', 'updateOgImage', 'updateOgUrl',
+      'updateTitle', 'updateDescription', 'updateCanonical', 'removeCanonical', 'updateRobots',
+      'updateOgTitle', 'updateOgDescription', 'updateShareImage', 'updateOgUrl',
       'updateOgType', 'updateOgLocale', 'updateOgLocaleAlternates', 'updateAlternates',
-      'updateTwitterTitle', 'updateTwitterDescription', 'updateTwitterCard',
-      'updateTwitterImage', 'setJsonLd', 'clearJsonLd',
+      'updateTwitterTitle', 'updateTwitterDescription', 'setJsonLd', 'clearJsonLd',
     ]);
     auth = { ensureSession: jasmine.createSpy('ensureSession').and.returnValue(of(false)) };
 
@@ -107,9 +106,10 @@ describe('App', () => {
     expect(meta.updateAlternates).toHaveBeenCalled();
     const alternates = meta.updateAlternates.calls.mostRecent().args[0];
     expect(alternates.some((a) => a.hreflang === 'x-default')).toBeTrue();
+    expect(meta.updateShareImage).toHaveBeenCalledWith(null);
   });
 
-  it('page noindex : purge les alternates', async () => {
+  it('page noindex : retire le canonical et purge les alternates', async () => {
     configure('/en/admin');
     routeData = { titleKey: 'seo.admin.title', robots: 'noindex, nofollow' };
     const fixture = TestBed.createComponent(App);
@@ -118,6 +118,8 @@ describe('App', () => {
     events$.next(new NavigationEnd(2, '/en/admin', '/en/admin'));
 
     expect(meta.updateAlternates).toHaveBeenCalledWith([]);
+    expect(meta.removeCanonical).toHaveBeenCalled();
+    expect(meta.updateCanonical).not.toHaveBeenCalled();
   });
 
   it('titre par défaut si la route n en fournit pas', async () => {

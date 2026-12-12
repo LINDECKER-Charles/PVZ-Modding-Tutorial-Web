@@ -37,7 +37,7 @@ namespace BoilerplateJWT.Tests.Tutorial
 
             string slug = (await Lessons.Create(ModderId, Roles.Moddeur, moduleId, LessonWithBlocks(input))).Data!;
 
-            LessonDetail? detail = await Lessons.GetBySlug(slug, Roles.Moddeur, includeDrafts: true);
+            LessonDetail? detail = await Lessons.GetBySlug(slug, AsModder, includeDrafts: true);
             ContentBlockDto block = Assert.Single(detail!.ContentBlocks);
             Assert.Equal(ContentBlockType.Image, block.Type);
             MediaImage image = Assert.Single(block.Images!);
@@ -120,7 +120,7 @@ namespace BoilerplateJWT.Tests.Tutorial
                 Compare: new CompareMedia(AllowedUploadUrl, AllowedHostUrl, "Avant", "Après", "alt avant", "alt après"));
 
             string slug = (await Lessons.Create(ModderId, Roles.Moddeur, moduleId, LessonWithBlocks(input))).Data!;
-            LessonDetail? detail = await Lessons.GetBySlug(slug, Roles.Moddeur, true);
+            LessonDetail? detail = await Lessons.GetBySlug(slug, AsModder, true);
             ContentBlockDto block = Assert.Single(detail!.ContentBlocks);
             Assert.Equal(AllowedUploadUrl, block.Compare!.BeforeUrl);
             Assert.Equal("Après", block.Compare.AfterLabel);
@@ -176,7 +176,7 @@ namespace BoilerplateJWT.Tests.Tutorial
                 new CreateLessonRequest(Title: "Cours", Summary: null, Publish: true, BodyMarkdown: "corps"))).Data!;
             int id = (await Db.Lessons.SingleAsync()).Id;
 
-            Assert.False((await Lessons.GetVersions(Roles.User, id)).Success);
+            Assert.False((await Lessons.GetVersions(AsUser, id)).Success);
         }
 
         [Fact]
@@ -210,7 +210,7 @@ namespace BoilerplateJWT.Tests.Tutorial
             await Lessons.Update(ModderId, Roles.Moddeur, id,
                 new UpdateLessonRequest(null, null, "remplacé", null));
 
-            ServiceResult<LessonVersionDetail> res = await Lessons.GetVersion(Roles.Moddeur, id, 1);
+            ServiceResult<LessonVersionDetail> res = await Lessons.GetVersion(AsModder, id, 1);
             Assert.True(res.Success);
             ContentBlockDto block = Assert.Single(res.Data!.Blocks);
             Assert.Equal(ContentBlockType.Image, block.Type);

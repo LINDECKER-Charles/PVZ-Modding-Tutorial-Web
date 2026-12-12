@@ -38,17 +38,18 @@ const localizedRoutes: Routes = [
   {
     path: 'login',
     loadChildren: () => import('./routes/auth.routes').then((m) => m.AUTH_LOGIN_ROUTES),
+    // Pages d'authentification, recherche et dons : publiques mais sans valeur de
+    // résultat de recherche => noindex et hors sitemap (crawlables, pour que la
+    // directive soit lue ; cf. buildRobotsTxt).
     ...seo('seo.login.title', 'seo.login.description', '/login', {
-      changeFrequency: 'monthly',
-      priority: 0.7,
+      indexable: false,
     }),
   },
   {
     path: 'register',
     loadChildren: () => import('./routes/auth.routes').then((m) => m.AUTH_REGISTER_ROUTES),
     ...seo('seo.register.title', 'seo.register.description', '/register', {
-      changeFrequency: 'monthly',
-      priority: 0.8,
+      indexable: false,
     }),
   },
   {
@@ -142,15 +143,16 @@ const localizedRoutes: Routes = [
     path: 'search',
     loadChildren: () => import('./routes/misc.routes').then((m) => m.SEARCH_ROUTES),
     ...seo('seo.search.title', 'seo.search.description', '/search', {
-      changeFrequency: 'weekly',
-      priority: 0.6,
+      indexable: false,
     }),
   },
   // --- Paiement (dons) ---
   {
     path: 'donation',
     loadChildren: () => import('./routes/payment.routes').then((m) => m.PAYMENT_ROUTES),
-    ...seo('seo.donation.title', 'seo.donation.description', '/donation'),
+    ...seo('seo.donation.title', 'seo.donation.description', '/donation', {
+      indexable: false,
+    }),
   },
   // --- Back-office ---
   {
@@ -203,6 +205,16 @@ const localizedRoutes: Routes = [
       priority: 0.3,
     }),
   },
+  // Chemin inconnu sous une langue valide : page 404 localisée (statut 404 côté
+  // serveur), jamais une redirection vers l'accueil (soft 404). Toujours en dernier.
+  {
+    path: '**',
+    loadComponent: () =>
+      import('./components/misc/not-found/not-found.component').then((m) => m.NotFoundComponent),
+    ...seo('seo.notFound.title', 'seo.notFound.description', '/', {
+      indexable: false,
+    }),
+  },
 ];
 
 /** Langue détectée (navigateur côté client, repli neutre côté SSR), via le service partagé. */
@@ -214,10 +226,10 @@ const detectLanguage = (): string => inject(LanguageService).detect();
 const redirectToDetectedRoot: RedirectFunction = () => `/${detectLanguage()}`;
 
 /**
- * Wildcard : si le 1er segment n'est pas une langue valide, on préfixe l'URL
- * entière par la langue détectée en préservant chemin + query + fragment.
- * Si le 1er segment EST une langue valide, l'URL est une vraie 404 localisée :
- * on redirige vers la racine de cette langue.
+ * Wildcard racine (filet de sécurité) : si le 1er segment n'est pas une langue valide,
+ * on préfixe l'URL entière par la langue détectée en préservant chemin + query +
+ * fragment. Un chemin inconnu sous une langue valide est servi par le `**` enfant de
+ * `:lang` (page 404), jamais redirigé.
  */
 const redirectUnmatched: RedirectFunction = ({ url, queryParams, fragment }) => {
   const segments = url.map((s: UrlSegment) => s.path);
@@ -237,7 +249,7 @@ const redirectUnmatched: RedirectFunction = ({ url, queryParams, fragment }) => 
  * Structure de routage racine :
  * - `''`     -> redirection vers `/<langue détectée>`
  * - `:lang`  -> coquille + guard de langue, parent de toutes les routes applicatives
- * - `**`     -> préfixe la langue détectée (ou racine localisée si la langue est valide)
+ * - `**`     -> préfixe la langue détectée (les inconnus sous `:lang` sont des 404)
  */
 export const routes: Routes = [
   {

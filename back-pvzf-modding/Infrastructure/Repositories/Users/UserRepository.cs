@@ -30,7 +30,7 @@ namespace BoilerplateJWT.Infrastructure.Repositories.Users
             {
                 string term = query.Search.Trim().ToLower();
                 filtered = filtered.Where(u =>
-                    u.Email.ToLower().Contains(term)
+                    (query.SearchEmail && u.Email.ToLower().Contains(term))
                     || (u.Username != null && u.Username.ToLower().Contains(term)));
             }
 

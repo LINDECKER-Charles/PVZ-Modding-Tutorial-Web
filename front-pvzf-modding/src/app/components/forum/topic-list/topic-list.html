@@ -77,29 +77,26 @@
       </label>
 
       <label class="select-field">
-        <span class="select-label">{{ 'forum.category' | translate }}</span>
-        <select class="topic-select" (change)="onCategoryChange($event)">
-          <option value="" [selected]="!category()">{{ 'forum.allCategories' | translate }}</option>
-          @for (cat of categories(); track cat.id) {
-            <option [value]="cat.slug" [selected]="category() === cat.slug">
-              {{ cat.name }}
-            </option>
-          }
-        </select>
+        <span class="select-label" id="topic-category-label">{{ 'forum.category' | translate }}</span>
+        <app-select
+          appearance="pill"
+          ariaLabelledby="topic-category-label"
+          [options]="categorySelectOptions()"
+          [value]="category() ?? ''"
+          (selectionChange)="onCategoryChange($event)"
+        />
       </label>
 
       <label class="select-field">
-        <span class="select-label">{{ 'forum.language' | translate }}</span>
-        <select class="topic-select" (change)="onLanguageFilterChange($event)">
-          <option [value]="ALL_LANGUAGES" [selected]="languageFilter() === ALL_LANGUAGES">
-            {{ 'forum.allLanguages' | translate }}
-          </option>
-          @for (lang of languageOptions(); track lang.code) {
-            <option [value]="lang.code" [selected]="languageFilter() === lang.code">
-              {{ lang.nativeName }}
-            </option>
-          }
-        </select>
+        <span class="select-label" id="topic-language-label">{{ 'forum.language' | translate }}</span>
+        <app-select
+          appearance="pill"
+          ariaLabelledby="topic-language-label"
+          [searchable]="true"
+          [options]="languageSelectOptions()"
+          [value]="languageFilter()"
+          (selectionChange)="onLanguageFilterChange($event)"
+        />
       </label>
 
       <div class="select-field sort-field">
@@ -237,7 +234,7 @@
       [page]="currentPage()"
       [pageSize]="limit()"
       [total]="total()"
-      (pageChange)="goToPage($event)"
+      [pageParam]="pageParam"
     ></app-pagination>
   }
   </div>

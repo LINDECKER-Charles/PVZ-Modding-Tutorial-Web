@@ -9,16 +9,24 @@ import express from 'express';
 import { randomBytes } from 'node:crypto';
 import { join } from 'node:path';
 import { routes } from './app/app.routes';
-import { buildSiteUrl, siteConfig } from './app/site.config';
+import { buildSiteUrl, NOINDEX_ROBOTS, resolveSeoIndexable, siteConfig } from './app/site.config';
 import {
   buildRobotsTxt,
+  buildSitemapIndexXml,
   buildSitemapXml,
   buildWebManifest,
   getContentSitemapEntries,
   getSitemapEntries,
+  hubLastModified,
   SitemapContentItem,
-  SitemapEntry,
+  SitemapFile,
+  splitSitemaps,
 } from './app/services/meta/sitemap.service';
+import {
+  canonicalLocalizedPath,
+  robotsHeaderFor,
+  stampHtmlRoot,
+} from './app/services/meta/seo-http';
 import {
   canonicalLanguage,
   DEFAULT_LANGUAGE,
@@ -27,7 +35,13 @@ import {
 import { environment } from './environments/environment';
 
 const browserDistFolder = join(import.meta.dirname, '../browser');
-const sitemapLastModified = new Date().toISOString().split('T')[0];
+
+/**
+ * Indexation par les moteurs : production uniquement (`PVZF_SEO_INDEXABLE=true`). Hors
+ * production, chaque réponse porte `X-Robots-Tag: noindex`, robots.txt interdit tout
+ * et chaque page rend `<meta name="robots" content="noindex">`.
+ */
+const siteIndexable = resolveSeoIndexable();
 
 /**
  * CSP à nonce par requête : Angular (event replay / hydratation) injecte des scripts
@@ -111,6 +125,13 @@ const angularApp = new AngularNodeAppEngine({
  */
 app.use(compression());
 
+if (!siteIndexable) {
+  app.use((_req, res, next) => {
+    res.setHeader('X-Robots-Tag', NOINDEX_ROBOTS);
+    next();
+  });
+}
+
 /**
  * Sonde de vivacité (healthcheck conteneur). Déclarée avant la redirection de
  * langue, qui renverrait sinon un 302 vers `/{lang}/healthz`. Ne dépend d'aucun
@@ -133,7 +154,7 @@ app.get('/healthz', (_req, res) => {
  * ```
  */
 
-// --- Sitemap dynamique : inventaire des contenus publiés (slugs par langue) ---
+// --- Sitemaps dynamiques : inventaire des contenus publiés (slugs par langue) ---
 
 /**
  * Origine de l'API vue du serveur Node : l'API interne du stack en conteneur
@@ -143,17 +164,19 @@ const serverApiOrigin = process.env['PVZF_API_ORIGIN'] || environment.apiUrl;
 
 const SITEMAP_INVENTORY_URL = `${serverApiOrigin}/api/seo/sitemap-inventory`;
 const SITEMAP_CACHE_TTL_MS = 60 * 60 * 1000;
+const SITEMAP_CACHE_CONTROL = 'public, max-age=3600';
 
-let contentEntriesCache: { entries: SitemapEntry[]; expiresAt: number } | null = null;
+let sitemapCache: { files: SitemapFile[]; expiresAt: number } | null = null;
 
 /**
- * Entrées de sitemap du contenu publié (modules / mini-cours / topics, par langue),
- * alimentées par l'endpoint d'inventaire backend et mises en cache 1 h.
- * Back indisponible => sitemap statique seul (dégradation propre, pas de 500).
+ * Sitemaps du site (pages statiques indexables + contenu publié), répartis par langue
+ * et découpés sous les limites du protocole. L'inventaire du back est mis en cache
+ * 1 h ; s'il est indisponible, le dernier jeu connu est servi, et à défaut null (503 :
+ * un sitemap amputé de tout le contenu ne doit pas passer pour l'état du site).
  */
-const getCachedContentEntries = async (): Promise<SitemapEntry[]> => {
-  if (contentEntriesCache && contentEntriesCache.expiresAt > Date.now()) {
-    return contentEntriesCache.entries;
+const getSitemapFiles = async (): Promise<SitemapFile[] | null> => {
+  if (sitemapCache && sitemapCache.expiresAt > Date.now()) {
+    return sitemapCache.files;
   }
 
   try {
@@ -164,26 +187,62 @@ const getCachedContentEntries = async (): Promise<SitemapEntry[]> => {
     if (!response.ok) throw new Error(`Inventory HTTP ${response.status}`);
 
     const items = (await response.json()) as SitemapContentItem[];
-    const entries = getContentSitemapEntries(items, sitemapLastModified);
-    contentEntriesCache = { entries, expiresAt: Date.now() + SITEMAP_CACHE_TTL_MS };
-    return entries;
+    const files = splitSitemaps([
+      ...getSitemapEntries(routes, hubLastModified(items)),
+      ...getContentSitemapEntries(items),
+    ]);
+    sitemapCache = { files, expiresAt: Date.now() + SITEMAP_CACHE_TTL_MS };
+    return files;
   } catch (error) {
-    console.error('Sitemap inventory unavailable, serving static entries only', error);
-    return contentEntriesCache?.entries ?? [];
+    console.error('Sitemap inventory unavailable', error);
+    return sitemapCache?.files ?? null;
   }
 };
 
+const sendSitemapUnavailable = (res: express.Response): void => {
+  res.setHeader('Retry-After', '300');
+  res.setHeader('Cache-Control', 'no-store');
+  res.status(503).type('text/plain').send('Sitemap temporarily unavailable');
+};
+
 app.get('/sitemap.xml', async (_req, res) => {
-  const contentEntries = await getCachedContentEntries();
-  const xml = buildSitemapXml([...getSitemapEntries(routes, sitemapLastModified), ...contentEntries]);
+  const files = await getSitemapFiles();
+  if (!files) {
+    sendSitemapUnavailable(res);
+    return;
+  }
 
   res.header('Content-Type', 'application/xml; charset=utf-8');
-  res.header('Cache-Control', 'public, max-age=3600');
-  res.send(xml);
+  res.header('Cache-Control', SITEMAP_CACHE_CONTROL);
+  res.send(buildSitemapIndexXml(files));
+});
+
+app.get('/sitemaps/:file', async (req, res, next) => {
+  const name = /^(.+)\.xml$/.exec(req.params.file)?.[1];
+  if (!name) {
+    next();
+    return;
+  }
+
+  const files = await getSitemapFiles();
+  if (!files) {
+    sendSitemapUnavailable(res);
+    return;
+  }
+
+  const file = files.find((f) => f.name === name);
+  if (!file) {
+    res.status(404).type('text/plain').send('Not Found');
+    return;
+  }
+
+  res.header('Content-Type', 'application/xml; charset=utf-8');
+  res.header('Cache-Control', SITEMAP_CACHE_CONTROL);
+  res.send(buildSitemapXml(file.entries));
 });
 
 app.get('/robots.txt', (_req, res) => {
-  const robotsTxt = buildRobotsTxt(buildSiteUrl('/sitemap.xml'));
+  const robotsTxt = buildRobotsTxt(buildSiteUrl('/sitemap.xml'), siteIndexable);
 
   res.header('Content-Type', 'text/plain; charset=utf-8');
   res.header('Cache-Control', 'public, max-age=3600');
@@ -207,37 +266,9 @@ app.use(
   }),
 );
 
-/**
- * Découpe le chemin d'une requête `/:lang/<reste>` en langue canonique + chemin neutre.
- */
-const splitLangPath = (pathname: string): { lang: string; neutralPath: string } => {
-  const segments = pathname.split('/').filter(Boolean);
-  const lang = canonicalLanguage(segments[0]) ?? DEFAULT_LANGUAGE;
-  const neutralPath = canonicalLanguage(segments[0]) ? segments.slice(1).join('/') : segments.join('/');
-  return { lang, neutralPath };
-};
-
-/**
- * Normalise `<html lang>` sur la langue de l'URL. Filet de sécurité : le rendu SSR
- * (LanguageService.alignToUrl) la pose déjà, mais les routes en RenderMode.Client
- * (admin, messagerie...) servent la coquille avec le lang statique de index.html.
- * Depuis la feature 09, canonical/hreflang/meta sont rendus PAR l'app côté serveur
- * (plus d'injection post-rendu, qui dupliquerait les balises).
- */
-const injectSeo = (html: string, pathname: string): string => {
-  const { lang } = splitLangPath(pathname);
-
-  return html.replace(/<html\b[^>]*>/i, (tag) => {
-    const cleaned = tag.replace(/\s+lang="[^"]*"/gi, '');
-    return cleaned.replace(/^<html\b/i, `<html lang="${lang}"`);
-  });
-};
-
-/** Sections privées : interdites d'indexation au niveau HTTP (X-Robots-Tag). */
-const PRIVATE_PATH_RE =
-  /^(admin|messages|friend|notifications|profil|check-email|verify|reset|send-reset-password|forum\/new|tutorial\/import|donation\/(success|cancel|history))(\/|$)|(\/(edit|new)$)/;
-
-const isPrivatePath = (neutralPath: string): boolean => PRIVATE_PATH_RE.test(neutralPath);
+/** Langue canonique du 1er segment de chemin (repli : langue par défaut). */
+const requestLanguage = (pathname: string): string =>
+  canonicalLanguage(pathname.split('/').filter(Boolean)[0]) ?? DEFAULT_LANGUAGE;
 
 /** Langue préférée déduite de l'en-tête Accept-Language (q-values respectées). */
 const detectRequestLanguage = (acceptLanguage: string | undefined): string => {
@@ -258,41 +289,47 @@ const detectRequestLanguage = (acceptLanguage: string | undefined): string => {
   return matchNavigatorLanguage(codes);
 };
 
+/** Partie requête de l'URL d'origine (`?a=1`), conservée par les redirections. */
+const querySuffix = (originalUrl: string): string =>
+  originalUrl.includes('?') ? originalUrl.slice(originalUrl.indexOf('?')) : '';
+
 /**
- * Redirection SEO/UX des URLs sans préfixe de langue (`/` et `/forum`...) vers la
- * version localisée selon Accept-Language. 302 (dépend de la langue) + Vary.
- * Les fichiers (extension) passent au middleware suivant.
+ * Redirections SEO, toujours en un seul saut :
+ * - chemin localisé non canonique (`/EN/forum`, `/zh/forum`, `/fr/forum/`) => 301
+ *   vers sa forme canonique ;
+ * - fichier absent (extension, hors préfixe de langue) => 404 direct, sans rendu ;
+ * - chemin sans langue (`/`, `/forum`...) => 302 vers la version localisée selon
+ *   Accept-Language (dépend du visiteur, d'où 302 + Vary).
  */
 app.use((req, res, next) => {
   const segments = req.path.split('/').filter(Boolean);
   const first = segments[0];
 
   if (first && canonicalLanguage(first)) {
+    const canonical = canonicalLocalizedPath(req.path);
+    if (canonical) {
+      res.redirect(301, `${canonical}${querySuffix(req.originalUrl)}`);
+      return;
+    }
     next();
     return;
   }
   if (first && /\.[a-z0-9]+$/i.test(req.path)) {
-    next();
+    res.status(404).type('text/plain').send('Not Found');
     return;
   }
 
   const lang = detectRequestLanguage(req.headers['accept-language']);
   const rest = segments.length ? `/${segments.join('/')}` : '';
-  const query = req.originalUrl.includes('?') ? req.originalUrl.slice(req.originalUrl.indexOf('?')) : '';
 
   res.setHeader('Vary', 'Accept-Language');
-  res.redirect(302, `/${lang}${rest}${query}`);
+  res.redirect(302, `/${lang}${rest}${querySuffix(req.originalUrl)}`);
 });
 
 /**
  * Handle all other requests by rendering the Angular application.
  */
 app.use((req, res, next) => {
-  const { neutralPath } = splitLangPath(req.path);
-  if (isPrivatePath(neutralPath)) {
-    res.setHeader('X-Robots-Tag', 'noindex, nofollow');
-  }
-
   angularApp
     .handle(req)
     .then(async (response) => {
@@ -308,12 +345,21 @@ app.use((req, res, next) => {
       }
 
       const nonce = randomBytes(16).toString('base64');
-      const html = injectSeo(await response.text(), req.path).replaceAll(CSP_NONCE_PLACEHOLDER, nonce);
+      const lang = requestLanguage(req.path);
+      const rendered = await response.text();
+      const html = stampHtmlRoot(rendered, lang, siteIndexable).replaceAll(CSP_NONCE_PLACEHOLDER, nonce);
       res.status(response.status);
       response.headers.forEach((value, key) => {
         if (key.toLowerCase() === 'content-length') return;
         res.setHeader(key, value);
       });
+      // Miroir HTTP de la meta robots (pages privées, 404, hors production).
+      const robots = robotsHeaderFor(rendered, siteIndexable);
+      if (robots) {
+        res.setHeader('X-Robots-Tag', robots);
+      } else {
+        res.removeHeader('X-Robots-Tag');
+      }
       res.setHeader('Content-Type', 'text/html; charset=utf-8');
       res.setHeader('Content-Security-Policy', buildContentSecurityPolicy(nonce));
       res.send(html);

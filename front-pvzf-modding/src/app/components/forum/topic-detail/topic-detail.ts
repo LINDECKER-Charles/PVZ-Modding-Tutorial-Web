@@ -25,7 +25,7 @@ import { TranslationSwitcherComponent } from '../../shared/translation-switcher/
 import { ModerationModalComponent } from '../../shared/moderation-modal/moderation-modal';
 import { LocLinkPipe } from '../../../pipes/loc-link.pipe';
 import { LanguageService } from '../../../services/core/language';
-import { ContentSeoService } from '../../../services/meta/content-seo.service';
+import { ContentSeoService, firstMarkdownImage } from '../../../services/meta/content-seo.service';
 import { AvatarComponent } from '../../shared/avatar/avatar.component';
 import { IconComponent } from '../../shared/icon/icon.component';
 import { PvzfSpriteComponent } from '../../shared/pvzf-sprite/pvzf-sprite';
@@ -170,23 +170,25 @@ export class TopicDetailComponent implements OnInit, OnDestroy {
       this.topic.set(topic);
 
       // SEO du contenu (canonical par langue, hreflang via le groupe de
-      // traductions, OG/Twitter, JSON-LD QAPage/DiscussionForumPosting).
+      // traductions, OG/Twitter, JSON-LD DiscussionForumPosting).
       this.contentSeo.apply({
-        kind: topic.type === 'question' ? 'topic-question' : 'topic-tutorial',
+        kind: 'topic',
         basePath: 'forum',
         slug: topic.slug,
         language: topic.language,
         title: topic.title,
         description: topic.bodyMarkdown,
+        body: topic.bodyMarkdown,
+        image: firstMarkdownImage(topic.bodyMarkdown),
         translations: topic.translations,
         indexable: topic.status === 'published' && !topic.isHidden,
         authorName: topic.author?.username?.trim() || topic.author?.slug,
+        authorSlug: topic.author?.slug,
         createdAt: topic.createdAt,
         updatedAt: topic.updatedAt,
+        viewCount: topic.viewCount ?? null,
         breadcrumbSectionKey: 'nav.forum',
         breadcrumbSectionPath: 'forum',
-        score: topic.score ?? null,
-        acceptedAnswerId: topic.acceptedAnswerId ?? null,
       });
 
       this.score.set(topic.score ?? 0);
@@ -199,6 +201,7 @@ export class TopicDetailComponent implements OnInit, OnDestroy {
         this.notFound.set(true);
         this.contentSeo.applyNotFound();
       } else {
+        this.contentSeo.applyUnavailable();
         this.toaster.error(apiErrorMessage(error) ?? this.translate.instant('forum.topicDetail.loadError'));
       }
     } finally {

@@ -16,6 +16,15 @@
       {{ 'forum.types.' + topic.type | translate }}
     </span>
 
+    @if (isUnpublished()) {
+      <span class="cbadge cb-draft tc-status">
+        {{ (topic.status === 'draft' ? 'forum.topicDetail.draft' : 'forum.topicDetail.archived') | translate }}
+      </span>
+      <a class="tc-edit" [routerLink]="(['/forum', topic.slug, 'edit']) | locLink">
+        {{ 'forum.topicDetail.edit' | translate }}
+      </a>
+    }
+
     @if (topic.categoryName) {
       <span class="cat-chip">
         <app-pvzf-sprite name="panneau" [displaySize]="14" loading="eager" />

@@ -16,20 +16,20 @@
       "description": "Create a free account to learn PvZ: Fusion modding, track your progress and join the community."
     },
     "forum": {
-      "title": "Forum",
-      "description": "Questions, answers and community tutorials about Plants vs. Zombies: Fusion modding."
+      "title": "PvZ Fusion modding forum",
+      "description": "Ask questions, share fixes and get answers about Plants vs. Zombies: Fusion modding with BepInEx, CustomizeLib, C# and Unity."
     },
     "topic": {
       "title": "Forum topic",
       "description": "A topic from the Plants vs. Zombies: Fusion modding forum."
     },
     "tutorial": {
-      "title": "Modding curriculum",
-      "description": "The official curriculum to learn Plants vs. Zombies: Fusion modding, from setup to custom fusions."
+      "title": "PvZ Fusion modding curriculum",
+      "description": "The official curriculum to learn Plants vs. Zombies: Fusion modding step by step, from setting up BepInEx to creating custom fusions."
     },
     "blocks": {
       "title": "Block library",
-      "description": "Catalogue of callouts and teaching blocks used in the PvZ: Fusion mini-courses."
+      "description": "Catalogue of the callouts, code blocks and teaching components used in the Plants vs. Zombies: Fusion modding mini-courses."
     },
     "module": {
       "title": "Module",
@@ -49,23 +49,30 @@
     },
     "about": {
       "title": "About",
-      "description": "What this site is, who builds it and how to contribute."
+      "description": "What this Plants vs. Zombies: Fusion modding site is, who builds it and how to contribute tutorials, translations or feedback."
     },
     "legalNotice": {
       "title": "Legal notice",
-      "description": "Legal notice: publisher, hosting provider and intellectual property."
+      "description": "Legal notice of the Plants vs. Zombies: Fusion modding site: publisher, hosting provider, intellectual property and contact details."
     },
     "privacy": {
       "title": "Privacy policy",
-      "description": "Privacy policy (GDPR) and cookie information."
+      "description": "Privacy policy (GDPR): which personal data the site collects, why and for how long, your rights and how cookies are used."
     },
     "terms": {
       "title": "Terms of use",
-      "description": "Terms of use of the site."
+      "description": "Terms of use of the site: accounts, content published in the forum and tutorials, moderation rules and liability."
     },
     "contact": {
       "title": "Contact",
-      "description": "Report a problem or send feedback to the team."
+      "description": "Contact the team to report a bug, flag inappropriate content or send feedback about the Plants vs. Zombies: Fusion modding site."
+    },
+    "notFound": {
+      "title": "Page not found",
+      "description": "This page does not exist or is no longer available. Head back to the curriculum or the forum to keep modding Plants vs. Zombies: Fusion."
+    },
+    "pagination": {
+      "page": "Page {{page}}"
     },
     "checkEmail": {
       "title": "Email verification"
@@ -844,11 +851,13 @@
       "generalView": "General View",
       "userManagement": "User Management",
       "auditLog": "Audit Log",
+      "mcp": "AI connections (MCP)",
       "activeSession": "Active session",
       "devTest": "Dev test",
       "moderation": "Moderation",
       "logsDownload": "Logs export",
       "storage": "Storage",
+      "backups": "Backups",
       "reports": "Reports",
       "contact": "Contact requests",
       "staffTeam": "{{app}} staff"
@@ -1013,6 +1022,114 @@
       "filterPathPlaceholder": "e.g. /api/user",
       "filterStatusPlaceholder": "e.g. 200",
       "filterIpPlaceholder": "e.g. 192.168"
+    },
+    "mcp": {
+      "subtitle": "Connect an AI (Claude Code, Claude Desktop, any MCP client) to the site with a dedicated access token. Each token acts on your behalf, limited to the chosen scopes and always capped by your current role. Content created by the AI stays a draft, visible only to you and administrators.",
+      "disabledNote": "The MCP server is disabled on this environment (MCP_ENABLED=false): tokens can be prepared but will only work once the server is enabled.",
+      "loadError": "Unable to load AI connections.",
+      "copy": "Copy",
+      "copied": "Copied",
+      "copyError": "Copy failed: select the text manually.",
+      "createSuccess": "Token created.",
+      "createError": "Unable to create the token.",
+      "revokeConfirm": "Revoke the token \"{{name}}\"? Any AI using it will lose access immediately.",
+      "revokeSuccess": "Token revoked.",
+      "revokeError": "Unable to revoke the token.",
+      "created": {
+        "title": "Token \"{{name}}\" created",
+        "warning": "Copy this token now: it will never be shown again. Only its fingerprint is kept on the server.",
+        "next": "The connection instructions below already contain this token.",
+        "done": "I have copied the token"
+      },
+      "connect": {
+        "title": "Connect an AI",
+        "sub": "Copy-ready instructions built on this site's public address.",
+        "endpoint": "MCP server address",
+        "claudeCode": "Claude Code (terminal)",
+        "json": "JSON configuration",
+        "jsonHint": "For Claude Code (project .mcp.json file) and any client that accepts an HTTP server with headers.",
+        "desktopHint": "Claude Desktop and claude.ai: Settings > Connectors > Add custom connector, enter the URL above, choose the \"API key\" sign-in method, then paste the token. The connection comes from Anthropic's infrastructure: the site must be reachable over public HTTPS and the token must not be IP-restricted.",
+        "tokenPlaceholder": "Replace <MCP_TOKEN> with a token created below.",
+        "tokenFilled": "These instructions contain the token you just created: do not share them."
+      },
+      "form": {
+        "title": "New access token",
+        "name": "Name",
+        "namePlaceholder": "e.g. Claude Code — workstation",
+        "days": "Validity (days)",
+        "daysHint": "Expiration is mandatory, {{max}} days at most.",
+        "readOnly": "Read-only",
+        "readOnlyHint": "No write is possible, whatever the scopes.",
+        "presets": "Presets",
+        "scopes": "Scopes ({{count}} selected)",
+        "write": "Write",
+        "notGrantable": "Requires the {{role}} role or higher.",
+        "ips": "Restrict to IP addresses (optional)",
+        "ipsHint": "Addresses or CIDR ranges separated by commas or line breaks (10 at most). Empty: any address.",
+        "submit": "Create token",
+        "cancel": "Cancel"
+      },
+      "preset": {
+        "read_only": "Read-only",
+        "editor": "Editor",
+        "full": "Full access"
+      },
+      "tokens": {
+        "title": "Access tokens",
+        "sub": "{{active}} active out of {{max}} allowed",
+        "showAll": "All administrators",
+        "new": "New token",
+        "emptyTitle": "No tokens",
+        "emptyHint": "Create a token to connect an AI to the site.",
+        "colName": "Name",
+        "colStatus": "Status",
+        "colScopes": "Scopes",
+        "colExpires": "Expires",
+        "colLastUse": "Last used",
+        "colActions": "Actions",
+        "readOnly": "Read-only",
+        "ipRestricted": "Restricted to {{count}} address(es)",
+        "useCount": "{{count}} request(s)",
+        "neverUsed": "Never used",
+        "usage": "Log",
+        "hideUsage": "Hide log",
+        "revoke": "Revoke"
+      },
+      "status": {
+        "active": "Active",
+        "expired": "Expired",
+        "revoked": "Revoked",
+        "suspended": "Suspended"
+      },
+      "usage": {
+        "title": "Usage log",
+        "empty": "No activity recorded for this token.",
+        "loadMore": "Load more"
+      },
+      "domain": {
+        "tutorial": "Tutorials",
+        "media": "Media",
+        "forum": "Forum",
+        "moderation": "Moderation",
+        "users": "Members",
+        "analytics": "Analytics",
+        "audit": "Audit"
+      },
+      "scope": {
+        "tutorial_read": "Read modules and lessons, drafts included, and their versions.",
+        "tutorial_write": "Create and edit draft modules and lessons, duplicate a module to translate it.",
+        "tutorial_publish": "Publish, unpublish or archive modules and lessons, edit published content.",
+        "media_write": "Upload images for lessons.",
+        "forum_read": "Read topics, comments, categories and tags.",
+        "forum_write": "Create and edit your draft topics, link translations.",
+        "forum_publish": "Publish your topics, edit a published topic.",
+        "moderation_read": "View reports and the review queue.",
+        "moderation_write": "Handle reports, hide or unhide topics and comments.",
+        "users_read": "List members (without e-mail addresses).",
+        "users_moderate": "Freeze or unfreeze a lower-ranked account.",
+        "analytics_read": "View aggregated site statistics.",
+        "audit_read": "View the audit log (without IP addresses)."
+      }
     },
     "allUsers": {
       "title": "All Users",
@@ -1225,6 +1342,73 @@
         "accessDenied": "Access denied: this path is outside wwwroot.",
         "tabStats": "Statistics",
         "tabExplorer": "Explorer"
+      }
+    },
+    "backups": {
+      "title": "Backups",
+      "lead": "Off-host copies of the database and media: the database every night by infra-vps, media every night by the application, plus full snapshots on demand.",
+      "loading": "Loading backup status…",
+      "loadError": "Unable to load the backup status.",
+      "notConfigured": "Backups are not configured on this server: no archive is sent. The infra-vps journal is still shown if it exists.",
+      "storeError": "Bucket unreachable: {{error}}",
+      "database": "Database",
+      "media": "Media",
+      "lastRun": "Last application run",
+      "never": "No copy",
+      "ageHours": "{{hours}} h ago",
+      "ageRecent": "Under 1 h",
+      "late": "Late",
+      "upToDate": "Up to date",
+      "sourceInfraVps": "infra-vps (restic, nightly)",
+      "sourceApplication": "application (encrypted archive)",
+      "runNone": "None since startup",
+      "runRunning": "Running",
+      "runSummary": "{{archives}} archive(s), {{size}}, {{pruned}} pruned",
+      "ok": "Succeeded",
+      "failed": "Failed",
+      "trigger": {
+        "nightly": "Nightly",
+        "manual": "Manual"
+      },
+      "content": {
+        "database": "Database",
+        "media": "Media"
+      },
+      "step": {
+        "backup": "Backup",
+        "retention": "Retention",
+        "restore": "Restore test",
+        "check": "Check"
+      },
+      "snapshotTitle": "On-demand snapshot",
+      "snapshotHint": "Full backup (database + media), encrypted then sent to the bucket. Run it before a risky operation. At most four triggers per hour.",
+      "snapshotButton": "Start a backup",
+      "snapshotRunning": "Backup in progress…",
+      "snapshotDone": "Backup finished: archives sent to the bucket.",
+      "snapshotFailed": "The backup failed: {{error}}",
+      "snapshotBusy": "A backup is already running, or backups are not configured.",
+      "snapshotError": "Unable to start the backup.",
+      "refresh": "Refresh",
+      "schedule": "Nightly run at {{hour}}:00 UTC · {{days}}-day retention · flagged late after {{late}} h",
+      "nightlyOff": "Nightly application run disabled",
+      "restoreNote": "No download or restore from the interface: archives are decrypted off the host. Procedure: docs/SAUVEGARDES.md.",
+      "archivesTitle": "Bucket archives",
+      "archivesSubtitle": "{{bucket}} · prefix {{env}}/",
+      "archivesEmpty": "No archive for this environment.",
+      "journalTitle": "infra-vps journal",
+      "journalSubtitle": "Nightly pg_dump | restic runs recorded in backup_run",
+      "journalEmpty": "infra-vps has not recorded anything for this database yet.",
+      "lastRestoreCheck": "Last successful restore test: {{date}}",
+      "col": {
+        "date": "Date (UTC)",
+        "content": "Content",
+        "trigger": "Origin",
+        "size": "Size",
+        "key": "Key",
+        "step": "Step",
+        "base": "Database",
+        "result": "Result",
+        "detail": "Detail"
       }
     },
     "reports": {
@@ -1607,10 +1791,25 @@
     },
     "backHome": "Back to home"
   },
+  "notFoundPage": {
+    "title": "Page not found",
+    "lead": "This page does not exist or has been removed. Pick up where you left off from one of these sections.",
+    "linksLabel": "Main sections",
+    "home": "Back to home",
+    "tutorial": "Browse the curriculum",
+    "forum": "Visit the forum"
+  },
   "shared": {
     "passwordInput": {
       "show": "Show password",
       "hide": "Hide password"
+    },
+    "select": {
+      "placeholder": "Choose an option",
+      "filterLabel": "Filter options",
+      "filterPlaceholder": "Type to filter",
+      "noResults": "No option matches \"{{query}}\"",
+      "empty": "No options available"
     },
     "markdownEditor": {
       "tablistLabel": "Editing mode",
@@ -2181,6 +2380,10 @@
       "maxDifficulty": "up to advanced",
       "updated": "Updated",
       "lessonsTitle": "Mini-courses",
+      "draftsTitle": "Drafts",
+      "draftsHint": "Only visible to their author and administrators.",
+      "openDraft": "Preview",
+      "editDraft": "Edit",
       "fused": "Fused",
       "locked": "Locked",
       "stateLocked": "Locked mini-course",

@@ -1,5 +1,6 @@
 using BoilerplateJWT.API_Layer.Dtos;
 using BoilerplateJWT.API_Layer.Dtos.Admin;
+using BoilerplateJWT.Domain.Authorization;
 
 namespace BoilerplateJWT.Infrastructure.Services.Application.Admin
 {
@@ -26,9 +27,10 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Admin
         /// <summary>
         /// Toutes les images uploadées par <paramref name="userId"/>, toutes sources confondues
         /// (forum, tutoriel, message privé, avatar), du plus récent au plus ancien, paginées.
-        /// Lecture seule.
+        /// Les sources forum/tutoriel sont bornées par la visibilité de <paramref name="viewer"/>
+        /// (brouillons : ADMIN+ uniquement, cf. ContentVisibility). Lecture seule.
         /// </summary>
-        Task<PagedResult<AdminUserMediaItem>> GetUserMedia(int userId, int page, int pageSize);
+        Task<PagedResult<AdminUserMediaItem>> GetUserMedia(ContentViewer viewer, int userId, int page, int pageSize);
 
         /// <summary>
         /// Conversations privées auxquelles <paramref name="userId"/> participe (en tant que

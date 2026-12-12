@@ -1,12 +1,14 @@
 using BoilerplateJWT.API_Layer.Dtos;
 using BoilerplateJWT.API_Layer.Dtos.Tutorial;
 using BoilerplateJWT.API_Layer.Dtos.Users;
+using BoilerplateJWT.Domain.Authorization;
 using BoilerplateJWT.Domain.Entities.Tutorial;
 using BoilerplateJWT.Infrastructure.Data;
 using BoilerplateJWT.Infrastructure.Services.Application.I18n;
 using BoilerplateJWT.Infrastructure.Services.Application.Users;
 using BoilerplateJWT.Infrastructure.Services.External.Logger;
 using Microsoft.EntityFrameworkCore;
+using System.Linq.Expressions;
 
 namespace BoilerplateJWT.Infrastructure.Services.Application.Tutorial
 {
@@ -68,9 +70,12 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Tutorial
             if (!TutorialContent.CanContribute(actorRole))
                 return ServiceResult.Fail("Réservé aux modeurs.");
 
-            Module? module = await _context.Modules.FirstOrDefaultAsync(m => m.Id == moduleId);
+            // Brouillon d'un tiers : introuvable (auteur + ADMIN uniquement, cf. ContentVisibility).
+            Module? module = await _context.Modules
+                .Where(ContentVisibility.Modules(ContentViewer.Of(actorId, actorRole)))
+                .FirstOrDefaultAsync(m => m.Id == moduleId);
             if (module == null)
-                return ServiceResult.Fail("Module introuvable.");
+                return ServiceResult.NotFound("Module introuvable.");
 
             string title = req.Title != null ? req.Title.Trim() : module.Title;
             string? rawSummary = req.Summary ?? module.Summary;
@@ -119,9 +124,11 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Tutorial
             if (!TutorialContent.CanDelete(actorRole))
                 return ServiceResult.Fail("Suppression réservée aux administrateurs.");
 
-            Module? module = await _context.Modules.FirstOrDefaultAsync(m => m.Id == moduleId);
+            Module? module = await _context.Modules
+                .Where(ContentVisibility.Modules(ContentViewer.Of(actorId, actorRole)))
+                .FirstOrDefaultAsync(m => m.Id == moduleId);
             if (module == null)
-                return ServiceResult.Fail("Module introuvable.");
+                return ServiceResult.NotFound("Module introuvable.");
 
             string slug = module.Slug;
             _context.Modules.Remove(module);
@@ -140,12 +147,15 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Tutorial
             if (req.OrderedIds == null || req.OrderedIds.Count == 0)
                 return ServiceResult.Fail("Liste d'ordre vide.");
 
+            // Seuls les modules visibles de l'appelant sont réordonnables : un brouillon d'un tiers
+            // glissé dans la liste la rend invalide sans en révéler l'existence.
             List<Module> modules = await _context.Modules
+                .Where(ContentVisibility.Modules(ContentViewer.Of(actorId, actorRole)))
                 .Where(m => req.OrderedIds.Contains(m.Id))
                 .ToListAsync();
 
             if (modules.Count != req.OrderedIds.Count)
-                return ServiceResult.Fail("Un ou plusieurs modules sont introuvables.");
+                return ServiceResult.NotFound("Un ou plusieurs modules sont introuvables.");
 
             Dictionary<int, Module> byId = modules.ToDictionary(m => m.Id);
             for (int i = 0; i < req.OrderedIds.Count; i++)
@@ -159,49 +169,49 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Tutorial
             return ServiceResult.Ok("Modules réordonnés.");
         }
 
-        public async Task<ModuleDetail?> GetBySlug(string slug, string? actorRole, bool includeDrafts)
+        public async Task<ModuleDetail?> GetBySlug(string slug, ContentViewer viewer, bool includeDrafts)
         {
             if (string.IsNullOrWhiteSpace(slug))
                 return null;
 
-            bool canSeeDrafts = includeDrafts && TutorialContent.CanContribute(actorRole);
-
             Module? module = await _context.Modules
                 .AsNoTracking()
                 .Include(m => m.Author)
-                .Include(m => m.Lessons)
+                .Where(ContentVisibility.Modules(viewer))
                 .FirstOrDefaultAsync(m => m.Slug == slug);
 
             if (module == null)
                 return null;
 
-            if (module.Status != ContentStatus.Published && !canSeeDrafts)
-                return null;
-
-            List<Lesson> visibleLessons = module.Lessons
-                .Where(l => canSeeDrafts || l.Status == ContentStatus.Published)
-                .ToList();
-
-            List<LessonListItem> lessons = visibleLessons
+            // Mini-cours non publiés : seulement sur demande (includeDrafts) ou quand le module
+            // lui-même est un brouillon ouvert par une personne habilitée — et toujours bornés par
+            // la règle de visibilité (les brouillons d'un tiers restent invisibles).
+            bool withDrafts = includeDrafts || module.Status != ContentStatus.Published;
+            List<LessonListItem> lessons = await _context.Lessons
+                .AsNoTracking()
+                .Where(l => l.ModuleId == module.Id)
+                .Where(ContentVisibility.Lessons(withDrafts ? viewer : ContentViewer.Anonymous))
                 .OrderBy(l => l.Order)
                 .Select(l => new LessonListItem(
                     l.Id, l.Slug, l.Title, l.Summary, l.Order, l.ReadingMinutes, l.Difficulty, l.Status,
                     l.Language))
-                .ToList();
+                .ToListAsync();
 
             return new ModuleDetail(
                 module.Id, module.Slug, module.Title, module.Summary, module.Order, module.Language,
                 module.Status, ToPreview(module.Author), module.CreatedAt, module.UpdatedAt, lessons);
         }
 
-        public async Task<IReadOnlyList<ModuleListItem>> ListCurriculum(TutorialQuery query, string? actorRole)
+        public async Task<IReadOnlyList<ModuleListItem>> ListCurriculum(TutorialQuery query, ContentViewer viewer)
         {
-            bool canSeeDrafts = query.IncludeDrafts && TutorialContent.CanContribute(actorRole);
+            // Vue publique par défaut ; includeDrafts ajoute les contenus non publiés VISIBLES de
+            // l'appelant (les siens, ou tous pour un ADMIN+), jamais ceux d'un tiers.
+            ContentViewer effective = query.IncludeDrafts ? viewer : ContentViewer.Anonymous;
+            Expression<Func<Lesson, bool>> visibleLesson = ContentVisibility.Lessons(effective);
 
-            IQueryable<Module> q = _context.Modules.AsNoTracking();
-
-            if (!canSeeDrafts)
-                q = q.Where(m => m.Status == ContentStatus.Published);
+            IQueryable<Module> q = _context.Modules
+                .AsNoTracking()
+                .Where(ContentVisibility.Modules(effective));
 
             if (!query.AllLanguages)
             {
@@ -213,7 +223,7 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Tutorial
                 .OrderBy(m => m.Order)
                 .Select(m => new ModuleListItem(
                     m.Id, m.Slug, m.Title, m.Summary, m.Order, m.Language,
-                    m.Lessons.Count(l => canSeeDrafts || l.Status == ContentStatus.Published), m.Status))
+                    m.Lessons.AsQueryable().Count(visibleLesson), m.Status))
                 .ToListAsync();
         }
 
@@ -223,15 +233,17 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Tutorial
             if (string.IsNullOrEmpty(slug))
                 return Array.Empty<ModuleListItem>();
 
-            // Vue publique : uniquement les modules publiés (et leurs leçons publiées comptées).
-            // Pas de filtre de langue : on agrège les contributions de l'auteur toutes langues.
+            // Vue publique (profil) : règle de visibilité d'un anonyme quel que soit l'appelant —
+            // aucun brouillon n'y est exposé, ni compté. Toutes langues confondues.
+            Expression<Func<Lesson, bool>> publicLesson = ContentVisibility.Lessons(ContentViewer.Anonymous);
             return await _context.Modules
                 .AsNoTracking()
-                .Where(m => m.Status == ContentStatus.Published && m.Author.Slug == slug)
+                .Where(ContentVisibility.Modules(ContentViewer.Anonymous))
+                .Where(m => m.Author.Slug == slug)
                 .OrderByDescending(m => m.CreatedAt)
                 .Select(m => new ModuleListItem(
                     m.Id, m.Slug, m.Title, m.Summary, m.Order, m.Language,
-                    m.Lessons.Count(l => l.Status == ContentStatus.Published), m.Status))
+                    m.Lessons.AsQueryable().Count(publicLesson), m.Status))
                 .ToListAsync();
         }
 

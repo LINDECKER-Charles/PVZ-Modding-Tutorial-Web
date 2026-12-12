@@ -35,13 +35,11 @@
         </div>
 
         <div class="field">
-          <label for="mod-language">{{ 'tutorial.moduleEditor.fieldLanguage' | translate }}</label>
-          <select id="mod-language" class="input-wood" formControlName="language">
-            @for (lang of languages; track lang.value) {
-              <option [value]="lang.value">{{ lang.label }}</option>
-            }
-          </select>
-          <small class="field-hint">{{ 'tutorial.moduleEditor.languageDefaultHint' | translate }}</small>
+          <label id="mod-language-label" for="mod-language">{{ 'tutorial.moduleEditor.fieldLanguage' | translate }}</label>
+          <app-select appearance="wood" inputId="mod-language" ariaLabelledby="mod-language-label"
+                      ariaDescribedby="mod-language-hint" [searchable]="true" [options]="languageOptions"
+                      formControlName="language" />
+          <small class="field-hint" id="mod-language-hint">{{ 'tutorial.moduleEditor.languageDefaultHint' | translate }}</small>
         </div>
 
         @if (!isEdit()) {

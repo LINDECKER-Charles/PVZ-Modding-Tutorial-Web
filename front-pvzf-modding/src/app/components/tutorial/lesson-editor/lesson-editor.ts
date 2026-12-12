@@ -42,6 +42,8 @@ import { PageHeadComponent } from '../../shared/page-head/page-head';
 import { SunPickerComponent } from '../../shared/sun-picker/sun-picker';
 import { EmptyStateComponent } from '../../shared/empty-state/empty-state';
 import { PvzfSpriteComponent } from '../../shared/pvzf-sprite/pvzf-sprite';
+import { SelectComponent } from '../../shared/select/select.component';
+import { CODE_LANGUAGE_OPTIONS } from '../../shared/code-block/code-languages';
 import { LocLinkPipe } from '../../../pipes/loc-link.pipe';
 import { LanguageService } from '../../../services/core/language';
 import { apiErrorMessage } from '../../../core/api-error';
@@ -66,11 +68,6 @@ import {
   toContentBlock,
   toDifficultyControl,
 } from './lesson-block-mapper';
-
-interface LanguageOption {
-  value: string;
-  label: string;
-}
 
 /**
  * Editeur de mini-leçon : orchestration du studio (métadonnées + palette +
@@ -102,6 +99,7 @@ interface LanguageOption {
     PvzfSpriteComponent,
     BlockPaletteComponent,
     BlockImagesEditorComponent,
+    SelectComponent,
     TranslateModule, LocLinkPipe],
   templateUrl: './lesson-editor.html',
   styleUrl: './lesson-editor.css',
@@ -136,20 +134,7 @@ export class LessonEditorComponent implements OnInit {
   private readonly palette = viewChild(BlockPaletteComponent);
 
   /** Même liste de langages que les snippets du forum. */
-  public readonly languages: readonly LanguageOption[] = [
-    { value: 'csharp', label: 'C#' },
-    { value: 'cpp', label: 'C++' },
-    { value: 'lua', label: 'Lua' },
-    { value: 'python', label: 'Python' },
-    { value: 'js', label: 'JavaScript' },
-    { value: 'ts', label: 'TypeScript' },
-    { value: 'json', label: 'JSON' },
-    { value: 'xml', label: 'XML' },
-    { value: 'glsl', label: 'GLSL' },
-    { value: 'hlsl', label: 'HLSL' },
-    { value: 'bash', label: 'Bash' },
-    { value: 'plaintext', label: 'Plain text' },
-  ];
+  public readonly codeLanguageOptions = CODE_LANGUAGE_OPTIONS;
 
   protected readonly loading = signal<boolean>(false);
   protected readonly submitting = signal<boolean>(false);
@@ -172,7 +157,7 @@ export class LessonEditorComponent implements OnInit {
     summary: this.fb.control('', { nonNullable: true, validators: [Validators.maxLength(SUMMARY_MAX)] }),
     publish: this.fb.control(false, { nonNullable: true }),
     status: this.fb.control<'draft' | 'published' | 'archived'>('draft', { nonNullable: true }),
-    // '' = aucune difficulté ; sinon '1' | '2' | '3' (string côté <select>).
+    // '' = aucune difficulté ; sinon '1' | '2' | '3' (valeur string du contrôle).
     difficulty: this.fb.control<'' | '1' | '2' | '3'>('', { nonNullable: true }),
   });
 

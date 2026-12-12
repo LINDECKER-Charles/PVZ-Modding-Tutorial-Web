@@ -227,7 +227,7 @@ namespace BoilerplateJWT.Tests.Tutorial
             await Modules.Create(ModderId, Roles.Moddeur, new CreateModuleRequest("FR brouillon", null, "fr", false));
             await Modules.Create(ModderId, Roles.Moddeur, new CreateModuleRequest("EN publié", null, "en", true));
 
-            IReadOnlyList<ModuleListItem> fr = await Modules.ListCurriculum(new TutorialQuery(Language: "fr"), null);
+            IReadOnlyList<ModuleListItem> fr = await Modules.ListCurriculum(new TutorialQuery(Language: "fr"), Anon);
 
             ModuleListItem only = Assert.Single(fr);
             Assert.Equal("FR publié", only.Title);
@@ -240,24 +240,23 @@ namespace BoilerplateJWT.Tests.Tutorial
             await Modules.Create(ModderId, Roles.Moddeur, new CreateModuleRequest("Module EN", null, "en", true));
 
             IReadOnlyList<ModuleListItem> all = await Modules.ListCurriculum(
-                new TutorialQuery(AllLanguages: true), null);
+                new TutorialQuery(AllLanguages: true), Anon);
 
             Assert.Equal(2, all.Count);
         }
 
         [Fact]
-        public async Task ListCurriculum_IncludeDrafts_HonoredOnlyForModder()
+        public async Task ListCurriculum_IncludeDrafts_OnlyAuthorAndAdminSeeDraft()
         {
             await Modules.Create(ModderId, Roles.Moddeur, new CreateModuleRequest("Publié", null, "fr", true));
             await Modules.Create(ModderId, Roles.Moddeur, new CreateModuleRequest("Brouillon", null, "fr", false));
 
-            IReadOnlyList<ModuleListItem> asUser = await Modules.ListCurriculum(
-                new TutorialQuery(Language: "fr", IncludeDrafts: true), Roles.User);
-            IReadOnlyList<ModuleListItem> asModder = await Modules.ListCurriculum(
-                new TutorialQuery(Language: "fr", IncludeDrafts: true), Roles.Moddeur);
+            TutorialQuery withDrafts = new(Language: "fr", IncludeDrafts: true);
 
-            Assert.Single(asUser);          // draft ignoré pour un USER
-            Assert.Equal(2, asModder.Count); // draft visible pour un MODDER
+            Assert.Single(await Modules.ListCurriculum(withDrafts, AsUser));         // USER : publié seul
+            Assert.Single(await Modules.ListCurriculum(withDrafts, AsOtherModder));  // autre modder : publié seul
+            Assert.Equal(2, (await Modules.ListCurriculum(withDrafts, AsModder)).Count); // auteur
+            Assert.Equal(2, (await Modules.ListCurriculum(withDrafts, AsAdmin)).Count);  // admin
         }
 
         [Fact]
@@ -268,7 +267,7 @@ namespace BoilerplateJWT.Tests.Tutorial
             await Lessons.Create(ModderId, Roles.Moddeur, module.Id, new CreateLessonRequest(Title: "Pub", Summary: null, Publish: true, BodyMarkdown: "x"));
             await Lessons.Create(ModderId, Roles.Moddeur, module.Id, new CreateLessonRequest(Title: "Draft", Summary: null, Publish: false, BodyMarkdown: "x"));
 
-            ModuleListItem item = Assert.Single(await Modules.ListCurriculum(new TutorialQuery(Language: "fr"), null));
+            ModuleListItem item = Assert.Single(await Modules.ListCurriculum(new TutorialQuery(Language: "fr"), Anon));
             Assert.Equal(1, item.LessonCount);
         }
 
@@ -278,9 +277,9 @@ namespace BoilerplateJWT.Tests.Tutorial
             string slug = (await Modules.Create(ModderId, Roles.Moddeur,
                 new CreateModuleRequest("Brouillon", null, "fr", false))).Data!;
 
-            Assert.Null(await Modules.GetBySlug(slug, null, includeDrafts: false));
-            Assert.Null(await Modules.GetBySlug(slug, Roles.User, includeDrafts: true));
-            Assert.NotNull(await Modules.GetBySlug(slug, Roles.Moddeur, includeDrafts: true));
+            Assert.Null(await Modules.GetBySlug(slug, Anon, includeDrafts: false));
+            Assert.Null(await Modules.GetBySlug(slug, AsUser, includeDrafts: true));
+            Assert.NotNull(await Modules.GetBySlug(slug, AsModder, includeDrafts: true));
         }
 
         [Fact]
@@ -291,7 +290,7 @@ namespace BoilerplateJWT.Tests.Tutorial
             await Lessons.Create(ModderId, Roles.Moddeur, module.Id, new CreateLessonRequest(Title: "Cours 1", Summary: null, Publish: true, BodyMarkdown: "x"));
             await Lessons.Create(ModderId, Roles.Moddeur, module.Id, new CreateLessonRequest(Title: "Cours 2", Summary: null, Publish: false, BodyMarkdown: "x"));
 
-            ModuleDetail? detail = await Modules.GetBySlug(module.Slug, null, includeDrafts: false);
+            ModuleDetail? detail = await Modules.GetBySlug(module.Slug, Anon, includeDrafts: false);
 
             Assert.NotNull(detail);
             LessonListItem only = Assert.Single(detail!.Lessons);

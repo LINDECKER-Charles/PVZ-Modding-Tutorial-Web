@@ -200,12 +200,14 @@
   @if (!loading() && (entries().length || pageIndex > 0)) {
     <div class="logs-pager">
       <label class="page-size adm-field">
-        <span class="adm-field__label">{{ 'admin.auditLogs.perPage' | translate }}</span>
-        <select class="adm-select" [(ngModel)]="pageSize" (change)="onPageSizeChange()">
-          @for (size of pageSizeOptions; track size) {
-            <option [ngValue]="size">{{ size }}</option>
-          }
-        </select>
+        <span class="adm-field__label" id="audit-per-page-label">{{ 'admin.auditLogs.perPage' | translate }}</span>
+        <app-select
+          appearance="compact"
+          ariaLabelledby="audit-per-page-label"
+          [options]="pageSizeSelectOptions"
+          [(ngModel)]="pageSize"
+          (ngModelChange)="onPageSizeChange()"
+        />
       </label>
 
       <div class="pagination-controls">

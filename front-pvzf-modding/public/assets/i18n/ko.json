@@ -16,20 +16,20 @@
       "description": "무료 계정을 만들어 PvZ: Fusion 모딩을 배우고, 진행 상황을 기록하고, 커뮤니티에 참여하세요."
     },
     "forum": {
-      "title": "포럼",
-      "description": "Plants vs. Zombies: Fusion 모딩에 대한 질문, 답변, 커뮤니티 튜토리얼."
+      "title": "PvZ Fusion 모딩 포럼",
+      "description": "Plants vs. Zombies: Fusion 모딩에 대해 질문하고, 해결 방법을 공유하고, 답변을 찾아보세요. BepInEx, CustomizeLib, C#, Unity를 다룹니다."
     },
     "topic": {
       "title": "포럼 주제",
       "description": "Plants vs. Zombies: Fusion 모딩 포럼의 주제."
     },
     "tutorial": {
-      "title": "모딩 커리큘럼",
-      "description": "설치부터 커스텀 융합까지, Plants vs. Zombies: Fusion 모딩을 배우는 공식 커리큘럼."
+      "title": "PvZ Fusion 모딩 커리큘럼",
+      "description": "BepInEx 설치부터 커스텀 융합 제작까지, Plants vs. Zombies: Fusion 모딩을 단계별로 배우는 공식 커리큘럼."
     },
     "blocks": {
       "title": "블록 라이브러리",
-      "description": "PvZ: Fusion 미니 코스에 사용되는 콜아웃과 학습 블록 카탈로그."
+      "description": "Plants vs. Zombies: Fusion 모딩 미니 코스에서 사용하는 콜아웃, 코드 블록, 학습 컴포넌트 카탈로그."
     },
     "module": {
       "title": "모듈",
@@ -49,23 +49,30 @@
     },
     "about": {
       "title": "소개",
-      "description": "이 사이트의 목적, 만든 사람, 기여 방법."
+      "description": "Plants vs. Zombies: Fusion 모딩 사이트의 소개, 만든 사람, 그리고 튜토리얼·번역·의견으로 기여하는 방법."
     },
     "legalNotice": {
       "title": "법적 고지",
-      "description": "법적 고지: 발행인, 호스팅 제공자, 지식 재산권."
+      "description": "Plants vs. Zombies: Fusion 모딩 사이트의 법적 고지: 발행인, 호스팅 제공자, 지식 재산권, 연락처."
     },
     "privacy": {
       "title": "개인정보 처리방침",
-      "description": "개인정보 처리방침(GDPR) 및 쿠키 안내."
+      "description": "개인정보 처리방침(GDPR): 사이트가 수집하는 개인 데이터, 수집 목적과 보관 기간, 이용자의 권리, 쿠키 사용에 대한 안내."
     },
     "terms": {
       "title": "이용약관",
-      "description": "사이트 이용약관."
+      "description": "사이트 이용약관: 계정, 포럼과 튜토리얼에 게시되는 콘텐츠, 운영(모더레이션) 규칙 및 책임에 관한 사항."
     },
     "contact": {
       "title": "문의하기",
-      "description": "문제를 신고하거나 팀에 의견을 보내 주세요."
+      "description": "버그나 부적절한 콘텐츠를 신고하거나 Plants vs. Zombies: Fusion 모딩 사이트에 대한 의견을 팀에 보내 주세요."
+    },
+    "notFound": {
+      "title": "페이지를 찾을 수 없습니다",
+      "description": "이 페이지는 존재하지 않거나 더 이상 제공되지 않습니다. 커리큘럼이나 포럼으로 돌아가 Plants vs. Zombies: Fusion 모딩을 계속하세요."
+    },
+    "pagination": {
+      "page": "{{page}}페이지"
     },
     "checkEmail": {
       "title": "이메일 확인"
@@ -829,11 +836,13 @@
       "generalView": "전체 보기",
       "userManagement": "사용자 관리",
       "auditLog": "감사 로그",
+      "mcp": "AI 연결 (MCP)",
       "activeSession": "활성 세션",
       "devTest": "개발 테스트",
       "moderation": "검토",
       "logsDownload": "로그 내보내기",
       "storage": "저장 공간",
+      "backups": "백업",
       "reports": "신고",
       "groupAnalysis": "분석",
       "groupCommunity": "커뮤니티",
@@ -1005,6 +1014,114 @@
       "filterPathPlaceholder": "예: /api/user",
       "filterStatusPlaceholder": "예: 200",
       "filterIpPlaceholder": "예: 192.168"
+    },
+    "mcp": {
+      "subtitle": "전용 액세스 토큰으로 AI(Claude Code, Claude Desktop 또는 기타 MCP 클라이언트)를 사이트에 연결하세요. 각 토큰은 사용자를 대신해 동작하며, 선택한 스코프로 제한되고 항상 현재 역할을 넘지 않습니다. AI가 만든 콘텐츠는 초안으로 남아 본인과 관리자만 볼 수 있습니다.",
+      "disabledNote": "이 환경에서는 MCP 서버가 비활성화되어 있습니다(MCP_ENABLED=false). 토큰은 미리 만들 수 있지만 서버가 활성화된 후에만 작동합니다.",
+      "loadError": "AI 연결을 불러올 수 없습니다.",
+      "copy": "복사",
+      "copied": "복사됨",
+      "copyError": "복사할 수 없습니다. 텍스트를 직접 선택하세요.",
+      "createSuccess": "토큰이 생성되었습니다.",
+      "createError": "토큰을 생성할 수 없습니다.",
+      "revokeConfirm": "토큰 \"{{name}}\"을(를) 폐기할까요? 이 토큰을 사용하는 AI는 즉시 접근 권한을 잃습니다.",
+      "revokeSuccess": "토큰이 폐기되었습니다.",
+      "revokeError": "토큰을 폐기할 수 없습니다.",
+      "created": {
+        "title": "토큰 \"{{name}}\" 생성됨",
+        "warning": "지금 이 토큰을 복사하세요. 다시는 표시되지 않습니다. 서버에는 해시만 저장됩니다.",
+        "next": "아래 연결 안내에 이미 이 토큰이 들어 있습니다.",
+        "done": "토큰을 복사했습니다"
+      },
+      "connect": {
+        "title": "AI 연결하기",
+        "sub": "이 사이트의 공개 주소를 기준으로 만든, 바로 복사해 쓸 수 있는 안내입니다.",
+        "endpoint": "MCP 서버 주소",
+        "claudeCode": "Claude Code (터미널)",
+        "json": "JSON 설정",
+        "jsonHint": "Claude Code(프로젝트 .mcp.json 파일) 및 헤더가 있는 HTTP 서버를 지원하는 모든 클라이언트용입니다.",
+        "desktopHint": "Claude Desktop 및 claude.ai: 설정 > 커넥터 > 사용자 지정 커넥터 추가에서 위 URL을 입력하고 로그인 방식으로 \"API key\"를 선택한 뒤 토큰을 붙여 넣으세요. 연결은 Anthropic 인프라에서 이루어지므로 사이트는 공개 HTTPS로 접근할 수 있어야 하며 토큰에 IP 제한이 없어야 합니다.",
+        "tokenPlaceholder": "<MCP_TOKEN>을 아래에서 만든 토큰으로 바꾸세요.",
+        "tokenFilled": "이 안내에는 방금 만든 토큰이 들어 있습니다. 공유하지 마세요."
+      },
+      "form": {
+        "title": "새 액세스 토큰",
+        "name": "이름",
+        "namePlaceholder": "예: Claude Code — 작업용 PC",
+        "days": "유효 기간(일)",
+        "daysHint": "만료일은 필수이며 최대 {{max}}일입니다.",
+        "readOnly": "읽기 전용",
+        "readOnlyHint": "스코프와 관계없이 쓰기가 불가능합니다.",
+        "presets": "프리셋",
+        "scopes": "스코프({{count}}개 선택)",
+        "write": "쓰기",
+        "notGrantable": "{{role}} 이상의 역할이 필요합니다.",
+        "ips": "IP 주소로 제한(선택)",
+        "ipsHint": "주소 또는 CIDR 범위를 쉼표나 줄바꿈으로 구분(최대 10개). 비우면 모든 주소.",
+        "submit": "토큰 만들기",
+        "cancel": "취소"
+      },
+      "preset": {
+        "read_only": "읽기 전용",
+        "editor": "편집",
+        "full": "전체 권한"
+      },
+      "tokens": {
+        "title": "액세스 토큰",
+        "sub": "활성 {{active}}개 / 허용 {{max}}개",
+        "showAll": "모든 관리자",
+        "new": "새 토큰",
+        "emptyTitle": "토큰 없음",
+        "emptyHint": "AI를 사이트에 연결하려면 토큰을 만드세요.",
+        "colName": "이름",
+        "colStatus": "상태",
+        "colScopes": "스코프",
+        "colExpires": "만료",
+        "colLastUse": "마지막 사용",
+        "colActions": "작업",
+        "readOnly": "읽기 전용",
+        "ipRestricted": "주소 {{count}}개로 제한",
+        "useCount": "요청 {{count}}건",
+        "neverUsed": "사용 기록 없음",
+        "usage": "기록",
+        "hideUsage": "기록 숨기기",
+        "revoke": "폐기"
+      },
+      "status": {
+        "active": "활성",
+        "expired": "만료됨",
+        "revoked": "폐기됨",
+        "suspended": "정지됨"
+      },
+      "usage": {
+        "title": "사용 기록",
+        "empty": "이 토큰의 활동 기록이 없습니다.",
+        "loadMore": "더 불러오기"
+      },
+      "domain": {
+        "tutorial": "튜토리얼",
+        "media": "미디어",
+        "forum": "포럼",
+        "moderation": "모더레이션",
+        "users": "회원",
+        "analytics": "통계",
+        "audit": "감사"
+      },
+      "scope": {
+        "tutorial_read": "모듈과 레슨(초안 포함) 및 그 버전을 읽습니다.",
+        "tutorial_write": "모듈과 레슨 초안을 만들고 수정하며, 번역을 위해 모듈을 복제합니다.",
+        "tutorial_publish": "모듈과 레슨을 게시·게시 취소·보관하고, 게시된 콘텐츠를 수정합니다.",
+        "media_write": "레슨용 이미지를 업로드합니다.",
+        "forum_read": "주제, 댓글, 카테고리, 태그를 읽습니다.",
+        "forum_write": "내 초안 주제를 만들고 수정하며, 번역을 연결합니다.",
+        "forum_publish": "내 주제를 게시하고, 게시된 주제를 수정합니다.",
+        "moderation_read": "신고와 검토 대기열을 확인합니다.",
+        "moderation_write": "신고를 처리하고, 주제와 댓글을 숨기거나 다시 표시합니다.",
+        "users_read": "회원 목록을 봅니다(이메일 주소 제외).",
+        "users_moderate": "하위 등급 계정을 동결하거나 해제합니다.",
+        "analytics_read": "사이트 집계 통계를 확인합니다.",
+        "audit_read": "감사 로그를 확인합니다(IP 주소 제외)."
+      }
     },
     "allUsers": {
       "title": "전체 사용자",
@@ -1217,6 +1334,73 @@
         "accessDenied": "접근이 거부되었습니다: 이 경로는 wwwroot 밖에 있습니다.",
         "tabStats": "통계",
         "tabExplorer": "탐색기"
+      }
+    },
+    "backups": {
+      "title": "백업",
+      "lead": "데이터베이스와 미디어의 호스트 외부 사본: 데이터베이스는 매일 밤 infra-vps가, 미디어는 매일 밤 애플리케이션이 백업하며, 필요할 때 전체 스냅샷을 만들 수 있습니다.",
+      "loading": "백업 상태를 불러오는 중…",
+      "loadError": "백업 상태를 불러올 수 없습니다.",
+      "notConfigured": "이 서버에는 백업이 구성되어 있지 않아 아카이브가 전송되지 않습니다. infra-vps 기록이 있으면 계속 표시됩니다.",
+      "storeError": "버킷에 연결할 수 없습니다: {{error}}",
+      "database": "데이터베이스",
+      "media": "미디어",
+      "lastRun": "마지막 애플리케이션 실행",
+      "never": "사본 없음",
+      "ageHours": "{{hours}}시간 전",
+      "ageRecent": "1시간 이내",
+      "late": "지연",
+      "upToDate": "최신",
+      "sourceInfraVps": "infra-vps (restic, 야간)",
+      "sourceApplication": "애플리케이션 (암호화된 아카이브)",
+      "runNone": "시작 이후 실행 없음",
+      "runRunning": "진행 중",
+      "runSummary": "아카이브 {{archives}}개, {{size}}, {{pruned}}개 정리",
+      "ok": "성공",
+      "failed": "실패",
+      "trigger": {
+        "nightly": "야간",
+        "manual": "수동"
+      },
+      "content": {
+        "database": "데이터베이스",
+        "media": "미디어"
+      },
+      "step": {
+        "backup": "백업",
+        "retention": "보존 정리",
+        "restore": "복원 테스트",
+        "check": "검증"
+      },
+      "snapshotTitle": "수동 스냅샷",
+      "snapshotHint": "전체 백업(데이터베이스 + 미디어)을 암호화하여 버킷으로 보냅니다. 위험한 작업 전에 실행하세요. 시간당 최대 4회까지 가능합니다.",
+      "snapshotButton": "백업 시작",
+      "snapshotRunning": "백업 진행 중…",
+      "snapshotDone": "백업 완료: 아카이브를 버킷으로 보냈습니다.",
+      "snapshotFailed": "백업에 실패했습니다: {{error}}",
+      "snapshotBusy": "이미 백업이 진행 중이거나 백업이 구성되어 있지 않습니다.",
+      "snapshotError": "백업을 시작할 수 없습니다.",
+      "refresh": "새로 고침",
+      "schedule": "야간 실행 {{hour}}:00 UTC · 보존 {{days}}일 · {{late}}시간 초과 시 지연 표시",
+      "nightlyOff": "애플리케이션 야간 실행 비활성화됨",
+      "restoreNote": "화면에서 다운로드나 복원은 할 수 없습니다. 아카이브는 호스트 외부에서 복호화합니다. 절차: docs/SAUVEGARDES.md.",
+      "archivesTitle": "버킷 아카이브",
+      "archivesSubtitle": "{{bucket}} · 접두사 {{env}}/",
+      "archivesEmpty": "이 환경의 아카이브가 없습니다.",
+      "journalTitle": "infra-vps 기록",
+      "journalSubtitle": "backup_run에 기록된 야간 pg_dump | restic 실행",
+      "journalEmpty": "infra-vps가 아직 이 데이터베이스에 대해 기록한 내용이 없습니다.",
+      "lastRestoreCheck": "마지막으로 성공한 복원 테스트: {{date}}",
+      "col": {
+        "date": "날짜 (UTC)",
+        "content": "내용",
+        "trigger": "출처",
+        "size": "크기",
+        "key": "키",
+        "step": "단계",
+        "base": "데이터베이스",
+        "result": "결과",
+        "detail": "상세"
       }
     },
     "reports": {
@@ -1599,10 +1783,25 @@
     },
     "backHome": "홈으로 돌아가기"
   },
+  "notFoundPage": {
+    "title": "페이지를 찾을 수 없습니다",
+    "lead": "이 페이지는 존재하지 않거나 삭제되었습니다. 아래 섹션에서 다시 시작해 보세요.",
+    "linksLabel": "주요 섹션",
+    "home": "홈으로 돌아가기",
+    "tutorial": "커리큘럼 둘러보기",
+    "forum": "포럼으로 가기"
+  },
   "shared": {
     "passwordInput": {
       "show": "비밀번호 표시",
       "hide": "비밀번호 숨기기"
+    },
+    "select": {
+      "placeholder": "옵션 선택",
+      "filterLabel": "옵션 필터",
+      "filterPlaceholder": "입력하여 필터링",
+      "noResults": "\"{{query}}\"와(과) 일치하는 옵션이 없습니다",
+      "empty": "사용 가능한 옵션이 없습니다"
     },
     "markdownEditor": {
       "tablistLabel": "편집 모드",
@@ -2173,6 +2372,10 @@
       "maxDifficulty": "고급까지",
       "updated": "업데이트",
       "lessonsTitle": "미니 강좌",
+      "draftsTitle": "초안",
+      "draftsHint": "작성자와 관리자에게만 표시됩니다.",
+      "openDraft": "미리 보기",
+      "editDraft": "편집",
       "fused": "융합 완료",
       "locked": "잠김",
       "stateLocked": "잠긴 미니 강좌",

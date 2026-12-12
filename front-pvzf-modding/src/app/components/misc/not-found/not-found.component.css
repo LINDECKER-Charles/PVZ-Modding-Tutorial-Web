@@ -1,0 +1,38 @@
+.not-found {
+  display: flex;
+  justify-content: center;
+  padding: 4rem 1.5rem;
+  background-color: var(--surface-0);
+}
+
+.not-found-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+  max-width: 40rem;
+  text-align: center;
+}
+
+.not-found-code {
+  margin: 0;
+  font-family: var(--font-head);
+  font-weight: 700;
+  font-size: var(--fs-h2);
+  color: var(--ink-muted);
+}
+
+.not-found-lead {
+  margin: 0;
+  max-width: 32rem;
+  line-height: 1.55;
+  color: var(--ink);
+}
+
+.not-found-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.75rem;
+  margin-top: 0.5rem;
+}

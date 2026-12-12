@@ -33,6 +33,10 @@ import { MarkdownEditorComponent } from '../../shared/markdown-editor/markdown-e
 import { ImageUploadComponent } from '../../shared/image-upload/image-upload';
 import { UploadedImage } from '../../../services/request/forum/forum-media.service';
 import { CheckboxComponent } from '../../shared/checkbox/checkbox.component';
+import { SelectComponent } from '../../shared/select/select.component';
+import { SelectOption } from '../../shared/select/select.model';
+import { languageOptions } from '../../shared/select/select-options';
+import { CODE_LANGUAGE_OPTIONS } from '../../shared/code-block/code-languages';
 import { LocLinkPipe } from '../../../pipes/loc-link.pipe';
 import { apiErrorMessage } from '../../../core/api-error';
 import {
@@ -51,11 +55,6 @@ import {
   SUPPORTED_LANGUAGES,
 } from '../../../models/i18n/i18n.model';
 
-interface LanguageOption {
-  value: string;
-  label: string;
-}
-
 const TITLE_MIN = 3;
 const TITLE_MAX = 200;
 const BODY_MAX = 50_000;
@@ -65,7 +64,7 @@ const MAX_SNIPPETS = 20;
 @Component({
   selector: 'app-topic-editor',
   standalone: true,
-  imports: [ReactiveFormsModule, FormsModule, RouterLink, RevealDirective, MarkdownEditorComponent, ImageUploadComponent, CheckboxComponent, TranslateModule,  LocLinkPipe],
+  imports: [ReactiveFormsModule, FormsModule, RouterLink, RevealDirective, MarkdownEditorComponent, ImageUploadComponent, CheckboxComponent, SelectComponent, TranslateModule, LocLinkPipe],
   templateUrl: './topic-editor.html',
   styleUrl: './topic-editor.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -91,20 +90,7 @@ export class TopicEditorComponent implements OnInit {
   public readonly MAX_TAGS = MAX_TAGS;
   public readonly MAX_SNIPPETS = MAX_SNIPPETS;
 
-  public readonly languages: readonly LanguageOption[] = [
-    { value: 'csharp', label: 'C#' },
-    { value: 'cpp', label: 'C++' },
-    { value: 'lua', label: 'Lua' },
-    { value: 'python', label: 'Python' },
-    { value: 'js', label: 'JavaScript' },
-    { value: 'ts', label: 'TypeScript' },
-    { value: 'json', label: 'JSON' },
-    { value: 'xml', label: 'XML' },
-    { value: 'glsl', label: 'GLSL' },
-    { value: 'hlsl', label: 'HLSL' },
-    { value: 'bash', label: 'Bash' },
-    { value: 'plaintext', label: 'Plain text' },
-  ];
+  public readonly codeLanguageOptions = CODE_LANGUAGE_OPTIONS;
 
   // --- État ---
   public readonly loading = signal<boolean>(false);
@@ -129,6 +115,16 @@ export class TopicEditorComponent implements OnInit {
       englishName: code,
     }));
   });
+
+  public readonly contentLanguageSelectOptions = computed<SelectOption<string>[]>(() =>
+    languageOptions(this.contentLanguageOptions()),
+  );
+
+  /** Catégorie facultative : « aucune » (null) puis catégories par id. */
+  public readonly categorySelectOptions = computed<SelectOption<number | null>[]>(() => [
+    { value: null, labelKey: 'forum.editor.categoryNone' },
+    ...this.categories().map((category) => ({ value: category.id, label: category.name })),
+  ]);
 
   private editTopicId: number | null = null;
   private editSlug: string | null = null;

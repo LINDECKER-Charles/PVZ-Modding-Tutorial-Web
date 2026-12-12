@@ -1,6 +1,6 @@
 @import "tailwindcss";
 
-/* Charte admin globale : .adm-toolbar / .adm-field / .adm-select / .tb-spacer /
+/* Charte admin globale : .adm-toolbar / .adm-field / .tb-spacer /
    .tb-result / .status-pill / .st-* / .adm-readonly-note proviennent de
    admin-theme.css (cf. admin-reports). Ici : la file de cartes des demandes de
    contact (liseré gauche coloré par type), le détail dépliable et son skeleton. */

@@ -32,6 +32,8 @@ import {
   UpdateModuleRequest,
 } from '../../../models/tutorial/tutorial.model';
 import { CheckboxComponent } from '../../shared/checkbox/checkbox.component';
+import { SelectComponent } from '../../shared/select/select.component';
+import { SelectOption } from '../../shared/select/select.model';
 import { PageHeadComponent } from '../../shared/page-head/page-head';
 import { LocLinkPipe, localizeCommands } from '../../../pipes/loc-link.pipe';
 import { LanguageService } from '../../../services/core/language';
@@ -51,6 +53,7 @@ const SUMMARY_MAX = 500;
     CheckboxComponent,
     PageHeadComponent,
     LocLinkPipe,
+    SelectComponent,
   ],
   templateUrl: './module-editor.html',
   styleUrl: './module-editor.css',
@@ -72,7 +75,10 @@ export class ModuleEditorComponent implements OnInit {
   public readonly TITLE_MIN = TITLE_MIN;
   public readonly TITLE_MAX = TITLE_MAX;
   public readonly SUMMARY_MAX = SUMMARY_MAX;
-  protected readonly languages = TUTORIAL_LANGUAGES;
+  /** Langues de contenu (noms natifs balisés `lang`, filtrables par code). */
+  protected readonly languageOptions: readonly SelectOption<string>[] = TUTORIAL_LANGUAGES.map(
+    ({ value, label }) => ({ value, label, lang: value, keywords: value }),
+  );
   protected readonly statuses: readonly { value: ContentStatus; labelKey: string }[] = [
     { value: 'draft', labelKey: 'tutorial.moduleEditor.statusDraft' },
     { value: 'published', labelKey: 'tutorial.moduleEditor.statusPublished' },

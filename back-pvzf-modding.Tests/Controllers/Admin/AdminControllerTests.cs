@@ -50,7 +50,7 @@ namespace BoilerplateJWT.Tests.Controllers.Admin
             public (int UserId, string? Path)? LastResolveCall;
 
             public Task<PagedResult<AdminUserMessageItem>> GetUserMessages(int userId, int page, int pageSize) => Task.FromResult(new PagedResult<AdminUserMessageItem>(new List<AdminUserMessageItem>(), 0, pageSize, 0));
-            public Task<PagedResult<AdminUserMediaItem>> GetUserMedia(int userId, int page, int pageSize) => Task.FromResult(new PagedResult<AdminUserMediaItem>(new List<AdminUserMediaItem>(), 0, pageSize, 0));
+            public Task<PagedResult<AdminUserMediaItem>> GetUserMedia(ContentViewer viewer, int userId, int page, int pageSize) => Task.FromResult(new PagedResult<AdminUserMediaItem>(new List<AdminUserMediaItem>(), 0, pageSize, 0));
             public Task<PagedResult<AdminUserConversationItem>> GetUserConversations(int userId, int page, int pageSize) => Task.FromResult(new PagedResult<AdminUserConversationItem>(new List<AdminUserConversationItem>(), 0, pageSize, 0));
             public Task<PagedResult<AdminConversationMessageItem>?> GetConversationMessages(int userId, int conversationId, int page, int pageSize) => Task.FromResult(ConversationMessages);
             public Task<AdminUserMediaFile?> ResolveUserMediaFileAsync(int userId, string? relativePath)

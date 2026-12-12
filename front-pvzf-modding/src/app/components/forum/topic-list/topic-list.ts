@@ -2,14 +2,16 @@ import {
   ChangeDetectionStrategy,
   ChangeDetectorRef,
   Component,
+  DestroyRef,
   OnDestroy,
   OnInit,
   computed,
   inject,
   signal,
 } from '@angular/core';
-import { firstValueFrom } from 'rxjs';
-import { RouterLink } from '@angular/router';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { firstValueFrom, skip } from 'rxjs';
+import { ActivatedRoute, ParamMap, Router, RouterLink } from '@angular/router';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 
 import { TopicCardComponent } from '../topic-card/topic-card';
@@ -19,6 +21,9 @@ import { PageHeadComponent } from '../../shared/page-head/page-head';
 import { EmptyStateComponent } from '../../shared/empty-state/empty-state';
 import { SkeletonCardComponent } from '../../shared/skeleton/skeleton-card';
 import { PaginationComponent } from '../../shared/pagination/pagination';
+import { SelectComponent } from '../../shared/select/select.component';
+import { SelectOption } from '../../shared/select/select.model';
+import { languageOptions } from '../../shared/select/select-options';
 import { TopicService } from '../../../services/request/forum/topic.service';
 import { ForumCategoryService } from '../../../services/request/forum/forum-category.service';
 import { AuthService } from '../../../services/request/auth.service';
@@ -26,7 +31,8 @@ import { LanguageService } from '../../../services/core/language';
 import { FilterPrefsService } from '../../../services/core/filter-prefs.service';
 import { ToastService } from '../../../services/toaster/toast.service';
 import { MetaService } from '../../../services/meta/meta.service';
-import { buildSiteUrl, siteConfig } from '../../../site.config';
+import { ResponseStatusService } from '../../../services/meta/response-status.service';
+import { buildSiteUrl, NOINDEX_ROBOTS, siteConfig } from '../../../site.config';
 import {
   CategoryDto,
   TopicListItem,
@@ -84,6 +90,7 @@ interface ForumFilterPrefs {
     SkeletonCardComponent,
     PaginationComponent,
     PvzfSpriteComponent,
+    SelectComponent,
   ],
   templateUrl: './topic-list.html',
   styleUrl: './topic-list.css',
@@ -100,6 +107,13 @@ export class TopicListComponent implements OnInit, OnDestroy {
   private readonly translate = inject(TranslateService);
   private readonly cdr = inject(ChangeDetectorRef);
   private readonly metaService = inject(MetaService);
+  private readonly responseStatus = inject(ResponseStatusService);
+  private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
+  private readonly destroyRef = inject(DestroyRef);
+
+  /** Paramètre d'URL de la page courante (`?page=N`, absent en page 1) : pagination crawlable. */
+  public static readonly PAGE_PARAM = 'page';
 
   private static readonly SEARCH_DEBOUNCE_MS = 300;
   /** Délai avant d'afficher le skeleton : sous ce seuil, le chargement reste invisible. */
@@ -130,8 +144,19 @@ export class TopicListComponent implements OnInit, OnDestroy {
     }));
   });
 
+  /** Options du filtre langue : « toutes » puis noms natifs. */
+  public readonly languageSelectOptions = computed<SelectOption<string>[]>(() => [
+    { value: TopicListComponent.ALL_LANGUAGES, labelKey: 'forum.allLanguages' },
+    ...languageOptions(this.languageOptions()),
+  ]);
+
   public readonly topics = signal<TopicListItem[]>([]);
   public readonly categories = signal<CategoryDto[]>([]);
+  /** Options du filtre catégorie : « toutes » (valeur vide) puis catégories par slug. */
+  public readonly categorySelectOptions = computed<SelectOption<string>[]>(() => [
+    { value: '', labelKey: 'forum.allCategories' },
+    ...this.categories().map((cat) => ({ value: cat.slug, label: cat.name })),
+  ]);
   public readonly total = signal<number>(0);
 
   public readonly loading = signal<boolean>(false);
@@ -167,7 +192,7 @@ export class TopicListComponent implements OnInit, OnDestroy {
   /** Masque les questions résolues (réponse acceptée). Désactivé par défaut. */
   public readonly hideResolved = signal<boolean>(false);
 
-  public readonly ALL_LANGUAGES = TopicListComponent.ALL_LANGUAGES;
+  protected readonly pageParam = TopicListComponent.PAGE_PARAM;
 
   public readonly isLogged = computed(() => this.auth.isLoggedSignal());
   /** Création de topic interdite pour un compte gelé (le back refuse aussi). */
@@ -225,7 +250,36 @@ export class TopicListComponent implements OnInit, OnDestroy {
 
   async ngOnInit(): Promise<void> {
     this.restorePrefs();
+    // La page vient de l'URL (`?page=N`) : rendue côté serveur et suivie ensuite
+    // (liens de pagination, précédent/suivant du navigateur).
+    this.offset.set(this.offsetFromParams(this.route.snapshot.queryParamMap));
+    this.route.queryParamMap
+      .pipe(skip(1), takeUntilDestroyed(this.destroyRef))
+      .subscribe((params) => {
+        const offset = this.offsetFromParams(params);
+        if (offset === this.offset()) return;
+        this.offset.set(offset);
+        void this.loadTopics();
+      });
     await Promise.all([this.loadCategories(), this.loadTopics(), this.refreshDraftsCount()]);
+  }
+
+  /** Offset correspondant au paramètre `page` (1-based ; invalide ou absent => 0). */
+  private offsetFromParams(params: ParamMap): number {
+    const page = Number.parseInt(params.get(TopicListComponent.PAGE_PARAM) ?? '', 10);
+    return Number.isInteger(page) && page > 1 ? (page - 1) * this.limit() : 0;
+  }
+
+  /** Reflète la page courante dans l'URL (sans paramètre en page 1). */
+  private syncPageParam(): void {
+    const page = this.currentPage();
+    const current = this.route.snapshot.queryParamMap.get(TopicListComponent.PAGE_PARAM);
+    if ((current ?? '1') === String(page)) return;
+    void this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams: { [TopicListComponent.PAGE_PARAM]: page > 1 ? page : null },
+      queryParamsHandling: 'merge',
+    });
   }
 
   /**
@@ -331,11 +385,16 @@ export class TopicListComponent implements OnInit, OnDestroy {
       this.total.set(result.total);
       // En vue brouillons, le total reflète directement le compteur de l'onglet.
       if (mine) this.draftsCount.set(result.total);
-      // JSON-LD mis a jour apres chaque chargement (seulement en vue questions).
-      if (!mine) this.updateJsonLd(result.items);
+      // JSON-LD et SEO de pagination mis a jour apres chaque chargement (vue questions).
+      if (!mine) {
+        this.updateJsonLd(result.items);
+        this.updatePaginationSeo(result.items.length);
+      }
     } catch (error) {
       console.error(error);
       this.hasError.set(true);
+      // Rendu serveur sans données : 503 (à retenter) plutôt qu'une liste vide indexée.
+      this.responseStatus.unavailable();
       this.toaster.error(apiErrorMessage(error) ?? this.translate.instant('forum.error.loadTopics'));
     } finally {
       this.cancelSkeleton();
@@ -396,8 +455,7 @@ export class TopicListComponent implements OnInit, OnDestroy {
     return this.selectTab('drafts');
   }
 
-  public onCategoryChange(event: Event): void {
-    const value = (event.target as HTMLSelectElement).value;
+  public onCategoryChange(value: string): void {
     this.category.set(value || undefined);
     void this.reloadFromStart();
   }
@@ -409,8 +467,7 @@ export class TopicListComponent implements OnInit, OnDestroy {
     await this.reloadFromStart();
   }
 
-  public onLanguageFilterChange(event: Event): void {
-    const value = (event.target as HTMLSelectElement).value;
+  public onLanguageFilterChange(value: string): void {
     void this.changeLanguageFilter(value);
   }
 
@@ -474,6 +531,7 @@ export class TopicListComponent implements OnInit, OnDestroy {
     const nextOffset = (target - 1) * this.limit();
     if (nextOffset === this.offset()) return;
     this.offset.set(nextOffset);
+    this.syncPageParam();
     await this.loadTopics();
   }
 
@@ -487,6 +545,7 @@ export class TopicListComponent implements OnInit, OnDestroy {
 
   private async reloadFromStart(): Promise<void> {
     this.offset.set(0);
+    this.syncPageParam();
     await this.loadTopics();
   }
 
@@ -501,6 +560,39 @@ export class TopicListComponent implements OnInit, OnDestroy {
 
   public trackBySlug(_index: number, topic: TopicListItem): string {
     return topic.slug;
+  }
+
+  /**
+   * Pages 2+ : URL canonique propre (`?page=N`, jamais la page 1), titre distinct et
+   * pas d'alternates hreflang (les listes par langue ne sont pas des traductions).
+   * Page hors plage (aucun sujet) : 404 + noindex plutot qu'une liste vide indexee.
+   */
+  private updatePaginationSeo(itemCount: number): void {
+    const page = this.currentPage();
+    if (page <= 1) return;
+
+    if (itemCount === 0) {
+      this.responseStatus.notFound();
+      this.metaService.updateRobots(NOINDEX_ROBOTS);
+      this.metaService.removeCanonical();
+      this.metaService.updateAlternates([]);
+      return;
+    }
+
+    const url = buildSiteUrl(
+      `/${this.language.current()}/forum?${TopicListComponent.PAGE_PARAM}=${page}`,
+    );
+    const title = `${this.translate.instant('seo.forum.title')} - ${this.translate.instant(
+      'seo.pagination.page',
+      { page },
+    )} - ${siteConfig.name}`;
+    this.metaService.updateTitle(title);
+    this.metaService.updateOgTitle(title);
+    this.metaService.updateTwitterTitle(title);
+    this.metaService.updateCanonical(url);
+    this.metaService.updateOgUrl(url);
+    this.metaService.updateAlternates([]);
+    this.metaService.updateOgLocaleAlternates([]);
   }
 
   /** Emet les blocs JSON-LD BreadcrumbList + ItemList pour la page liste du forum. */

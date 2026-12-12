@@ -295,10 +295,24 @@ namespace BoilerplateJWT.Tests.Tutorial
         [Fact]
         public async Task Duplicate_NonContributorNonAuthor_Fails()
         {
+            // Module publié : la garde de rôle s'applique (un brouillon serait introuvable, cf. test suivant).
             Module source = SeedModule("garde", "fr");
+            source.Status = ContentStatus.Published;
+            _db.SaveChanges();
+
             ServiceResult<string> res = await _svc.DuplicateModuleAsync(UserId, Roles.User, source.Id);
             Assert.False(res.Success);
             Assert.Contains("autoris", res.Message, StringComparison.OrdinalIgnoreCase);
+        }
+
+        [Fact]
+        public async Task Duplicate_ThirdPartyDraft_IsNotFound()
+        {
+            Module source = SeedModule("brouillon-tiers", "fr"); // brouillon de ModderId
+            ServiceResult<string> res = await _svc.DuplicateModuleAsync(UserId, Roles.User, source.Id);
+            Assert.False(res.Success);
+            Assert.Equal(ServiceErrorKind.NotFound, res.ErrorKind);
+            Assert.Equal(1, _db.Modules.Count()); // aucune copie
         }
 
         [Fact]

@@ -13,10 +13,13 @@ using System.Text.Json.Serialization;
 using BoilerplateJWT.API_Layer.Errors;
 using BoilerplateJWT.API_Layer.Hubs;
 using BoilerplateJWT.API_Layer.Hubs.Core;
+using BoilerplateJWT.API_Layer.Mcp;
 using BoilerplateJWT.API_Layer.Middleware;
 using BoilerplateJWT.Infrastructure.Data;
+using BoilerplateJWT.Infrastructure.Data.Roles;
 using BoilerplateJWT.Infrastructure.Repositories.Users;
 using BoilerplateJWT.Infrastructure.Services.Application.Admin;
+using BoilerplateJWT.Infrastructure.Services.Application.Admin.Backups;
 using BoilerplateJWT.Infrastructure.Services.Application.Forum;
 using BoilerplateJWT.Infrastructure.Services.Application.Friends;
 using BoilerplateJWT.Infrastructure.Services.Application.I18n;
@@ -33,6 +36,7 @@ using BoilerplateJWT.Infrastructure.Services.External.Worker;
 using BoilerplateJWT.Infrastructure.Services.Security.Auth;
 using BoilerplateJWT.Infrastructure.Services.Security.RateLimiting;
 using Microsoft.AspNetCore.SignalR;
+using Microsoft.Extensions.Options;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -166,6 +170,11 @@ builder.Services.AddSingleton<IBackgroundTaskQueue, BackgroundTaskQueue>();
 builder.Services.AddSingleton<IRateLimiter, RateLimiter>();
 
 builder.Services.AddHostedService<QueuedHostedService>();
+// SMTP facultatif : validé à l'envoi (journal explicite), jamais au démarrage — la pile
+// locale, l'E2E et le one-shot `migrate` tournent sans messagerie.
+builder.Services.AddOptions<EmailSettings>()
+    .BindConfiguration(EmailSettings.SectionName)
+    .PostConfigure<IConfiguration>((settings, config) => settings.ApplyDefaults(config["App:Name"]));
 builder.Services.AddScoped<IMailSender, EmailSender>();
 
 builder.Services.AddScoped<IRefreshService, RefreshService>();
@@ -235,6 +244,12 @@ builder.Services.AddScoped<BoilerplateJWT.Infrastructure.Services.Application.Ad
 builder.Services.AddScoped<BoilerplateJWT.Infrastructure.Services.Application.Admin.Stats.IAdminStatsService,
     BoilerplateJWT.Infrastructure.Services.Application.Admin.Stats.AdminStatsService>();
 
+// Serveur MCP (connexion d'IA par les administrateurs) : jetons, scopes, outils. Cf. docs/MCP.md.
+builder.Services.AddPvzfMcp(builder.Configuration);
+
+// Sauvegardes (onglet super-admin + passe nocturne des médias) : inertes sans section Backup.
+builder.Services.AddBackups(builder.Configuration);
+
 // i18n : résolveur sans état (cf. spec i18n-system §3) + RequestLocalization.
 builder.Services.AddSingleton<ILanguageResolver, LanguageResolver>();
 
@@ -283,7 +298,13 @@ var app = builder.Build();
 if (args.Contains("migrate", StringComparer.Ordinal))
 {
     using var migrationScope = app.Services.CreateScope();
-    await migrationScope.ServiceProvider.GetRequiredService<AppDbContext>().Database.MigrateAsync();
+    var migrationDb = migrationScope.ServiceProvider.GetRequiredService<AppDbContext>();
+    await migrationDb.Database.MigrateAsync();
+    // Rôle de lecture de la sauvegarde d'infra-vps : seulement si le calque prod fournit son mot de passe.
+    await BackupRoleProvisioner.EnsureAsync(
+        migrationDb,
+        migrationScope.ServiceProvider.GetRequiredService<IOptions<BackupOptions>>().Value.Role,
+        app.Logger);
     return;
 }
 
@@ -363,6 +384,9 @@ app.UseWhen(
         RequestPath = "/uploads/users",
     }));
 
+// /api/mcp : kill switch, Origin, taille, jeton MCP et débit, AVANT CORS et l'auth du site.
+app.UsePvzfMcpGateway();
+
 app.UseCors("AllowAngular");
 
 // Sonde de vivacité (healthcheck conteneur) : aucune dépendance vérifiée, pour qu'une
@@ -393,4 +417,8 @@ app.UseRequestLocalization(localizationOptions);
 app.UseMiddleware<AuditLogMiddleware>();
 
 app.MapControllers();
+app.MapPvzfMcp();
 app.Run();
+
+// Point d'entrée exposé aux tests d'intégration (WebApplicationFactory).
+public partial class Program;

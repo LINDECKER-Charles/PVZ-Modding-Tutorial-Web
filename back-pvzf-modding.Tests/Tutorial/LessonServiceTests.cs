@@ -164,13 +164,13 @@ namespace BoilerplateJWT.Tests.Tutorial
             string s2 = (await Lessons.Create(ModderId, Roles.Moddeur, moduleId, new CreateLessonRequest(Title: "Cours 2", Summary: null, Publish: true, BodyMarkdown: "x"))).Data!;
             string s3 = (await Lessons.Create(ModderId, Roles.Moddeur, moduleId, new CreateLessonRequest(Title: "Cours 3", Summary: null, Publish: true, BodyMarkdown: "x"))).Data!;
 
-            LessonDetail? middle = await Lessons.GetBySlug(s2, null, includeDrafts: false);
+            LessonDetail? middle = await Lessons.GetBySlug(s2, Anon, includeDrafts: false);
 
             Assert.NotNull(middle);
             Assert.Equal(s1, middle!.Previous?.Slug);
             Assert.Equal(s3, middle.Next?.Slug);
 
-            LessonDetail? first = await Lessons.GetBySlug(s1, null, false);
+            LessonDetail? first = await Lessons.GetBySlug(s1, Anon, false);
             Assert.Null(first!.Previous);
             Assert.Equal(s2, first.Next?.Slug);
         }
@@ -183,7 +183,7 @@ namespace BoilerplateJWT.Tests.Tutorial
             await Lessons.Create(ModderId, Roles.Moddeur, moduleId, new CreateLessonRequest(Title: "Draft", Summary: null, Publish: false, BodyMarkdown: "x"));
             string s3 = (await Lessons.Create(ModderId, Roles.Moddeur, moduleId, new CreateLessonRequest(Title: "Cours 3", Summary: null, Publish: true, BodyMarkdown: "x"))).Data!;
 
-            LessonDetail? first = await Lessons.GetBySlug(s1, null, false);
+            LessonDetail? first = await Lessons.GetBySlug(s1, Anon, false);
 
             // Le brouillon intercalé est ignoré : suivant = L3.
             Assert.Equal(s3, first!.Next?.Slug);
@@ -196,8 +196,8 @@ namespace BoilerplateJWT.Tests.Tutorial
             string slug = (await Lessons.Create(ModderId, Roles.Moddeur, moduleId,
                 new CreateLessonRequest(Title: "Brouillon", Summary: null, Publish: false, BodyMarkdown: "x"))).Data!;
 
-            Assert.Null(await Lessons.GetBySlug(slug, null, includeDrafts: false));
-            Assert.NotNull(await Lessons.GetBySlug(slug, Roles.Moddeur, includeDrafts: true));
+            Assert.Null(await Lessons.GetBySlug(slug, Anon, includeDrafts: false));
+            Assert.NotNull(await Lessons.GetBySlug(slug, AsModder, includeDrafts: true));
         }
 
         [Fact]
@@ -209,7 +209,7 @@ namespace BoilerplateJWT.Tests.Tutorial
             string slug = (await Lessons.Create(ModderId, Roles.Moddeur, moduleId,
                 new CreateLessonRequest(Title: "Cours", Summary: null, Publish: true, BodyMarkdown: "x"))).Data!;
 
-            Assert.Null(await Lessons.GetBySlug(slug, null, includeDrafts: false));
+            Assert.Null(await Lessons.GetBySlug(slug, Anon, includeDrafts: false));
         }
 
         [Fact]
@@ -220,7 +220,7 @@ namespace BoilerplateJWT.Tests.Tutorial
             string slug = (await Lessons.Create(ModderId, Roles.Moddeur, moduleId,
                 new CreateLessonRequest(Title: "Cours", Summary: null, Publish: true, BodyMarkdown: "x"))).Data!;
 
-            LessonDetail? detail = await Lessons.GetBySlug(slug, null, false);
+            LessonDetail? detail = await Lessons.GetBySlug(slug, Anon, false);
 
             Assert.Equal(moduleSlug, detail!.ModuleSlug);
             Assert.Equal("fr", detail.Language);

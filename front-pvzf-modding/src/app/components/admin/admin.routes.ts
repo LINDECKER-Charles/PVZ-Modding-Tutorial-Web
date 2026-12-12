@@ -4,6 +4,7 @@ import {AdminDashboard} from './admin-dashboard/admin-dashboard';
 import {AdminUsers} from './action/admin-users/admin-users';
 import {AdminUserDetail} from './user/admin-user-detail/admin-user-detail';
 import {AdminAuditLogs} from './audit-logs/admin-audit-logs';
+import {AdminMcp} from './mcp/admin-mcp';
 import {AdminModeration} from './moderation/admin-moderation';
 import {AdminReports} from './reports/admin-reports';
 import {AdminContact} from './contact/admin-contact';
@@ -13,6 +14,8 @@ import {DevTest} from './dev-test/dev-test';
 import {AdminAnalytics} from './analytics/admin-analytics';
 import {LangDetectionTest} from './dev-test/lang-detection-test/lang-detection-test';
 import { isAdminGuard } from '../../guards/is-admin.guard';
+import {AdminBackups} from './backups/admin-backups';
+import { isSuperAdminGuard } from '../../guards/is-super-admin.guard';
 
 // L'espace /admin est accessible aux MODÉRATEUR+ (cf. app.routes.ts) ; les sections
 // purement administratives (utilisateurs, audit, logs, stockage, dev) sont restreintes
@@ -35,8 +38,12 @@ export const ADMIN_ROUTES: Routes = [
       // Demandes du formulaire de contact (feature 21) : back-office ADMIN+.
       { path: 'contact', component: AdminContact, canActivate: [isAdminGuard] },
       { path: 'audit-logs', component: AdminAuditLogs, canActivate: [isAdminGuard] },
+      // Connexions IA (MCP) : jetons d'accès des IA, ADMIN+.
+      { path: 'mcp', component: AdminMcp, canActivate: [isAdminGuard] },
       { path: 'logs-download', component: AdminLogsDownload, canActivate: [isAdminGuard] },
       { path: 'storage', component: AdminStorageStats, canActivate: [isAdminGuard] },
+      // Sauvegardes hors hôte : état, instantané à la demande. SUPER_ADMIN seulement.
+      { path: 'backups', component: AdminBackups, canActivate: [isSuperAdminGuard] },
       // Diagnostic i18n : promu en vue de 1er niveau ; ancienne route `dev-test` conservée.
       { path: 'i18n-diagnostic', component: LangDetectionTest, canActivate: [isAdminGuard] },
       { path: 'dev-test', component: DevTest, canActivate: [isAdminGuard] }

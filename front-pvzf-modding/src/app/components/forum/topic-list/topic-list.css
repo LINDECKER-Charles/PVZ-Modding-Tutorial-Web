@@ -225,42 +225,6 @@
     color: var(--ink-muted);
   }
 
-  /* Select-wood look — theme-aware reading surface + strong border. */
-  .topic-select {
-    min-height: 44px;
-    padding: 0.6rem 2rem 0.6rem 0.95rem;
-    border-radius: var(--radius-pill);
-    border: 2.5px solid var(--border-control);
-    background: var(--surface-card);
-    color: var(--ink-strong);
-    font-family: var(--font-head);
-    font-weight: 700;
-    font-size: 0.85rem;
-    cursor: pointer;
-    outline: none;
-    appearance: none;
-    background-image:
-      linear-gradient(45deg, transparent 50%, var(--ink-muted) 50%),
-      linear-gradient(135deg, var(--ink-muted) 50%, transparent 50%);
-    background-position:
-      calc(100% - 1.05rem) center,
-      calc(100% - 0.7rem) center;
-    background-size: 0.35rem 0.35rem, 0.35rem 0.35rem;
-    background-repeat: no-repeat;
-    transition:
-      border-color var(--duration-base) var(--ease-out),
-      box-shadow var(--duration-base) var(--ease-out);
-  }
-
-  .topic-select:hover {
-    border-color: var(--accent);
-  }
-
-  .topic-select:focus {
-    border-color: var(--accent-strong);
-    box-shadow: 0 0 0 3px var(--accent-soft);
-  }
-
   /* =====================================================
      Sort segmented control (.seg look) — leaf-active.
   ===================================================== */

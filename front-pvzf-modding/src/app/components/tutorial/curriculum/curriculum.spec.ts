@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { signal } from '@angular/core';
+import { RESPONSE_INIT, signal } from '@angular/core';
 import { TranslateModule } from '@ngx-translate/core';
 import { of, throwError } from 'rxjs';
 
@@ -57,6 +57,7 @@ describe('CurriculumComponent', () => {
       imports: [CurriculumComponent, TranslateModule.forRoot()],
       providers: [
         provideRouter([]),
+        { provide: RESPONSE_INIT, useValue: { status: 200 } },
         { provide: ModuleService, useValue: moduleStub },
         { provide: LessonService, useValue: { reorder: () => of({ success: true } as unknown as ServiceResult) } },
         {
@@ -143,6 +144,27 @@ describe('CurriculumComponent', () => {
     expect(el.querySelector('.lesson-link-locked')).not.toBeNull();
   });
 
+  it('un brouillon reste cliquable (lecture + édition) avec son badge, sans être verrouillé', async () => {
+    configure([makeModule({
+      lessons: [
+        { id: 10, slug: 'l1', title: 'Lesson 1', order: 0, status: 'published', language: 'en' },
+        { id: 12, slug: 'wip', title: 'Work in progress', order: 1, status: 'draft', language: 'en' },
+        { id: 13, slug: 'old', title: 'Old one', order: 2, status: 'archived', language: 'en' },
+      ],
+    })]);
+    const el = await ready();
+
+    const drafts = Array.from(el.querySelectorAll<HTMLElement>('.lesson-row.lesson-state-draft'));
+    expect(drafts.length).toBe(2);
+    expect(el.querySelector('.lesson-link-locked')).toBeNull();
+
+    const [wip, old] = drafts;
+    expect(wip.querySelector('a.lesson-link')?.getAttribute('href')).toMatch(/\/tutorial\/lecon\/wip$/);
+    expect(wip.querySelector('a.lesson-edit')?.getAttribute('href')).toMatch(/\/tutorial\/lecon\/wip\/edit$/);
+    expect(wip.querySelector('.cb-draft')?.textContent?.trim()).toBe('tutorial.curriculum.statusDraft');
+    expect(old.querySelector('.cb-draft')?.textContent?.trim()).toBe('tutorial.curriculum.statusArchived');
+  });
+
   it('montre la carte reprise enrichie pour un utilisateur connecté', async () => {
     isLoggedSig.set(true);
     configure([makeModule()]);
@@ -193,6 +215,15 @@ describe('CurriculumComponent', () => {
       expect(instance()['hasError']()).toBeTrue();
       expect(errorSpy).toHaveBeenCalledWith('load-fail');
       expect(instance()['loading']()).toBeFalse();
+    });
+
+    it('rendu serveur : cursus non chargé => 503', async () => {
+      configure([makeModule()]);
+      const init = TestBed.inject(RESPONSE_INIT) as ResponseInit;
+      (TestBed.inject(ModuleService) as Partial<ModuleService>).listCurriculum = () =>
+        throwError(() => ({ error: { message: 'load-fail' } }));
+      await ready();
+      expect(init.status).toBe(503);
     });
 
     it('connecté : charge la progression', async () => {
@@ -256,7 +287,7 @@ describe('CurriculumComponent', () => {
       configure([makeModule()]);
       await ready();
       const listSpy = spyOn(TestBed.inject(ModuleService), 'listCurriculum').and.callThrough();
-      instance()['onLanguageChange']({ target: { value: 'fr' } } as unknown as Event);
+      instance()['onLanguageChange']('fr');
       await fixture.whenStable();
       expect(instance()['languageFilter']()).toBe('fr');
       expect(listSpy).toHaveBeenCalled();

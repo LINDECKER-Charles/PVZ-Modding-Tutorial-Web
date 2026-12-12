@@ -26,13 +26,15 @@ Depuis `appsettings.<Env>.json` de l'ancien hôte (ou le secret
 | appsettings | dotenv |
 |---|---|
 | `App:JWTKey` / `JWTIssuer` / `JWTAudience` | `JWT_KEY` / `JWT_ISSUER` / `JWT_AUDIENCE` (mêmes valeurs = sessions conservées) |
-| `EmailSettings:*` | `SMTP_HOST` / `SMTP_PORT` / `SMTP_USE_SSL` / `SMTP_USERNAME` / `SMTP_PASSWORD` |
-| `Contact:AdminEmails[0]` | `CONTACT_ADMIN_EMAIL` |
 | `Stripe:*` | `STRIPE_*` |
 | `App:BaseUrl` | `PUBLIC_SITE_URL` |
 
 Le mot de passe Postgres est nouveau (`coffre generer`) : la base cible est un
 conteneur neuf.
+
+La messagerie ne se reprend pas : l'ancien serveur SMTP est abandonné au profit de la
+boîte Hostinger, dont les clés `SMTP_*` et `CONTACT_ADMIN_EMAIL` sont déjà au coffre
+(cf. `docs/DEVOPS-SECRETS.md`, section Messagerie).
 
 ## 2. Premier déploiement (base vide)
 
@@ -92,11 +94,14 @@ Puis supprimer les secrets GitHub de l'ancien pipeline (`docs/DEVOPS-SECRETS.md`
 
 ## 6. Sauvegardes hors hôte (prod)
 
-Le calque `compose.sauvegarde.yaml` rattache Postgres au réseau `sauvegardes`. Côté
-base : créer le rôle de lecture avec le SQL de `infra-vps/sauvegardes/role-lecture.sh`
-(rôle `pvzf_modding_sauvegarde`). Côté infra-vps : déclarer la base (alias
-`pvzf-modding-prod-postgres`) dans `SAUVEGARDE_BASES`, `BASES_ATTENDUES` et
-`BASES_D_APPLICATIONS`. Sans ces deux moitiés, l'alerte `SauvegardeEnRetard` sonne.
+Runbook complet : `docs/SAUVEGARDES.md`. Le calque `compose.sauvegarde.yaml` rattache
+Postgres au réseau `sauvegardes` (alias `pvzf-modding-prod-postgres`) et configure
+l'API (archives chiffrées vers le bucket `pvzf-sauvegardes`). Côté base, rien à la
+main : `migrate` crée `backup_run` et pose le rôle `pvzf_modding_sauvegarde` depuis
+`BACKUP_ROLE_PASSWORD`. Côté infra-vps : déclarer la base `pvzf` (`SAUVEGARDE_PVZF_*`,
+`SAUVEGARDE_BASES`, `SAUVEGARDE_JOURNAL_PAR_BASE`, `BASES_ATTENDUES`,
+`BASES_D_APPLICATIONS`) avec le même mot de passe, **après** la première livraison
+qui pose le rôle. Sans ces deux moitiés, l'alerte `SauvegardeEnRetard` sonne.
 
 ## Retour arrière
 

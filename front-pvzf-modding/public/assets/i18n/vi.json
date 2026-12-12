@@ -16,20 +16,20 @@
       "description": "Tạo tài khoản miễn phí để học làm mod PvZ: Fusion, theo dõi tiến độ và tham gia cộng đồng."
     },
     "forum": {
-      "title": "Diễn đàn",
-      "description": "Hỏi đáp và hướng dẫn từ cộng đồng về việc làm mod Plants vs. Zombies: Fusion."
+      "title": "Diễn đàn làm mod PvZ Fusion",
+      "description": "Đặt câu hỏi, chia sẻ cách khắc phục và tìm câu trả lời về việc làm mod Plants vs. Zombies: Fusion với BepInEx, CustomizeLib, C# và Unity."
     },
     "topic": {
       "title": "Chủ đề diễn đàn",
       "description": "Một chủ đề trên diễn đàn làm mod Plants vs. Zombies: Fusion."
     },
     "tutorial": {
-      "title": "Chương trình học làm mod",
-      "description": "Chương trình chính thức để học làm mod Plants vs. Zombies: Fusion, từ cài đặt đến các fusion tùy chỉnh."
+      "title": "Chương trình học làm mod PvZ Fusion",
+      "description": "Chương trình chính thức để học làm mod Plants vs. Zombies: Fusion từng bước, từ cài đặt BepInEx đến tạo các fusion tùy chỉnh."
     },
     "blocks": {
       "title": "Thư viện khối",
-      "description": "Danh mục các khối chú thích và khối giảng dạy dùng trong các khóa học ngắn PvZ: Fusion."
+      "description": "Danh mục các khối chú thích, khối mã và thành phần giảng dạy dùng trong các khóa học ngắn về làm mod Plants vs. Zombies: Fusion."
     },
     "module": {
       "title": "Mô-đun",
@@ -49,23 +49,30 @@
     },
     "about": {
       "title": "Giới thiệu",
-      "description": "Trang web này là gì, ai xây dựng và cách đóng góp."
+      "description": "Trang web làm mod Plants vs. Zombies: Fusion này là gì, ai xây dựng và cách đóng góp hướng dẫn, bản dịch hoặc góp ý."
     },
     "legalNotice": {
       "title": "Thông tin pháp lý",
-      "description": "Thông tin pháp lý: đơn vị phát hành, nhà cung cấp lưu trữ và sở hữu trí tuệ."
+      "description": "Thông tin pháp lý của trang web làm mod Plants vs. Zombies: Fusion: đơn vị phát hành, nhà cung cấp lưu trữ, sở hữu trí tuệ và liên hệ."
     },
     "privacy": {
       "title": "Chính sách bảo mật",
-      "description": "Chính sách bảo mật (GDPR) và thông tin về cookie."
+      "description": "Chính sách bảo mật (GDPR): dữ liệu cá nhân mà trang web thu thập, mục đích, thời gian lưu trữ, quyền của bạn và cách dùng cookie."
     },
     "terms": {
       "title": "Điều khoản sử dụng",
-      "description": "Điều khoản sử dụng của trang web."
+      "description": "Điều khoản sử dụng trang web: tài khoản, nội dung đăng trên diễn đàn và trong hướng dẫn, quy tắc kiểm duyệt và trách nhiệm."
     },
     "contact": {
       "title": "Liên hệ",
-      "description": "Báo cáo sự cố hoặc gửi góp ý cho đội ngũ."
+      "description": "Liên hệ đội ngũ để báo lỗi, báo cáo nội dung không phù hợp hoặc gửi góp ý về trang web làm mod Plants vs. Zombies: Fusion."
+    },
+    "notFound": {
+      "title": "Không tìm thấy trang",
+      "description": "Trang này không tồn tại hoặc không còn khả dụng. Hãy quay lại chương trình học hoặc diễn đàn để tiếp tục làm mod Plants vs. Zombies: Fusion."
+    },
+    "pagination": {
+      "page": "Trang {{page}}"
     },
     "checkEmail": {
       "title": "Xác minh email"
@@ -829,11 +836,13 @@
       "generalView": "Tổng quan",
       "userManagement": "Quản lý người dùng",
       "auditLog": "Nhật ký kiểm tra",
+      "mcp": "Kết nối AI (MCP)",
       "activeSession": "Phiên đang hoạt động",
       "devTest": "Kiểm thử dev",
       "moderation": "Kiểm duyệt",
       "logsDownload": "Xuất nhật ký",
       "storage": "Lưu trữ",
+      "backups": "Sao lưu",
       "reports": "Báo cáo",
       "groupAnalysis": "Phân tích",
       "groupCommunity": "Cộng đồng",
@@ -1005,6 +1014,114 @@
       "filterPathPlaceholder": "vd: /api/user",
       "filterStatusPlaceholder": "vd: 200",
       "filterIpPlaceholder": "vd: 192.168"
+    },
+    "mcp": {
+      "subtitle": "Kết nối một AI (Claude Code, Claude Desktop hoặc ứng dụng MCP khác) với trang web bằng một token truy cập riêng. Mỗi token hành động thay bạn, chỉ trong các scope đã chọn và luôn bị giới hạn bởi vai trò hiện tại của bạn. Nội dung do AI tạo vẫn là bản nháp, chỉ bạn và quản trị viên mới thấy.",
+      "disabledNote": "Máy chủ MCP đang tắt trên môi trường này (MCP_ENABLED=false): có thể tạo trước token nhưng chúng chỉ hoạt động khi máy chủ được bật.",
+      "loadError": "Không thể tải các kết nối AI.",
+      "copy": "Sao chép",
+      "copied": "Đã sao chép",
+      "copyError": "Không thể sao chép: hãy chọn văn bản thủ công.",
+      "createSuccess": "Đã tạo token.",
+      "createError": "Không thể tạo token.",
+      "revokeConfirm": "Thu hồi token \"{{name}}\"? Mọi AI đang dùng nó sẽ mất quyền truy cập ngay lập tức.",
+      "revokeSuccess": "Đã thu hồi token.",
+      "revokeError": "Không thể thu hồi token.",
+      "created": {
+        "title": "Đã tạo token \"{{name}}\"",
+        "warning": "Hãy sao chép token này ngay: nó sẽ không bao giờ được hiển thị lại. Máy chủ chỉ lưu dấu băm của nó.",
+        "next": "Hướng dẫn kết nối bên dưới đã chứa token này.",
+        "done": "Tôi đã sao chép token"
+      },
+      "connect": {
+        "title": "Kết nối một AI",
+        "sub": "Hướng dẫn sẵn sàng sao chép, dựa trên địa chỉ công khai của trang này.",
+        "endpoint": "Địa chỉ máy chủ MCP",
+        "claudeCode": "Claude Code (dòng lệnh)",
+        "json": "Cấu hình JSON",
+        "jsonHint": "Dành cho Claude Code (tệp .mcp.json của dự án) và mọi ứng dụng khách hỗ trợ máy chủ HTTP có header.",
+        "desktopHint": "Claude Desktop và claude.ai: Cài đặt > Trình kết nối > Thêm trình kết nối tùy chỉnh, nhập URL ở trên, chọn phương thức đăng nhập \"API key\" rồi dán token. Kết nối xuất phát từ hạ tầng của Anthropic: trang web phải truy cập được qua HTTPS công khai và token không được giới hạn theo IP.",
+        "tokenPlaceholder": "Thay <MCP_TOKEN> bằng token được tạo bên dưới.",
+        "tokenFilled": "Hướng dẫn này chứa token bạn vừa tạo: đừng chia sẻ."
+      },
+      "form": {
+        "title": "Token truy cập mới",
+        "name": "Tên",
+        "namePlaceholder": "vd. Claude Code — máy làm việc",
+        "days": "Hiệu lực (ngày)",
+        "daysHint": "Bắt buộc có hạn dùng, tối đa {{max}} ngày.",
+        "readOnly": "Chỉ đọc",
+        "readOnlyHint": "Không thể ghi, bất kể scope nào.",
+        "presets": "Thiết lập sẵn",
+        "scopes": "Scope (đã chọn {{count}})",
+        "write": "Ghi",
+        "notGrantable": "Cần vai trò {{role}} trở lên.",
+        "ips": "Giới hạn theo địa chỉ IP (tùy chọn)",
+        "ipsHint": "Địa chỉ hoặc dải CIDR, phân tách bằng dấu phẩy hoặc xuống dòng (tối đa 10). Để trống: mọi địa chỉ.",
+        "submit": "Tạo token",
+        "cancel": "Hủy"
+      },
+      "preset": {
+        "read_only": "Chỉ đọc",
+        "editor": "Biên soạn",
+        "full": "Toàn quyền"
+      },
+      "tokens": {
+        "title": "Token truy cập",
+        "sub": "{{active}} đang hoạt động / tối đa {{max}}",
+        "showAll": "Tất cả quản trị viên",
+        "new": "Token mới",
+        "emptyTitle": "Chưa có token",
+        "emptyHint": "Tạo một token để kết nối AI với trang web.",
+        "colName": "Tên",
+        "colStatus": "Trạng thái",
+        "colScopes": "Scope",
+        "colExpires": "Hết hạn",
+        "colLastUse": "Lần dùng cuối",
+        "colActions": "Thao tác",
+        "readOnly": "Chỉ đọc",
+        "ipRestricted": "Giới hạn ở {{count}} địa chỉ",
+        "useCount": "{{count}} yêu cầu",
+        "neverUsed": "Chưa từng dùng",
+        "usage": "Nhật ký",
+        "hideUsage": "Ẩn nhật ký",
+        "revoke": "Thu hồi"
+      },
+      "status": {
+        "active": "Đang hoạt động",
+        "expired": "Đã hết hạn",
+        "revoked": "Đã thu hồi",
+        "suspended": "Tạm ngưng"
+      },
+      "usage": {
+        "title": "Nhật ký sử dụng",
+        "empty": "Chưa ghi nhận hoạt động nào cho token này.",
+        "loadMore": "Tải thêm"
+      },
+      "domain": {
+        "tutorial": "Hướng dẫn",
+        "media": "Phương tiện",
+        "forum": "Diễn đàn",
+        "moderation": "Kiểm duyệt",
+        "users": "Thành viên",
+        "analytics": "Thống kê",
+        "audit": "Kiểm toán"
+      },
+      "scope": {
+        "tutorial_read": "Đọc mô-đun và bài học, kể cả bản nháp, cùng các phiên bản của chúng.",
+        "tutorial_write": "Tạo và sửa bản nháp mô-đun và bài học, nhân bản mô-đun để dịch.",
+        "tutorial_publish": "Xuất bản, gỡ xuất bản hoặc lưu trữ mô-đun và bài học, sửa nội dung đã xuất bản.",
+        "media_write": "Tải lên hình ảnh cho bài học.",
+        "forum_read": "Đọc chủ đề, bình luận, danh mục và thẻ.",
+        "forum_write": "Tạo và sửa chủ đề nháp của bạn, liên kết bản dịch.",
+        "forum_publish": "Xuất bản chủ đề của bạn, sửa chủ đề đã xuất bản.",
+        "moderation_read": "Xem báo cáo và hàng đợi duyệt.",
+        "moderation_write": "Xử lý báo cáo, ẩn hoặc hiện lại chủ đề và bình luận.",
+        "users_read": "Liệt kê thành viên (không có địa chỉ e-mail).",
+        "users_moderate": "Đóng băng hoặc mở băng tài khoản có cấp thấp hơn.",
+        "analytics_read": "Xem thống kê tổng hợp của trang.",
+        "audit_read": "Xem nhật ký kiểm toán (không có địa chỉ IP)."
+      }
     },
     "allUsers": {
       "title": "Tất cả người dùng",
@@ -1217,6 +1334,73 @@
         "accessDenied": "Truy cập bị từ chối: đường dẫn nằm ngoài wwwroot.",
         "tabStats": "Thống kê",
         "tabExplorer": "Trình duyệt"
+      }
+    },
+    "backups": {
+      "title": "Sao lưu",
+      "lead": "Bản sao ngoài máy chủ của cơ sở dữ liệu và tệp đa phương tiện: cơ sở dữ liệu được infra-vps sao lưu mỗi đêm, tệp đa phương tiện được ứng dụng sao lưu mỗi đêm, kèm ảnh chụp đầy đủ theo yêu cầu.",
+      "loading": "Đang tải trạng thái sao lưu…",
+      "loadError": "Không thể tải trạng thái sao lưu.",
+      "notConfigured": "Sao lưu chưa được cấu hình trên máy chủ này: không có tệp lưu trữ nào được gửi. Nhật ký infra-vps vẫn hiển thị nếu có.",
+      "storeError": "Không thể kết nối bucket: {{error}}",
+      "database": "Cơ sở dữ liệu",
+      "media": "Tệp đa phương tiện",
+      "lastRun": "Lần chạy gần nhất của ứng dụng",
+      "never": "Chưa có bản sao",
+      "ageHours": "{{hours}} giờ trước",
+      "ageRecent": "Dưới 1 giờ trước",
+      "late": "Trễ",
+      "upToDate": "Cập nhật",
+      "sourceInfraVps": "infra-vps (restic, ban đêm)",
+      "sourceApplication": "ứng dụng (tệp lưu trữ mã hóa)",
+      "runNone": "Chưa có lần nào từ khi khởi động",
+      "runRunning": "Đang chạy",
+      "runSummary": "{{archives}} tệp lưu trữ, {{size}}, đã dọn {{pruned}}",
+      "ok": "Thành công",
+      "failed": "Thất bại",
+      "trigger": {
+        "nightly": "Ban đêm",
+        "manual": "Thủ công"
+      },
+      "content": {
+        "database": "Cơ sở dữ liệu",
+        "media": "Tệp đa phương tiện"
+      },
+      "step": {
+        "backup": "Sao lưu",
+        "retention": "Dọn theo thời hạn lưu",
+        "restore": "Thử khôi phục",
+        "check": "Kiểm tra"
+      },
+      "snapshotTitle": "Ảnh chụp theo yêu cầu",
+      "snapshotHint": "Sao lưu đầy đủ (cơ sở dữ liệu + tệp đa phương tiện), được mã hóa rồi gửi vào bucket. Hãy chạy trước một thao tác rủi ro. Tối đa bốn lần mỗi giờ.",
+      "snapshotButton": "Bắt đầu sao lưu",
+      "snapshotRunning": "Đang sao lưu…",
+      "snapshotDone": "Sao lưu hoàn tất: tệp lưu trữ đã được gửi vào bucket.",
+      "snapshotFailed": "Sao lưu thất bại: {{error}}",
+      "snapshotBusy": "Một lần sao lưu đang chạy, hoặc sao lưu chưa được cấu hình.",
+      "snapshotError": "Không thể bắt đầu sao lưu.",
+      "refresh": "Làm mới",
+      "schedule": "Chạy ban đêm lúc {{hour}}:00 UTC · lưu {{days}} ngày · báo trễ sau {{late}} giờ",
+      "nightlyOff": "Đã tắt lần chạy ban đêm của ứng dụng",
+      "restoreNote": "Không tải xuống hay khôi phục từ giao diện: tệp lưu trữ được giải mã bên ngoài máy chủ. Quy trình: docs/SAUVEGARDES.md.",
+      "archivesTitle": "Tệp lưu trữ trong bucket",
+      "archivesSubtitle": "{{bucket}} · tiền tố {{env}}/",
+      "archivesEmpty": "Không có tệp lưu trữ nào cho môi trường này.",
+      "journalTitle": "Nhật ký infra-vps",
+      "journalSubtitle": "Các lần chạy pg_dump | restic ban đêm được ghi vào backup_run",
+      "journalEmpty": "infra-vps chưa ghi nhận gì cho cơ sở dữ liệu này.",
+      "lastRestoreCheck": "Lần thử khôi phục thành công gần nhất: {{date}}",
+      "col": {
+        "date": "Ngày (UTC)",
+        "content": "Nội dung",
+        "trigger": "Nguồn",
+        "size": "Kích thước",
+        "key": "Khóa",
+        "step": "Bước",
+        "base": "Cơ sở dữ liệu",
+        "result": "Kết quả",
+        "detail": "Chi tiết"
       }
     },
     "reports": {
@@ -1599,10 +1783,25 @@
     },
     "backHome": "Quay lại trang chủ"
   },
+  "notFoundPage": {
+    "title": "Không tìm thấy trang",
+    "lead": "Trang này không tồn tại hoặc đã bị xóa. Hãy tiếp tục từ một trong các mục dưới đây.",
+    "linksLabel": "Các mục chính",
+    "home": "Về trang chủ",
+    "tutorial": "Xem chương trình học",
+    "forum": "Đến diễn đàn"
+  },
   "shared": {
     "passwordInput": {
       "show": "Hiện mật khẩu",
       "hide": "Ẩn mật khẩu"
+    },
+    "select": {
+      "placeholder": "Chọn một tùy chọn",
+      "filterLabel": "Lọc tùy chọn",
+      "filterPlaceholder": "Nhập để lọc",
+      "noResults": "Không có tùy chọn nào khớp với \"{{query}}\"",
+      "empty": "Không có tùy chọn nào"
     },
     "markdownEditor": {
       "tablistLabel": "Chế độ chỉnh sửa",
@@ -2173,6 +2372,10 @@
       "maxDifficulty": "đến trình độ nâng cao",
       "updated": "Cập nhật ngày",
       "lessonsTitle": "Khóa học nhỏ",
+      "draftsTitle": "Bản nháp",
+      "draftsHint": "Chỉ tác giả và quản trị viên mới xem được.",
+      "openDraft": "Xem trước",
+      "editDraft": "Chỉnh sửa",
       "fused": "Đã hợp nhất",
       "locked": "Đã khóa",
       "stateLocked": "Khóa học nhỏ đã khóa",

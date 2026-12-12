@@ -16,20 +16,20 @@
       "description": "無料アカウントを作成して、PvZ: Fusion の MOD 制作を学び、進捗を記録し、コミュニティに参加しましょう。"
     },
     "forum": {
-      "title": "フォーラム",
-      "description": "Plants vs. Zombies: Fusion の MOD 制作に関する質問・回答・コミュニティチュートリアル。"
+      "title": "PvZ Fusion MOD 制作フォーラム",
+      "description": "Plants vs. Zombies: Fusion の MOD 制作について質問し、解決策を共有し、回答を見つけましょう。BepInEx、CustomizeLib、C#、Unity に対応。"
     },
     "topic": {
       "title": "フォーラムのトピック",
       "description": "Plants vs. Zombies: Fusion MOD フォーラムのトピック。"
     },
     "tutorial": {
-      "title": "MOD 制作カリキュラム",
-      "description": "環境構築からカスタム融合まで、Plants vs. Zombies: Fusion の MOD 制作を学ぶ公式カリキュラム。"
+      "title": "PvZ Fusion MOD 制作カリキュラム",
+      "description": "BepInEx の導入からカスタム融合の作成まで、Plants vs. Zombies: Fusion の MOD 制作を段階的に学べる公式カリキュラム。"
     },
     "blocks": {
       "title": "ブロックライブラリ",
-      "description": "PvZ: Fusion のミニコースで使われるコールアウトと教材ブロックのカタログ。"
+      "description": "Plants vs. Zombies: Fusion の MOD 制作ミニコースで使われるコールアウト、コードブロック、教材コンポーネントのカタログ。"
     },
     "module": {
       "title": "モジュール",
@@ -49,23 +49,30 @@
     },
     "about": {
       "title": "このサイトについて",
-      "description": "このサイトの目的、制作者、貢献の方法について。"
+      "description": "Plants vs. Zombies: Fusion の MOD 制作サイトの概要、制作者、そしてチュートリアル・翻訳・フィードバックで貢献する方法。"
     },
     "legalNotice": {
       "title": "法的表記",
-      "description": "法的表記：発行者、ホスティング事業者、知的財産。"
+      "description": "Plants vs. Zombies: Fusion MOD 制作サイトの法的表記：発行者、ホスティング事業者、知的財産、連絡先。"
     },
     "privacy": {
       "title": "プライバシーポリシー",
-      "description": "プライバシーポリシー（GDPR）と Cookie に関する情報。"
+      "description": "プライバシーポリシー（GDPR）：本サイトが収集する個人データ、その目的と保存期間、利用者の権利、Cookie の利用について。"
     },
     "terms": {
       "title": "利用規約",
-      "description": "本サイトの利用規約。"
+      "description": "本サイトの利用規約：アカウント、フォーラムやチュートリアルに投稿されるコンテンツ、モデレーションのルール、責任について。"
     },
     "contact": {
       "title": "お問い合わせ",
-      "description": "問題の報告やフィードバックをチームに送ってください。"
+      "description": "バグや不適切なコンテンツの報告、Plants vs. Zombies: Fusion MOD 制作サイトへのフィードバックはチームまでご連絡ください。"
+    },
+    "notFound": {
+      "title": "ページが見つかりません",
+      "description": "このページは存在しないか、現在は利用できません。カリキュラムやフォーラムに戻って Plants vs. Zombies: Fusion の MOD 制作を続けましょう。"
+    },
+    "pagination": {
+      "page": "{{page}} ページ"
     },
     "checkEmail": {
       "title": "メール確認"
@@ -829,11 +836,13 @@
       "generalView": "全体表示",
       "userManagement": "ユーザー管理",
       "auditLog": "監査ログ",
+      "mcp": "AI 接続 (MCP)",
       "activeSession": "アクティブセッション",
       "devTest": "開発テスト",
       "moderation": "モデレーション",
       "logsDownload": "ログのエクスポート",
       "storage": "ストレージ",
+      "backups": "バックアップ",
       "reports": "通報",
       "groupAnalysis": "分析",
       "groupCommunity": "コミュニティ",
@@ -1005,6 +1014,114 @@
       "filterPathPlaceholder": "例: /api/user",
       "filterStatusPlaceholder": "例: 200",
       "filterIpPlaceholder": "例: 192.168"
+    },
+    "mcp": {
+      "subtitle": "専用のアクセストークンで AI（Claude Code、Claude Desktop、その他の MCP クライアント）をサイトに接続します。各トークンはあなたの代わりに動作し、選択したスコープに限定され、常に現在のロールが上限になります。AI が作成したコンテンツは下書きのままで、あなたと管理者だけが閲覧できます。",
+      "disabledNote": "この環境では MCP サーバーが無効です（MCP_ENABLED=false）。トークンは作成できますが、サーバーが有効になるまで機能しません。",
+      "loadError": "AI 接続を読み込めませんでした。",
+      "copy": "コピー",
+      "copied": "コピーしました",
+      "copyError": "コピーできませんでした。テキストを手動で選択してください。",
+      "createSuccess": "トークンを作成しました。",
+      "createError": "トークンを作成できませんでした。",
+      "revokeConfirm": "トークン「{{name}}」を失効させますか？使用中の AI は直ちにアクセスできなくなります。",
+      "revokeSuccess": "トークンを失効させました。",
+      "revokeError": "トークンを失効できませんでした。",
+      "created": {
+        "title": "トークン「{{name}}」を作成しました",
+        "warning": "今すぐこのトークンをコピーしてください。二度と表示されません。サーバーにはハッシュのみが保存されます。",
+        "next": "下の接続手順にはすでにこのトークンが含まれています。",
+        "done": "トークンをコピーしました"
+      },
+      "connect": {
+        "title": "AI を接続する",
+        "sub": "このサイトの公開アドレスに基づく、コピーしてすぐ使える手順です。",
+        "endpoint": "MCP サーバーのアドレス",
+        "claudeCode": "Claude Code（ターミナル）",
+        "json": "JSON 設定",
+        "jsonHint": "Claude Code（プロジェクトの .mcp.json ファイル）や、ヘッダー付き HTTP サーバーに対応したクライアント向けです。",
+        "desktopHint": "Claude Desktop と claude.ai：設定 > コネクタ > カスタムコネクタを追加 で上記の URL を入力し、サインイン方法に「API key」を選んでトークンを貼り付けます。接続は Anthropic のインフラから行われるため、サイトは公開 HTTPS で到達可能である必要があり、トークンに IP 制限を設定しないでください。",
+        "tokenPlaceholder": "<MCP_TOKEN> を下で作成したトークンに置き換えてください。",
+        "tokenFilled": "この手順には作成したばかりのトークンが含まれています。共有しないでください。"
+      },
+      "form": {
+        "title": "新しいアクセストークン",
+        "name": "名前",
+        "namePlaceholder": "例：Claude Code — 作業用 PC",
+        "days": "有効期間（日）",
+        "daysHint": "有効期限は必須で、最長 {{max}} 日です。",
+        "readOnly": "読み取り専用",
+        "readOnlyHint": "スコープにかかわらず、書き込みは一切できません。",
+        "presets": "プリセット",
+        "scopes": "スコープ（{{count}} 件選択）",
+        "write": "書き込み",
+        "notGrantable": "{{role}} 以上のロールが必要です。",
+        "ips": "IP アドレスで制限（任意）",
+        "ipsHint": "アドレスまたは CIDR 範囲をカンマか改行で区切って入力（最大 10 件）。空欄の場合はすべてのアドレス。",
+        "submit": "トークンを作成",
+        "cancel": "キャンセル"
+      },
+      "preset": {
+        "read_only": "読み取り専用",
+        "editor": "編集",
+        "full": "フルアクセス"
+      },
+      "tokens": {
+        "title": "アクセストークン",
+        "sub": "有効 {{active}} 件／上限 {{max}} 件",
+        "showAll": "すべての管理者",
+        "new": "新しいトークン",
+        "emptyTitle": "トークンはありません",
+        "emptyHint": "AI をサイトに接続するにはトークンを作成してください。",
+        "colName": "名前",
+        "colStatus": "状態",
+        "colScopes": "スコープ",
+        "colExpires": "有効期限",
+        "colLastUse": "最終使用",
+        "colActions": "操作",
+        "readOnly": "読み取り専用",
+        "ipRestricted": "{{count}} 件のアドレスに制限",
+        "useCount": "{{count}} 件のリクエスト",
+        "neverUsed": "未使用",
+        "usage": "履歴",
+        "hideUsage": "履歴を隠す",
+        "revoke": "失効"
+      },
+      "status": {
+        "active": "有効",
+        "expired": "期限切れ",
+        "revoked": "失効済み",
+        "suspended": "停止中"
+      },
+      "usage": {
+        "title": "使用履歴",
+        "empty": "このトークンの活動は記録されていません。",
+        "loadMore": "さらに読み込む"
+      },
+      "domain": {
+        "tutorial": "チュートリアル",
+        "media": "メディア",
+        "forum": "フォーラム",
+        "moderation": "モデレーション",
+        "users": "メンバー",
+        "analytics": "統計",
+        "audit": "監査"
+      },
+      "scope": {
+        "tutorial_read": "モジュールとレッスン（下書きを含む）およびその版を閲覧。",
+        "tutorial_write": "モジュールとレッスンの下書きを作成・編集し、翻訳用にモジュールを複製。",
+        "tutorial_publish": "モジュールとレッスンの公開・非公開・アーカイブ、公開済みコンテンツの編集。",
+        "media_write": "レッスン用の画像をアップロード。",
+        "forum_read": "トピック、コメント、カテゴリ、タグを閲覧。",
+        "forum_write": "自分の下書きトピックを作成・編集し、翻訳をリンク。",
+        "forum_publish": "自分のトピックを公開し、公開済みトピックを編集。",
+        "moderation_read": "通報とレビュー待ちの一覧を閲覧。",
+        "moderation_write": "通報を処理し、トピックやコメントを非表示・再表示。",
+        "users_read": "メンバー一覧を閲覧（メールアドレスなし）。",
+        "users_moderate": "下位ランクのアカウントを凍結・凍結解除。",
+        "analytics_read": "サイトの集計統計を閲覧。",
+        "audit_read": "監査ログを閲覧（IP アドレスなし）。"
+      }
     },
     "allUsers": {
       "title": "全ユーザー",
@@ -1217,6 +1334,73 @@
         "accessDenied": "アクセスが拒否されました：このパスは wwwroot の外にあります。",
         "tabStats": "統計",
         "tabExplorer": "エクスプローラー"
+      }
+    },
+    "backups": {
+      "title": "バックアップ",
+      "lead": "データベースとメディアのホスト外コピー：データベースは毎晩 infra-vps が、メディアは毎晩アプリケーションが取得し、必要に応じて完全なスナップショットも作成できます。",
+      "loading": "バックアップの状態を読み込み中…",
+      "loadError": "バックアップの状態を読み込めませんでした。",
+      "notConfigured": "このサーバーではバックアップが設定されていません。アーカイブは送信されません。infra-vps のログがあれば引き続き表示されます。",
+      "storeError": "バケットに接続できません：{{error}}",
+      "database": "データベース",
+      "media": "メディア",
+      "lastRun": "アプリケーションの最終実行",
+      "never": "コピーなし",
+      "ageHours": "{{hours}} 時間前",
+      "ageRecent": "1 時間以内",
+      "late": "遅延",
+      "upToDate": "最新",
+      "sourceInfraVps": "infra-vps（restic、夜間）",
+      "sourceApplication": "アプリケーション（暗号化アーカイブ）",
+      "runNone": "起動後の実行なし",
+      "runRunning": "実行中",
+      "runSummary": "アーカイブ {{archives}} 件、{{size}}、削除 {{pruned}} 件",
+      "ok": "成功",
+      "failed": "失敗",
+      "trigger": {
+        "nightly": "夜間",
+        "manual": "手動"
+      },
+      "content": {
+        "database": "データベース",
+        "media": "メディア"
+      },
+      "step": {
+        "backup": "バックアップ",
+        "retention": "保持期間の適用",
+        "restore": "復元テスト",
+        "check": "検証"
+      },
+      "snapshotTitle": "オンデマンドスナップショット",
+      "snapshotHint": "完全なバックアップ（データベース＋メディア）を暗号化してバケットに送信します。リスクのある操作の前に実行してください。1 時間あたり最大 4 回まで。",
+      "snapshotButton": "バックアップを開始",
+      "snapshotRunning": "バックアップ中…",
+      "snapshotDone": "バックアップ完了：アーカイブをバケットに送信しました。",
+      "snapshotFailed": "バックアップに失敗しました：{{error}}",
+      "snapshotBusy": "バックアップが既に実行中か、バックアップが設定されていません。",
+      "snapshotError": "バックアップを開始できませんでした。",
+      "refresh": "更新",
+      "schedule": "夜間実行 {{hour}}:00 UTC · 保持 {{days}} 日 · {{late}} 時間を超えると遅延として表示",
+      "nightlyOff": "アプリケーションの夜間実行は無効です",
+      "restoreNote": "画面からのダウンロードや復元はできません。アーカイブはホスト外で復号します。手順：docs/SAUVEGARDES.md。",
+      "archivesTitle": "バケットのアーカイブ",
+      "archivesSubtitle": "{{bucket}} · プレフィックス {{env}}/",
+      "archivesEmpty": "この環境のアーカイブはありません。",
+      "journalTitle": "infra-vps ログ",
+      "journalSubtitle": "backup_run に記録された夜間の pg_dump | restic 実行",
+      "journalEmpty": "infra-vps はこのデータベースについてまだ何も記録していません。",
+      "lastRestoreCheck": "最後に成功した復元テスト：{{date}}",
+      "col": {
+        "date": "日時（UTC）",
+        "content": "内容",
+        "trigger": "起点",
+        "size": "サイズ",
+        "key": "キー",
+        "step": "ステップ",
+        "base": "データベース",
+        "result": "結果",
+        "detail": "詳細"
       }
     },
     "reports": {
@@ -1599,10 +1783,25 @@
     },
     "backHome": "ホームに戻る"
   },
+  "notFoundPage": {
+    "title": "ページが見つかりません",
+    "lead": "このページは存在しないか、削除されました。以下のセクションから続きを始めてください。",
+    "linksLabel": "主なセクション",
+    "home": "ホームに戻る",
+    "tutorial": "カリキュラムを見る",
+    "forum": "フォーラムへ"
+  },
   "shared": {
     "passwordInput": {
       "show": "パスワードを表示",
       "hide": "パスワードを隠す"
+    },
+    "select": {
+      "placeholder": "選択してください",
+      "filterLabel": "選択肢を絞り込む",
+      "filterPlaceholder": "入力して絞り込み",
+      "noResults": "「{{query}}」に一致する選択肢はありません",
+      "empty": "選択肢がありません"
     },
     "markdownEditor": {
       "tablistLabel": "編集モード",
@@ -2173,6 +2372,10 @@
       "maxDifficulty": "上級まで",
       "updated": "更新日",
       "lessonsTitle": "ミニコース",
+      "draftsTitle": "下書き",
+      "draftsHint": "作成者と管理者にのみ表示されます。",
+      "openDraft": "プレビュー",
+      "editDraft": "編集",
       "fused": "融合済み",
       "locked": "ロック中",
       "stateLocked": "ロックされたミニコース",

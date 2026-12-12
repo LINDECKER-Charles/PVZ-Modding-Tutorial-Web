@@ -1,4 +1,4 @@
-import { buildSiteUrl, siteConfig } from '../site.config';
+import { buildSiteUrl, NOINDEX_ROBOTS } from '../site.config';
 
 export type SitemapFrequency = 'daily' | 'weekly' | 'monthly' | 'yearly';
 
@@ -33,9 +33,8 @@ export const seo = (
     canonical: buildSiteUrl(path),
     contentSeo,
     descriptionKey: descriptionKey ?? 'seo.default.description',
-    ogImage: buildSiteUrl(siteConfig.defaultOgImagePath),
     ogType: 'website',
-    robots: sitemap.indexable === false ? 'noindex, nofollow' : 'index, follow',
+    robots: sitemap.indexable === false ? NOINDEX_ROBOTS : 'index, follow',
     sitemap: {
       changeFrequency: sitemap.changeFrequency ?? 'monthly',
       indexable: sitemap.indexable ?? true,

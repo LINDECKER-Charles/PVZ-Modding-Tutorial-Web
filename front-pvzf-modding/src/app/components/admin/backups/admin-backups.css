@@ -1,0 +1,130 @@
+/* Onglet Sauvegardes : charte admin (admin-theme.css) + tokens sémantiques, clair/sombre. */
+
+.backups-page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  padding-block: var(--space-4);
+}
+
+.backups-head h1 {
+  font-family: var(--font-head);
+  font-size: 26px;
+  font-weight: 700;
+  color: var(--ink-strong);
+  line-height: 1.2;
+}
+
+.backups-lead {
+  margin-top: var(--space-2);
+  font-size: 14px;
+  color: var(--ink);
+  max-width: 72ch;
+}
+
+.adm-kpi-grid {
+  margin-bottom: 0;
+}
+
+.run-val {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: 24px;
+}
+
+.run-error {
+  font-size: 12.5px;
+  color: var(--danger);
+  overflow-wrap: anywhere;
+}
+
+/* Pastilles de statut : variantes de ton locales (les .st-* de la charte sont métier). */
+.status-pill.tone-success {
+  background: var(--success-bg);
+  color: var(--success);
+  border-color: var(--success-border);
+}
+.status-pill.tone-warning {
+  background: var(--warning-bg);
+  color: var(--warning);
+  border-color: var(--warning-border);
+}
+.status-pill.tone-danger {
+  background: var(--danger-bg);
+  color: var(--danger);
+  border-color: var(--danger-border);
+}
+.status-pill.tone-info {
+  background: var(--info-bg);
+  color: var(--info);
+  border-color: var(--info-border);
+}
+
+.bk-alert {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 10px 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface-sunk);
+  color: var(--ink);
+  font-size: 13.5px;
+}
+.bk-alert.is-danger {
+  border-color: var(--danger-border);
+  background: var(--danger-bg);
+  color: var(--danger);
+}
+.bk-alert.is-success {
+  border-color: var(--success-border);
+  background: var(--success-bg);
+  color: var(--success);
+}
+
+.bk-alert .spinner,
+.run-val .spinner,
+.snapshot-actions .spinner {
+  width: 16px;
+  height: 16px;
+  margin-top: 0;
+  border-width: 2px;
+}
+
+.snapshot {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.snapshot-hint,
+.snapshot-note {
+  font-size: 13.5px;
+  color: var(--ink-muted);
+}
+
+.snapshot-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.snapshot-actions .btn-primary {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.adm-table .key {
+  overflow-wrap: anywhere;
+  color: var(--ink-muted);
+}
+
+.adm-table .detail {
+  max-width: 42ch;
+  font-size: 12.5px;
+  color: var(--ink-muted);
+  overflow-wrap: anywhere;
+}

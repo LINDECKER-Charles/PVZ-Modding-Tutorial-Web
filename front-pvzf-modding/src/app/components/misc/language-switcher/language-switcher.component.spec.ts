@@ -35,23 +35,30 @@ describe('LanguageSwitcherComponent', () => {
   });
 
   it('repli statique sur SUPPORTED_LANGUAGES si l\'API ne fournit rien', () => {
-    expect(component.options().length).toBe(SUPPORTED_LANGUAGES.length);
-    expect(component.options().map((o) => o.code)).toEqual([...SUPPORTED_LANGUAGES]);
+    expect(component.languages().length).toBe(SUPPORTED_LANGUAGES.length);
+    expect(component.options().map((o) => o.value)).toEqual([...SUPPORTED_LANGUAGES]);
   });
 
-  it('utilise les langues backend quand disponibles', () => {
+  it('utilise les langues backend quand disponibles (nom natif, lang, mots-clés)', () => {
     languages.set([{ code: 'en', nativeName: 'English', englishName: 'English' }]);
     expect(component.options()).toEqual([
-      { code: 'en', nativeName: 'English', englishName: 'English' },
+      { value: 'en', label: 'English', lang: 'en', keywords: 'English en' },
     ]);
   });
 
-  it('onChange délègue à setLanguage', () => {
-    component.onChange({ target: { value: 'ko' } } as unknown as Event);
-    expect(setLanguage).toHaveBeenCalledWith('ko');
+  it('onSelect délègue à setLanguage', () => {
+    component.onSelect('ko');
+    expect(setLanguage).toHaveBeenCalledOnceWith('ko');
   });
 
   it('expose la langue courante', () => {
     expect(component.current()).toBe('fr');
+  });
+
+  it('rend un combobox nommé affichant la langue courante', () => {
+    const trigger: HTMLButtonElement = fixture.nativeElement.querySelector('[role="combobox"]');
+    expect(trigger.getAttribute('aria-label')).toBe('language.select');
+    expect(trigger.getAttribute('aria-expanded')).toBe('false');
+    expect(trigger.textContent).toContain('Français');
   });
 });
