@@ -28,7 +28,8 @@ vulnerabilities:
   # encore publié par l'image amont (vérifié le 2026-12-12). Exposition : nginx n'écoute qu'en
   # HTTP/1.1 clair sur le réseau privé (TLS, HTTP/2 et HTTP/3 terminés par Caddy), sans module
   # mail ; le résolveur ne parle qu'au DNS embarqué de Docker. Dependabot (docker) proposera
-  # l'image corrigée ; à l'échéance, la porte redevient rouge.
+  # l'image corrigée ; à l'échéance, la porte redevient rouge. Chaque prémisse ci-dessous est
+  # vérifiée sur la configuration réelle par scripts/ci/nginx-config.test.mjs.
   - id: CVE-2026-113425
     purls: ["pkg:apk/alpine/nginx@1.30.6-r1"]
     statement: "nginx, module mail non chargé"
@@ -51,5 +52,5 @@ vulnerabilities:
     expired_at: 2027-01-31
   - id: CVE-2026-123634
     purls: ["pkg:apk/alpine/nginx@1.30.6-r1"]
-    statement: "nginx, résolveur limité au DNS embarqué de Docker (réseau privé)"
+    statement: "nginx, résolveur : exploitable seulement via une sous-requête SSI ou mirror, absentes de la configuration"
     expired_at: 2027-01-31
