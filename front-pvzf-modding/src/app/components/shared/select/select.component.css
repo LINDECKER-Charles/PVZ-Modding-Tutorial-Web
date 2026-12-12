@@ -45,10 +45,11 @@
   color: var(--ink-strong);
   text-align: start;
   background: var(--surface-1);
-  border: 1px solid var(--border-strong);
+  /* Control boundary >= 3:1 on every surface (--border-strong stays under 2:1). */
+  border: 1px solid var(--border-control);
   border-radius: var(--radius-md);
   cursor: pointer;
-  outline: none;
+  /* No outline reset: the global :focus-visible ring (scoped --focus-ring) is the indicator. */
   transition:
     border-color var(--duration-base) var(--ease-out),
     box-shadow var(--duration-base) var(--ease-out),
@@ -61,13 +62,13 @@
 
 .app-select__trigger:focus-visible,
 :host(.is-open) .app-select__trigger {
-  border-color: var(--accent-strong);
+  border-color: var(--focus-ring);
   box-shadow: 0 0 0 3px var(--accent-soft);
 }
 
 .app-select__trigger:disabled {
   cursor: not-allowed;
-  opacity: 0.6;
+  opacity: var(--disabled-opacity);
 }
 
 :host(.is-invalid) .app-select__trigger,
@@ -124,22 +125,22 @@
   transform: rotate(180deg);
 }
 
-/* --- wood : champ bois des éditeurs (.input-wood) --- */
+/* --- wood : champ bois des éditeurs (.input-wood, mêmes contours) --- */
 :host([data-appearance='wood']) .app-select__trigger {
   font-size: 0.875rem;
   background: var(--surface-2);
-  border: 2px solid var(--wood-tan);
+  border: 2px solid var(--border-control);
   border-radius: var(--radius-sm);
 }
 
 :host([data-appearance='wood']) .app-select__trigger:hover:not(:disabled) {
-  border-color: var(--wood);
+  border-color: var(--ink-muted);
 }
 
 :host([data-appearance='wood']) .app-select__trigger:focus-visible,
 :host([data-appearance='wood'].is-open) .app-select__trigger {
-  border-color: var(--sun-deep);
-  box-shadow: 0 0 0 3px var(--sun-glow);
+  border-color: var(--focus-ring);
+  box-shadow: 0 0 0 3px var(--accent-soft);
 }
 
 /* --- pill : filtres de liste (forum, cursus) --- */
@@ -149,7 +150,7 @@
   font-weight: 700;
   font-size: 0.85rem;
   background: var(--surface-card);
-  border: 2.5px solid var(--border-strong);
+  border: 2.5px solid var(--border-control);
   border-radius: var(--radius-pill);
 }
 
@@ -193,6 +194,8 @@
 }
 
 :host([data-appearance='nav']) .app-select__trigger:focus-visible {
+  /* The ring sits on the light sun-glow band: dark ink, whatever the bar. */
+  --focus-ring: var(--focus-ring-on-light);
   border-color: var(--sun-deep);
   box-shadow: var(--shadow-sticker), var(--glow-fusion);
 }
@@ -304,7 +307,7 @@
 
 .app-select__filter:focus {
   background: var(--surface-2);
-  border-color: var(--accent);
+  border-color: var(--focus-ring);
 }
 
 /* --- Liste --- */
@@ -409,7 +412,7 @@
 .app-select__option.is-disabled {
   cursor: not-allowed;
   color: var(--ink-subtle);
-  opacity: 0.6;
+  opacity: var(--disabled-opacity);
 }
 
 .app-select__label {
