@@ -266,7 +266,7 @@ if (builder.Environment.IsDevelopment())
 
 builder.Logging.ClearProviders();
 builder.Logging.AddConsole();
-builder.Logging.SetMinimumLevel(LogLevel.Debug);
+builder.Logging.SetMinimumLevel(builder.Environment.IsDevelopment() ? LogLevel.Debug : LogLevel.Information);
 
 builder.Services.AddMemoryCache();
 
