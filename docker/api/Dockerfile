@@ -16,9 +16,11 @@ RUN dotnet publish back-pvzf-modding/back-boiler-auth.csproj \
 
 FROM mcr.microsoft.com/dotnet/aspnet:10.0-noble AS runtime
 
-# curl : sonde HEALTHCHECK. pg_dump 18 (dépôt PGDG : même majeure que le serveur, absente
-# des dépôts Ubuntu) et age : instantanés chiffrés de l'onglet Sauvegardes (pg_dump | age).
+# Correctifs de sécurité de la distribution (l'image de base est publiée avant eux ; porte
+# trivy de la CI). curl : sonde HEALTHCHECK. pg_dump 18 (dépôt PGDG : même majeure que le
+# serveur, absente des dépôts Ubuntu) et age : instantanés chiffrés de l'onglet Sauvegardes.
 RUN apt-get update \
+ && apt-get upgrade -y --no-install-recommends \
  && apt-get install -y --no-install-recommends ca-certificates curl age \
  && install -d /usr/share/postgresql-common/pgdg \
  && curl -fsSL -o /usr/share/postgresql-common/pgdg/apt.postgresql.org.asc \

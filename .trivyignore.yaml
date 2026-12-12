@@ -23,3 +23,33 @@ vulnerabilities:
     purls: ["pkg:nuget/SixLabors.ImageSharp@3.1.12"]
     statement: "ImageSharp 3.1.12, TIFF tuilé fax ; correctif sous licence, décision en attente"
     expired_at: 2027-03-31
+
+  # nginx 1.30.6 de l'image nginxinc/nginx-unprivileged:1.30-alpine : correctif en 1.30.7, pas
+  # encore publié par l'image amont (vérifié le 2026-12-12). Exposition : nginx n'écoute qu'en
+  # HTTP/1.1 clair sur le réseau privé (TLS, HTTP/2 et HTTP/3 terminés par Caddy), sans module
+  # mail ; le résolveur ne parle qu'au DNS embarqué de Docker. Dependabot (docker) proposera
+  # l'image corrigée ; à l'échéance, la porte redevient rouge.
+  - id: CVE-2026-113425
+    purls: ["pkg:apk/alpine/nginx@1.30.6-r1"]
+    statement: "nginx, module mail non chargé"
+    expired_at: 2027-01-31
+  - id: CVE-2026-121810
+    purls: ["pkg:apk/alpine/nginx@1.30.6-r1"]
+    statement: "nginx, HTTP/3 non activé"
+    expired_at: 2027-01-31
+  - id: CVE-2026-123007
+    purls: ["pkg:apk/alpine/nginx@1.30.6-r1"]
+    statement: "nginx, HTTP/2 non activé (Caddy termine HTTP/2)"
+    expired_at: 2027-01-31
+  - id: CVE-2026-123633
+    purls: ["pkg:apk/alpine/nginx@1.30.6-r1"]
+    statement: "nginx, HTTP/2 non activé (Caddy termine HTTP/2)"
+    expired_at: 2027-01-31
+  - id: CVE-2026-118899
+    purls: ["pkg:apk/alpine/nginx@1.30.6-r1"]
+    statement: "nginx, TLS non servi par nginx (Caddy termine TLS)"
+    expired_at: 2027-01-31
+  - id: CVE-2026-123634
+    purls: ["pkg:apk/alpine/nginx@1.30.6-r1"]
+    statement: "nginx, résolveur limité au DNS embarqué de Docker (réseau privé)"
+    expired_at: 2027-01-31

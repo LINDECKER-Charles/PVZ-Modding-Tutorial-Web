@@ -16,8 +16,12 @@ RUN npm run build:docker \
 
 FROM node:24-bookworm-slim AS runtime
 
-# Le bundle serveur embarque ses dépendances : npm/corepack n'ont rien à faire ici.
-RUN rm -rf /usr/local/lib/node_modules/npm /usr/local/lib/node_modules/corepack \
+# Correctifs de sécurité de la distribution (porte trivy de la CI). Le bundle serveur
+# embarque ses dépendances : npm/corepack n'ont rien à faire ici.
+RUN apt-get update \
+ && apt-get upgrade -y --no-install-recommends \
+ && rm -rf /var/lib/apt/lists/* \
+           /usr/local/lib/node_modules/npm /usr/local/lib/node_modules/corepack \
            /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack
 
 WORKDIR /app

@@ -3,7 +3,13 @@
 # (Caddy, infra-vps) et seule à publier un port en local. Route par chemin vers l'API
 # et le SSR, qui restent sur le réseau privé du stack.
 
-FROM nginxinc/nginx-unprivileged:1.29-alpine
+# Branche stable (1.29 n'est plus maintenue). Correctifs de sécurité Alpine appliqués au
+# build (porte trivy de la CI), puis retour à l'utilisateur non privilégié de l'image.
+FROM nginxinc/nginx-unprivileged:1.30-alpine
+
+USER root
+RUN apk upgrade --no-cache
+USER 101
 
 COPY docker/nginx/nginx.conf /etc/nginx/nginx.conf
 COPY docker/nginx/snippets/ /etc/nginx/snippets/
