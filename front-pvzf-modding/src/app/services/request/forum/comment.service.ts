@@ -30,10 +30,15 @@ export class CommentService extends AbstractRequestService {
     limit = 20,
     offset = 0,
     sort?: CommentSort,
+    fresh = false,
   ): Observable<PagedResult<CommentDto>> {
     const params: Record<string, string | number> = { limit, offset };
     if (sort) params['sort'] = sort;
-    return this.httpGet<PagedResult<CommentDto>>(API.topics.comments(topicId), params);
+    const path = API.topics.comments(topicId);
+    // `fresh` : contourne le cache de transfert SSR (votes et réactions du lecteur).
+    return fresh
+      ? this.httpGetFresh<PagedResult<CommentDto>>(path, params)
+      : this.httpGet<PagedResult<CommentDto>>(path, params);
   }
 
   public create(topicId: number, req: CreateCommentRequest): Observable<ServiceResult> {

@@ -1,6 +1,7 @@
 import { computed, effect, inject, signal, untracked } from '@angular/core';
 
 import { AuthService } from './auth.service';
+import { SsrTransferWindow } from '../core/ssr-transfer-window';
 
 /** Ce qui, chez le lecteur, change la réponse d'une page : session ouverte et accès MODDER+. */
 export interface Viewer {
@@ -8,13 +9,25 @@ export interface Viewer {
   readonly moddeur: boolean;
 }
 
+export interface ViewerCaptureOptions {
+  /**
+   * Le chargement peut être servi par le cache de transfert SSR (URL identique pour tout
+   * lecteur) : tant que la fenêtre est ouverte, la réponse est retenue comme anonyme, et un
+   * lecteur connecté déclenche une revalidation. Le rechargement doit alors contourner le
+   * cache (requête `fresh`), sans quoi il relirait la même réponse anonyme.
+   */
+  readonly ssrSnapshot?: boolean;
+}
+
 export interface ViewerReload {
   /**
-   * Lecteur courant, retenu comme celui de la réponse en cours de chargement. À appeler
-   * de façon synchrone au début de chaque chargement, avant tout `await`.
+   * Lecteur courant (valeur renvoyée), retenu comme celui de la réponse en cours de
+   * chargement. À appeler de façon synchrone au début de chaque chargement, avant tout `await`.
    */
-  capture(): Viewer;
+  capture(options?: ViewerCaptureOptions): Viewer;
 }
+
+const ANONYMOUS: Viewer = { logged: false, moddeur: false };
 
 const sameViewer = (a: Viewer, b: Viewer): boolean => a.logged === b.logged && a.moddeur === b.moddeur;
 
@@ -33,6 +46,7 @@ const sameViewer = (a: Viewer, b: Viewer): boolean => a.logged === b.logged && a
  */
 export function reloadOnViewerChange(reload: () => unknown): ViewerReload {
   const auth = inject(AuthService);
+  const transferWindow = inject(SsrTransferWindow);
   const current = computed<Viewer>(
     () => ({ logged: auth.isLoggedSignal(), moddeur: auth.isModdeurSignal() }),
     { equal: sameViewer },
@@ -46,9 +60,9 @@ export function reloadOnViewerChange(reload: () => unknown): ViewerReload {
   });
 
   return {
-    capture: () => {
+    capture: (options) => {
       const viewer = untracked(current);
-      loadedFor.set(viewer);
+      loadedFor.set(options?.ssrSnapshot && transferWindow.isOpen() ? ANONYMOUS : viewer);
       return viewer;
     },
   };

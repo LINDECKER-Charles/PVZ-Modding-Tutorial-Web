@@ -60,8 +60,10 @@ export class TopicService extends AbstractRequestService {
     return this.list({ mine: true, status: 'draft', limit, offset, ...language });
   }
 
-  public getBySlug(slug: string): Observable<TopicDetail> {
-    return this.httpGet<TopicDetail>(API.topics.bySlug(encodeURIComponent(slug)));
+  /** `fresh` : contourne le cache de transfert SSR (vote, favori, réactions du lecteur). */
+  public getBySlug(slug: string, fresh = false): Observable<TopicDetail> {
+    const path = API.topics.bySlug(encodeURIComponent(slug));
+    return fresh ? this.httpGetFresh<TopicDetail>(path) : this.httpGet<TopicDetail>(path);
   }
 
   public create(req: CreateTopicRequest): Observable<ServiceResultData<string>> {

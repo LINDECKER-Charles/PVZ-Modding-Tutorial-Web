@@ -17,6 +17,7 @@ import { TopicService } from '../../../services/request/forum/topic.service';
 import { ModerationService } from '../../../services/request/moderation/moderation.service';
 import { UserRequestService } from '../../../services/request/user/user-request.service';
 import { AuthService } from '../../../services/request/auth.service';
+import { reloadOnViewerChange } from '../../../services/request/viewer-reload';
 import { ToastService } from '../../../services/toaster/toast.service';
 import { MarkdownService } from '../../../services/forum/markdown.service';
 import { ReactionBarComponent } from './reaction-bar/reaction-bar';
@@ -74,6 +75,15 @@ export class TopicDetailComponent implements OnInit, OnDestroy {
 
   private readonly slug = signal<string>('');
   private readonly currentUserSlug = signal<string | null>(null);
+  private currentUserRequest: Promise<void> | null = null;
+
+  /**
+   * Vote, favori, réactions et propriété dépendent du lecteur : la fiche est revalidée quand
+   * il change (session restaurée après l'hydratation, connexion, déconnexion) et, sur un
+   * chargement direct, quand la réponse vient du rendu SSR anonyme (cache de transfert).
+   */
+  private readonly viewer = reloadOnViewerChange(() => this.loadTopic(false));
+  private loadToken = 0;
 
   protected readonly bodyHtml = computed(() => {
     const t = this.topic();
@@ -138,18 +148,22 @@ export class TopicDetailComponent implements OnInit, OnDestroy {
   protected readonly reporting = signal<boolean>(false);
 
   async ngOnInit(): Promise<void> {
-    if (this.auth.isLogged()) {
-      try {
-        const user = await firstValueFrom(this.userRequest.getUser());
-        this.currentUserSlug.set(user.slug ?? null);
-      } catch (error) {
-        console.error(error);
-      }
-    }
-
     const slug = this.route.snapshot.paramMap.get('slug') ?? '';
     this.slug.set(slug);
-    await this.loadTopic();
+    await this.loadTopic(true, true);
+  }
+
+  /** Slug du lecteur connecté (propriété du sujet) ; remis à zéro hors session. */
+  private syncCurrentUser(logged: boolean): void {
+    if (!logged) {
+      this.currentUserSlug.set(null);
+      return;
+    }
+    if (this.currentUserSlug() !== null || this.currentUserRequest) return;
+    this.currentUserRequest = firstValueFrom(this.userRequest.getUser())
+      .then((user) => this.currentUserSlug.set(user.slug ?? null))
+      .catch((error: unknown) => console.error(error))
+      .finally(() => (this.currentUserRequest = null));
   }
 
   ngOnDestroy(): void {
@@ -160,14 +174,22 @@ export class TopicDetailComponent implements OnInit, OnDestroy {
     await this.loadTopic(false);
   }
 
-  private async loadTopic(showLoading = true): Promise<void> {
+  /**
+   * `initial` : premier chargement, éventuellement servi par le cache de transfert SSR.
+   * Tout autre chargement (après une action, au changement de lecteur) le contourne.
+   */
+  private async loadTopic(showLoading = true, initial = false): Promise<void> {
+    const token = ++this.loadToken;
+    const { logged } = this.viewer.capture({ ssrSnapshot: initial });
+    this.syncCurrentUser(logged);
     if (showLoading) {
       this.loading.set(true);
     }
     this.notFound.set(false);
 
     try {
-      const topic = await firstValueFrom(this.topicService.getBySlug(this.slug()));
+      const topic = await firstValueFrom(this.topicService.getBySlug(this.slug(), !initial));
+      if (token !== this.loadToken) return;
       this.topic.set(topic);
 
       // SEO du contenu (canonical par langue, hreflang via le groupe de
@@ -197,6 +219,7 @@ export class TopicDetailComponent implements OnInit, OnDestroy {
       // `isSaved` absent (endpoint favori non livré) => bookmark indisponible (null).
       this.saved.set(topic.isSaved ?? null);
     } catch (error) {
+      if (token !== this.loadToken) return;
       console.error(error);
       if (apiErrorStatus(error) === 404) {
         this.notFound.set(true);
@@ -206,8 +229,10 @@ export class TopicDetailComponent implements OnInit, OnDestroy {
         this.toaster.error(apiErrorMessage(error) ?? this.translate.instant('forum.topicDetail.loadError'));
       }
     } finally {
-      this.loading.set(false);
-      this.cdr.markForCheck();
+      if (token === this.loadToken) {
+        this.loading.set(false);
+        this.cdr.markForCheck();
+      }
     }
   }
 

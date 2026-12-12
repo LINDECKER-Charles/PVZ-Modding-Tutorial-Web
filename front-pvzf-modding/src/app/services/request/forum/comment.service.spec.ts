@@ -28,6 +28,15 @@ describe('CommentService', () => {
     req.flush({ items: [], total: 0 });
   });
 
+  it('listForTopic fresh : contourne le cache de transfert SSR, paramètres conservés', () => {
+    service.listForTopic(42, 20, 0, 'Top', true).subscribe();
+    const req = http.expectOne((r) => r.url.split('?')[0] === `${BASE}/topics/42/comments`);
+    expect(req.request.transferCache).toBeFalse();
+    expect(req.request.withCredentials).toBeTrue();
+    expect(req.request.urlWithParams).toContain('sort=Top');
+    req.flush({ items: [], total: 0 });
+  });
+
   it('listForTopic : sort propage quand fourni', () => {
     service.listForTopic(42, 10, 5, 'Top').subscribe();
     const req = http.expectOne((r) => r.url.split('?')[0] === `${BASE}/topics/42/comments`);

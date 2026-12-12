@@ -22,6 +22,7 @@ import {
 import { CommentService } from '../../../../services/request/forum/comment.service';
 import { UserRequestService } from '../../../../services/request/user/user-request.service';
 import { AuthService } from '../../../../services/request/auth.service';
+import { reloadOnViewerChange } from '../../../../services/request/viewer-reload';
 import { ToastService } from '../../../../services/toaster/toast.service';
 import { ImageUploadComponent } from '../../../shared/image-upload/image-upload';
 import { UploadedImage } from '../../../../services/request/forum/forum-media.service';
@@ -79,6 +80,15 @@ export class CommentThreadComponent implements OnInit {
 
   /** Slug de l'utilisateur courant (null si anonyme), transmis aux comment-item. */
   protected readonly currentUserSlug = signal<string | null>(null);
+  private currentUserRequest: Promise<void> | null = null;
+
+  /**
+   * Votes, réactions et commentaires modifiables dépendent du lecteur : le fil est revalidé
+   * en arrière-plan quand il change et, sur un chargement direct, quand la première page
+   * vient du rendu SSR anonyme (cache de transfert).
+   */
+  private readonly viewer = reloadOnViewerChange(() => this.load({ background: true }));
+  private loadToken = 0;
 
   /** Brouillons des formulaires de réponse, indexés par id du commentaire racine. */
   protected readonly replyDrafts = signal<Record<number, string>>({});
@@ -93,36 +103,55 @@ export class CommentThreadComponent implements OnInit {
   protected readonly isFrozen = computed(() => this.auth.isFrozenSignal());
 
   async ngOnInit(): Promise<void> {
-    if (this.auth.isLogged()) {
-      try {
-        const user = await firstValueFrom(this.userRequest.getUser());
-        this.currentUserSlug.set(user.slug ?? null);
-      } catch (error) {
-        console.error(error);
-      }
-    }
-    await this.reload();
+    await this.load({ initial: true });
   }
 
   /** Recharge depuis la première page (réinitialise la pagination). */
   public async reload(): Promise<void> {
-    this.loading.set(true);
-    this.offset = 0;
+    await this.load({});
+  }
+
+  /**
+   * `initial` : premier chargement, éventuellement servi par le cache de transfert SSR (tout
+   * autre chargement le contourne). `background` : revalidation sans état de chargement.
+   */
+  private async load({ initial = false, background = false }: { initial?: boolean; background?: boolean }): Promise<void> {
+    const token = ++this.loadToken;
+    const { logged } = this.viewer.capture({ ssrSnapshot: initial });
+    this.syncCurrentUser(logged);
+    if (!background) this.loading.set(true);
 
     try {
       const page = await firstValueFrom(
-        this.commentService.listForTopic(this.topic.id, CommentThreadComponent.PAGE_SIZE, 0, this.sort()),
+        this.commentService.listForTopic(this.topic.id, CommentThreadComponent.PAGE_SIZE, 0, this.sort(), !initial),
       );
+      if (token !== this.loadToken) return;
       this.comments.set(page.items);
       this.total.set(page.total);
       this.offset = page.items.length;
     } catch (error) {
+      if (token !== this.loadToken) return;
       console.error(error);
       this.toaster.error(apiErrorMessage(error) ?? this.translate.instant('forum.comments.loadError'));
     } finally {
-      this.loading.set(false);
-      this.cdr.markForCheck();
+      if (token === this.loadToken) {
+        this.loading.set(false);
+        this.cdr.markForCheck();
+      }
     }
+  }
+
+  /** Slug du lecteur connecté (commentaires modifiables) ; remis à zéro hors session. */
+  private syncCurrentUser(logged: boolean): void {
+    if (!logged) {
+      this.currentUserSlug.set(null);
+      return;
+    }
+    if (this.currentUserSlug() !== null || this.currentUserRequest) return;
+    this.currentUserRequest = firstValueFrom(this.userRequest.getUser())
+      .then((user) => this.currentUserSlug.set(user.slug ?? null))
+      .catch((error: unknown) => console.error(error))
+      .finally(() => (this.currentUserRequest = null));
   }
 
   /** Charge la page suivante de fils racines et l'ajoute à la liste courante. */

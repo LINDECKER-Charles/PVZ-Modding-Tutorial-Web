@@ -6,6 +6,7 @@ import { CommentThreadComponent } from './comment-thread';
 import { CommentService } from '../../../../services/request/forum/comment.service';
 import { UserRequestService } from '../../../../services/request/user/user-request.service';
 import { AuthService } from '../../../../services/request/auth.service';
+import { SsrTransferWindow } from '../../../../services/core/ssr-transfer-window';
 import { ToastService } from '../../../../services/toaster/toast.service';
 import { commonTestProviders } from '../../../../../testing/test-setup';
 import { CommentDto, ServiceResult, TopicDetail } from '../../../../models/forum/forum.model';
@@ -60,7 +61,9 @@ describe('CommentThreadComponent (logic)', () => {
     logged: ReturnType<typeof signal<boolean>>;
     moderator: ReturnType<typeof signal<boolean>>;
     frozen: ReturnType<typeof signal<boolean>>;
+    ready: ReturnType<typeof signal<boolean>>;
   };
+  let ssrWindowOpen = false;
 
   function build(over: { topic?: Partial<TopicDetail> } = {}): CommentThreadComponent {
     commentService = jasmine.createSpyObj<CommentService>('CommentService', ['listForTopic', 'create', 'update', 'delete']);
@@ -74,7 +77,7 @@ describe('CommentThreadComponent (logic)', () => {
 
     toaster = jasmine.createSpyObj<ToastService>('ToastService', ['success', 'error', 'warning']);
 
-    authState = { logged: signal(true), moderator: signal(false), frozen: signal(false) };
+    authState = { logged: signal(true), moderator: signal(false), frozen: signal(false), ready: signal(true) };
 
     TestBed.configureTestingModule({
       imports: [CommentThreadComponent],
@@ -90,8 +93,12 @@ describe('CommentThreadComponent (logic)', () => {
             isModerator: () => authState.moderator(),
             isModeratorSignal: authState.moderator,
             isFrozenSignal: authState.frozen,
+            isLoggedSignal: authState.logged,
+            isModdeurSignal: signal(false),
+            isReadySignal: authState.ready,
           },
         },
+        { provide: SsrTransferWindow, useValue: { isOpen: () => ssrWindowOpen } },
       ],
     });
 
@@ -100,7 +107,10 @@ describe('CommentThreadComponent (logic)', () => {
     return c;
   }
 
-  afterEach(() => TestBed.resetTestingModule());
+  afterEach(() => {
+    ssrWindowOpen = false;
+    TestBed.resetTestingModule();
+  });
 
   // ===== init / reload =====
 
@@ -111,7 +121,42 @@ describe('CommentThreadComponent (logic)', () => {
     expect(c['comments']().length).toBe(1);
     expect(c['total']()).toBe(1);
     expect(c['currentUserSlug']()).toBe('bob');
-    expect(commentService.listForTopic).toHaveBeenCalledWith(7, 20, 0, 'Top');
+    expect(commentService.listForTopic).toHaveBeenCalledWith(7, 20, 0, 'Top', false);
+  });
+
+  /** Rendu + effets (Angular appelle ngOnInit au premier passage), puis promesses en attente. */
+  async function settle(): Promise<void> {
+    TestBed.tick();
+    await new Promise((resolve) => setTimeout(resolve));
+    TestBed.tick();
+    await new Promise((resolve) => setTimeout(resolve));
+  }
+
+  it('première page servie par le rendu SSR anonyme : revalidée en frais, sans état de chargement', async () => {
+    ssrWindowOpen = true;
+    const c = build();
+    const loadingStates: boolean[] = [];
+    await settle();
+    loadingStates.push(c['loading']());
+
+    expect(commentService.listForTopic.calls.allArgs()).toEqual([[7, 20, 0, 'Top', false], [7, 20, 0, 'Top', true]]);
+    expect(userRequest.getUser).toHaveBeenCalledTimes(1);
+    expect(loadingStates).toEqual([false]);
+  });
+
+  it('session restaurée après le chargement : slug courant résolu et fil revalidé', async () => {
+    const c = build();
+    authState.logged.set(false);
+    authState.ready.set(false);
+    await settle();
+    expect(c['currentUserSlug']()).toBeNull();
+
+    authState.logged.set(true);
+    authState.ready.set(true);
+    await settle();
+
+    expect(c['currentUserSlug']()).toBe('bob');
+    expect(commentService.listForTopic.calls.allArgs()).toEqual([[7, 20, 0, 'Top', false], [7, 20, 0, 'Top', true]]);
   });
 
   it('ngOnInit ne charge pas l utilisateur si anonyme', async () => {
@@ -160,7 +205,7 @@ describe('CommentThreadComponent (logic)', () => {
     expect(commentService.listForTopic).not.toHaveBeenCalled();
     c['setSort']('Newest');
     expect(c['sort']()).toBe('Newest');
-    expect(commentService.listForTopic).toHaveBeenCalledWith(7, 20, 0, 'Newest');
+    expect(commentService.listForTopic).toHaveBeenCalledWith(7, 20, 0, 'Newest', true);
   });
 
   // ===== orchestration des comment-item =====
@@ -170,7 +215,7 @@ describe('CommentThreadComponent (logic)', () => {
     const changed = jasmine.createSpy('changed');
     c.changed.subscribe(changed);
     await c['onItemChanged']();
-    expect(commentService.listForTopic).toHaveBeenCalledWith(7, 20, 0, 'Top');
+    expect(commentService.listForTopic).toHaveBeenCalledWith(7, 20, 0, 'Top', true);
     expect(changed).toHaveBeenCalled();
   });
 
