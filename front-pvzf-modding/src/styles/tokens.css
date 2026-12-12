@@ -22,7 +22,7 @@
   --lawn-light: #a7d94a;
   --lawn-dark: #8dc63f;
   --leaf: #4a8b2c;
-  --leaf-deep: #356b1e;
+  --leaf-deep: #2c5a18; /* text-grade deep leaf: >= 4.5:1 on --leaf-bright and on the light tints */
   --leaf-bright: #7ed957;
 
   /* Fusion / sun (signature) */
@@ -40,16 +40,18 @@
   --cream: #fff8e7;
 
   /* Wood & materials */
+  --wood-light: #7d5532; /* top stop of --grad-wood */
   --wood: #6e4a2a;
   --wood-dark: #5a3c22;
   --wood-tan: #c9a06b;
+  --wood-tan-light: #d9b88a; /* tan ink readable on night panels */
 
   /* Zombies / semantic accents */
   --zombie-skin: #9aa98c;
   --zombie-cloth: #6b5436;
   --brain: #d98aa8;
   --danger-bright: #d7352b;
-  --danger-deep: #a8241c;
+  --danger-deep: #962019;
 
   /* Night / fog */
   --night-top: #2a2f55;
@@ -72,7 +74,7 @@
   --grad-night: linear-gradient(180deg, var(--night-top), var(--night-bottom));
   --grad-wood:
     repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.05) 0 2px, transparent 2px 24px),
-    linear-gradient(180deg, #7d5532, var(--wood) 70%, var(--wood-dark));
+    linear-gradient(180deg, var(--wood-light), var(--wood) 70%, var(--wood-dark));
 
   /* Sticker shadows & fusion glow (signature relief) */
   --shadow-sticker: 0 4px 0 var(--outline);
@@ -127,33 +129,74 @@
   --surface-translucent: rgba(255, 248, 231, 0.85);
   --surface-inverse: var(--wood); /* dark wood panels / primary buttons */
   --surface-inverse-2: #241b12; /* espresso (code surfaces) */
+  /* Code blocks are a fixed dark surface in both themes: their ink never flips. */
+  --code-ink: #f3e9d2;
+  --code-ink-muted: #b8a98f;
 
-  /* Ink (text) */
+  /* Ink (text). Contract (enforced by `npm run audit:contrast`): every ink
+     reaches 4.5:1 on every surface below AND on every accent / feedback tint
+     composited over those surfaces (worst case: --danger-bg on --surface-sunk). */
   --ink-strong: var(--ink-base);
   --ink: #463422;
-  --ink-muted: var(--ink-softer);
-  --ink-subtle: #75634b;
+  --ink-muted: #5c4c39;
+  --ink-subtle: #635340;
   --ink-inverse: var(--cream);
   --ink-inverse-muted: #e3d2ae;
+  --ink-gold: #764c05; /* "fusion gold" as text (badges, fused lessons) */
+
+  /* On-fill inks: text painted on an opaque accent / danger / sun fill. */
+  --ink-on-accent: var(--cream);
+  --ink-on-danger: var(--paper-white);
+  --ink-on-sun: var(--outline); /* scenic gold fills (seed buttons, sun chips) — both themes */
+
+  /* Scenic inks — the PvZ chrome (wood, night, sky) is identical in both themes,
+     so text on it uses these fixed inks, never the flipping --ink-* aliases. */
+  --ink-on-wood: var(--cream);
+  --ink-on-wood-muted: #efe2c4;
+  --ink-on-night: var(--cream);
+  --ink-on-night-muted: #c9cde0;
+  --ink-on-sky: var(--ink-base);
+  --ink-on-sky-muted: #4e3f2f;
+
+  /* Supporter / donation pink (heart). --support-on-dark: icon on the wood
+     navbar (fixed chrome, 3:1 graphic). */
+  --support: #962657;
+  --support-bg: rgba(236, 72, 153, 0.12);
+  --support-on-dark: #ffa3d1;
 
   /* Accent — green reads as content/links, gold soft as highlight */
   --accent: var(--leaf-deep);
   --accent-strong: var(--leaf-deep);
   --accent-soft: rgba(253, 184, 39, 0.2);
-  --secondary: #2c6e91;
+  --secondary: #235a77;
   --secondary-soft: rgba(127, 203, 238, 0.22);
 
   /* Borders & lines */
   --border: rgba(43, 33, 23, 0.14);
   --border-strong: rgba(43, 33, 23, 0.3);
   --divider: rgba(43, 33, 23, 0.12);
+  /* Boundary of form controls (inputs, selects, checkboxes, segmented
+     controls): WCAG 1.4.11 asks 3:1 against every surface. --border /
+     --border-strong stay decorative (cards, dividers). */
+  --border-control: #8f6a3f;
+
+  /* Focus indicator (3:1 against every surface). Scenic containers re-point
+     --focus-ring to --focus-ring-on-dark / --focus-ring-on-light. */
+  --focus-ring-on-surface: var(--accent-strong);
+  --focus-ring: var(--focus-ring-on-surface);
+  --focus-ring-on-dark: var(--sun-core); /* fixed dark chrome: wood, night */
+  --focus-ring-on-light: var(--wood-dark); /* fixed light chrome: sky, lawn, cream & sun stickers */
+
+  /* Disabled controls stay legible (>= 3:1 for every button variant, both
+     themes): fade through this opacity, never below it. */
+  --disabled-opacity: 0.7;
 
   /* Feedback */
   --success: var(--leaf-deep);
   --success-bg: rgba(126, 217, 87, 0.18);
   --success-border: rgba(53, 107, 30, 0.35);
 
-  --warning: #8a5a08;
+  --warning: #764c05;
   --warning-bg: rgba(245, 158, 27, 0.16);
   --warning-border: rgba(245, 158, 27, 0.4);
 
@@ -174,17 +217,17 @@
   --co-objectives-accent: var(--leaf-deep);
   --co-objectives-bg: rgba(126, 217, 87, 0.16);
   --co-objectives-border: var(--leaf-deep);
-  --co-prereq-accent: #565e66;
+  --co-prereq-accent: #50575f;
   --co-prereq-bg: rgba(199, 205, 212, 0.28);
   --co-prereq-border: var(--silver-deep);
-  --co-steps-accent: #255d7b;
+  --co-steps-accent: #235a77;
   --co-steps-bg: rgba(62, 124, 177, 0.12);
   --co-steps-border: var(--info);
   /* Pedagogy */
-  --co-tip-accent: #8a5a08;
+  --co-tip-accent: var(--warning);
   --co-tip-bg: rgba(255, 232, 154, 0.45);
   --co-tip-border: var(--gold-fusion);
-  --co-idea-accent: #9d3f63;
+  --co-idea-accent: #8e3758;
   --co-idea-bg: rgba(217, 138, 168, 0.16);
   --co-idea-border: var(--brain);
   --co-note-accent: var(--wood);
@@ -194,7 +237,7 @@
   --co-example-bg: rgba(74, 139, 44, 0.1);
   --co-example-border: var(--leaf);
   /* Alert */
-  --co-warning-accent: #8a5a08;
+  --co-warning-accent: var(--warning);
   --co-warning-bg: var(--cream);
   --co-warning-border: var(--sun-deep);
   --co-danger-accent: var(--danger-deep);
@@ -204,7 +247,7 @@
   --co-lore-accent: var(--wood);
   --co-lore-bg: rgba(201, 160, 107, 0.16);
   --co-lore-border: var(--wood);
-  --co-recap-accent: var(--cream);
+  --co-recap-accent: var(--ink-on-sun);
   --co-recap-bg: var(--grad-fusion);
   --co-recap-border: var(--outline);
 
@@ -254,6 +297,15 @@
   --arcane: var(--leaf);
   --energy: var(--secondary);
   --glow: var(--sun);
+  /* Names consumed by older component sheets — mapped onto the contract. */
+  --text-muted: var(--ink-muted);
+  --color-text-muted: var(--ink-muted);
+  --ink-soft: var(--ink-muted);
+  --on-accent: var(--ink-on-accent);
+  --link: var(--accent);
+  --color-accent: currentColor; /* language switcher hover border: follows its own ink */
+  --surface-border: var(--border-control);
+  --warning-soft: var(--warning-bg);
 }
 
 .dark {
@@ -271,10 +323,15 @@
   /* ===== Ink ===== */
   --ink-strong: #fbf3df;
   --ink: #e6dcc4;
-  --ink-muted: #b7b9c9;
-  --ink-subtle: #a4a7ba; /* 4.9:1 sur --surface-card #2f3560 (AA texte normal) */
+  --ink-muted: #cdcfdc;
+  --ink-subtle: #c0c2d1; /* >= 4.5:1 up to --accent-soft over --surface-card */
   --ink-inverse: var(--ink-base);
   --ink-inverse-muted: #5e5247;
+  --ink-gold: var(--sun);
+  --ink-on-accent: var(--ink-base);
+  --ink-on-danger: var(--ink-base);
+  --support: #f5b3cd;
+  --support-bg: rgba(236, 72, 153, 0.16);
 
   /* ===== Accent — gold leads on dark, leaf-bright as readable green ===== */
   --accent: var(--sun);
@@ -287,6 +344,7 @@
   --border: rgba(255, 247, 239, 0.1);
   --border-strong: rgba(255, 247, 239, 0.22);
   --divider: rgba(255, 247, 239, 0.1);
+  --border-control: var(--wood-tan);
 
   /* ===== Feedback (brighter for dark bg) ===== */
   --success: var(--leaf-bright);
@@ -297,7 +355,7 @@
   --warning-bg: rgba(253, 184, 39, 0.14);
   --warning-border: rgba(253, 184, 39, 0.35);
 
-  --danger: #ef8a7a;
+  --danger: #f4a193;
   --danger-bg: rgba(239, 138, 122, 0.14);
   --danger-border: rgba(239, 138, 122, 0.35);
 
@@ -342,7 +400,7 @@
   --co-idea-accent: #e7a9c1;
   --co-idea-bg: rgba(217, 138, 168, 0.14);
   --co-idea-border: #e7a9c1;
-  --co-note-accent: var(--wood-tan);
+  --co-note-accent: var(--wood-tan-light);
   --co-note-bg: rgba(201, 160, 107, 0.12);
   --co-note-border: var(--wood-tan);
   --co-example-accent: var(--leaf-bright);
@@ -351,10 +409,10 @@
   --co-warning-accent: var(--sun);
   --co-warning-bg: rgba(245, 158, 27, 0.14);
   --co-warning-border: var(--sun);
-  --co-danger-accent: #ef8a7a;
+  --co-danger-accent: var(--danger);
   --co-danger-bg: rgba(239, 138, 122, 0.14);
-  --co-danger-border: #ef8a7a;
-  --co-lore-accent: var(--wood-tan);
+  --co-danger-border: var(--danger);
+  --co-lore-accent: var(--wood-tan-light);
   --co-lore-bg: rgba(201, 160, 107, 0.12);
   --co-lore-border: var(--wood-tan);
 }
