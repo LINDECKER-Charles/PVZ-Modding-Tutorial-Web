@@ -34,7 +34,8 @@ Modules, lessons and forum topics can be `draft`, `published` or `archived`. A n
 
 ### Errors
 
-- Unhandled/business exceptions are normalized to **RFC 7807 `ProblemDetails`** by `GlobalExceptionHandler`: `401` for auth failures, `400` for validation (`detail` carries the business message), `500` with a generic message (never internals). `instance` echoes the request path.
+- Unhandled/business exceptions are normalized to **RFC 7807 `ProblemDetails`** by `GlobalExceptionHandler`: `401` for auth failures, `400` for validation (`detail` carries the message only when it was raised by the application; a framework exception gets a generic "invalid request"), `503` when Stripe is not configured (donation checkout, portal and webhook; the missing setting is logged, never returned), `500` with a generic message (never internals). `instance` echoes the request path.
+- Other statuses worth knowing: `403` (cookie-authenticated mutation without a site `Origin`/`Referer`), `413` (body over a cap), `415` (the JSON-body endpoints below reject any other `Content-Type`).
 - Service results map to `404` (absent or invisible resource), `429` (anti-spam throttle) or `400`.
 - Some early-return paths (notably auth endpoints and several `NotFound` replies) respond with a plain `{ "message": "..." }` body instead of `ProblemDetails` — treat both shapes as possible on 4xx.
 - Validation failures from `[ApiController]` model binding return the standard ASP.NET `ValidationProblemDetails`.
@@ -71,9 +72,9 @@ List endpoints use `limit` / `offset` query parameters and return a `PagedResult
 
 | Controller (`API Layer/Controllers/Users/`) | Route group | Auth | Rate limit | Purpose |
 |---|---|---|---|---|
-| `AuthController` | `/api/auth` | anonymous (`GET /` current user: user) | login 10/min, register 3/h, refresh 30/min, logout 30/min, me 200/min | `GET /`, `POST login`, `POST refresh`, `POST logout`, `POST register`; sets/rotates/clears the cookie pair |
-| `UserController` | `/api/user` | user (public profile endpoints: anonymous) | 3/h to 200/min per action | Own profile (`GET`, `PATCH` — changing e-mail or password requires `currentPassword`, `DELETE`), `PATCH slug` / `visibility` / `language`, avatar `PATCH pdp` + `GET pdp`, `GET public/{slug}` + `public/{slug}/pdp`, `POST send-verify` (3/h), `POST verify` (anonymous, body `{ token }`) |
-| `SecurityController` | `/api/security` | anonymous (`email-availability`: user) | 3/h to 5/min | `POST send-reset-password` (body `{ email }`), `POST reset-password`, `POST email-availability` (body `{ email }`). No token or e-mail travels in the query string; e-mailed links carry their token in the URL fragment (`#token=`) |
+| `AuthController` | `/api/auth` | anonymous (`GET /` current user: user) | login 10/min, register 3/h, refresh 30/min, logout 30/min, me 200/min | `GET /`, `POST login`, `POST refresh`, `POST logout`, `POST register` (password policy enforced: 12+ characters, four classes, 72 bytes max); sets/rotates/clears the cookie pair. Login answers identically for an unknown, banned or wrong-password account, with the same BCrypt cost (dummy hash) so timing does not enumerate accounts |
+| `UserController` | `/api/user` | user (public profile endpoints: anonymous) | 3/h to 200/min per action | Own profile (`GET`, `PATCH` — changing e-mail or password requires `currentPassword`, `DELETE`), `PATCH slug` / `visibility` / `language`, avatar `PATCH pdp` + `GET pdp`, `GET public/{slug}` + `public/{slug}/pdp`, `POST send-verify` (3/h), `POST verify` (anonymous, JSON body `{ token }`, `415` otherwise) |
+| `SecurityController` | `/api/security` | anonymous (`email-availability`: user) | 3/h to 5/min | `POST send-reset-password` (body `{ email }`), `POST reset-password`, `POST email-availability` (body `{ email }`). These three take a **JSON body only** (any other `Content-Type` gets `415`; the e-mail is no longer a query parameter). No token or e-mail travels in the query string; e-mailed links carry their token in the URL fragment (`#token=`) |
 | `FriendController` | `/api/friend` | user | 60/min (class) | `POST request`, `accept`, `reject`, `DELETE request` (cancel), `GET list`, `GET requests/received`, `GET requests/sent`, `DELETE friend` |
 | `MessagingController` | `/api/messages` | user | 5 to 240/min per action | Conversations (`POST`/`GET conversations`, `GET conversations/{id}`), `POST` send, `POST {id}/images`, **auth-gated media** (`GET media/{ownerId}/{convId}/{file}` and the legacy `GET media/{convId}/{file}` — membership-checked, never static), `POST conversations/{id}/read`, `GET unread-count`, `POST {id}/report` |
 | `NotificationController` | `/api/notifications` | user | 30 to 120/min | List, `unread-count`, `POST {id}/read`, `POST read-all`, `DELETE` (clear all); live push via SignalR |
@@ -133,7 +134,7 @@ List endpoints use `limit` / `offset` query parameters and return a `PagedResult
 
 | Controller | Route group | Auth | Rate limit | Purpose |
 |---|---|---|---|---|
-| `SearchController` (`.../Search/`) | `/api/search` | anonymous | 120/min | Unified full-text search over topics, lessons, users — `q`, `scope`, `language`, `limit`; public view only (drafts, archived and deleted content excluded for everyone) |
+| `SearchController` (`.../Search/`) | `/api/search` | anonymous | 120/min | Unified full-text search over topics, lessons, users — `q` (100 characters max, `%` `_` `\` matched literally), `scope`, `language`, `limit` (1-50); public view only (drafts, archived and deleted content excluded for everyone) |
 | `I18nController` (`.../I18n/`) | `/api/i18n` | anonymous | 120/min | `GET languages` (supported-language registry), `GET detect` (resolved language for this request) |
 | `ContactController` (`.../Support/`) | `/api/contact` | anonymous | 5/h | `POST` — public contact-form submission (persisted first; admin notification e-mail queued in background, see [E-mails](../domaines/e-mails.md)) |
 | `SeoController` (`.../Seo/`) | `/api/seo` | anonymous | 30/min | `GET sitemap-inventory` — published content inventory (type, slug, language, translation group, last update), response-cached 10 min; consumed by the SSR server to build the sitemaps. Drafts never appear. See [SEO](../domaines/seo.md) |
@@ -151,5 +152,8 @@ Not REST, but part of the API surface: the single hub at **`/api/hubs/notificati
 Public uploads are served directly (no `/api` prefix): `/uploads/forum-media/...`, `/uploads/lesson-media/...`, `/uploads/profile-pictures/...` and `/uploads/users/{id}/(forum|lesson|avatar)/...`. Private message media is **never** static — use the gated `MessagingController` endpoints above.
 
 ---
+
+*Last verified against commit `d9c40d6`.*
+
 
 [Documentation](../README.md) · [Backend Architecture](backend.md) · [Data Model](modele-de-donnees.md) · [Security](securite.md) · [MCP](../MCP.md)

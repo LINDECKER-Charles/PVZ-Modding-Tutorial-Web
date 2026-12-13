@@ -122,7 +122,7 @@ Notes verified against the script:
 - Coverage is collected via `--collect:"XPlat Code Coverage"` with `coverlet.runsettings`, output as Cobertura under `.coverage/back/`.
 
 > [!WARNING]
-> **InMemory does not validate SQL translatability.** Queries using constructs Npgsql cannot translate (e.g. `Concat`/`UNION` shapes, `Substring` inside set operations) pass green in unit tests yet throw at runtime on PostgreSQL — surfacing as a misleading 400 via the `GlobalExceptionHandler`. Any non-trivial EF query change gets an **integration test** (below), which runs it on real PostgreSQL.
+> **InMemory does not validate SQL translatability.** Queries using constructs Npgsql cannot translate (e.g. `Concat`/`UNION` shapes, `Substring` inside set operations) pass green in unit tests yet throw at runtime on PostgreSQL — surfacing as a generic 500 via the `GlobalExceptionHandler`. Any non-trivial EF query change gets an **integration test** (below), which runs it on real PostgreSQL.
 
 ### Backend integration — Testcontainers PostgreSQL (`back-pvzf-modding.IntegrationTests/`)
 
@@ -324,6 +324,6 @@ Run `.\test.ps1` before pushing — the same suites gate the pipeline at 85% agg
 
 ---
 
-*Last verified against the `ci/pipeline-robuste` branch (December 2026).*
+*Last verified against commit `d9c40d6` (December 2026).*
 
 [Documentation](../README.md) · [Getting Started](../demarrage/installation.md) · [CI/CD](../exploitation/ci-cd.md)

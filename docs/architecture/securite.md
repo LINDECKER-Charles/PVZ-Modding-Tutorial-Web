@@ -16,10 +16,10 @@ flowchart TB
         TLS["TLS (ACME certificates)"] --- RED["HTTP → HTTPS"]
     end
     subgraph L2["Layer 2 — Stack entry point (nginx)"]
-        HSTS["HSTS (https only)"] --- XFO["X-Frame-Options DENY"] --- NOSNIFF["nosniff, Referrer-Policy"]
+        HSTS["HSTS (https only)"] --- XFO["X-Frame-Options DENY"] --- NOSNIFF["nosniff, Referrer-Policy, Permissions-Policy"] --- BODY["1 MB body cap, redacted access log"]
     end
     subgraph L3["Layer 3 — SSR server (Node)"]
-        NONCE["Per-request CSP nonce"] --- ROBOTS["X-Robots-Tag on private paths"]
+        NONCE["Per-request CSP nonce"] --- ROBOTS["X-Robots-Tag on private paths"] --- RO["read-only container, no X-Powered-By"]
     end
     subgraph L4["Layer 4 — API (ASP.NET Core)"]
         FH["Forwarded headers: trusted networks only"] --> SH["API security headers"]
@@ -74,7 +74,7 @@ The CSP only travels with **HTML** responses; static assets pass through `expres
 
 ### No proxy-level CSP
 
-With the former Apache hosting, a static fallback CSP was added via `Header setifempty`. The nginx entry point does not set one: `server.ts` is the single source of truth for the CSP on HTML responses, so there is no second copy to keep in sync. nginx only adds `X-Content-Type-Options`, `X-Frame-Options` and `Referrer-Policy` on pages.
+The nginx entry point sets no CSP: `server.ts` is the single source of truth for the CSP on HTML responses, so there is no second copy to keep in sync. nginx only adds `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy` and `Permissions-Policy` on pages.
 
 ---
 
@@ -87,6 +87,8 @@ With the former Apache hosting, a static fallback CSP was added via `Header seti
 | `X-Frame-Options` | `DENY` | `DENY` |
 | `Referrer-Policy` | `strict-origin-when-cross-origin` | `no-referrer` (stricter — API URLs can contain identifiers) |
 | `Strict-Transport-Security` | 1 year, `includeSubDomains` (nginx, https only) | 1 year, `includeSubDomains` (Production only) |
+| `Permissions-Policy` | `camera=(), microphone=(), geolocation=(), usb=(), browsing-topics=()` (nginx, pages) | — |
+| `X-Powered-By` | never sent (`proxy_hide_header` in nginx, `x-powered-by` disabled in Express) | not sent by Kestrel |
 | `X-Robots-Tag` | SSR: mirrors the page's robots meta (`noindex, nofollow` on private pages, 404s and client-rendered shells); **every** response outside production (`PVZF_SEO_INDEXABLE` not `true`). See [SEO](../domaines/seo.md) | nginx adds `noindex` on `/api/` (JSON is never indexed) |
 
 In the API, the security headers middleware runs after `UseForwardedHeaders()` and before CORS/authentication. CORS on the API is pinned to the configured front origin (`App:BaseUrl`) with explicit methods and headers (`WithMethods`/`WithHeaders`, no `AllowAny*`) and `AllowCredentials` for the cookie flow.
@@ -109,7 +111,7 @@ Staging and local stacks must never be indexed. Unless `SEO_INDEXABLE=true` (map
   - a concurrent delete of the same token row surfaces as `DbUpdateConcurrencyException`; since the target state ("token gone") is already reached, the entry is detached and the flow continues;
   - a concurrent insert hitting the unique index (`DbUpdateException`) triggers a purge-and-retry-once — last login wins, exactly one active token remains.
   - On the client, the Angular `authInterceptor` funnels all concurrent 401s through a **single shared refresh** and replays the queued requests, so the rotation is never raced from the same browser.
-- **Passwords** — BCrypt hashing. The password policy (CNIL-aligned) requires 12+ characters with all four character classes, and **rejects any password over 72 UTF-8 bytes**: BCrypt silently truncates input beyond 72 bytes, so the cap turns a silent weakening into an explicit validation error. The hash column itself is capped at 72 chars as a data-integrity guard.
+- **Passwords** — BCrypt hashing. The password policy (CNIL-aligned) requires 12+ characters with all four character classes, and **rejects any password over 72 UTF-8 bytes**: BCrypt silently truncates input beyond 72 bytes, so the cap turns a silent weakening into an explicit validation error. The hash column itself is capped at 72 chars as a data-integrity guard. The same `PasswordPolicy` applies at **registration**, reset and password change. Login is anti-enumeration: an unknown, banned or wrong-password account returns the same message and costs the same BCrypt verification (a precomputed dummy hash is verified when the account does not exist), so neither the body nor the timing reveals whether an account exists.
 - **Account lifecycle** — email verification and password reset use hashed, expiring one-time tokens, carried in the link's URL fragment (`#token=`) so they never reach a server log or a `Referer`; changing one's e-mail or password requires the current password; email change requires re-verification; freezing swaps the role to `BANNED` while retaining `PreviousRole`, `FrozenAt`, `FrozenReason` for restoration and audit.
 
 ---
@@ -136,7 +138,7 @@ Administrators can connect an AI client to `POST /api/mcp`. Full design, scopes 
 
 ## Content visibility (drafts)
 
-A single rule, `ContentVisibility`, governs modules, lessons and forum topics: **published content is visible to everyone; unpublished content (draft, archived) is visible, listable, editable and transferable only by its author and by ADMIN and above**. A lesson additionally requires its module to be visible. The predicates are translatable EF expressions applied at query level, never in memory after loading, and every service goes through them whatever the entry channel (HTTP or MCP). Content created through MCP is a draft by default; publishing requires the matching `*:publish` scope.
+A single rule, `ContentVisibility`, governs modules, lessons and forum topics: **published content is visible to everyone; unpublished content (draft, archived) is visible, listable, editable and transferable only by its author and by ADMIN and above**; a soft-deleted topic (`IsDeleted`) is visible to ADMIN and above only, its author included. A lesson additionally requires its module to be visible. The predicates are translatable EF expressions applied at query level, never in memory after loading, and every service goes through them whatever the entry channel (HTTP or MCP). Content created through MCP is a draft by default; publishing requires the matching `*:publish` scope.
 
 ---
 
@@ -162,6 +164,7 @@ A single rule, `ContentVisibility`, governs modules, lessons and forum topics: *
 |---|---|
 | Request bodies | DTO model validation (data annotations + policy checks) before any service call |
 | SQL | EF Core only — every query is parameterized; no raw SQL string concatenation |
+| Search | Free text goes through `LikePattern.Contains`: `%`, `_` and `\` are escaped (the term is searched literally, a trailing `\` no longer breaks the query) and the term is capped at 100 characters; `limit` is clamped to 1-50 |
 | Rendered markdown | markdown-it output passes through **DOMPurify** before insertion (forum posts, lessons, comments) |
 | Image uploads | Size, extension, magic number and MIME checks, then the header is read **before anything is written**: over 40 Mpx (animation frames summed) or unreadable, the upload is refused and nothing is stored (decompression bombs). An image carrying private metadata (EXIF including GPS, XMP, IPTC, PNG text, GIF comments) is re-encoded in its own format without it, EXIF orientation applied, ICC profile kept; WebP derivatives are written without metadata too. At most 2 images are decoded at once (`ImageDecodeGuard`, sized for the 768 MB api container) |
 | Module import | Same rules as the editor: an existing lesson is revised in place (same id, author kept, previous state versioned, `LESSON_UPDATED`), new lessons belong to the importer, a lesson missing from the archive is deleted only by an ADMIN+ (otherwise kept and reported), and blocks pass the editor's validation (media hosts, video providers...) |
@@ -192,17 +195,17 @@ Off-host backups are production-only. Application archives (media, on-demand sna
 
 ## Container hardening
 
-In staging and production every service runs with `no-new-privileges` and memory/PID limits; all but `postgres` drop every Linux capability (`cap_drop: [ALL]`). All images run as non-root users, and only nginx joins the shared `edge` network. See [Deployment](../exploitation/deploiement.md).
+In staging and production every service runs with `no-new-privileges` and memory/PID limits; all but `postgres` drop every Linux capability (`cap_drop: [ALL]`). `web-ssr` additionally runs with a read-only root filesystem (16 MB `tmpfs` on `/tmp`): rendering is stateless. nginx caps request bodies at 1 MB by default and raises the limit only on `/api/` (55 MB) and `/api/mcp` (13 MB). All images run as non-root users, and only nginx joins the shared `edge` network. See [Deployment](../exploitation/deploiement.md).
 
 ---
 
 ## Error handling
 
 - A single `GlobalExceptionHandler` converts all unhandled exceptions to **RFC 7807 `ProblemDetails`**.
-- 4xx responses may carry a domain message (validation, not-found, unauthorized); **5xx responses are generic** — no exception message, stack trace, or EF details ever reach a client. Details go to server-side logs only.
+- 4xx responses carry a message only when it was **raised by the application** (`IsRaisedByApplication`, fail-closed); the message of a framework exception (e.g. EF echoing the LINQ tree of an untranslatable query) is never relayed, nor are **5xx** details: no stack trace or EF details reach a client. Details go to server-side logs only. A missing Stripe setting answers 503, with the setting name logged but not returned.
 
 > [!NOTE]
-> Operational gotcha: EF queries that are valid in-memory but untranslatable to SQL surface as a misleading 400/500 through this handler — see [Testing](../qualite/tests.md) for the InMemory-provider caveat.
+> Operational gotcha: EF queries that are valid in-memory but untranslatable to SQL surface as a generic 500 through this handler — see [Testing](../qualite/tests.md) for the InMemory-provider caveat.
 
 ---
 
@@ -238,7 +241,7 @@ The `/api/donation/webhook` endpoint is the only unauthenticated write surface, 
 
 ## Changelog
 
-Last verified against commit `cee2b8b`.
+Last verified against commit `d9c40d6`.
 
 ---
 

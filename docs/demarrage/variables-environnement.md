@@ -188,6 +188,7 @@ Ces clés ont un défaut sûr dans le code et aucune variable dans les modèles.
 
 | Clé .NET | Défaut | Rôle |
 |---|---|---|
+| `Auth:SessionMaxAgeDays` | `30` (1 à 365) | Durée de vie absolue d'une session, comptée depuis la connexion : la rotation du refresh token (7 jours) ne la prolonge pas ; au-delà, reconnexion. |
 | `EmailSettings:TimeoutSeconds` | `30` (5 à 300) | Durée maximale d'un envoi complet. |
 | `Stripe:MinAmountCents` / `Stripe:MaxAmountCents` | `100` / `50000` | Bornes d'un don. |
 | `Mcp:DefaultTokenLifetimeDays` | `30` | Durée proposée par défaut dans l'admin. |
@@ -221,5 +222,8 @@ Chaque variable interpolée par Compose ou déclarée dans un modèle doit figur
 ```
 
 ---
+
+*Dernière vérification : commit `d9c40d6`.*
+
 
 [Documentation](../README.md) · [Configuration](configuration.md) · [Installation](installation.md) · [Secrets du pipeline](../DEVOPS-SECRETS.md)
