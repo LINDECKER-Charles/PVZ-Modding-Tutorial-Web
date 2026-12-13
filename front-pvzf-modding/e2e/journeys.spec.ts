@@ -433,7 +433,10 @@ test.describe('journeys: authenticated flows', () => {
 
     // Topic of its own (no state shared between projects or runs), published then reacted to
     // by the viewer. Same cookie jar as the page: these API calls act as the logged-in viewer.
+    // Writes carry the site Origin, as the browser would (the API refuses cross-origin writes).
+    const headers = { Origin: new URL(API_BASE).origin };
     const created = await page.request.post(`${API_BASE}/api/topics`, {
+      headers,
       data: {
         title: `E2E reaction ${test.info().project.name} ${Date.now().toString(36)}`,
         type: 'question',
@@ -445,6 +448,7 @@ test.describe('journeys: authenticated flows', () => {
     const slug = ((await created.json()) as { data: string }).data;
     const { id } = (await (await page.request.get(`${API_BASE}/api/topics/${slug}`)).json()) as { id: number };
     const reacted = await page.request.post(`${API_BASE}/api/reactions`, {
+      headers,
       data: { target: 'topic', targetId: id, type: 'heart' },
     });
     expect(reacted.ok()).toBeTruthy();
@@ -466,7 +470,7 @@ test.describe('journeys: authenticated flows', () => {
       await expect(ownChip).toHaveCount(1, { timeout: 10_000 });
     } finally {
       await page.unrouteAll({ behavior: 'ignoreErrors' });
-      await page.request.delete(`${API_BASE}/api/topics/${id}`);
+      await page.request.delete(`${API_BASE}/api/topics/${id}`, { headers });
     }
   });
 
