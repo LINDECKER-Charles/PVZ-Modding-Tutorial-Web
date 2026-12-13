@@ -28,6 +28,11 @@ export const IMAGES = {
 };
 
 const TRIVY_CACHE = process.env.TRIVY_CACHE_DIR ?? join(homedir(), '.cache', 'trivy');
+const SCAN_SKIP_DIRS = [
+  '**/node_modules', '**/bin/Debug', '**/obj', '**/.angular', '**/.lighthouseci', '**/coverage',
+  '**/graphify-out', '/repo/back-pvzf-modding.Tests/bin', '/repo/back-pvzf-modding.IntegrationTests/bin',
+  '/repo/front-pvzf-modding/dist', '/repo/back-pvzf-modding/wwwroot', '/repo/.test-artifacts', '/repo/design',
+];
 const TRIVY_COMMON = ['--severity', 'HIGH,CRITICAL', '--ignore-unfixed', '--exit-code', '1', '--ignorefile', '/repo/.trivyignore.yaml', '--no-progress'];
 
 function docker(args) {
@@ -83,7 +88,11 @@ const commands = {
     }
     return trivy([
       'fs', '--scanners', 'vuln', ...TRIVY_COMMON,
-      '--skip-dirs', '/repo/front-pvzf-modding/node_modules',
+      // Sources lues : package-lock.json et les *.deps.json du build Release ci-dessus. Le
+      // reste (dépendances installées, builds Debug et de tests, caches) ne décrit rien de
+      // livré et, sur un poste de dev, fait dépasser le délai de parcours.
+      ...SCAN_SKIP_DIRS.flatMap(dir => ['--skip-dirs', dir]),
+      '--timeout', '15m',
       '--format', 'table', '/repo',
     ]);
   },
