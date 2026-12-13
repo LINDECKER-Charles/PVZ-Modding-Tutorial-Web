@@ -71,21 +71,52 @@ sequenceDiagram
 | Classe | Rôle |
 |---|---|
 | `IMailSender` / `EmailSender` | Envoi SMTP MailKit, enregistré en `Scoped`. Retourne `false` sur tout échec ; ne lève qu'en cas d'annulation demandée |
-| `OutgoingEmail` | `To`, `Subject`, `HtmlBody`, `ReplyTo?` ; l'expéditeur n'en fait pas partie |
+| `OutgoingEmail` | `To`, `Subject`, `HtmlBody`, `ReplyTo?`, `TextBody?` ; l'expéditeur n'en fait pas partie. `OutgoingEmail.For(to, content, replyTo)` part d'un `EmailContent` |
 | `EmailSettings` | Options de la section `EmailSettings`, valeurs dérivées et validation |
 | `EmailMessageBuilder` | Composition MIME et validation stricte des adresses |
-| `EmailFormateur` | Gabarits HTML localisés (vérification, reset) et notification de contact |
-| `EmailPlainText` | Partie texte générée depuis le HTML (les liens gardent leur URL) |
+| `EmailFormateur` | Assemble chaque e-mail (vérification, reset, notification de contact) : textes, lien, image, validité |
+| `Templates/EmailLayout` | Gabarit HTML unique dans la DA du site + partie texte, produits depuis le même modèle |
+| `Templates/EmailCopy` | Catalogue des textes des e-mails de compte, une entrée par langue du site |
+| `Templates/EmailView` | Modèle de vue du gabarit ; `EmailAssets` liste les images hébergées |
+| `EmailPlainText` | Repli : partie texte dérivée du HTML quand l'e-mail n'en fournit pas (les liens gardent leur URL) |
 
 La file (`BackgroundTaskQueue` + `QueuedHostedService`, voir [backend](../architecture/backend.md)) garde la latence SMTP hors du chemin de requête. Chaque tâche ouvre **son propre scope DI** (elle survit à la requête) ; une tâche en échec est journalisée sans arrêter le worker. Producteurs : `UserAccountService` (vérification), `SecurityService` (reset), `ContactService` (contact).
 
 ## Gabarits, rendu et i18n
 
-- **Langues** : les 8 langues du site (`en`, `fr`, `es`, `ja`, `ko`, `uk`, `vi`, `zh-Hans`) pour la vérification et le reset, dans deux dictionnaires de `EmailFormateur`. La langue est `User.PreferredLanguage` normalisée par `SupportedLanguages.Canonical()` ; toute valeur inconnue retombe sur `en`. Voir [i18n](i18n.md) : ajouter une langue impose d'ajouter les entrées ici.
-- **Sujet** : `{App:Name} - {sujet localisé}`.
-- **Corps** : HTML minimal avec salutation, lien d'action et remerciement. `{0}` (adresse du destinataire) et `{1}` (URL) sont passés par `WebUtility.HtmlEncode`.
-- **Partie texte** : `EmailPlainText.FromHtml` produit l'alternative texte (liens `libellé: URL`, sauts de ligne, entités décodées en dernier) ; le message final est `multipart/alternative`.
-- **Notification de contact** : en français uniquement (équipe). Contient type (signalement de problème ou retour), e-mail du visiteur, date UTC, sujet et message ; tout texte du visiteur est HTML-encodé, les sauts de ligne du message sont convertis en `<br/>` après encodage.
+Les trois e-mails partagent un gabarit, `EmailLayout`, qui reprend la DA PvZ Fusion du site : bandeau bois avec le logo et le mot-symbole « Fusion Docs », bandeau ciel avec pastille, titre en Luckiest Guy et mascotte, liseré de pelouse en damier, feuille d'almanach crème, bouton « graine » doré, pied de page bois. La palette est recopiée de `front-pvzf-modding/src/styles/tokens.css` (les clients de messagerie ignorent les variables CSS).
+
+| E-mail | Mascotte | Contenu |
+|---|---|---|
+| Vérification | `mascotte-protips` | Salutation par pseudo, bouton, pastille de validité, lien de secours en clair, encadré « vous n'avez pas créé de compte ? » |
+| Reset | `mascotte-thinking` | Idem, plus la déconnexion des autres sessions ; encadré « vous n'êtes pas à l'origine de cette demande ? » |
+| Contact (équipe) | `mascotte-warning` (problème) ou `mascotte-protips` (retour) | Tableau type / e-mail / date / sujet, message cité, bouton vers `/{lang}/admin/contact` |
+
+- **Langues** : les 8 langues du site (`en`, `fr`, `es`, `ja`, `ko`, `uk`, `vi`, `zh-Hans`) pour la vérification et le reset, dans `EmailCopy`. La langue est `User.PreferredLanguage` normalisée par `SupportedLanguages.Canonical()` ; toute valeur inconnue retombe sur `en`. Le slogan et la mention de copyright du pied de page reprennent `footer.tagline` et `footer.copyright` des catalogues du front. Voir [i18n](i18n.md) : ajouter une langue impose d'ajouter son entrée à `EmailCopy` (un test le vérifie).
+- **Sujet** : `{App:Name} - {sujet localisé}` ; un texte d'aperçu (*preheader*) masqué le complète dans la boîte de réception.
+- **Validité affichée** : lue dans `VerificationToken.Lifetime` (30 min) et `ResetToken.Lifetime` (15 min), qui fixent aussi l'expiration en base.
+- **Encodage** : le modèle (`EmailView`) ne contient que du texte brut ; le gabarit passe tout ce qu'il insère (pseudo, adresse, URL, saisie du visiteur) par `WebUtility.HtmlEncode`. Les sauts de ligne du message de contact deviennent `<br/>` après encodage.
+- **Partie texte** : produite par `EmailLayout` depuis le même modèle (titre, paragraphes, libellé du bouton puis URL en clair, validité, pied de page), jamais dérivée du HTML ; le message final est `multipart/alternative`. `EmailPlainText.FromHtml` ne sert plus que de repli pour un `OutgoingEmail` sans `TextBody`.
+- **Notification de contact** : en français uniquement (équipe).
+
+### Rendu dans les clients de messagerie
+
+| Technique | Pourquoi |
+|---|---|
+| Mise en page en tableaux `role="presentation"`, styles en ligne, largeur fluide bornée à 600 px | Seul socle commun à Gmail, Outlook, Apple Mail et Thunderbird |
+| Fond et encre posés ensemble sur chaque cellule | Un mode sombre forcé ne peut pas inverser l'un sans l'autre |
+| Relief « autocollant » par bordures pleines (contour 3 px, bas épaissi), bouton en cellule de tableau | `box-shadow` et images de bouton ne sont pas fiables ; le bouton reste cliquable images bloquées |
+| Dégradés, coins arrondis, `@media (max-width: 620px)` et `@media (prefers-color-scheme: dark)` | Améliorations seulement : sans elles, le message reste lisible et complet |
+| Polices du site en `@font-face` (sous-ensembles latin), replis `Arial Black` / `Segoe UI` / `Trebuchet MS` | Gmail et Outlook ignorent les polices web ; ja, ko, zh-Hans et uk passent par les replis système |
+| Images décoratives (`alt=""`) avec dimensions explicites, mot-symbole en texte | Le message garde sa structure quand le client bloque les images distantes |
+
+### Images et polices hébergées
+
+Les images sont servies par le front : `{App:BaseUrl}/assets/email/*.png` (`front-pvzf-modding/public/assets/email/`), des PNG à palette générés depuis les sprites `assets/pvzf/` à deux fois leur taille d'affichage (3 à 31 Ko). Le dossier `email` est exclu de `npm run assets:images` : les clients de messagerie ne lisent ni WebP ni AVIF.
+
+- **Contrat permanent** : un e-mail délivré référence ces URL à vie. Un fichier de `assets/email/` ne se renomme ni ne se supprime ; une nouvelle version prend un nouveau nom. Un test back vérifie que chaque image d'`EmailAssets` existe dans le front.
+- **Polices** : `@font-face` pointe sur `{App:BaseUrl}/assets/fonts/*.woff2`. Le serveur SSR les sert avec `Access-Control-Allow-Origin: *` (`font-cors-policy.ts`), sans quoi les clients qui chargent les polices web (Apple Mail, iOS) les refusent comme ressource d'une autre origine.
+- **`App:BaseUrl` non absolu** (vide, relatif) : aucune image ni police n'est référencée, le message reste complet en texte.
 - **`Message-Id`** : généré sur le domaine de l'expéditeur plutôt que sur le nom d'hôte du conteneur.
 
 ## Configuration SMTP
@@ -190,6 +221,7 @@ Un envoi réel vérifié par le formulaire de contact montre une soumission auth
 - **Contact** : une seule adresse destinataire via compose (`Contact__AdminEmails__0`) ; plusieurs adresses nécessitent la configuration hors compose.
 - **Pas d'e-mail de changement d'adresse ni de bienvenue** : voir plus haut.
 - **Notification de contact non localisée** (français fixe).
+- **Rendu par client** : le gabarit est vérifié dans Chromium (clair, sombre, mobile, images bloquées) ; un envoi réel vers Gmail, Outlook et Apple Mail reste le seul contrôle de rendu exact.
 
 ---
 
