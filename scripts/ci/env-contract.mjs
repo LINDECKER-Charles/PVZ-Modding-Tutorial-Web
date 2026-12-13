@@ -34,7 +34,7 @@ const TEMPLATES = { '.env.example': 'local', '.env.staging.example': 'staging', 
 const EXTRA_KEYS = { local: ['COMPOSE_PROJECT_NAME'], staging: ['COMPOSE_PROJECT_NAME', 'BACKUP_AGE_RECIPIENT'], prod: ['COMPOSE_PROJECT_NAME'] };
 
 // Imposées par le pipeline (cf. _deploy.yml) : jamais dans le dotenv d'un hôte.
-const PIPELINE_KEYS = ['COMPOSE_FILE', 'IMAGE_TAG'];
+const PIPELINE_KEYS = ['COMPOSE_FILE', 'IMAGE_TAG', 'STACK_SUBNET'];
 
 const PASSWORD = /^[A-Za-z0-9_-]{16,}$/;
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;

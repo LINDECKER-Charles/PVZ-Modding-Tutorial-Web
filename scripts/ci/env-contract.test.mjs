@@ -118,6 +118,7 @@ test('COMPOSE_FILE / IMAGE_TAG : avertissement sur un hôte (le pipeline les imp
   const { errors, warnings } = validate('staging', staging({ IMAGE_TAG: 'latest' }));
   assert.deepEqual(errors, []);
   assert.match(warnings.join(), /IMAGE_TAG/);
+  assert.match(validate('prod', prod({ STACK_SUBNET: '10.0.0.0/24' })).warnings.join(), /STACK_SUBNET/);
 });
 
 test('aucune valeur n’apparaît dans les messages', () => {
