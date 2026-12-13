@@ -181,7 +181,7 @@ Estimations sur les mesures ci-dessus ; aucune n'est nécessaire pour tenir les 
 | Hub tutoriel : 1 + N appels API pendant le SSR (liste, puis le détail de chaque module). Un endpoint agrégé. | TTFB du hub, proportionnel au nombre de modules | faible côté API |
 | Réponses JSON de l'API non compressées (nginx sans `gzip`, edge Caddy sans `encode`) ; statiques compressés à la volée par Node. `gzip`/`encode` pour `/api`, fichiers précompressés servis par nginx. | −70 à −80 % sur les appels API faits par le navigateur (pagination, actions) ; CPU de `web-ssr` sous charge | faible, côté infra |
 
-Dernière vérification : commit `eeb2e1b`.
+Dernière vérification : commit `d9c40d6`.
 
 ---
 

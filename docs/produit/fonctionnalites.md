@@ -126,7 +126,7 @@ A lesson is assembled from ordered **content blocks** in a visual editor with a 
 - Organize content as **modules → lessons**, each in a single language.
 - Work through a **draft → published → archived** lifecycle: drafts are private (visible to their author and to administrators only) until ready.
 - Every published edit creates a **version**; any previous version can be restored.
-- **Duplicate** a module (for example, to start a translation) or **export/import** modules as files to move content between environments.
+- **Duplicate** a module (for example, to start a translation) or **export/import** modules as files to move content between environments. An import never fails on a slug already taken (any language, or earlier in the same archive): the new module or lesson gets a suffixed slug (`-2`, `-3`...).
 
 <details>
 <summary>Technical notes</summary>

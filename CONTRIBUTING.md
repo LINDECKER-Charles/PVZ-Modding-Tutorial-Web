@@ -99,7 +99,7 @@ One runner drives every suite for both apps (`test.cmd` is a shim for `test.ps1`
 | Styles, tokens, colors, focus states | `.\test.ps1 -Contrast` (both themes) and `-Responsive` |
 | Sprites or the sprite registry | `npm run check:sprites` (in `front-pvzf-modding/`) |
 | UI strings | `node scripts/check-i18n.mjs` (in `front-pvzf-modding/`): every key must exist in the 8 catalogs |
-| A database query with an unusual shape | Check it against real PostgreSQL: unit tests use EF InMemory, which does not validate SQL translation |
+| A database query with an unusual shape | Add an integration test (`back-pvzf-modding.IntegrationTests/`, Testcontainers PostgreSQL) and run `.\test.ps1 -Integration`: unit tests use EF InMemory, which does not validate SQL translation |
 | Performance-sensitive code | `.\test.ps1 -Lighthouse` and, for the API, `-Load` (k6) |
 
 Suites skip gracefully when their tooling is missing; a `SKIP` is not a failure. Reference: [Testing handbook](docs/qualite/tests.md) and [running the tests](docs/qualite/execution-des-tests.md).
