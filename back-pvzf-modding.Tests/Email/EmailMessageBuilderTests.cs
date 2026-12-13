@@ -115,6 +115,17 @@ namespace BoilerplateJWT.Tests.Email
         }
 
         [Fact]
+        public void Build_ExplicitTextBody_IsUsedVerbatim()
+        {
+            OutgoingEmail email = Email() with { TextBody = "Vérifier\nhttps://app.test/fr/verify#token=x" };
+
+            MimeMessage message = EmailMessageBuilder.Build(Settings(), email);
+
+            Assert.Equal("Vérifier\nhttps://app.test/fr/verify#token=x", message.TextBody.ReplaceLineEndings("\n").TrimEnd());
+            Assert.Contains("<a href=", message.HtmlBody);
+        }
+
+        [Fact]
         public void Build_MessageId_UsesSenderDomain()
         {
             MimeMessage message = EmailMessageBuilder.Build(Settings(), Email());

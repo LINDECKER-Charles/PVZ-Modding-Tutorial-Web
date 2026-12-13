@@ -175,8 +175,9 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Support
             }
 
             string appName = _config["App:Name"] ?? "App";
+            string baseUrl = _config["App:BaseUrl"] ?? string.Empty;
             EmailContent content = EmailFormateur.FormateContactNotificationEmail(
-                appName, entity.Type, entity.Email, entity.Subject, entity.Message, entity.CreatedAt);
+                appName, baseUrl, entity.Type, entity.Email, entity.Subject, entity.Message, entity.CreatedAt);
             int requestId = entity.Id;
 
             // Le visiteur n'est jamais l'expéditeur (From = boîte authentifiée) : son adresse va
@@ -200,7 +201,7 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Support
                     foreach (string adminEmail in adminEmails)
                     {
                         bool sent = await mailSender.SendEmailAsync(
-                            new OutgoingEmail(adminEmail, content.Subject, content.Body, replyTo), token);
+                            OutgoingEmail.For(adminEmail, content, replyTo), token);
                         if (!sent)
                             logger.LogError(
                                 "Contact notification for request #{Id} failed for {Recipient} (request remains visible in admin).",

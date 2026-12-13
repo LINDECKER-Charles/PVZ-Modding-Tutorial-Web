@@ -9,8 +9,13 @@ namespace BoilerplateJWT.API_Layer.Dtos.Users
         [Required] string Message
     );
 
+    /// <summary>
+    /// E-mail rendu : sujet, corps HTML et alternative texte explicite (à défaut, l'envoi la
+    /// dérive du HTML).
+    /// </summary>
     public record EmailContent(
         string Subject,
-        string Body
+        string Body,
+        string? TextBody = null
     );
 }
