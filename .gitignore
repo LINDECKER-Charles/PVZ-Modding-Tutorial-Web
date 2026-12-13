@@ -37,6 +37,8 @@ back-server.log
 /.env.staging
 /.env.prod
 /.env.restore
+/.env.deploy.key
+/.env.deploy.key.pub
 
 # IDE et sorties d’outils locales
 .idea/
