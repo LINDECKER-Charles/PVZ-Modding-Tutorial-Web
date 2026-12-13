@@ -153,7 +153,7 @@ sequenceDiagram
     AL->>RL: [RateLimit(max, minutes)] per uid/IP + path
     RL->>CT: dispatch action
     CT-->>Cl: 200 JSON (snake_case enums)
-    Note over EH,Cl: any unhandled exception -> RFC 7807 ProblemDetails<br/>(4xx: message exposed, 5xx: generic)
+    Note over EH,Cl: any unhandled exception -> RFC 7807 ProblemDetails<br/>(4xx: application message only, 5xx: generic)
     Note over AL: after response: non-GET requests appended<br/>to the JSONL audit log
 ```
 
@@ -238,6 +238,7 @@ Details:
 
 - **Lessons inherit module visibility** — a lesson is visible only if the lesson *and* its module are visible to the viewer (a published lesson inside someone else's draft module stays hidden).
 - **Archived is treated like draft** — only the author and ADMIN+ see it.
+- **Soft-deleted topics** — the topic predicates also require `!IsDeleted` for every non-admin viewer, author included: a topic removed by moderation stays reachable only by ADMIN+ (otherwise its comments, reactions, votes and translation links would stay reachable by id).
 - **Invisible = nonexistent** — a draft of a third party yields `ServiceResult.NotFound` (HTTP 404, or `null` mapped to 404), never 403, so existence is not disclosed. Draft views are not counted (`TopicController.GetBySlug` skips `IncrementView` unless the topic is published).
 - **Where it lives** — `ContentVisibility.Modules / Lessons / Topics(ContentViewer)` return EF-translatable `Expression<Func<T,bool>>` predicates (column comparisons only), applied with `Where(...)` on the source query, never in memory. `ContentViewer` (`UserId?`, `Role`) is built by the entry layer (`ContentViewer.From(User)`, `ContentViewer.Of(id, role)`, `ContentViewer.Anonymous`); services never read `HttpContext` for this.
 - **Opt-in drafts on read endpoints** — `includeDrafts=true` on `GET /api/tutorial/modules`, `/modules/{slug}` and `/lessons/{slug}` adds the viewer's *visible* non-published items; without it the response is the public view even for the author. `GET /api/topics?mine=true` lists the caller's own topics, drafts included (optionally filtered by `status`).
@@ -275,20 +276,25 @@ Representative budgets (from the controllers): login 10/min, register 3/hour, re
 
 | Exception | Status | Detail exposed |
 |---|---|---|
+| `BadHttpRequestException` | its own status (e.g. 413) | generic "invalid request" |
 | `UnauthorizedAccessException` | 401 | generic "authentication required" |
-| `ArgumentException`, `InvalidOperationException` | 400 | `ex.Message` (business message, safe by convention) |
-| anything else | 500 | generic message — implementation details never leak |
+| `PaymentsUnavailableException` | 503 | generic "donations temporarily unavailable" (the missing Stripe setting is logged, never returned) |
+| `ArgumentException`, `InvalidOperationException` **raised by application code** | 400 | `ex.Message` (business message) |
+| `ArgumentException` raised by the framework | 400 | generic "invalid request" |
+| anything else (including a framework `InvalidOperationException`) | 500 | generic message — implementation details never leak |
+
+Only a message raised by the application is relayed (`IsRaisedByApplication`, based on the exception's origin assembly; fail-closed): a framework exception message describes the implementation (EF copies the LINQ tree of an untranslatable query, entities and columns included) and signals a server bug, not invalid input.
 
 Every handled exception is logged (`LogWarning` for 4xx, `LogError` for 5xx) with method and path. Application services therefore either return a `ServiceResult` for expected business outcomes, or signal validation failures by throwing `ArgumentException`/`InvalidOperationException` with a user-facing message, and auth failures with `UnauthorizedAccessException` (e.g. the Stripe webhook signature check).
 
 > [!TIP]
-> Because EF InMemory does not validate SQL translatability, a query that throws only on PostgreSQL surfaces to clients as a misleading 400 via this handler when the underlying failure is wrapped in `InvalidOperationException`. Exercise suspicious EF changes against a real database.
+> Because EF InMemory does not validate SQL translatability, a query that throws only on PostgreSQL surfaces as a generic 500 through this handler (the framework message is logged, never returned). Exercise suspicious EF changes against a real database.
 
 ## Logging and audit logging
 
 Two independent channels:
 
-**System logging** — console logging at `Debug` minimum everywhere; in **Production only**, Serilog writes to the console **and** to daily-rolling files at `App:SystemLogsPath` (`LogRedaction.ConfigureProduction`; in containers the console is the channel the host collector reads). Outside Development, the `Microsoft.AspNetCore` and `HttpClient` categories, which log request URLs, are raised to `Warning` (`LogRedaction.Apply`), and logged paths mask e-mail segments. `AdminLogsController` (`/api/admin/logs`) exposes archive download via `LogArchiveService`.
+**System logging** — console logging at `Debug` minimum in Development only (`Information` elsewhere); in **Production only**, Serilog writes to the console **and** to daily-rolling files at `App:SystemLogsPath` (`LogRedaction.ConfigureProduction`; in containers the console is the channel the host collector reads). Outside Development, the `Microsoft.AspNetCore` and `HttpClient` categories, which log request URLs, are raised to `Warning` (`LogRedaction.Apply`), and logged paths mask e-mail segments. `AdminLogsController` (`/api/admin/logs`) exposes archive download via `LogArchiveService`.
 
 **Audit logging** — `Infrastructure/Services/External/Logger/`:
 
@@ -321,8 +327,8 @@ Transactional email (account verification, password reset, contact-form notifica
 `Infrastructure/Services/External/Upload/` provides a layered stack:
 
 - **`FileUploadService`** (`IFileUploadService`) — common validation and IO: extension allowlist per call-site, **magic-number signature checks** per extension, MIME-family cross-check against the client `Content-Type`, GUID file names, and a path-containment guard (the resolved path must stay under `wwwroot/uploads`). Images are identified from their header before any write (pixel budget of `ImageDecodeGuard`, refusal = nothing stored) and, when they carry private metadata, re-encoded in their own format by `ImageMetadataScrubber` (EXIF/GPS, XMP, IPTC, PNG text, GIF comments removed, orientation applied); written through a temporary file then moved.
-- **`ImageProcessingService`** — generates **WebP derivatives** synchronously at upload via ImageSharp: a full-size WebP (quality 80, becomes the primary served URL) plus capped responsive widths, never upscaling; animated GIFs keep the original (the WebP encoder would drop animation). Failure falls back to the original file. Derivatives are written without metadata; every decode waits for one of the 2 slots of the singleton `ImageDecodeGuard`.
-- **Domain services** — `IUserUploadService` (avatars), `ITutorialMediaUploadService`, `IForumMediaUploadService`, `IMessageMediaService` apply per-domain rules on top.
+- **`ImageProcessingService`** — generates **WebP derivatives** synchronously at upload via ImageSharp: a full-size WebP (quality 80, becomes the primary served URL) plus capped responsive widths, never upscaling; an animated image (GIF, WebP) is served exactly as uploaded, with no derivatives and no `srcset` (the WebP encoder is static and would keep only the first frame). Failure falls back to the original file. Derivatives are written without metadata; every decode waits for one of the 2 slots of the singleton `ImageDecodeGuard`.
+- **Domain services** — `IUserUploadService` (avatars: each upload gets a versioned name `{id}_pdp_{guid}.<ext>`, so a replacement never overwrites the avatar being served; the previous file and its derivatives are deleted by the caller only once the new path is saved, best-effort), `ITutorialMediaUploadService`, `IForumMediaUploadService`, `IMessageMediaService` apply per-domain rules on top.
 
 Storage layout, all under `wwwroot/uploads` (centralized in `UserUploadPaths` — no hard-coded paths elsewhere):
 
@@ -392,5 +398,8 @@ Two complementary mechanisms (details and restore runbook in [Backups](../SAUVEG
 - Exposed endpoints: `GET /api/i18n/languages` (switcher data) and `GET /api/i18n/detect` (first-load detection for the frontend). Content entities (`Topic.Language`, `Module/Lesson.Language`) store validated codes; the frontend mirror of the language list must be kept in sync (see [i18n](../domaines/i18n.md)).
 
 ---
+
+*Last verified against commit `d9c40d6`.*
+
 
 [Documentation](../README.md) · [API Reference](reference-api.md) · [Data Model](modele-de-donnees.md) · [Security](securite.md) · [MCP](../MCP.md) · [Backups](../SAUVEGARDES.md)

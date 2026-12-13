@@ -526,7 +526,7 @@ dotnet ef database update
 > The default environment resolves to Production — set `ASPNETCORE_ENVIRONMENT=Development` to target the dev database. In Development the API also auto-applies pending migrations at startup, so simply running the backend after a pull brings the schema up to date. Test/prod schemas are only ever migrated by the `migrate` one-shot of the Docker stack (see [Deployment](../exploitation/deploiement.md)).
 
 > [!WARNING]
-> **InMemory vs Npgsql translation trap.** The unit-test suite uses the EF Core InMemory provider, which executes LINQ in memory and never validates SQL translatability. Query shapes that Npgsql cannot translate — e.g. certain `Concat`/`UNION` combinations, or `Substring` inside set operations — pass green in tests yet throw at runtime on PostgreSQL, surfacing as a misleading 400 via the `GlobalExceptionHandler`. Any non-trivial query change (projections across unions, string manipulation in set operations, grouping shapes) should be exercised against a real PostgreSQL database before merging.
+> **InMemory vs Npgsql translation trap.** The unit-test suite uses the EF Core InMemory provider, which executes LINQ in memory and never validates SQL translatability. Query shapes that Npgsql cannot translate — e.g. certain `Concat`/`UNION` combinations, or `Substring` inside set operations — pass green in tests yet throw at runtime on PostgreSQL, surfacing as a generic 500 via the `GlobalExceptionHandler` (the framework message is logged, never returned). Any non-trivial query change (projections across unions, string manipulation in set operations, grouping shapes) should be exercised against a real PostgreSQL database before merging.
 
 ---
 

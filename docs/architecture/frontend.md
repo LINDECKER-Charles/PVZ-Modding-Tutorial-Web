@@ -51,7 +51,7 @@ front-pvzf-modding/src/
     ├── core/                  # interceptors (auth, ssr-api-origin), API error helpers, TranslateServerLoader
     ├── guards/                # lang / auth / no-auth / role guards (moddeur, moderator, admin, super-admin) + factory
     ├── directives/            # appReveal (GSAP), password strength
-    ├── pipe/ pipes/           # truncate, loc-link, notification-text
+    ├── pipe/ pipes/           # truncate, loc-link, notification-text, categoryLabel (translated forum categories)
     └── models/                # TypeScript DTOs and i18n model
 (src/testing/)                 # Shared spec providers and stubs (outside app/)
 ```
@@ -160,7 +160,7 @@ frame-ancestors 'none'; form-action 'self'; upgrade-insecure-requests
 
 The `docker` build configuration (`npm run build:docker`, `src/environments/environment.docker.ts`) bakes **no origin** into the bundle, so a single image serves staging and production. The public origin is resolved at runtime: `PVZF_SITE_URL` on the SSR server (the server refuses to start without it), the document origin in the browser. During SSR, API calls are redirected to the internal API (`PVZF_API_ORIGIN`) by [`ssr-api-origin.interceptor.ts`](../../front-pvzf-modding/src/app/core/interceptors/ssr-api-origin.interceptor.ts), and `HTTP_TRANSFER_CACHE_ORIGIN_MAP` (set in `app.config.server.ts`) keeps the transfer-cache keys on the public origin so the browser reuses the server-fetched responses and the internal host never leaks into the HTML. The sitemap inventory fetch also uses `PVZF_API_ORIGIN` when set.
 
-Every request carries `withCredentials` (auth interceptor), which Angular 22 excludes from the transfer cache by default: `app.config.ts` opts back in with `withHttpTransferCacheOptions({ includeRequestsWithCredentials: true })`. This is safe only because SSR never forwards the visitor's cookies (server-side responses are anonymous); remove it if SSR ever starts relaying the session.
+Every request carries `withCredentials` (auth interceptor), which Angular 22 excludes from the transfer cache by default: `app.config.ts` opts back in with `withHttpTransferCacheOptions({ includeRequestsWithCredentials: true })`. This is safe only because SSR never forwards the visitor's cookies (server-side responses are anonymous); remove it if SSR ever starts relaying the session. Consequence: a GET served from that cache inside the hydration window is the **anonymous** SSR response; reader-specific data (vote, favourite, reactions, draft visibility) is revalidated once the session is known, with a `fresh` request that bypasses the cache (`reloadOnViewerChange` / `ViewerReload` in `services/request/viewer-reload.ts`, window tracked by `SsrTransferWindow`).
 
 ### Host allow-list (Angular 22 anti-SSRF)
 
@@ -263,7 +263,8 @@ Note the split between the route guard layer and the SSR layer for `/admin`: the
 |---|---|---|
 | `overview` (alias `general`), `analytics` | admin | Dashboard, analytics |
 | `users`, `user/:email` | admin | User list and detail |
-| `moderation`, `reports` | moderator (parent) | Moderation queue, reports |
+| `moderation` | admin | Review queue (drafts to review, team drafts): same ADMIN+ rule as `GET /api/admin/moderation` and the draft visibility rule |
+| `reports` | moderator (parent) | Report queue (resolve / reject), open to moderators |
 | `contact` | admin | Contact-form requests |
 | `audit-logs` | admin | Audit log |
 | **`mcp`** | admin | **AI connections (MCP)**: access tokens issued to AI clients (`AdminMcp`, `admin-mcp-request.ts`). Server side and protocol: [MCP](../MCP.md) |
@@ -350,7 +351,7 @@ All stores are **SSR-safe**: `localStorage`/network access is gated behind `isPl
 
 ### SignalR integration
 
-[`NotificationSignalRService`](../../front-pvzf-modding/src/app/services/user/notification-signalr.service.ts) owns the single hub connection to `${apiUrl}/api/hubs/notification` (cookie-authenticated, `withAutomaticReconnect`). It is a pure *feeder*: the SignalR service injects the stores, never the reverse (no dependency cycle).
+[`NotificationSignalRService`](../../front-pvzf-modding/src/app/services/user/notification-signalr.service.ts) owns the single hub connection to `${apiUrl}/api/hubs/notification` (cookie-authenticated, `withAutomaticReconnect`). The server closes the connection when the access JWT expires (`CloseOnAuthenticationExpiration`); a `SessionRefreshingHttpClient` wraps the SignalR HTTP client so the renegotiation that follows a 401 first reopens the session (refresh rotation), then replays once. It is a pure *feeder*: the SignalR service injects the stores, never the reverse (no dependency cycle).
 
 ```mermaid
 flowchart LR
@@ -413,5 +414,8 @@ Helpers (`helpers.ts`) force the theme before first paint, emulate `reducedMotio
 > When debugging "element not interactive" flakes in E2E, check the hydration marker first: before `data-app-hydrated` appears, events on server-rendered HTML are replayed later or lost (zoneless + lazy routes).
 
 ---
+
+*Last verified against commit `d9c40d6`.*
+
 
 [Documentation](../README.md) · Related: [Design System](design-system.md) · [Security](securite.md) · [SEO](../domaines/seo.md) · [i18n](../domaines/i18n.md) · [Testing](../qualite/tests.md)
