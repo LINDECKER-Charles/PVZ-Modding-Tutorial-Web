@@ -102,15 +102,22 @@ jobs:
             echo "::error::Révision antérieure à ce pipeline (pas de contrat dotenv) : hors de portée du rollback automatisé."
             exit 1
           }
-          # COMPOSE_FILE et IMAGE_TAG sont imposés par la cible, jamais par le secret.
-          printf '%s\n' "$ENV_FILE" | grep -vE '^(COMPOSE_FILE|IMAGE_TAG)=' > secret.env
+          # COMPOSE_FILE, IMAGE_TAG et STACK_SUBNET sont imposés par la cible, jamais par le secret.
+          printf '%s\n' "$ENV_FILE" | grep -vE '^(COMPOSE_FILE|IMAGE_TAG|STACK_SUBNET)=' > secret.env
           node scripts/ci/env-contract.mjs --target "$TARGET" --file secret.env
 
+          # Sous-réseau figé par cible (10.235.0.0/16 réservé à PVZF sur l'hôte mutualisé) : les
+          # plages que Docker distribue d'office (172.17-31/16, 192.168/16) y sont épuisées.
           case "$TARGET" in
-            staging) compose_file=compose.yaml:compose.deploy.yaml ;;
-            prod)    compose_file=compose.yaml:compose.deploy.yaml:compose.sauvegarde.yaml ;;
+            staging) compose_file=compose.yaml:compose.deploy.yaml; stack_subnet=10.235.1.0/24 ;;
+            prod)    compose_file=compose.yaml:compose.deploy.yaml:compose.sauvegarde.yaml; stack_subnet=10.235.2.0/24 ;;
           esac
-          { cat secret.env; printf 'COMPOSE_FILE=%s\n' "$compose_file"; printf 'IMAGE_TAG=%s\n' "$REVISION"; } > host.env
+          {
+            cat secret.env
+            printf 'COMPOSE_FILE=%s\n' "$compose_file"
+            printf 'IMAGE_TAG=%s\n' "$REVISION"
+            printf 'STACK_SUBNET=%s\n' "$stack_subnet"
+          } > host.env
           rm -f secret.env
 
           # Même interpolation que sur l'hôte : une variable :? manquante échoue ici.

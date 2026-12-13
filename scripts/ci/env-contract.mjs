@@ -34,7 +34,7 @@ const TEMPLATES = { '.env.example': 'local', '.env.staging.example': 'staging', 
 const EXTRA_KEYS = { local: ['COMPOSE_PROJECT_NAME'], staging: ['COMPOSE_PROJECT_NAME', 'BACKUP_AGE_RECIPIENT'], prod: ['COMPOSE_PROJECT_NAME'] };
 
 // Imposées par le pipeline (cf. _deploy.yml) : jamais dans le dotenv d'un hôte.
-const PIPELINE_KEYS = ['COMPOSE_FILE', 'IMAGE_TAG'];
+const PIPELINE_KEYS = ['COMPOSE_FILE', 'IMAGE_TAG', 'STACK_SUBNET'];
 
 const PASSWORD = /^[A-Za-z0-9_-]{16,}$/;
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -83,8 +83,9 @@ const RULES = {
   STRIPE_SECRET_KEY: {
     secret: true,
     check: (v, _e, c) => {
-      if (!/^sk_(test|live)_/.test(v)) return 'clé secrète Stripe (sk_test_… / sk_live_…)';
-      return c.target === 'staging' && v.startsWith('sk_live_') ? 'clé LIVE interdite en staging' : null;
+      // Clé standard (sk_) ou restreinte (rk_, recommandée : Checkout Sessions + Customer portal).
+      if (!/^[sr]k_(test|live)_/.test(v)) return 'clé Stripe (sk_/rk_ suivi de test_ ou live_)';
+      return c.target === 'staging' && /^[sr]k_live_/.test(v) ? 'clé LIVE interdite en staging' : null;
     },
   },
   STRIPE_WEBHOOK_SECRET: { secret: true, check: (v) => (v.startsWith('whsec_') ? null : 'secret de webhook Stripe (whsec_…)') },

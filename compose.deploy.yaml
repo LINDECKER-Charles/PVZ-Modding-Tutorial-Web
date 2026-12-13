@@ -86,6 +86,12 @@ services:
           pids: 128
 
 networks:
+  # Réseau privé de la pile : sous-réseau figé par cible par la livraison (STACK_SUBNET), hors des
+  # plages que Docker distribue d'office (172.17-31/16, 192.168/16), épuisées sur l'hôte mutualisé.
+  default:
+    ipam:
+      config:
+        - subnet: ${STACK_SUBNET:?STACK_SUBNET est requis (posé par la livraison)}
   edge:
     external: true
     name: edge
