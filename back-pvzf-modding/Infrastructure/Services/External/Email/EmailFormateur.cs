@@ -70,7 +70,10 @@ namespace BoilerplateJWT.Infrastructure.Services.External.Email
                     new EmailFact("Sujet", requestSubject),
                 ],
                 Quote = message,
-                Action = new EmailAction("Ouvrir les demandes de contact", $"{baseUrl}/{lang}/admin/contact", null, common.FallbackHint),
+                // Sans origine absolue, un bouton relatif ne mènerait nulle part depuis un client mail.
+                Action = EmailLayout.AbsoluteOrigin(baseUrl) is { } origin
+                    ? new EmailAction("Ouvrir les demandes de contact", $"{origin}/{lang}/admin/contact", null, common.FallbackHint)
+                    : null,
                 Footer = Footer(baseUrl, lang, common,
                     "Notification interne\u00A0: la demande est consultable dans le panneau d'administration."),
             };

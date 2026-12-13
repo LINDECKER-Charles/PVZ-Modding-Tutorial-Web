@@ -211,6 +211,30 @@ namespace BoilerplateJWT.Tests.Email
             Assert.Contains("Ligne 1\n<script>x</script>", content.TextBody);
         }
 
+        [Fact]
+        public void ContactNotification_WithoutAbsoluteBaseUrl_HasNoRelativeAdminButton()
+        {
+            EmailContent content = EmailFormateur.FormateContactNotificationEmail(
+                "PVZF", string.Empty, ContactRequestType.Feedback, "v@test.local", "Sujet",
+                "Message", new DateTime(2026, 1, 2, 3, 4, 0, DateTimeKind.Utc));
+
+            Assert.DoesNotContain("admin/contact", content.Body);
+            Assert.DoesNotContain("admin/contact", content.TextBody);
+            Assert.Contains("Message", content.TextBody);
+        }
+
+        [Fact]
+        public void Styles_AreSplitIntoIndependentBlocks()
+        {
+            EmailContent content = EmailFormateur.FormateVerificationEmail(
+                "PVZF", BaseUrl, NewUser("i@test.local"), "t", "en");
+
+            // Polices, base + mobile, mode sombre : un bloc rejeté n'emporte pas les autres.
+            Assert.Matches(@"<style>\s*@media screen \{\s*@font-face", content.Body);
+            Assert.Matches(@"<style>\s*:root", content.Body);
+            Assert.Matches(@"<style>\s*@media \(prefers-color-scheme: dark\)", content.Body);
+        }
+
         private static string RepoRoot()
         {
             for (DirectoryInfo? dir = new(AppContext.BaseDirectory); dir is not null; dir = dir.Parent)

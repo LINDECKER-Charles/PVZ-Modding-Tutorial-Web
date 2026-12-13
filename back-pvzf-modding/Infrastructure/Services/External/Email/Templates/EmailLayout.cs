@@ -79,7 +79,7 @@ namespace BoilerplateJWT.Infrastructure.Services.External.Email.Templates
 
         /// <summary>Origine http(s) absolue sans « / » final, ou <c>null</c> : sans elle, ni image
         /// ni police n'est référencée (une URL relative ne se résout pas dans un client mail).</summary>
-        private static string? AbsoluteOrigin(string? baseUrl) =>
+        internal static string? AbsoluteOrigin(string? baseUrl) =>
             Uri.TryCreate(baseUrl, UriKind.Absolute, out Uri? uri) && (uri.Scheme == Uri.UriSchemeHttps || uri.Scheme == Uri.UriSchemeHttp)
                 ? baseUrl!.TrimEnd('/')
                 : null;
@@ -123,11 +123,16 @@ namespace BoilerplateJWT.Infrastructure.Services.External.Email.Templates
             return html.ToString();
         }
 
+        /// <summary>
+        /// Trois blocs <c>&lt;style&gt;</c> indépendants (polices, base et mobile, mode sombre) :
+        /// un client qui rejette un bloc entier (Gmail) garde les autres.
+        /// </summary>
         private static string Head(EmailView v, string? origin)
         {
             StringBuilder fonts = new();
             if (origin is not null)
             {
+                fonts.Append("<style>\n@media screen {\n");
                 foreach ((string family, string file, string weights) in WebFonts)
                 {
                     foreach ((string subset, string range) in new[] { ("latin-ext", LatinExtRange), ("latin", LatinRange) })
@@ -138,6 +143,7 @@ namespace BoilerplateJWT.Infrastructure.Services.External.Email.Templates
 """);
                     }
                 }
+                fonts.Append("}\n</style>\n");
             }
 
             return $$"""
@@ -154,9 +160,7 @@ namespace BoilerplateJWT.Infrastructure.Services.External.Email.Templates
 <title>{{E(v.Subject)}}</title>
 <!--[if mso]><noscript><xml><o:OfficeDocumentSettings><o:PixelsPerInch>96</o:PixelsPerInch></o:OfficeDocumentSettings></xml></noscript><![endif]-->
 <!--[if mso]><style>table, td, div, p, a, span, h1 { font-family: 'Segoe UI', Arial, sans-serif !important; }</style><![endif]-->
-<style>
-@media screen {
-{{fonts}}}
+{{fonts}}<style>
 :root { color-scheme: light dark; supported-color-schemes: light dark; }
 table { mso-table-lspace: 0; mso-table-rspace: 0; }
 img { border: 0; outline: none; text-decoration: none; -ms-interpolation-mode: bicubic; }
@@ -170,6 +174,8 @@ a[x-apple-data-detectors] { color: inherit !important; text-decoration: none !im
   .fd-btn { width: 100% !important; }
   .fd-btn a { display: block !important; }
 }
+</style>
+<style>
 @media (prefers-color-scheme: dark) {
   .fd-page { background: #1e2240 !important; }
   .fd-hero { background: #2a2f55 !important; background-image: linear-gradient(180deg, #2a2f55, #1e2240) !important; }
