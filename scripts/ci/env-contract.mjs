@@ -83,8 +83,9 @@ const RULES = {
   STRIPE_SECRET_KEY: {
     secret: true,
     check: (v, _e, c) => {
-      if (!/^sk_(test|live)_/.test(v)) return 'clé secrète Stripe (sk_test_… / sk_live_…)';
-      return c.target === 'staging' && v.startsWith('sk_live_') ? 'clé LIVE interdite en staging' : null;
+      // Clé standard (sk_) ou restreinte (rk_, recommandée : Checkout Sessions + Customer portal).
+      if (!/^[sr]k_(test|live)_/.test(v)) return 'clé Stripe (sk_/rk_ suivi de test_ ou live_)';
+      return c.target === 'staging' && /^[sr]k_live_/.test(v) ? 'clé LIVE interdite en staging' : null;
     },
   },
   STRIPE_WEBHOOK_SECRET: { secret: true, check: (v) => (v.startsWith('whsec_') ? null : 'secret de webhook Stripe (whsec_…)') },

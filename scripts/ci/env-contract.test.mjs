@@ -103,6 +103,10 @@ test('cohérences : origine publique, environnement ASP.NET, projet compose, Str
   assert.match(errorsOf('prod', prod({ ASPNETCORE_ENVIRONMENT: 'Development' })).join(), /ASPNETCORE_ENVIRONMENT/);
   assert.match(errorsOf('prod', prod({ COMPOSE_PROJECT_NAME: 'pvzf-modding-staging' })).join(), /COMPOSE_PROJECT_NAME/);
   assert.match(errorsOf('staging', staging({ STRIPE_SECRET_KEY: 'sk_live_x' })).join(), /LIVE interdite/);
+  assert.match(errorsOf('staging', staging({ STRIPE_SECRET_KEY: 'rk_live_x' })).join(), /LIVE interdite/);
+  assert.doesNotMatch(errorsOf('staging', staging({ STRIPE_SECRET_KEY: 'rk_test_x' })).join(), /STRIPE_SECRET_KEY/);
+  assert.doesNotMatch(errorsOf('prod', prod({ STRIPE_SECRET_KEY: 'rk_live_x' })).join(), /STRIPE_SECRET_KEY/);
+  assert.match(errorsOf('prod', prod({ STRIPE_SECRET_KEY: 'pk_live_x' })).join(), /clé Stripe/);
   // Retirée du compose (URL de retour dérivées de PUBLIC_SITE_URL) : clé morte à supprimer du dotenv.
   assert.match(
     errorsOf('prod', prod({ STRIPE_SUCCESS_URL: 'https://www.example.org/ok' })).join(),
