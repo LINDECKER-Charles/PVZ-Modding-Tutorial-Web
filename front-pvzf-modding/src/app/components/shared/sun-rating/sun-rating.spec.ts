@@ -76,4 +76,11 @@ describe('SunRatingComponent', () => {
     expect(imgs.length).toBeGreaterThan(0);
     imgs.forEach((img) => expect(img.getAttribute('alt')).toBe(''));
   });
+
+  it('porte role="img" : aria-label est interdit sur un span sans rôle (axe aria-prohibited-attr)', () => {
+    setup(2, 3);
+    const host = fixture.nativeElement.querySelector('.sun-rating') as HTMLElement;
+    expect(host.getAttribute('role')).toBe('img');
+    expect(host.getAttribute('aria-label')).toBeTruthy();
+  });
 });

@@ -382,7 +382,7 @@
     object-fit: contain;
   }
 
-  .action-result h2 {
+  .action-result :is(h1, h2) {
     margin: 0;
     font-family: var(--font-head);
     font-size: 1.2rem;

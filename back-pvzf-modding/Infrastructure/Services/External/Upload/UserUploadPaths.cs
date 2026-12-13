@@ -1,3 +1,6 @@
+using System.Diagnostics.CodeAnalysis;
+using System.Text.RegularExpressions;
+
 namespace BoilerplateJWT.Infrastructure.Services.External.Upload
 {
     /// <summary>
@@ -81,6 +84,25 @@ namespace BoilerplateJWT.Infrastructure.Services.External.Upload
             string normalized = relativePath.Replace('\\', '/').TrimStart('/');
             return normalized.StartsWith(Root + "/", StringComparison.OrdinalIgnoreCase);
         }
+
+        /// <summary>
+        /// Vrai si <paramref name="pdpPath"/> désigne une photo de profil réellement uploadée : schéma
+        /// hérité (<c>uploads/profile-pictures</c>) ou par utilisateur (<c>uploads/users/{id}/avatar</c>).
+        /// Faux pour le placeholder par défaut de <see cref="Domain.Entities.Users.User.PdpPath"/>, qu'aucun
+        /// fichier ne sert : l'endpoint d'avatar y répondrait 404.
+        /// </summary>
+        public static bool IsUploadedAvatar([NotNullWhen(true)] string? pdpPath)
+        {
+            if (string.IsNullOrWhiteSpace(pdpPath))
+                return false;
+            string normalized = pdpPath.Replace('\\', '/');
+            return normalized.Contains("uploads/profile-pictures", StringComparison.OrdinalIgnoreCase)
+                   || AvatarPathPattern.IsMatch(normalized);
+        }
+
+        private static readonly Regex AvatarPathPattern = new(
+            $@"{Root}/\d+/{CategoryName(UploadCategory.Avatar)}/",
+            RegexOptions.IgnoreCase | RegexOptions.Compiled);
 
         private static void EnsureValidId(int value, string paramName)
         {

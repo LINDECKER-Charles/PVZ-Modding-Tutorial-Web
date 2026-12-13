@@ -7,7 +7,6 @@
       [class.reaction-chip-empty]="reaction.count === 0"
       [disabled]="pending() === reaction.type"
       [attr.aria-pressed]="reaction.reactedByMe"
-      [attr.aria-label]="(reaction.labelKey | translate) + ' (' + reaction.count + ')'"
       [title]="reaction.labelKey | translate"
       (click)="toggle(reaction.type)"
     >
@@ -29,6 +28,8 @@
           decoding="async"
         />
       </picture>
+      <!-- Nom accessible = libellé masqué + compteur visible : il contient le texte affiché (WCAG 2.5.3). -->
+      <span class="sr-only">{{ reaction.labelKey | translate }}</span>
       @if (reaction.count > 0) {
         <span class="reaction-count">{{ reaction.count }}</span>
       }

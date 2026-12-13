@@ -73,6 +73,22 @@ describe('MessagingStoreService', () => {
     expect(store.unreadTotal()).toBe(5);
   });
 
+  it('loadConversations : dernier message photo -> apercu localise (aucun pictogramme)', async () => {
+    rest.listConversations.and.returnValue(
+      of({
+        items: [
+          makeConversation({ id: 1, lastMessageBody: null, lastMessageType: 'image' }),
+          makeConversation({ id: 2, lastMessageBody: 'salut', lastMessageType: 'text' }),
+        ],
+        total: 2,
+      }) as never,
+    );
+    await store.loadConversations();
+    const body = (id: number) => store.conversations().find((c) => c.id === id)?.lastMessageBody;
+    expect(body(1)).toBe('Photo');
+    expect(body(2)).toBe('salut');
+  });
+
   it('loadConversations : erreur toleree', async () => {
     rest.listConversations.and.returnValue(throwError(() => new Error('x')));
     await store.loadConversations();

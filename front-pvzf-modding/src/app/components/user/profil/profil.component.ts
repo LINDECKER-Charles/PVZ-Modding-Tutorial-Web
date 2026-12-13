@@ -10,7 +10,8 @@ import { ToastService } from '../../../services/toaster/toast.service';
 import { SupporterBadgeComponent } from '../../shared/supporter-badge/supporter-badge.component';
 import { DonationService } from '../../../services/request/payment/donation.service';
 import { DonationType } from '../../../models/payment/donation.model';
-import { finalize } from 'rxjs/operators';
+import { of } from 'rxjs';
+import { catchError, finalize } from 'rxjs/operators';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { LocLinkPipe } from '../../../pipes/loc-link.pipe';
 import { PvzfSpriteComponent } from '../../shared/pvzf-sprite/pvzf-sprite';
@@ -56,18 +57,23 @@ export class ProfilComponent implements OnInit {
           next: (response) => {
             this.user.set(response);
             if (response.supporterSince) this.loadActiveSubscription();
+            if (response.hasAvatar !== false) this.loadUserImage();
           },
           error: (err) => {
             this.error.set(this.translate.instant('profile.main.errorLoad'));
             console.error(err);
           }
         });
-      this.userRequest.getUserPdp()
-        .pipe(takeUntilDestroyed(this.destroyRef))
-        .subscribe(blob => {
-          this.userImage.set(URL.createObjectURL(blob));
-        });
     }
+  }
+
+  /** Photo uploadée : un échec laisse l'avatar par défaut (pas d'erreur non gérée). */
+  private loadUserImage(): void {
+    this.userRequest.getUserPdp()
+      .pipe(catchError(() => of(null)), takeUntilDestroyed(this.destroyRef))
+      .subscribe(blob => {
+        if (blob && !this.userImage()) this.userImage.set(URL.createObjectURL(blob));
+      });
   }
 
   private loadActiveSubscription(): void {

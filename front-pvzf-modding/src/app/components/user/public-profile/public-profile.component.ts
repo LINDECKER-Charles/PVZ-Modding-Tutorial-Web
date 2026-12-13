@@ -127,7 +127,9 @@ export class PublicProfileComponent implements OnInit {
     const title = `${name} - ${site}`;
     const description = this.translate.instant('seo.publicProfile.description', { username: name, site });
     const url = buildSiteUrl(`/profil/${slug}`);
-    const image = buildSiteUrl(profile.pdpPath || siteConfig.defaultOgImagePath);
+    // Le placeholder par défaut (pdpPath non uploadé) ne correspond à aucun fichier servi.
+    const avatarPath = profile.hasAvatar && profile.pdpPath ? profile.pdpPath : null;
+    const image = buildSiteUrl(avatarPath ?? siteConfig.defaultOgImagePath);
     const imageAlt = `${name} - ${site}`;
 
     this.meta.updateTitle(title);
@@ -154,7 +156,7 @@ export class PublicProfileComponent implements OnInit {
         name,
         url,
         identifier: slug,
-        ...(profile.pdpPath ? { image } : {}),
+        ...(avatarPath ? { image } : {}),
       },
     });
   }

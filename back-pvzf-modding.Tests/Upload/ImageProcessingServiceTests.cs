@@ -175,6 +175,50 @@ namespace BoilerplateJWT.Tests.Upload
             Assert.True(File.Exists(Path.Combine(_root, "uploads", "forum-media", $"{guid}.webp")));
         }
 
+        [Fact]
+        public async Task GenerateDerivatives_AnimatedGif_IsServedAsUploaded()
+        {
+            // L'encodeur WebP est statique : un dérivé ne garderait que la première image. Le GIF
+            // animé reste donc l'URL servie, sans srcset (les variantes seraient figées elles aussi).
+            string guid = Guid.NewGuid().ToString();
+            string relative = $"uploads/forum-media/{guid}.gif";
+            string full = Path.Combine(_root, "uploads", "forum-media", $"{guid}.gif");
+            Directory.CreateDirectory(Path.GetDirectoryName(full)!);
+            using (var image = new Image<Rgba32>(1200, 300, new Rgba32(255, 0, 0)))
+            {
+                image.Frames.AddFrame(new Image<Rgba32>(1200, 300, new Rgba32(0, 0, 255)).Frames.RootFrame);
+                await image.SaveAsGifAsync(full);
+            }
+
+            ImageDerivativesResult result = await _service.GenerateDerivativesAsync(relative);
+
+            Assert.Equal(relative, result.PrimaryUrl);
+            Assert.Equal(string.Empty, result.Srcset);
+            Assert.Equal((1200, 300), (result.Width, result.Height));
+            Assert.True(File.Exists(full));
+            Assert.Empty(Directory.EnumerateFiles(Path.GetDirectoryName(full)!, $"{guid}*.webp"));
+        }
+
+        [Fact]
+        public async Task GenerateDerivatives_AnimatedWebp_GetsNoStaticVariants()
+        {
+            string guid = Guid.NewGuid().ToString();
+            string relative = $"uploads/forum-media/{guid}.webp";
+            string full = Path.Combine(_root, "uploads", "forum-media", $"{guid}.webp");
+            Directory.CreateDirectory(Path.GetDirectoryName(full)!);
+            using (var image = new Image<Rgba32>(1200, 300, new Rgba32(255, 0, 0)))
+            {
+                image.Frames.AddFrame(new Image<Rgba32>(1200, 300, new Rgba32(0, 0, 255)).Frames.RootFrame);
+                await image.SaveAsWebpAsync(full);
+            }
+            Assert.Equal(2, (await Image.IdentifyAsync(full)).FrameMetadataCollection.Count);
+
+            ImageDerivativesResult result = await _service.GenerateDerivativesAsync(relative);
+
+            Assert.Equal((relative, string.Empty), (result.PrimaryUrl, result.Srcset));
+            Assert.Equal(new[] { full }, Directory.EnumerateFiles(Path.GetDirectoryName(full)!, $"{guid}*.webp"));
+        }
+
         [Theory]
         [InlineData("uploads/forum-media/abc.png", "uploads/forum-media")]
         [InlineData("abc.png", "")]

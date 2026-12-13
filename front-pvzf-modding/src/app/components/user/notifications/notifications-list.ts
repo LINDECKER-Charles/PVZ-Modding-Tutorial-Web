@@ -22,7 +22,7 @@ import {
   notificationFamily,
   notificationIcon,
 } from '../../../models/user/notification.model';
-import { localizeCommands } from '../../../pipes/loc-link.pipe';
+import { localizeUrl } from '../../../pipes/loc-link.pipe';
 import { NotificationTextPipe } from '../../../pipes/notification-text.pipe';
 import { spriteAvif, spriteWebp } from '../../../services/utils/sprite-derivatives';
 
@@ -236,12 +236,7 @@ export class NotificationsListComponent implements OnInit {
     }
 
     if (notif.link) {
-      const commands = localizeCommands(notif.link, this.language.current());
-      if (typeof commands === 'string') {
-        void this.router.navigateByUrl(commands);
-      } else {
-        void this.router.navigate(commands);
-      }
+      void this.router.navigateByUrl(localizeUrl(notif.link, this.language.current()));
     }
   }
 

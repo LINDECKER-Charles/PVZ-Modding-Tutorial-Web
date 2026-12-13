@@ -4,10 +4,8 @@ import {
   Component,
   OnInit,
   computed,
-  effect,
   inject,
   signal,
-  untracked,
 } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
@@ -17,6 +15,7 @@ import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { ModuleService } from '../../../services/request/tutorial/module.service';
 import { ProgressService } from '../../../services/request/tutorial/progress.service';
 import { AuthService } from '../../../services/request/auth.service';
+import { reloadOnViewerChange } from '../../../services/request/viewer-reload';
 import { ToastService } from '../../../services/toaster/toast.service';
 import { ContentSeoService } from '../../../services/meta/content-seo.service';
 import { LanguageService } from '../../../services/core/language';
@@ -116,8 +115,14 @@ export class ModuleDetailComponent implements OnInit {
   /** Slug courant : recharge le module et sa progression a chaque changement. */
   private readonly slug = signal<string>('');
 
-  /** Le dernier chargement demandait-il les brouillons ? null tant que rien n'est charge. */
-  private readonly loadedWithDrafts = signal<boolean | null>(null);
+  /**
+   * Recharge quand le lecteur change (session restauree apres l'hydratation, connexion...) :
+   * brouillons visibles et progression dependent de lui.
+   */
+  private readonly viewer = reloadOnViewerChange(() => this.load());
+
+  /** Jeton du dernier chargement : une reponse plus ancienne n'ecrase pas la plus recente. */
+  private loadToken = 0;
 
   /** Sidebar (sommaire + langues) repliable sur mobile (<1024px). */
   protected readonly sideOpen = signal<boolean>(false);
@@ -181,18 +186,6 @@ export class ModuleDetailComponent implements OnInit {
   /** Echelle [1,2,3] pour les soleils de difficulte en template. */
   protected readonly difficultyScale = [1, 2, 3] as const;
 
-  constructor() {
-    // La session est restauree apres l'hydratation (AuthService.ensureSession) : sur un
-    // chargement direct, la premiere requete part sans brouillons et reprend la reponse SSR
-    // anonyme du transfer cache. Des que le role MODDER+ est confirme, on recharge une fois
-    // pour exposer les brouillons visibles de l'appelant (auteur ou ADMIN+).
-    effect(() => {
-      if (this.isModdeur() && !this.loading() && this.loadedWithDrafts() === false) {
-        untracked(() => void this.load());
-      }
-    });
-  }
-
   ngOnInit(): void {
     // Recharge sur changement de slug (navigation entre modules sans demontage).
     this.route.paramMap.subscribe((params) => {
@@ -203,12 +196,12 @@ export class ModuleDetailComponent implements OnInit {
 
   protected async load(): Promise<void> {
     const slug = this.slug();
-    this.loading.set(true);
+    const token = ++this.loadToken;
+    const { logged, moddeur: includeDrafts } = this.viewer.capture();
+    // Rechargement du module affiche (changement de lecteur, apres action) : contenu conserve.
+    if (this.module()?.slug !== slug) this.loading.set(true);
     this.hasError.set(false);
     this.notFound.set(false);
-
-    const includeDrafts = this.isModdeur();
-    this.loadedWithDrafts.set(includeDrafts);
 
     try {
       // includeDrafts n'elargit qu'aux brouillons visibles de l'appelant (auteur ou ADMIN+).
@@ -216,6 +209,7 @@ export class ModuleDetailComponent implements OnInit {
       // reprend le DOM serveur au lieu de repasser par le squelette (cf. firstValueSync).
       const pending = firstValueSync(this.moduleService.getBySlug(slug, includeDrafts));
       const module = pending instanceof Promise ? await pending : pending;
+      if (token !== this.loadToken) return;
       this.module.set(module);
 
       // SEO du contenu (canonical par langue, OG/Twitter, JSON-LD inLanguage)
@@ -241,13 +235,14 @@ export class ModuleDetailComponent implements OnInit {
 
       // Progression du module pour refleter les etats (connectes uniquement). Le contenu
       // s'affiche sans l'attendre : le rendu serveur, anonyme, n'en porte aucune trace.
-      if (this.isLogged()) {
+      if (logged) {
         this.loading.set(false);
         await firstValueFrom(this.progressService.getProgress(module.slug));
       } else {
         this.progressService.reset();
       }
     } catch (error) {
+      if (token !== this.loadToken) return;
       if (apiErrorStatus(error) === 404) {
         this.notFound.set(true);
         this.contentSeo.applyNotFound();
@@ -258,8 +253,10 @@ export class ModuleDetailComponent implements OnInit {
         this.toaster.error(apiErrorMessage(error) ?? this.translate.instant('tutorial.module.errorLoad'));
       }
     } finally {
-      this.loading.set(false);
-      this.cdr.markForCheck();
+      if (token === this.loadToken) {
+        this.loading.set(false);
+        this.cdr.markForCheck();
+      }
     }
   }
 

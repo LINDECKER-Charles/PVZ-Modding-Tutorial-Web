@@ -167,6 +167,64 @@ namespace BoilerplateJWT.Tests.Tutorial
             Assert.Contains(report.Warnings, w => w.Contains("'intro'"));
         }
 
+        // --- Unicité du slug toutes langues confondues (IX_Modules_Slug / IX_Lessons_Slug) ---
+
+        [Fact]
+        public async Task Import_Upsert_SlugUsedInAnotherLanguage_CreatesSuffixedModule()
+        {
+            await SeedModuleAsync("partage", "fr");
+
+            ImportReport report = await ImportAsync(ModuleArchive(("partage", "en", "lecon-en")), "en.json", "upsert");
+
+            ModuleImportResult imported = Assert.Single(report.Modules);
+            Assert.Equal(("created", "partage-2"), (imported.Action, imported.Slug));
+            Module french = await _db.Modules.SingleAsync(m => m.Slug == "partage");
+            Assert.Equal(("Module partage", "fr"), (french.Title, french.Language));
+            Assert.Equal("en", (await _db.Modules.SingleAsync(m => m.Slug == "partage-2")).Language);
+        }
+
+        [Fact]
+        public async Task Import_SameSlugsTwiceInOneArchive_SuffixesTheSecondModuleAndItsLessons()
+        {
+            ImportReport report = await ImportAsync(
+                ModuleArchive(("double", "fr", "lecon"), ("double", "en", "lecon")), "double.json", "upsert");
+
+            Assert.Equal(
+                new[] { ("created", "double"), ("created", "double-2") },
+                report.Modules.Select(m => (m.Action, m.Slug)));
+            Assert.Equal(
+                new[] { "lecon", "lecon-2" },
+                (await _db.Lessons.Select(l => l.Slug).ToListAsync()).Order());
+        }
+
+        [Fact]
+        public async Task Import_SameSlugsThriceInOneArchive_NeverReusesASuffix()
+        {
+            // Rien n'est encore en base pendant l'import : un suffixe attribué doit rester réservé,
+            // sinon le troisième module et sa leçon reprennent le « -2 » du deuxième.
+            ImportReport report = await ImportAsync(
+                ModuleArchive(("triple", "fr", "lecon"), ("triple", "en", "lecon"), ("triple", "es", "lecon")),
+                "triple.json", "upsert");
+
+            Assert.Equal(new[] { "triple", "triple-2", "triple-3" }, report.Modules.Select(m => m.Slug));
+            Assert.Equal(
+                new[] { "lecon", "lecon-2", "lecon-3" },
+                (await _db.Lessons.Select(l => l.Slug).ToListAsync()).Order());
+        }
+
+        [Fact]
+        public async Task Import_ConflictOnMaxLengthSlug_StaysWithinColumnLength()
+        {
+            string longSlug = new('m', 80);
+            await SeedModuleAsync(longSlug, "fr");
+
+            ImportReport report = await ImportAsync(ModuleArchive((longSlug, "fr", new string('l', 90))), "long.json", "create");
+
+            string suffixed = Assert.Single(report.Modules).Slug;
+            Assert.Equal(80, suffixed.Length);
+            Assert.EndsWith("-2", suffixed);
+        }
+
         // --- Brouillons d'un tiers : jamais exportés, écrasés ni dupliqués par un import ---
 
         [Fact]
@@ -477,6 +535,22 @@ namespace BoilerplateJWT.Tests.Tutorial
                         }, legacy ? null : lang)
                     })
                 });
+
+            var opts = new JsonSerializerOptions { PropertyNamingPolicy = JsonNamingPolicy.CamelCase };
+            return Encoding.UTF8.GetBytes(JsonSerializer.Serialize(export, opts));
+        }
+
+        /// <summary>Archive JSON 2.0 : un module par entrée, une leçon chacun.</summary>
+        private static byte[] ModuleArchive(params (string slug, string lang, string lessonSlug)[] modules)
+        {
+            ModuleExport export = new(
+                "2.0",
+                new ExportMetadata(DateTime.UtcNow, null, null),
+                modules.Select(m => new ModuleNode(m.slug, $"Titre {m.lang}", null, 0, "Draft", m.lang, new[]
+                {
+                    new LessonNode(m.lessonSlug, "Leçon", null, "", 0, "Draft", null, null,
+                        new[] { new BlockNode("Markdown", 0, Markdown: "x") }, m.lang)
+                })).ToArray());
 
             var opts = new JsonSerializerOptions { PropertyNamingPolicy = JsonNamingPolicy.CamelCase };
             return Encoding.UTF8.GetBytes(JsonSerializer.Serialize(export, opts));

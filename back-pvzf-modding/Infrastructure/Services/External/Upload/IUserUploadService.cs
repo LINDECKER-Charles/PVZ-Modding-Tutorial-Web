@@ -20,10 +20,19 @@ namespace BoilerplateJWT.Infrastructure.Services.External.Upload
     public interface IUserUploadService
     {
         /// <summary>
-        /// Remplace l'avatar de <paramref name="user"/> : nettoie l'ancien avatar et ses dérivés
-        /// WebP, écrit le nouvel original, génère les variantes WebP adaptées aux avatars puis
-        /// renvoie le WebP pleine taille (à stocker dans <c>PdpPath</c>) + les largeurs générées.
+        /// Écrit un nouvel avatar pour <paramref name="user"/> sous un nom versionné, génère ses
+        /// variantes WebP puis renvoie le WebP pleine taille (à stocker dans <c>PdpPath</c>) + les
+        /// largeurs générées. L'avatar courant n'est pas touché : un fichier refusé
+        /// (<see cref="ArgumentException"/>, levée avant toute écriture) le laisse intact. L'appelant
+        /// libère l'ancien avec <see cref="DeletePdpAsync"/> une fois le nouveau chemin enregistré.
         /// </summary>
         public Task<AvatarUploadResult> UpdatePdpAsync(IFormFile file, User user);
+
+        /// <summary>
+        /// Supprime un avatar et ses dérivés WebP. Sans effet hors de <c>wwwroot/uploads</c>
+        /// (placeholder par défaut) ou sur un chemin vide. Best-effort : un échec d'E/S est journalisé,
+        /// jamais propagé (l'avatar a déjà été remplacé en base, il ne reste qu'un orphelin).
+        /// </summary>
+        public Task DeletePdpAsync(string? pdpPath);
     }
 }

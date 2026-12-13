@@ -35,6 +35,22 @@ namespace BoilerplateJWT.Tests.Forum
         }
 
         [Fact]
+        public async Task CategorySlug_ExposedOnDetailAndListItems_ForClientTranslation()
+        {
+            int categoryId = SeedCategory("entraide", "Entraide");
+            Topic topic = SeedTopic(UserId, categoryId: categoryId);
+            SeedTopic(UserId);
+
+            TopicDetail? detail = await NewService().GetBySlug(topic.Slug, null, null);
+            Assert.Equal("entraide", detail!.CategorySlug);
+            Assert.Equal("Entraide", detail.CategoryName);
+
+            PagedResult<TopicListItem> page = await NewService().List(new TopicQuery(AllLanguages: true), null);
+            Assert.Contains(page.Items, i => i.Id == topic.Id && i.CategorySlug == "entraide");
+            Assert.Contains(page.Items, i => i.Id != topic.Id && i.CategorySlug == null);
+        }
+
+        [Fact]
         public async Task GetBySlug_DraftHiddenFromAnonymous_VisibleToAuthor()
         {
             Topic topic = SeedTopic(UserId, status: TopicStatus.Draft);

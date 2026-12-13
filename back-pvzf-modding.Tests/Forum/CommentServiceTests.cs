@@ -89,7 +89,9 @@ namespace BoilerplateJWT.Tests.Forum
             Assert.True(result.Success);
             Topic reloaded = await Db.Topics.SingleAsync(t => t.Id == topic.Id);
             Assert.True(reloaded.LastActivityAt > before);
-            Assert.Contains(Notifications.Created, n => n.userId == UserId && n.type == NotificationTypes.TopicComment);
+            // Lien vers la route front du sujet (/forum/:slug), pas vers l'API.
+            Assert.Contains(Notifications.Created, n => n.userId == UserId && n.type == NotificationTypes.TopicComment
+                && n.link == $"/forum/{topic.Slug}");
             Assert.Contains(Audit.Entries, e => e.action == "COMMENT_CREATED");
         }
 
@@ -110,7 +112,9 @@ namespace BoilerplateJWT.Tests.Forum
             // Réponse de UserId à la racine d'OtherUserId.
             ServiceResult result = await NewService().Create(UserId, Roles.User, topic.Id, new CreateCommentRequest("réponse", root.Id));
             Assert.True(result.Success);
-            Assert.Contains(Notifications.Created, n => n.userId == OtherUserId && n.type == NotificationTypes.CommentReply);
+            Comment created = await Db.Comments.OrderBy(c => c.Id).LastAsync();
+            Assert.Contains(Notifications.Created, n => n.userId == OtherUserId && n.type == NotificationTypes.CommentReply
+                && n.link == $"/forum/{topic.Slug}#c{created.Id}");
 
             // Réponse à la réponse : rattachée à la racine (profondeur 1).
             Comment reply = await Db.Comments.OrderBy(c => c.Id).LastAsync();

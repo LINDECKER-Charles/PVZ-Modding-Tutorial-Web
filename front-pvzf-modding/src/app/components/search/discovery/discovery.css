@@ -352,10 +352,10 @@
     color: var(--ink-muted);
   }
 
+  /* Pleine opacité : atténué à 0,85, le compteur tombait sous 4,5:1 sur --accent-soft. */
   .cloud-size-3 .cloud-count,
   .cloud-size-4 .cloud-count {
     color: var(--accent);
-    opacity: 0.85;
   }
 
   /* ===================== State cards ===================== */

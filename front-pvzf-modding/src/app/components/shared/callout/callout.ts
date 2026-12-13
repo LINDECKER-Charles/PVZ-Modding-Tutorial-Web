@@ -6,7 +6,6 @@ import {
   inject,
   signal,
 } from '@angular/core';
-import { SafeHtml } from '@angular/platform-browser';
 import { TranslateModule } from '@ngx-translate/core';
 
 import { MarkdownService } from '../../../services/forum/markdown.service';

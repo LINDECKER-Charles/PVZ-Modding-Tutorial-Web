@@ -24,7 +24,7 @@
   @if (selected(); as current) {
     <ng-container *ngTemplateOutlet="media; context: { $implicit: current.option }" />
     <span class="app-select__value" [attr.lang]="current.option.lang ?? null">
-      {{ current.option.labelKey ? (current.option.labelKey | translate) : current.option.label }}
+      {{ current.option.labelKey ? (current.option.labelKey | translateOr: current.option.label) : current.option.label }}
     </span>
   } @else {
     <span class="app-select__value is-placeholder">
@@ -144,7 +144,7 @@
   >
     <ng-container *ngTemplateOutlet="media; context: { $implicit: entry.option }" />
     <span class="app-select__label" [attr.lang]="entry.option.lang ?? null">
-      {{ entry.option.labelKey ? (entry.option.labelKey | translate) : entry.option.label }}
+      {{ entry.option.labelKey ? (entry.option.labelKey | translateOr: entry.option.label) : entry.option.label }}
     </span>
     <span class="app-select__token" aria-hidden="true">
       <svg viewBox="0 0 24 24" focusable="false">

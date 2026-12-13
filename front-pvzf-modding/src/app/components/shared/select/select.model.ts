@@ -5,7 +5,8 @@ import type { PvzfSpriteName } from '../pvzf-sprite/pvzf-sprites';
  * Option d'une liste déroulante `app-select`.
  *
  * Le libellé est soit littéral (`label` : nom propre, nom natif, nombre), soit une
- * clé i18n (`labelKey`, prioritaire) traduite par le composant.
+ * clé i18n (`labelKey`, prioritaire) traduite par le composant. Fournis ensemble,
+ * `label` sert de repli quand la clé manque au catalogue (contenu créé en base).
  */
 export interface SelectOption<T> {
   readonly value: T;

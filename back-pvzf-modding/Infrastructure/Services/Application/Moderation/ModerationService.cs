@@ -64,7 +64,7 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Moderation
             await _auditLogger.LogAsync("TOPIC_HIDDEN_BY_MOD", actorId,
                 $"Topic #{topic.Id} '{topic.Slug}' (auteur #{topic.AuthorId}) masqué. Motif : {cleanReason}");
 
-            await NotifyContentHidden(topic.AuthorId, actorId, cleanReason!, $"/topics/{topic.Slug}");
+            await NotifyContentHidden(topic.AuthorId, actorId, cleanReason!, NotificationLinks.Topic(topic.Slug));
 
             return ServiceResult.Ok("Topic masqué.");
         }
@@ -120,7 +120,7 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Moderation
                 $"Comment #{comment.Id} (auteur #{comment.AuthorId}) masqué. Motif : {cleanReason}");
 
             await NotifyContentHidden(comment.AuthorId, actorId, cleanReason!,
-                $"/topics/{comment.Topic.Slug}#c{comment.Id}");
+                NotificationLinks.Comment(comment.Topic.Slug, comment.Id));
 
             return ServiceResult.Ok("Commentaire masqué.");
         }

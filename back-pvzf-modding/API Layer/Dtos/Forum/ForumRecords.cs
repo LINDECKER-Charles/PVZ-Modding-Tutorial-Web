@@ -63,7 +63,8 @@ namespace BoilerplateJWT.API_Layer.Dtos.Forum
         int CommentCount, int ReactionCount, bool IsPinned, bool IsLocked,
         bool IsResolved, DateTime CreatedAt, string Language, int Score,
         bool IsHidden = false, string? HiddenReason = null,
-        TopicStatus Status = TopicStatus.Published);
+        TopicStatus Status = TopicStatus.Published,
+        string? CategorySlug = null);
 
     public record TopicDetail(
         int Id, string Slug, string Title, TopicType Type, TopicStatus Status,
@@ -75,7 +76,8 @@ namespace BoilerplateJWT.API_Layer.Dtos.Forum
         Guid? TranslationGroupId, IReadOnlyList<TopicTranslationLink> Translations,
         int Score, int? MyVote,
         bool IsHidden = false, string? HiddenReason = null,
-        bool IsSaved = false);
+        bool IsSaved = false,
+        string? CategorySlug = null);
 
     /// <summary>Autre version publiée d'un même groupe de traduction de topic (hors soi-même).</summary>
     public record TopicTranslationLink(string Language, string Slug, string Title);

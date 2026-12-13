@@ -35,23 +35,36 @@ namespace BoilerplateJWT.Tests.Controllers.Users
             public SendVerificationResult SendVerification = SendVerificationResult.Queued();
             public VerifyEmailResult VerifyResult = VerifyEmailResult.Ok();
 
-            public Task<User?> GetBySlugAsync(string? slug, CancellationToken ct = default) => Task.FromResult(User);
-            public Task<UpdateProfileResult> UpdateProfileAsync(string? slug, UpdateUserRequest request, CancellationToken ct = default) => Task.FromResult(ProfileResult);
-            public Task<bool> DeleteAsync(string? slug, CancellationToken ct = default) => Task.FromResult(DeleteResult);
-            public Task<UpdateSlugResult> UpdateSlugAsync(string? slug, UpdateSlugRequest request, CancellationToken ct = default) => Task.FromResult(SlugResult);
-            public Task<UpdateVisibilityResult> UpdateVisibilityAsync(string? slug, bool isPublic, CancellationToken ct = default) => Task.FromResult(VisibilityResult);
-            public Task<UpdateLanguageResult> UpdateLanguageAsync(string? slug, string? language, CancellationToken ct = default) => Task.FromResult(LanguageResult);
+            /// <summary>Clé d'identité reçue par le dernier appel (id du JWT, jamais le slug).</summary>
+            public int? LastUserId;
+
+            public Task<User?> GetByIdAsync(int userId, CancellationToken ct = default) { LastUserId = userId; return Task.FromResult(User); }
+            public Task<UpdateProfileResult> UpdateProfileAsync(int userId, UpdateUserRequest request, CancellationToken ct = default) => Task.FromResult(ProfileResult);
+            public Task<bool> DeleteAsync(int userId, CancellationToken ct = default) => Task.FromResult(DeleteResult);
+            public Task<UpdateSlugResult> UpdateSlugAsync(int userId, UpdateSlugRequest request, CancellationToken ct = default) => Task.FromResult(SlugResult);
+            public Task<UpdateVisibilityResult> UpdateVisibilityAsync(int userId, bool isPublic, CancellationToken ct = default) => Task.FromResult(VisibilityResult);
+            public Task<UpdateLanguageResult> UpdateLanguageAsync(int userId, string? language, CancellationToken ct = default) => Task.FromResult(LanguageResult);
             public Task<PublicProfileResult> GetPublicProfileAsync(string slug, CancellationToken ct = default) => Task.FromResult(PublicProfile);
             public Task<User?> GetPublicUserAsync(string slug, CancellationToken ct = default) => Task.FromResult(PublicUser);
-            public Task<bool> UpdatePdpPathAsync(string? slug, string filePath, CancellationToken ct = default) => Task.FromResult(UpdatePdpResult);
-            public Task<SendVerificationResult> SendVerificationEmailAsync(string? slug, CancellationToken ct = default) => Task.FromResult(SendVerification);
+            public Task<bool> UpdatePdpPathAsync(int userId, string filePath, CancellationToken ct = default) => Task.FromResult(UpdatePdpResult);
+            public Task<SendVerificationResult> SendVerificationEmailAsync(int userId, CancellationToken ct = default) => Task.FromResult(SendVerification);
             public Task<VerifyEmailResult> VerifyEmailAsync(string? token, CancellationToken ct = default) => Task.FromResult(VerifyResult);
         }
 
         private sealed class FakeUserUploadService : IUserUploadService
         {
             public AvatarUploadResult Result = new("uploads/avatar.webp", new List<int> { 64, 128 }, 256, 256);
-            public Task<AvatarUploadResult> UpdatePdpAsync(IFormFile file, User user) => Task.FromResult(Result);
+            public bool Rejects;
+            public List<string?> Deleted { get; } = new();
+
+            public Task<AvatarUploadResult> UpdatePdpAsync(IFormFile file, User user) =>
+                Rejects ? throw new ArgumentException("Fichier refusé.") : Task.FromResult(Result);
+
+            public Task DeletePdpAsync(string? pdpPath)
+            {
+                Deleted.Add(pdpPath);
+                return Task.CompletedTask;
+            }
         }
 
         private sealed class FakeImageProcessingService : IImageProcessingService
@@ -116,6 +129,32 @@ namespace BoilerplateJWT.Tests.Controllers.Users
             Assert.IsType<NotFoundObjectResult>(await Make(new FakeUserAccountService()).GetMe());
             FakeUserAccountService found = new() { User = SampleUser() };
             Assert.IsType<OkObjectResult>(await Make(found).GetMe());
+        }
+
+        [Fact]
+        public async Task GetMe_ResolvesAccountByUserIdClaim_NotByStaleSlugClaim()
+        {
+            FakeUserAccountService found = new() { User = SampleUser() };
+            UserController controller = Make(found);
+            controller.WithUser(new ClaimsPrincipal(new ClaimsIdentity(new[]
+            {
+                new Claim(ClaimTypes.NameIdentifier, "3"),
+                new Claim(ClaimTypes.Role, Roles.User),
+                new Claim(JwtService.SlugClaim, "slug-before-rename")
+            }, "test")));
+
+            Assert.IsType<OkObjectResult>(await controller.GetMe());
+            Assert.Equal(3, found.LastUserId);
+        }
+
+        [Theory]
+        [InlineData("public/assets/placeholder.png", false)]
+        [InlineData("uploads/users/3/avatar/3_pdp.webp", true)]
+        public async Task GetMe_ExposesHasAvatar(string pdpPath, bool expected)
+        {
+            FakeUserAccountService found = new() { User = SampleUser(pdpPath) };
+            OkObjectResult ok = Assert.IsType<OkObjectResult>(await Make(found).GetMe());
+            Assert.Equal(expected, (bool)ok.Value!.GetType().GetProperty("HasAvatar")!.GetValue(ok.Value)!);
         }
 
         [Fact]
@@ -406,21 +445,44 @@ namespace BoilerplateJWT.Tests.Controllers.Users
         }
 
         [Fact]
-        public async Task UploadFile_Success_ReturnsOk()
+        public async Task UploadFile_Success_ReturnsOk_AndReleasesThePreviousAvatarAfterSaving()
         {
             byte[] bytes = { 1, 2, 3 };
             IFormFile file = new FormFile(new MemoryStream(bytes), 0, bytes.Length, "file", "a.png");
-            FakeUserAccountService svc = new() { User = SampleUser() };
-            Assert.IsType<OkObjectResult>(await Make(svc).UploadFile(file));
+            User user = SampleUser();
+            user.PdpPath = "uploads/users/3/avatar/3_pdp_old.webp";
+            FakeUserAccountService svc = new() { User = user };
+            FakeUserUploadService upload = new();
+
+            Assert.IsType<OkObjectResult>(await Make(svc, upload).UploadFile(file));
+            Assert.Equal(new[] { "uploads/users/3/avatar/3_pdp_old.webp" }, upload.Deleted);
         }
 
         [Fact]
-        public async Task UploadFile_UpdatePathFails_Returns404()
+        public async Task UploadFile_UpdatePathFails_Returns404_AndDropsTheNewAvatar()
         {
             byte[] bytes = { 1, 2, 3 };
             IFormFile file = new FormFile(new MemoryStream(bytes), 0, bytes.Length, "file", "a.png");
-            FakeUserAccountService svc = new() { User = SampleUser(), UpdatePdpResult = false };
-            Assert.IsType<NotFoundObjectResult>(await Make(svc).UploadFile(file));
+            User user = SampleUser();
+            user.PdpPath = "uploads/users/3/avatar/3_pdp_old.webp";
+            FakeUserAccountService svc = new() { User = user, UpdatePdpResult = false };
+            FakeUserUploadService upload = new();
+
+            Assert.IsType<NotFoundObjectResult>(await Make(svc, upload).UploadFile(file));
+            Assert.Equal(new[] { "uploads/avatar.webp" }, upload.Deleted);
+        }
+
+        [Fact]
+        public async Task UploadFile_RejectedFile_KeepsTheCurrentAvatar()
+        {
+            byte[] bytes = { 1, 2, 3 };
+            IFormFile file = new FormFile(new MemoryStream(bytes), 0, bytes.Length, "file", "a.png");
+            User user = SampleUser();
+            user.PdpPath = "uploads/users/3/avatar/3_pdp_old.webp";
+            FakeUserUploadService upload = new() { Rejects = true };
+
+            await Assert.ThrowsAsync<ArgumentException>(() => Make(new() { User = user }, upload).UploadFile(file));
+            Assert.Empty(upload.Deleted);
         }
 
         [Fact]

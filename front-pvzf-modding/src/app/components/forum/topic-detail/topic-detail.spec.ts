@@ -8,6 +8,7 @@ import { TopicService } from '../../../services/request/forum/topic.service';
 import { ModerationService } from '../../../services/request/moderation/moderation.service';
 import { UserRequestService } from '../../../services/request/user/user-request.service';
 import { AuthService } from '../../../services/request/auth.service';
+import { SsrTransferWindow } from '../../../services/core/ssr-transfer-window';
 import { ToastService } from '../../../services/toaster/toast.service';
 import { MarkdownService } from '../../../services/forum/markdown.service';
 import { LanguageService } from '../../../services/core/language';
@@ -36,7 +37,10 @@ describe('TopicDetailComponent (logic)', () => {
     logged: ReturnType<typeof signal<boolean>>;
     admin: ReturnType<typeof signal<boolean>>;
     moderator: ReturnType<typeof signal<boolean>>;
+    ready: ReturnType<typeof signal<boolean>>;
   };
+  /** Fenêtre du cache de transfert SSR (réponses anonymes) : fermée par défaut. */
+  let ssrWindowOpen = false;
 
     function build(opts: { topic?: Partial<TopicDetail> } = {}): TopicDetailComponent {
     topicService = jasmine.createSpyObj<TopicService>('TopicService', [
@@ -62,7 +66,7 @@ describe('TopicDetailComponent (logic)', () => {
     router = jasmine.createSpyObj<Router>('Router', ['navigate'], { url: '/en/forum/my-topic' });
     router.navigate.and.resolveTo(true);
 
-    auth = { logged: signal(true), admin: signal(false), moderator: signal(false) };
+    auth = { logged: signal(true), admin: signal(false), moderator: signal(false), ready: signal(true) };
 
     TestBed.configureTestingModule({
       imports: [TopicDetailComponent],
@@ -81,8 +85,12 @@ describe('TopicDetailComponent (logic)', () => {
             isAdmin: () => auth.admin(),
             isLoggedSignal: auth.logged,
             isModeratorSignal: auth.moderator,
+            isModdeurSignal: signal(false),
+            isReadySignal: auth.ready,
+            isFrozenSignal: signal(false),
           },
         },
+        { provide: SsrTransferWindow, useValue: { isOpen: () => ssrWindowOpen } },
         { provide: Router, useValue: router },
         { provide: ActivatedRoute, useValue: { snapshot: { paramMap: convertToParamMap({ slug: 'my-topic' }) } } },
       ],
@@ -91,9 +99,59 @@ describe('TopicDetailComponent (logic)', () => {
     return TestBed.createComponent(TopicDetailComponent).componentInstance;
   }
 
-  afterEach(() => TestBed.resetTestingModule());
+  afterEach(() => {
+    ssrWindowOpen = false;
+    TestBed.resetTestingModule();
+  });
 
   // ===== init / load =====
+
+  /** Rendu + effets (Angular appelle ngOnInit au premier passage), puis promesses en attente. */
+  async function settle(): Promise<void> {
+    TestBed.tick();
+    await new Promise((resolve) => setTimeout(resolve));
+    TestBed.tick();
+    await new Promise((resolve) => setTimeout(resolve));
+  }
+
+  it('chargement direct servi par le rendu SSR anonyme : revalide en frais pour le lecteur connecté', async () => {
+    ssrWindowOpen = true;
+    const c = build();
+    topicService.getBySlug.and.returnValues(
+      of(makeTopic({ myVote: null, isSaved: false })),
+      of(makeTopic({ myVote: 1, isSaved: true })),
+    );
+    await settle();
+
+    expect(topicService.getBySlug.calls.allArgs()).toEqual([['my-topic', false], ['my-topic', true]]);
+    expect(c['myVote']()).toBe(1);
+    expect(c['saved']()).toBeTrue();
+    expect(c['loading']()).toBeFalse();
+  });
+
+  it('session restaurée après le chargement : revalide une fois et résout la propriété', async () => {
+    const c = build({ topic: { author: { slug: 'viewer' } as unknown as TopicDetail['author'] } });
+    auth.logged.set(false);
+    auth.ready.set(false);
+    await settle();
+    expect(userRequest.getUser).not.toHaveBeenCalled();
+    expect(c['isOwner']()).toBeFalse();
+
+    auth.logged.set(true);
+    auth.ready.set(true);
+    await settle();
+
+    expect(topicService.getBySlug.calls.allArgs()).toEqual([['my-topic', false], ['my-topic', true]]);
+    // Fiche + fil de commentaires rendu en enfant : chacun résout le slug du lecteur.
+    expect(userRequest.getUser).toHaveBeenCalled();
+    expect(c['isOwner']()).toBeTrue();
+  });
+
+  it('lecteur déjà connu hors fenêtre SSR : un seul chargement', async () => {
+    build();
+    await settle();
+    expect(topicService.getBySlug).toHaveBeenCalledOnceWith('my-topic', false);
+  });
 
   it('charge le topic et initialise vote/score/bookmark', async () => {
     const c = build({ topic: { score: 7, myVote: 1, isSaved: true } });

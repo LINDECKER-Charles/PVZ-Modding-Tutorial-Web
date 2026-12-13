@@ -57,6 +57,8 @@
     background: var(--danger-bright);
     border-radius: var(--radius-pill);
     box-shadow: 0 0 0 2px var(--wood);
+    /* Posé sur le bouton (frère, hors de son nom accessible) : le clic le traverse. */
+    pointer-events: none;
   }
 
   /* ================================================================

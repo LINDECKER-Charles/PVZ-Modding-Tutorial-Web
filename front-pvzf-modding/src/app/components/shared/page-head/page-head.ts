@@ -19,7 +19,7 @@ import { PvzfSpriteComponent } from '../pvzf-sprite/pvzf-sprite';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class PageHeadComponent {
-  /** Kicker court au-dessus du titre (ex. « 🪧 Community »). */
+  /** Kicker court au-dessus du titre (ex. « Community »). */
   readonly kicker = input<string | null>(null);
   /** Titre principal (h1). */
   readonly heading = input.required<string>();

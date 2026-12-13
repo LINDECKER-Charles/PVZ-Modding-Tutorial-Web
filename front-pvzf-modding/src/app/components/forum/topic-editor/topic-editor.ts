@@ -38,6 +38,7 @@ import { SelectOption } from '../../shared/select/select.model';
 import { languageOptions } from '../../shared/select/select-options';
 import { CODE_LANGUAGE_OPTIONS } from '../../shared/code-block/code-languages';
 import { LocLinkPipe } from '../../../pipes/loc-link.pipe';
+import { categoryLabelKey } from '../../../pipes/category-label.pipe';
 import { apiErrorMessage } from '../../../core/api-error';
 import {
   CategoryDto,
@@ -123,7 +124,11 @@ export class TopicEditorComponent implements OnInit {
   /** Catégorie facultative : « aucune » (null) puis catégories par id. */
   public readonly categorySelectOptions = computed<SelectOption<number | null>[]>(() => [
     { value: null, labelKey: 'forum.editor.categoryNone' },
-    ...this.categories().map((category) => ({ value: category.id, label: category.name })),
+    ...this.categories().map((category) => ({
+      value: category.id,
+      labelKey: categoryLabelKey(category.slug),
+      label: category.name,
+    })),
   ]);
 
   private editTopicId: number | null = null;
@@ -263,7 +268,7 @@ export class TopicEditorComponent implements OnInit {
 
     this.form.patchValue({
       title: topic.title,
-      categoryId: this.resolveCategoryId(topic.categoryName),
+      categoryId: this.resolveCategoryId(topic),
       bodyMarkdown: topic.bodyMarkdown,
       contentLanguage: topic.language,
     });
@@ -282,10 +287,12 @@ export class TopicEditorComponent implements OnInit {
     }
   }
 
-  /** Le DTO renvoie le nom de catégorie ; on le remappe vers l'id pour le select. */
-  private resolveCategoryId(categoryName?: string | null): number | null {
-    if (!categoryName) return null;
-    return this.categories().find((c) => c.name === categoryName)?.id ?? null;
+  /** Le DTO renvoie slug et nom de catégorie ; on le remappe vers l'id pour le select. */
+  private resolveCategoryId(topic: Pick<TopicDetail, 'categoryName' | 'categorySlug'>): number | null {
+    const match = topic.categorySlug
+      ? this.categories().find((c) => c.slug === topic.categorySlug)
+      : this.categories().find((c) => c.name === topic.categoryName);
+    return match?.id ?? null;
   }
 
   // --- Traductions liées (MODDER+ / auteur, édition uniquement) ---

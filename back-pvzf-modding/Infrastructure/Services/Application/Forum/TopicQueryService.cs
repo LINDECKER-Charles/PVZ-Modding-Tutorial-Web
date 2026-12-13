@@ -133,7 +133,8 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Forum
                 myVote,
                 isHidden,
                 topic.HiddenReason,
-                isSaved);
+                isSaved,
+                topic.Category?.Slug);
         }
 
         public async Task<PagedResult<TopicListItem>> List(TopicQuery query, int? currentUserId)
@@ -261,7 +262,8 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Forum
                 t.Score,
                 t.HiddenAt != null,
                 t.HiddenReason,
-                t.Status);
+                t.Status,
+                t.Category != null ? t.Category.Slug : null);
 
         // Tri « Hot » : score amorti (reactions*2 + comments*3) / (heures_depuis_activité + 2)^1.5,
         // épinglés toujours en tête. Le score (power, diff de dates) n'est pas fiablement traduisible
@@ -299,7 +301,8 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Forum
                         t.Score,
                         t.HiddenAt != null,
                         t.HiddenReason,
-                        t.Status),
+                        t.Status,
+                        t.Category != null ? t.Category.Slug : null),
                     t.IsPinned,
                     t.LastActivityAt,
                     t.Reactions.Count,

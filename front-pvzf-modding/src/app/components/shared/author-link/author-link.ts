@@ -25,6 +25,10 @@ import { LocLinkPipe } from '../../../pipes/loc-link.pipe';
  * physiquement les `<a>` incombe à l'appelant.
  *
  * Signal-first / OnPush. Le pseudo n'est rendu que si `showName` (défaut: vrai).
+ *
+ * Nom accessible : le pseudo visible quand il est affiché (WCAG 2.5.3, le libellé visible
+ * doit figurer dans le nom accessible) ; `aria-label` « Voir le profil de … » seulement
+ * pour l'avatar seul.
  */
 @Component({
   selector: 'app-author-link',
@@ -36,12 +40,13 @@ import { LocLinkPipe } from '../../../pipes/loc-link.pipe';
       class="author-link"
       [class.name-hidden]="!showName()"
       [routerLink]="['/profil', slug()] | locLink"
-      [attr.aria-label]="'social.viewProfileOf' | translate: { name: displayName() }"
+      [attr.aria-label]="showName() ? null : ('social.viewProfileOf' | translate: { name: displayName() })"
       (click)="onClick($event)"
     >
       <app-avatar
         [slug]="slug()"
         [username]="displayName()"
+        [hasAvatar]="hasAvatar()"
         [size]="size()"
         [srcset]="srcset()"
       ></app-avatar>
@@ -90,6 +95,8 @@ export class AuthorLinkComponent {
   public readonly slug = input.required<string>();
   /** Nom affiché ; à défaut, le slug est utilisé comme libellé. */
   public readonly username = input<string | null | undefined>(null);
+  /** Photo de profil uploadée (aperçu API) : `false` évite la requête d'avatar vouée au 404. */
+  public readonly hasAvatar = input<boolean | null | undefined>(undefined);
   /** Diamètre de l'avatar en pixels. */
   public readonly size = input<number>(30);
   /** Active les variantes WebP `<picture>`/`srcset` de l'avatar (feature 18). */

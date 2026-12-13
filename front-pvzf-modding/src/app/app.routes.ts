@@ -118,6 +118,9 @@ const localizedRoutes: Routes = [
       priority: 0.9,
     }),
   },
+  // Liens de notification émis en `/topics/:slug` avant leur alignement sur `/forum/:slug`,
+  // toujours stockés : redirigés vers la fiche du sujet (fragment conservé).
+  { path: 'topics/:slug', redirectTo: 'forum/:slug' },
   // --- Tutoriel (chunk commun ./routes/tutorial.routes) ---
   // `tutorial/blocks` est un wrapper séparé (chemin indexable : données SEO
   // statiques requises pour la sitemap), déclaré avant `tutorial` ; les deux

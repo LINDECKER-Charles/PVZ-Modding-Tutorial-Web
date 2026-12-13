@@ -76,6 +76,14 @@ export abstract class AbstractRequestService {
       return this.request<T>('GET', this.buildUrl(path, params));
     }
 
+    /**
+     * GET qui contourne le cache de transfert SSR : la réponse reflète la session du
+     * navigateur, jamais le rendu serveur anonyme (revalidation d'une donnée propre au lecteur).
+     */
+    protected httpGetFresh<T>(path: string, params?: QueryParams): Observable<T> {
+      return this.http.get<T>(this.buildUrl(path, params), { withCredentials: true, transferCache: false });
+    }
+
     protected httpPost<T>(path: string, body?: unknown): Observable<T> {
       return this.request<T>('POST', this.buildUrl(path), body);
     }

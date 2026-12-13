@@ -93,6 +93,17 @@ describe('TopicService', () => {
       r.url.endsWith(`/topics/${encodeURIComponent('sujet épicé')}`),
     );
     expect(req.request.method).toBe('GET');
+    expect(req.request.transferCache).toBeUndefined();
+    req.flush({});
+  });
+
+  it('getBySlug fresh : contourne le cache de transfert SSR, session incluse', () => {
+    service.getBySlug('mon-sujet', true).subscribe();
+
+    const req = httpMock.expectOne((r) => r.url.endsWith('/topics/mon-sujet'));
+    expect(req.request.method).toBe('GET');
+    expect(req.request.transferCache).toBeFalse();
+    expect(req.request.withCredentials).toBeTrue();
     req.flush({});
   });
 

@@ -1,4 +1,5 @@
 using BoilerplateJWT.Domain.Entities.Users;
+using Microsoft.Extensions.Logging;
 
 namespace BoilerplateJWT.Infrastructure.Services.External.Upload
 {
@@ -23,31 +24,30 @@ namespace BoilerplateJWT.Infrastructure.Services.External.Upload
 
         private readonly IFileUploadService _fileUploadService;
         private readonly IImageProcessingService _imageProcessingService;
+        private readonly ILogger<UserUploadService> _logger;
 
         public UserUploadService(
             IFileUploadService fileUploadService,
-            IImageProcessingService imageProcessingService)
+            IImageProcessingService imageProcessingService,
+            ILogger<UserUploadService> logger)
         {
             _fileUploadService = fileUploadService;
             _imageProcessingService = imageProcessingService;
+            _logger = logger;
         }
 
         public async Task<AvatarUploadResult> UpdatePdpAsync(IFormFile file, User user)
         {
-            // 1) Nettoyage de l'avatar précédent + ses dérivés AVANT d'écrire le nouveau, pour ne
-            // pas laisser d'orphelins. Borné à wwwroot/uploads (cf. DeleteWithDerivativesAsync) :
-            // l'éventuel placeholder par défaut (public/assets/...) est ignoré sans risque.
-            if (!string.IsNullOrWhiteSpace(user.PdpPath))
-                await _fileUploadService.DeleteWithDerivativesAsync(user.PdpPath);
-
-            // 2) Écriture du nouvel original ({userId}_pdp.<ext>) après validation, rangé sous le
-            // dossier de l'utilisateur (uploads/users/{userId}/avatar, feature 40).
+            // 1) Écriture du nouvel original après validation, rangé sous le dossier de l'utilisateur
+            // (uploads/users/{userId}/avatar, feature 40). Nom versionné ({userId}_pdp_{version}.<ext>) :
+            // ni l'original ni les dérivés ne recouvrent l'avatar courant, qui reste servi jusqu'à
+            // l'enregistrement du nouveau chemin puis est libéré par l'appelant (DeletePdpAsync).
             string targetFolder = UserUploadPaths.For(user.Id, UploadCategory.Avatar);
-            string fileName = ParsePdpFile(file.FileName, user.Id.ToString());
+            string fileName = VersionedPdpName(file.FileName, user.Id);
             string originalPath = await _fileUploadService.UploadAsync(
                 file, targetFolder, AllowedExtensions, MaxSizeBytes, fileName);
 
-            // 3) Génération des dérivés WebP avatar. Résilient : un échec retombe sur l'original
+            // 2) Génération des dérivés WebP avatar. Résilient : un échec retombe sur l'original
             // (PrimaryUrl == original, srcset vide) sans faire échouer l'upload.
             ImageDerivativesResult derivatives =
                 await _imageProcessingService.GenerateDerivativesAsync(originalPath, AvatarWidths);
@@ -66,10 +66,27 @@ namespace BoilerplateJWT.Infrastructure.Services.External.Upload
             return new AvatarUploadResult(storedPath, generatedWidths, derivatives.Width, derivatives.Height);
         }
 
-        private static string ParsePdpFile(string fileName, string userId)
+        public async Task DeletePdpAsync(string? pdpPath)
         {
-            string extension = Path.GetExtension(fileName);
-            return $"{userId}_pdp{extension}";
+            if (string.IsNullOrWhiteSpace(pdpPath))
+                return;
+
+            try
+            {
+                // Borné à wwwroot/uploads (cf. DeleteWithDerivativesAsync) : le placeholder par
+                // défaut (public/assets/...) est ignoré sans risque.
+                await _fileUploadService.DeleteWithDerivativesAsync(pdpPath);
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                _logger.LogWarning(ex, "Avatar remplacé non supprimé : {Path}", pdpPath);
+            }
+        }
+
+        private static string VersionedPdpName(string fileName, int userId)
+        {
+            string extension = Path.GetExtension(fileName).ToLowerInvariant();
+            return $"{userId}_pdp_{Guid.NewGuid():N}{extension}";
         }
     }
 }

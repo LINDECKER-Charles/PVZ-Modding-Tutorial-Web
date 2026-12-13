@@ -8,6 +8,7 @@ import { AuthService } from '../../../services/request/auth.service';
 import { ToastService } from '../../../services/toaster/toast.service';
 import { commonTestProviders } from '../../../../testing/test-setup';
 import { McpConfig, McpScope, McpTokenItem } from '../../../models/admin/mcp.model';
+import { pageHeadingIssues } from '../../../../testing/page-heading';
 
 function scope(name: string, isWrite: boolean, grantable = true): McpScope {
   const [domain, action] = name.split(':');
@@ -217,5 +218,12 @@ describe('AdminMcp (logic)', () => {
   it('libellé de scope : clé i18n dérivée du nom', () => {
     const c = build();
     expect(c.scopeLabelKey('tutorial:read')).toBe('admin.mcp.scope.tutorial_read');
+  });
+
+  it('rend un h1 unique, cible du aria-labelledby du main', () => {
+    build();
+    const fixture = TestBed.createComponent(AdminMcp);
+    fixture.detectChanges();
+    expect(pageHeadingIssues(fixture.nativeElement as HTMLElement)).toEqual([]);
   });
 });

@@ -108,6 +108,22 @@ namespace BoilerplateJWT.Tests.Messaging
         }
 
         [Fact]
+        public async Task GetOrCreate_ExposesWhetherTheOtherUserHasAnAvatar()
+        {
+            MakeFriends(AliceId, BobId);
+            MakeFriends(AliceId, CarolId);
+            User bob = await _db.Users.SingleAsync(u => u.Id == BobId);
+            bob.PdpPath = "uploads/users/2/avatar/2_pdp.webp";
+            await _db.SaveChangesAsync();
+
+            ConversationDto withAvatar = (await _service.GetOrCreateConversation(AliceId, BobId)).Data!;
+            ConversationDto placeholder = (await _service.GetOrCreateConversation(AliceId, CarolId)).Data!;
+
+            Assert.True(withAvatar.OtherUser.HasAvatar);
+            Assert.False(placeholder.OtherUser.HasAvatar);
+        }
+
+        [Fact]
         public async Task GetOrCreate_NotFriends_Fails()
         {
             ServiceResult<ConversationDto> result = await _service.GetOrCreateConversation(AliceId, BobId);
@@ -273,6 +289,7 @@ namespace BoilerplateJWT.Tests.Messaging
             ConversationDto bobConv = page.Items.Single(c => c.Id == convBob);
             Assert.Equal(BobId, bobConv.OtherUser.Id);
             Assert.Equal("from bob", bobConv.LastMessageBody);
+            Assert.Equal("text", bobConv.LastMessageType);
             Assert.Equal(1, bobConv.UnreadCount); // message reçu non lu
         }
 

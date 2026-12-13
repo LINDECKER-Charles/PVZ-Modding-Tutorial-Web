@@ -60,6 +60,18 @@ describe('NotificationBellComponent', () => {
     expect(component.badge()).toBe('99+');
   });
 
+  it('badge visible hors du bouton : le nom accessible porte seul le nombre exact', () => {
+    unreadCount.set(150);
+    fixture.detectChanges();
+    const host = fixture.nativeElement as HTMLElement;
+    const button = host.querySelector('.bell-btn')!;
+    const badge = host.querySelector('.bell-badge')!;
+    expect(badge.textContent?.trim()).toBe('99+');
+    expect(button.contains(badge)).toBeFalse();
+    expect(button.textContent?.trim()).toBe('');
+    expect(button.getAttribute('aria-label')).toContain('notifications.bell.aria');
+  });
+
   it('toggle / close', () => {
     component.toggle();
     expect(component.open()).toBeTrue();
@@ -85,10 +97,10 @@ describe('NotificationBellComponent', () => {
   it('openNotification : navigue sur lien interne (localisé)', async () => {
     const router = TestBed.inject(Router);
     const navByUrl = spyOn(router, 'navigateByUrl').and.resolveTo(true);
-    const navigate = spyOn(router, 'navigate').and.resolveTo(true);
-    await component.openNotification(notif({ id: 2, link: '/forum/5' }));
+    await component.openNotification(notif({ id: 2, link: '/forum/mon-sujet#c7' }));
     expect(markRead).toHaveBeenCalledWith(2);
-    expect(navByUrl.calls.any() || navigate.calls.any()).toBeTrue();
+    // Fragment analysé (et non encodé dans le slug) : `/fr/forum/mon-sujet%23c7` serait un 404.
+    expect(navByUrl).toHaveBeenCalledOnceWith('/fr/forum/mon-sujet#c7');
   });
 
   it('trackById renvoie l\'id', () => {

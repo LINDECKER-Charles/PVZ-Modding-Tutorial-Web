@@ -5,6 +5,7 @@ import { TranslateModule } from '@ngx-translate/core';
 
 import { TopicListItem, UserPreview } from '../../../models/forum/forum.model';
 import { LocLinkPipe } from '../../../pipes/loc-link.pipe';
+import { CategoryLabelPipe } from '../../../pipes/category-label.pipe';
 import { RoleBadgeComponent } from '../../shared/role-badge/role-badge.component';
 import { IconComponent } from '../../shared/icon/icon.component';
 import { AuthorLinkComponent } from '../../shared/author-link/author-link';
@@ -33,6 +34,7 @@ import { PvzfSpriteComponent } from '../../shared/pvzf-sprite/pvzf-sprite';
     DatePipe,
     TranslateModule,
     LocLinkPipe,
+    CategoryLabelPipe,
     RoleBadgeComponent,
     IconComponent,
     AuthorLinkComponent,

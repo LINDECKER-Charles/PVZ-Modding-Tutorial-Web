@@ -1,4 +1,6 @@
-<main class="mcp-page" aria-labelledby="mcp-admin-lead">
+<main class="mcp-page" aria-labelledby="mcp-admin-title" aria-describedby="mcp-admin-lead">
+  <!-- Titre de page pour les technologies d'assistance : le fil d'Ariane du shell l'affiche déjà. -->
+  <h1 id="mcp-admin-title" class="sr-only">{{ 'admin.nav.mcp' | translate }}</h1>
   <p class="mcp-lead" id="mcp-admin-lead">{{ 'admin.mcp.subtitle' | translate }}</p>
 
   @if (config() && !config()!.enabled) {

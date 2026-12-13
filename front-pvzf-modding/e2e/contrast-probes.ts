@@ -247,6 +247,11 @@ function collectTextProbes([aaText, aaLarge, disabledFloor]: readonly [number, n
  * at the 5th percentile of the pixels under each text run.
  */
 export async function probeTextOnComplexBackgrounds(page: Page): Promise<ContrastFinding[]> {
+  // Throwaway full-page capture first: it resizes the viewport to the page height and
+  // relays the page out, and that layout can differ from the current one (a
+  // `font-display: optional` font that missed its window is only applied then). Text
+  // boxes are read afterwards so they match the capture they are measured on.
+  await screenshotBase64(page);
   await page.evaluate(() => window.scrollTo(0, 0));
   const probes = await page.evaluate(collectTextProbes, [AA_TEXT, AA_LARGE_TEXT, DISABLED_FLOOR] as const);
   const unveil = (): Promise<void> =>

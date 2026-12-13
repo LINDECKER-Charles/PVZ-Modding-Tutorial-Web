@@ -39,10 +39,10 @@ describe('PageHeadComponent', () => {
   });
 
   it('affiche kicker et lead quand fournis', () => {
-    host.kicker.set('🪧 Community');
+    host.kicker.set('Community');
     host.lead.set('Ask, share, fuse.');
     fixture.detectChanges();
-    expect(el('.ph-kicker')?.textContent?.trim()).toBe('🪧 Community');
+    expect(el('.ph-kicker')?.textContent?.trim()).toBe('Community');
     expect(el('.ph-lead')?.textContent?.trim()).toBe('Ask, share, fuse.');
   });
 

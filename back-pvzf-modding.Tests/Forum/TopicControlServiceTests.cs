@@ -135,7 +135,8 @@ namespace BoilerplateJWT.Tests.Forum
 
             Assert.True(result.Success);
             Assert.Equal(c.Id, (await Db.Topics.SingleAsync(t => t.Id == topic.Id)).AcceptedAnswerId);
-            Assert.Contains(Notifications.Created, n => n.userId == OtherUserId && n.type == "answer_accepted");
+            Assert.Contains(Notifications.Created, n => n.userId == OtherUserId && n.type == "answer_accepted"
+                && n.link == $"/forum/{topic.Slug}#c{c.Id}");
             Assert.Contains(Audit.Entries, e => e.action == "ANSWER_ACCEPTED");
         }
 

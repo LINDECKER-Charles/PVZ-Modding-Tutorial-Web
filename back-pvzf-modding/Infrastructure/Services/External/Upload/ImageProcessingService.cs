@@ -77,7 +77,14 @@ namespace BoilerplateJWT.Infrastructure.Services.External.Upload
                 string guid = Path.GetFileNameWithoutExtension(normalizedRelative);
                 string outputDir = Path.GetDirectoryName(originalFullPath)!;
 
-                EnsureWithinDecodeBudget(await Image.IdentifyAsync(originalFullPath));
+                ImageInfo info = await Image.IdentifyAsync(originalFullPath);
+                EnsureWithinDecodeBudget(info);
+
+                // Image animée (GIF, WebP…) : l'encodeur WebP est statique, pleine taille et variantes
+                // n'en garderaient que la première image. Servie telle qu'envoyée, sans srcset.
+                if (info.FrameMetadataCollection.Count > 1)
+                    return new ImageDerivativesResult(normalizedRelative, string.Empty, info.Width, info.Height);
+
                 string fullName = FullSizeName(guid);
                 ImageDerivativesResult result = await _decodeGuard.RunAsync(async () =>
                 {
@@ -253,9 +260,9 @@ namespace BoilerplateJWT.Infrastructure.Services.External.Upload
         /// <item><b>Original déjà WebP</b> : l'upload EST le format cible. Comme <see cref="FullSizeName"/>
         /// réutilise le même <c>&lt;guid&gt;.webp</c>, l'original et la pleine taille sont le même fichier ;
         /// le supprimer reviendrait à effacer l'image servie.</item>
-        /// <item><b>GIF</b> : la conversion WebP ci-dessus ne préserve pas l'animation (encodeur
-        /// statique) ; on garde le <c>.gif</c> d'origine pour ne pas casser les GIF animés. Choix de lot
-        /// (cf. PP2-I1) — à revoir si un encodage WebP animé est introduit.</item>
+        /// <item><b>GIF</b> : le <c>.gif</c> d'origine est conservé (choix de lot, cf. PP2-I1). Un GIF
+        /// animé n'arrive pas jusqu'ici : il est servi tel qu'envoyé, sans dérivé (encodeur WebP
+        /// statique).</item>
         /// </list>
         /// <para>Best-effort : tout échec de suppression est loggé et avalé — il ne doit jamais faire
         /// échouer l'upload. Idempotent : l'absence de l'original (génération rejouée à l'import) n'est

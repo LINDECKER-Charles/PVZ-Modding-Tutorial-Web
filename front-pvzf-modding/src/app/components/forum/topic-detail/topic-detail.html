@@ -18,7 +18,7 @@
       <a [routerLink]="(['/forum']) | locLink">{{ 'forum.topicDetail.breadcrumbRoot' | translate }}</a>
       @if (t.categoryName) {
         <span class="crumb-sep" aria-hidden="true">›</span>
-        <span class="crumb-current">{{ t.categoryName }}</span>
+        <span class="crumb-current">{{ t.categoryName | categoryLabel: t.categorySlug }}</span>
       }
     </nav>
 
@@ -98,7 +98,7 @@
               {{ (t.type === 'question' ? 'forum.types.question' : 'forum.types.tutorial') | translate }}
             </span>
             @if (t.categoryName) {
-              <span class="cat-chip"><app-pvzf-sprite name="panneau" [displaySize]="14" imgClass="cat-icon" loading="eager" /> {{ t.categoryName }}</span>
+              <span class="cat-chip"><app-pvzf-sprite name="panneau" [displaySize]="14" imgClass="cat-icon" loading="eager" /> {{ t.categoryName | categoryLabel: t.categorySlug }}</span>
             }
             @if (t.isPinned) { <span class="flag-badge flag-pin"><app-pvzf-sprite name="ruban" [displaySize]="14" imgClass="flag-icon" loading="eager" /> {{ 'forum.pinned' | translate }}</span> }
             @if (t.isLocked) { <span class="flag-badge flag-lock"><app-pvzf-sprite name="silver-lock" [displaySize]="14" imgClass="flag-icon" loading="eager" /> {{ 'forum.topicDetail.locked' | translate }}</span> }
@@ -113,14 +113,14 @@
 
           <div class="topic-meta">
             <a class="author-link" [routerLink]="(['/profil', t.author.slug]) | locLink">
-              <app-avatar [slug]="t.author.slug" [username]="displayName(t.author)" [size]="32" />
+              <app-avatar [slug]="t.author.slug" [username]="displayName(t.author)" [hasAvatar]="t.author.hasAvatar" [size]="32" />
               <span class="author-name">{{ displayName(t.author) }}</span>
             </a>
             <span class="meta-dot">•</span>
             <time class="meta-text">{{ t.createdAt | date:'medium' }}</time>
             @if (t.categoryName) {
               <span class="meta-dot">•</span>
-              <span class="meta-text"><app-pvzf-sprite name="panneau" [displaySize]="14" imgClass="cat-icon" loading="eager" /> {{ t.categoryName }}</span>
+              <span class="meta-text"><app-pvzf-sprite name="panneau" [displaySize]="14" imgClass="cat-icon" loading="eager" /> {{ t.categoryName | categoryLabel: t.categorySlug }}</span>
             }
             <span class="meta-dot">•</span>
             <span class="meta-text">{{ 'forum.topicDetail.views' | translate:{ count: t.viewCount } }}</span>

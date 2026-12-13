@@ -2,6 +2,7 @@ import { expect, test, type Locator, type Page } from '@playwright/test';
 
 import { accountMenuTrigger, loginViaUi, logoutViaUi, passwordField } from './auth';
 import {
+  API_BASE,
   backendUp,
   formatViolations,
   gotoReady,
@@ -425,6 +426,52 @@ test.describe('journeys: authenticated flows', () => {
       impacts: ['critical', 'serious'],
     });
     expect(violations, formatViolations(violations)).toEqual([]);
+  });
+
+  test('direct load of a topic shows the viewer own reaction, even when the session resolves late', async ({ page }) => {
+    await loginViaUi(page, testCredentials()!);
+
+    // Topic of its own (no state shared between projects or runs), published then reacted to
+    // by the viewer. Same cookie jar as the page: these API calls act as the logged-in viewer.
+    // Writes carry the site Origin, as the browser would (the API refuses cross-origin writes).
+    const headers = { Origin: new URL(API_BASE).origin };
+    const created = await page.request.post(`${API_BASE}/api/topics`, {
+      headers,
+      data: {
+        title: `E2E reaction ${test.info().project.name} ${Date.now().toString(36)}`,
+        type: 'question',
+        bodyMarkdown: 'Automated end-to-end reaction check. Safe to delete.',
+        publish: true,
+      },
+    });
+    expect(created.ok(), await created.text()).toBeTruthy();
+    const slug = ((await created.json()) as { data: string }).data;
+    const { id } = (await (await page.request.get(`${API_BASE}/api/topics/${slug}`)).json()) as { id: number };
+    const reacted = await page.request.post(`${API_BASE}/api/reactions`, {
+      headers,
+      data: { target: 'topic', targetId: id, type: 'heart' },
+    });
+    expect(reacted.ok()).toBeTruthy();
+
+    try {
+      const ownChip = page.locator('.topic-reactions button.reaction-chip[aria-pressed="true"]');
+
+      // A full document load hydrates from the anonymous SSR render (transfer cache):
+      // the page must revalidate for the real viewer.
+      await gotoReady(page, `/en/forum/${slug}`);
+      await expect(ownChip).toHaveCount(1);
+
+      // Same check when the session is only known after the first render.
+      await page.route('**/api/auth', async (route) => {
+        await new Promise((resolve) => setTimeout(resolve, 1_500));
+        await route.continue();
+      });
+      await gotoReady(page, `/en/forum/${slug}`);
+      await expect(ownChip).toHaveCount(1, { timeout: 10_000 });
+    } finally {
+      await page.unrouteAll({ behavior: 'ignoreErrors' });
+      await page.request.delete(`${API_BASE}/api/topics/${id}`, { headers });
+    }
   });
 
   test('ask a question: publish a topic and land on its detail page', async ({ page }) => {

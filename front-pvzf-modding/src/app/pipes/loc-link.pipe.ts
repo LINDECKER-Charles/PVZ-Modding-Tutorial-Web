@@ -10,6 +10,17 @@ const isExternal = (value: string): boolean =>
   /^(https?:|mailto:|tel:|#)/i.test(value) || value.startsWith('//');
 
 /**
+ * Préfixe une URL interne (chemin, query, fragment) par le segment de langue, pour
+ * `Router.navigateByUrl` : contrairement aux commandes, la query et le fragment sont
+ * analysés au lieu d'être encodés dans le dernier segment (`/forum/x#c3`).
+ * Les cibles externes sont renvoyées telles quelles.
+ */
+export function localizeUrl(url: string, lang: string): string {
+  if (isExternal(url)) return url;
+  return `/${lang}${url.startsWith('/') ? url : `/${url}`}`;
+}
+
+/**
  * Préfixe une cible de navigation interne par le segment de langue.
  * Centralise la logique partagée par le pipe, les guards et les services.
  *

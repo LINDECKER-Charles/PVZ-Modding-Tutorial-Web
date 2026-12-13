@@ -1,4 +1,7 @@
 <main class="storage-page" [attr.aria-labelledby]="'storage-title'" appReveal="stagger">
+  <!-- Titre de page pour les technologies d'assistance : le fil d'Ariane du shell l'affiche déjà. -->
+  <h1 id="storage-title" class="sr-only">{{ 'admin.storage.title' | translate }}</h1>
+
   <div class="stor-tabs" role="tablist" [attr.aria-label]="'admin.storage.title' | translate">
     <button
       type="button"

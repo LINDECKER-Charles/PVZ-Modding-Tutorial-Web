@@ -25,6 +25,8 @@ export interface ConversationUser {
    * (la présence prime) ou s'il ne s'est jamais connecté. Alimente le « vu il y a X ».
    */
   lastSeenAt: string | null;
+  /** Photo de profil uploadée (sinon l'endpoint d'avatar répond 404 : initiale affichée sans requête). */
+  hasAvatar?: boolean;
 }
 
 /** Aperçu d'une conversation (liste de gauche). */
@@ -35,6 +37,8 @@ export interface ConversationDto {
   lastMessageAt: string | null;
   unreadCount: number;
   updatedAt: string;
+  /** Type du dernier message : une photo n'a pas de corps (aperçu = libellé localisé). */
+  lastMessageType?: MessageType | null;
 }
 
 /** Nature d'un message : texte brut ou photo (aligné sur le back, snake_case). */

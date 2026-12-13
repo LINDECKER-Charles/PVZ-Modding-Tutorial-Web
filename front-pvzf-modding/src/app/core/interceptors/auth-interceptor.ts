@@ -32,7 +32,7 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
         return throwError(() => error);
       }
 
-      // 🔁 refresh déjà en cours
+      // Refresh déjà en cours : on attend son issue puis on rejoue (ou on propage l'échec).
       if (isRefreshing) {
         return refreshSubject.pipe(
           filter((value): value is boolean => value !== null),
@@ -41,7 +41,7 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
         );
       }
 
-      // 🔥 lancer refresh
+      // Premier 401 : on lance le refresh, partagé avec les requêtes concurrentes.
       isRefreshing = true;
       refreshSubject.next(null);
 

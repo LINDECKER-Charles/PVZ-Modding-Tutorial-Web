@@ -18,6 +18,7 @@ import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { LessonService } from '../../../services/request/tutorial/lesson.service';
 import { ProgressService } from '../../../services/request/tutorial/progress.service';
 import { AuthService } from '../../../services/request/auth.service';
+import { reloadOnViewerChange } from '../../../services/request/viewer-reload';
 import { ToastService } from '../../../services/toaster/toast.service';
 import { MarkdownService } from '../../../services/forum/markdown.service';
 import { ContentBlock, LessonDetail, UserPreview } from '../../../models/tutorial/tutorial.model';
@@ -72,6 +73,18 @@ export class LessonDetailComponent implements OnInit {
   protected readonly mutating = signal<boolean>(false);
   protected readonly toc = signal<TocEntry[]>([]);
 
+  /** Slug courant (paramètre de route). */
+  private readonly slug = signal<string>('');
+
+  /**
+   * Recharge quand le lecteur change (session restaurée après l'hydratation, connexion...) :
+   * brouillons visibles, précédent/suivant et progression dépendent de lui.
+   */
+  private readonly viewer = reloadOnViewerChange(() => this.load(this.slug()));
+
+  /** Jeton du dernier chargement : une réponse plus ancienne (précédent/suivant enchaînés) n'écrase pas la plus récente. */
+  private loadToken = 0;
+
   protected readonly isModdeur = computed(() => this.auth.isModdeurSignal());
   protected readonly isAdmin = computed(() => this.auth.isAdminSignal());
   protected readonly isLogged = computed(() => this.auth.isLoggedSignal());
@@ -115,21 +128,28 @@ export class LessonDetailComponent implements OnInit {
     // Recharge sur changement de slug (navigation précédent/suivant sans démontage).
     this.route.paramMap.subscribe((params) => {
       const slug = params.get('slug') ?? '';
+      this.slug.set(slug);
       void this.load(slug);
     });
   }
 
   private async load(slug: string): Promise<void> {
-    this.loading.set(true);
+    const token = ++this.loadToken;
+    const { logged, moddeur } = this.viewer.capture();
+    // Rechargement de la leçon affichée (changement de lecteur, publication) : contenu conservé.
+    if (this.lesson()?.slug !== slug) {
+      this.loading.set(true);
+      this.toc.set([]);
+    }
     this.notFound.set(false);
-    this.toc.set([]);
 
     try {
       // Le back n'autorise includeDrafts qu'aux MODDER+ ; sinon il est ignoré. Réponse du
       // cache de transfert appliquée sans céder la main : le 1er rendu client reprend le DOM
       // serveur au lieu de repasser par le squelette (cf. firstValueSync).
-      const pending = firstValueSync(this.lessonService.getBySlug(slug, this.isModdeur()));
+      const pending = firstValueSync(this.lessonService.getBySlug(slug, moddeur));
       const lesson = pending instanceof Promise ? await pending : pending;
+      if (token !== this.loadToken) return;
       this.lesson.set(lesson);
       // Sommaire tiré des données, donc présent dès le rendu serveur : construit après coup
       // depuis le DOM, il s'insérait au-dessus de l'article en mobile (décalage de mise en page).
@@ -159,11 +179,12 @@ export class LessonDetailComponent implements OnInit {
 
       // Progression du module pour refléter l'état « terminé » (connectés uniquement). Le
       // contenu s'affiche sans l'attendre : le rendu serveur, anonyme, n'en porte aucune trace.
-      if (this.isLogged()) {
+      if (logged) {
         this.loading.set(false);
         await firstValueFrom(this.progressService.getProgress(lesson.moduleSlug));
       }
     } catch (error) {
+      if (token !== this.loadToken) return;
       if (apiErrorStatus(error) === 404) {
         this.notFound.set(true);
         this.contentSeo.applyNotFound();
@@ -173,12 +194,14 @@ export class LessonDetailComponent implements OnInit {
         this.toaster.error(apiErrorMessage(error) ?? this.translate.instant('tutorial.lesson.errorLoad'));
       }
     } finally {
-      this.loading.set(false);
-      this.cdr.markForCheck();
-      // Construit le sommaire après le rendu du corps (h2 disponibles dans le DOM).
-      // setTimeout(0) : macrotask exécutée une fois le block-renderer projeté.
-      if (this.isBrowser) {
-        setTimeout(() => this.buildToc(), 0);
+      if (token === this.loadToken) {
+        this.loading.set(false);
+        this.cdr.markForCheck();
+        // Construit le sommaire après le rendu du corps (h2 disponibles dans le DOM).
+        // setTimeout(0) : macrotask exécutée une fois le block-renderer projeté.
+        if (this.isBrowser) {
+          setTimeout(() => this.buildToc(), 0);
+        }
       }
     }
   }

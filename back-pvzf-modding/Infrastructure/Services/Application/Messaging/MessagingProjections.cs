@@ -2,6 +2,7 @@ using BoilerplateJWT.API_Layer.Dtos.Users;
 using BoilerplateJWT.API_Layer.Hubs.Core;
 using BoilerplateJWT.Domain.Entities.Users;
 using BoilerplateJWT.Infrastructure.Data;
+using BoilerplateJWT.Infrastructure.Services.External.Upload;
 using Microsoft.EntityFrameworkCore;
 
 namespace BoilerplateJWT.Infrastructure.Services.Application.Messaging
@@ -14,9 +15,6 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Messaging
     public class MessagingProjections
     {
         private const int PreviewLength = 140;
-
-        // Aperçu textuel des messages image dans la liste de conversations (pas de corps).
-        private const string ImagePreviewToken = "📷";
 
         private readonly AppDbContext _context;
         private readonly IPresenceTracker _presence;
@@ -89,18 +87,19 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Messaging
                                  && m.SenderId != actorId
                                  && m.ReadAt == null);
 
-            // Aperçu : un message image n'a pas de corps -> jeton dédié pour la liste.
-            string? lastPreview = last == null
-                ? null
-                : last.Type == MessageType.Image ? ImagePreviewToken : Preview(last.Body);
+            // Aperçu : un message image n'a pas de corps ; son type suffit au front pour
+            // afficher le libellé localisé (jamais de pictogramme codé en dur).
+            string? lastPreview = last == null || last.Type == MessageType.Image ? null : Preview(last.Body);
 
             return new ConversationDto(
                 head.Id,
-                new ConversationUserDto(head.Other.Id, head.Other.Username, head.Other.Slug, head.Other.Role, otherOnline, otherLastSeenAt),
+                new ConversationUserDto(head.Other.Id, head.Other.Username, head.Other.Slug, head.Other.Role, otherOnline, otherLastSeenAt,
+                    UserUploadPaths.IsUploadedAvatar(head.Other.PdpPath)),
                 lastPreview,
                 last?.CreatedAt,
                 unread,
-                head.UpdatedAt);
+                head.UpdatedAt,
+                last == null ? null : TypeToken(last.Type));
         }
 
         private static string Preview(string body) =>

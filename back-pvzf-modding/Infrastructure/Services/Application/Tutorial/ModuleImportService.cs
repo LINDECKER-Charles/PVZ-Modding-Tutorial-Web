@@ -125,9 +125,10 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Tutorial
 
                 // 2) Upsert des modules.
                 var results = new List<ModuleImportResult>();
+                var claimed = new ClaimedSlugs();
                 foreach (ModuleNode node in export.Modules)
                     results.Add(await UpsertModuleAsync(
-                        ContentViewer.Of(actorId, actorRole), actorId, actorRole, node, mode, mediaMap, warnings, audits));
+                        ContentViewer.Of(actorId, actorRole), actorId, actorRole, node, mode, mediaMap, claimed, warnings, audits));
 
                 await _context.SaveChangesAsync();
                 await tx.CommitAsync();
@@ -185,9 +186,21 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Tutorial
 
         // --- Upsert module ---
 
+        /// <summary>
+        /// Slugs attribués par l'import en cours, pas encore en base (un seul SaveChanges final) :
+        /// les index uniques (IX_Modules_Slug, IX_Lessons_Slug) portent sur le slug seul, toutes
+        /// langues confondues, et se jugent donc sur la base ET sur ce qui précède dans l'archive.
+        /// </summary>
+        private sealed class ClaimedSlugs
+        {
+            public HashSet<string> Modules { get; } = new(StringComparer.Ordinal);
+            public HashSet<string> Lessons { get; } = new(StringComparer.Ordinal);
+        }
+
         private async Task<ModuleImportResult> UpsertModuleAsync(
             ContentViewer viewer, int actorId, string? actorRole, ModuleNode node, string mode,
             IReadOnlyDictionary<string, string> mediaMap,
+            ClaimedSlugs claimed,
             List<string> warnings, List<PendingAudit> audits)
         {
             // PP-T3 : langue par défaut du module. Pour une archive 2.0 sans langue de module
@@ -205,8 +218,12 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Tutorial
                     .ThenInclude(l => l.ContentBlocks)
                 .Where(ContentVisibility.Modules(viewer))
                 .FirstOrDefaultAsync(m => m.Slug == node.Slug && m.Language == language);
-            bool slugTaken = existing != null || await _context.Modules
-                .AnyAsync(m => m.Slug == node.Slug && m.Language == language);
+            // Slug déjà attribué par un module précédent de l'archive : jamais un second upsert.
+            bool claimedHere = claimed.Modules.Contains(node.Slug);
+            // Unicité du slug toutes langues confondues : un slug pris dans une autre langue
+            // est aussi un conflit (création suffixée), pas une identité.
+            bool slugTaken = existing != null || claimedHere
+                || await _context.Modules.AnyAsync(m => m.Slug == node.Slug);
 
             string action;
             Module module;
@@ -215,7 +232,7 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Tutorial
             // l'éditeur). Les brouillons d'un tiers portés par ce module restent hors de portée.
             Dictionary<string, Lesson> revisable = new(StringComparer.Ordinal);
 
-            if (existing != null && mode == "upsert")
+            if (existing != null && mode == "upsert" && !claimedHere)
             {
                 module = existing;
                 action = "updated";
@@ -244,7 +261,7 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Tutorial
                 string slug = node.Slug;
                 if (slugTaken) // mode create avec conflit, ou module d'un tiers invisible -> suffixe
                 {
-                    slug = await UniqueSlugAsync(node.Slug);
+                    slug = await UniqueSlugAsync(node.Slug, claimed.Modules);
                     warnings.Add($"Slug '{node.Slug}' déjà présent : importé sous '{slug}'.");
                 }
 
@@ -265,6 +282,7 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Tutorial
                 if (moduleStatus == ContentStatus.Published)
                     audits.Add(new("MODULE_PUBLISHED", () => $"Module #{module.Id} '{module.Slug}' publié par import."));
             }
+            claimed.Modules.Add(module.Slug);
 
             // Slugs de mini-cours déjà pris hors des mini-cours révisables (brouillons d'un tiers,
             // autres modules) : la leçon entrante est suffixée plutôt que de violer l'unicité.
@@ -275,14 +293,17 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Tutorial
                 .Where(l => incomingSlugs.Contains(l.Slug) && !revisableIds.Contains(l.Id))
                 .Select(l => l.Slug)
                 .ToListAsync()).ToHashSet(StringComparer.Ordinal);
+            reservedSlugs.UnionWith(claimed.Lessons);
 
             int lessonCount = 0, blockCount = 0;
             foreach (LessonNode original in lessonNodes)
             {
                 ValidatedLesson content = Validate(original, mediaMap);
+                string keptSlug;
                 if (revisable.Remove(original.Slug, out Lesson? current))
                 {
                     await ReviseLessonAsync(current, module, original, content, actorId, audits);
+                    keptSlug = current.Slug;
                 }
                 else
                 {
@@ -292,6 +313,7 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Tutorial
                         lessonNode = original with { Slug = await UniqueLessonSlugAsync(original.Slug, reservedSlugs) };
                         warnings.Add($"Slug de mini-cours '{original.Slug}' déjà présent : importé sous '{lessonNode.Slug}'.");
                     }
+                    keptSlug = lessonNode.Slug;
 
                     Lesson lesson = BuildLesson(actorId, module, lessonNode, content);
                     module.Lessons.Add(lesson);
@@ -300,7 +322,11 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Tutorial
                         audits.Add(new("LESSON_PUBLISHED", () => $"Lesson #{lesson.Id} '{lesson.Slug}' publiée par import."));
                 }
 
+                // Slug d'origine et slug retenu : ni un doublon plus loin dans l'archive ni un second
+                // suffixe identique (rien n'est encore en base) ne peuvent plus le reprendre.
                 reservedSlugs.Add(original.Slug);
+                reservedSlugs.Add(keptSlug);
+                claimed.Lessons.Add(keptSlug);
                 lessonCount++;
                 blockCount += content.Blocks.Count;
             }
@@ -432,28 +458,40 @@ namespace BoilerplateJWT.Infrastructure.Services.Application.Tutorial
             };
         }
 
-        private async Task<string> UniqueSlugAsync(string baseSlug)
+        private const int ModuleSlugMaxLength = 80;
+        private const int LessonSlugMaxLength = 90;
+
+        private async Task<string> UniqueSlugAsync(string baseSlug, IReadOnlySet<string> claimed)
         {
             for (int i = 2; i < 1000; i++)
             {
-                string candidate = $"{baseSlug}-{i}";
-                bool taken = await _context.Modules.AnyAsync(m => m.Slug == candidate);
-                if (!taken)
+                string candidate = Suffixed(baseSlug, i.ToString(), ModuleSlugMaxLength);
+                if (!claimed.Contains(candidate) && !await _context.Modules.AnyAsync(m => m.Slug == candidate))
                     return candidate;
             }
-            return $"{baseSlug}-{Guid.NewGuid():N}".Substring(0, 80);
+            return Suffixed(baseSlug, Guid.NewGuid().ToString("N"), ModuleSlugMaxLength);
         }
 
         private async Task<string> UniqueLessonSlugAsync(string baseSlug, IReadOnlySet<string> reserved)
         {
             for (int i = 2; i < 1000; i++)
             {
-                string candidate = $"{baseSlug}-{i}";
+                string candidate = Suffixed(baseSlug, i.ToString(), LessonSlugMaxLength);
                 if (!reserved.Contains(candidate) && !await _context.Lessons.AnyAsync(l => l.Slug == candidate))
                     return candidate;
             }
-            string fallback = $"{baseSlug}-{Guid.NewGuid():N}";
-            return fallback.Length > 80 ? fallback[..80] : fallback;
+            return Suffixed(baseSlug, Guid.NewGuid().ToString("N"), LessonSlugMaxLength);
+        }
+
+        /// <summary>
+        /// <c>{base}-{suffix}</c> borné à la longueur de la colonne : la base est tronquée, jamais
+        /// le suffixe (un slug de longueur maximale reste suffixable sans dépassement).
+        /// </summary>
+        private static string Suffixed(string baseSlug, string suffix, int maxLength)
+        {
+            int room = maxLength - suffix.Length - 1;
+            string head = baseSlug.Length > room ? baseSlug[..room].TrimEnd('-') : baseSlug;
+            return $"{head}-{suffix}";
         }
     }
 }

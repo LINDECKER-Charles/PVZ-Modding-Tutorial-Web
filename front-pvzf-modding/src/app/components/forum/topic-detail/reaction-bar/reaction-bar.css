@@ -8,6 +8,8 @@
 
   /* Idle = theme-aware chip with thick outline + sticker shadow. */
   .reaction-chip {
+    /* Ancre le libellé .sr-only (position absolue) dans la puce. */
+    position: relative;
     display: inline-flex;
     align-items: center;
     justify-content: center;

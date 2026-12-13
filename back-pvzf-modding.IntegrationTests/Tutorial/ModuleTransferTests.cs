@@ -24,7 +24,7 @@ namespace BoilerplateJWT.IntegrationTests.Tutorial;
 /// </summary>
 public sealed class ModuleTransferTests : DatabaseTest, IDisposable
 {
-    private const string UniqueViolation = "23505";
+    private const string ForeignKeyViolation = "23503";
 
     private static readonly JsonSerializerOptions ArchiveJson = new() { PropertyNamingPolicy = JsonNamingPolicy.CamelCase };
 
@@ -119,10 +119,7 @@ public sealed class ModuleTransferTests : DatabaseTest, IDisposable
             copy.Lessons.Select(l => l.Slug).Order());
     }
 
-    [Fact(Skip = "QUARANTAINE: ModuleImportService.cs:187-188 juge le slug libre par (Slug, Language) alors que "
-        + "l'index unique IX_Modules_Slug porte sur Slug seul (ModuleConfiguration.cs:12) : un slug existant dans une "
-        + "autre langue est réinséré tel quel -> DbUpdateException 23505 au SaveChanges (ModuleImportService.cs:116), "
-        + "exception non gérée -> 500 (GlobalExceptionHandler.Map, branche par défaut) au lieu d'un import réussi.")]
+    [Fact]
     public async Task Import_of_a_slug_already_used_in_another_language_creates_a_new_module()
     {
         User author = await Seed.UserAsync(Db, Roles.Moddeur);
@@ -144,30 +141,49 @@ public sealed class ModuleTransferTests : DatabaseTest, IDisposable
     }
 
     [Fact]
+    public async Task Import_of_the_same_slugs_twice_in_one_archive_suffixes_the_second_module_and_its_lessons()
+    {
+        User author = await Seed.UserAsync(Db, Roles.Moddeur);
+        string module = Seed.Unique("module");
+        string lesson = Seed.Unique("lesson");
+        byte[] archive = JsonArchive(Node(module, "fr", Lesson(lesson)), Node(module, "en", Lesson(lesson)));
+
+        ServiceResult<ImportReport> result = await Transfer(NewContext())
+            .ImportAsync(author.Id, author.Role, new MemoryStream(archive), "module.json", "upsert");
+
+        // Slugs encore non persistés (un seul SaveChanges) : sans réservation, le second module et
+        // sa leçon violaient IX_Modules_Slug / IX_Lessons_Slug (500).
+        Assert.True(result.Success, result.Message);
+        Assert.Equal(
+            [("created", module), ("created", $"{module}-2")],
+            result.Data!.Modules.Select(m => (m.Action, m.Slug)));
+        await using AppDbContext read = NewContext();
+        Assert.Equal([lesson, $"{lesson}-2"], (await read.Lessons.Select(l => l.Slug).ToListAsync()).Order());
+    }
+
+    [Fact]
     public async Task A_failing_import_leaves_neither_rows_nor_media_behind()
     {
         User author = await Seed.UserAsync(Db, Roles.Moddeur);
         Module existing = await SeedModuleAsync(author, "fr", ContentStatus.Published);
         int[] existingLessonIds = existing.Lessons.Select(l => l.Id).Order().ToArray();
 
-        // 1) upsert du module existant (titre, mini-cours remplacés, média importé) ;
-        // 2) et 3) deux créations du même slug : la seconde viole l'index unique au SaveChanges final.
-        string duplicate = Seed.Unique("module");
+        // Upsert du module existant (titre, mini-cours remplacés, média importé) par un compte
+        // supprimé dont le jeton reste valide : les mini-cours recréés violent la clé étrangère
+        // de leur auteur au SaveChanges final, après l'écriture du média.
         string imagesJson = JsonSerializer.Serialize(new[] { new { url = "/uploads/lesson-media/pixel.png", alt = "pixel" } });
         byte[] archive = ZipArchiveOf(
             Export(
                 Node(existing.Slug, "fr", Lesson(Seed.Unique("lesson"), new BlockNode("Image", 0, ImagesJson: imagesJson))) with
                 {
                     Title = "Titre écrasé",
-                },
-                Node(duplicate, "en", Lesson(Seed.Unique("lesson"))),
-                Node(duplicate, "en", Lesson(Seed.Unique("lesson")))),
+                }),
             ("pixel.png", MinimalPng()));
 
         RecordingUploads uploads = new(new FileUploadService(_web, new ImageDecodeGuard()));
         DbUpdateException failure = await Assert.ThrowsAsync<DbUpdateException>(() =>
-            Transfer(NewContext(), uploads).ImportAsync(author.Id, author.Role, new MemoryStream(archive), "import.zip", "upsert"));
-        Assert.Equal(UniqueViolation, Assert.IsType<PostgresException>(failure.InnerException).SqlState);
+            Transfer(NewContext(), uploads).ImportAsync(int.MaxValue, Roles.Admin, new MemoryStream(archive), "import.zip", "upsert"));
+        Assert.Equal(ForeignKeyViolation, Assert.IsType<PostgresException>(failure.InnerException).SqlState);
 
         await using AppDbContext read = NewContext();
         Module after = await read.Modules.Include(m => m.Lessons).SingleAsync();

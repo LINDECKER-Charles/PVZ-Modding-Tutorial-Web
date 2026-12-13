@@ -58,7 +58,8 @@ namespace BoilerplateJWT.Tests.Forum
             Assert.Equal(1, result.Data!.Score);
             Assert.Equal(1, result.Data.MyVote);
             Assert.Equal(1, (await Db.Topics.SingleAsync(t => t.Id == topic.Id)).Score);
-            Assert.Contains(Notifications.Created, n => n.userId == UserId && n.type == NotificationTypes.TopicVote);
+            Assert.Contains(Notifications.Created, n => n.userId == UserId && n.type == NotificationTypes.TopicVote
+                && n.link == $"/forum/{topic.Slug}");
         }
 
         [Fact]

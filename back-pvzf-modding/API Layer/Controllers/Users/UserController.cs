@@ -1,4 +1,5 @@
 using BoilerplateJWT.API_Layer.Dtos.Users;
+using BoilerplateJWT.Domain.Authorization;
 using BoilerplateJWT.Domain.Entities.Users;
 using BoilerplateJWT.Infrastructure.Services.Application.Users;
 using BoilerplateJWT.Infrastructure.Services.External.Upload;
@@ -59,14 +60,16 @@ namespace BoilerplateJWT.API_Layer.Controllers.Users
             _env = env;
         }
 
-        private string? CurrentSlug => User.FindFirst(JwtService.SlugClaim)?.Value;
+        // Identité par l'id immuable du JWT : le claim slug devient périmé dès un changement de
+        // slug (404 jusqu'au refresh) et pourrait désigner le compte qui reprend l'ancien slug.
+        private int CurrentUserId => User.GetUserId();
 
         [RateLimit(200, 1)]
         [Authorize]
         [HttpGet]
         public async Task<IActionResult> GetMe()
         {
-            User? user = await _accountService.GetBySlugAsync(CurrentSlug);
+            User? user = await _accountService.GetByIdAsync(CurrentUserId);
             if (user == null)
                 return NotFound(new { message = "Utilisateur introuvable" });
 
@@ -84,7 +87,9 @@ namespace BoilerplateJWT.API_Layer.Controllers.Users
                 user.SupporterSince,
                 user.PreferredLanguage,
                 // Bandeau « compte gelé » : non-null si le compte est gelé (rôle déjà BANNED).
-                user.FrozenReason
+                user.FrozenReason,
+                // Sans photo uploadée, GET /user/pdp répond 404 : le front ne l'appelle pas.
+                HasAvatar = UserUploadPaths.IsUploadedAvatar(user.PdpPath)
             });
         }
 
@@ -93,7 +98,7 @@ namespace BoilerplateJWT.API_Layer.Controllers.Users
         [HttpPatch]
         public async Task<IActionResult> PatchUser([FromBody] UpdateUserRequest request)
         {
-            UpdateProfileResult result = await _accountService.UpdateProfileAsync(CurrentSlug, request);
+            UpdateProfileResult result = await _accountService.UpdateProfileAsync(CurrentUserId, request);
 
             switch (result.Status)
             {
@@ -126,7 +131,7 @@ namespace BoilerplateJWT.API_Layer.Controllers.Users
         [HttpDelete]
         public async Task<IActionResult> DeleteUser()
         {
-            bool deleted = await _accountService.DeleteAsync(CurrentSlug);
+            bool deleted = await _accountService.DeleteAsync(CurrentUserId);
             if (!deleted)
                 return NotFound(new { message = "Utilisateur introuvable" });
 
@@ -138,7 +143,7 @@ namespace BoilerplateJWT.API_Layer.Controllers.Users
         [HttpPatch("slug")]
         public async Task<IActionResult> PatchSlug([FromBody] UpdateSlugRequest request)
         {
-            UpdateSlugResult result = await _accountService.UpdateSlugAsync(CurrentSlug, request);
+            UpdateSlugResult result = await _accountService.UpdateSlugAsync(CurrentUserId, request);
 
             return result.Status switch
             {
@@ -155,7 +160,7 @@ namespace BoilerplateJWT.API_Layer.Controllers.Users
         [HttpPatch("visibility")]
         public async Task<IActionResult> PatchVisibility([FromBody] UpdateVisibilityRequest request)
         {
-            UpdateVisibilityResult result = await _accountService.UpdateVisibilityAsync(CurrentSlug, request.IsPublic);
+            UpdateVisibilityResult result = await _accountService.UpdateVisibilityAsync(CurrentUserId, request.IsPublic);
             if (!result.Found)
                 return NotFound(new { message = "Utilisateur introuvable" });
 
@@ -167,7 +172,7 @@ namespace BoilerplateJWT.API_Layer.Controllers.Users
         [HttpPatch("language")]
         public async Task<IActionResult> PatchLanguage([FromBody] UpdateLanguageRequest request)
         {
-            UpdateLanguageResult result = await _accountService.UpdateLanguageAsync(CurrentSlug, request.Language);
+            UpdateLanguageResult result = await _accountService.UpdateLanguageAsync(CurrentUserId, request.Language);
 
             if (result.Unsupported)
                 return BadRequest(new { message = "Langue non supportée." });
@@ -225,16 +230,24 @@ namespace BoilerplateJWT.API_Layer.Controllers.Users
         [HttpPatch("pdp")]
         public async Task<IActionResult> UploadFile([FromForm] IFormFile file)
         {
-            User? user = await _accountService.GetBySlugAsync(CurrentSlug);
+            User? user = await _accountService.GetByIdAsync(CurrentUserId);
             if (user == null)
                 return NotFound(new { message = "Utilisateur introuvable" });
 
-            // ArgumentException (fichier invalide) est mappée en 400 par le GlobalExceptionHandler.
+            // ArgumentException (fichier invalide) est mappée en 400 par le GlobalExceptionHandler ;
+            // levée avant toute écriture, elle laisse l'avatar courant intact.
+            string? previousPdp = user.PdpPath;
             AvatarUploadResult result = await _userUploadService.UpdatePdpAsync(file, user);
 
-            bool updated = await _accountService.UpdatePdpPathAsync(CurrentSlug, result.StoredPath);
+            bool updated = await _accountService.UpdatePdpPathAsync(CurrentUserId, result.StoredPath);
             if (!updated)
+            {
+                await _userUploadService.DeletePdpAsync(result.StoredPath);
                 return NotFound(new { message = "Utilisateur introuvable" });
+            }
+
+            // L'ancien avatar n'est libéré qu'une fois le nouveau chemin enregistré.
+            await _userUploadService.DeletePdpAsync(previousPdp);
 
             // L'avatar est servi via l'endpoint blob par slug (pas de chemin statique exposé).
             // primaryUrl = pleine taille, srcset = variantes blob `?w=` reconstruites sur le slug.
@@ -263,7 +276,7 @@ namespace BoilerplateJWT.API_Layer.Controllers.Users
         [HttpGet("pdp")]
         public async Task<IActionResult> GetUserPdp([FromQuery] int? w = null, [FromQuery] string? size = null)
         {
-            User? user = await _accountService.GetBySlugAsync(CurrentSlug);
+            User? user = await _accountService.GetByIdAsync(CurrentUserId);
             if (user == null || string.IsNullOrEmpty(user.PdpPath))
                 return NotFound();
 
@@ -277,7 +290,7 @@ namespace BoilerplateJWT.API_Layer.Controllers.Users
         [HttpPost("send-verify")]
         public async Task<IActionResult> SendVerificationEmail()
         {
-            SendVerificationResult result = await _accountService.SendVerificationEmailAsync(CurrentSlug);
+            SendVerificationResult result = await _accountService.SendVerificationEmailAsync(CurrentUserId);
 
             return result.Status switch
             {

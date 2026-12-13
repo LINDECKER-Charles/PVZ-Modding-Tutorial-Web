@@ -9,6 +9,7 @@ import { commonTestProviders } from '../../../../testing/test-setup';
 import { ReportItem } from '../../../models/moderation/moderation.model';
 import { PagedResult } from '../../../models/interface/paged';
 import { ServiceResult } from '../../../models/user/friend.model';
+import { pageHeadingIssues } from '../../../../testing/page-heading';
 
 function makeReport(over: Partial<ReportItem> = {}): ReportItem {
   return {
@@ -221,5 +222,12 @@ describe('AdminReports (logic)', () => {
   it('trackReport renvoie l id', () => {
     const c = build();
     expect(c.trackReport(0, makeReport({ id: 9 }))).toBe(9);
+  });
+
+  it('rend un h1 unique, cible du aria-labelledby du main', () => {
+    build();
+    const fixture = TestBed.createComponent(AdminReports);
+    fixture.detectChanges();
+    expect(pageHeadingIssues(fixture.nativeElement as HTMLElement)).toEqual([]);
   });
 });

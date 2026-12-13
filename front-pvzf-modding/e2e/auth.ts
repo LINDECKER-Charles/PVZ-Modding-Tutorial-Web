@@ -1,4 +1,4 @@
-import { expect, type Locator, type Page } from '@playwright/test';
+import { expect, type Browser, type BrowserContext, type Locator, type Page } from '@playwright/test';
 import { gotoReady, type TestCredentials } from './helpers';
 
 /**
@@ -57,4 +57,42 @@ export async function logoutViaUi(page: Page): Promise<void> {
   await expect(
     page.locator('nav.nav-desktop a.nav-link').filter({ hasText: 'Log in' }),
   ).toBeVisible({ timeout: 15_000 });
+}
+
+/**
+ * Back-office account (`PVZF_E2E_ADMIN_EMAIL` / `PVZF_E2E_ADMIN_PASSWORD`, moderator
+ * role or above). Admin-gated suites skip when absent.
+ */
+export function adminCredentials(): TestCredentials | null {
+  const email = process.env['PVZF_E2E_ADMIN_EMAIL'];
+  const password = process.env['PVZF_E2E_ADMIN_PASSWORD'];
+  return email && password ? { email, password } : null;
+}
+
+export type Session = Awaited<ReturnType<BrowserContext['storageState']>>;
+
+/** Logs in once and returns the session shared by the gated tests. */
+export async function sessionFor(browser: Browser, baseURL: string | undefined, creds: TestCredentials): Promise<Session> {
+  // Desktop layout: the login helper waits on the desktop account menu.
+  const context = await browser.newContext({ baseURL, viewport: { width: 1280, height: 800 }, isMobile: false, hasTouch: false });
+  try {
+    await loginViaUi(await context.newPage(), creds);
+    return await context.storageState();
+  } finally {
+    await context.close();
+  }
+}
+
+/** Replays a session into the test's own page (keeps the project device and baseURL). */
+export async function restoreSession(page: Page, session: Session): Promise<void> {
+  await page.context().addCookies(session.cookies);
+  for (const { origin, localStorage: items } of session.origins) {
+    await page.addInitScript(
+      ([o, entries]) => {
+        if (location.origin !== o) return;
+        for (const { name, value } of entries) window.localStorage.setItem(name, value);
+      },
+      [origin, items] as const,
+    );
+  }
 }

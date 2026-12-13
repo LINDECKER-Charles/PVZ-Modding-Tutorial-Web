@@ -118,6 +118,12 @@
     min-width: 0;
   }
 
+  /* Étirée sur la hauteur de la rangée : arrêtée à son contenu (align-items: start), la
+     colonne n'offre aucune course au panneau d'actions collant, qui défile alors avec elle. */
+  .editor-sidebar {
+    align-self: stretch;
+  }
+
   /* =====================================================
      Panels
   ===================================================== */

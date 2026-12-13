@@ -17,6 +17,7 @@ import { TopicService } from '../../../services/request/forum/topic.service';
 import { ModerationService } from '../../../services/request/moderation/moderation.service';
 import { UserRequestService } from '../../../services/request/user/user-request.service';
 import { AuthService } from '../../../services/request/auth.service';
+import { reloadOnViewerChange } from '../../../services/request/viewer-reload';
 import { ToastService } from '../../../services/toaster/toast.service';
 import { MarkdownService } from '../../../services/forum/markdown.service';
 import { ReactionBarComponent } from './reaction-bar/reaction-bar';
@@ -24,6 +25,7 @@ import { CommentThreadComponent } from './comment-thread/comment-thread';
 import { TranslationSwitcherComponent } from '../../shared/translation-switcher/translation-switcher';
 import { ModerationModalComponent } from '../../shared/moderation-modal/moderation-modal';
 import { LocLinkPipe } from '../../../pipes/loc-link.pipe';
+import { CategoryLabelPipe } from '../../../pipes/category-label.pipe';
 import { firstValueSync } from '../../../services/utils/first-value-sync';
 import { LanguageService } from '../../../services/core/language';
 import { ContentSeoService, firstMarkdownImage } from '../../../services/meta/content-seo.service';
@@ -36,7 +38,7 @@ import { InnerHtmlDirective } from '../../../directives/inner-html.directive';
 @Component({
   selector: 'app-topic-detail',
   standalone: true,
-  imports: [RouterLink, DatePipe, ReactionBarComponent, CommentThreadComponent, TranslateModule, TranslationSwitcherComponent, ModerationModalComponent, LocLinkPipe, AvatarComponent, IconComponent, PvzfSpriteComponent, InnerHtmlDirective],
+  imports: [RouterLink, DatePipe, ReactionBarComponent, CommentThreadComponent, TranslateModule, TranslationSwitcherComponent, ModerationModalComponent, LocLinkPipe, CategoryLabelPipe, AvatarComponent, IconComponent, PvzfSpriteComponent, InnerHtmlDirective],
   templateUrl: './topic-detail.html',
   styleUrl: './topic-detail.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -75,6 +77,15 @@ export class TopicDetailComponent implements OnInit, OnDestroy {
 
   private readonly slug = signal<string>('');
   private readonly currentUserSlug = signal<string | null>(null);
+  private currentUserRequest: Promise<void> | null = null;
+
+  /**
+   * Vote, favori, réactions et propriété dépendent du lecteur : la fiche est revalidée quand
+   * il change (session restaurée après l'hydratation, connexion, déconnexion) et, sur un
+   * chargement direct, quand la réponse vient du rendu SSR anonyme (cache de transfert).
+   */
+  private readonly viewer = reloadOnViewerChange(() => this.loadTopic(false));
+  private loadToken = 0;
 
   protected readonly bodyHtml = computed(() => {
     const t = this.topic();
@@ -139,23 +150,22 @@ export class TopicDetailComponent implements OnInit, OnDestroy {
   protected readonly reporting = signal<boolean>(false);
 
   async ngOnInit(): Promise<void> {
-    // Sujet d'abord, sans céder la main s'il vient du cache de transfert : le 1er rendu
-    // client reprend alors le DOM serveur (cf. firstValueSync). Le compte courant, propre
-    // au navigateur, ne règle que les actions d'auteur et arrive ensuite.
     const slug = this.route.snapshot.paramMap.get('slug') ?? '';
     this.slug.set(slug);
-    const loaded = this.loadTopic();
+    await this.loadTopic(true, true);
+  }
 
-    if (this.auth.isLogged()) {
-      try {
-        const user = await firstValueFrom(this.userRequest.getUser());
-        this.currentUserSlug.set(user.slug ?? null);
-      } catch (error) {
-        console.error(error);
-      }
+  /** Slug du lecteur connecté (propriété du sujet) ; remis à zéro hors session. */
+  private syncCurrentUser(logged: boolean): void {
+    if (!logged) {
+      this.currentUserSlug.set(null);
+      return;
     }
-
-    await loaded;
+    if (this.currentUserSlug() !== null || this.currentUserRequest) return;
+    this.currentUserRequest = firstValueFrom(this.userRequest.getUser())
+      .then((user) => this.currentUserSlug.set(user.slug ?? null))
+      .catch((error: unknown) => console.error(error))
+      .finally(() => (this.currentUserRequest = null));
   }
 
   ngOnDestroy(): void {
@@ -166,15 +176,25 @@ export class TopicDetailComponent implements OnInit, OnDestroy {
     await this.loadTopic(false);
   }
 
-  private async loadTopic(showLoading = true): Promise<void> {
+  /**
+   * `initial` : premier chargement, éventuellement servi par le cache de transfert SSR.
+   * Tout autre chargement (après une action, au changement de lecteur) le contourne.
+   */
+  private async loadTopic(showLoading = true, initial = false): Promise<void> {
+    const token = ++this.loadToken;
+    const { logged } = this.viewer.capture({ ssrSnapshot: initial });
+    this.syncCurrentUser(logged);
     if (showLoading) {
       this.loading.set(true);
     }
     this.notFound.set(false);
 
     try {
-      const pending = firstValueSync(this.topicService.getBySlug(this.slug()));
+      // Sans céder la main si la réponse vient du cache de transfert : le 1er rendu client
+      // reprend alors le DOM serveur (cf. firstValueSync).
+      const pending = firstValueSync(this.topicService.getBySlug(this.slug(), !initial));
       const topic = pending instanceof Promise ? await pending : pending;
+      if (token !== this.loadToken) return;
       this.topic.set(topic);
 
       // SEO du contenu (canonical par langue, hreflang via le groupe de
@@ -204,6 +224,7 @@ export class TopicDetailComponent implements OnInit, OnDestroy {
       // `isSaved` absent (endpoint favori non livré) => bookmark indisponible (null).
       this.saved.set(topic.isSaved ?? null);
     } catch (error) {
+      if (token !== this.loadToken) return;
       if (apiErrorStatus(error) === 404) {
         this.notFound.set(true);
         this.contentSeo.applyNotFound();
@@ -213,8 +234,10 @@ export class TopicDetailComponent implements OnInit, OnDestroy {
         this.toaster.error(apiErrorMessage(error) ?? this.translate.instant('forum.topicDetail.loadError'));
       }
     } finally {
-      this.loading.set(false);
-      this.cdr.markForCheck();
+      if (token === this.loadToken) {
+        this.loading.set(false);
+        this.cdr.markForCheck();
+      }
     }
   }
 

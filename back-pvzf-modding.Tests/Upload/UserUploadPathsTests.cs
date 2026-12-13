@@ -1,3 +1,6 @@
+using BoilerplateJWT.API_Layer.Dtos.Users;
+using BoilerplateJWT.Domain.Authorization;
+using BoilerplateJWT.Domain.Entities.Users;
 using BoilerplateJWT.Infrastructure.Services.External.Upload;
 using Xunit;
 
@@ -49,6 +52,29 @@ namespace BoilerplateJWT.Tests.Upload
         public void IsUserScoped_DetectsNewScheme(string? path, bool expected)
         {
             Assert.Equal(expected, UserUploadPaths.IsUserScoped(path));
+        }
+
+        [Theory]
+        [InlineData("uploads/users/5/avatar/5_pdp.webp", true)]
+        [InlineData("/uploads/users/5/avatar/5_pdp.webp", true)]
+        [InlineData("uploads\\users\\5\\avatar\\5_pdp.webp", true)]
+        [InlineData("uploads/profile-pictures/5_pdp.webp", true)]
+        [InlineData("public/assets/placeholder.png", false)]
+        [InlineData("uploads/users/5/forum/x.png", false)]
+        [InlineData(null, false)]
+        [InlineData("  ", false)]
+        public void IsUploadedAvatar_OnlyRealUploads(string? path, bool expected)
+        {
+            Assert.Equal(expected, UserUploadPaths.IsUploadedAvatar(path));
+        }
+
+        [Fact]
+        public void UserPreview_HasAvatar_FalseForDefaultPlaceholder()
+        {
+            string? placeholder = new User { Email = "a@b.c", Slug = "a", Password = "x" }.PdpPath;
+            Assert.False(new UserPreview(1, "a", "a", placeholder, Roles.User, null).HasAvatar);
+            Assert.True(new UserPreview(1, "a", "a", "uploads/users/1/avatar/1.webp", Roles.User, null).HasAvatar);
+            Assert.False(new PublicProfileResponse("a", "a", placeholder, DateTime.UtcNow, null, 0, Roles.User).HasAvatar);
         }
     }
 }

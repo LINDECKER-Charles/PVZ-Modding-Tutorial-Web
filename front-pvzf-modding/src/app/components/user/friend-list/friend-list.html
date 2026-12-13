@@ -111,7 +111,7 @@
           <div class="friend-list-main">
             @for (friend of friends(); track friend.slug) {
               <article class="friend-row">
-                <app-avatar [slug]="friend.slug" [username]="getDisplayName(friend)" [size]="40" />
+                <app-avatar [slug]="friend.slug" [username]="getDisplayName(friend)" [hasAvatar]="friend.hasAvatar" [size]="40" />
                 <div class="friend-row-left">
                   <div class="friend-row-heading">
                     <a class="username" [routerLink]="(['/profil', friend.slug]) | locLink">{{ getDisplayName(friend) }}</a>
@@ -178,6 +178,7 @@
                   <app-avatar
                     [slug]="request.requestSender?.slug"
                     [username]="getDisplayName(request.requestSender)"
+                    [hasAvatar]="request.requestSender?.hasAvatar"
                     [size]="32"
                   />
                   <div class="user-text">
@@ -239,6 +240,7 @@
                   <app-avatar
                     [slug]="request.requestGetter?.slug"
                     [username]="getDisplayName(request.requestGetter)"
+                    [hasAvatar]="request.requestGetter?.hasAvatar"
                     [size]="32"
                   />
                   <div class="user-text">

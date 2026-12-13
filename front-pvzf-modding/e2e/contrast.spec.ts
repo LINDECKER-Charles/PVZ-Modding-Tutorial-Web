@@ -1,5 +1,5 @@
-import { expect, test, type Browser, type BrowserContext, type Locator, type Page } from '@playwright/test';
-import { loginViaUi, passwordField } from './auth';
+import { expect, test, type Locator, type Page } from '@playwright/test';
+import { adminCredentials, passwordField, restoreSession, sessionFor, type Session } from './auth';
 import {
   formatFindings,
   probeFocusIndicators,
@@ -27,8 +27,8 @@ type ContrastPage = AppPage & { readonly ready?: string };
 /** Static pages outside the shared smoke list (no API call on load). */
 const EXTRA_PUBLIC_PAGES: readonly ContrastPage[] = [
   { name: 'forgot-password', path: '/en/send-reset-password', guaranteed: true },
-  { name: 'donation-success', path: '/en/donation/success', guaranteed: true, ready: 'main h2' },
-  { name: 'donation-cancel', path: '/en/donation/cancel', guaranteed: true, ready: 'main h2' },
+  { name: 'donation-success', path: '/en/donation/success', guaranteed: true },
+  { name: 'donation-cancel', path: '/en/donation/cancel', guaranteed: true },
 ];
 
 /** Pages behind the auth guard, checked with the `PVZF_E2E_EMAIL` account. */
@@ -50,11 +50,11 @@ const ADMIN_PAGES: readonly ContrastPage[] = [
   { name: 'admin-analytics', path: '/en/admin/analytics', guaranteed: false },
   { name: 'admin-users', path: '/en/admin/users', guaranteed: false },
   { name: 'admin-moderation', path: '/en/admin/moderation', guaranteed: false },
-  { name: 'admin-reports', path: '/en/admin/reports', guaranteed: false, ready: 'main.reports-page' },
-  { name: 'admin-contact', path: '/en/admin/contact', guaranteed: false, ready: 'main.contact-page' },
+  { name: 'admin-reports', path: '/en/admin/reports', guaranteed: false },
+  { name: 'admin-contact', path: '/en/admin/contact', guaranteed: false },
   { name: 'admin-audit-logs', path: '/en/admin/audit-logs', guaranteed: false },
-  { name: 'admin-storage', path: '/en/admin/storage', guaranteed: false, ready: 'main.storage-page' },
-  { name: 'admin-mcp', path: '/en/admin/mcp', guaranteed: false, ready: 'main.mcp-page' },
+  { name: 'admin-storage', path: '/en/admin/storage', guaranteed: false },
+  { name: 'admin-mcp', path: '/en/admin/mcp', guaranteed: false },
   { name: 'admin-backups', path: '/en/admin/backups', guaranteed: false },
 ];
 
@@ -65,12 +65,6 @@ const ADMIN_PAGES: readonly ContrastPage[] = [
 const SELECT_PUBLIC = { name: 'select nav', path: '/en/about', trigger: '[data-testid="lang-select"]' };
 const SELECT_BACKEND = { name: 'select pill', path: '/en/forum', trigger: 'main app-select[data-appearance="pill"]' };
 const SELECT_ADMIN = { name: 'select compact', path: '/en/admin/users', trigger: 'main app-select[data-appearance="compact"]' };
-
-function adminCredentials(): TestCredentials | null {
-  const email = process.env['PVZF_E2E_ADMIN_EMAIL'];
-  const password = process.env['PVZF_E2E_ADMIN_PASSWORD'];
-  return email && password ? { email, password } : null;
-}
 
 const SETTLE_CSS = '*, *::before, *::after { transition: none !important; animation: none !important; }';
 
@@ -123,34 +117,6 @@ async function expectOpenSelect(page: Page, host: Locator, label: string): Promi
   await expect(page.getByRole('listbox')).toBeVisible();
   await page.keyboard.press('ArrowDown');
   await expectContrast(page, label, { focus: false });
-}
-
-type Session = Awaited<ReturnType<BrowserContext['storageState']>>;
-
-/** Logs in once and returns the session shared by the gated tests. */
-async function sessionFor(browser: Browser, baseURL: string | undefined, creds: TestCredentials): Promise<Session> {
-  // Desktop layout: the login helper waits on the desktop account menu.
-  const context = await browser.newContext({ baseURL, viewport: { width: 1280, height: 800 }, isMobile: false, hasTouch: false });
-  try {
-    await loginViaUi(await context.newPage(), creds);
-    return await context.storageState();
-  } finally {
-    await context.close();
-  }
-}
-
-/** Replays a session into the test's own page (keeps the project device and baseURL). */
-async function restoreSession(page: Page, session: Session): Promise<void> {
-  await page.context().addCookies(session.cookies);
-  for (const { origin, localStorage: items } of session.origins) {
-    await page.addInitScript(
-      ([o, entries]) => {
-        if (location.origin !== o) return;
-        for (const { name, value } of entries) window.localStorage.setItem(name, value);
-      },
-      [origin, items] as const,
-    );
-  }
 }
 
 test.describe('color contrast (WCAG AA)', () => {
