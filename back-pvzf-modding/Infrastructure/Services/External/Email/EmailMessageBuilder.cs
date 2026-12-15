@@ -36,7 +36,9 @@ namespace BoilerplateJWT.Infrastructure.Services.External.Email
             message.MessageId = MimeUtils.GenerateMessageId(sender.Domain);
             message.Body = new BodyBuilder
             {
-                TextBody = EmailPlainText.FromHtml(email.HtmlBody),
+                TextBody = string.IsNullOrWhiteSpace(email.TextBody)
+                    ? EmailPlainText.FromHtml(email.HtmlBody)
+                    : email.TextBody,
                 HtmlBody = email.HtmlBody
             }.ToMessageBody();
 

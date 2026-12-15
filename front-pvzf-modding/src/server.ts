@@ -27,6 +27,7 @@ import {
   robotsHeaderFor,
   stampHtmlRoot,
 } from './app/services/meta/seo-http';
+import { FONT_CORS_ORIGIN, isPublicFont } from './app/core/font-cors-policy';
 import { HTML_CACHE_CONTROL, staticCacheControl } from './app/core/http-cache-policy';
 import {
   canonicalLanguage,
@@ -262,8 +263,12 @@ app.use(
   express.static(browserDistFolder, {
     index: false,
     redirect: false,
-    // Politique par famille de fichiers (hachés, catalogues i18n, assets à nom stable).
-    setHeaders: (res, filePath) => res.setHeader('Cache-Control', staticCacheControl(filePath)),
+    // Politique par famille de fichiers (hachés, catalogues i18n, assets à nom stable) ;
+    // polices en CORS ouvert pour les e-mails qui les chargent.
+    setHeaders: (res, filePath) => {
+      res.setHeader('Cache-Control', staticCacheControl(filePath));
+      if (isPublicFont(filePath)) res.setHeader('Access-Control-Allow-Origin', FONT_CORS_ORIGIN);
+    },
   }),
 );
 

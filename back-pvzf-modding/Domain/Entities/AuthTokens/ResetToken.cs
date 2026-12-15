@@ -12,8 +12,11 @@ namespace BoilerplateJWT.Domain.Entities.AuthTokens
         [Required, StringLength(64)]
         public required string Token { get; init; }
 
+        /// <summary>Durée de validité d'un jeton de réinitialisation, reprise par l'e-mail qui le porte.</summary>
+        public static readonly TimeSpan Lifetime = TimeSpan.FromMinutes(15);
+
         [Required]
-        public DateTime ExpirationDate { get; init; } = DateTime.UtcNow.AddMinutes(15);
+        public DateTime ExpirationDate { get; init; } = DateTime.UtcNow.Add(Lifetime);
 
         // Foreign key vers User
         [ForeignKey(nameof(User))]

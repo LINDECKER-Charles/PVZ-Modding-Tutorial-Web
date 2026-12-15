@@ -45,8 +45,12 @@ const ASSET_ROOTS = [
 const MANIFEST_PATH = path.join(FRONT_ROOT, '.cache', 'image-derivatives.json');
 
 const RASTER_EXTENSIONS = new Set(['.png', '.jpg', '.jpeg']);
-/** Tout chemin contenant un de ces segments est exclu (contenus utilisateurs, logs). */
-const EXCLUDED_SEGMENTS = new Set(['uploads', 'logs-app', 'node_modules']);
+/**
+ * Tout chemin contenant un de ces segments est exclu : contenus utilisateurs, logs, et
+ * `email/` (images des e-mails, servies en PNG seul : les clients de messagerie ignorent
+ * <picture>, WebP et AVIF).
+ */
+const EXCLUDED_SEGMENTS = new Set(['uploads', 'logs-app', 'node_modules', 'email']);
 
 // Qualites alignees sur la feature 02 (WebP 80 cote back) ; reglages AVIF mesures
 // sur les sprites du repo (voir en-tete).
